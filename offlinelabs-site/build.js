@@ -1,0 +1,73 @@
+// Builds the offlinelabs.org static site into ./public.
+// Run from anywhere: node /path/to/offlinelabs-site/build.js
+// It first rebuilds the titration lab (../titration-lab/build.js), then:
+//  - copies src/ to public/
+//  - writes public/titration/index.html (web version: links home, registers the service worker)
+//  - writes public/download/offlinelabs-titration.html (standalone file for WhatsApp/USB)
+//  - fills sw.js with the file list and a content hash, so each deploy updates phones
+const fs = require('fs');
+const path = require('path');
+const crypto = require('crypto');
+const { execFileSync } = require('child_process');
+
+const here = __dirname;
+const src = path.join(here, 'src');
+const out = path.join(here, 'public');
+const labDir = path.join(here, '..', 'titration-lab');
+
+execFileSync(process.execPath, [path.join(labDir, 'build.js')], { stdio: 'inherit' });
+const lab = fs.readFileSync(path.join(labDir, 'dist', 'titration-lab.html'), 'utf8');
+
+fs.rmSync(out, { recursive: true, force: true });
+fs.cpSync(src, out, { recursive: true });
+
+function inject(html, pairs) {
+  for (const [find, repl] of pairs) {
+    if (!html.includes(find)) throw new Error('build: marker not found in lab: ' + find);
+    html = html.replace(find, () => repl);
+  }
+  return html;
+}
+
+const brandFind = '<div class="brand-icon">pH</div>';
+const headCommon =
+  '  <meta name="description" content="Free offline acid-base titration simulator for CBSE Class XI practicals, in Hindi and English. Read the burette, watch the indicator, plot pH and work out percent error." />\n' +
+  '  <meta name="theme-color" content="#0f172a" />\n';
+
+// Web version, served at /titration/
+const web = inject(lab, [
+  ['</head>', headCommon +
+    '  <link rel="canonical" href="https://offlinelabs.org/titration/" />\n' +
+    '  <link rel="manifest" href="/manifest.webmanifest" />\n' +
+    '  <link rel="icon" href="/icons/favicon-48.png" sizes="48x48" />\n' +
+    '  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />\n</head>'],
+  [brandFind, '<a class="brand-icon" href="/" title="Offline Labs" style="text-decoration:none">pH</a>'],
+  ['</body>', '  <script>if (\'serviceWorker\' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register(\'/sw.js\').catch(function () {});</script>\n</body>'],
+]);
+fs.mkdirSync(path.join(out, 'titration'), { recursive: true });
+fs.writeFileSync(path.join(out, 'titration', 'index.html'), web);
+
+// Standalone download: no service worker, home link goes to the live site
+const dl = inject(lab, [
+  ['</head>', headCommon + '</head>'],
+  [brandFind, '<a class="brand-icon" href="https://offlinelabs.org/" title="offlinelabs.org" style="text-decoration:none">pH</a>'],
+]);
+fs.mkdirSync(path.join(out, 'download'), { recursive: true });
+fs.writeFileSync(path.join(out, 'download', 'offlinelabs-titration.html'), dl);
+
+// Service worker: precache pages by their folder URL (works on GitHub Pages, Cloudflare Pages and Netlify alike)
+const files = ['/', '/about/', '/titration/', '/site.css', '/site.js', '/manifest.webmanifest',
+  '/icons/icon-192.png', '/icons/icon-512.png', '/icons/maskable-512.png', '/icons/favicon-48.png', '/icons/apple-touch-icon.png'];
+const diskOf = u => path.join(out, u.endsWith('/') ? u + 'index.html' : u);
+const h = crypto.createHash('sha256');
+for (const f of files) h.update(fs.readFileSync(diskOf(f)));
+const version = h.digest('hex').slice(0, 12);
+const sw = fs.readFileSync(path.join(src, 'sw.js'), 'utf8')
+  .replace('@VERSION@', version)
+  .replace('@FILES@', JSON.stringify(files));
+fs.writeFileSync(path.join(out, 'sw.js'), sw);
+
+let total = 0;
+(function walk(d) { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, e.name); if (e.isDirectory()) walk(p); else total += fs.statSync(p).size; } })(out);
+console.log('public/ built, version', version, '-', (total / 1024).toFixed(1), 'KB total');
+console.log('lab page', (Buffer.byteLength(web) / 1024).toFixed(1), 'KB; download', (Buffer.byteLength(dl) / 1024).toFixed(1), 'KB');

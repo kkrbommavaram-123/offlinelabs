@@ -1,0 +1,2845 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Precision Titration &amp; pH Bench</title>
+  <style>
+    /* =====================================================================
+       PRECISION TITRATION & pH BENCH — ZERO-DEPENDENCY INSTRUMENT THEME
+       ===================================================================== */
+    :root {
+      --bg-app: #eef2f6;
+      --bg-panel: #ffffff;
+      --bg-subtle: #f8fafc;
+      --bg-oled: #0b1220;
+      --bg-oled-panel: #111c30;
+      --border: #d8e1eb;
+      --border-strong: #b9c7d8;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --text-light: #64748b;
+      --accent: #0284c7;
+      --accent-hover: #0369a1;
+      --accent-soft: #e0f2fe;
+      --success: #059669;
+      --success-soft: #d1fae5;
+      --warning: #d97706;
+      --warning-soft: #fef3c7;
+      --danger: #dc2626;
+      --danger-soft: #fee2e2;
+      --oled-cyan: #38bdf8;
+      --oled-green: #34d399;
+      --oled-amber: #fbbf24;
+      --radius: 10px;
+      --radius-sm: 6px;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans", "Noto Sans Telugu", "Noto Sans Devanagari", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg-app);
+      color: var(--text-main);
+      line-height: 1.45;
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Header Bar */
+    .topbar {
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 10px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 2px solid #1e293b;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #0284c7, #0ea5e9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 14px;
+      color: #fff;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.25);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: #94a3b8;
+      display: block;
+    }
+
+    .topbar-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Mode Switcher Tabs */
+    .mode-tabs {
+      display: inline-flex;
+      background: #1e293b;
+      padding: 3px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+    }
+
+    .mode-tab {
+      border: none;
+      background: transparent;
+      color: #cbd5e1;
+      padding: 6px 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .mode-tab.active {
+      background: #0284c7;
+      color: #ffffff;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+    }
+
+    .lang-select {
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid #334155;
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .lang-select:focus {
+      border-color: var(--oled-cyan);
+    }
+
+    /* Main Workspace Grid */
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(340px, 1.08fr) minmax(340px, 1fr);
+      gap: 14px;
+      padding: 14px;
+      max-width: 1560px;
+      margin: 0 auto;
+    }
+
+    @media (max-width: 1020px) {
+      .workspace {
+        grid-template-columns: 1fr;
+        padding: 10px;
+      }
+    }
+
+    .column {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    /* Instrument Cards */
+    .card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .card-header {
+      padding: 10px 14px;
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .card-body {
+      padding: 12px 14px;
+    }
+
+    /* Lab Bench Canvas Wrapper */
+    .bench-wrapper {
+      position: relative;
+      width: 100%;
+      background: linear-gradient(180deg, #f8fafc 0%, #edf2f7 76%, #dde5ee 100%);
+      border-bottom: 1px solid var(--border);
+    }
+
+    #benchCanvas {
+      display: block;
+      width: 100%;
+      height: 450px;
+      touch-action: manipulation;
+    }
+
+    @media (max-width: 600px) {
+      #benchCanvas {
+        height: 390px;
+      }
+    }
+
+    /* Digital OLED Readout Strip */
+    .oled-strip {
+      background: var(--bg-oled);
+      color: #e2e8f0;
+      padding: 10px 14px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      border-bottom: 1px solid #1e293b;
+    }
+
+    .oled-cell {
+      background: var(--bg-oled-panel);
+      border: 1px solid #1e293b;
+      border-radius: 7px;
+      padding: 7px 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .oled-label {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #94a3b8;
+      font-weight: 600;
+    }
+
+    .oled-value {
+      font-family: var(--font-mono);
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-top: 2px;
+    }
+
+    .oled-value.ph { color: var(--oled-cyan); }
+    .oled-value.vol { color: var(--oled-green); }
+    .oled-value.temp { color: var(--oled-amber); }
+    .oled-value.off { color: #475569; }
+
+    /* Delivery Controls */
+    .controls-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .flow-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .flow-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: var(--bg-app);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 2px;
+      flex-wrap: wrap;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+
+    .seg-btn.active {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 1px 2px rgba(2, 132, 199, 0.35);
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn {
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--text-main);
+      padding: 8px 12px;
+      border-radius: 7px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.12s ease;
+      user-select: none;
+      -webkit-user-select: none;
+      flex: 1 1 auto;
+      min-height: 38px;
+    }
+
+    .btn:hover {
+      background: #f1f5f9;
+      border-color: #94a3b8;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .btn-pour {
+      background: #0f172a;
+      border-color: #0f172a;
+      color: #fff;
+    }
+
+    .btn-pour:hover, .btn-pour.pouring {
+      background: #0284c7;
+      border-color: #0284c7;
+    }
+
+    .btn-success {
+      background: var(--success);
+      border-color: var(--success);
+      color: #fff;
+    }
+
+    .btn-success:hover {
+      background: #047857;
+    }
+
+    .btn-danger-outline {
+      color: var(--danger);
+      border-color: #fca5a5;
+      background: #fff5f5;
+    }
+
+    .btn-danger-outline:hover {
+      background: #fee2e2;
+    }
+
+    .kbd {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: rgba(255,255,255,0.2);
+      border: 1px solid rgba(255,255,255,0.35);
+    }
+
+    /* Toggles */
+    .toggle-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .toggle-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .toggle-item input {
+      accent-color: var(--accent);
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+    }
+
+    /* Plot Canvas */
+    .plot-container {
+      position: relative;
+      width: 100%;
+    }
+
+    #plotCanvas {
+      display: block;
+      width: 100%;
+      height: 290px;
+      cursor: crosshair;
+    }
+
+    .plot-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-top: 8px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .legend-items {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .legend-dot {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-weight: 600;
+    }
+
+    .swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+
+    /* Species Distribution Bar */
+    .species-bar-wrap {
+      margin-top: 4px;
+    }
+
+    .species-track {
+      height: 24px;
+      border-radius: 6px;
+      overflow: hidden;
+      display: flex;
+      background: #e2e8f0;
+      border: 1px solid var(--border);
+    }
+
+    .species-seg {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: #fff;
+      transition: width 0.12s linear;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+
+    .species-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 6px;
+      font-size: 12px;
+      font-family: var(--font-mono);
+      color: var(--text-muted);
+    }
+
+    /* Parameters Form (Explore Mode) */
+    .param-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    @media (max-width: 600px) {
+      .param-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field.full {
+      grid-column: 1 / -1;
+    }
+
+    .field-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .field-val {
+      font-family: var(--font-mono);
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    select.input-ctrl, input[type="number"].input-ctrl {
+      width: 100%;
+      padding: 7px 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      font-size: 13px;
+      background: #fff;
+      color: var(--text-main);
+      outline: none;
+    }
+
+    select.input-ctrl:focus, input[type="number"].input-ctrl:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent-soft);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    /* Exam Practical Panel */
+    .exam-banner {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+      color: #1e3a8a;
+      margin-bottom: 12px;
+    }
+
+    .exam-meta {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .meta-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 7px 9px;
+      text-align: center;
+    }
+
+    .meta-box .k {
+      font-size: 10.5px;
+      color: var(--text-light);
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+
+    .meta-box .v {
+      font-family: var(--font-mono);
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-top: 2px;
+    }
+
+    /* Tables */
+    .ledger-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      font-family: var(--font-mono);
+      margin-bottom: 10px;
+    }
+
+    .ledger-table th {
+      text-align: left;
+      padding: 6px 8px;
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border);
+      font-family: var(--font-sans);
+      font-size: 11px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .ledger-table td {
+      padding: 6px 8px;
+      border-bottom: 1px solid #eef2f6;
+    }
+
+    .submit-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-top: 8px;
+    }
+
+    .feedback-box {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      border: 1px solid var(--border);
+    }
+
+    .feedback-box.pass {
+      background: var(--success-soft);
+      border-color: #6ee7b7;
+      color: #065f46;
+    }
+
+    .feedback-box.warn {
+      background: var(--warning-soft);
+      border-color: #fcd34d;
+      color: #92400e;
+    }
+
+    .feedback-box.fail {
+      background: var(--danger-soft);
+      border-color: #fca5a5;
+      color: #991b1b;
+    }
+
+    .feedback-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 8px 0;
+      font-family: var(--font-mono);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      box-shadow: var(--shadow-md);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 50;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOP NAVIGATION & MODE BAR -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">pH</div>
+      <div>
+        <div class="brand-title" data-i18n="appTitle">Precision Titration &amp; pH Bench</div>
+        <span class="brand-sub" data-i18n="appSubtitle">Offline-First Exact Charge-Balance Chemistry Simulator</span>
+      </div>
+    </div>
+
+    <div class="topbar-controls">
+      <div class="mode-tabs" role="tablist">
+        <button class="mode-tab active" id="tabExplore" data-mode="explore" data-i18n="modeExplore">Explore Mode</button>
+        <button class="mode-tab" id="tabExam" data-mode="exam" data-i18n="modeExam">Exam Practical</button>
+      </div>
+
+      <select id="langSelect" class="lang-select" aria-label="Language">
+        <option value="en">English (EN)</option>
+        <option value="te">తెలుగు (TE)</option>
+        <option value="hi">हिन्दी (HI)</option>
+        <option value="es">Español (ES)</option>
+      </select>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE -->
+  <main class="workspace">
+
+    <!-- LEFT COLUMN: INTERACTIVE LAB BENCH & DELIVERY CONTROLS -->
+    <section class="column">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title" data-i18n="benchTitle">Interactive Titration Apparatus</span>
+          <span style="font-family:var(--font-mono); font-size:11.5px; color:var(--text-light);" id="systemBadge">HCl + NaOH</span>
+        </div>
+
+        <!-- Digital OLED Readouts -->
+        <div class="oled-strip">
+          <div class="oled-cell">
+            <span class="oled-label" data-i18n="oledPH">pH Meter</span>
+            <span class="oled-value ph" id="oledPHVal">1.00</span>
+          </div>
+          <div class="oled-cell">
+            <span class="oled-label" data-i18n="oledVol">Burette Dispensed</span>
+            <span class="oled-value vol" id="oledVolVal">0.00 mL</span>
+          </div>
+          <div class="oled-cell">
+            <span class="oled-label" data-i18n="oledTemp">Temperature</span>
+            <span class="oled-value temp" id="oledTempVal">25.0 °C</span>
+          </div>
+        </div>
+
+        <!-- 60 FPS HTML5 Canvas Apparatus -->
+        <div class="bench-wrapper">
+          <canvas id="benchCanvas"></canvas>
+        </div>
+
+        <!-- Precision Delivery Controls -->
+        <div class="card-body">
+          <div class="controls-grid">
+            <div class="flow-row">
+              <span class="flow-label" data-i18n="stopcockFlow">Stopcock Valve:</span>
+              <div class="segmented" id="flowSelector">
+                <button class="seg-btn active" data-flow="0" data-i18n="flowClosed">Closed</button>
+                <button class="seg-btn" data-flow="1" data-i18n="flowSlow">Slow Drop</button>
+                <button class="seg-btn" data-flow="2" data-i18n="flowFast">Fast Drop</button>
+                <button class="seg-btn" data-flow="3" data-i18n="flowStream">Stream</button>
+              </div>
+            </div>
+
+            <div class="btn-row">
+              <button class="btn" id="btnHalfDrop" data-i18n="btnHalfDrop">+½ Drop (0.025 mL)</button>
+              <button class="btn btn-primary" id="btnOneDrop">
+                <span data-i18n="btnOneDrop">+1 Drop (0.05 mL)</span>
+                <span class="kbd">Space</span>
+              </button>
+              <button class="btn" id="btnOneMl">+1.00 mL</button>
+              <button class="btn" id="btnFiveMl">+5.00 mL</button>
+              <button class="btn btn-pour" id="btnPour" data-i18n="btnPour">Hold to Pour</button>
+            </div>
+
+            <div class="btn-row">
+              <button class="btn btn-success" id="btnRecord" data-i18n="btnRecord">Record Reading</button>
+              <button class="btn btn-danger-outline" id="btnReset" data-i18n="btnReset">Rinse &amp; Refill</button>
+            </div>
+
+            <div class="toggle-bar">
+              <label class="toggle-item">
+                <input type="checkbox" id="chkPhMeter" checked />
+                <span data-i18n="togglePhMeter">pH Meter Probe ON</span>
+              </label>
+              <label class="toggle-item">
+                <input type="checkbox" id="chkNoise" />
+                <span data-i18n="toggleNoise">Realistic Instrument Noise (±0.02 pH)</span>
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT COLUMN: ANALYTICAL DASHBOARD & MODES -->
+    <section class="column">
+
+      <!-- LIVE TITRATION CURVE -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title" data-i18n="curveTitle">Live Titration Curve</span>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <label class="toggle-item" style="font-size:11.5px;">
+              <input type="checkbox" id="chkDerivative" />
+              <span data-i18n="toggleDeriv">1st Derivative (dpH/dV)</span>
+            </label>
+            <label class="toggle-item" id="wrapIdealCurve" style="font-size:11.5px;">
+              <input type="checkbox" id="chkIdeal" />
+              <span data-i18n="toggleIdeal">Ideal Reference</span>
+            </label>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="plot-container">
+            <canvas id="plotCanvas"></canvas>
+          </div>
+          <div class="plot-legend">
+            <div class="legend-items">
+              <span class="legend-dot"><span class="swatch" style="background:#0284c7;"></span><span data-i18n="legendLive">Live pH</span></span>
+              <span class="legend-dot"><span class="swatch" style="background:#f59e0b;"></span><span data-i18n="legendDeriv">dpH/dV</span></span>
+              <span class="legend-dot"><span class="swatch" id="indSwatch" style="background:rgba(219,39,119,0.28); border:1px solid #db2777;"></span><span data-i18n="legendIndBand">Indicator Band</span></span>
+            </div>
+            <span style="font-family:var(--font-mono); font-size:11.5px;" id="hoverReadout">V: 0.00 mL | pH: 1.00</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- LIVE MOLECULAR SPECIES DISTRIBUTION -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title" data-i18n="speciesTitle">Live Molecular Species Distribution</span>
+          <span style="font-family:var(--font-mono); font-size:11.5px; color:var(--text-light);" id="totalVolBadge">V_total = 25.00 mL</span>
+        </div>
+        <div class="card-body">
+          <div class="species-bar-wrap">
+            <div class="species-track" id="speciesTrack"></div>
+            <div class="species-legend" id="speciesLegend"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- EXPLORE MODE CONFIGURATION -->
+      <div class="card" id="panelExplore">
+        <div class="card-header">
+          <span class="card-title" data-i18n="configTitle">Reagent &amp; Indicator Configuration</span>
+        </div>
+        <div class="card-body">
+          <div class="param-grid">
+            <div class="field full">
+              <label class="field-label" for="selSystem" data-i18n="lblSystem">Analyte / Titrant System</label>
+              <select id="selSystem" class="input-ctrl"></select>
+            </div>
+
+            <div class="field full">
+              <label class="field-label" for="selIndicator" data-i18n="lblIndicator">Colorimetric Indicator</label>
+              <select id="selIndicator" class="input-ctrl"></select>
+            </div>
+
+            <div class="field">
+              <label class="field-label">
+                <span data-i18n="lblAnalyteConc">Analyte Conc. (M)</span>
+                <span class="field-val" id="valAnalyteConc">0.100 M</span>
+              </label>
+              <input type="range" id="rngAnalyteConc" min="0.050" max="0.200" step="0.005" value="0.100" />
+            </div>
+
+            <div class="field">
+              <label class="field-label">
+                <span data-i18n="lblAnalyteVol">Analyte Vol. (mL)</span>
+                <span class="field-val" id="valAnalyteVol">25.0 mL</span>
+              </label>
+              <input type="range" id="rngAnalyteVol" min="10" max="30" step="1" value="25" />
+            </div>
+
+            <div class="field full">
+              <label class="field-label">
+                <span data-i18n="lblTitrantConc">Titrant Conc. (M)</span>
+                <span class="field-val" id="valTitrantConc">0.100 M</span>
+              </label>
+              <input type="range" id="rngTitrantConc" min="0.050" max="0.200" step="0.005" value="0.100" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- EXAM PRACTICAL MODE PANEL -->
+      <div class="card hidden" id="panelExam">
+        <div class="card-header">
+          <span class="card-title" data-i18n="examTitle">Exam Practical: Unknown Molarity</span>
+          <button class="btn" id="btnNewUnknown" style="flex:0 0 auto; min-height:30px; padding:4px 10px; font-size:12px;" data-i18n="btnNewUnknown">New Unknown Sample</button>
+        </div>
+        <div class="card-body">
+          <div class="exam-banner" data-i18n="examInstructions">
+            Determine the hidden analyte molarity by titrating to the equivalence point. Log 3 trials, compute the mean concordant volume, and submit your calculated molarity.
+          </div>
+
+          <div class="exam-meta">
+            <div class="meta-box">
+              <div class="k" data-i18n="metaSystem">System</div>
+              <div class="v" id="examSystemName">CH3COOH + NaOH</div>
+            </div>
+            <div class="meta-box">
+              <div class="k" data-i18n="metaAnalyteVol">Analyte Vol.</div>
+              <div class="v" id="examAnalyteVol">25.00 mL</div>
+            </div>
+            <div class="meta-box">
+              <div class="k" data-i18n="metaTitrantConc">Titrant Conc.</div>
+              <div class="v" id="examTitrantConc">0.100 M</div>
+            </div>
+          </div>
+
+          <div class="param-grid" style="margin-bottom:12px;">
+            <div class="field full">
+              <label class="field-label" for="selExamIndicator" data-i18n="lblIndicator">Colorimetric Indicator</label>
+              <select id="selExamIndicator" class="input-ctrl"></select>
+            </div>
+          </div>
+
+          <div style="margin-bottom:10px;">
+            <label class="toggle-item">
+              <input type="checkbox" id="chkExamHidePH" />
+              <span data-i18n="examHidePH">Exam Challenge: Hide pH Meter (Indicator Only)</span>
+            </label>
+          </div>
+
+          <!-- Trial Ledger -->
+          <table class="ledger-table">
+            <thead>
+              <tr>
+                <th data-i18n="colTrial">Trial</th>
+                <th data-i18n="colVol">Endpoint Vol (mL)</th>
+                <th data-i18n="colPH">pH</th>
+                <th data-i18n="colInd">Indicator</th>
+              </tr>
+            </thead>
+            <tbody id="trialTableBody">
+              <tr><td colspan="4" style="text-align:center; color:var(--text-light);" data-i18n="noTrials">Click "Record Reading" at your endpoint to log Trial 1 (Rough).</td></tr>
+            </tbody>
+          </table>
+
+          <div style="display:flex; justify-content:space-between; align-items:center; font-size:12.5px; margin-bottom:10px; padding:6px 8px; background:var(--bg-subtle); border-radius:6px; border:1px solid var(--border);">
+            <span data-i18n="meanConcordant">Mean Concordant Volume:</span>
+            <strong style="font-family:var(--font-mono); color:var(--accent);" id="meanVolDisplay">-- mL</strong>
+          </div>
+
+          <!-- Molarity Submission -->
+          <label class="field-label" for="inpCalcMolarity" data-i18n="lblSubmitMolarity">Your Calculated Unknown Molarity (mol/L)</label>
+          <div class="submit-row">
+            <input type="number" id="inpCalcMolarity" class="input-ctrl" step="0.0001" min="0" max="1" placeholder="e.g. 0.1145" />
+            <button class="btn btn-primary" id="btnSubmitExam" style="flex:0 0 auto;" data-i18n="btnSubmit">Submit</button>
+          </div>
+
+          <div id="examFeedback" class="feedback-box hidden"></div>
+        </div>
+      </div>
+
+      <!-- RECORDED DATA LEDGER (EXPLORE MODE) -->
+      <div class="card" id="panelExploreLedger">
+        <div class="card-header">
+          <span class="card-title" data-i18n="ledgerTitle">Recorded Lab Readings</span>
+          <button class="btn" id="btnClearLedger" style="flex:0 0 auto; min-height:26px; padding:2px 8px; font-size:11.5px;" data-i18n="btnClear">Clear</button>
+        </div>
+        <div class="card-body" style="max-height:170px; overflow-y:auto;">
+          <table class="ledger-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th data-i18n="colVol">Volume (mL)</th>
+                <th data-i18n="colPH">pH</th>
+                <th>dpH/dV</th>
+              </tr>
+            </thead>
+            <tbody id="exploreLedgerBody">
+              <tr><td colspan="4" style="text-align:center; color:var(--text-light);" data-i18n="noReadings">No readings logged yet.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    /* =====================================================================
+       1. ZERO-CODE JSON LOCALIZATION (i18n) — EN, TE, HI, ES
+       ===================================================================== */
+    const I18N = {
+      en: {
+        appTitle: "Precision Titration & pH Bench",
+        appSubtitle: "Offline-First Exact Charge-Balance Chemistry Simulator",
+        modeExplore: "Explore Mode",
+        modeExam: "Exam Practical",
+        benchTitle: "Interactive Titration Apparatus",
+        oledPH: "pH Meter",
+        oledVol: "Burette Dispensed",
+        oledTemp: "Temperature",
+        stopcockFlow: "Stopcock Valve:",
+        flowClosed: "Closed",
+        flowSlow: "Slow Drop",
+        flowFast: "Fast Drop",
+        flowStream: "Stream",
+        btnHalfDrop: "+½ Drop (0.025 mL)",
+        btnOneDrop: "+1 Drop (0.05 mL)",
+        btnPour: "Hold to Pour",
+        btnRecord: "Record Reading",
+        btnReset: "Rinse & Refill",
+        togglePhMeter: "pH Meter Probe ON",
+        toggleNoise: "Realistic Instrument Noise (±0.02 pH)",
+        curveTitle: "Live Titration Curve",
+        toggleDeriv: "1st Derivative (dpH/dV)",
+        toggleIdeal: "Ideal Reference",
+        legendLive: "Live pH",
+        legendDeriv: "dpH/dV",
+        legendIndBand: "Indicator Band",
+        speciesTitle: "Live Molecular Species Distribution",
+        configTitle: "Reagent & Indicator Configuration",
+        lblSystem: "Analyte / Titrant System",
+        lblIndicator: "Colorimetric Indicator",
+        lblAnalyteConc: "Analyte Conc. (M)",
+        lblAnalyteVol: "Analyte Vol. (mL)",
+        lblTitrantConc: "Titrant Conc. (M)",
+        examTitle: "Exam Practical: Unknown Molarity",
+        btnNewUnknown: "New Unknown Sample",
+        examInstructions: "Determine the hidden analyte molarity by titrating to the equivalence point. Log 3 trials, compute the mean concordant volume, and submit your calculated molarity.",
+        metaSystem: "System",
+        metaAnalyteVol: "Analyte Vol.",
+        metaTitrantConc: "Titrant Conc.",
+        examHidePH: "Exam Challenge: Hide pH Meter (Indicator Only)",
+        colTrial: "Trial",
+        colVol: "Volume (mL)",
+        colPH: "pH",
+        colInd: "Indicator",
+        noTrials: "Click 'Record Reading' at your endpoint to log Trial 1 (Rough).",
+        meanConcordant: "Mean Concordant Volume:",
+        lblSubmitMolarity: "Your Calculated Unknown Molarity (mol/L)",
+        btnSubmit: "Submit",
+        ledgerTitle: "Recorded Lab Readings",
+        btnClear: "Clear",
+        noReadings: "No readings logged yet.",
+        sysStrongAcid: "Strong Acid + Strong Base (HCl + NaOH)",
+        sysWeakAcid: "Weak Acid + Strong Base (Acetic Acid CH₃COOH + NaOH)",
+        sysDiprotic: "Diprotic Acid + Strong Base (Maleic Acid H₂C₄H₂O₄ + NaOH)",
+        sysWeakBase: "Weak Base + Strong Acid (Ammonia NH₃ + HCl)",
+        indPhen: "Phenolphthalein (pH 8.2–10.0, Colorless → Pink)",
+        indBtb: "Bromothymol Blue (pH 6.0–7.6, Yellow → Blue)",
+        indMo: "Methyl Orange (pH 3.1–4.4, Red → Yellow)",
+        indUniv: "Universal Indicator (pH 1–14 Full Spectrum)",
+        loupeTitle: "MENISCUS 5×",
+        toastRecorded: "Reading recorded to lab ledger.",
+        toastReset: "Flask rinsed & burette refilled to 0.00 mL.",
+        toastNewSample: "New unknown sample generated.",
+        toastInvalidNum: "Enter a valid positive molarity (e.g., 0.1125).",
+        trialRough: "Trial 1 (Rough)",
+        trial2: "Trial 2",
+        trial3: "Trial 3",
+        fbTrue: "True Molarity",
+        fbCalc: "Your Value",
+        fbErr: "Percent Error",
+        fbExcellent: "Excellent analytical precision! Your titration endpoint and stoichiometry are within lab-grade tolerance.",
+        fbOvershoot: "Your calculated molarity is high — you likely overshot the equivalence point by adding excess titrant.",
+        fbUndershoot: "Your calculated molarity is low — you stopped before reaching the true equivalence point.",
+        fbWrongInd: "Diagnostic: Your chosen indicator transition band does not align well with this system's equivalence pH. Try an indicator whose pK_In sits on the steep cliff!"
+      },
+      te: {
+        appTitle: "ఖచ్చితమైన టైట్రేషన్ & pH బెంచ్",
+        appSubtitle: "ఆఫ్‌లైన్-ఫస్ట్ ఎగ్జాక్ట్ ఛార్జ్-బ్యాలెన్స్ కెమిస్ట్రీ సిమ్యులేటర్",
+        modeExplore: "అన్వేషణ మోడ్",
+        modeExam: "పరీక్షా ప్రాక్టికల్",
+        benchTitle: "ఇంటరాక్టివ్ టైట్రేషన్ పరికరాలు",
+        oledPH: "pH మీటర్",
+        oledVol: "బ్యూరెట్ పరిమాణం",
+        oledTemp: "ఉష్ణోగ్రత",
+        stopcockFlow: "స్టాప్‌కాక్ వాల్వ్:",
+        flowClosed: "మూసివేయి",
+        flowSlow: "నెమ్మది చుక్క",
+        flowFast: "వేగవంత చుక్క",
+        flowStream: "ధార",
+        btnHalfDrop: "+½ చుక్క (0.025 mL)",
+        btnOneDrop: "+1 చుక్క (0.05 mL)",
+        btnPour: "నొక్కి పోయండి",
+        btnRecord: "రీడింగ్ నమోదు",
+        btnReset: "కడిగి నింపండి",
+        togglePhMeter: "pH మీటర్ ప్రోబ్ ఆన్",
+        toggleNoise: "సహజ పరికర శబ్దం (±0.02 pH)",
+        curveTitle: "లైవ్ టైట్రేషన్ గ్రాఫ్",
+        toggleDeriv: "1వ డెరివేటివ్ (dpH/dV)",
+        toggleIdeal: "ఆదర్శ వక్రం",
+        legendLive: "లైవ్ pH",
+        legendDeriv: "dpH/dV",
+        legendIndBand: "సూచిక పరిధి",
+        speciesTitle: "అణు జాతుల పంపిణీ (%)",
+        configTitle: "రియాజెంట్ & సూచిక ఎంపిక",
+        lblSystem: "అనలైట్ / టైట్రాంట్ వ్యవస్థ",
+        lblIndicator: "రంగు సూచిక (ఇండికేటర్)",
+        lblAnalyteConc: "అనలైట్ గాఢత (M)",
+        lblAnalyteVol: "అనలైట్ పరిమాణం (mL)",
+        lblTitrantConc: "టైట్రాంట్ గాఢత (M)",
+        examTitle: "పరీక్షా ప్రాక్టికల్: తెలియని మొలారిటీ",
+        btnNewUnknown: "కొత్త నమూనా",
+        examInstructions: "తెలియని అనలైట్ మొలారిటీని కనుగొనండి. 3 ట్రయల్స్ నమోదు చేసి, సగటు పరిమాణం నుండి మొలారిటీని లెక్కించి సమర్పించండి.",
+        metaSystem: "వ్యవస్థ",
+        metaAnalyteVol: "అనలైట్ పరిమాణం",
+        metaTitrantConc: "టైట్రాంట్ గాఢత",
+        examHidePH: "పరీక్ష సవాలు: pH మీటర్ దాచండి (సూచిక మాత్రమే)",
+        colTrial: "ట్రయల్",
+        colVol: "పరిమాణం (mL)",
+        colPH: "pH",
+        colInd: "సూచిక",
+        noTrials: "ట్రయల్ 1 నమోదు చేయడానికి 'రీడింగ్ నమోదు' నొక్కండి.",
+        meanConcordant: "సగటు ఖచ్చిత పరిమాణం:",
+        lblSubmitMolarity: "మీరు లెక్కించిన మొలారిటీ (mol/L)",
+        btnSubmit: "సమర్పించు",
+        ledgerTitle: "నమోదు చేసిన రీడింగ్స్",
+        btnClear: "క్లియర్",
+        noReadings: "ఇంకా రీడింగ్స్ నమోదు కాలేదు.",
+        sysStrongAcid: "బలమైన ఆమ్లం + బలమైన క్షారం (HCl + NaOH)",
+        sysWeakAcid: "బలహీన ఆమ్లం + బలమైన క్షారం (ఎసిటిక్ ఆమ్లం + NaOH)",
+        sysDiprotic: "డైప్రోటిక్ ఆమ్లం + బలమైన క్షారం (మాలిక్ ఆమ్లం + NaOH)",
+        sysWeakBase: "బలహీన క్షారం + బలమైన ఆమ్లం (అమ్మోనియా + HCl)",
+        indPhen: "ఫినాల్ఫ్తలీన్ (pH 8.2–10.0, రంగులేని → గులాబీ)",
+        indBtb: "బ్రోమోథైమోల్ బ్లూ (pH 6.0–7.6, పసుపు → నీలం)",
+        indMo: "మిథైల్ ఆరెంజ్ (pH 3.1–4.4, ఎరుపు → పసుపు)",
+        indUniv: "యూనివర్సల్ ఇండికేటర్ (pH 1–14)",
+        loupeTitle: "మెనిస్కస్ 5×",
+        toastRecorded: "రీడింగ్ నమోదు చేయబడింది.",
+        toastReset: "ఫ్లాస్క్ కడిగి బ్యూరెట్ 0.00 mL కి నింపబడింది.",
+        toastNewSample: "కొత్త తెలియని నమూనా సిద్ధమైంది.",
+        toastInvalidNum: "సరైన మొలారిటీ సంఖ్యను నమోదు చేయండి.",
+        trialRough: "ట్రయల్ 1 (రఫ్)",
+        trial2: "ట్రయల్ 2",
+        trial3: "ట్రయల్ 3",
+        fbTrue: "నిజమైన మొలారిటీ",
+        fbCalc: "మీ విలువ",
+        fbErr: "శాతం లోపం",
+        fbExcellent: "అద్భుతమైన ఖచ్చితత్వం! మీ టైట్రేషన్ మరియు గణన సరిగ్గా ఉన్నాయి.",
+        fbOvershoot: "మీ విలువ ఎక్కువగా ఉంది — మీరు సమానత్వ బిందువును దాటి ఎక్కువ టైట్రాంట్ కలిపారు.",
+        fbUndershoot: "మీ విలువ తక్కువగా ఉంది — సమానత్వ బిందువుకు ముందే ఆపారు.",
+        fbWrongInd: "సూచన: మీరు ఎంచుకున్న సూచిక ఈ వ్యవస్థ సమానత్వ pH తో సరిపోలడం లేదు."
+      },
+      hi: {
+        appTitle: "सटीक टाइट्रेशन एवं pH बेंच",
+        appSubtitle: "ऑफ़लाइन-फ़र्स्ट सटीक चार्ज-बैलेंस रसायन विज्ञान सिम्युलेटर",
+        modeExplore: "एक्सप्लोर मोड",
+        modeExam: "परीक्षा प्रैक्टिकल",
+        benchTitle: "इंटरैक्टिव टाइट्रेशन उपकरण",
+        oledPH: "pH मीटर",
+        oledVol: "ब्यूरेट आयतन",
+        oledTemp: "तापमान",
+        stopcockFlow: "स्टॉपकॉक वाल्व:",
+        flowClosed: "बंद",
+        flowSlow: "धीमी बूँद",
+        flowFast: "तेज़ बूँद",
+        flowStream: "धार",
+        btnHalfDrop: "+½ बूँद (0.025 mL)",
+        btnOneDrop: "+1 बूँद (0.05 mL)",
+        btnPour: "दबाकर डालें",
+        btnRecord: "रीडिंग दर्ज करें",
+        btnReset: "धोएं व भरें",
+        togglePhMeter: "pH मीटर प्रोब चालू",
+        toggleNoise: "यथार्थवादी उपकरण शोर (±0.02 pH)",
+        curveTitle: "लाइव टाइट्रेशन वक्र",
+        toggleDeriv: "प्रथम अवकलज (dpH/dV)",
+        toggleIdeal: "आदर्श संदर्भ",
+        legendLive: "लाइव pH",
+        legendDeriv: "dpH/dV",
+        legendIndBand: "सूचक क्षेत्र",
+        speciesTitle: "लाइव आणविक प्रजाति वितरण",
+        configTitle: "अभिकर्मक और सूचक सेटिंग",
+        lblSystem: "एनालाइट / टाइट्रेंट प्रणाली",
+        lblIndicator: "रंग सूचक (इंडिकेटर)",
+        lblAnalyteConc: "एनालाइट सांद्रता (M)",
+        lblAnalyteVol: "एनालाइट आयतन (mL)",
+        lblTitrantConc: "टाइट्रेंट सांद्रता (M)",
+        examTitle: "परीक्षा प्रैक्टिकल: अज्ञात मोलरता",
+        btnNewUnknown: "नया अज्ञात नमूना",
+        examInstructions: "तुल्यता बिंदु तक टाइट्रेट करके छिपी हुई मोलरता ज्ञात करें। 3 ट्रायल दर्ज करें और अपनी गणना की गई मोलरता सबमिट करें।",
+        metaSystem: "प्रणाली",
+        metaAnalyteVol: "एनालाइट आयतन",
+        metaTitrantConc: "टाइट्रेंट सांद्रता",
+        examHidePH: "परीक्षा चुनौती: pH मीटर छिपाएँ (केवल सूचक)",
+        colTrial: "ट्रायल",
+        colVol: "आयतन (mL)",
+        colPH: "pH",
+        colInd: "सूचक",
+        noTrials: "ट्रायल 1 दर्ज करने के लिए 'रीडिंग दर्ज करें' दबाएँ।",
+        meanConcordant: "औसत संगत आयतन:",
+        lblSubmitMolarity: "आपकी गणना की गई मोलरता (mol/L)",
+        btnSubmit: "सबमिट करें",
+        ledgerTitle: "दर्ज की गई रीडिंग",
+        btnClear: "साफ़ करें",
+        noReadings: "अभी तक कोई रीडिंग दर्ज नहीं की गई।",
+        sysStrongAcid: "प्रबल अम्ल + प्रबल क्षार (HCl + NaOH)",
+        sysWeakAcid: "दुर्बल अम्ल + प्रबल क्षार (एसिटिक अम्ल + NaOH)",
+        sysDiprotic: "द्विप्रोटिक अम्ल + प्रबल क्षार (मेलिक अम्ल + NaOH)",
+        sysWeakBase: "दुर्बल क्षार + प्रबल अम्ल (अमोनिया + HCl)",
+        indPhen: "फिनॉल्फ्थेलिन (pH 8.2–10.0, रंगहीन → गुलाबी)",
+        indBtb: "ब्रोमोथाइमोल ब्लू (pH 6.0–7.6, पीला → नीला)",
+        indMo: "मेथिल ऑरेंज (pH 3.1–4.4, लाल → पीला)",
+        indUniv: "यूनिवर्सल इंडिकेटर (pH 1–14)",
+        loupeTitle: "मेनिस्कस 5×",
+        toastRecorded: "रीडिंग लैब तालिका में दर्ज हुई।",
+        toastReset: "फ्लास्क साफ़ किया गया और ब्यूरेट 0.00 mL पर भरा गया।",
+        toastNewSample: "नया अज्ञात नमूना तैयार किया गया।",
+        toastInvalidNum: "कृपया एक मान्य सकारात्मक मोलरता दर्ज करें।",
+        trialRough: "ट्रायल 1 (रफ़)",
+        trial2: "ट्रायल 2",
+        trial3: "ट्रायल 3",
+        fbTrue: "वास्तविक मोलरता",
+        fbCalc: "आपका मान",
+        fbErr: "प्रतिशत त्रुटि",
+        fbExcellent: "उत्कृष्ट सटीकता! आपका अंत बिंदु और गणना प्रयोगशाला मानक के भीतर हैं।",
+        fbOvershoot: "आपका मान अधिक है — आपने संभवतः तुल्यता बिंदु से अधिक टाइट्रेंट डाल दिया।",
+        fbUndershoot: "आपका मान कम है — आप तुल्यता बिंदु से पहले ही रुक गए।",
+        fbWrongInd: "सुझाव: चुना गया सूचक इस प्रणाली के तुल्यता pH से मेल नहीं खाता।"
+      },
+      es: {
+        appTitle: "Banco de Titulación y pH de Precisión",
+        appSubtitle: "Simulador Químico Offline de Balance de Carga Exacto",
+        modeExplore: "Modo Exploración",
+        modeExam: "Práctica de Examen",
+        benchTitle: "Aparato de Titulación Interactivo",
+        oledPH: "Medidor de pH",
+        oledVol: "Volumen Bureta",
+        oledTemp: "Temperatura",
+        stopcockFlow: "Llave de Paso:",
+        flowClosed: "Cerrada",
+        flowSlow: "Gota Lenta",
+        flowFast: "Gota Rápida",
+        flowStream: "Chorro",
+        btnHalfDrop: "+½ Gota (0.025 mL)",
+        btnOneDrop: "+1 Gota (0.05 mL)",
+        btnPour: "Mantener p/ Verter",
+        btnRecord: "Registrar Lectura",
+        btnReset: "Enjuagar y Rellenar",
+        togglePhMeter: "Sonda de pH ACTIVADA",
+        toggleNoise: "Ruido Instrumental Realista (±0.02 pH)",
+        curveTitle: "Curva de Titulación en Vivo",
+        toggleDeriv: "1.ª Derivada (dpH/dV)",
+        toggleIdeal: "Curva Ideal",
+        legendLive: "pH en Vivo",
+        legendDeriv: "dpH/dV",
+        legendIndBand: "Banda Indicador",
+        speciesTitle: "Distribución de Especies Moleculares",
+        configTitle: "Configuración de Reactivos e Indicador",
+        lblSystem: "Sistema Analito / Titulante",
+        lblIndicator: "Indicador Colorimétrico",
+        lblAnalyteConc: "Conc. Analito (M)",
+        lblAnalyteVol: "Vol. Analito (mL)",
+        lblTitrantConc: "Conc. Titulante (M)",
+        examTitle: "Práctica de Examen: Molaridad Desconocida",
+        btnNewUnknown: "Nueva Muestra",
+        examInstructions: "Determina la molaridad oculta titulando hasta el punto de equivalencia. Registra 3 ensayos y envía tu molaridad calculada.",
+        metaSystem: "Sistema",
+        metaAnalyteVol: "Vol. Analito",
+        metaTitrantConc: "Conc. Titulante",
+        examHidePH: "Desafío: Ocultar Medidor pH (Solo Indicador)",
+        colTrial: "Ensayo",
+        colVol: "Volumen (mL)",
+        colPH: "pH",
+        colInd: "Indicador",
+        noTrials: "Pulsa 'Registrar Lectura' en el punto final para el Ensayo 1.",
+        meanConcordant: "Volumen Concordante Medio:",
+        lblSubmitMolarity: "Tu Molaridad Calculada (mol/L)",
+        btnSubmit: "Enviar",
+        ledgerTitle: "Lecturas Registradas",
+        btnClear: "Limpiar",
+        noReadings: "Sin lecturas registradas.",
+        sysStrongAcid: "Ácido Fuerte + Base Fuerte (HCl + NaOH)",
+        sysWeakAcid: "Ácido Débil + Base Fuerte (Ácido Acético + NaOH)",
+        sysDiprotic: "Ácido Diprótico + Base Fuerte (Ácido Maleico + NaOH)",
+        sysWeakBase: "Base Débil + Ácido Fuerte (Amoníaco + HCl)",
+        indPhen: "Fenolftaleína (pH 8.2–10.0, Incoloro → Rosa)",
+        indBtb: "Azul de Bromotimol (pH 6.0–7.6, Amarillo → Azul)",
+        indMo: "Naranja de Metilo (pH 3.1–4.4, Rojo → Amarillo)",
+        indUniv: "Indicador Universal (pH 1–14)",
+        loupeTitle: "MENISCO 5×",
+        toastRecorded: "Lectura guardada en el registro.",
+        toastReset: "Matraz enjuagado y bureta rellenada a 0.00 mL.",
+        toastNewSample: "Nueva muestra desconocida generada.",
+        toastInvalidNum: "Introduce una molaridad positiva válida.",
+        trialRough: "Ensayo 1 (Aprox)",
+        trial2: "Ensayo 2",
+        trial3: "Ensayo 3",
+        fbTrue: "Molaridad Real",
+        fbCalc: "Tu Valor",
+        fbErr: "Error Porcentual",
+        fbExcellent: "¡Excelente precisión analítica! Tu punto final y estequiometría están dentro de la tolerancia.",
+        fbOvershoot: "Tu molaridad es alta: probablemente te pasaste del punto de equivalencia.",
+        fbUndershoot: "Tu molaridad es baja: te detuviste antes del punto de equivalencia.",
+        fbWrongInd: "Diagnóstico: La banda de viraje de tu indicador no coincide con el pH de equivalencia."
+      }
+    };
+
+    /* =====================================================================
+       2. EXACT CHEMISTRY KERNEL (CHARGE-BALANCE SOLVER — NO APPROXIMATIONS)
+       ===================================================================== */
+    const ChemistryKernel = (() => {
+      const KW = 1.0e-14;
+
+      const SYSTEMS = {
+        strong_acid: {
+          id: "strong_acid",
+          i18nKey: "sysStrongAcid",
+          short: "HCl + NaOH",
+          stoichRatio: 1, // moles titrant per mole analyte at primary equivalence
+          titrantType: "base",
+          speciesNames: ["H⁺ (excess)", "Cl⁻ (spectator)"],
+          speciesColors: ["#ef4444", "#64748b"]
+        },
+        weak_acid: {
+          id: "weak_acid",
+          i18nKey: "sysWeakAcid",
+          short: "CH₃COOH + NaOH",
+          pKa: 4.756,
+          Ka: Math.pow(10, -4.756),
+          stoichRatio: 1,
+          titrantType: "base",
+          speciesNames: ["CH₃COOH", "CH₃COO⁻"],
+          speciesColors: ["#f59e0b", "#0284c7"]
+        },
+        diprotic_acid: {
+          id: "diprotic_acid",
+          i18nKey: "sysDiprotic",
+          short: "H₂C₄H₂O₄ + NaOH",
+          pKa1: 1.92,
+          pKa2: 6.23,
+          Ka1: Math.pow(10, -1.92),
+          Ka2: Math.pow(10, -6.23),
+          stoichRatio: 2, // 2nd equivalence point is full neutralization
+          titrantType: "base",
+          speciesNames: ["H₂A", "HA⁻", "A²⁻"],
+          speciesColors: ["#ef4444", "#f59e0b", "#0284c7"]
+        },
+        weak_base: {
+          id: "weak_base",
+          i18nKey: "sysWeakBase",
+          short: "NH₃ + HCl",
+          pKb: 4.75,
+          pKa: 9.25,
+          Ka: Math.pow(10, -9.25),
+          stoichRatio: 1,
+          titrantType: "acid",
+          speciesNames: ["NH₄⁺", "NH₃"],
+          speciesColors: ["#0284c7", "#8b5cf6"]
+        }
+      };
+
+      const INDICATORS = {
+        phenolphthalein: {
+          id: "phenolphthalein",
+          i18nKey: "indPhen",
+          pKIn: 9.3,
+          low: 8.2,
+          high: 10.0,
+          bandColor: "rgba(219, 39, 119, 0.20)",
+          bandBorder: "#db2777",
+          // Colorless (water) to vivid magenta-pink
+          getColor(pH) {
+            const alpha = 1 / (1 + Math.pow(10, this.pKIn - pH));
+            // Subtle water tint when alpha=0, vivid magenta when alpha=1
+            const r = Math.round(240 + (225 - 240) * alpha);
+            const g = Math.round(246 + (29 - 246) * alpha);
+            const b = Math.round(250 + (125 - 250) * alpha);
+            const a = 0.22 + 0.62 * alpha;
+            return { r, g, b, a, css: `rgba(${r},${g},${b},${a.toFixed(3)})` };
+          },
+          getEndpointColor() {
+            return { r: 225, g: 29, b: 125, a: 0.78 };
+          }
+        },
+        bromothymol_blue: {
+          id: "bromothymol_blue",
+          i18nKey: "indBtb",
+          pKIn: 7.1,
+          low: 6.0,
+          high: 7.6,
+          bandColor: "rgba(16, 185, 129, 0.20)",
+          bandBorder: "#059669",
+          // Yellow -> Green -> Royal Blue
+          getColor(pH) {
+            const alpha = 1 / (1 + Math.pow(10, this.pKIn - pH));
+            let r, g, b;
+            if (alpha < 0.5) {
+              const t = alpha * 2;
+              r = Math.round(245 + (16 - 245) * t);
+              g = Math.round(208 + (163 - 208) * t);
+              b = Math.round(18 + (100 - 18) * t);
+            } else {
+              const t = (alpha - 0.5) * 2;
+              r = Math.round(16 + (29 - 16) * t);
+              g = Math.round(163 + (78 - 163) * t);
+              b = Math.round(100 + (216 - 100) * t);
+            }
+            const a = 0.52;
+            return { r, g, b, a, css: `rgba(${r},${g},${b},${a})` };
+          },
+          getEndpointColor() {
+            return { r: 29, g: 78, b: 216, a: 0.75 };
+          }
+        },
+        methyl_orange: {
+          id: "methyl_orange",
+          i18nKey: "indMo",
+          pKIn: 3.7,
+          low: 3.1,
+          high: 4.4,
+          bandColor: "rgba(249, 115, 22, 0.22)",
+          bandBorder: "#ea580c",
+          // Crimson-red -> Orange -> Golden-yellow
+          getColor(pH) {
+            const alpha = 1 / (1 + Math.pow(10, this.pKIn - pH));
+            let r, g, b;
+            if (alpha < 0.5) {
+              const t = alpha * 2;
+              r = Math.round(220 + (249 - 220) * t);
+              g = Math.round(38 + (115 - 38) * t);
+              b = Math.round(38 + (22 - 38) * t);
+            } else {
+              const t = (alpha - 0.5) * 2;
+              r = Math.round(249 + (250 - 249) * t);
+              g = Math.round(115 + (204 - 115) * t);
+              b = Math.round(22 + (21 - 22) * t);
+            }
+            const a = 0.55;
+            return { r, g, b, a, css: `rgba(${r},${g},${b},${a})` };
+          },
+          getEndpointColor() {
+            return { r: 220, g: 38, b: 38, a: 0.75 };
+          }
+        },
+        universal: {
+          id: "universal",
+          i18nKey: "indUniv",
+          pKIn: 7.0,
+          low: 1.0,
+          high: 14.0,
+          bandColor: "rgba(148, 163, 184, 0.14)",
+          bandBorder: "#64748b",
+          getColor(pH) {
+            const stops = [
+              { p: 1, r: 220, g: 38, b: 38 },
+              { p: 3, r: 249, g: 115, b: 22 },
+              { p: 5, r: 250, g: 204, b: 21 },
+              { p: 7, r: 34, g: 197, b: 94 },
+              { p: 9, r: 6, g: 182, b: 212 },
+              { p: 11, r: 59, g: 130, b: 246 },
+              { p: 13, r: 124, g: 58, b: 237 }
+            ];
+            const clamped = Math.max(1, Math.min(13, pH));
+            let s0 = stops[0], s1 = stops[stops.length - 1];
+            for (let i = 0; i < stops.length - 1; i++) {
+              if (clamped >= stops[i].p && clamped <= stops[i + 1].p) {
+                s0 = stops[i];
+                s1 = stops[i + 1];
+                break;
+              }
+            }
+            const t = (clamped - s0.p) / (s1.p - s0.p || 1);
+            const r = Math.round(s0.r + (s1.r - s0.r) * t);
+            const g = Math.round(s0.g + (s1.g - s0.g) * t);
+            const b = Math.round(s0.b + (s1.b - s0.b) * t);
+            return { r, g, b, a: 0.56, css: `rgba(${r},${g},${b},0.56)` };
+          },
+          getEndpointColor() {
+            return { r: 124, g: 58, b: 237, a: 0.72 };
+          }
+        }
+      };
+
+      /**
+       * Exact Charge-Balance Function f(pH) = sum(cations) - sum(anions)
+       * Strictly monotonically decreasing with pH for all 4 systems.
+       */
+      function chargeBalance(pH, systemId, Ca, Ct) {
+        const H = Math.pow(10, -pH);
+        const OH = KW / H;
+        const sys = SYSTEMS[systemId];
+
+        if (systemId === "strong_acid") {
+          // [H+] + [Na+] = [OH-] + [Cl-]
+          return H + Ct - OH - Ca;
+        }
+        if (systemId === "weak_acid") {
+          // [H+] + [Na+] = [OH-] + Ca * alpha1
+          const alpha1 = sys.Ka / (H + sys.Ka);
+          return H + Ct - OH - Ca * alpha1;
+        }
+        if (systemId === "diprotic_acid") {
+          // [H+] + [Na+] = [OH-] + Ca * (alpha1 + 2*alpha2)
+          const D = H * H + sys.Ka1 * H + sys.Ka1 * sys.Ka2;
+          const alpha1 = (sys.Ka1 * H) / D;
+          const alpha2 = (sys.Ka1 * sys.Ka2) / D;
+          return H + Ct - OH - Ca * (alpha1 + 2 * alpha2);
+        }
+        if (systemId === "weak_base") {
+          // [H+] + [NH4+] = [OH-] + [Cl-]
+          const alpha0 = H / (H + sys.Ka);
+          return H + Ca * alpha0 - OH - Ct;
+        }
+        return 0;
+      }
+
+      /**
+       * High-precision bisection solver over pH in [-0.5, 14.5] (tolerance 1e-10).
+       */
+      function solvePH(systemId, Ma, Va, Mt, Vt) {
+        const Vtot = Math.max(1e-9, Va + Vt);
+        const Ca = (Ma * Va) / Vtot;
+        const Ct = (Mt * Vt) / Vtot;
+
+        let lo = -0.5;
+        let hi = 14.5;
+        for (let i = 0; i < 46; i++) {
+          const mid = 0.5 * (lo + hi);
+          const fMid = chargeBalance(mid, systemId, Ca, Ct);
+          if (fMid > 0) {
+            lo = mid;
+          } else {
+            hi = mid;
+          }
+          if (hi - lo < 1e-10) break;
+        }
+        return 0.5 * (lo + hi);
+      }
+
+      /**
+       * Exact fractional abundances (alpha_0, alpha_1, alpha_2) at given pH.
+       */
+      function getSpeciesFractions(systemId, pH, Ma, Va, Mt, Vt) {
+        const H = Math.pow(10, -pH);
+        const sys = SYSTEMS[systemId];
+
+        if (systemId === "strong_acid") {
+          const Vtot = Va + Vt;
+          const nH = Math.max(0, Ma * Va - Mt * Vt);
+          const nCl = Ma * Va;
+          const fracH = nCl > 0 ? Math.min(1, nH / nCl) : 0;
+          return [
+            { name: sys.speciesNames[0], value: fracH, color: sys.speciesColors[0] },
+            { name: sys.speciesNames[1], value: 1 - fracH, color: sys.speciesColors[1] }
+          ];
+        }
+        if (systemId === "weak_acid") {
+          const alpha0 = H / (H + sys.Ka);
+          const alpha1 = sys.Ka / (H + sys.Ka);
+          return [
+            { name: sys.speciesNames[0], value: alpha0, color: sys.speciesColors[0] },
+            { name: sys.speciesNames[1], value: alpha1, color: sys.speciesColors[1] }
+          ];
+        }
+        if (systemId === "diprotic_acid") {
+          const D = H * H + sys.Ka1 * H + sys.Ka1 * sys.Ka2;
+          const a0 = (H * H) / D;
+          const a1 = (sys.Ka1 * H) / D;
+          const a2 = (sys.Ka1 * sys.Ka2) / D;
+          return [
+            { name: sys.speciesNames[0], value: a0, color: sys.speciesColors[0] },
+            { name: sys.speciesNames[1], value: a1, color: sys.speciesColors[1] },
+            { name: sys.speciesNames[2], value: a2, color: sys.speciesColors[2] }
+          ];
+        }
+        if (systemId === "weak_base") {
+          const a0 = H / (H + sys.Ka);
+          const a1 = sys.Ka / (H + sys.Ka);
+          return [
+            { name: sys.speciesNames[0], value: a0, color: sys.speciesColors[0] },
+            { name: sys.speciesNames[1], value: a1, color: sys.speciesColors[1] }
+          ];
+        }
+        return [];
+      }
+
+      /**
+       * First derivative dpH/dV via central finite difference.
+       */
+      function getDerivative(systemId, Ma, Va, Mt, Vt) {
+        const dV = 0.02;
+        const v1 = Math.max(0, Vt - dV);
+        const v2 = Vt + dV;
+        const p1 = solvePH(systemId, Ma, Va, Mt, v1);
+        const p2 = solvePH(systemId, Ma, Va, Mt, v2);
+        return (p2 - p1) / (v2 - v1);
+      }
+
+      /**
+       * Compute exact equivalence volume(s) and pH for diagnostics.
+       */
+      function getEquivalenceInfo(systemId, Ma, Va, Mt) {
+        const sys = SYSTEMS[systemId];
+        const vEq1 = (Ma * Va) / Mt;
+        const vEqFinal = vEq1 * sys.stoichRatio;
+        const pHEq = solvePH(systemId, Ma, Va, Mt, vEqFinal);
+        return { vEq1, vEqFinal, pHEq };
+      }
+
+      return {
+        SYSTEMS,
+        INDICATORS,
+        solvePH,
+        getSpeciesFractions,
+        getDerivative,
+        getEquivalenceInfo
+      };
+    })();
+
+    /* =====================================================================
+       3. APPLICATION STATE
+       ===================================================================== */
+    const state = {
+      lang: "en",
+      mode: "explore", // "explore" | "exam"
+      systemId: "weak_acid",
+      indicatorId: "phenolphthalein",
+      analyteConc: 0.100, // M
+      analyteVol: 25.0,   // mL
+      titrantConc: 0.100, // M
+      volumeAdded: 0.0,   // mL (0 to 50.00)
+      maxBurette: 50.0,
+
+      // Instrument settings
+      phMeterOn: true,
+      noiseOn: false,
+      showDerivative: false,
+      showIdeal: false,
+      flowRate: 0, // 0=closed, 1=slow, 2=fast, 3=stream
+      isPouring: false,
+
+      // Live computed values
+      truePH: 2.88,
+      displayPH: 2.88,
+      lastNoise: 0,
+      dpHdV: 0,
+      tracePoints: [], // {v, ph, d}
+
+      // Animation entities
+      drops: [],
+      plumes: [],
+      ripples: [],
+      stirAngle: 0,
+      valveAngle: 0, // 0 = closed (horizontal), PI/2 = open (vertical)
+      dropTimer: 0,
+
+      // Ledgers & Exam Mode
+      exploreLedger: [],
+      exam: {
+        systemId: "weak_acid",
+        trueConc: 0.118,
+        analyteVol: 25.0,
+        titrantConc: 0.100,
+        hidePH: false,
+        trials: [] // {label, vol, ph, indId}
+      },
+
+      // Hover state for plot
+      plotHoverX: null
+    };
+
+    /* =====================================================================
+       4. DOM REFERENCES & I18N HELPERS
+       ===================================================================== */
+    const dom = {
+      benchCanvas: document.getElementById("benchCanvas"),
+      plotCanvas: document.getElementById("plotCanvas"),
+      oledPHVal: document.getElementById("oledPHVal"),
+      oledVolVal: document.getElementById("oledVolVal"),
+      oledTempVal: document.getElementById("oledTempVal"),
+      systemBadge: document.getElementById("systemBadge"),
+      totalVolBadge: document.getElementById("totalVolBadge"),
+      speciesTrack: document.getElementById("speciesTrack"),
+      speciesLegend: document.getElementById("speciesLegend"),
+      hoverReadout: document.getElementById("hoverReadout"),
+      indSwatch: document.getElementById("indSwatch"),
+
+      langSelect: document.getElementById("langSelect"),
+      tabExplore: document.getElementById("tabExplore"),
+      tabExam: document.getElementById("tabExam"),
+      panelExplore: document.getElementById("panelExplore"),
+      panelExam: document.getElementById("panelExam"),
+      panelExploreLedger: document.getElementById("panelExploreLedger"),
+      wrapIdealCurve: document.getElementById("wrapIdealCurve"),
+
+      selSystem: document.getElementById("selSystem"),
+      selIndicator: document.getElementById("selIndicator"),
+      selExamIndicator: document.getElementById("selExamIndicator"),
+      rngAnalyteConc: document.getElementById("rngAnalyteConc"),
+      rngAnalyteVol: document.getElementById("rngAnalyteVol"),
+      rngTitrantConc: document.getElementById("rngTitrantConc"),
+      valAnalyteConc: document.getElementById("valAnalyteConc"),
+      valAnalyteVol: document.getElementById("valAnalyteVol"),
+      valTitrantConc: document.getElementById("valTitrantConc"),
+
+      chkPhMeter: document.getElementById("chkPhMeter"),
+      chkNoise: document.getElementById("chkNoise"),
+      chkDerivative: document.getElementById("chkDerivative"),
+      chkIdeal: document.getElementById("chkIdeal"),
+      chkExamHidePH: document.getElementById("chkExamHidePH"),
+
+      flowSelector: document.getElementById("flowSelector"),
+      btnHalfDrop: document.getElementById("btnHalfDrop"),
+      btnOneDrop: document.getElementById("btnOneDrop"),
+      btnOneMl: document.getElementById("btnOneMl"),
+      btnFiveMl: document.getElementById("btnFiveMl"),
+      btnPour: document.getElementById("btnPour"),
+      btnRecord: document.getElementById("btnRecord"),
+      btnReset: document.getElementById("btnReset"),
+      btnClearLedger: document.getElementById("btnClearLedger"),
+
+      examSystemName: document.getElementById("examSystemName"),
+      examAnalyteVol: document.getElementById("examAnalyteVol"),
+      examTitrantConc: document.getElementById("examTitrantConc"),
+      btnNewUnknown: document.getElementById("btnNewUnknown"),
+      trialTableBody: document.getElementById("trialTableBody"),
+      meanVolDisplay: document.getElementById("meanVolDisplay"),
+      inpCalcMolarity: document.getElementById("inpCalcMolarity"),
+      btnSubmitExam: document.getElementById("btnSubmitExam"),
+      examFeedback: document.getElementById("examFeedback"),
+      exploreLedgerBody: document.getElementById("exploreLedgerBody"),
+      toast: document.getElementById("toast")
+    };
+
+    function t(key) {
+      return (I18N[state.lang] && I18N[state.lang][key]) || I18N.en[key] || key;
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      dom.toast.textContent = msg;
+      dom.toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => dom.toast.classList.remove("show"), 2200);
+    }
+
+    function getActiveParams() {
+      if (state.mode === "exam") {
+        return {
+          systemId: state.exam.systemId,
+          Ma: state.exam.trueConc,
+          Va: state.exam.analyteVol,
+          Mt: state.exam.titrantConc
+        };
+      }
+      return {
+        systemId: state.systemId,
+        Ma: state.analyteConc,
+        Va: state.analyteVol,
+        Mt: state.titrantConc
+      };
+    }
+
+    function populateDropdowns() {
+      const sysVal = state.systemId;
+      dom.selSystem.innerHTML = "";
+      Object.values(ChemistryKernel.SYSTEMS).forEach(s => {
+        const opt = document.createElement("option");
+        opt.value = s.id;
+        opt.textContent = t(s.i18nKey);
+        dom.selSystem.appendChild(opt);
+      });
+      dom.selSystem.value = sysVal;
+
+      const indVal = state.indicatorId;
+      [dom.selIndicator, dom.selExamIndicator].forEach(sel => {
+        sel.innerHTML = "";
+        Object.values(ChemistryKernel.INDICATORS).forEach(ind => {
+          const opt = document.createElement("option");
+          opt.value = ind.id;
+          opt.textContent = t(ind.i18nKey);
+          sel.appendChild(opt);
+        });
+        sel.value = indVal;
+      });
+    }
+
+    function applyTranslations() {
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.getAttribute("data-i18n");
+        el.textContent = t(key);
+      });
+      populateDropdowns();
+      renderExploreLedger();
+      renderTrialTable();
+      updateUIReadouts();
+    }
+
+    /* =====================================================================
+       5. SIMULATION LOGIC & STATE UPDATES
+       ===================================================================== */
+    function recomputeChemistry(recordPoint = false) {
+      const { systemId, Ma, Va, Mt } = getActiveParams();
+      const V = state.volumeAdded;
+
+      state.truePH = ChemistryKernel.solvePH(systemId, Ma, Va, Mt, V);
+      state.dpHdV = ChemistryKernel.getDerivative(systemId, Ma, Va, Mt, V);
+
+      if (state.noiseOn) {
+        state.lastNoise = (Math.random() - 0.5) * 0.04; // ±0.02 pH
+      } else {
+        state.lastNoise = 0;
+      }
+      state.displayPH = Math.max(0, Math.min(14, state.truePH + state.lastNoise));
+
+      if (recordPoint || state.tracePoints.length === 0) {
+        const last = state.tracePoints[state.tracePoints.length - 1];
+        if (!last || Math.abs(last.v - V) >= 0.02 || Math.abs(last.ph - state.truePH) >= 0.04) {
+          state.tracePoints.push({ v: V, ph: state.displayPH, d: state.dpHdV });
+        }
+      }
+
+      updateUIReadouts();
+      drawPlot();
+    }
+
+    function updateUIReadouts() {
+      const { systemId, Ma, Va, Mt } = getActiveParams();
+      const sys = ChemistryKernel.SYSTEMS[systemId];
+      const ind = ChemistryKernel.INDICATORS[state.indicatorId];
+
+      const phHidden = !state.phMeterOn || (state.mode === "exam" && state.exam.hidePH);
+      if (phHidden) {
+        dom.oledPHVal.textContent = "--.--";
+        dom.oledPHVal.classList.add("off");
+      } else {
+        dom.oledPHVal.textContent = state.displayPH.toFixed(2);
+        dom.oledPHVal.classList.remove("off");
+      }
+
+      dom.oledVolVal.textContent = `${state.volumeAdded.toFixed(2)} mL`;
+      dom.oledTempVal.textContent = "25.0 °C";
+      dom.systemBadge.textContent = sys.short;
+      dom.totalVolBadge.textContent = `V_total = ${(Va + state.volumeAdded).toFixed(2)} mL`;
+      dom.indSwatch.style.background = ind.bandColor;
+      dom.indSwatch.style.borderColor = ind.bandBorder;
+
+      // Update Molecular Species Bar
+      const fracs = ChemistryKernel.getSpeciesFractions(systemId, state.truePH, Ma, Va, Mt, state.volumeAdded);
+      dom.speciesTrack.innerHTML = "";
+      dom.speciesLegend.innerHTML = "";
+      fracs.forEach(sp => {
+        const pct = Math.max(0, Math.min(100, sp.value * 100));
+        const seg = document.createElement("div");
+        seg.className = "species-seg";
+        seg.style.width = `${pct.toFixed(2)}%`;
+        seg.style.background = sp.color;
+        if (pct >= 12) seg.textContent = `${pct.toFixed(1)}%`;
+        dom.speciesTrack.appendChild(seg);
+
+        const leg = document.createElement("span");
+        leg.innerHTML = `<span class="swatch" style="background:${sp.color}; margin-right:4px;"></span>${sp.name}: <strong>${pct.toFixed(1)}%</strong>`;
+        dom.speciesLegend.appendChild(leg);
+      });
+
+      if (state.plotHoverX === null) {
+        dom.hoverReadout.textContent = phHidden
+          ? `V: ${state.volumeAdded.toFixed(2)} mL | pH: --.--`
+          : `V: ${state.volumeAdded.toFixed(2)} mL | pH: ${state.displayPH.toFixed(2)}`;
+      }
+    }
+
+    function dispenseVolume(volMl, spawnVisualDrop = true) {
+      if (state.volumeAdded >= state.maxBurette) {
+        setFlowRate(0);
+        return;
+      }
+      let actualVol = volMl;
+      if (state.noiseOn && volMl <= 0.1) {
+        // Realistic drop variance ~0.048 - 0.052 mL
+        actualVol = volMl * (0.96 + Math.random() * 0.08);
+      }
+      state.volumeAdded = Math.min(state.maxBurette, state.volumeAdded + actualVol);
+      recomputeChemistry(true);
+
+      if (spawnVisualDrop) {
+        spawnDropVisual(Math.min(1.5, Math.max(0.6, volMl * 12)));
+      }
+    }
+
+    function spawnDropVisual(sizeScale = 1) {
+      state.drops.push({
+        y: 0, // relative to burette tip
+        vy: 1.5,
+        r: 2.6 * sizeScale
+      });
+    }
+
+    function spawnPlumeAndRipple() {
+      // Plume lingers longer near equivalence point (high |dpH/dV|)
+      const sensitivity = Math.min(1, Math.abs(state.dpHdV) / 3.5);
+      const maxLife = 0.45 + sensitivity * 1.65; // 0.45s far from eq, up to 2.1s near eq
+      state.plumes.push({
+        life: maxLife,
+        maxLife,
+        angle: Math.random() * Math.PI * 2,
+        radius: 6 + Math.random() * 5
+      });
+      state.ripples.push({ r: 2, maxR: 26, alpha: 0.7 });
+    }
+
+    function resetTitration(silent = false) {
+      state.volumeAdded = 0;
+      state.tracePoints = [];
+      state.drops = [];
+      state.plumes = [];
+      state.ripples = [];
+      setFlowRate(0);
+      recomputeChemistry(true);
+      if (!silent) showToast(t("toastReset"));
+    }
+
+    function setFlowRate(rate) {
+      state.flowRate = rate;
+      dom.flowSelector.querySelectorAll(".seg-btn").forEach(btn => {
+        btn.classList.toggle("active", Number(btn.dataset.flow) === rate);
+      });
+    }
+
+    /* =====================================================================
+       6. EXAM PRACTICAL MODE LOGIC
+       ===================================================================== */
+    function generateNewUnknown() {
+      const systems = ["strong_acid", "weak_acid", "weak_base"];
+      const picked = systems[Math.floor(Math.random() * systems.length)];
+      // Random true concentration between 0.065 and 0.165 M
+      const trueConc = Number((0.065 + Math.random() * 0.100).toFixed(4));
+      state.exam.systemId = picked;
+      state.exam.trueConc = trueConc;
+      state.exam.analyteVol = 25.0;
+      state.exam.titrantConc = 0.100;
+      state.exam.trials = [];
+
+      dom.examSystemName.textContent = ChemistryKernel.SYSTEMS[picked].short;
+      dom.examAnalyteVol.textContent = `${state.exam.analyteVol.toFixed(2)} mL`;
+      dom.examTitrantConc.textContent = `${state.exam.titrantConc.toFixed(3)} M`;
+      dom.inpCalcMolarity.value = "";
+      dom.examFeedback.classList.add("hidden");
+
+      renderTrialTable();
+      resetTitration(true);
+      showToast(t("toastNewSample"));
+    }
+
+    function computeMeanConcordant() {
+      const trials = state.exam.trials;
+      if (trials.length === 0) return null;
+      if (trials.length === 1) return trials[0].vol;
+      // Prefer Trials 2 & 3 if available (standard lab practice excludes rough trial 1)
+      if (trials.length >= 3) {
+        return (trials[1].vol + trials[2].vol) / 2;
+      }
+      return (trials[0].vol + trials[1].vol) / 2;
+    }
+
+    function renderTrialTable() {
+      const tbody = dom.trialTableBody;
+      tbody.innerHTML = "";
+      if (state.exam.trials.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:var(--text-light);">${t("noTrials")}</td></tr>`;
+        dom.meanVolDisplay.textContent = "-- mL";
+        return;
+      }
+      const labels = [t("trialRough"), t("trial2"), t("trial3")];
+      state.exam.trials.forEach((tr, idx) => {
+        const row = document.createElement("tr");
+        const phText = state.exam.hidePH ? "--" : tr.ph.toFixed(2);
+        row.innerHTML = `
+          <td>${labels[idx] || `Trial ${idx + 1}`}</td>
+          <td><strong>${tr.vol.toFixed(2)}</strong></td>
+          <td>${phText}</td>
+          <td>${tr.indId.replace("_", " ")}</td>
+        `;
+        tbody.appendChild(row);
+      });
+      const mean = computeMeanConcordant();
+      dom.meanVolDisplay.textContent = mean !== null ? `${mean.toFixed(2)} mL` : "-- mL";
+    }
+
+    function renderExploreLedger() {
+      const tbody = dom.exploreLedgerBody;
+      tbody.innerHTML = "";
+      if (state.exploreLedger.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:var(--text-light);">${t("noReadings")}</td></tr>`;
+        return;
+      }
+      state.exploreLedger.forEach((r, i) => {
+        const row = document.createElement("tr");
+        row.innerHTML = `
+          <td>${i + 1}</td>
+          <td>${r.vol.toFixed(2)}</td>
+          <td><strong>${r.ph.toFixed(2)}</strong></td>
+          <td>${r.d.toFixed(2)}</td>
+        `;
+        tbody.appendChild(row);
+      });
+    }
+
+    function handleRecordReading() {
+      if (state.mode === "exam") {
+        if (state.exam.trials.length >= 3) {
+          state.exam.trials.shift();
+        }
+        state.exam.trials.push({
+          vol: state.volumeAdded,
+          ph: state.displayPH,
+          indId: state.indicatorId
+        });
+        renderTrialTable();
+        showToast(t("toastRecorded"));
+      } else {
+        state.exploreLedger.unshift({
+          vol: state.volumeAdded,
+          ph: state.displayPH,
+          d: state.dpHdV
+        });
+        renderExploreLedger();
+        showToast(t("toastRecorded"));
+      }
+    }
+
+    function handleExamSubmit() {
+      const val = parseFloat(dom.inpCalcMolarity.value);
+      if (isNaN(val) || val <= 0) {
+        showToast(t("toastInvalidNum"));
+        return;
+      }
+      const trueM = state.exam.trueConc;
+      const pctErr = ((val - trueM) / trueM) * 100;
+      const absErr = Math.abs(pctErr);
+
+      const eq = ChemistryKernel.getEquivalenceInfo(
+        state.exam.systemId, trueM, state.exam.analyteVol, state.exam.titrantConc
+      );
+      const ind = ChemistryKernel.INDICATORS[state.indicatorId];
+      const indMismatch = (state.indicatorId !== "universal") &&
+        (eq.pHEq < ind.low - 0.8 || eq.pHEq > ind.high + 0.8);
+
+      let cls = "pass";
+      let note = t("fbExcellent");
+      if (absErr > 5) {
+        cls = "fail";
+        note = pctErr > 0 ? t("fbOvershoot") : t("fbUndershoot");
+      } else if (absErr > 2) {
+        cls = "warn";
+        note = pctErr > 0 ? t("fbOvershoot") : t("fbUndershoot");
+      }
+      if (indMismatch) {
+        note += " " + t("fbWrongInd");
+      }
+
+      dom.examFeedback.className = `feedback-box ${cls}`;
+      dom.examFeedback.innerHTML = `
+        <div class="feedback-grid">
+          <div><div style="font-size:10.5px; opacity:0.8;">${t("fbTrue")}</div><strong>${trueM.toFixed(4)} M</strong></div>
+          <div><div style="font-size:10.5px; opacity:0.8;">${t("fbCalc")}</div><strong>${val.toFixed(4)} M</strong></div>
+          <div><div style="font-size:10.5px; opacity:0.8;">${t("fbErr")}</div><strong>${pctErr >= 0 ? "+" : ""}${pctErr.toFixed(2)}%</strong></div>
+        </div>
+        <div>${note}</div>
+      `;
+      dom.examFeedback.classList.remove("hidden");
+    }
+
+    /* =====================================================================
+       7. 60 FPS INTERACTIVE LAB BENCH CANVAS RENDERER
+       ===================================================================== */
+    const benchCtx = dom.benchCanvas.getContext("2d");
+
+    function resizeCanvases() {
+      const dpr = window.devicePixelRatio || 1;
+      [dom.benchCanvas, dom.plotCanvas].forEach(c => {
+        const rect = c.getBoundingClientRect();
+        c.width = Math.max(1, Math.floor(rect.width * dpr));
+        c.height = Math.max(1, Math.floor(rect.height * dpr));
+        c.getContext("2d").setTransform(dpr, 0, 0, dpr, 0, 0);
+      });
+      drawPlot();
+    }
+
+    function drawLabBench(dt) {
+      const ctx = benchCtx;
+      const W = dom.benchCanvas.clientWidth;
+      const H = dom.benchCanvas.clientHeight;
+      ctx.clearRect(0, 0, W, H);
+
+      const cx = W * 0.44;
+      const benchY = H - 28;
+
+      // 1. Bench Surface
+      ctx.fillStyle = "#cbd5e1";
+      ctx.fillRect(0, benchY, W, H - benchY);
+      ctx.fillStyle = "#94a3b8";
+      ctx.fillRect(0, benchY, W, 2);
+
+      // 2. Retort Stand (Base & Vertical Rod)
+      const standX = cx - 96;
+      ctx.fillStyle = "#334155";
+      ctx.fillRect(standX - 18, benchY - 12, 130, 12);
+      ctx.fillStyle = "#64748b";
+      ctx.fillRect(standX, 24, 7, benchY - 36);
+
+      // Clamp holding burette
+      ctx.fillStyle = "#475569";
+      ctx.fillRect(standX + 5, 110, cx - standX - 16, 8);
+      ctx.fillStyle = "#1e293b";
+      ctx.beginPath();
+      ctx.roundRect(cx - 14, 105, 28, 18, 4);
+      ctx.fill();
+
+      // 3. White Ceramic Magnetic Stirrer Base
+      const stirW = 136;
+      const stirH = 34;
+      const stirX = cx - stirW / 2;
+      const stirY = benchY - stirH;
+
+      // Stirrer chassis
+      ctx.fillStyle = "#1e293b";
+      ctx.beginPath();
+      ctx.roundRect(stirX, stirY + 7, stirW, stirH - 7, [4, 4, 2, 2]);
+      ctx.fill();
+
+      // White ceramic top plate (critical for seeing faint pink indicator!)
+      ctx.fillStyle = "#ffffff";
+      ctx.strokeStyle = "#cbd5e1";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect(stirX + 6, stirY, stirW - 12, 10, 4);
+      ctx.fill();
+      ctx.stroke();
+
+      // Stirrer LED & knob
+      ctx.fillStyle = "#10b981";
+      ctx.beginPath();
+      ctx.arc(stirX + 18, stirY + 21, 3, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#94a3b8";
+      ctx.beginPath();
+      ctx.arc(stirX + stirW - 22, stirY + 21, 6, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 4. Erlenmeyer Flask Geometry
+      const flaskBottomY = stirY;
+      const flaskBaseR = 46;
+      const flaskNeckR = 16;
+      const flaskNeckTopY = flaskBottomY - 118;
+      const flaskShoulderY = flaskBottomY - 82;
+
+      const { Va } = getActiveParams();
+      const totalVol = Va + state.volumeAdded;
+      const fillFrac = Math.min(0.88, 0.18 + (totalVol / 90) * 0.65);
+      const liqHeight = fillFrac * 74;
+      const liqY = flaskBottomY - 3 - liqHeight;
+
+      // Interpolate flask width at liquid surface
+      const tLiq = (flaskBottomY - liqY) / (flaskBottomY - flaskShoulderY);
+      const liqHalfW = flaskBaseR + (flaskNeckR - flaskBaseR) * Math.min(1, tLiq);
+
+      // Indicator liquid color
+      const ind = ChemistryKernel.INDICATORS[state.indicatorId];
+      const col = ind.getColor(state.truePH);
+
+      // Draw Liquid Inside Flask (clipped to flask interior)
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(cx - flaskNeckR + 2, flaskNeckTopY);
+      ctx.lineTo(cx - flaskNeckR + 2, flaskShoulderY);
+      ctx.lineTo(cx - flaskBaseR + 2, flaskBottomY - 6);
+      ctx.quadraticCurveTo(cx - flaskBaseR + 2, flaskBottomY - 2, cx - flaskBaseR + 10, flaskBottomY - 2);
+      ctx.lineTo(cx + flaskBaseR - 10, flaskBottomY - 2);
+      ctx.quadraticCurveTo(cx + flaskBaseR - 2, flaskBottomY - 2, cx + flaskBaseR - 2, flaskBottomY - 6);
+      ctx.lineTo(cx + flaskNeckR - 2, flaskShoulderY);
+      ctx.lineTo(cx + flaskNeckR - 2, flaskNeckTopY);
+      ctx.closePath();
+      ctx.clip();
+
+      // Base liquid fill
+      ctx.fillStyle = col.css;
+      ctx.fillRect(cx - flaskBaseR, liqY, flaskBaseR * 2, flaskBottomY - liqY);
+
+      // Subtle fluid vortex depression at surface
+      ctx.fillStyle = "rgba(255,255,255,0.22)";
+      ctx.beginPath();
+      ctx.ellipse(cx, liqY, liqHalfW, 3.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Local Color Plumes (swirling endpoint-colored drops)
+      const epCol = ind.getEndpointColor();
+      for (let i = state.plumes.length - 1; i >= 0; i--) {
+        const p = state.plumes[i];
+        p.life -= dt;
+        p.angle += dt * 7.5;
+        if (p.life <= 0) {
+          state.plumes.splice(i, 1);
+          continue;
+        }
+        const ratio = p.life / p.maxLife;
+        const px = cx + Math.cos(p.angle) * (10 * (1 - ratio * 0.5));
+        const py = liqY + 12 + (1 - ratio) * (liqHeight * 0.45);
+        const rad = p.radius + (1 - ratio) * 18;
+        const grad = ctx.createRadialGradient(px, py, 1, px, py, rad);
+        grad.addColorStop(0, `rgba(${epCol.r},${epCol.g},${epCol.b},${(ratio * 0.65).toFixed(3)})`);
+        grad.addColorStop(1, `rgba(${epCol.r},${epCol.g},${epCol.b},0)`);
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(px, py, rad, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Splash ripples on liquid surface
+      for (let i = state.ripples.length - 1; i >= 0; i--) {
+        const rp = state.ripples[i];
+        rp.r += dt * 42;
+        rp.alpha -= dt * 1.4;
+        if (rp.alpha <= 0) {
+          state.ripples.splice(i, 1);
+          continue;
+        }
+        ctx.strokeStyle = `rgba(255,255,255,${rp.alpha.toFixed(2)})`;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.ellipse(cx, liqY, rp.r, rp.r * 0.22, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      // Spinning white PTFE magnetic stir bar
+      state.stirAngle += dt * 12;
+      const barHalfW = Math.max(3, Math.abs(Math.cos(state.stirAngle)) * 13);
+      ctx.fillStyle = "#ffffff";
+      ctx.strokeStyle = "#cbd5e1";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.roundRect(cx - barHalfW, flaskBottomY - 9, barHalfW * 2, 5.5, 3);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.restore(); // End flask clip
+
+      // Flask Glass Outline & Specular Highlight
+      ctx.strokeStyle = "#64748b";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(cx - flaskNeckR, flaskNeckTopY);
+      ctx.lineTo(cx - flaskNeckR, flaskShoulderY);
+      ctx.lineTo(cx - flaskBaseR, flaskBottomY - 6);
+      ctx.quadraticCurveTo(cx - flaskBaseR, flaskBottomY, cx - flaskBaseR + 8, flaskBottomY);
+      ctx.lineTo(cx + flaskBaseR - 8, flaskBottomY);
+      ctx.quadraticCurveTo(cx + flaskBaseR, flaskBottomY, cx + flaskBaseR, flaskBottomY - 6);
+      ctx.lineTo(cx + flaskNeckR, flaskShoulderY);
+      ctx.lineTo(cx + flaskNeckR, flaskNeckTopY);
+      ctx.stroke();
+
+      // Flask Rim
+      ctx.beginPath();
+      ctx.ellipse(cx, flaskNeckTopY, flaskNeckR + 2, 3, 0, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // 5. Digital pH Meter Probe (if enabled)
+      const showProbe = state.phMeterOn && !(state.mode === "exam" && state.exam.hidePH);
+      if (showProbe) {
+        ctx.strokeStyle = "#0f172a";
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        ctx.moveTo(cx + 8, flaskNeckTopY - 26);
+        ctx.lineTo(cx + 12, flaskBottomY - 18);
+        ctx.stroke();
+        // Glass electrode bulb
+        ctx.fillStyle = "#38bdf8";
+        ctx.beginPath();
+        ctx.arc(cx + 12, flaskBottomY - 16, 3.2, 0, Math.PI * 2);
+        ctx.fill();
+        // Cable curving off
+        ctx.strokeStyle = "#334155";
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(cx + 8, flaskNeckTopY - 26);
+        ctx.quadraticCurveTo(cx + 32, flaskNeckTopY - 48, cx + 62, flaskNeckTopY - 30);
+        ctx.stroke();
+      }
+
+      // 6. 50.00 mL Glass Burette
+      const burTopY = 24;
+      const burBotY = 220;
+      const burW = 14;
+      const burH = burBotY - burTopY;
+      const tipY = burBotY + 38;
+
+      // Liquid inside burette (drains from top 0.00 mL down to 50.00 mL)
+      const meniscusY = burTopY + 12 + (state.volumeAdded / state.maxBurette) * (burH - 20);
+      ctx.fillStyle = "rgba(186, 230, 253, 0.72)";
+      ctx.fillRect(cx - burW / 2 + 1.5, meniscusY, burW - 3, burBotY - meniscusY);
+
+      // Concave meniscus curve
+      ctx.strokeStyle = "#0284c7";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(cx - burW / 2 + 1.5, meniscusY - 2);
+      ctx.quadraticCurveTo(cx, meniscusY + 3, cx + burW / 2 - 1.5, meniscusY - 2);
+      ctx.stroke();
+
+      // Burette Glass Body
+      ctx.strokeStyle = "#475569";
+      ctx.lineWidth = 1.6;
+      ctx.strokeRect(cx - burW / 2, burTopY, burW, burH);
+
+      // Burette Graduations (0 to 50 mL)
+      ctx.strokeStyle = "#334155";
+      ctx.lineWidth = 0.8;
+      for (let m = 0; m <= 50; m += 5) {
+        const gy = burTopY + 12 + (m / 50) * (burH - 20);
+        const tickW = m % 10 === 0 ? 6 : 3.5;
+        ctx.beginPath();
+        ctx.moveTo(cx - burW / 2 + 1, gy);
+        ctx.lineTo(cx - burW / 2 + 1 + tickW, gy);
+        ctx.stroke();
+      }
+
+      // Tapered Nozzle & Tip
+      ctx.beginPath();
+      ctx.moveTo(cx - burW / 2, burBotY);
+      ctx.lineTo(cx - 2.5, tipY);
+      ctx.lineTo(cx + 2.5, tipY);
+      ctx.lineTo(cx + burW / 2, burBotY);
+      ctx.stroke();
+
+      // Animated PTFE Stopcock Valve
+      const targetAngle = (state.flowRate > 0 || state.isPouring) ? Math.PI / 2 : 0;
+      state.valveAngle += (targetAngle - state.valveAngle) * Math.min(1, dt * 14);
+      const valveY = burBotY + 14;
+      ctx.save();
+      ctx.translate(cx, valveY);
+      // Valve housing
+      ctx.fillStyle = "#e2e8f0";
+      ctx.strokeStyle = "#64748b";
+      ctx.lineWidth = 1.2;
+      ctx.fillRect(-10, -4, 20, 8);
+      ctx.strokeRect(-10, -4, 20, 8);
+      // Rotatable blue PTFE handle
+      ctx.rotate(state.valveAngle);
+      ctx.fillStyle = "#0284c7";
+      ctx.beginPath();
+      ctx.roundRect(-14, -3, 28, 6, 3);
+      ctx.fill();
+      ctx.restore();
+
+      // 7. Falling Drops Animation
+      const fallDist = liqY - tipY;
+      for (let i = state.drops.length - 1; i >= 0; i--) {
+        const d = state.drops[i];
+        d.vy += 420 * dt;
+        d.y += d.vy * dt;
+        if (d.y >= fallDist) {
+          state.drops.splice(i, 1);
+          spawnPlumeAndRipple();
+          continue;
+        }
+        ctx.fillStyle = "#38bdf8";
+        ctx.beginPath();
+        ctx.ellipse(cx, tipY + d.y, d.r * 0.85, d.r * 1.25, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 8. Zoomed Optical Meniscus Loupe (Right side of burette)
+      const loupeR = Math.min(54, W * 0.145);
+      const loupeX = Math.min(W - loupeR - 14, cx + 112);
+      const loupeY = 104;
+
+      // Connector line from meniscus to loupe
+      ctx.strokeStyle = "rgba(2, 132, 199, 0.45)";
+      ctx.lineWidth = 1.2;
+      ctx.setLineDash([4, 3]);
+      ctx.beginPath();
+      ctx.moveTo(cx + burW / 2 + 2, meniscusY);
+      ctx.lineTo(loupeX - loupeR, loupeY);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Loupe Circle Clip
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(loupeX, loupeY, loupeR, 0, Math.PI * 2);
+      ctx.fillStyle = "#ffffff";
+      ctx.fill();
+      ctx.clip();
+
+      // Magnified burette liquid (bottom of meniscus fixed at loupeY)
+      ctx.fillStyle = "rgba(186, 230, 253, 0.72)";
+      ctx.fillRect(loupeX - loupeR, loupeY, loupeR * 2, loupeR);
+
+      // Magnified concave meniscus curve touching loupeY at center
+      ctx.fillStyle = "rgba(186, 230, 253, 0.72)";
+      ctx.beginPath();
+      ctx.moveTo(loupeX - 28, loupeY - 12);
+      ctx.quadraticCurveTo(loupeX, loupeY + 12, loupeX + 28, loupeY - 12);
+      ctx.lineTo(loupeX + 28, loupeY + 4);
+      ctx.lineTo(loupeX - 28, loupeY + 4);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.strokeStyle = "#0284c7";
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(loupeX - 28, loupeY - 12);
+      ctx.quadraticCurveTo(loupeX, loupeY + 12, loupeX + 28, loupeY - 12);
+      ctx.stroke();
+
+      // Magnified 0.1 mL graduation marks scrolling past
+      const pxPerMl = 54; // 5.4px per 0.1 mL
+      const startMark = Math.floor((state.volumeAdded - 1.2) * 10);
+      const endMark = Math.ceil((state.volumeAdded + 1.2) * 10);
+
+      ctx.strokeStyle = "#334155";
+      ctx.fillStyle = "#0f172a";
+      ctx.font = "600 10px ui-monospace, monospace";
+      ctx.textAlign = "right";
+      ctx.textBaseline = "middle";
+
+      for (let m10 = startMark; m10 <= endMark; m10++) {
+        if (m10 < 0 || m10 > 500) continue;
+        const mlVal = m10 / 10;
+        const my = loupeY + (mlVal - state.volumeAdded) * pxPerMl;
+        const isWhole = m10 % 10 === 0;
+        const isHalf = m10 % 5 === 0 && !isWhole;
+        const tickLen = isWhole ? 22 : (isHalf ? 15 : 9);
+
+        ctx.lineWidth = isWhole ? 1.5 : 0.9;
+        ctx.beginPath();
+        ctx.moveTo(loupeX - 28, my);
+        ctx.lineTo(loupeX - 28 + tickLen, my);
+        ctx.stroke();
+
+        if (isWhole) {
+          ctx.fillText(mlVal.toFixed(0), loupeX + 26, my);
+        }
+      }
+
+      // Red optical reading hairline at bottom of meniscus
+      ctx.strokeStyle = "rgba(220, 38, 38, 0.7)";
+      ctx.lineWidth = 1;
+      ctx.setLineDash([3, 2]);
+      ctx.beginPath();
+      ctx.moveTo(loupeX - loupeR, loupeY);
+      ctx.lineTo(loupeX + loupeR, loupeY);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.restore(); // End loupe clip
+
+      // Loupe Bezel Ring
+      ctx.strokeStyle = "#1e293b";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(loupeX, loupeY, loupeR, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Loupe Label Pill
+      ctx.fillStyle = "#0f172a";
+      ctx.beginPath();
+      ctx.roundRect(loupeX - 42, loupeY + loupeR - 10, 84, 18, 9);
+      ctx.fill();
+      ctx.fillStyle = "#38bdf8";
+      ctx.font = "700 9.5px ui-monospace, monospace";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(`${state.volumeAdded.toFixed(2)} mL`, loupeX, loupeY + loupeR - 1);
+    }
+
+    /* =====================================================================
+       8. LIVE TITRATION CURVE CANVAS PLOTTER
+       ===================================================================== */
+    const plotCtx = dom.plotCanvas.getContext("2d");
+
+    function drawPlot() {
+      const ctx = plotCtx;
+      const W = dom.plotCanvas.clientWidth;
+      const H = dom.plotCanvas.clientHeight;
+      ctx.clearRect(0, 0, W, H);
+
+      const pad = { top: 14, right: 20, bottom: 32, left: 40 };
+      const pw = W - pad.left - pad.right;
+      const ph = H - pad.top - pad.bottom;
+
+      const xOf = v => pad.left + (v / 50) * pw;
+      const yOf = p => pad.top + (1 - p / 14) * ph;
+
+      // Background
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(pad.left, pad.top, pw, ph);
+
+      // Indicator Transition Band
+      const ind = ChemistryKernel.INDICATORS[state.indicatorId];
+      const yTop = yOf(ind.high);
+      const yBot = yOf(ind.low);
+      ctx.fillStyle = ind.bandColor;
+      ctx.fillRect(pad.left, yTop, pw, yBot - yTop);
+
+      // Grid lines
+      ctx.strokeStyle = "#e2e8f0";
+      ctx.lineWidth = 1;
+      ctx.font = "10.5px ui-monospace, monospace";
+      ctx.fillStyle = "#64748b";
+
+      // Horizontal pH lines (0..14 step 2)
+      ctx.textAlign = "right";
+      ctx.textBaseline = "middle";
+      for (let p = 0; p <= 14; p += 2) {
+        const y = yOf(p);
+        ctx.beginPath();
+        ctx.moveTo(pad.left, y);
+        ctx.lineTo(pad.left + pw, y);
+        ctx.stroke();
+        ctx.fillText(p.toString(), pad.left - 6, y);
+      }
+
+      // Vertical Volume lines (0..50 step 10)
+      ctx.textAlign = "center";
+      ctx.textBaseline = "top";
+      for (let v = 0; v <= 50; v += 10) {
+        const x = xOf(v);
+        ctx.beginPath();
+        ctx.moveTo(x, pad.top);
+        ctx.lineTo(x, pad.top + ph);
+        ctx.stroke();
+        ctx.fillText(v.toString(), x, pad.top + ph + 6);
+      }
+
+      // Axis labels
+      ctx.fillStyle = "#475569";
+      ctx.font = "600 11px sans-serif";
+      ctx.fillText("Titrant Volume (mL)", pad.left + pw / 2, H - 12);
+
+      // Ideal Reference Curve (Explore Mode only)
+      if (state.showIdeal && state.mode === "explore") {
+        const { systemId, Ma, Va, Mt } = getActiveParams();
+        ctx.strokeStyle = "rgba(100, 116, 139, 0.45)";
+        ctx.lineWidth = 1.6;
+        ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        for (let v = 0; v <= 50; v += 0.25) {
+          const p = ChemistryKernel.solvePH(systemId, Ma, Va, Mt, v);
+          const x = xOf(v);
+          const y = yOf(p);
+          if (v === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      // If Exam Challenge hides pH meter, don't reveal the pH curve
+      const hideCurve = state.mode === "exam" && state.exam.hidePH;
+
+      if (!hideCurve && state.tracePoints.length > 0) {
+        // 1st Derivative Overlay (dpH/dV)
+        if (state.showDerivative) {
+          ctx.strokeStyle = "#f59e0b";
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          let maxD = 2.0;
+          state.tracePoints.forEach(pt => { maxD = Math.max(maxD, Math.abs(pt.d)); });
+          state.tracePoints.forEach((pt, idx) => {
+            const x = xOf(pt.v);
+            const normD = Math.min(1, Math.abs(pt.d) / maxD);
+            const y = pad.top + (1 - normD * 0.9) * ph;
+            if (idx === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          });
+          ctx.stroke();
+        }
+
+        // Live pH Trace
+        ctx.strokeStyle = "#0284c7";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        state.tracePoints.forEach((pt, idx) => {
+          const x = xOf(pt.v);
+          const y = yOf(pt.ph);
+          if (idx === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+
+        // Current Point Marker
+        const cx = xOf(state.volumeAdded);
+        const cy = yOf(state.displayPH);
+        ctx.fillStyle = "#0284c7";
+        ctx.beginPath();
+        ctx.arc(cx, cy, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+      }
+
+      // Hover Crosshair
+      if (state.plotHoverX !== null && !hideCurve) {
+        const hoverV = Math.max(0, Math.min(50, ((state.plotHoverX - pad.left) / pw) * 50));
+        const hx = xOf(hoverV);
+        ctx.strokeStyle = "rgba(15, 23, 42, 0.35)";
+        ctx.lineWidth = 1;
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath();
+        ctx.moveTo(hx, pad.top);
+        ctx.lineTo(hx, pad.top + ph);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Find closest traced point or compute if ideal shown
+        let closest = null;
+        let minDist = 1.5;
+        state.tracePoints.forEach(pt => {
+          const dist = Math.abs(pt.v - hoverV);
+          if (dist < minDist) {
+            minDist = dist;
+            closest = pt;
+          }
+        });
+        if (closest) {
+          dom.hoverReadout.textContent = `V: ${closest.v.toFixed(2)} mL | pH: ${closest.ph.toFixed(2)} | dpH/dV: ${closest.d.toFixed(2)}`;
+        } else {
+          dom.hoverReadout.textContent = `V: ${hoverV.toFixed(2)} mL`;
+        }
+      }
+
+      // Plot Border
+      ctx.strokeStyle = "#94a3b8";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(pad.left, pad.top, pw, ph);
+    }
+
+    /* =====================================================================
+       9. MAIN ANIMATION LOOP (60 FPS)
+       ===================================================================== */
+    let lastTime = performance.now();
+
+    function animate(now) {
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+
+      // Continuous dispensing based on stopcock valve or Pour button
+      if (state.isPouring) {
+        state.dropTimer += dt;
+        if (state.dropTimer >= 0.04) {
+          state.dropTimer = 0;
+          dispenseVolume(0.25, true);
+        }
+      } else if (state.flowRate === 1) {
+        state.dropTimer += dt;
+        if (state.dropTimer >= 0.55) {
+          state.dropTimer = 0;
+          dispenseVolume(0.05, true);
+        }
+      } else if (state.flowRate === 2) {
+        state.dropTimer += dt;
+        if (state.dropTimer >= 0.18) {
+          state.dropTimer = 0;
+          dispenseVolume(0.05, true);
+        }
+      } else if (state.flowRate === 3) {
+        state.dropTimer += dt;
+        if (state.dropTimer >= 0.05) {
+          state.dropTimer = 0;
+          dispenseVolume(0.18, true);
+        }
+      }
+
+      drawLabBench(dt);
+      requestAnimationFrame(animate);
+    }
+
+    /* =====================================================================
+       10. EVENT LISTENERS & INITIALIZATION
+       ===================================================================== */
+    function bindEvents() {
+      window.addEventListener("resize", resizeCanvases);
+
+      // Language Switcher
+      dom.langSelect.addEventListener("change", e => {
+        state.lang = e.target.value;
+        applyTranslations();
+      });
+
+      // Mode Switcher
+      [dom.tabExplore, dom.tabExam].forEach(tab => {
+        tab.addEventListener("click", () => {
+          const mode = tab.dataset.mode;
+          if (state.mode === mode) return;
+          state.mode = mode;
+          dom.tabExplore.classList.toggle("active", mode === "explore");
+          dom.tabExam.classList.toggle("active", mode === "exam");
+          dom.panelExplore.classList.toggle("hidden", mode !== "explore");
+          dom.panelExploreLedger.classList.toggle("hidden", mode !== "explore");
+          dom.panelExam.classList.toggle("hidden", mode !== "exam");
+          dom.wrapIdealCurve.classList.toggle("hidden", mode === "exam");
+
+          if (mode === "exam" && state.exam.trials.length === 0) {
+            generateNewUnknown();
+          } else {
+            resetTitration(true);
+          }
+        });
+      });
+
+      // Stopcock Valve Flow Selector
+      dom.flowSelector.addEventListener("click", e => {
+        const btn = e.target.closest(".seg-btn");
+        if (!btn) return;
+        setFlowRate(Number(btn.dataset.flow));
+      });
+
+      // Discrete Delivery Buttons
+      dom.btnHalfDrop.addEventListener("click", () => dispenseVolume(0.025, true));
+      dom.btnOneDrop.addEventListener("click", () => dispenseVolume(0.05, true));
+      dom.btnOneMl.addEventListener("click", () => dispenseVolume(1.0, true));
+      dom.btnFiveMl.addEventListener("click", () => dispenseVolume(5.0, true));
+
+      // Press-and-Hold Pour Button (Mouse + Touch)
+      const startPour = e => { e.preventDefault(); state.isPouring = true; dom.btnPour.classList.add("pouring"); };
+      const stopPour = () => { state.isPouring = false; dom.btnPour.classList.remove("pouring"); };
+      dom.btnPour.addEventListener("mousedown", startPour);
+      dom.btnPour.addEventListener("touchstart", startPour, { passive: false });
+      window.addEventListener("mouseup", stopPour);
+      window.addEventListener("touchend", stopPour);
+
+      // Spacebar shortcut for +1 Drop
+      window.addEventListener("keydown", e => {
+        if (e.code === "Space" && document.activeElement.tagName !== "INPUT" && document.activeElement.tagName !== "SELECT") {
+          e.preventDefault();
+          dispenseVolume(0.05, true);
+        }
+      });
+
+      // Record & Reset
+      dom.btnRecord.addEventListener("click", handleRecordReading);
+      dom.btnReset.addEventListener("click", () => resetTitration(false));
+      dom.btnClearLedger.addEventListener("click", () => {
+        state.exploreLedger = [];
+        renderExploreLedger();
+      });
+
+      // Toggles
+      dom.chkPhMeter.addEventListener("change", e => {
+        state.phMeterOn = e.target.checked;
+        updateUIReadouts();
+      });
+      dom.chkNoise.addEventListener("change", e => {
+        state.noiseOn = e.target.checked;
+        recomputeChemistry(false);
+      });
+      dom.chkDerivative.addEventListener("change", e => {
+        state.showDerivative = e.target.checked;
+        drawPlot();
+      });
+      dom.chkIdeal.addEventListener("change", e => {
+        state.showIdeal = e.target.checked;
+        drawPlot();
+      });
+      dom.chkExamHidePH.addEventListener("change", e => {
+        state.exam.hidePH = e.target.checked;
+        updateUIReadouts();
+        renderTrialTable();
+        drawPlot();
+      });
+
+      // Explore Mode Parameters
+      dom.selSystem.addEventListener("change", e => {
+        state.systemId = e.target.value;
+        resetTitration(true);
+      });
+      const onIndicatorChange = e => {
+        state.indicatorId = e.target.value;
+        dom.selIndicator.value = state.indicatorId;
+        dom.selExamIndicator.value = state.indicatorId;
+        updateUIReadouts();
+        drawPlot();
+      };
+      dom.selIndicator.addEventListener("change", onIndicatorChange);
+      dom.selExamIndicator.addEventListener("change", onIndicatorChange);
+
+      dom.rngAnalyteConc.addEventListener("input", e => {
+        state.analyteConc = parseFloat(e.target.value);
+        dom.valAnalyteConc.textContent = `${state.analyteConc.toFixed(3)} M`;
+        resetTitration(true);
+      });
+      dom.rngAnalyteVol.addEventListener("input", e => {
+        state.analyteVol = parseFloat(e.target.value);
+        dom.valAnalyteVol.textContent = `${state.analyteVol.toFixed(1)} mL`;
+        resetTitration(true);
+      });
+      dom.rngTitrantConc.addEventListener("input", e => {
+        state.titrantConc = parseFloat(e.target.value);
+        dom.valTitrantConc.textContent = `${state.titrantConc.toFixed(3)} M`;
+        resetTitration(true);
+      });
+
+      // Exam Mode Actions
+      dom.btnNewUnknown.addEventListener("click", generateNewUnknown);
+      dom.btnSubmitExam.addEventListener("click", handleExamSubmit);
+
+      // Plot Hover Crosshair
+      dom.plotCanvas.addEventListener("mousemove", e => {
+        const rect = dom.plotCanvas.getBoundingClientRect();
+        state.plotHoverX = e.clientX - rect.left;
+        drawPlot();
+      });
+      dom.plotCanvas.addEventListener("mouseleave", () => {
+        state.plotHoverX = null;
+        updateUIReadouts();
+        drawPlot();
+      });
+    }
+
+    // Boot Application
+    window.onload = function () {
+      applyTranslations();
+      bindEvents();
+      resizeCanvases();
+      recomputeChemistry(true);
+      requestAnimationFrame(animate);
+    };
+  </script>
+</body>
+</html>

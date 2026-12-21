@@ -1,0 +1,1075 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Precision Titration &amp; pH Bench</title>
+  <meta name="claude:search" content="An offline chemistry lab simulator for acid-base titration. Students open a burette stopcock drop by drop, read the meniscus at eye level, watch the indicator change colour in a conical flask and plot pH against volume. A Practical Mode walks through predict, configure, measure, plot and percent error like a school board practical exam. Also known as a virtual titration lab or pH titration curve simulator." />
+  <style>
+    /* =====================================================================
+       PRECISION TITRATION & pH BENCH — ZERO-DEPENDENCY INSTRUMENT THEME
+       ===================================================================== */
+    :root {
+      --bg-app: #eef2f6;
+      --bg-panel: #ffffff;
+      --bg-subtle: #f8fafc;
+      --bg-oled: #0b1220;
+      --bg-oled-panel: #111c30;
+      --border: #d8e1eb;
+      --border-strong: #b9c7d8;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --text-light: #64748b;
+      --accent: #0284c7;
+      --accent-hover: #0369a1;
+      --accent-soft: #e0f2fe;
+      --success: #059669;
+      --success-soft: #d1fae5;
+      --warning: #d97706;
+      --warning-soft: #fef3c7;
+      --danger: #dc2626;
+      --danger-soft: #fee2e2;
+      --oled-cyan: #38bdf8;
+      --oled-green: #34d399;
+      --oled-amber: #fbbf24;
+      --radius: 10px;
+      --radius-sm: 6px;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans", "Noto Sans Telugu", "Noto Sans Devanagari", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg-app);
+      color: var(--text-main);
+      line-height: 1.45;
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Header Bar */
+    .topbar {
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 10px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 2px solid #1e293b;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #0284c7, #0ea5e9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 14px;
+      color: #fff;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.25);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: #94a3b8;
+      display: block;
+    }
+
+    .topbar-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Mode Switcher Tabs */
+    .mode-tabs {
+      display: inline-flex;
+      background: #1e293b;
+      padding: 3px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+    }
+
+    .mode-tab {
+      border: none;
+      background: transparent;
+      color: #cbd5e1;
+      padding: 6px 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .mode-tab.active {
+      background: #0284c7;
+      color: #ffffff;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+    }
+
+    .lang-select {
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid #334155;
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .lang-select:focus {
+      border-color: var(--oled-cyan);
+    }
+
+    /* Main Workspace Grid */
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(340px, 1.08fr) minmax(340px, 1fr);
+      gap: 14px;
+      padding: 14px;
+      max-width: 1560px;
+      margin: 0 auto;
+    }
+
+    @media (max-width: 1020px) {
+      .workspace {
+        grid-template-columns: 1fr;
+        padding: 10px;
+      }
+    }
+
+    .column {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    /* Instrument Cards */
+    .card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .card-header {
+      padding: 10px 14px;
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .card-body {
+      padding: 12px 14px;
+    }
+
+    /* Lab Bench Canvas Wrapper */
+    .bench-wrapper {
+      position: relative;
+      width: 100%;
+      background: linear-gradient(180deg, #f8fafc 0%, #edf2f7 76%, #dde5ee 100%);
+      border-bottom: 1px solid var(--border);
+    }
+
+    #benchCanvas {
+      display: block;
+      width: 100%;
+      height: 450px;
+      touch-action: manipulation;
+    }
+
+    @media (max-width: 600px) {
+      #benchCanvas {
+        height: 390px;
+      }
+    }
+
+    /* Digital OLED Readout Strip */
+    .oled-strip {
+      background: var(--bg-oled);
+      color: #e2e8f0;
+      padding: 10px 14px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      border-bottom: 1px solid #1e293b;
+    }
+
+    .oled-cell {
+      background: var(--bg-oled-panel);
+      border: 1px solid #1e293b;
+      border-radius: 7px;
+      padding: 7px 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .oled-label {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #94a3b8;
+      font-weight: 600;
+    }
+
+    .oled-value {
+      font-family: var(--font-mono);
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-top: 2px;
+    }
+
+    .oled-value.ph { color: var(--oled-cyan); }
+    .oled-value.vol { color: var(--oled-green); }
+    .oled-value.temp { color: var(--oled-amber); }
+    .oled-value.off { color: #475569; }
+
+    /* Delivery Controls */
+    .controls-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .flow-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .flow-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: var(--bg-app);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 2px;
+      flex-wrap: wrap;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+
+    .seg-btn.active {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 1px 2px rgba(2, 132, 199, 0.35);
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn {
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--text-main);
+      padding: 8px 12px;
+      border-radius: 7px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.12s ease;
+      user-select: none;
+      -webkit-user-select: none;
+      flex: 1 1 auto;
+      min-height: 38px;
+    }
+
+    .btn:hover {
+      background: #f1f5f9;
+      border-color: #94a3b8;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .btn-pour {
+      background: #0f172a;
+      border-color: #0f172a;
+      color: #fff;
+    }
+
+    .btn-pour:hover, .btn-pour.pouring {
+      background: #0284c7;
+      border-color: #0284c7;
+    }
+
+    .btn-success {
+      background: var(--success);
+      border-color: var(--success);
+      color: #fff;
+    }
+
+    .btn-success:hover {
+      background: #047857;
+    }
+
+    .btn-danger-outline {
+      color: var(--danger);
+      border-color: #fca5a5;
+      background: #fff5f5;
+    }
+
+    .btn-danger-outline:hover {
+      background: #fee2e2;
+    }
+
+    .kbd {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: rgba(255,255,255,0.2);
+      border: 1px solid rgba(255,255,255,0.35);
+    }
+
+    /* Toggles */
+    .toggle-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .toggle-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .toggle-item input {
+      accent-color: var(--accent);
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+    }
+
+    /* Plot Canvas */
+    .plot-container {
+      position: relative;
+      width: 100%;
+    }
+
+    #plotCanvas {
+      display: block;
+      width: 100%;
+      height: 290px;
+      cursor: crosshair;
+    }
+
+    .plot-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-top: 8px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .legend-items {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .legend-dot {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-weight: 600;
+    }
+
+    .swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+
+    /* Species Distribution Bar */
+    .species-bar-wrap {
+      margin-top: 4px;
+    }
+
+    .species-track {
+      height: 24px;
+      border-radius: 6px;
+      overflow: hidden;
+      display: flex;
+      background: #e2e8f0;
+      border: 1px solid var(--border);
+    }
+
+    .species-seg {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: #fff;
+      transition: width 0.12s linear;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+
+    .species-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 6px;
+      font-size: 12px;
+      font-family: var(--font-mono);
+      color: var(--text-muted);
+    }
+
+    /* Parameters Form (Explore Mode) */
+    .param-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    @media (max-width: 600px) {
+      .param-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field.full {
+      grid-column: 1 / -1;
+    }
+
+    .field-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .field-val {
+      font-family: var(--font-mono);
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    select.input-ctrl, input[type="number"].input-ctrl {
+      width: 100%;
+      padding: 7px 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      font-size: 13px;
+      background: #fff;
+      color: var(--text-main);
+      outline: none;
+    }
+
+    select.input-ctrl:focus, input[type="number"].input-ctrl:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent-soft);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    /* Exam Practical Panel */
+    .exam-banner {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+      color: #1e3a8a;
+      margin-bottom: 12px;
+    }
+
+    .exam-meta {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .meta-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 7px 9px;
+      text-align: center;
+    }
+
+    .meta-box .k {
+      font-size: 10.5px;
+      color: var(--text-light);
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+
+    .meta-box .v {
+      font-family: var(--font-mono);
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-top: 2px;
+    }
+
+    /* Tables */
+    .ledger-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      font-family: var(--font-mono);
+      margin-bottom: 10px;
+    }
+
+    .ledger-table th {
+      text-align: left;
+      padding: 6px 8px;
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border);
+      font-family: var(--font-sans);
+      font-size: 11px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .ledger-table td {
+      padding: 6px 8px;
+      border-bottom: 1px solid #eef2f6;
+    }
+
+    .submit-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-top: 8px;
+    }
+
+    .feedback-box {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      border: 1px solid var(--border);
+    }
+
+    .feedback-box.pass {
+      background: var(--success-soft);
+      border-color: #6ee7b7;
+      color: #065f46;
+    }
+
+    .feedback-box.warn {
+      background: var(--warning-soft);
+      border-color: #fcd34d;
+      color: #92400e;
+    }
+
+    .feedback-box.fail {
+      background: var(--danger-soft);
+      border-color: #fca5a5;
+      color: #991b1b;
+    }
+
+    .feedback-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 8px 0;
+      font-family: var(--font-mono);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      box-shadow: var(--shadow-md);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 50;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* ---- Additions for v2: burette reading, Practical Mode steps, larger touch targets ---- */
+    .btn, .seg-btn, .mode-tab, .lang-select { min-height: 44px; }
+    .seg-btn { padding: 8px 12px; }
+    .btn-small { flex: 0 0 auto; min-height: 36px; padding: 4px 10px; font-size: 12px; }
+    select.input-ctrl, input[type="number"].input-ctrl { font-size: 16px; min-height: 44px; }
+    :focus-visible { outline: 3px solid var(--oled-cyan); outline-offset: 2px; }
+    .badge, .mono { font-family: var(--font-mono); font-size: 12px; color: var(--text-light); }
+    .eye-row { display: grid; grid-template-columns: auto auto minmax(0,1fr) auto; gap: 8px; align-items: center; }
+    .eye-row input { min-height: 44px; }
+    .eye-end { font-size: 12px; color: var(--text-light); }
+    .toggles-inline { display: flex; gap: 12px; flex-wrap: wrap; }
+    .toggle-item.big { font-size: 13px; margin: 4px 0 12px; }
+    .stepper { display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); border-bottom: 1px solid var(--border); background: var(--bg-subtle); }
+    .step { border: 0; background: transparent; padding: 8px 4px; min-height: 52px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; font: 600 12px var(--font-sans); color: var(--text-light); border-bottom: 3px solid transparent; }
+    .step b { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: var(--border); color: var(--text-muted); font-size: 12px; }
+    .step.active { color: var(--accent); border-bottom-color: var(--accent); }
+    .step.active b { background: var(--accent); color: #fff; }
+    .step.done b { background: var(--success); color: #fff; }
+    .step:disabled { opacity: .45; cursor: default; }
+    .step-panel { display: flex; flex-direction: column; gap: 12px; }
+    .step-panel .btn-primary { flex: 0 0 auto; align-self: flex-start; padding-inline: 20px; }
+    .q { border: 0; display: flex; flex-direction: column; gap: 2px; }
+    .q legend { font-size: 12px; font-weight: 600; color: var(--text-muted); margin-bottom: 4px; }
+    .radio { display: flex; align-items: center; gap: 8px; min-height: 40px; font-size: 14px; cursor: pointer; }
+    .radio input { width: 18px; height: 18px; accent-color: var(--accent); }
+    .exam-banner { margin-bottom: 0; }
+    .formula { font-family: var(--font-mono); }
+    .note { font-size: 13px; color: var(--text-muted); }
+    .note.strong { font-weight: 700; color: var(--text-main); }
+    .note.ok { color: var(--success); font-weight: 600; }
+    .scroll { overflow-x: auto; }
+    .ledger-table .entry td { padding: 4px; background: var(--bg-subtle); }
+    .ledger-table .entry input { min-width: 80px; }
+    .ledger-table td.bad { color: var(--danger); }
+    .ledger-scroll { max-height: 190px; overflow-y: auto; }
+    .feedback-box ul { margin: 8px 0 0 18px; display: flex; flex-direction: column; gap: 6px; }
+    .species-track { height: 24px; }
+    .foot { font-size: 12px; color: var(--text-light); padding: 0 4px; }
+    #indSwatch { border: 1px solid; }
+    @media (max-width: 600px) { .exam-meta { grid-template-columns: 1fr 1fr 1fr; } .meta-box .v { font-size: 12px; } .step span { font-size: 11px; } }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+  </style>
+</head>
+<body>
+
+  <!-- TOP NAVIGATION & MODE BAR -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">pH</div>
+      <div>
+        <div class="brand-title" data-i18n="appTitle">Precision Titration &amp; pH Bench</div>
+        <span class="brand-sub" data-i18n="appSubtitle">Offline-First Exact Charge-Balance Chemistry Simulator</span>
+      </div>
+    </div>
+
+    <div class="topbar-controls">
+      <div class="mode-tabs" role="tablist">
+        <button class="mode-tab active" id="tabExplore" data-mode="explore" data-i18n="modeExplore">Explore Mode</button>
+        <button class="mode-tab" id="tabExam" data-mode="exam" data-i18n="modeExam">Practical Mode</button>
+      </div>
+      <select id="langSelect" class="lang-select" aria-label="Language"></select>
+    </div>
+  </header>
+
+  <main class="workspace">
+
+    <!-- LEFT COLUMN: BENCH -->
+    <section class="column">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title" data-i18n="benchTitle">Interactive Titration Apparatus</span>
+          <span class="badge" id="systemBadge">HCl + NaOH</span>
+        </div>
+
+        <div class="oled-strip">
+          <div class="oled-cell">
+            <span class="oled-label" data-i18n="oledPH">pH Meter</span>
+            <span class="oled-value ph" id="oledPHVal">1.00</span>
+          </div>
+          <div class="oled-cell">
+            <span class="oled-label" data-i18n="oledVol">Burette reading</span>
+            <span class="oled-value vol" id="oledVolVal">0.00 mL</span>
+          </div>
+          <div class="oled-cell">
+            <span class="oled-label" data-i18n="oledTemp">Temperature</span>
+            <span class="oled-value temp" id="oledTempVal">25.0 °C</span>
+          </div>
+        </div>
+
+        <div class="bench-wrapper">
+          <canvas id="benchCanvas" aria-label="Burette, flask and magnified meniscus"></canvas>
+        </div>
+
+        <div class="card-body">
+          <div class="controls-grid">
+            <div class="eye-row">
+              <label class="flow-label" for="rngEye" data-i18n="eyeLevel">Eye level</label>
+              <span class="eye-end" data-i18n="eyeBelow">below</span>
+              <input type="range" id="rngEye" min="-1" max="1" step="0.05" value="0" />
+              <span class="eye-end" data-i18n="eyeAbove">above</span>
+            </div>
+
+            <div class="flow-row">
+              <span class="flow-label" data-i18n="stopcockFlow">Stopcock Valve:</span>
+              <div class="segmented" id="flowSelector">
+                <button class="seg-btn active" data-flow="0" data-i18n="flowClosed">Closed</button>
+                <button class="seg-btn" data-flow="1" data-i18n="flowSlow">Slow Drop</button>
+                <button class="seg-btn" data-flow="2" data-i18n="flowFast">Fast Drop</button>
+                <button class="seg-btn" data-flow="3" data-i18n="flowStream">Stream</button>
+              </div>
+            </div>
+
+            <div class="btn-row">
+              <button class="btn" id="btnHalfDrop" data-i18n="btnHalfDrop">+½ Drop (0.025 mL)</button>
+              <button class="btn btn-primary" id="btnOneDrop">
+                <span data-i18n="btnOneDrop">+1 Drop (0.05 mL)</span>
+                <span class="kbd">Space</span>
+              </button>
+              <button class="btn" id="btnOneMl">+1.00 mL</button>
+              <button class="btn btn-pour" id="btnPour" data-i18n="btnPour">Hold to Pour</button>
+            </div>
+
+            <div class="btn-row">
+              <button class="btn btn-success" id="btnRecord" data-i18n="btnRecord">Record Reading</button>
+              <button class="btn btn-danger-outline" id="btnReset" data-i18n="btnReset">Rinse &amp; Refill</button>
+            </div>
+
+            <div class="toggle-bar">
+              <label class="toggle-item" id="wrapPhMeter">
+                <input type="checkbox" id="chkPhMeter" checked />
+                <span data-i18n="togglePhMeter">pH Meter Probe ON</span>
+              </label>
+              <label class="toggle-item">
+                <input type="checkbox" id="chkNoise" />
+                <span data-i18n="toggleNoise">Realistic Instrument Noise (±0.02 pH)</span>
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT COLUMN -->
+    <section class="column">
+
+      <!-- PRACTICAL MODE: FIVE STEPS -->
+      <div class="card hidden" id="panelExam">
+        <div class="card-header">
+          <span class="card-title" data-i18n="examTitle">Practical: unknown molarity</span>
+          <button class="btn btn-small" id="btnNewUnknown" data-i18n="btnNewUnknown">New Unknown Sample</button>
+        </div>
+        <nav class="stepper" id="stepper">
+          <button class="step" data-step="0"><b>1</b><span data-i18n="stepPredict">Predict</span></button>
+          <button class="step" data-step="1"><b>2</b><span data-i18n="stepConfig">Configure</span></button>
+          <button class="step" data-step="2"><b>3</b><span data-i18n="stepMeasure">Measure</span></button>
+          <button class="step" data-step="3"><b>4</b><span data-i18n="stepPlot">Plot</span></button>
+          <button class="step" data-step="4"><b>5</b><span data-i18n="stepCalc">Calculate</span></button>
+        </nav>
+        <div class="card-body">
+          <div class="exam-meta">
+            <div class="meta-box"><div class="k" data-i18n="metaSystem">System</div><div class="v" id="examSystemName">CH₃COOH + NaOH</div></div>
+            <div class="meta-box"><div class="k" data-i18n="metaAnalyteVol">Analyte Vol.</div><div class="v" id="examAnalyteVol">20.00 mL</div></div>
+            <div class="meta-box"><div class="k" data-i18n="metaTitrantConc">Titrant Conc.</div><div class="v" id="examTitrantConc">0.100 M</div></div>
+          </div>
+
+          <!-- 1 Predict -->
+          <div class="step-panel" id="st0">
+            <p class="exam-banner"><span data-i18n="examInstructions">Find the molarity of the unknown sample.</span> <span data-i18n="expLabel">The bottle label says about</span> <b id="labelConc">0.1 M</b>.</p>
+            <fieldset class="q">
+              <legend data-i18n="predQ1">At the equivalence point the flask will be:</legend>
+              <label class="radio"><input type="radio" name="predPH" id="predAcid" value="acid" /> <span data-i18n="optAcidic">acidic (pH below 7)</span></label>
+              <label class="radio"><input type="radio" name="predPH" id="predNeutral" value="neutral" /> <span data-i18n="optNeutral">about neutral (pH 7)</span></label>
+              <label class="radio"><input type="radio" name="predPH" id="predBase" value="base" /> <span data-i18n="optBasic">basic (pH above 7)</span></label>
+            </fieldset>
+            <div class="field">
+              <label class="field-label" for="predInd" data-i18n="predQ2">Best indicator for this titration:</label>
+              <select id="predInd" class="input-ctrl"></select>
+            </div>
+            <div class="field">
+              <label class="field-label" for="predVol" data-i18n="predQ3">Titre you expect if the label is right (mL):</label>
+              <input type="number" id="predVol" class="input-ctrl" step="0.1" min="0" max="50" inputmode="decimal" />
+            </div>
+            <button class="btn btn-primary" id="btnLock" data-i18n="btnLock">Lock predictions</button>
+          </div>
+
+          <!-- 2 Configure -->
+          <div class="step-panel hidden" id="st1">
+            <p class="exam-banner" data-i18n="cfgText">Pipette 20.00 mL of the sample into the flask and add 2 drops of indicator. The burette is filled with titrant to just below the zero mark.</p>
+            <div class="field">
+              <label class="field-label" for="cfgInd" data-i18n="cfgInd">Indicator to use</label>
+              <select id="cfgInd" class="input-ctrl"></select>
+            </div>
+            <label class="toggle-item big"><input type="checkbox" id="cfgMeter" checked /> <span data-i18n="cfgMeter">Also dip the pH meter (needed for the Plot step)</span></label>
+            <button class="btn btn-primary" id="btnSetup" data-i18n="btnSetup">Set up the bench</button>
+          </div>
+
+          <!-- 3 Measure -->
+          <div class="step-panel hidden" id="st2">
+            <p class="exam-banner" data-i18n="measText">Set your eye level so the front and back of the ring marks line up, then read the bottom of the meniscus to the nearest 0.05 mL. Stop at the first permanent colour change.</p>
+            <div class="scroll">
+              <table class="ledger-table">
+                <thead><tr><th data-i18n="colTrial">Trial</th><th data-i18n="colInit">Initial (mL)</th><th data-i18n="colFinal">Final (mL)</th><th data-i18n="colTitre">Titre (mL)</th></tr></thead>
+                <tbody id="trialTableBody"></tbody>
+                <tfoot>
+                  <tr class="entry">
+                    <td id="curTrialLabel">1</td>
+                    <td><input type="number" id="inInit" class="input-ctrl" step="0.05" min="0" max="50" inputmode="decimal" aria-label="Initial reading" /></td>
+                    <td><input type="number" id="inFinal" class="input-ctrl" step="0.05" min="0" max="50" inputmode="decimal" aria-label="Final reading" /></td>
+                    <td id="curTitre">–</td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-success" id="btnLogTrial" data-i18n="btnLogTrial">Log this trial</button>
+              <button class="btn" id="btnNewTrial" data-i18n="btnNewTrial">New trial (rinse, refill)</button>
+            </div>
+            <p class="note" id="concLine"></p>
+            <p class="note" id="ptCount"></p>
+            <button class="btn btn-primary" data-next="3" data-i18n="btnNext">Next</button>
+          </div>
+
+          <!-- 4 Plot -->
+          <div class="step-panel hidden" id="st3">
+            <p class="exam-banner" data-i18n="plotText">Your recorded pH points are plotted on the graph. Orange bars show ΔpH/ΔV between neighbouring points; the tallest bar marks the end point.</p>
+            <p class="note strong" id="plotHint"></p>
+            <div class="field">
+              <label class="field-label" for="inEndV" data-i18n="lblEndV">End point volume read from your graph (mL)</label>
+              <input type="number" id="inEndV" class="input-ctrl" step="0.05" min="0" max="50" inputmode="decimal" />
+            </div>
+            <button class="btn btn-primary" data-next="4" data-i18n="btnNext">Next</button>
+          </div>
+
+          <!-- 5 Calculate -->
+          <div class="step-panel hidden" id="st4">
+            <p class="exam-banner formula" data-i18n="calcText">Molarity of sample = (molarity of titrant × titre) ÷ (n × volume of sample)</p>
+            <div class="param-grid">
+              <div class="field full">
+                <label class="field-label" for="inMeanV" data-i18n="lblMeanV">Mean concordant titre (mL)</label>
+                <input type="number" id="inMeanV" class="input-ctrl" step="0.01" min="0" max="50" inputmode="decimal" />
+              </div>
+              <div class="field">
+                <label class="field-label" for="selN1" data-i18n="lblN1">n₁ (flask solution)</label>
+                <select id="selN1" class="input-ctrl"><option value="1">1</option><option value="2">2</option><option value="3">3</option></select>
+              </div>
+              <div class="field">
+                <label class="field-label" for="selN2" data-i18n="lblN2">n₂ (burette solution)</label>
+                <select id="selN2" class="input-ctrl"><option value="1">1</option><option value="2">2</option><option value="3">3</option></select>
+              </div>
+              <div class="field full">
+                <label class="field-label" for="inpCalcMolarity" data-i18n="lblSubmitMolarity">Your Calculated Unknown Molarity (mol/L)</label>
+                <div class="submit-row">
+                  <input type="number" id="inpCalcMolarity" class="input-ctrl" step="0.0001" min="0" max="2" inputmode="decimal" />
+                  <button class="btn btn-primary" id="btnSubmitExam" data-i18n="btnSubmit">Submit</button>
+                </div>
+              </div>
+            </div>
+            <div id="examFeedback" class="feedback-box hidden"></div>
+            <div class="btn-row hidden" id="afterSubmit">
+              <button class="btn" id="btnCopy" data-i18n="btnCopy">Copy lab sheet</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- LIVE TITRATION CURVE -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title" data-i18n="curveTitle">Live Titration Curve</span>
+          <div class="toggles-inline">
+            <label class="toggle-item" id="wrapDeriv"><input type="checkbox" id="chkDerivative" /> <span data-i18n="toggleDeriv">1st Derivative (dpH/dV)</span></label>
+            <label class="toggle-item" id="wrapIdealCurve"><input type="checkbox" id="chkIdeal" /> <span data-i18n="toggleIdeal">Ideal Reference</span></label>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="plot-container"><canvas id="plotCanvas" aria-label="pH against volume of titrant"></canvas></div>
+          <div class="plot-legend">
+            <div class="legend-items">
+              <span class="legend-dot"><span class="swatch" style="background:#0284c7;"></span><span data-i18n="legendLive">Live pH</span></span>
+              <span class="legend-dot"><span class="swatch" style="background:#f59e0b;"></span><span data-i18n="legendDeriv">dpH/dV</span></span>
+              <span class="legend-dot"><span class="swatch" id="indSwatch"></span><span data-i18n="legendIndBand">Indicator Band</span></span>
+            </div>
+            <span class="mono" id="hoverReadout">V: 0.00 mL | pH: 1.00</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- SPECIES (EXPLORE) -->
+      <div class="card" id="panelSpecies">
+        <div class="card-header">
+          <span class="card-title" data-i18n="speciesTitle">Live Molecular Species Distribution</span>
+          <span class="badge" id="totalVolBadge">V_total = 25.00 mL</span>
+        </div>
+        <div class="card-body">
+          <div class="species-track" id="speciesTrack"></div>
+          <div class="species-legend" id="speciesLegend"></div>
+        </div>
+      </div>
+
+      <!-- EXPLORE CONFIG -->
+      <div class="card" id="panelExplore">
+        <div class="card-header"><span class="card-title" data-i18n="configTitle">Reagent &amp; Indicator Configuration</span></div>
+        <div class="card-body">
+          <div class="param-grid">
+            <div class="field full">
+              <label class="field-label" for="selSystem" data-i18n="lblSystem">Analyte / Titrant System</label>
+              <select id="selSystem" class="input-ctrl"></select>
+            </div>
+            <div class="field full">
+              <label class="field-label" for="selIndicator" data-i18n="lblIndicator">Colorimetric Indicator</label>
+              <select id="selIndicator" class="input-ctrl"></select>
+            </div>
+            <div class="field">
+              <label class="field-label" for="rngAnalyteConc"><span data-i18n="lblAnalyteConc">Analyte Conc. (M)</span><span class="field-val" id="valAnalyteConc">0.100 M</span></label>
+              <input type="range" id="rngAnalyteConc" min="0.020" max="0.200" step="0.005" value="0.100" />
+            </div>
+            <div class="field">
+              <label class="field-label" for="rngAnalyteVol"><span data-i18n="lblAnalyteVol">Analyte Vol. (mL)</span><span class="field-val" id="valAnalyteVol">25.0 mL</span></label>
+              <input type="range" id="rngAnalyteVol" min="10" max="30" step="1" value="25" />
+            </div>
+            <div class="field full">
+              <label class="field-label" for="rngTitrantConc"><span data-i18n="lblTitrantConc">Titrant Conc. (M)</span><span class="field-val" id="valTitrantConc">0.100 M</span></label>
+              <input type="range" id="rngTitrantConc" min="0.050" max="0.200" step="0.005" value="0.100" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- EXPLORE LEDGER -->
+      <div class="card" id="panelExploreLedger">
+        <div class="card-header">
+          <span class="card-title" data-i18n="ledgerTitle">Recorded Lab Readings</span>
+          <button class="btn btn-small" id="btnClearLedger" data-i18n="btnClear">Clear</button>
+        </div>
+        <div class="card-body ledger-scroll">
+          <table class="ledger-table">
+            <thead><tr><th>#</th><th data-i18n="colVol">Volume (mL)</th><th data-i18n="colPH">pH</th><th>dpH/dV</th></tr></thead>
+            <tbody id="exploreLedgerBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <p class="foot" data-i18n="footNote">Exact charge-balance model at 25 °C, concentrations used in place of activities. Runs offline from this one file.</p>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status"></div>
+
+  <script type="application/json" id="i18n">
+@STRINGS@
+  </script>
+  <script>
+/*@KERNEL@*/
+  </script>
+  <script>
+/*@APP@*/
+  </script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+# Used by Cloudflare Pages and Netlify (GitHub Pages ignores this file).
+/sw.js
+  Cache-Control: no-cache
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+/download/*
+  Content-Disposition: attachment

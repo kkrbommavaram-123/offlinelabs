@@ -4,9 +4,9 @@ The plan: the code lives in a private GitHub repository called `offlinelabs`. Cl
 
 You do steps 2 to 5 yourself, because they need your own logins. Never send anyone your passwords; the sites ask you directly.
 
-## 1. Repository (Claude does this once you've connected GitHub)
+## 1. Repository (done)
 
-The repository holds `titration-lab/` (the lab) and `offlinelabs-site/` (the website). The build needs only Node.js, with no packages to install.
+The private repository `kkrbommavaram-123/offlinelabs` holds `titration-lab/` (the lab) and `offlinelabs-site/` (the website). The build needs only Node.js, with no packages to install.
 
 ## 2. Cloudflare account and domain
 
@@ -59,7 +59,7 @@ Change the files in the repository and push to `main`. Cloudflare rebuilds the s
 
 ## Still open
 
-- A licence. I suggest MIT for the code and CC BY 4.0 for the text and translations. Without one, other people may not legally reuse or translate the lab.
+- A licence for the text and translations (the code is MIT, from the repository's LICENSE file). CC BY 4.0 would fit.
 - A contact address for feedback. There is none on the site yet.
 - Credits: left out on purpose for now.
 

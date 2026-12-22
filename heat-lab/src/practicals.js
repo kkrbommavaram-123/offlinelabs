@@ -1,0 +1,83 @@
+/* The four heat practicals: hidden values, set-ups, checks and answers.
+   No page code and no text: messages are returned as keys of strings.json. */
+(function (root) {
+  const K = root.HeatKernel || require('./kernel.js');
+  const between = (rnd, a, b, d) => Number((a + rnd() * (b - a)).toFixed(d));
+  const pick = (rnd, list) => list[Math.floor(rnd() * list.length)];
+  const half = x => Math.round(x * 2) / 2;
+  const WATERS = [100, 200, 300], PURE = ['lauric', 'myristic', 'palmitic', 'stearic'], METALS = ['aluminium', 'iron', 'copper', 'lead'], MASSES = [50, 100, 150, 200, 250], STRENGTHS = [0.4, 0.8, 1.2, 1.6, 2];
+  // For each bench: the longest run in seconds, how many times faster than life the clock can run, and whether time is read in minutes
+  const BENCH = { cup: { limit: 3600, speeds: [10, 30, 60], minutes: true }, tube: { limit: 3600, speeds: [10, 30, 60], minutes: true }, mix: { limit: 600, speeds: [1, 5, 20] }, react: { limit: 600, speeds: [1, 5, 20] } };
+
+  /* What is on the bench. kind: cup, tube, mix or react. water: g. lid: on the cup. sample: in the tube. metal, mass, hot: the metal and its
+     temperature. change: acid, nitrate or chloride. c: strength of the acid, mol/L. n: mol of the salt. room: °C. phase: ready, running, stopped */
+  const bench = over => Object.assign({ kind: 'cup', water: 200, lid: true, sample: 'stearic', metal: 'iron', mass: 100, hot: 100, change: 'acid', c: 1.2, n: 0.03, room: 20, time: 0, phase: 'ready', speed: 0 }, over);
+
+  /* inputs: the values that the student reads and types. need: readings asked for. tol: percent errors for "good" and "fair".
+     point(row, h): its place on the graph. line: 'free' (two rings), 'start' (through zero) or 'flat' (one level line).
+     from(line): the answer that the line gives. top: the highest reading counts, not the time */
+  const PRACTICALS = {
+    cool: {
+      kind: 'cup', inputs: ['time', 'temp'], need: 7, right: 0, cfg: 'thermo', tol: [8, 16], line: 'free',
+      make: rnd => ({ room: half(between(rnd, 17, 28, 1)), water: pick(rnd, [200, 220, 240, 260, 280, 300]) }),
+      setup: h => bench({ water: h.water, room: h.room }),
+      point: (o, h) => ({ x: o.r[0], y: Math.log(Math.max(0.1, o.r[1] - h.room)) }), range: rows => ({ x0: 0, x: wide(rows, 40), y0: 1, y: 4.5, xl: 't (min)', yl: 'ln(T − T₀)' }),
+      answers: h => [{ id: 'half', value: Math.LN2 / K.cupK(PRACTICALS.cool.setup(h)) / 60, unit: 'min', digits: 1, from: L => -Math.LN2 / L.m }],
+      guess: () => 10, unit: '°C'
+    },
+    melt: {
+      kind: 'tube', inputs: ['time', 'temp'], need: 9, right: 1, cfg: 'thermo', tol: [2, 4], line: 'flat',
+      make: rnd => ({ room: half(between(rnd, 17, 26, 1)), sample: pick(rnd, PURE) }),
+      setup: h => bench({ kind: 'tube', sample: h.sample, room: h.room }),
+      point: o => ({ x: o.r[0], y: o.r[1] }), range: rows => ({ x0: 0, x: wide(rows, 40), y0: 10, y: 100, xl: 't (min)', yl: 'T (°C)' }),
+      answers: h => [{ id: 'melt', value: K.SAMPLES[h.sample].melt, unit: '°C', digits: 0, from: L => L.c }],
+      guess: () => 60, unit: '°C'
+    },
+    mix: {
+      kind: 'mix', inputs: ['temp'], need: 5, right: 1, cfg: 'weigh', tol: [10, 20], line: 'start', top: true,
+      make: rnd => ({ room: half(between(rnd, 18, 27, 1)), metal: pick(rnd, METALS), water: between(rnd, 92, 112, 1), empty: between(rnd, 96, 104, 1), hot: pick(rnd, [98, 99, 100]) }),
+      setup: h => bench({ kind: 'mix', metal: h.metal, water: h.water, hot: h.hot, room: h.room, mass: MASSES[0] }),
+      point: (o, h) => ({ x: o.m * (h.hot - o.r[0]) / 1000, y: K.potGain(h, o.r[0]) / 1000 }), range: (rows, h) => ({ x0: 0, x: 20, y0: 0, y: tall(rows.map(o => K.potGain(h, o.r[0]) / 1000)), xl: 'm × (T₁ − T) (kg °C)', yl: 'Q (kJ)' }),
+      answers: h => [{ id: 'c', value: K.METALS[h.metal], unit: 'J/(g °C)', digits: 2, from: L => L.m }],
+      guess: () => 40, unit: '°C'
+    },
+    neut: {
+      kind: 'react', inputs: ['temp'], need: 5, right: 1, cfg: 'moles', tol: [8, 16], line: 'start', top: true,
+      make: rnd => ({ room: half(between(rnd, 18, 27, 1)), take: pick(rnd, [0.6, 1, 1.4, 1.8]) }),
+      setup: h => bench({ kind: 'react', change: 'acid', c: STRENGTHS[0], room: h.room }),
+      point: (o, h) => ({ x: o.m * 0.025, y: K.foamGain(h, o.r[0]) / 1000 }), range: () => ({ x0: 0, x: 0.06, y0: 0, y: 4, xl: 'n (mol)', yl: 'Q (kJ)' }),
+      answers: () => [{ id: 'dh', value: K.CHANGES.acid, unit: 'kJ/mol', digits: 0, from: L => L.m }],
+      guess: () => 2.2, unit: 'kJ'
+    }
+  };
+  function wide(rows, least) { return Math.max(least, 10 * Math.ceil(Math.max(0, ...rows.map(o => o.r[0])) / 10)); }
+  function tall(list) { const top = 1.15 * Math.max(0, ...list); return [2.5, 5, 10, 15].find(v => v >= top) || 20; }
+
+  // The longest run of readings that stay level: where a pure sample freezes
+  function level(pts) {
+    const p = pts.slice().sort((a, b) => a.x - b.x); let best = [], run = [];
+    p.forEach((q, i) => { run = run.length && Math.abs(q.y - run[0].y) <= 1 ? [...run, q] : [q]; if (run.length > best.length) best = run.slice(); });
+    return { best, after: p.filter(q => best.length && q.x > best[best.length - 1].x) };
+  }
+  const bestLine = (id, pts) => (id === 'melt' ? (l => ({ m: 0, c: l.reduce((a, q) => a + q.y, 0) / l.length, x: 0 }))(level(pts).best) : Object.assign({ x: 0 }, PRACTICALS[id].line === 'start' ? K.fitZero(pts) : K.fit(pts)));
+
+  // Can the graph be drawn? Null when it can, otherwise the key of what is missing.
+  const LEAST = 3;
+  function missing(id, rows, h) {
+    if (rows.length < LEAST) return 'toastMore';
+    if (id === 'cool') { const over = rows.slice().sort((a, b) => a.r[0] - b.r[0]).map(o => o.r[1] - h.room); return over[over.length - 1] > 0.6 * over[0] ? 'toastLonger' : null; }
+    if (id === 'melt') { const l = level(rows.map(PRACTICALS.melt.point)); return l.best.length < 3 ? 'toastFlat' : l.after.some(q => q.y < l.best[0].y - 2) ? null : 'toastSolid'; }
+    return null;
+  }
+  // Is the set-up right? Null when it is, otherwise the key of what to fix. `read` is the value the student typed.
+  const setupValue = (p, h) => (p.cfg === 'thermo' ? h.room : p.cfg === 'weigh' ? h.water : h.take * 0.025);
+  function check(p, h, read) {
+    if (!(read >= 0)) return 'chkEmpty';
+    const off = Math.abs(read - setupValue(p, h));
+    return off <= { thermo: 0.5, weigh: 0.15, moles: 0.0004 }[p.cfg] + 1e-9 ? null : { thermo: 'chkThermo', weigh: 'chkWeigh', moles: 'chkMoles' }[p.cfg];
+  }
+
+  const api = { PRACTICALS, WATERS, PURE, METALS, MASSES, STRENGTHS, BENCH, LEAST, bench, level, bestLine, missing, setupValue, check };
+  root.HeatPracticals = api;
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+})(typeof window !== 'undefined' ? window : globalThis);

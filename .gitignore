@@ -14,3 +14,4 @@ node_modules/
 .DS_Store
 testtube-lab/dist/
 rates-lab/dist/
+heat-lab/dist/

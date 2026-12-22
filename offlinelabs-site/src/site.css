@@ -85,7 +85,8 @@ img, svg { display: block; max-width: 100%; }
 .paths { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; margin-block: 32px 20px; }
 .path { border-radius: 28px; padding: clamp(26px, 4vw, 48px); text-decoration: none; display: flex; flex-direction: column; gap: 12px; min-height: 270px; color: #fff; background: var(--peacock); }
 .path.pink { background: var(--magenta); }
-.path.gold { background: var(--wall); color: var(--ink); grid-column: 1 / -1; min-height: 220px; }
+.path.gold { background: var(--wall); color: var(--ink); }
+.path.gold:nth-child(odd) { grid-column: 1 / -1; min-height: 220px; }   /* fills the row when it would stand alone */
 .feature + .group { margin-top: 48px; }
 .path:hover h3 { text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 3px; }
 .path h3 { font-size: clamp(28px, 3.2vw, 40px); line-height: 1.2; }

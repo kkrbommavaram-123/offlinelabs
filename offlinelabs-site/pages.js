@@ -69,7 +69,7 @@ ${main}
   // One topic or practical. Only a lab marked "ready" in catalog.json gets a link.
   function row(title, labId, text, action, hash = '') {
     const l = lab(labId);
-    const under = text ? el('p', text) : el('p', 'lab.' + labId);
+    const under = (text ? el('p', text) : el('p', 'lab.' + labId)) + (EN[title + '.note'] ? el('p', title + '.note', 'class="small"') : '');
     return l.ready
       ? `<li class="row on"><div>${el('h3', title)}${under}</div><a class="btn main" href="${l.url}${hash}" data-i18n="${action}">${say(action)}</a></li>`
       : `<li class="row"><div>${el('h3', title)}${under}</div>${el('span', 'status.planned', 'class="state"')}</li>`;
@@ -140,11 +140,13 @@ ${young.filter(y => labs[y.lab].ready).map(y => feature(y.lab) + group('young.ac
 </div></section>` + board(young.map(y => y.lab).filter(id => !labs[id].ready), 'young.planned', 'labs.plannedText')
   });
 
+  // A name with a dot is a whole text key, so that boards can share text: "cbse.lens", "subject.physics"
+  const named = (id, prefix) => (id.includes('.') ? id : prefix + id);
   const track = t => page({
     title: 'title.track.' + t.id, path: trackUrl(t), desc: `track.${t.id}.lead`,
     main: head(`track.${t.id}.title`, `track.${t.id}.lead`) + '<div class="band"><div class="wrap">' +
-      t.groups.map(g => group(`track.${t.id}.${g.id}`, g.practicals.map(([id, l, practical]) =>
-        row(`${t.id}.${id}`, l, '', practical && !place(practical) ? 'btn.practical' : 'btn.openLab', practical ? place(practical) || '#practical-' + practical : '')))).join('') +
+      t.groups.map(g => group(named(g.id, `track.${t.id}.`), g.practicals.map(([id, l, practical]) =>
+        row(named(id, t.id + '.'), l, '', practical && !place(practical) ? 'btn.practical' : 'btn.openLab', practical ? place(practical) || '#practical-' + practical : '')))).join('') +
       el('p', `track.${t.id}.source`, 'class="small"') + '</div></div>'
   });
 

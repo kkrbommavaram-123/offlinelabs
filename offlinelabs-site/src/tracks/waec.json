@@ -1,0 +1,9 @@
+{
+  "id": "waec",
+  "kind": "board",
+  "groups": [
+    { "id": "subject.chemistry", "practicals": [["cbse.carbonate", "titration", "carbonate"], ["cbse.oxalic", "titration", "oxalic"], ["cbse.permanganate", "redox", "oxalic"], ["cbse.mohr", "redox", "mohr"], ["ions", "salt"]] },
+    { "id": "subject.physics", "practicals": [["pendulum", "pendulum", "second"], ["cbse.resonance", "sound", "speed"], ["fork", "sound", "fork"], ["cbse.lens", "optics", "lens"], ["cbse.mirror", "optics", "mirror"], ["cbse.slab", "optics", "slab"], ["cbse.prism", "optics", "prism"], ["cbse.ohm", "circuits", "ohm"], ["cbse.series", "circuits", "series"], ["cbse.bridge", "circuits", "bridge"], ["cbse.resistivity", "circuits", "resistivity"]] },
+    { "id": "subject.biology", "practicals": [["chromosomes", "microscope", "#slide-root"], ["cbse.budding", "microscope", "#slide-yeast"], ["cbse.pollen", "microscope", "pollen"]] }
+  ]
+}

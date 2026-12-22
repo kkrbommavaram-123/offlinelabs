@@ -10,15 +10,31 @@
 
   const LIQUID = {   // colour and how much of the card behind still shows
     colourless: ['#cfe8ee', 0.2], purple: ['#6b1a86', 0.93], brown: ['#8a3c08', 0.88], yellowOrange: ['#f0a01c', 0.72], darkBlue: ['#1c2ea6', 0.92], darkGreen: ['#1f6a3c', 0.84],
-    green: ['#2f8f5c', 0.66], violet: ['#7d62a8', 0.62], blue: ['#2f9fe2', 0.58], yellowBrown: ['#d58a1a', 0.62], paleGreen: ['#a3d6a4', 0.5]
+    green: ['#2f8f5c', 0.66], violet: ['#7d62a8', 0.62], blue: ['#2f9fe2', 0.58], yellowBrown: ['#d58a1a', 0.62], paleGreen: ['#a3d6a4', 0.5],
+    orangeBrown: ['#c26a14', 0.72], blueBlack: ['#12163a', 0.96], pink: ['#e0507e', 0.62], cloudyWhite: ['#f7f8f3', 0.93], yellow: ['#e3c21c', 0.8], orange: ['#e8801c', 0.86]
   };
+  // Food ground with water, before any reagent. The last word is the name of the colour.
+  const SAMPLE = {
+    potato: ['#e6e2cf', 0.42, 'offWhite'], rice: ['#eceee6', 0.42, 'offWhite'], lentils: ['#d9c27e', 0.46, 'paleYellow'], glucose: ['#cfe8ee', 0.2, 'colourless'], sucrose: ['#cfe8ee', 0.2, 'colourless'],
+    milk: ['#fbfaf4', 0.97, 'white'], eggWhite: ['#e6ead2', 0.32, 'colourless'], peanuts: ['#dcc9a0', 0.5, 'cream'], orange: ['#f2a02c', 0.62, 'orange'], oil: ['#e6c558', 0.5, 'yellow']
+  };
+  const COOK = [[0, 'blue'], [0.2, 'blue'], [0.45, 'green'], [0.65, 'yellow'], [0.85, 'orange'], [1, 'orange']];
   const SOLID = {
     white: '#f8fbfa', greyGreen: '#86a294', lightBlue: '#86c8ee', green: '#5d8a5f', redBrown: '#a5420f', paleYellow: '#f1e7a0', cream: '#f2e2b4', yellow: '#ecd552', brightYellow: '#ffd30f',
     offWhite: '#e9dfc8', brown: '#6a4022', black: '#1c1818', darkGrey: '#5a6064', darkGreen: '#1f5a38', violet: '#6d4f96', blueGreen: '#2fa39a', blue: '#1f7fd0', paleGreen: '#a9d3a2',
-    yellowBrown: '#c98a22', paleViolet: '#cdbfe0', blueBlack: '#1a1f3c'
+    yellowBrown: '#c98a22', paleViolet: '#cdbfe0', blueBlack: '#1a1f3c', brickRed: '#b5371a'
   };
   const own = { CuCO3: '#4bab82' };              // copper carbonate is a brighter green than iron(II) hydroxide
   const tint = s => own[s.id] || SOLID[s.colour];
+  const mixed = (a, b, q) => { const n = parseInt(a[0].slice(1), 16), m = parseInt(b[0].slice(1), 16), f = s => Math.round((n >> s & 255) + ((m >> s & 255) - (n >> s & 255)) * q); return ['#' + [16, 8, 0].map(s => f(s).toString(16).padStart(2, '0')).join(''), a[1] + (b[1] - a[1]) * q]; };
+  function liquid(look) {   // colour and cover of what is in the tube
+    if (!look.food) return LIQUID[look.liquid];
+    const under = SAMPLE[look.food]; if (!look.liquid) return under;
+    let over = LIQUID[look.liquid];
+    if (look.cook != null) { const i = Math.max(1, COOK.findIndex(q => q[0] >= look.cook)), [a, x] = COOK[i - 1], [b, y] = COOK[i]; over = mixed(LIQUID[x], LIQUID[y], (look.cook - a) / (b - a)); if (look.solids.length) over = [over[0], 0.35]; }
+    else if (look.weak && look.liquid === 'blueBlack') over = ['#3b3a4e', 0.84]; else if (look.liquid === 'violet') over = ['#9136b0', 0.74];   // clearly redder than DCPIP
+    return mixed(under, over, look.part);
+  }
   /* bed: how high 0.1 mmol stands once it has settled. rate: how fast it sinks. */
   const FORM = { jelly: { bed: 50, rate: 0.7 }, curd: { bed: 30, rate: 1.7 }, powder: { bed: 19, rate: 1 }, needles: { bed: 24, rate: 2 }, sponge: { bed: 16, rate: 3 } };
 
@@ -67,13 +83,15 @@
   }
 
   // ---------- a tube and what is in it ----------
+  const CHLORINE = 'rgba(196,214,92,.42)';      // the only gas here that can be seen
+  function gasIn(c, x, rim, base, r) { shape(c, x, rim, base, r); c.closePath(); c.fillStyle = CHLORINE; c.fill(); }
   function shape(c, x, rim, base, r) { c.beginPath(); c.moveTo(x - r, rim); c.lineTo(x - r, base - r); c.arc(x, base - r, r, Math.PI, 0, true); c.lineTo(x + r, rim); }
   const chord = (r, up) => (up >= r ? r : Math.sqrt(Math.max(0, r * r - (r - up) * (r - up))));   // half width at a height above the bottom
 
   /* o.look: from the kernel. o.stood: 0 just shaken, 1 settled. o.mix: 1 even, 0 everything still near the top.
      o.time: seconds, for slow movement. o.fine: false for the small tubes in the rack. */
   function contents(c, x, base, r, H, o) {
-    const top = base - H, big = r / R, L = LIQUID[o.look.liquid], drift = o.time || 0, stood = o.stood, mix = o.mix;
+    const top = base - H, big = r / R, L = liquid(o.look), drift = o.time || 0, stood = o.stood, mix = o.mix;
     c.save(); shape(c, x, top - 2, base, r); c.closePath(); c.clip();
     c.fillStyle = rgba(L[0], L[1]); c.fillRect(x - r, top, 2 * r, H);
     if (o.look.haze) { c.fillStyle = 'rgba(240,247,246,.34)'; c.fillRect(x - r, top, 2 * r, H); }
@@ -207,6 +225,29 @@
 <path d="M214 18v84a26 26 0 0 0 52 0V18" fill="#cfe2e6" opacity=".35"/><path d="M216 58v44a24 24 0 0 0 48 0V58z" fill="${w}" opacity="${Math.max(0.3, a)}"/>${sinks ? `<path d="M217 108a24 24 0 0 0 46 0q-23-8-46 0z" fill="${solid === 'green' ? own.CuCO3 : '#e3e9e8'}" stroke="#9fb0b2" stroke-width=".8"/>` : ''}<path d="M214 18v84a26 26 0 0 0 52 0V18" fill="none" stroke="#7f9fa9" stroke-width="3"/><ellipse cx="240" cy="18" rx="29" ry="4" fill="none" stroke="#7f9fa9" stroke-width="2.4"/><path d="M221 28v62" stroke="#fff" stroke-width="4" opacity=".7"/></svg>`;
   }
 
+  /* A gas-maker tube is wrapped in paper, so that only the gas can be tested. The sign on the paper says how to start it. */
+  function sleeve(c, x, rim, base, r, how, shut) {
+    const k = r / R, top = base - 150 * k, a = r + 3.5 * k, y = base - 72 * k;
+    c.save(); c.beginPath(); c.moveTo(x - a, top); c.lineTo(x - a, base - r); c.arc(x, base - r, a, Math.PI, 0, true); c.lineTo(x + a, top); c.closePath(); c.fillStyle = lin(c, x - a, 0, x + a, 0, [[0, '#8e6a3c'], [0.25, '#c9a26a'], [0.55, '#d8b47c'], [1, '#93703f']]); c.fill(); c.clip();
+    c.fillStyle = 'rgba(80,50,16,.3)'; c.fillRect(x - a, top + 7 * k, 2 * a, 1.4 * k); c.restore();
+    disc(c, x, y, 21 * k, '#fffdf2');
+    c.save(); c.translate(x, y); c.scale(k, k);
+    if (how === 'warm') { c.fillStyle = '#e0561c'; c.beginPath(); c.moveTo(0, -15); c.bezierCurveTo(13, -2, 11, 13, 0, 13); c.bezierCurveTo(-11, 13, -12, 1, -5, -4); c.bezierCurveTo(-4, 0, -2, 0, -1, -1); c.bezierCurveTo(2, -6, 0, -11, 0, -15); c.fill(); c.fillStyle = '#ffd34d'; c.beginPath(); c.ellipse(0, 7, 4, 5.4, 0, 0, TAU); c.fill(); }
+    else if (how === 'acid') { c.fillStyle = '#c4126a'; c.beginPath(); c.moveTo(0, -14); c.bezierCurveTo(4, -5, 10, 0, 10, 5); c.arc(0, 5, 9.6, 0, Math.PI); c.bezierCurveTo(-10, 0, -4, -5, 0, -14); c.fill(); text(c, 'H⁺', 0, 5, 11, '#fff'); }
+    else { box(c, -9, 1, 18, 11, 2, '#8a4a1c'); c.strokeStyle = '#083f4b'; c.lineWidth = 2.6; c.lineCap = 'round'; line(c, [[0, -3], [0, -14]], '#083f4b', 2.6); line(c, [[-5, -9], [0, -14], [5, -9]], '#083f4b', 2.6); }
+    c.restore();
+    if (shut) box(c, x - r - 1, rim - 15 * k, 2 * r + 2, 27 * k, 4 * k, lin(c, x - r, 0, x + r, 0, ['#3b2414', '#8a5a34', '#4a2d18']));
+  }
+  function bath(c, x, desk, time, back) {   // beaker of hot water: the back is drawn before the tube, the front after it
+    const w = 62, top = desk - 118, y = desk + 6;
+    if (back) { c.fillStyle = 'rgba(0,0,0,.3)'; c.beginPath(); c.ellipse(x + 5, y + 2, w + 6, 6, 0, 0, TAU); c.fill(); c.fillStyle = 'rgba(176,216,226,.55)'; c.fillRect(x - w, top + 22, 2 * w, y - top - 22); return; }
+    c.fillStyle = 'rgba(126,190,206,.3)'; c.fillRect(x - w, top + 22, 2 * w, y - top - 22);
+    for (let i = 0; i < 22; i++) { const s = SPOT[i * 5 + 1], p = (time * (0.5 + s.r * 0.6) + s.v) % 1, X = x + (s.u < 0 ? -1 : 1) * (R + 5 + Math.abs(s.u) * (w - R - 10)); c.strokeStyle = 'rgba(255,255,255,.9)'; c.lineWidth = 1; c.beginPath(); c.arc(X, y - 6 - p * (y - top - 32), 1.5 + s.r * 2.6, 0, TAU); c.stroke(); }
+    c.strokeStyle = '#7f9fa9'; c.lineWidth = 3; c.beginPath(); c.moveTo(x - w - 5, top); c.lineTo(x - w, top + 5); c.lineTo(x - w, y - 5); c.quadraticCurveTo(x - w, y, x - w + 6, y); c.lineTo(x + w - 6, y); c.quadraticCurveTo(x + w, y, x + w, y - 5); c.lineTo(x + w, top + 2); c.stroke();
+    c.strokeStyle = 'rgba(255,255,255,.85)'; c.lineWidth = 1.6; c.beginPath(); c.ellipse(x, top + 22, w - 1, 5, 0, 0, TAU); c.stroke(); c.fillStyle = 'rgba(255,255,255,.4)'; c.fillRect(x - w + 7, top + 30, 5, 62);
+    for (let i = 0; i < 9; i++) { const s = SPOT[i * 7 + 2], p = (time * 0.3 + s.v) % 1; disc(c, x + s.u * w * 0.9 + Math.sin(time + s.p) * 5, top + 12 - p * 58, 6 + p * 12, 'rgba(255,255,255,' + (0.3 * (1 - p)).toFixed(2) + ')'); }
+  }
+
   // ---------- the rack ----------
   const slot = (g, i) => g.rack.x + i * g.rack.dx;
   function rackBack(c, g) {
@@ -221,11 +262,12 @@
   }
   function small(c, g, i, tube) {   // a tube standing in the rack
     const x = slot(g, i), top = g.rack.top, r = 12, base = top + 72;
-    if (tube && tube.look) contents(c, x, base, r, depth(tube.v) * r / R, { look: tube.look, stood: tube.stood, mix: tube.mix });
+    if (tube && tube.gas) { c.save(); shape(c, x, top - 6, base, r); c.closePath(); if (tube.gas.on && tube.gas.gas === 'Cl2') { c.fillStyle = CHLORINE; c.fill(); } c.restore(); sleeve(c, x, top - 6, base + 1, r, tube.gas.how, tube.gas.how === 'open' && !tube.gas.on); }
+    else if (tube && tube.look) contents(c, x, base, r, depth(tube.v) * r / R, { look: tube.look, stood: tube.stood, mix: tube.mix });
     glass(c, x, top - 6, base, r); if (tube && tube.u) tag(c, x, top + 14, 0.68, tube.u);
   }
 
-  const api = { TALL, WIDE, R, LIFT, FULL, LIQUID, SOLID, FORM, depth, tint, room, contents, glass, foil, bubbles, peg, dropper, bead, plume, lamp, probe, tag, burner, samplePicture, rackBack, rackFront, small, slot, disc, text, shade };
+  const api = { TALL, WIDE, R, LIFT, FULL, LIQUID, SAMPLE, SOLID, FORM, liquid, gasIn, sleeve, bath, depth, tint, room, contents, glass, foil, bubbles, peg, dropper, bead, plume, lamp, probe, tag, burner, samplePicture, rackBack, rackFront, small, slot, disc, text, shade };
   root.TubeDraw = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

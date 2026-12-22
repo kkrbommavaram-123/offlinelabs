@@ -31,9 +31,10 @@ const LOG = {
     assert.strictEqual(await p.evaluate(() => { window.dispatchEvent(new Event('pagehide')); return JSON.parse(history.state).work.exam.rows.length; }), 1, 'redox: the trial was not logged');
   },
   testtube: async p => {   // one test on a fresh sample, and what was seen
-    await p.locator('#takes button').first().click(); await p.focus('#btnDrop'); for (let i = 0; i < 4; i++) await p.keyboard.press('Enter');
-    await p.waitForTimeout(900); await p.click('#btnShake'); await p.waitForTimeout(1500);
-    await p.selectOption('#selObs', 'solid.white'); await p.click('#btnLog');
+    await p.locator('#takes button').first().click();
+    if (await p.isVisible('#btnStart')) { await p.click('#btnStart'); await p.waitForTimeout(3500); }
+    if (await p.isVisible('#btnDrop')) { await p.focus('#btnDrop'); for (let i = 0; i < 4; i++) await p.keyboard.press('Enter'); await p.waitForTimeout(900); await p.click('#btnShake'); await p.waitForTimeout(1500); } else { await p.locator('#probes button').first().click(); await p.waitForTimeout(2000); }
+    await p.selectOption('#selObs', { index: 2 }); await p.click('#btnLog');
     assert.strictEqual(await p.evaluate(() => { window.dispatchEvent(new Event('pagehide')); return JSON.parse(history.state).work.exam.rows.length; }), 1, 'testtube: the test was not written down');
   },
   microscope: async p => {

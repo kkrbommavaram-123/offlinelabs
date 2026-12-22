@@ -46,6 +46,7 @@
 
   /* base: strong base and ammonia added, less acid added. Below zero, the tube is acidic. */
   function tube(salt, j) {
+    if (/^(gas|food)-/.test(salt)) return special(...salt.split('-'));
     const t = { v: SAMPLE, n: {}, base: 0, j: j == null ? 0.5 : j, hot: false, foil: false, stood: false, greened: false, coat: 0, crCl: false };
     if (salt) {
       const [c, a] = salt.split('-'), p = CHARGE[c], q = CHARGE[a], m = SAMPLE * STRENGTH;
@@ -157,6 +158,7 @@
   }
 
   function add(t, bottle, drops) {
+    if (t.kind) return t.kind === 'food' ? addFood(t, bottle, drops) : {};
     const out = {}, b = BOTTLES[bottle];
     for (let i = 0; i < drops; i++) {
       Object.keys(b).forEach(k => { if (k === 'NH3') put(t, 'N', b[k] * DROP); else if (k !== 'H' && k !== 'OH') put(t, k, b[k] * DROP); });
@@ -172,6 +174,7 @@
 
   // One gentle warming. Several in a row drive all the ammonia off.
   function warm(t) {
+    if (t.kind === 'food') { if (t.r === 'benedict') t.cook = 1; return {}; }
     const out = {}; t.hot = true; if (at(t, 'Cr') && !t.crCl && at(t, 'SO4')) t.greened = true;
     if (t.base < 0 && at(t, 'NO3')) {
       put(t, 'Fe3', at(t, 'Fe2')); put(t, 'Fe2', -at(t, 'Fe2'));                                  // dilute nitric acid oxidises iron(II)
@@ -200,6 +203,7 @@
 
   // ---------- what the student sees ----------
   function look(t) {
+    if (t.kind) return t.kind === 'food' ? lookFood(t) : { liquid: 'colourless', solids: [], haze: false, clear: true };
     const s = settle(t), l = s.left, dis = k => (l[k] || 0) > SEEN * STRENGTH, c = m => (s.complex[m] ? s.complex[m].x : 0);
     let liquid = 'colourless';
     if (at(t, 'MnO4')) liquid = 'purple';
@@ -239,9 +243,39 @@
     fat: ['clear', 'cloudy', 'cloudyWhite'], vitaminC: ['blue', 'colourless', 'colourless']
   };
   // Benedict's solution stays blue until it is heated.
+  /* ---------- gas-maker tubes: { kind: 'gas', gas, how, on } ----------
+     `how` is what the label says. Every label is shared by two or three gases, so it never gives the gas away.
+     Ammonia: ammonium chloride and sodium hydroxide. Sulfur dioxide: a sulfite in acid. Both wait to be warmed.
+     Carbon dioxide: marble chips. Hydrogen: zinc. Both wait for acid. Oxygen (peroxide and manganese(IV) oxide), chlorine and hydrogen chloride come ready, under a stopper. */
+  const MAKERS = { NH3: 'warm', SO2: 'warm', CO2: 'acid', H2: 'acid', O2: 'open', Cl2: 'open', HCl: 'open' };
+  function start(t) { t.on = true; return { [t.gas]: 0.02 }; }
+
+  /* ---------- food samples: { kind: 'food', food, lv, r, d, mixed, water, cook } ----------
+     lv: how much of each of FOOD_TESTS is in it. r: the reagent in the tube. d: its drops. One reagent to a sample, except ethanol and then water. */
+  const REAGENTS = { iodine: 'starch', benedict: 'sugar', biuret: 'protein', ethanol: 'fat', water: null, dcpip: 'vitaminC' };
+  const VITC = [0, 4, 14];                       // drops of DCPIP that lose their colour: none, weak, strong
+  const level = (t, test) => t.lv[FOOD_TESTS.indexOf(test)];
+  const special = (kind, id) => (kind === 'gas' ? { kind, gas: id, how: MAKERS[id], on: false, v: 1 } : { kind, food: id, lv: FOODS[id].slice(), v: 1, r: null, d: 0, mixed: false, water: 0, cook: 0 });
+  const fits = (t, b) => !t.r || (t.r === b && !t.water) || (t.r === 'ethanol' && b === 'water');
+  function addFood(t, b, drops) { if (!fits(t, b)) return {}; t.v += drops * DROP; if (t.r === 'ethanol' && b === 'water') t.water += drops; else { t.r = b; t.d += drops; } return {}; }
+  function shake(t) { if (t.kind === 'food' && t.r === 'ethanol' && !t.water) t.mixed = true; }   // fat has to dissolve in the ethanol first
+  // `liquid` null: only the sample itself shows. `part`: how far the reagent colours it. `cook`: how far Benedict's solution has gone, 0 to 1.
+  function lookFood(t) {
+    const x = t.r && REAGENTS[t.r] ? level(t, REAGENTS[t.r]) : 0, o = { liquid: null, solids: [], haze: false, clear: true, food: t.food, part: Math.min(1, t.d / 4), weak: x === 1 };
+    if (t.r === 'iodine') o.liquid = x ? 'blueBlack' : 'orangeBrown';
+    if (t.r === 'biuret') o.liquid = x ? 'violet' : 'blue';
+    if (t.r === 'dcpip' && t.d > VITC[x]) o.liquid = t.food === 'orange' ? 'pink' : 'darkBlue';   // DCPIP is pink in acid
+    if (t.r === 'ethanol' && t.water && t.mixed && x) { o.liquid = 'cloudyWhite'; o.part = Math.min(1, t.water / 3); }
+    if (t.r === 'benedict') {
+      const q = x ? t.cook : 0; o.cook = q; o.liquid = q < 0.2 ? 'blue' : q < 0.45 ? 'green' : q < 0.65 ? 'yellow' : 'orange';
+      if (q >= 0.9) { o.liquid = 'colourless'; o.solids = [{ id: 'Cu2O', amount: 0.09, colour: 'brickRed', form: 'powder' }]; o.clear = false; }
+    }
+    return o;
+  }
+
   const food = (id, test, heated) => { const x = FOODS[id][FOOD_TESTS.indexOf(test)]; return FOOD_COLOURS[test][test === 'sugar' && !heated ? 0 : x]; };
 
-  const api = { DROP, SAMPLE, STRENGTH, BOTTLES, SHELF, SALTS, INSOLUBLE, UNKNOWNS, HYDROXIDE, solidColour, tube, add, dropFoil, warm, cool, stand, settle, look, PROBES, GASES, probe, FLAME, flame, FOOD_TESTS, FOODS, FOOD_COLOURS, food };
+  const api = { DROP, SAMPLE, STRENGTH, BOTTLES, SHELF, SALTS, INSOLUBLE, UNKNOWNS, HYDROXIDE, solidColour, tube, add, dropFoil, warm, cool, stand, settle, look, PROBES, GASES, probe, FLAME, flame, FOOD_TESTS, FOODS, FOOD_COLOURS, food, MAKERS, start, REAGENTS, VITC, fits, shake };
   root.TubeKernel = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

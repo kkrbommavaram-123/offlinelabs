@@ -5,7 +5,7 @@
 (function (root) {
   const K = root.TubeKernel || require('./kernel.js');
   const POSITIVE = ['NH4', 'Al', 'Ca', 'Cr', 'Cu', 'Fe2', 'Fe3', 'Pb', 'Zn'], NEGATIVE = ['CO3', 'SO3', 'Cl', 'Br', 'I', 'SO4', 'NO3'];
-  const FLAME_ONLY = ['Na', 'K', 'Li', 'Ba'];
+  const FLAME_ONLY = ['Na', 'K', 'Li', 'Ba'], COLOURED = ['Li', 'Na', 'K', 'Ca', 'Ba', 'Cu'], FOODS = Object.keys(K.FOODS), TESTS = K.FOOD_TESTS;
   const pick = (rnd, list) => list[Math.floor(rnd() * list.length)];
   function shuffle(rnd, list) { const a = list.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 
@@ -15,24 +15,45 @@
     const out = []; groups.forEach(g => out.push(pick(rnd, g.filter(x => !out.includes(x))))); return shuffle(rnd, out);
   }
   const soluble = (rnd, c) => c + '-' + pick(rnd, K.SHELF[c].filter(a => a !== 'CO3'));
-  const LETTERS = ['A', 'B', 'C'];
+  const LETTERS = ['A', 'B', 'C', 'D'];
   const named = salts => { const o = {}; salts.forEach((s, i) => { o[LETTERS[i]] = { salt: s }; }); return o; };
 
+  /* kind: what is on the bench. cfg: how it is set up. ask: what has to be named. need: tests to write down for each sample.
+     says: what the student can pick from. tests: the tests that may be suggested. */
   const PRACTICALS = {
     positive: {
+      kind: 'salt', says: ['solid', 'liquid', 'gas'], tests: { c: ['naoh', 'naohPlenty', 'ammonia', 'ki', 'ammonium'] },
       right: 0, cfg: 'bottles', ask: ['c'], need: 1,
       make: rnd => named(three(rnd, [['Al', 'Zn', 'Pb'], ['Cu', 'Fe2', 'Fe3', 'Cr'], ['NH4', 'Ca', 'Al', 'Zn', 'Pb']]).map(c => soluble(rnd, c))),
       list: { c: POSITIVE }, rivals: salt => POSITIVE.map(c => (salt.startsWith(c + '-') ? salt : c + '-' + (K.SHELF[c].includes('NO3') && c !== 'NH4' ? 'NO3' : K.SHELF[c][0])))
     },
     negative: {
+      kind: 'salt', says: ['solid', 'liquid', 'gas'], tests: { a: ['acid', 'sulfite', 'silver', 'barium', 'nitrate'] },
       right: 1, cfg: 'bottles', ask: ['a'], need: 1,
       make: rnd => named(three(rnd, [['Cl', 'Br', 'I'], ['SO4', 'NO3'], ['CO3', 'SO3']]).map(a => 'Na-' + a)),
       list: { a: NEGATIVE }, rivals: () => NEGATIVE.map(a => 'Na-' + a)
     },
     salt: {
+      kind: 'salt', says: ['solid', 'liquid', 'gas', 'flame'], tests: { c: ['naoh', 'naohPlenty', 'ammonia', 'ki', 'ammonium', 'flame'], a: ['acid', 'sulfite', 'silver', 'barium', 'nitrate'] },
       right: 1, cfg: 'solid', ask: ['c', 'a'], need: 2,
       make: rnd => ({ A: { salt: pick(rnd, K.UNKNOWNS) } }),
       list: { c: POSITIVE.concat(FLAME_ONLY), a: NEGATIVE }, rivals: () => K.UNKNOWNS
+    },
+    flame: {
+      kind: 'flame', says: ['flame'], tests: { c: ['flame'] }, right: 1, cfg: 'wire', ask: ['c'], need: 1,
+      make: rnd => named(shuffle(rnd, COLOURED).slice(0, 4).map(c => soluble(rnd, c))),
+      list: { c: COLOURED }, rivals: () => COLOURED.map(c => c + '-Cl')
+    },
+    gas: {
+      kind: 'gas', says: ['gas'], tests: { g: Object.keys(K.PROBES) }, right: 1, cfg: 'probes', ask: ['g'], need: 1,
+      make: rnd => named(shuffle(rnd, K.GASES).slice(0, 3).map(g => 'gas-' + g)),
+      list: { g: K.GASES }, rivals: () => K.GASES.map(g => 'gas-' + g)
+    },
+    food: {
+      kind: 'food', says: ['food'], right: 0, cfg: 'match', ask: TESTS, need: 1,
+      make(rnd) {   // between them, the three samples hold at least four of the five things
+        for (;;) { const f = shuffle(rnd, FOODS).slice(0, 3); if (TESTS.filter((x, i) => f.some(q => K.FOODS[q][i])).length >= 4) return named(f.map(q => 'food-' + q)); }
+      }
     }
   };
 
@@ -40,11 +61,14 @@
   // The bottles needed to tell the ions apart. Returns the first thing that is missing, or null.
   function missing(id, has) {
     const no = b => !has.includes(b);
+    if (id === 'flame') return no('hcl') ? (has.includes('naoh') ? 'cfg.wireSodium' : 'cfg.wireAcid') : null;
+    if (id === 'gas') return no('redLitmus') ? 'cfg.gasNH3' : no('glowingSplint') && no('litSplint') ? 'cfg.gasO2' : no('litSplint') ? 'cfg.gasH2' : no('limewater') ? 'cfg.gasCO2' : no('manganatePaper') ? 'cfg.gasSO2' : no('blueLitmus') && no('ammoniaRod') ? 'cfg.gasHCl' : null;
     if (id === 'positive') return no('naoh') || no('ammonia') ? 'cfg.twoAlkalis' : no('ki') && no('hcl') && no('h2so4') ? 'cfg.noLead' : null;
     if (no('hno3')) return has.includes('hcl') || has.includes('h2so4') ? 'cfg.wrongAcid' : 'cfg.noAcid';
     return no('agno3') ? 'cfg.noSilver' : no('bano3') ? 'cfg.noBarium' : no('kmno4') ? 'cfg.noSulfite' : no('naoh') ? 'cfg.noNitrate' : null;
   }
-  const KIT = { positive: ['naoh', 'ammonia', 'ki'], negative: ['hno3', 'agno3', 'bano3', 'kmno4', 'naoh'], salt: Object.keys(K.BOTTLES) };
+  const KIT = { positive: ['naoh', 'ammonia', 'ki'], negative: ['hno3', 'agno3', 'bano3', 'kmno4', 'naoh'], salt: Object.keys(K.BOTTLES), flame: ['hcl'], gas: Object.keys(K.PROBES), food: Object.keys(K.REAGENTS) };
+  const MATCH = { starch: 'iodine', sugar: 'benedict', protein: 'biuret', fat: 'ethanol', vitaminC: 'dcpip' };
   const COLOURS = ['white', 'green', 'paleGreen', 'darkGreen', 'blue', 'blueGreen', 'violet', 'paleViolet', 'paleYellow', 'yellowBrown'];
 
   // ---------- what a tube shows ----------
@@ -52,6 +76,9 @@
   /* Everything that is true to say about a tube after these acts. `j` is the tube's own clearing point.
      `seen` gives the sign that the student really saw at the mouth, when the gas may have drifted away already. */
   function truths(salt, acts, j, seen) {
+    const [what, id] = salt.split('-');
+    if (what === 'gas') return truthsGas(id, acts, seen);
+    if (what === 'food') return truthsFood(K.FOODS[id], acts, id);
     const t = K.tube(salt, j), start = K.look(t), gas = {}, true_ = new Set(), before = new Set();
     let last = null, manganate = false, fizz = false;
     const breathe = out => { Object.keys(out).forEach(g => { gas[g] = 1; }); if (out.CO2 || out.H2) fizz = true; };
@@ -84,19 +111,38 @@
     return true_;
   }
 
+  function truthsGas(gas, acts, seen) {
+    const true_ = new Set(), on = acts.some(a => a[0] === 'start'); let last = 'none';
+    acts.forEach((a, n) => { if (a[0] !== 'hold') return; last = seen && seen[n] ? seen[n] : on ? K.probe(a[1], gas) : 'none'; if (last !== 'none') true_.add('sign.' + a[1] + '.' + last); });
+    if (last === 'none') true_.add('none'); return true_;
+  }
+  // "No change" is also true where the reagent keeps its own colour. `lv` can be a made-up food, which is how one nutrient is proved.
+  function truthsFood(lv, acts, id) {
+    const t = Object.assign(K.tube('food-' + id), { lv }), x = lv[TESTS.indexOf('vitaminC')]; let bleached = false;
+    acts.forEach(a => { if (a[0] === 'warm') K.warm(t); else if (a[0] === 'shake') K.shake(t); else for (let i = 0; i < a[1]; i++) { K.add(t, a[0], 1); if (t.r === 'dcpip' && t.d <= K.VITC[x]) bleached = true; } });
+    const l = K.look(t), same = k => new Set([k, 'none']);
+    if (t.r === 'iodine') return l.liquid === 'blueBlack' ? new Set(['food.blueBlack']) : same('food.orangeBrown');
+    if (t.r === 'benedict') return l.solids.length ? new Set(['food.brickRed']) : same('food.staysBlue');
+    if (t.r === 'biuret') return l.liquid === 'violet' ? new Set(['food.violet']) : same('food.staysBlue');
+    if (t.r === 'dcpip') return bleached ? new Set(['food.colourless']) : same('food.staysBlue');
+    if (t.r === 'ethanol' && t.water) return l.liquid === 'cloudyWhite' ? new Set(['food.cloudyWhite']) : id === 'milk' ? new Set(['none']) : same('food.clear');
+    return new Set(['none']);
+  }
+
   /* What a student can pick, in groups. "A white precipitate" and so on. */
   const SAY = {
-    solid: ['none', 'solid.white', 'solid.cream', 'solid.yellow', 'solid.brightYellow', 'solid.paleYellow', 'solid.green', 'solid.lightBlue', 'solid.redBrown', 'solid.brown', 'solid.black', 'solid.darkGrey', 'haze', 'gone.colourless', 'gone.darkBlue', 'gone.darkGreen'],
+    solid: ['solid.white', 'solid.cream', 'solid.yellow', 'solid.brightYellow', 'solid.paleYellow', 'solid.green', 'solid.lightBlue', 'solid.redBrown', 'solid.brown', 'solid.black', 'solid.darkGrey', 'haze', 'gone.colourless', 'gone.darkBlue', 'gone.darkGreen'],
     liquid: ['purple.gone', 'purple.stays', 'liquid.brown'],
-    gas: ['fizz', 'sign.limewater.milky', 'sign.redLitmus.blue', 'sign.redLitmus.bleached', 'sign.blueLitmus.red', 'sign.blueLitmus.faintRed', 'sign.manganatePaper.colourless', 'sign.litSplint.pop', 'sign.litSplint.out', 'sign.glowingSplint.relights', 'sign.ammoniaRod.whiteSmoke'],
-    flame: ['flame.none', 'flame.yellow', 'flame.lilac', 'flame.red', 'flame.orangeRed', 'flame.lightGreen', 'flame.blueGreen']
+    gas: ['fizz', 'sign.limewater.milky', 'sign.redLitmus.blue', 'sign.redLitmus.bleached', 'sign.blueLitmus.red', 'sign.blueLitmus.faintRed', 'sign.blueLitmus.redThenBleached', 'sign.manganatePaper.colourless', 'sign.litSplint.pop', 'sign.litSplint.out', 'sign.litSplint.brighter', 'sign.glowingSplint.relights', 'sign.ammoniaRod.whiteSmoke'],
+    flame: ['flame.none', 'flame.yellow', 'flame.lilac', 'flame.red', 'flame.orangeRed', 'flame.lightGreen', 'flame.blueGreen'],
+    food: ['food.blueBlack', 'food.orangeBrown', 'food.brickRed', 'food.violet', 'food.staysBlue', 'food.colourless', 'food.cloudyWhite', 'food.clear']
   };
-  const ALL = Object.values(SAY).flat();
+  const ALL = ['none'].concat(Object.values(SAY).flat());
   // The most telling true thing, to show beside a wrong observation. What was done last comes first.
   function best(set, acts) {
     const last = acts && acts.length ? acts[acts.length - 1][0] : '', find = r => ALL.slice().reverse().find(k => k !== 'none' && r.test(k) && set.has(k));
     const first = last === 'hold' ? /^sign/ : last === 'flame' ? /^flame/ : /^h/.test(last) ? /^fizz/ : /^(solid|haze|gone)/;
-    return find(first) || find(/^(solid|haze|gone|purple|liquid)/) || find(/^(fizz|sign)/) || find(/^flame/) || 'none';
+    return find(/^food/) || find(first) || find(/^(solid|haze|gone|purple|liquid)/) || find(/^(fizz|sign)/) || find(/^flame/) || 'none';
   }
 
   // ---------- marking ----------
@@ -104,19 +150,19 @@
   function fitting(id, salt, rows, j) {
     return PRACTICALS[id].rivals(salt).filter(s => s === salt || rows.every(r => !r.ok || r.faded || truths(s, r.acts, j).has(r.say)));
   }
-  const half = { c: s => s.split('-')[0], a: s => s.split('-')[1] };
+  const half = { c: s => s.split('-')[0], a: s => s.split('-')[1], g: s => s.split('-')[1] };
   // Tests to suggest: the one that parts the true ion from the one the student chose, and rules out the most others.
   const HELP = {
     naoh: [['naoh', 5]], naohPlenty: [['naoh', 25]], ammonia: [['ammonia', 25]], ki: [['ki', 5]], ammonium: [['naoh', 6], ['warm'], ['hold', 'redLitmus']], flame: [['flame', false]],
     acid: [['hno3', 6], ['hold', 'limewater']], silver: [['hno3', 6], ['agno3', 5]], barium: [['hno3', 6], ['bano3', 5]], sulfite: [['hcl', 6], ['warm'], ['hold', 'manganatePaper']], nitrate: [['naoh', 25], ['foil'], ['warm'], ['hold', 'redLitmus']]
   };
-  const ORDER = { c: ['naoh', 'naohPlenty', 'ammonia', 'ki', 'ammonium', 'flame'], a: ['acid', 'sulfite', 'silver', 'barium', 'nitrate'] };
+  Object.keys(K.PROBES).forEach(p => { HELP[p] = [['start'], ['hold', p]]; });
   const sign = (s, acts) => [...truths(s, acts, 0.5)].sort().join();
   // A solid that did not dissolve has to go into acid before a test for its positive ion.
   const solidFirst = (part, salt, h) => part === 'c' && h !== 'flame' && K.INSOLUBLE.includes(salt);
-  function split(part, salt, left, got) {
+  function split(id, part, salt, left, got) {
     const others = left.filter(s => half[part](s) !== half[part](salt)); let top = null, most = 0;
-    ORDER[part].forEach(h => {
+    PRACTICALS[id].tests[part].forEach(h => {
       const acts = (solidFirst(part, salt, h) ? [['hno3', 8]] : []).concat(HELP[h]), mine = sign(salt, acts), out = new Set(others.filter(s => sign(s, acts) !== mine).map(half[part])), n = out.size + (out.has(got) ? 100 : 0);
       if (n > most) { most = n; top = h; }
     });
@@ -124,8 +170,26 @@
   }
 
   // Slips that lead to a wrong answer, found in what was done. Each is told once.
-  function slips(id, salt, rows) {
+  function slips(id, salt, rows, got) {
     const out = new Set(), [c, a] = salt.split('-');
+    if (id === 'gas') {
+      const saw = k => rows.some(r => r.say === k);
+      if (saw('sign.limewater.milky') && got !== a && [got, a].sort().join() === 'CO2,SO2') out.add('slip.limewater');
+      if (saw('sign.ammoniaRod.whiteSmoke') && got !== a && ['HCl', 'Cl2', 'SO2'].includes(a)) out.add('slip.smoke');
+      if (saw('sign.blueLitmus.red') && got !== a && [got, a].sort().join() === 'HCl,SO2') out.add('slip.litmus');
+      return [...out];
+    }
+    if (id === 'food') {
+      const lv = K.FOODS[a];
+      rows.forEach(r => {
+        const n = b => r.acts.filter(x => x[0] === b).reduce((q, x) => q + (x[1] || 1), 0), at = b => r.acts.findIndex(x => x[0] === b);
+        if (n('benedict') && !n('warm')) out.add('slip.benedict');
+        if (n('ethanol') && (!n('water') || !n('shake') || at('shake') > at('water'))) out.add('slip.ethanol');
+        if (n('dcpip') > K.VITC[lv[4]] && lv[4] && r.say === 'food.staysBlue') out.add('slip.dcpip');
+        if (a === 'peanuts' && n('iodine') && (!r.ok || !got)) out.add('slip.peanuts');
+      });
+      return [...out];
+    }
     rows.forEach(r => {
       const at = b => r.acts.findIndex(x => x[0] === b), has = b => at(b) >= 0, first = (x, y) => has(x) && has(y) && at(x) < at(y);
       if (first('hcl', 'agno3')) out.add('slip.hcl');
@@ -140,18 +204,32 @@
     return [...out];
   }
 
+  // Each nutrient on its own: proved when a correct note would not fit the same food with that nutrient the other way round.
+  function markFood(u, salt, rows, answers) {
+    const id = salt.split('-')[1], lv = K.FOODS[id];
+    const sheet = TESTS.map((test, i) => {
+      const truth = lv[i] > 0, got = !!answers[u + test], other = (truth ? [0] : [1, 2]).map(v => lv.map((q, n) => (n === i ? v : q)));
+      return { test, truth, got, right: got === truth, proved: other.every(o => rows.some(r => r.ok && !truthsFood(o, r.acts, id).has(r.say))) };
+    });
+    return { u, food: id, sheet, right: sheet.every(x => x.right), proved: sheet.every(x => x.proved) };
+  }
+
   /* exam: { id, h, rows, answers }. A row is { u, acts, say, ok, truth, faded }.
      Returns one mark for each ion asked: right, proved, the others that still fit, and a test that would have settled it. */
   function mark(exam) {
-    const p = PRACTICALS[exam.id], marks = [], notes = [];
+    const p = PRACTICALS[exam.id], marks = [], notes = [], add = list => list.forEach(s => { if (!notes.includes(s)) notes.push(s); });
+    if (p.kind === 'food') {
+      Object.keys(exam.h).forEach(u => { const rows = exam.rows.filter(r => r.u === u), salt = exam.h[u].salt; marks.push(markFood(u, salt, rows, exam.answers)); add(slips(exam.id, salt, rows, exam.answers[u + 'starch'])); });
+      return { marks, notes };
+    }
     Object.keys(exam.h).forEach(u => {
       const { salt, j } = exam.h[u], rows = exam.rows.filter(r => r.u === u), left = fitting(exam.id, salt, rows, j);
       p.ask.forEach(part => {
         const truth = half[part](salt), also = [...new Set(left.map(half[part]))].filter(x => x !== truth), got = exam.answers[u + part];
-        const help = also.length ? split(part, salt, left, got) : null;
+        const help = also.length ? split(exam.id, part, salt, left, got) : null;
         marks.push({ u, part, truth, got, right: got === truth, proved: !also.length, also, help, dissolve: !!help && solidFirst(part, salt, help), misread: rows.some(r => !r.ok) });
       });
-      slips(exam.id, salt, rows).forEach(s => { if (!notes.includes(s)) notes.push(s); });
+      add(slips(exam.id, salt, rows, exam.answers[u + p.ask[0]]));
     });
     return { marks, notes };
   }
@@ -163,7 +241,11 @@
     CO3: 'CO₃²⁻ + 2H⁺ → CO₂ + H₂O', SO3: 'SO₃²⁻ + 2H⁺ → SO₂ + H₂O', Cl: 'Ag⁺ + Cl⁻ → AgCl', Br: 'Ag⁺ + Br⁻ → AgBr', I: 'Ag⁺ + I⁻ → AgI', SO4: 'Ba²⁺ + SO₄²⁻ → BaSO₄', NO3: '3NO₃⁻ + 8Al + 5OH⁻ + 18H₂O → 3NH₃ + 8[Al(OH)₄]⁻'
   };
 
-  const api = { POSITIVE, NEGATIVE, PRACTICALS, LETTERS, KIT, COLOURS, missing, truths, SAY, ALL, best, fitting, split, solidFirst, slips, mark, HELP, EQUATION, half };
+  const GAS_EQUATION = {
+    NH3: 'NH₄Cl + NaOH → NH₃ + NaCl + H₂O', CO2: 'CaCO₃ + 2HCl → CO₂ + CaCl₂ + H₂O', H2: 'Zn + 2HCl → H₂ + ZnCl₂', O2: '2H₂O₂ → O₂ + 2H₂O', SO2: 'Na₂SO₃ + 2HCl → SO₂ + 2NaCl + H₂O', Cl2: 'Cl₂ + H₂O ⇌ HCl + HClO', HCl: 'HCl + NH₃ → NH₄Cl'
+  };
+
+  const api = { COLOURED, MATCH, GAS_EQUATION, POSITIVE, NEGATIVE, PRACTICALS, LETTERS, KIT, COLOURS, missing, truths, SAY, ALL, best, fitting, split, solidFirst, slips, mark, HELP, EQUATION, half };
   root.TubePracticals = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -39,7 +39,7 @@
     .result { font-weight: 600; background: var(--ok-soft); color: var(--ok); border-radius: 12px; padding: 11px 14px; } .result.none { background: var(--tint); color: var(--muted); } .result:empty { display: none; }
     .notebook { list-style: none; display: grid; gap: 0; } .notebook li { padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 15px; } .notebook li:last-child { border: 0; } .notebook span { display: block; color: var(--muted); font-size: 14px; }
     .stepper { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-    .takes { display: grid; grid-template-columns: repeat(auto-fit, minmax(90px, 1fr)); gap: 8px; } .takes:empty { display: none; }
+    .takes { display: grid; grid-template-columns: repeat(auto-fit, minmax(90px, 1fr)); gap: 8px; } .takes.four { grid-template-columns: 1fr 1fr; } .takes:empty { display: none; }
     .takes .btn { background: #fffdf2; }
     .entry { background: #fff6d8; border-radius: 14px; padding: 12px 14px 14px; display: grid; gap: 6px; }
     .doing { font-size: 14px; color: var(--muted); font-weight: 600; min-height: 1.5em; }
@@ -50,6 +50,8 @@
     .tries { display: grid; gap: 8px; }
     .try { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 12px; align-items: start; text-align: start; padding: 11px 12px; border: 1px solid var(--line, #9db5ba); border-radius: 14px; background: #fff; color: var(--ink); font: inherit; font-size: 15px; line-height: 1.45; cursor: pointer; }
     .try:hover { background: #f3f8f8; } .try b { display: block; font-weight: 600; } .try i { font-style: normal; font-weight: 600; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--peacock); color: #fff; } .try.ok i { background: #1b7a45; }
+    .kit i { width: 24px; height: 8px; border-radius: 4px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; } .chips .btn { flex: 0 1 auto; min-height: 44px; padding: 8px 14px; font-size: 15px; font-weight: 500; } .chips .btn[aria-pressed="true"] { background: var(--peacock); border-color: var(--peacock); color: #fff; }
     .schematic { border-radius: 14px; overflow: hidden; direction: ltr; } .schematic svg { display: block; width: 100%; }
     .check-bad { background: var(--warn-soft); color: var(--warn); border-radius: 12px; padding: 12px 14px; font-weight: 600; font-size: 15px; } .check-bad:empty { display: none; }
     #st2 + #st3 + #records, #after2, #after3 { margin-top: 14px; }
@@ -91,12 +93,13 @@
         <div class="card-body">
           <div class="controls-grid" id="controls">
             <div class="takes" id="takes"></div>
-            <div class="hands">
+            <div class="hands" id="hands">
               <button class="btn btn-pour" id="btnDrop"><span data-i18n="btnDrop"></span><small data-i18n="btnDropHold"></small></button>
               <button class="btn btn-primary" id="btnShake" data-i18n="btnShake"></button>
               <button class="btn" id="btnWarm" data-i18n="btnWarm"></button>
             </div>
             <div class="shelf" id="shelf" role="group" data-i18n-label="shelfTitle"></div>
+            <button class="btn btn-pour" id="btnStart"></button>
             <p class="hint" id="hint" aria-live="polite"></p>
             <div class="entry" id="entry">
               <p class="doing" id="doing"></p>
@@ -106,7 +109,7 @@
             <label class="toggle-item" id="namesRow"><input type="checkbox" id="chkNames" /> <span data-i18n="chkNames"></span></label>
             <dl class="seen" id="seen" aria-live="polite" data-i18n-label="seenTitle"></dl>
             <label class="toggle-item" id="formulaRow"><input type="checkbox" id="chkFormula" /> <span data-i18n="formulas"></span></label>
-            <p class="part-title" data-i18n="probeTitle"></p>
+            <p class="part-title" id="probeTitle" data-i18n="probeTitle"></p>
             <div class="probes" id="probes"></div>
             <p class="result" id="result" role="status"></p>
             <div class="btn-row">
@@ -146,6 +149,7 @@
           <div class="step-panel hidden" id="st1">
             <p class="exam-banner" id="cfgText"></p>
             <div class="kit" id="kit"></div>
+            <div class="param-grid" id="match"></div>
             <div class="schematic" id="schematic"></div>
             <div class="param-grid" id="looks">
               <div class="field"><label class="field-label" for="selLook" data-i18n="lblColour"></label><select id="selLook" class="input-ctrl"></select></div>
@@ -155,7 +159,7 @@
             <div class="btn-row"><button class="btn btn-primary" id="btnCheck" data-i18n="btnCheck"></button><button class="btn" id="btnAuto"></button></div>
           </div>
           <div class="step-panel hidden" id="st2"><p class="exam-banner" id="measText"></p></div>
-          <div class="step-panel hidden" id="st3"><p class="exam-banner" data-i18n="calc"></p></div>
+          <div class="step-panel hidden" id="st3"><p class="exam-banner" id="calcText"></p></div>
           <div class="step-panel hidden" id="records">
             <div class="scroll"><table class="ledger-table"><thead id="examHead"></thead><tbody id="examBody"></tbody></table></div>
           </div>
@@ -187,7 +191,7 @@
             <button class="btn" id="btnUnknown" data-i18n="btnUnknown"></button>
             <button class="btn" id="btnReveal" data-i18n="btnReveal"></button>
           </div>
-          <p class="note" data-i18n="sampleNote"></p>
+          <p class="note" id="sampleNote"></p>
         </div>
       </div>
       <div class="card" id="panelLog">

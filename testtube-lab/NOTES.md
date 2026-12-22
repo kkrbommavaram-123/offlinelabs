@@ -1,8 +1,12 @@
 # Test-tube bench: notes
 
-Only the chemistry is here so far. `node --test testtube-lab/test/*.test.js` runs its tests. There is no page yet, so two checks for finished labs (in `titration-lab/test/strings.test.js` and `shared/test/save.test.js`) fail until `build.js` and `src/app.js` exist.
+`node testtube-lab/build.js` makes `dist/testtube-lab.html` (one offline file). `node --test testtube-lab/test/*.test.js` runs the tests.
+
+The open shelf works, in English only. The practicals, flames, gas tubes, foods and other languages are still to come. The lab is not on the site yet, and "every lab keeps its practical" in `shared/test/save.test.js` fails until it has a practical to keep.
 
 - `src/kernel.js`: bottles, salts, what is dissolved, what is solid, gases, flames and foods. No page code and no text: it returns keys such as `lightBlue`.
+- `src/draw.js`: the pictures. The card behind the tube is half black and half white, because white solids show on black and pale colours on white.
+- `src/app.js`: the hands, the rack, the bottles and the notebook. A drop first meets only the liquid around it, which is how a swirl can show and then clear.
 
 A tube is kept as amounts. What is solid is worked out from those amounts, so drops can go in in any order. Only gas that has left, and heating, cannot be undone.
 
@@ -23,6 +27,7 @@ A tube is kept as amounts. What is solid is worked out from those amounts, so dr
 
 - The first acid on a dissolved carbonate fizzes at once. In a real tube the first drops can make hydrogencarbonate without a fizz.
 - Zinc and copper(II) carbonate do not dissolve in ammonia here. Real ones do, slowly.
-- A few drops of silver nitrate on a sulfite give a white swirl that clears. The rules only give the end state, which is clear, so the page has to draw the swirl.
+- A few drops of silver nitrate on a sulfite give a white swirl that clears. The rules only give the end state, which is clear.
 - Aluminium foil does not push out copper, only lead.
 - Ammonium nitrate is on the shelf but is never an unknown: its nitrate only shows after all the ammonia has been boiled off.
+- Drops always mix in the end. Before the tube is shaken, only the picture is uneven, not the chemistry.

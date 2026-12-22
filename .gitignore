@@ -8,3 +8,4 @@ offlinelabs-site/public/
 *.zip
 node_modules/
 .DS_Store
+testtube-lab/dist/

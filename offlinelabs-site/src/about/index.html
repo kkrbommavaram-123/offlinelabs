@@ -1,11 +1,9 @@
 <!DOCTYPE html>
-<html lang="hi" data-lang="hi">
+<html lang="en" data-title="aboutPageTitle">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>About · Offline Labs</title>
-  <meta name="title-en" content="About · Offline Labs" />
-  <meta name="title-hi" content="परिचय · ऑफ़लाइन लैब्स" />
   <meta name="description" content="What Offline Labs is, how the titration simulator works and what it assumes." />
   <meta name="theme-color" content="#0f172a" />
   <link rel="canonical" href="https://offlinelabs.org/about/" />
@@ -13,48 +11,38 @@
   <link rel="icon" href="/icons/favicon-48.png" sizes="48x48" />
   <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
   <link rel="stylesheet" href="/site.css" />
+  <script src="/i18n.js"></script>
 </head>
 <body>
   <header class="top">
     <div class="wrap">
       <a class="logo" href="/"><img src="/icons/icon-192.png" alt="" width="32" height="32" />Offline Labs</a>
       <nav class="nav">
-        <a href="/titration/"><span data-l="en">Titration lab</span><span data-l="hi">अनुमापन लैब</span></a>
-        <a href="/about/" aria-current="page"><span data-l="en">About</span><span data-l="hi">परिचय</span></a>
-        <div class="lang" role="group" aria-label="Language / भाषा">
-          <button type="button" data-set="hi" aria-pressed="true">हिन्दी</button>
-          <button type="button" data-set="en" aria-pressed="false">English</button>
-        </div>
+        <a href="/titration/"><span data-i18n="navLab">Titration lab</span></a>
+        <a href="/about/" aria-current="page"><span data-i18n="navAbout">About</span></a>
+        <select class="lang" id="langSelect" aria-label="Language"></select>
       </nav>
     </div>
   </header>
 
   <main class="block">
     <div class="wrap prose">
-      <h1 style="font-size:30px"><span data-l="en">About Offline Labs</span><span data-l="hi">ऑफ़लाइन लैब्स के बारे में</span></h1>
+      <h1 style="font-size:30px"><span data-i18n="aboutTitle">About Offline Labs</span></h1>
 
-      <p data-l="en">Many schools have no working science lab: burettes break, chemicals expire, and there is no internet to run online simulators. Students learn practicals by memorising readings they never took. Offline Labs makes free simulators of board-exam practicals that run on a cheap phone with no signal, in the language the class is taught in.</p>
-      <p data-l="hi">बहुत से विद्यालयों में चालू विज्ञान प्रयोगशाला नहीं है: ब्यूरेट टूट जाते हैं, रसायन पुराने हो जाते हैं, और ऑनलाइन सिम्युलेटर चलाने के लिए इंटरनेट नहीं होता। विद्यार्थी ऐसे पाठ्यांक रट लेते हैं जो उन्होंने कभी लिए ही नहीं। ऑफ़लाइन लैब्स बोर्ड परीक्षा के प्रयोगों के मुफ़्त सिम्युलेटर बनाता है, जो सस्ते फ़ोन पर बिना नेटवर्क के, कक्षा की अपनी भाषा में चलते हैं।</p>
+      <p data-i18n="aboutIntro">Many schools have no working science lab: burettes break, chemicals expire, and there is no internet to run online simulators. Students learn practicals by memorising readings they never took. Offline Labs makes free simulators of board-exam practicals that run on a cheap phone with no signal, in the language the class is taught in.</p>
 
-      <h2><span data-l="en">How the titration lab works</span><span data-l="hi">अनुमापन लैब कैसे काम करती है</span></h2>
-      <ul data-l="en">
-        <li>Every pH value comes from an exact charge-balance calculation, for strong and weak acids and bases and acids with more than one proton. The picture only shows what the calculation says.</li>
-        <li>You read the burette yourself. Reading from above or below eye level gives a parallax error, as on a real burette.</li>
-        <li>Practical Mode follows the CBSE Class XI acid-base practicals: predict, set up, take concordant readings, plot, and work out the molarity and percent error with n₁M₁V₁ = n₂M₂V₂.</li>
-      </ul>
-      <ul data-l="hi">
-        <li>हर pH मान सटीक आवेश-संतुलन गणना से आता है: प्रबल और दुर्बल अम्ल-क्षार, और एक से अधिक प्रोटॉन वाले अम्ल। चित्र वही दिखाता है जो गणना कहती है।</li>
-        <li>ब्यूरेट का पाठ्यांक आप स्वयं पढ़ते हैं। आँख के स्तर से ऊपर या नीचे से पढ़ने पर असली ब्यूरेट की तरह लंबन त्रुटि आती है।</li>
-        <li>प्रायोगिक मोड CBSE कक्षा XI के अम्ल-क्षार प्रयोगों पर आधारित है: अनुमान, व्यवस्था, समवर्ती पाठ्यांक, ग्राफ़, और n₁M₁V₁ = n₂M₂V₂ से मोलरता और प्रतिशत त्रुटि।</li>
+      <h2><span data-i18n="howTitle">How the titration lab works</span></h2>
+      <ul>
+        <li data-i18n="how1">Every pH value comes from an exact charge-balance calculation, for strong and weak acids and bases and acids with more than one proton. The picture only shows what the calculation says.</li>
+        <li data-i18n="how2">You read the burette yourself. Reading from above or below eye level gives a parallax error, as on a real burette.</li>
+        <li data-i18n="how3">Practical Mode follows the CBSE Class XI acid-base practicals: predict, set up, take concordant readings, plot, and work out the molarity and percent error with n₁M₁V₁ = n₂M₂V₂.</li>
       </ul>
 
-      <h2><span data-l="en">What it assumes</span><span data-l="hi">इसकी मान्यताएँ</span></h2>
-      <p data-l="en">Ideal dilute solutions at 25 °C, no carbon dioxide from the air, and indicator colours tuned by hand rather than measured. Volumes and concentrations (10 mL pipette, 0.1 M standards) are typical school values; your lab manual may differ. Translations other than English are first drafts; corrections are welcome.</p>
-      <p data-l="hi">25 °C पर आदर्श तनु विलयन, हवा की कार्बन डाइऑक्साइड का प्रभाव नहीं, और सूचक के रंग हाथ से मिलाए गए हैं, मापे नहीं गए। आयतन और सांद्रता (10 mL पिपेट, 0.1 M मानक विलयन) सामान्य विद्यालयी मान हैं; आपकी प्रयोगशाला पुस्तिका में अलग हो सकते हैं। अंग्रेज़ी के अलावा अनुवाद अभी पहले प्रारूप हैं; सुधार का स्वागत है।</p>
+      <h2><span data-i18n="assumeTitle">What it assumes</span></h2>
+      <p data-i18n="assumeText">Ideal dilute solutions at 25 °C, no carbon dioxide from the air, and indicator colours tuned by hand rather than measured. Volumes and concentrations (10 mL pipette, 0.1 M standards) are typical school values; your lab manual may differ. Translations other than English are first drafts; corrections are welcome.</p>
 
-      <h2><span data-l="en">Privacy</span><span data-l="hi">गोपनीयता</span></h2>
-      <p data-l="en">No accounts, no ads, no analytics, no cookies. Your language choice is saved only in your own browser. The lab never sends your readings anywhere.</p>
-      <p data-l="hi">कोई खाता नहीं, कोई विज्ञापन नहीं, कोई एनालिटिक्स नहीं, कोई कुकी नहीं। आपकी भाषा की पसंद केवल आपके अपने ब्राउज़र में सेव होती है। लैब आपके पाठ्यांक कहीं नहीं भेजती।</p>
+      <h2><span data-i18n="privacyTitle">Privacy</span></h2>
+      <p data-i18n="privacyText">No accounts, no ads, no analytics, no cookies. Your language choice is saved only in your own browser. The lab never sends your readings anywhere.</p>
       <!-- TODO: licence, contact address and credits (none yet, by How's choice 2026-12-21). -->
     </div>
   </main>
@@ -62,7 +50,7 @@
   <footer>
     <div class="wrap">
       <span>© 2026 Offline Labs</span>
-      <span><a href="/"><span data-l="en">Home</span><span data-l="hi">मुख्य पृष्ठ</span></a></span>
+      <span><a href="/"><span data-i18n="home">Home</span></a></span>
     </div>
   </footer>
   <script src="/site.js"></script>

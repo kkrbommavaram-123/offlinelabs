@@ -4,7 +4,7 @@
 {
   const K = window.TitrationKernel;
   const STR = JSON.parse(document.getElementById('i18n').textContent);
-  const LANG_NAMES = { en: 'English', te: 'తెలుగు', hi: 'हिन्दी', es: 'Español' };
+  const I18N = window.OfflineI18n;  // language list, direction, text lookup (shared/i18n.js)
   const $ = id => document.getElementById(id);
 
   // Practical Mode follows the CBSE Class XI acid-base practicals: a standard solution is pipetted
@@ -20,7 +20,7 @@
   const FORM_IDS = ['predVol', 'inInit', 'inFinal', 'inEndV', 'inMeanV', 'selN1', 'selN2', 'inpCalcMolarity'];
 
   const state = {
-    lang: 'hi',
+    lang: I18N.DEFAULT,
     mode: 'explore',
     systemId: 'oxalic',
     indicatorId: 'phenolphthalein',
@@ -49,11 +49,8 @@
   document.querySelectorAll('[id]').forEach(el => { dom[el.id] = el; });
 
   // ---------- text ----------
-  function t(key, vars) {
-    let s = (STR[state.lang] && STR[state.lang][key]) || STR.en[key] || key;
-    if (vars) for (const k in vars) s = s.split('{' + k + '}').join(vars[k]);
-    return s;
-  }
+  const t = (key, vars) => I18N.text(STR, state.lang, key, vars);
+  const iso = s => I18N.isolate(s, state.lang);  // for numbers and formulas joined to translated text
   function toast(msg) {
     dom.toast.textContent = msg;
     dom.toast.classList.add('show');
@@ -171,7 +168,7 @@
         dom.speciesTrack.appendChild(seg);
         const leg = document.createElement('span');
         const sw = document.createElement('span');
-        sw.className = 'swatch'; sw.style.background = SPECIES_COLORS[i] || '#64748b'; sw.style.marginRight = '4px';
+        sw.className = 'swatch'; sw.style.background = SPECIES_COLORS[i] || '#64748b'; sw.style.marginInlineEnd = '4px';
         const b = document.createElement('strong'); b.textContent = pct.toFixed(1) + '%';
         leg.append(sw, s.name + ': ', b);
         dom.speciesLegend.appendChild(leg);
@@ -408,7 +405,7 @@
         const v = K.volumeAtPH(sys, Ca, Va, Ct, K.INDICATORS[id].pKIn, 50);
         return v != null && Math.abs(v - q.V) <= Math.max(0.1, 0.01 * q.V);  // within 1% of the titre (a judgement call)
       }).map(indName);
-      L.push(t('fbPredInd', { a: indName(e.pred.ind), list: good.join(', ') || '—' }));
+      L.push(t('fbPredInd', { a: indName(e.pred.ind), list: good.join(state.lang === 'ar' ? '، ' : ', ') || '—' }));
       L.push(t('fbPredVol', { a: f2(e.pred.vol), b: f2(eq.n * Ca * Va / e.labelConc) }));
     }
     return out;
@@ -425,7 +422,7 @@
     [[t('fbTrue'), e.trueConc.toFixed(4) + ' M'], [t('fbCalc'), r.M.toFixed(4) + ' M'], [t('fbErr'), (a.err >= 0 ? '+' : '') + a.err.toFixed(2) + '%']].forEach(([k, v]) => {
       const d = document.createElement('div');
       const kk = document.createElement('div'); kk.style.fontSize = '12px'; kk.style.opacity = '0.8'; kk.textContent = k;
-      const vv = document.createElement('strong'); vv.textContent = v;
+      const vv = document.createElement('strong'); vv.className = 'num'; vv.textContent = v;
       d.append(kk, vv); grid.appendChild(d);
     });
     box.appendChild(grid);
@@ -439,16 +436,16 @@
     const e = state.exam, r = e.result, a = analyse();
     const lines = [
       t('appTitle'), '',
-      t('metaSystem') + ': ' + shortName(e.systemId),
-      t('metaAnalyteVol') + ': ' + dom.examAnalyteVol.textContent,
-      t('metaTitrantConc') + ': ' + dom.examTitrantConc.textContent,
+      t('metaSystem') + ': ' + iso(shortName(e.systemId)),
+      t('metaAnalyteVol') + ': ' + iso(dom.examAnalyteVol.textContent),
+      t('metaTitrantConc') + ': ' + iso(dom.examTitrantConc.textContent),
       t('lblIndicator') + ': ' + indName(e.indicatorId), '',
       [t('colTrial'), t('colInit'), t('colFinal'), t('colTitre')].join('\t')
     ];
     e.trials.forEach((x, i) => lines.push([i + 1, f2(x.init), f2(x.fin), f2(x.fin - x.init)].join('\t')));
-    lines.push('', t('calcText'), t('lblMeanV') + ': ' + f2(r.Vm) + ' mL', 'n\u2081 = ' + r.n1 + ', n\u2082 = ' + r.n2,
-      t('fbCalc') + ': ' + r.M.toFixed(4) + ' M', t('fbTrue') + ': ' + e.trueConc.toFixed(4) + ' M',
-      t('fbErr') + ': ' + a.err.toFixed(2) + '%', '');
+    lines.push('', t('calcText'), t('lblMeanV') + ': ' + iso(f2(r.Vm) + ' mL'), iso('n\u2081 = ' + r.n1 + ', n\u2082 = ' + r.n2),
+      t('fbCalc') + ': ' + iso(r.M.toFixed(4) + ' M'), t('fbTrue') + ': ' + iso(e.trueConc.toFixed(4) + ' M'),
+      t('fbErr') + ': ' + iso(a.err.toFixed(2) + '%'), '');
     a.lines.forEach(l => lines.push('- ' + l));
     return lines.join('\n');
   }
@@ -473,8 +470,8 @@
   }
 
   function applyTranslations() {
-    document.documentElement.lang = state.lang;
-    document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.getAttribute('data-i18n')); });
+    I18N.apply(STR, state.lang);
+    document.title = I18N.plain(STR, state.lang, 'appTitle');
     populateSelects();
     renderExploreLedger();
     renderExam();
@@ -724,10 +721,12 @@
     ctx.beginPath(); ctx.ellipse(ex, ey, 9, 5, 0, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.arc(ex + 1, ey, 2.6, 0, Math.PI * 2); ctx.fill();
 
-    const label = exam ? t('loupeTitle') : f2(R - e * PARALLAX_ML) + ' mL';
+    const label = exam ? t('loupeTitle') : iso(f2(R - e * PARALLAX_ML) + ' mL');
+    ctx.font = '700 11px ui-monospace, monospace';
+    const labelW = Math.max(92, ctx.measureText(label).width + 20);
     ctx.fillStyle = '#0f172a';
-    ctx.beginPath(); ctx.roundRect(loupeX - 46, loupeY + loupeR - 10, 92, 20, 10); ctx.fill();
-    ctx.fillStyle = '#38bdf8'; ctx.font = '700 11px ui-monospace, monospace';
+    ctx.beginPath(); ctx.roundRect(loupeX - labelW / 2, loupeY + loupeR - 10, labelW, 20, 10); ctx.fill();
+    ctx.fillStyle = '#38bdf8';
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillText(label, loupeX, loupeY + loupeR);
   }
@@ -843,7 +842,7 @@
 
     dom.langSelect.addEventListener('change', e => {
       state.lang = e.target.value;
-      try { localStorage.setItem('titration.lang', state.lang); } catch (err) { /* storage may be blocked */ }
+      I18N.save(state.lang);
       applyTranslations();
     });
     [dom.tabExplore, dom.tabExam].forEach(tab => tab.addEventListener('click', () => { if (state.mode !== tab.dataset.mode) setMode(tab.dataset.mode); }));
@@ -909,10 +908,9 @@
   }
 
   function start(saved) {
-    try { const l = localStorage.getItem('titration.lang'); if (l && STR[l]) state.lang = l; } catch (err) { /* ignore */ }
+    state.lang = I18N.saved(STR);
     if (saved && saved.v === 2 && saved.s) Object.assign(state, saved.s);
-    Object.keys(STR).forEach(code => dom.langSelect.appendChild(new Option(LANG_NAMES[code] || code, code)));
-    dom.langSelect.value = state.lang;
+    I18N.menu(dom.langSelect, STR, state.lang);
     dom.rngEye.value = state.eye;
     dom.chkPhMeter.checked = state.phMeterOn;
     dom.chkNoise.checked = state.noiseOn;

@@ -36,7 +36,7 @@
       --radius-sm: 6px;
       --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
       --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
-      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans", "Noto Sans Telugu", "Noto Sans Devanagari", Arial, sans-serif;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans", "Noto Sans Telugu", "Noto Sans Devanagari", "Noto Sans Tamil", "Noto Sans Bengali", "Noto Sans Arabic", Arial, sans-serif;
       --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
     }
 
@@ -203,7 +203,6 @@
     .card-title {
       font-size: 13px;
       font-weight: 700;
-      text-transform: uppercase;
       letter-spacing: 0.04em;
       color: var(--text-muted);
       display: flex;
@@ -259,7 +258,6 @@
 
     .oled-label {
       font-size: 10px;
-      text-transform: uppercase;
       letter-spacing: 0.06em;
       color: #94a3b8;
       font-weight: 600;
@@ -609,7 +607,6 @@
     .meta-box .k {
       font-size: 10.5px;
       color: var(--text-light);
-      text-transform: uppercase;
       font-weight: 700;
     }
 
@@ -631,14 +628,13 @@
     }
 
     .ledger-table th {
-      text-align: left;
+      text-align: start;
       padding: 6px 8px;
       background: var(--bg-subtle);
       border-bottom: 1px solid var(--border);
       font-family: var(--font-sans);
       font-size: 11px;
       color: var(--text-muted);
-      text-transform: uppercase;
     }
 
     .ledger-table td {
@@ -690,7 +686,7 @@
     .toast {
       position: fixed;
       bottom: 18px;
-      right: 18px;
+      inset-inline-end: 18px;
       background: #0f172a;
       color: #fff;
       padding: 10px 14px;
@@ -749,9 +745,16 @@
     .ledger-table .entry input { min-width: 80px; }
     .ledger-table td.bad { color: var(--danger); }
     .ledger-scroll { max-height: 190px; overflow-y: auto; }
-    .feedback-box ul { margin: 8px 0 0 18px; display: flex; flex-direction: column; gap: 6px; }
+    .feedback-box ul { margin: 8px 0 0; margin-inline-start: 18px; display: flex; flex-direction: column; gap: 6px; }
     .species-track { height: 24px; }
     .foot { font-size: 12px; color: var(--text-light); padding: 0 4px; }
+    /* Numbers, units and formulas read left to right in every language. */
+    .num { direction: ltr; unicode-bidi: isolate; }
+    [dir="rtl"] .oled-value, [dir="rtl"] .ledger-table td { text-align: right; }
+    .oled-cell { min-width: 0; overflow-wrap: anywhere; }
+    [dir="rtl"] { --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Geeza Pro", "Segoe UI", "Noto Sans Arabic", monospace; }
+    /* Spaced-out letters break joined scripts such as Arabic, Devanagari and Bengali. */
+    html:not([lang="en"]):not([lang="es"]) :is(.brand-title, .card-title, .oled-label) { letter-spacing: 0; }
     #indSwatch { border: 1px solid; }
     @media (max-width: 600px) { .exam-meta { grid-template-columns: 1fr 1fr 1fr; } .meta-box .v { font-size: 12px; } .step span { font-size: 11px; } }
     @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
@@ -785,21 +788,21 @@
       <div class="card">
         <div class="card-header">
           <span class="card-title" data-i18n="benchTitle">Interactive Titration Apparatus</span>
-          <span class="badge" id="systemBadge">HCl + NaOH</span>
+          <span class="num badge" id="systemBadge">HCl + NaOH</span>
         </div>
 
         <div class="oled-strip">
           <div class="oled-cell">
             <span class="oled-label" data-i18n="oledPH">pH Meter</span>
-            <span class="oled-value ph" id="oledPHVal">1.00</span>
+            <span class="num oled-value ph" id="oledPHVal">1.00</span>
           </div>
           <div class="oled-cell">
             <span class="oled-label" data-i18n="oledVol">Burette reading</span>
-            <span class="oled-value vol" id="oledVolVal">0.00 mL</span>
+            <span class="num oled-value vol" id="oledVolVal">0.00 mL</span>
           </div>
           <div class="oled-cell">
             <span class="oled-label" data-i18n="oledTemp">Temperature</span>
-            <span class="oled-value temp" id="oledTempVal">25.0 °C</span>
+            <span class="num oled-value temp" id="oledTempVal">25.0 °C</span>
           </div>
         </div>
 
@@ -832,7 +835,7 @@
                 <span data-i18n="btnOneDrop">+1 Drop (0.05 mL)</span>
                 <span class="kbd">Space</span>
               </button>
-              <button class="btn" id="btnOneMl">+1.00 mL</button>
+              <button class="btn" id="btnOneMl"><bdi>+1.00 mL</bdi></button>
               <button class="btn btn-pour" id="btnPour" data-i18n="btnPour">Hold to Pour</button>
             </div>
 
@@ -874,14 +877,14 @@
         </nav>
         <div class="card-body">
           <div class="exam-meta">
-            <div class="meta-box"><div class="k" data-i18n="metaSystem">System</div><div class="v" id="examSystemName">CH₃COOH + NaOH</div></div>
-            <div class="meta-box"><div class="k" data-i18n="metaAnalyteVol">Analyte Vol.</div><div class="v" id="examAnalyteVol">20.00 mL</div></div>
-            <div class="meta-box"><div class="k" data-i18n="metaTitrantConc">Titrant Conc.</div><div class="v" id="examTitrantConc">0.100 M</div></div>
+            <div class="meta-box"><div class="k" data-i18n="metaSystem">System</div><div class="num v" id="examSystemName">CH₃COOH + NaOH</div></div>
+            <div class="meta-box"><div class="k" data-i18n="metaAnalyteVol">Analyte Vol.</div><div class="num v" id="examAnalyteVol">20.00 mL</div></div>
+            <div class="meta-box"><div class="k" data-i18n="metaTitrantConc">Titrant Conc.</div><div class="num v" id="examTitrantConc">0.100 M</div></div>
           </div>
 
           <!-- 1 Predict -->
           <div class="step-panel" id="st0">
-            <p class="exam-banner"><span data-i18n="examInstructions">Find the molarity of the unknown sample.</span> <span data-i18n="expLabel">The bottle label says about</span> <b id="labelConc">0.1 M</b>.</p>
+            <p class="exam-banner"><span data-i18n="examInstructions">Find the molarity of the unknown sample.</span> <span data-i18n="expLabel">The bottle label says about</span> <b class="num" id="labelConc">0.1 M</b>.</p>
             <fieldset class="q">
               <legend data-i18n="predQ1">At the equivalence point the flask will be:</legend>
               <label class="radio"><input type="radio" name="predPH" id="predAcid" value="acid" /> <span data-i18n="optAcidic">acidic (pH below 7)</span></label>
@@ -920,9 +923,9 @@
                 <tfoot>
                   <tr class="entry">
                     <td id="curTrialLabel">1</td>
-                    <td><input type="number" id="inInit" class="input-ctrl" step="0.05" min="0" max="50" inputmode="decimal" aria-label="Initial reading" /></td>
-                    <td><input type="number" id="inFinal" class="input-ctrl" step="0.05" min="0" max="50" inputmode="decimal" aria-label="Final reading" /></td>
-                    <td id="curTitre">–</td>
+                    <td><input type="number" id="inInit" class="input-ctrl" step="0.05" min="0" max="50" inputmode="decimal" data-i18n-label="colInit" /></td>
+                    <td><input type="number" id="inFinal" class="input-ctrl" step="0.05" min="0" max="50" inputmode="decimal" data-i18n-label="colFinal" /></td>
+                    <td class="num" id="curTitre">–</td>
                   </tr>
                 </tfoot>
               </table>
@@ -996,7 +999,7 @@
               <span class="legend-dot"><span class="swatch" style="background:#f59e0b;"></span><span data-i18n="legendDeriv">dpH/dV</span></span>
               <span class="legend-dot"><span class="swatch" id="indSwatch"></span><span data-i18n="legendIndBand">Indicator Band</span></span>
             </div>
-            <span class="mono" id="hoverReadout">V: 0.00 mL | pH: 1.00</span>
+            <span class="num mono" id="hoverReadout">V: 0.00 mL | pH: 1.00</span>
           </div>
         </div>
       </div>
@@ -1005,11 +1008,11 @@
       <div class="card" id="panelSpecies">
         <div class="card-header">
           <span class="card-title" data-i18n="speciesTitle">Live Molecular Species Distribution</span>
-          <span class="badge" id="totalVolBadge">V_total = 25.00 mL</span>
+          <span class="num badge" id="totalVolBadge">V_total = 25.00 mL</span>
         </div>
         <div class="card-body">
           <div class="species-track" id="speciesTrack"></div>
-          <div class="species-legend" id="speciesLegend"></div>
+          <div class="num species-legend" id="speciesLegend"></div>
         </div>
       </div>
 
@@ -1027,15 +1030,15 @@
               <select id="selIndicator" class="input-ctrl"></select>
             </div>
             <div class="field">
-              <label class="field-label" for="rngAnalyteConc"><span data-i18n="lblAnalyteConc">Analyte Conc. (M)</span><span class="field-val" id="valAnalyteConc">0.100 M</span></label>
+              <label class="field-label" for="rngAnalyteConc"><span data-i18n="lblAnalyteConc">Analyte Conc. (M)</span><span class="num field-val" id="valAnalyteConc">0.100 M</span></label>
               <input type="range" id="rngAnalyteConc" min="0.020" max="0.200" step="0.005" value="0.100" />
             </div>
             <div class="field">
-              <label class="field-label" for="rngAnalyteVol"><span data-i18n="lblAnalyteVol">Analyte Vol. (mL)</span><span class="field-val" id="valAnalyteVol">25.0 mL</span></label>
+              <label class="field-label" for="rngAnalyteVol"><span data-i18n="lblAnalyteVol">Analyte Vol. (mL)</span><span class="num field-val" id="valAnalyteVol">25.0 mL</span></label>
               <input type="range" id="rngAnalyteVol" min="10" max="30" step="1" value="25" />
             </div>
             <div class="field full">
-              <label class="field-label" for="rngTitrantConc"><span data-i18n="lblTitrantConc">Titrant Conc. (M)</span><span class="field-val" id="valTitrantConc">0.100 M</span></label>
+              <label class="field-label" for="rngTitrantConc"><span data-i18n="lblTitrantConc">Titrant Conc. (M)</span><span class="num field-val" id="valTitrantConc">0.100 M</span></label>
               <input type="range" id="rngTitrantConc" min="0.050" max="0.200" step="0.005" value="0.100" />
             </div>
           </div>
@@ -1064,6 +1067,9 @@
 
   <script type="application/json" id="i18n">
 @STRINGS@
+  </script>
+  <script>
+/*@I18N@*/
   </script>
   <script>
 /*@KERNEL@*/

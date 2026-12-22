@@ -31,7 +31,7 @@ function inject(html, pairs) {
 
 const brandFind = '<div class="brand-icon">pH</div>';
 const headCommon =
-  '  <meta name="description" content="Free offline acid-base titration simulator for CBSE Class XI practicals, in Hindi and English. Read the burette, watch the indicator, plot pH and work out percent error." />\n' +
+  '  <meta name="description" content="Free offline acid-base titration simulator for CBSE Class XI practicals, in seven languages. Read the burette, watch the indicator, plot pH and work out percent error." />\n' +
   '  <meta name="theme-color" content="#0f172a" />\n';
 
 // Web version, served at /titration/
@@ -55,8 +55,19 @@ const dl = inject(lab, [
 fs.mkdirSync(path.join(out, 'download'), { recursive: true });
 fs.writeFileSync(path.join(out, 'download', 'offlinelabs-titration.html'), dl);
 
+// Language list + site text in one file, loaded in <head> by every page
+const strings = JSON.parse(fs.readFileSync(path.join(src, 'strings.json'), 'utf8'));
+const kb = String(Math.ceil(Buffer.byteLength(dl) / 1024 / 5) * 5);
+for (const code in strings) for (const k in strings[code]) strings[code][k] = strings[code][k].replace('{size}', kb);
+fs.rmSync(path.join(out, 'strings.json'));
+fs.writeFileSync(path.join(out, 'i18n.js'),
+  fs.readFileSync(path.join(here, '..', 'shared', 'i18n.js'), 'utf8') + 'window.SITE_STRINGS = ' + JSON.stringify(strings) + ';\n');
+const home = path.join(out, 'index.html');
+fs.writeFileSync(home, fs.readFileSync(home, 'utf8').split('{size}').join(kb)
+  .replace('@LANGUAGES@', require('../shared/i18n.js').LANGS.map(l => `<bdi>${l.name}</bdi>`).join(' · ')));
+
 // Service worker: precache pages by their folder URL (works on GitHub Pages, Cloudflare Pages and Netlify alike)
-const files = ['/', '/about/', '/titration/', '/site.css', '/site.js', '/manifest.webmanifest',
+const files = ['/', '/about/', '/titration/', '/site.css', '/site.js', '/i18n.js', '/manifest.webmanifest',
   '/icons/icon-192.png', '/icons/icon-512.png', '/icons/maskable-512.png', '/icons/favicon-48.png', '/icons/apple-touch-icon.png'];
 const diskOf = u => path.join(out, u.endsWith('/') ? u + 'index.html' : u);
 const h = crypto.createHash('sha256');

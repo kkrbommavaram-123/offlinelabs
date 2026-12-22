@@ -1,4 +1,4 @@
-// Packs the text of a lab so that seven languages fit in one small file. Tamil, for example, needs three bytes a
+// Packs the text of a lab so that ten languages fit in one small file. Tamil, for example, needs three bytes a
 // letter in plain text; here its 90 most used letters take one byte each. Source text stays in src/strings.json.
 // A language becomes { a: its letters, s: its lines in the order of the English keys }. English is left readable.
 (function (root) {

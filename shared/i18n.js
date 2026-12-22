@@ -8,7 +8,10 @@
     { code: 'ta', name: 'தமிழ்', dir: 'ltr' },
     { code: 'bn', name: 'বাংলা', dir: 'ltr' },
     { code: 'ar', name: 'العربية', dir: 'rtl' },
-    { code: 'es', name: 'Español', dir: 'ltr' }
+    { code: 'es', name: 'Español', dir: 'ltr' },
+    { code: 'fr', name: 'Français', dir: 'ltr' },
+    { code: 'pt', name: 'Português', dir: 'ltr' },
+    { code: 'sw', name: 'Kiswahili', dir: 'ltr' }
   ];
   const DEFAULT = 'en';
   const KEY = 'titration.lang'; // kept from the first release, so saved choices still work

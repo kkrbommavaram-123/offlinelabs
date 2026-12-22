@@ -11,7 +11,10 @@
     ta: ['இந்தச் சாதனத்தில் சேமித்த சோதனை திறந்துள்ளது. இதைத் தொடரவா, புதியதைத் தொடங்கவா?', 'தொடரவும்', 'புதியதைத் தொடங்கவும்'],
     bn: ['এই ডিভাইসে সংরক্ষিত পরীক্ষাটি খোলা আছে। এটি চালিয়ে যাবেন, না নতুন শুরু করবেন?', 'চালিয়ে যান', 'নতুন শুরু করুন'],
     ar: ['التجربة المحفوظة على هذا الجهاز مفتوحة. هل تتابعها أم تبدأ تجربة جديدة؟', 'متابعة', 'تجربة جديدة'],
-    es: ['Está abierta una práctica guardada en este dispositivo. ¿Seguir con ella o empezar otra?', 'Seguir', 'Empezar otra']
+    es: ['Está abierta una práctica guardada en este dispositivo. ¿Seguir con ella o empezar otra?', 'Seguir', 'Empezar otra'],
+    fr: ['Une pratique enregistrée sur cet appareil est ouverte. La continuer ou en commencer une autre ?', 'Continuer', 'Nouvelle pratique'],
+    pt: ['Uma prática salva neste aparelho está aberta. Continuar com ela ou começar outra?', 'Continuar', 'Começar outra'],
+    sw: ['Jaribio lililohifadhiwa kwenye kifaa hiki limefunguliwa. Uendelee nalo au uanze jipya?', 'Endelea nalo', 'Anza jipya']
   };
   // Half-typed answers and choices, found by type so that a new box in a lab is kept without being listed here
   const FIELDS = '#panelExam input, #panelExam select, input[type="number"], input[type="radio"]';

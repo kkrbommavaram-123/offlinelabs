@@ -2,7 +2,7 @@
    Chemistry comes from TubeKernel, unknowns and marking from TubePracticals, pictures from TubeDraw. All text comes from the JSON block with id "i18n". */
 {
   const K = window.TubeKernel, E = window.TubePracticals, D = window.TubeDraw, P = E.PRACTICALS, I18N = window.OfflineI18n;
-  const TEXT = JSON.parse(document.getElementById('i18n').textContent); TEXT.packed = window.OfflineSqueeze.unsqueeze(TEXT.packed);
+  const TEXT = JSON.parse(document.getElementById('i18n').textContent);
   const STR = window.OfflinePack.unpack(TEXT);
   const dom = {};
   document.querySelectorAll('[id]').forEach(e => { dom[e.id] = e; });

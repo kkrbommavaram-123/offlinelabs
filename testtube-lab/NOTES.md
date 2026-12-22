@@ -30,6 +30,7 @@ A card in Explore Mode (`TRIES` in `src/app.js`). A tap takes the salt into an e
 - The suggested test is the one that parts the true ion from the ion that was chosen. A test checks that following the advice always ends in proof, for all 46 unknown salts.
 - The lab does not name the colours unless the student asks for it, and the results say so. This is for students who cannot tell the colours apart.
 - Drops are recorded as "a few" (up to 8) or "plenty", not as a number.
+- Books name some colours differently, so more than one name is right: silver bromide is cream (Cambridge) or pale yellow (NCERT), silver iodide yellow or pale yellow, lead iodide yellow or bright yellow, iron(III) hydroxide red-brown or brown. "Pale yellow" fits both bromide and iodide, so it does not prove either.
 - Paler or greyer shades can be named simply: grey-green and dark green count as green, off-white as white.
 
 ## Where the results come from
@@ -55,6 +56,7 @@ A card in Explore Mode (`TRIES` in `src/app.js`). A tap takes the salt into an e
 - Aluminium foil does not push out copper, only lead.
 - A gas-maker never runs out. Limewater does not clear again if the gas goes on for long.
 - Only Benedict's solution can be heated. Heating the other food tests is refused, so blue-black starch does not fade when warm.
+- Foods are simpler than real ones: cooked rice and potato have a little protein, egg white about 0.4% glucose, and egg white turns white in ethanol without any fat. The lab says so after the food practical, and says "the tests show", not "it contains".
 - In real food tests the colour of the food can hide a result. Here the samples are pale, except milk and orange juice.
 - Ammonium nitrate is on the shelf but is never an unknown: its nitrate only shows after all the ammonia has been boiled off.
 - Drops always mix in the end. Before the tube is shaken, only the picture is uneven, not the chemistry.

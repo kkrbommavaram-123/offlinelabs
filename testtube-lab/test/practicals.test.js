@@ -172,3 +172,11 @@ test('the look of a food tube agrees with the table of results', () => {
     assert.strictEqual(l.liquid, want, f + ' ' + n); assert.strictEqual(l.solids.length, n === 'sugar' && x ? 1 : 0);
   }
 });
+
+test('a colour that another school book uses is not marked wrong, but proves less', () => {
+  const after = (salt, acts) => E.truths(salt, acts, 0.5), silver = [['hno3', 6], ['agno3', 5]];
+  for (const [salt, acts, say] of [['Na-Br', silver, 'solid.cream'], ['Na-Br', silver, 'solid.paleYellow'], ['Na-I', silver, 'solid.yellow'], ['Na-I', silver, 'solid.paleYellow'], ['Pb-NO3', [['ki', 5]], 'solid.yellow'], ['Fe3-Cl', [['naoh', 5]], 'solid.brown']]) assert.ok(E.agrees(after(salt, acts), say), salt + ' ' + say);
+  for (const [salt, acts, say] of [['Na-Cl', silver, 'solid.paleYellow'], ['Na-Br', silver, 'solid.yellow'], ['Na-I', silver, 'solid.cream'], ['Fe2-Cl', [['naoh', 5]], 'solid.brown']]) assert.ok(!E.agrees(after(salt, acts), say), salt + ' ' + say);
+  const row = say => ({ u: 'A', acts: silver, say, ok: true }), fits = say => E.fitting('negative', 'Na-Br', [row(say)], 0.5);
+  assert.deepStrictEqual(fits('solid.cream'), ['Na-Br']); assert.deepStrictEqual(fits('solid.paleYellow').sort(), ['Na-Br', 'Na-I']);
+});

@@ -343,7 +343,7 @@
     catchUp();
     const [acts, saw] = part(q, say), set = E.truths(q.salt, acts, q.k.j, saw), all = E.truths(q.salt, acts, q.k.j);
     const faded = acts.some((a, n) => a[0] === 'hold' && saw[n] === 'none' && [...all].some(k => k.startsWith('sign.' + a[1] + '.')));
-    e.rows.push({ u: q.u, acts, say, ok: set.has(say), truth: E.best(set, acts), faded });
+    e.rows.push({ u: q.u, acts, say, ok: E.agrees(set, say), truth: E.best(set, acts), faded });
     q.told = q.acts.length; e.obs = ''; e.result = null; setLimit(); renderObs(); renderExam(); toast(t('toastRow', { n: e.rows.length }));
   }
   function undo() { const e = state.exam; e.rows.pop(); e.result = null; setLimit(); renderExam(); }
@@ -438,7 +438,7 @@
       return { title: (many ? whose(x.u) : t('ans.' + x.part)) + ': ' + name(x.truth), out, eq: gas ? E.GAS_EQUATION[x.truth] : prac().kind === 'flame' ? null : E.EQUATION[x.truth] };
     });
     const notes = []; e.rows.forEach((x, i) => { if (x.faded) notes.push(t('fbFaded', { r: i + 1 })); if (!x.ok) notes.push(t('fbRow', { r: i + 1, a: say(x.say), b: E.ALL.includes(x.truth) ? say(x.truth) : say('none') })); });
-    m.notes.forEach(k => notes.push(t(k))); notes.push(t(e.pred.pick === prac().right ? 'fbPredYes' : 'fbPredNo', { a: t('q.' + e.id + '.' + prac().right) }));
+    m.notes.forEach(k => notes.push(t(k))); if (prac().kind === 'food') notes.push(t('fact.food')); notes.push(t(e.pred.pick === prac().right ? 'fbPredYes' : 'fbPredNo', { a: t('q.' + e.id + '.' + prac().right) }));
     if (e.named) notes.push(t('fbNamed')); if (e.helped) notes.push(t('fbHelped'));
     const right = m.marks.every(x => x.right), all = right && m.marks.every(x => x.proved);
     return { kind: all ? 'pass' : right ? 'warn' : 'fail', head: t(all ? 'fbAll' : right ? 'fbSome' : 'fbNot'), lines, notes };

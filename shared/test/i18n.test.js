@@ -10,6 +10,7 @@ test('signs and Greek letters belong to the run', () => {
   assert.strictEqual(show('المقاومة 100 Ω.'), 'المقاومة [100 Ω].');
   assert.strictEqual(show('زاوية 35° هنا'), 'زاوية [35°] هنا');
   assert.strictEqual(show('ρ = R × π d² ÷ 4 L'), '[ρ = R × π d² ÷ 4 L]');
+  assert.strictEqual(show('g = 4π² × L ÷ T²، لأي نقطة'), '[g = 4π² × L ÷ T²]، لأي نقطة');
   assert.strictEqual(show('0.05 mL'), '[0.05 mL]');
   assert.strictEqual(I.isolate('100 Ω', 'en'), '100 Ω');
 });
@@ -23,7 +24,7 @@ test('a bracket goes with its partner', () => {
 
 test('in every Arabic text the marks are paired, never nested, and hold balanced brackets', () => {
   const root = path.join(__dirname, '..', '..');
-  for (const dir of ['titration-lab', 'circuit-lab', 'optics-lab', 'microscope-lab', 'offlinelabs-site']) {
+  for (const dir of ['titration-lab', 'circuit-lab', 'optics-lab', 'microscope-lab', 'pendulum-lab', 'offlinelabs-site']) {
     const ar = JSON.parse(fs.readFileSync(path.join(root, dir, 'src', 'strings.json'), 'utf8')).ar;
     for (const key in ar) {
       const where = dir + ' ' + key;

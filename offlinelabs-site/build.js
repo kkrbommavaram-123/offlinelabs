@@ -23,7 +23,9 @@ const LABS = {
   optics: { dir: 'optics-lab', mark: 'λ',
     about: 'Free offline optical bench simulator in seven languages. Slide lenses, mirrors and a screen to find the sharp image, trace rays through a glass slab and a prism, and do five CBSE light practicals.' },
   microscope: { dir: 'microscope-lab', mark: 'µm',
-    about: 'Free offline light microscope simulator in seven languages. Focus on ten slides, name the parts, measure cells with an eyepiece scale, and do practicals on stomata, plasmolysis, mitosis and pollen.' }
+    about: 'Free offline light microscope simulator in seven languages. Focus on ten slides, name the parts, measure cells with an eyepiece scale, and do practicals on stomata, plasmolysis, mitosis and pollen.' },
+  pendulum: { dir: 'pendulum-lab', mark: 'T²',
+    about: "Free offline pendulum simulator in seven languages. Measure the bob with vernier callipers, time its swings, find g and the length of a second's pendulum, and try the same swing on the Moon, Mars and Jupiter." }
 };
 const catalog = JSON.parse(fs.readFileSync(path.join(src, 'catalog.json'), 'utf8')).labs;
 const ready = Object.keys(catalog).filter(id => catalog[id].ready);

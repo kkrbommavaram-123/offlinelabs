@@ -47,6 +47,16 @@ const icon = (r, s) => fs.readFileSync(path.join(__dirname, 'icon.svg'), 'utf8')
   await m.addStyleTag({ content: '.topbar{visibility:hidden}' });
   await m.waitForTimeout(1500);
   await m.locator('.bench-wrapper').screenshot({ path: path.join(src, 'img', 'microscope.jpg'), type: 'jpeg', quality: 78 });
+  // The pendulum in the middle of a swing
+  const w = await b.newPage({ viewport: { width: 1290, height: 1000 }, deviceScaleFactor: 1.5 });
+  await w.goto(pathToFileURL(path.join(root, 'pendulum-lab', 'dist', 'pendulum-lab.html')).href);
+  await w.locator('#live input[type=range]').nth(1).evaluate(e => { e.value = 28; e.dispatchEvent(new Event('input')); });
+  await w.click('#btnGo');
+  await w.waitForTimeout(700);
+  await w.click('#btnPause');
+  await w.addStyleTag({ content: '.topbar,.shot-flag{visibility:hidden}.watch .btn{opacity:1!important}' });
+  await w.waitForTimeout(300);
+  await w.locator('.bench-wrapper').screenshot({ path: path.join(src, 'img', 'pendulum.jpg'), type: 'jpeg', quality: 78 });
   // Share picture: the top of the home page
   const pub = path.join(__dirname, '..', 'public');
   const h = await b.newPage({ viewport: { width: 1200, height: 630 }, reducedMotion: 'reduce' });

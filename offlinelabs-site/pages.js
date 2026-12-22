@@ -142,6 +142,7 @@ ${el('h2', 'about.how')}<ul>${['about.how1', 'about.how2', 'about.how3'].map(k =
 ${el('h2', 'about.circuits')}<ul>${['about.circuits1', 'about.circuits2', 'about.circuits3'].map(k => el('li', k)).join('')}</ul>
 ${el('h2', 'about.optics')}<ul>${['about.optics1', 'about.optics2', 'about.optics3'].map(k => el('li', k)).join('')}</ul>
 ${el('h2', 'about.microscope')}<ul>${['about.microscope1', 'about.microscope2', 'about.microscope3'].map(k => el('li', k)).join('')}</ul>
+${el('h2', 'about.pendulum')}<ul>${['about.pendulum1', 'about.pendulum2', 'about.pendulum3'].map(k => el('li', k)).join('')}</ul>
 ${el('h2', 'about.limits')}${el('p', 'about.limits1')}${el('p', 'about.limits2')}
 ${el('h2', 'about.privacy')}${el('p', 'about.privacy1')}</div></div>`
   });

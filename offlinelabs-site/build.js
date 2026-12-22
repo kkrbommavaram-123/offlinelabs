@@ -28,6 +28,8 @@ const LABS = {
     about: "Free offline pendulum simulator in ten languages. Measure the bob with vernier callipers, time its swings, find g and the length of a second's pendulum, and try the same swing on the Moon, Mars and Jupiter." },
   sound: { dir: 'sound-lab', mark: 'Hz',
     about: 'Free offline resonance tube simulator in ten languages. Strike a tuning fork, move the water, find the loud places and measure the speed of sound, the end correction and the frequency of an unknown fork.' },
+  heat: { dir: 'heat-lab', mark: '°C',
+    about: 'Free offline heat simulator in ten languages. Plot the cooling curve of hot water, find a freezing point, measure the specific heat of a metal by the method of mixtures, and find the heat of neutralisation of an acid.' },
   redox: { dir: 'redox-lab', mark: 'e⁻',
     about: "Free offline permanganate titration simulator in ten languages. Weigh a standard, warm the flask, stop at the first pink that stays, and do the CBSE Class XII practicals with oxalic acid and Mohr's salt." },
   testtube: { dir: 'testtube-lab', mark: 'Cu²⁺',

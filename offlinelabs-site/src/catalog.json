@@ -5,6 +5,7 @@
     "optics": { "ready": true, "url": "/optics/", "file": "/download/offlinelabs-optics.html" },
     "pendulum": { "ready": true, "url": "/pendulum/", "file": "/download/offlinelabs-pendulum.html" },
     "sound": { "ready": true, "url": "/sound/", "file": "/download/offlinelabs-sound.html" },
+    "heat": { "ready": true, "url": "/heat/", "file": "/download/offlinelabs-heat.html" },
     "redox": { "ready": true, "url": "/permanganate/", "file": "/download/offlinelabs-permanganate.html" },
     "testtube": { "ready": true, "url": "/test-tubes/", "file": "/download/offlinelabs-test-tubes.html" },
     "rates": { "ready": true, "url": "/rates/", "file": "/download/offlinelabs-rates.html" },
@@ -21,8 +22,8 @@
     { "lab": "chance" }
   ],
   "subjects": [
-    { "id": "chemistry", "topics": [["acids", "titration"], ["moles", "titration"], ["salts", "testtube", "#practical-salt"], ["gases", "testtube", "#practical-gas"], ["flames", "testtube", "#practical-flame"], ["speed", "rates"], ["chips", "rates", "#try-gas"], ["oxidation", "redox"], ["tablets", "redox", "#practical-tablet"], ["peroxide", "redox", "#practical-peroxide"]] },
-    { "id": "physics", "topics": [["electricity", "circuits"], ["light", "optics"], ["motion", "pendulum"], ["worlds", "pendulum", "#world-moon"], ["energy", "pendulum", "#practical-damping"], ["waves", "sound"], ["pitch", "sound", "#practical-modes"]] },
+    { "id": "chemistry", "topics": [["acids", "titration"], ["moles", "titration"], ["salts", "testtube", "#practical-salt"], ["gases", "testtube", "#practical-gas"], ["flames", "testtube", "#practical-flame"], ["speed", "rates"], ["chips", "rates", "#try-gas"], ["reactionheat", "heat", "#try-react"], ["oxidation", "redox"], ["tablets", "redox", "#practical-tablet"], ["peroxide", "redox", "#practical-peroxide"]] },
+    { "id": "physics", "topics": [["electricity", "circuits"], ["light", "optics"], ["motion", "pendulum"], ["worlds", "pendulum", "#world-moon"], ["energy", "pendulum", "#practical-damping"], ["waves", "sound"], ["pitch", "sound", "#practical-modes"], ["cooling", "heat"], ["freezing", "heat", "#practical-melt"], ["heatstore", "heat", "#practical-mix"]] },
     { "id": "biology", "topics": [["cells", "microscope"], ["cellsize", "microscope", "#practical-size"], ["osmosis", "microscope", "#slide-rhoeo"], ["division", "microscope", "#slide-root"], ["leaves", "microscope", "#slide-leaf"], ["food", "testtube", "#practical-food"], ["enzymes", "rates", "#practical-starch"]] }
   ]
 }

@@ -13,7 +13,8 @@
   // ---------- text ----------
   const t = (key, vars) => I18N.text(STR, state.lang, key, vars);
   const iso = s => I18N.isolate(s, state.lang);
-  const ltr = s => (I18N.info(state.lang).dir === 'rtl' && s ? '\u2066' + s + '\u2069' : s);   // a whole formula, kept left to right inside Arabic
+  const tie = s => String(s).replace(/(\d|g) (?=[°A-Za-z])/g, '$1\u00a0');   // a number stays on one line with its unit
+  const ltr = s => (I18N.info(state.lang).dir === 'rtl' && s ? '\u2066' + tie(s) + '\u2069' : tie(s));   // a whole formula, kept left to right inside Arabic
   function toast(msg) {
     dom.toast.textContent = msg; dom.toast.classList.add('show');
     clearTimeout(toast.timer); toast.timer = setTimeout(() => dom.toast.classList.remove('show'), 3400);
@@ -360,7 +361,7 @@
     e.result = {}; list.forEach(a => { e.result[a.id] = parseFloat(e.answers[a.id]); });
     renderExam();
   }
-  const withUnit = (x, a) => x.toFixed(a.digits) + (a.unit ? ' ' + a.unit : '');
+  const withUnit = (x, a) => tie(x.toFixed(a.digits) + (a.unit ? ' ' + a.unit : ''));
   function analyse() {
     const e = state.exam, p = prac(), N = [], line = lineOf(e.line), gas = e.id === 'gas', best = E.bestLine(e.id, points()), sec = x => ltr(x.toFixed(1) + ' s');
     const rowsOf = f => e.rows.map((o, i) => [i + 1, o]).filter(([, o]) => f(o));

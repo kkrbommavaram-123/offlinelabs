@@ -15,6 +15,9 @@
     const out = []; groups.forEach(g => out.push(pick(rnd, g.filter(x => !out.includes(x))))); return shuffle(rnd, out);
   }
   const soluble = (rnd, c) => c + '-' + pick(rnd, K.SHELF[c].filter(a => a !== 'CO3'));
+  // A teacher's test names the ion, gas or food of a tube (x.of). The salt with that ion follows from the tube's own number x.j.
+  const SALT_OF = { positive: (c, j) => soluble(() => j, c), negative: a => 'Na-' + a, flame: (c, j) => soluble(() => j, c), gas: g => 'gas-' + g, food: f => 'food-' + f };
+  const settle = (id, h) => Object.values(h).forEach(x => { if (x.of) x.salt = SALT_OF[id](x.of, x.j); });
   const LETTERS = ['A', 'B', 'C', 'D'];
   const named = salts => { const o = {}; salts.forEach((s, i) => { o[LETTERS[i]] = { salt: s }; }); return o; };
 
@@ -245,7 +248,7 @@
     NH3: 'NH₄Cl + NaOH → NH₃ + NaCl + H₂O', CO2: 'CaCO₃ + 2HCl → CO₂ + CaCl₂ + H₂O', H2: 'Zn + 2HCl → H₂ + ZnCl₂', O2: '2H₂O₂ → O₂ + 2H₂O', SO2: 'Na₂SO₃ + 2HCl → SO₂ + 2NaCl + H₂O', Cl2: 'Cl₂ + H₂O ⇌ HCl + HClO', HCl: 'HCl + NH₃ → NH₄Cl'
   };
 
-  const api = { COLOURED, MATCH, GAS_EQUATION, POSITIVE, NEGATIVE, PRACTICALS, LETTERS, KIT, COLOURS, missing, truths, SAY, ALL, best, fitting, split, solidFirst, slips, mark, HELP, EQUATION, half };
+  const api = { settle, COLOURED, MATCH, GAS_EQUATION, POSITIVE, NEGATIVE, PRACTICALS, LETTERS, KIT, COLOURS, missing, truths, SAY, ALL, best, fitting, split, solidFirst, slips, mark, HELP, EQUATION, half };
   root.TubePracticals = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

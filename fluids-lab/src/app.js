@@ -13,6 +13,10 @@
   // ---------- text ----------
   const t = (key, vars) => I18N.text(STR, state.lang, key, vars).replace(/(\d) (?=(?:mm|cm|m|mL|N|mN|kPa|Pa|kg|g|s)(?![A-Za-z]))/g, '$1\u00a0');   // a number stays on one line with its unit
   const showSheet = window.OfflineSheet.start({ t: (key, vars) => t(key, vars), data: () => sheetData() });
+  const showTest = window.OfflineTest.start({   // a teacher's test (shared/testmode.js)
+    name: 'fluids', practicals: /*@UNKNOWNS@*/, t: (key, vars) => t(key, vars), exam: () => state.exam, data: () => sheetData(), notes: () => analyse().notes,
+    make: (id, rnd) => P[id].make(rnd), begin: (id, h) => { newExam(id, h); everything(); }
+  });
   const iso = s => I18N.isolate(s, state.lang);
   const tie = s => String(s).replace(/(\d|g) (?=[°A-Za-z])/g, '$1\u00a0');   // a number stays on one line with its unit
   const ltr = s => (I18N.info(state.lang).dir === 'rtl' && s ? '\u2066' + tie(s) + '\u2069' : tie(s));   // a whole formula, kept left to right inside Arabic
@@ -158,8 +162,8 @@
   }
 
   // ---------- Practical Mode ----------
-  function newExam(id) {
-    const h = P[id].make(Math.random);
+  function newExam(id, given) {
+    const h = given || P[id].make(Math.random);
     state.exam = { id, run: Math.random(), h, step: 0, maxStep: 0, pred: null, checked: null, helped: false, passed: false, finished: false, rows: [], line: null, answers: {}, result: null };
     state.set = P[id].setup(h);
     [dom.in0, dom.inCheck, dom.inGuess].forEach(e => { e.value = ''; });
@@ -340,7 +344,7 @@
     });
     show(dom.examFeedback, !!e.result); show(dom.afterSubmit, !!e.result);
     if (e.result) renderFeedback();
-    showSheet(e.result ? e.id : null);
+    showSheet(e.result ? e.id : null); showTest();
   }
 
   // ---------- marking ----------

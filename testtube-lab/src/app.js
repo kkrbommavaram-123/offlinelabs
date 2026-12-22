@@ -13,6 +13,10 @@
   // ---------- text ----------
   const t = (key, vars) => I18N.text(STR, state.lang, key, vars);
   const showSheet = window.OfflineSheet.start({ t: (key, vars) => t(key, vars), data: () => sheetData() });
+  const showTest = window.OfflineTest.start({   // a teacher's test (shared/testmode.js)
+    name: 'testtube', practicals: /*@UNKNOWNS@*/, t: (key, vars) => t(key, vars), exam: () => state.exam, data: () => sheetData(), notes: () => { const v = verdicts(); return v.lines.map(x => x.title + '. ' + x.out.join(' ')).concat(v.notes); },
+    make: (id, rnd) => prac0(id, rnd), begin: (id, h) => { if (h) E.settle(id, h); newExam(id, h); renderObs(); renderShelf(); everything(); }
+  });
   function toast(msg) { dom.toast.textContent = msg; dom.toast.classList.add('show'); clearTimeout(toast.timer); toast.timer = setTimeout(() => dom.toast.classList.remove('show'), 3000); }
   function el(tag, props, ...kids) { const e = Object.assign(document.createElement(tag), props); e.append(...kids.filter(k => k != null)); return e; }
   const ltr = x => (I18N.info(state.lang).dir === 'rtl' && x ? '\u2066' + x + '\u2069' : x);   // a whole formula, kept left to right inside Arabic
@@ -302,11 +306,11 @@
 
   // ---------- Practical Mode ----------
   const prac = () => P[state.exam.id];
-  function newExam(id) {
-    const h = prac0(id); state.exam = { id, run: Math.random(), h, step: 0, maxStep: 0, pred: null, kit: id === 'salt' ? E.KIT.salt.slice() : [], look: '', dissolve: '', match: {}, checked: null, passed: false, helped: false, named: false, obs: '', rows: [], answers: {}, result: null, tubes: Array(6).fill(null), now: 0 };
+  function newExam(id, given) {
+    const h = given || prac0(id, Math.random); state.exam = { id, run: Math.random(), h, step: 0, maxStep: 0, pred: null, kit: id === 'salt' ? E.KIT.salt.slice() : [], look: '', dissolve: '', match: {}, checked: null, passed: false, helped: false, named: false, obs: '', rows: [], answers: {}, result: null, tubes: Array(6).fill(null), now: 0 };
     document.querySelectorAll('input[name=pred]').forEach(x => { x.checked = false; });
   }
-  function prac0(id) { const h = P[id].make(Math.random); Object.values(h).forEach(x => { x.j = Math.random(); }); return h; }
+  function prac0(id, rnd) { const h = P[id].make(rnd); Object.values(h).forEach(x => { x.j = rnd(); }); return h; }
   const least = () => Object.keys(state.exam.h).every(u => state.exam.rows.filter(x => x.u === u).length >= prac().need);
   function setLimit() { const e = state.exam; e.maxStep = e.passed ? (least() ? 3 : 2) : e.pred ? 1 : 0; }
   const toTop = () => { if (window.innerWidth <= 1020) window.scrollTo(0, 0); };
@@ -415,7 +419,7 @@
     })))));
     else dom.answers.replaceChildren(...Object.keys(e.h).flatMap(u => p.ask.map(a => { const id = 'ans-' + u + a; return el('div', { className: 'field' }, el('label', { className: 'field-label', htmlFor: id, textContent: many ? whose(u) : t('ans.' + a) }), select(id, p.list[a].map(x => [x, a === 'g' ? gasName(x) : ionName(x)]), e.answers[u + a], v => { e.answers[u + a] = v; })); })));
     show(dom.examFeedback, !!e.result); show(dom.afterSubmit, !!e.result); if (e.result) renderFeedback();
-    showSheet(e.result ? e.id : null);
+    showSheet(e.result ? e.id : null); showTest();
   }
   const whose = u => t({ gas: 'ansGas', food: 'ansFood' }[prac().kind] || 'ansIon', { u });
   function foodLine(x) {   // one sample: what is in it, what was missed or added, and what the notes do not prove

@@ -27,13 +27,14 @@ const at = (h, where) => where.split('.').reduce((o, k) => o[k], h);
 
   for (const id in LABS) {
     if (only && only !== id) continue;
-    const { fill } = DONE[id](), url = pathToFileURL(path.join(site, 'public', labs[id].file)).href;
+    const { fill, real, last: end = 4 } = DONE[id](), url = pathToFileURL(path.join(site, 'public', labs[id].file)).href;
     for (const name in LABS[id].practicals) {
-      const what = `${id} ${name}`, { set } = LABS[id].practicals[name];
-      // The teacher chooses the practical, then the highest value of everything that can be set.
+      const what = `${id} ${name}`, { set, differ } = LABS[id].practicals[name];
+      const top = i => C.count(set[i]) - 1 - (differ ? i : 0);   // no two samples may be the same
+      // The teacher chooses the practical, then the highest value of everything that can be set (the highest ones that differ, for samples that must).
       await teacher.selectOption('#selLab', id); await teacher.selectOption('#selPractical', name);
       for (let i = 0; i < set.length; i++) {
-        const last = C.count(set[i]) - 1;
+        const last = top(i);
         if (await teacher.locator('select#value' + i).count()) await teacher.selectOption('#value' + i, String(last));
         else await teacher.locator('#value' + i).evaluate((e, v) => { e.value = v; e.dispatchEvent(new Event('input')); }, last);
       }
@@ -55,7 +56,7 @@ const at = (h, where) => where.split('.').reduce((o, k) => o[k], h);
       let e = await exam(p);
       assert.strictEqual(e.id, name); assert.strictEqual(e.test.code, C.tidy(code));
       const hidden = id === 'titration' ? e : id === 'salt' ? e.set : e.h;
-      for (const f of set) assert.strictEqual(at(hidden, f.at), C.valueAt(f, C.count(f) - 1), `${what}: ${f.at} is not what the teacher chose`);
+      set.forEach((f, i) => assert.strictEqual(at(hidden, f.at), C.valueAt(f, top(i)), `${what}: ${f.at} is not what the teacher chose`));
       if (id === 'microscope' && name === 'mitosis') assert.ok(Math.abs(1 - e.h.mix[0] - 0.17) < 1e-9 && Math.abs(e.h.mix.reduce((a, b) => a + b, 0) - 1) < 1e-9, 'the share of dividing cells');
       assert.ok(!await p.isVisible('#btnNew, #btnNewUnknown'), what + ': "new experiment" in a test');
       const own = JSON.stringify(e.h || hidden);
@@ -75,13 +76,13 @@ const at = (h, where) => where.split('.').reduce((o, k) => o[k], h);
       for (const i of await p.locator('#st0 input[type=number]').all()) if (await i.isVisible()) await i.fill('2');
       await p.click('#btnLock'); await p.waitForTimeout(100); await exam(p);
       const kept = await p.evaluate(() => JSON.parse(history.state)), full = kept.work.exam;
-      fill(full); full.answers = Object.assign(full.answers || {}, full.result === true ? {} : full.result); full.step = full.maxStep = 4;
+      fill(full); full.answers = Object.assign(full.answers || {}, full.result === true ? {} : full.result); full.step = full.maxStep = end;
       const result = full.result; full.result = full.result === true ? false : null;
       const fields = id === 'titration' ? full.form : {};
       await p.evaluate(([k, v]) => { localStorage.setItem(k, v); Storage.prototype.setItem = history.replaceState = () => {}; }, ['offlinelabs.' + id, JSON.stringify(Object.assign(kept, { begun: true, mode: 'exam', at: Date.now() + 1e6, fields }))]);
       await p.close(); p = watch(await context.newPage());
       await p.goto(url + '#practical-' + Object.keys(LABS[id].practicals).find(x => x !== name));   // a link to another practical must not put the test aside
-      assert.strictEqual(await p.getAttribute('body', 'data-step'), '4', what + ': the test did not open again');
+      assert.strictEqual(await p.getAttribute('body', 'data-step'), String(end), what + ': the test did not open again');
       if (await p.isVisible('#kept')) await p.click('#kept .btn >> nth=0');
       await p.click('#btnSubmit, #btnSubmitExam');
       assert.deepStrictEqual(errors, [], what);
@@ -98,6 +99,7 @@ const at = (h, where) => where.split('.').reduce((o, k) => o[k], h);
       const text = fs.readFileSync(to, 'utf8'), work = C.unseal(text)[0];
       assert.ok(work && work.tables[0].rows.length && work.score.length && work.said.length, what + ': the results file');
       assert.ok(!text.split('OLR1')[0].match(/undefined|null|NaN/), what);
+      assert.ok(!real || !work.said.some(s => s.includes('check your arithmetic')), `${what}: the readings do not give the teacher’s value: ${work.said[0]}`);
       if (result !== true) for (const r of work.score) assert.ok(r[0] && r[1] && r[2], what + ': ' + r);
       saved.push({ to, what, text });
 

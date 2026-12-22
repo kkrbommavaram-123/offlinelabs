@@ -93,7 +93,7 @@ const DONE = {
   },
   // The labs with a graph: readings that lie on the line of the hidden values, and the line that fits them best
   rates: () => graphLab('rates', (e, P, E, K) => {
-    const s = P[e.id].setup(e.h), row = o => Object.assign({ v: s.v, t: s.t, due: null, clock: 0 }, o, { truth: o.r });
+    const s = P[e.id].setup(e.h), row = o => Object.assign({ v: s.v, t: s.t, due: o.r[o.r.length - 1], clock: 0 }, o, { truth: o.r });
     if (e.id === 'conc') return [10, 20, 30, 40, 50].map(v => row({ v, r: [Math.round(K.crossTime({ v, t: e.h.t, stock: 0.2 }))] }));
     if (e.id === 'temp') return e.h.baths.map(t => row({ t, r: [t, Math.round(K.crossTime({ v: s.v, t, stock: e.h.stock }))] }));
     if (e.id === 'gas') return [10, 20, 30, 45, 60, 90, 120, 180, 240].map(t => row({ r: [t, Math.round(K.gas(s, t))] }));
@@ -103,7 +103,7 @@ const DONE = {
     const { room, hot } = e.h, one = m => ({ m, best: null });
     if (e.id === 'cool') return table(8, i => ({ r: [5 * i, Number((room + 60 * Math.exp(-0.03 * 5 * i)).toFixed(1))] }));
     if (e.id === 'melt') { const at = K.SAMPLES[e.h.sample].melt; return table(12, i => ({ r: [2 * i, i < 3 ? at + 12 - 4 * i : i < 9 ? at : at - 4 * (i - 8)] })); }
-    if (e.id === 'mix') return [50, 100, 150, 200, 250].slice(0, P[e.id].need).map(m => Object.assign(one(m), { r: [Number((room + (hot - room) * m * 0.39 / (m * 0.39 + e.h.water * 4.18 + 38)).toFixed(1))] }));
+    if (e.id === 'mix') return [50, 100, 150, 200, 250].slice(0, P[e.id].need).map(m => Object.assign(one(m), { r: [Number((room + (hot - room) * m * K.METALS[e.h.metal] / (m * K.METALS[e.h.metal] + e.h.water * 4.18 + 38)).toFixed(1))] }));
     return [0.4, 0.8, 1.2, 1.6, 2].map(m => Object.assign(one(m), { r: [Number((room + m * 0.025 * 57000 / 209).toFixed(1))] }));
   }),
   fluids: () => graphLab('fluids', (e, P, E, K) => P[e.id].list.map(x => {
@@ -114,7 +114,7 @@ const DONE = {
   plants: () => graphLab('plants', (e, P, E, K) => {
     const h = e.h, p = P[e.id];
     if (e.id === 'light') return p.list.map(m => ({ m, r: [Math.round(5 * Math.min(h.cap, h.k * 1000 / m / m))] }));
-    if (e.id === 'shoot') return [2, 4, 6, 8, 10, 12].map(t => ({ r: [t, Math.round(12 * t)] }));
+    if (e.id === 'shoot') return [2, 4, 6, 8, 10, 12].map(t => ({ r: [t, Math.round(h.loss * h.one * 8 / 60 / K.HOLDS * t)] }));
     if (e.id === 'seed') return p.list.map(m => ({ m, r: [Math.round(h.use * m / 6 / K.holds(h.r))] }));
     if (e.id === 'sprout') return p.list.map(m => ({ m, r: [Math.round(h.sum / (m - h.base))] }));
     return [30, 50, 70, 90, 110].map(f => ({ r: [f, Math.round(f * h.rf)] }));
@@ -125,12 +125,12 @@ const DONE = {
     if (e.id === 'plate') return p.list.map(m => ({ m, r: [Number((h.start + h.amps * m * 60 / 96485 * K.eq(h.metal)).toFixed(3))] }));
     if (e.id === 'water') return p.list.map(m => { const v = h.amps * m * 60 / 96485 / 2 * K.molar(h.t); return { m, r: [Number(v.toFixed(1)), Number((v / 2).toFixed(1))] }; });
     if (e.id === 'distil') return table(12, i => ({ r: [3 * i + 2, 3 * i + 2 < h.part ? K.BOIL[h.first] : 99] }));
-    return p.list.map((m, i) => ({ m, r: [[20, 34, 44.5, 53, 60, 66][i]] }));
+    return p.list.map(m => ({ m, r: [Number(K.begins('nitrate', m * 10).toFixed(1))] }));
   })
 };
 function graphLab(id, rowsOf) {
   const E = use(id + '-lab/src/practicals.js'), K = use(id + '-lab/src/kernel.js'), { PRACTICALS: P } = E;
-  return { list: Object.keys(P), fill: e => {
+  return { list: Object.keys(P), real: true, fill: e => {   // real: the readings are the true ones, so the line has to give the answer
     e.rows = rowsOf(e, P, E, K).map(o => Object.assign({ truth: id === 'fluids' ? o.r[0] : o.r }, o));
     const pts = e.rows.map(o => P[e.id].point(o, e.h)), b = E.bestLine(e.id, pts, e.h), a = P[e.id].range(e.rows, e.h), on = x => ({ x, y: b.c + b.m * x });
     // One ring for a level, a top, a corner or a jump, and two for a line or a curve

@@ -17,13 +17,14 @@ for (const code in text) {
 }
 for (const id in LABS) {
   const words = json(`../${LABS[id].dir}/src/strings.json`);
-  // A key of the lab, copied under the name of the lab. {u} is the unit.
-  const take = (key, unit = '') => { for (const code in text) text[code][id + '.' + key] = words[code][key].replace('{u}', unit); return id + '.' + key; };
+  // A key of the lab, copied under the name of the lab. {u} is the unit, or the letter of a tube: then each tube has a key of its own.
+  const put = (key, say) => { for (const code in text) text[code][id + '.' + key] = say(words[code], code); return id + '.' + key; };
+  const take = (key, unit = '') => put(words.en[key].includes('{u}') ? key + '.' + unit : key, w => w[key].replace('{u}', unit));
   labs[id] = { url: catalog[id].url, name: take('appTitle'), mode: take('modeExam'), practicals: {} };
-  for (const [p, { n, name, set }] of Object.entries(LABS[id].practicals)) {
-    labs[id].practicals[p] = { n, name: take(name || 'p.' + p), set: set.map(({ label, unit, from, to, step, list, text: words1 }) => ({
+  for (const [p, { n, name, set, differ }] of Object.entries(LABS[id].practicals)) {
+    labs[id].practicals[p] = { n, name: take(name || 'p.' + p), differ, set: set.map(({ label, unit, from, to, step, list, text: words1, say }) => ({
       label: words.en[label] ? take(label, unit) : label, unit, from, to, step, list,
-      names: list && (words1 ? list.map(v => take(words1 + v)) : id === 'salt' ? list.map(saltName) : undefined)   // keys, or formulas that need no translation
+      names: list && (words1 ? list.map(v => take(words1 + v)) : say ? list.map(v => put('say.' + v, (w, code) => say(w, v, code))) : id === 'salt' ? list.map(saltName) : undefined)   // keys, or formulas that need no translation
     })) };
   }
 }

@@ -21,11 +21,14 @@
   /* inputs: what the student reads and types. need: readings asked for. tol: percent errors for "good" and "fair". read: how far each value may be
      from the scale before the lab speaks up. run: 'end' (the clock must run to its end), 'stop' (stopping at the right moment is the reading) or 'read'
      (pause as often as you like). line: 'start' (through zero), 'free' (two rings) or 'corner' (one ring: up to it, then level).
-     point(row, h): its place on the graph. from(line, h): the answer that the line gives */
+     point(row, h): its place on the graph. from(line, h): the answer that the line gives.
+     settle(h): after a teacher has set one value, brings the values that go with it into line */
   const PRACTICALS = {
     light: {
       kind: 'light', field: 'd', list: WAYS, inputs: ['gas'], need: 6, right: 1, cfg: 'lamp', tol: [8, 16], read: [1.2], run: 'end', line: 'corner',
-      make: rnd => { const k = between(rnd, 1.2, 1.8, 2); return { k, cap: Number((k * between(rnd, 5, 8, 2)).toFixed(1)), ask: pick(rnd, [25, 50, 16]) }; },
+      make: rnd => { const k = between(rnd, 1.2, 1.8, 2), bend = between(rnd, 5, 8, 2); return { k, bend, cap: Number((k * bend).toFixed(1)), ask: pick(rnd, [25, 50, 16]) }; },
+      // k stays between 1.2 and 1.8 and the bend between 5 and 8, as in make
+      settle: h => { const lo = Math.max(5, h.cap / 1.8), hi = Math.min(8, h.cap / 1.2); h.bend = lo + (hi - lo) * (h.bend - 5) / 3; h.k = h.cap / h.bend; },
       setup: h => bench({ d: WAYS[4], k: h.k, cap: h.cap }),
       point: o => ({ x: 1000 / (o.m * o.m), y: o.r[0] }), range: () => ({ x0: 0, x: 16, y0: 0, y: 80, xl: '1000 ÷ d²', yl: 'V (mm³)' }),
       answers: h => [{ id: 'cap', value: h.cap, unit: 'mm³', digits: 1, from: L => L.y / 5 }, { id: 'near', value: Math.sqrt(1000 * h.k / h.cap), unit: 'cm', digits: 1, from: L => Math.sqrt(1000 / L.x) }], guess: () => 16, unit: 'mm³'
@@ -33,6 +36,7 @@
     shoot: {
       kind: 'shoot', inputs: ['time', 'way'], need: 6, right: 1, cfg: 'grid', tol: [8, 16], read: [0.25, 2], run: 'read', line: 'start',
       make: rnd => { const air = pick(rnd, ['still', 'wind', 'humid']), q = { x: 4.5, y: 3, turn: between(rnd, -0.35, 0.35, 2), long: between(rnd, 2.9, 3.9, 2), wide: between(rnd, 1.2, 1.8, 2) }; return { air, leaf: q, one: squares(q), loss: between(rnd, ...{ still: [8, 12], wind: [15, 20], humid: [3, 4.5] }[air], 1) }; },
+      settle: h => { h.air = h.loss < 6 ? 'humid' : h.loss < 13.5 ? 'still' : 'wind'; },
       setup: h => bench({ kind: 'shoot', air: h.air, area: h.one * LEAVES, loss: h.loss }),
       point: o => ({ x: o.r[0], y: o.r[1] }), range: rows => ({ x0: 0, x: [5, 10, 20].find(v => v >= Math.max(0, ...rows.map(o => o.r[0]))) || 30, y0: 0, y: 200, xl: 't (min)', yl: 's (mm)' }),
       answers: h => [{ id: 'loss', value: h.loss, unit: 'mm³', digits: 1, from: (L, h) => L.m * K.HOLDS * 60 / (h.one * LEAVES) }], guess: () => 150, unit: 'mm'
@@ -53,7 +57,8 @@
     },
     leaf: {
       kind: 'leaf', inputs: ['front', 'spot'], need: 5, right: 0, cfg: 'strip', tol: [5, 10], read: [1.6, 1.6], run: 'read', line: 'start',
-      make: rnd => { const spot = pick(rnd, K.STRIPS.green); return { spot, rf: Number((K.RF[spot] + between(rnd, -0.02, 0.02, 2)).toFixed(2)), show: between(rnd, 62, 118, 0) }; },
+      make: rnd => { const spot = pick(rnd, K.STRIPS.green); const shift = between(rnd, -0.02, 0.02, 2); return { spot, shift, rf: Number((K.RF[spot] + shift).toFixed(2)), show: between(rnd, 62, 118, 0) }; },
+      settle: h => { h.rf = Number((K.RF[h.spot] + h.shift).toFixed(2)); },
       setup: h => bench({ kind: 'leaf', spot: h.spot, rf: h.rf }),
       point: o => ({ x: o.r[0], y: o.r[1] }), range: () => ({ x0: 0, x: 140, y0: 0, y: 140, xl: 'F (mm)', yl: 's (mm)' }),
       answers: h => [{ id: 'rf', value: h.rf, unit: '', digits: 2, from: L => L.m }], guess: () => 50, unit: 'mm'

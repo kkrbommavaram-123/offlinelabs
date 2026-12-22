@@ -7,9 +7,15 @@
 //   at      where the value goes in the hidden values of the practical, such as "X" or "f.0"
 //   label   key in the lab's strings.json, or plain signs that need no translation;  unit: shown after the value
 //   from, to, step   a range of numbers;  list: other values;  text: how to find the words for a value in strings.json
+//   say     a function (words of one language, value) that makes the name of a value, when it is not one key of strings.json
+// differ: true when no two of the values may be the same. All of them then have the same list.
+// A value that others hang on (the metal decides the salt, say): the lab's own settle(h) brings those into line.
 const range = (at, label, unit, from, to, step) => ({ at, label, unit, from, to, step });
 const SALTS = () => require('../salt-lab/src/practicals.js').PRACTICALS;
 const salt = id => [{ at: 'salt', label: 'appTitle', list: SALTS()[id].salts }];
+// Test tubes: what is in tube A, B, C ... The practical makes the salt from it (settle in testtube-lab/src/practicals.js).
+const tubes = (letters, label, list, text) => ({ differ: true, set: [...letters].map(u => ({ at: u + '.of', label, unit: u, list, text })) });
+const saltWords = (w, s, code) => { const [c, a] = s.split('-'), name = w.salt.replace('{c}', w['i.' + c]).replace('{a}', w['i.' + a]); return code === 'fr' ? name.replace(/ de (?=[aeiou])/i, ' d’') : name; };
 const LABS = {
   titration: { dir: 'titration-lab', practicals: {
     oxalic: { n: 1, name: 'sysOxalic', set: [range('trueConc', 'lblSubmitMolarity', 'M', 0.08, 0.12, 0.0005)] },
@@ -57,6 +63,48 @@ const LABS = {
   } },
   salt: { dir: 'salt-lab', practicals: {
     gas: { n: 30, set: salt('gas') }, colour: { n: 31, set: salt('colour') }, white: { n: 32, set: salt('white') }, any: { n: 33, set: salt('any') }
+  } },
+  rates: { dir: 'rates-lab', practicals: {
+    conc: { n: 34, set: [{ at: 'ask', label: 'propAmount', unit: 'mL', list: [15, 25, 35, 45] }, range('t', 'propTemp', '°C', 18, 28, 1)] },
+    temp: { n: 35, set: [] },
+    gas: { n: 36, set: [range('c', 'propAcid', 'mol/L', 0.22, 0.31, 0.01)] },
+    starch: { n: 37, set: [] }
+  } },
+  heat: { dir: 'heat-lab', practicals: {
+    cool: { n: 38, set: [{ at: 'water', label: 'propWater', unit: 'mL', list: [200, 220, 240, 260, 280, 300] }] },
+    melt: { n: 39, set: [{ at: 'sample', label: 'propSample', list: ['lauric', 'myristic', 'palmitic', 'stearic'], text: 's.' }] },
+    mix: { n: 40, set: [{ at: 'metal', label: 'propMetal', list: ['aluminium', 'iron', 'copper', 'lead'], text: 'm.' }] },
+    neut: { n: 41, set: [] }
+  } },
+  fluids: { dir: 'fluids-lab', practicals: {
+    spring: { n: 42, set: [range('k', 'ans.k', 'N/m', 20, 45, 0.1)] },
+    float: { n: 43, set: [{ at: 'rho', label: 'ans.rho', unit: 'g/cm³', list: [0.79, 0.92, 1, 1.15, 1.26] }] },
+    ball: { n: 44, set: [range('eta', 'ans.eta', 'Pa s', 0.95, 1.6, 0.01)] },
+    tube: { n: 45, set: [range('T', 'ans.T', 'mN/m', 38, 73, 1)] },
+    gas: { n: 46, set: [range('fill', 'P × V', 'kPa mL', 4300, 5400, 20), { at: 'ask', label: 'propV', unit: 'mL', list: [22, 28, 35, 45] }] }
+  } },
+  plants: { dir: 'plants-lab', practicals: {
+    light: { n: 47, set: [range('cap', 'ans.cap', 'mm³', 7, 13, 0.1)] },
+    // damp air, still air, wind: the amount of water decides which
+    shoot: { n: 48, set: [{ at: 'loss', label: 'ans.loss', unit: 'mm³', list: [[30, 45], [80, 120], [150, 200]].flatMap(([a, b]) => Array.from({ length: b - a + 1 }, (_, i) => (a + i) / 10)) }] },
+    seed: { n: 49, set: [range('use', 'ans.use', 'mm³', 140, 250, 1)] },
+    sprout: { n: 50, set: [range('base', 'ans.base', '°C', 6, 11, 0.1)] },
+    leaf: { n: 51, set: [{ at: 'spot', label: 'propSpot', list: ['carotene', 'xanthophyll', 'chlorophyllA', 'chlorophyllB'], text: 'spot.' }] }
+  } },
+  electro: { dir: 'electro-lab', practicals: {
+    cell: { n: 52, set: [{ at: 'left', label: 'propLeft', list: ['zinc', 'iron', 'nickel'], text: 'm.' }] },
+    plate: { n: 53, set: [{ at: 'metal', label: 'propMetal', list: ['copper', 'silver', 'nickel', 'zinc'], text: 'm.' }] },
+    water: { n: 54, set: [] },
+    distil: { n: 55, set: [{ at: 'first', label: 'propFirst', list: ['acetone', 'methanol', 'alcohol'], text: 'f.' }, range('part', 'propPart', 'mL', 11, 31, 1)] },
+    crystal: { n: 56, set: [{ at: 'hot', label: 'T₁', unit: '°C', list: [50, 55, 60, 65] }, { at: 'cold', label: 'T₂', unit: '°C', list: [20, 25, 30] }] }
+  } },
+  testtube: { dir: 'testtube-lab', practicals: {
+    positive: Object.assign({ n: 57 }, tubes('ABC', 'ansIon', ['NH4', 'Al', 'Ca', 'Cr', 'Cu', 'Fe2', 'Fe3', 'Pb', 'Zn'], 'i.')),
+    negative: Object.assign({ n: 58 }, tubes('ABC', 'ansIon', ['CO3', 'SO3', 'Cl', 'Br', 'I', 'SO4', 'NO3'], 'i.')),
+    salt: { n: 59, set: [{ at: 'A.salt', label: 'lblSalt', list: require('../testtube-lab/src/kernel.js').UNKNOWNS, say: saltWords }] },
+    flame: Object.assign({ n: 60 }, tubes('ABCD', 'ansIon', ['Li', 'Na', 'K', 'Ca', 'Ba', 'Cu'], 'i.')),
+    gas: Object.assign({ n: 61 }, tubes('ABC', 'ansGas', ['NH3', 'CO2', 'Cl2', 'H2', 'O2', 'SO2', 'HCl'], 'gs.')),
+    food: Object.assign({ n: 62 }, tubes('ABC', 'ansFood', ['potato', 'rice', 'lentils', 'glucose', 'sucrose', 'milk', 'eggWhite', 'peanuts', 'orange', 'oil'], 'fd.'))
   } }
 };
 // What one lab needs to open a code: the same list without the words for the teacher

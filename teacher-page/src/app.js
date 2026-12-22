@@ -17,7 +17,10 @@
   // ---------- 1 Set a test ----------
   const KEY = 'offlinelabs.teacher', dice = n => Math.floor(Math.random() * n);
   const task = () => LABS[now.lab].practicals[now.id];
-  const random = () => { now.picks = task().set.map(f => dice(C.count(f))); now.rest = dice(1024); };
+  const random = () => {
+    const taken = [], free = n => { let v; do v = dice(n); while (task().differ && taken.includes(v)); taken.push(v); return v; };
+    now.picks = task().set.map(f => free(C.count(f))); now.rest = dice(1024);
+  };
   let now = attempt(() => JSON.parse(localStorage.getItem(KEY)));   // the last test, so that a reload does not change the code on the board
   if (!attempt(() => task().set.length === now.picks.length && task().set.every((f, i) => now.picks[i] >= 0 && now.picks[i] < C.count(f)) && now.rest >= 0 && now.rest < 1024)) { now = { lab: 'titration', id: 'oxalic' }; random(); }
   const code = () => C.encode(task(), now.picks, now.rest);
@@ -41,7 +44,11 @@
       name.htmlFor = id;
       if (f.list && f.list.length < 80) {
         const s = el('select', 'input-ctrl'); s.id = id;
-        list(s, f.list.map((_, n) => [n, shown(f, n)]), now.picks[i]); s.onchange = () => { set(s.value); renderCode(); };
+        list(s, f.list.map((_, n) => [n, shown(f, n)]), now.picks[i]); s.onchange = () => {
+          const twin = task().differ ? now.picks.indexOf(Number(s.value)) : -1;
+          if (twin >= 0) { now.picks[twin] = now.picks[i]; dom.values.querySelector('#value' + twin).value = now.picks[twin]; }   // the two change places: no two samples are the same
+          set(s.value); renderCode();
+        };
         return el('div', 'field', name, s);
       }
       const out = el('output', 'field-val'), r = el('input'); r.type = 'range'; r.id = id; r.min = 0; r.max = C.count(f) - 1;

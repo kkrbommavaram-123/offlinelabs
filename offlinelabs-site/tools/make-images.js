@@ -92,6 +92,15 @@ const icon = (r, s) => fs.readFileSync(path.join(__dirname, 'icon.svg'), 'utf8')
     await x.waitForTimeout(300);
     await x.locator('.bench-wrapper').screenshot({ path: path.join(src, 'img', 'rates.jpg'), type: 'jpeg', quality: 78 });
   }
+  // Springs and fluids: a load on two springs, one below the other
+  {
+    const f = await b.newPage({ viewport: { width: 1290, height: 1000 }, deviceScaleFactor: 1.5 });
+    await f.goto(pathToFileURL(path.join(root, 'fluids-lab', 'dist', 'fluids-lab.html')).href);
+    await f.selectOption('#selMass', '200'); await f.selectOption('#selWay', 'series');
+    await f.addStyleTag({ content: '.topbar,.toast{visibility:hidden}' });
+    await f.waitForTimeout(300);
+    await f.locator('.bench-wrapper').screenshot({ path: path.join(src, 'img', 'fluids.jpg'), type: 'jpeg', quality: 78 });
+  }
   // The heat bench with a sample half frozen
   {
     const z = await b.newPage({ viewport: { width: 1290, height: 1000 }, deviceScaleFactor: 1.5 });

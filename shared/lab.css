@@ -189,10 +189,11 @@
       .meter-lcd small { font-size: 13px; }
       .controls-grid .btn { flex-basis: 40%; padding-inline: 8px; }
       .flow-row { grid-template-columns: minmax(0, 1fr); }
-      :lang(ta) .segmented { grid-template-columns: repeat(2, minmax(0, 1fr)); }  /* Tamil words are too long for four in a row */
+      :is(:lang(ta), :lang(sw)) .segmented { grid-template-columns: repeat(2, minmax(0, 1fr)); }  /* Tamil and Swahili words are too long for four in a row */
       .param-grid { grid-template-columns: minmax(0, 1fr); }
       .exam-meta { font-size: 14px; }
       .feedback-grid strong { font-size: 19px; }
       #plotCanvas { height: 280px; }
     }
+    @media (max-width: 360px) { .mode-tab { flex: 1 1 auto; padding-inline: 1px; font-size: 13px; } .lang-select { padding-inline: 8px; } }  /* small phones: long mode names */
     @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

@@ -9,7 +9,7 @@
   --head: "OL Barlow", var(--sans); --tight: 1.08;
   color-scheme: light;
 }
-:root:not(:lang(en)):not(:lang(es)) { --tight: 1.32; }
+:root:not(:lang(en)):not(:lang(es)):not(:lang(fr)):not(:lang(pt)):not(:lang(sw)) { --tight: 1.32; }
 * { box-sizing: border-box; margin: 0; padding: 0; min-width: 0; }
 html { -webkit-text-size-adjust: 100%; }
 body { font: 17px/1.55 var(--sans); background: var(--paper); color: var(--ink); overflow-x: hidden; -webkit-font-smoothing: antialiased; }

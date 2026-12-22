@@ -224,6 +224,7 @@
     const sys = EXAM_SYSTEMS[chosen] ? chosen : ids[Math.floor(Math.random() * ids.length)];
     const x = EXAM_SYSTEMS[sys];
     state.exam = {
+      id: sys, run: Math.random(),
       systemId: sys,
       standardConc: x.std,
       trueConc: Number((x.lo + Math.random() * (x.hi - x.lo)).toFixed(4)),
@@ -495,17 +496,29 @@
     drawPlot();
   }
 
-  function setMode(mode) {
-    state.mode = mode;
-    document.body.dataset.mode = mode;
-    const exam = mode === 'exam';
+  function showMode() {
+    document.body.dataset.mode = state.mode;
+    const exam = state.mode === 'exam';
     dom.tabExplore.classList.toggle('active', !exam);
     dom.tabExam.classList.toggle('active', exam);
     ['panelExplore', 'panelExploreLedger', 'panelSpecies', 'wrapIdealCurve', 'wrapDeriv', 'wrapPhMeter', 'btnOneMl'].forEach(id => dom[id].classList.toggle('hidden', exam));
     dom.panelExam.classList.toggle('hidden', !exam);
-    if (exam) {
+  }
+  // The burette and the eye level of the practical wait in state.exam.bench while Explore Mode uses the bench.
+  const benchNow = () => ({ volumeAdded: state.volumeAdded, buretteStart: state.buretteStart, eye: state.eye, phMeterOn: state.phMeterOn });
+  function useBench(b) {
+    resetBench(b.buretteStart);
+    Object.assign(state, b);
+    dom.rngEye.value = state.eye;
+    recompute(false);
+  }
+  function setMode(mode) {
+    if (state.mode === 'exam' && state.exam) state.exam.bench = benchNow();
+    state.mode = mode;
+    showMode();
+    if (mode === 'exam') {
       if (!state.exam) newUnknown();
-      else if (state.exam.step >= 2) startTrialKeepIfLogged();
+      else if (state.exam.bench) useBench(state.exam.bench);
       else resetBench(0);
     } else {
       state.phMeterOn = dom.chkPhMeter.checked;
@@ -516,7 +529,6 @@
     updateReadouts();
     resizeCanvases();
   }
-  function startTrialKeepIfLogged() { state.phMeterOn = dom.cfgMeter.checked; startTrial(); }
 
   // ---------- canvases ----------
   // The bench is drawn in a scene 640 units tall that is scaled to the canvas. To stay smooth on
@@ -1044,13 +1056,21 @@
     }
     // The lab library links straight to one practical, e.g. /titration/#practical-oxalic
     const link = /^#practical-(\w+)$/.exec(location.hash);
-    if (link && !saved) { state.mode = 'exam'; newUnknown(link[1]); }
-    const exam = state.mode === 'exam';
-    document.body.dataset.mode = state.mode;
-    ['panelExplore', 'panelExploreLedger', 'panelSpecies', 'wrapIdealCurve', 'wrapDeriv', 'wrapPhMeter', 'btnOneMl'].forEach(id => dom[id].classList.toggle('hidden', exam));
-    dom.panelExam.classList.toggle('hidden', !exam);
-    dom.tabExplore.classList.toggle('active', !exam);
-    dom.tabExam.classList.toggle('active', exam);
+    // Raise v when the shape of state.exam changes, so that older saved work is not opened.
+    const opened = !saved && window.OfflineSave.start({
+      name: 'titration', v: 1, link: link && EXAM_SYSTEMS[link[1]] ? link[1] : null,
+      pack: () => state.exam && { exam: Object.assign({}, state.exam, { bench: state.mode === 'exam' ? benchNow() : state.exam.bench }), noiseOn: state.noiseOn },
+      open(work, on) {
+        state.exam = work.exam;
+        state.noiseOn = dom.chkNoise.checked = work.noiseOn;
+        if (on) setMode('exam');
+        populateSelects();
+        renderExam();
+      },
+      again() { newUnknown(state.exam.id); toast(t('toastNewSample')); }
+    });
+    if (link && !saved && !opened) { state.mode = 'exam'; newUnknown(link[1]); }
+    showMode();
     resizeCanvases();
     recompute(true);
     renderExam();

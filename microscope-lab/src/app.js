@@ -273,7 +273,7 @@
   // ---------- Practical Mode ----------
   function newExam(id) {
     const p = P[id];
-    state.exam = { id, h: p.make(Math.random), stage: 0, step: 0, maxStep: 0, pred: null, prep: [], order: [], rows: p.stages.map(() => []), lines: p.stages.map(() => null), lineTab: 0, answers: {}, result: null, vary: { sugar: 0, t: 0 }, cls: 0, marks: [], old: [], used: new Set(), crash: 0, helped: false, focused: false, bad: '' };
+    state.exam = { id, run: Math.random(), h: p.make(Math.random), stage: 0, step: 0, maxStep: 0, pred: null, prep: [], order: [], rows: p.stages.map(() => []), lines: p.stages.map(() => null), lineTab: 0, answers: {}, result: null, vary: { sugar: 0, t: 0 }, cls: 0, marks: [], old: [], used: new Set(), crash: 0, helped: false, focused: false, bad: '' };
     document.querySelectorAll('input[name=pred]').forEach(r => { r.checked = false; });
     layStage(0);
   }
@@ -619,8 +619,18 @@
   const link = /^#practical-(\w+)$/.exec(location.hash), ask = /^#slide-(\w+)$/.exec(location.hash);   // the library links straight to one practical or slide
   if (ask && ORDER.includes(ask[1])) { state.slide = ask[1]; loadSlide(); }
   resize();
-  setMode(link && P[link[1]] ? 'exam' : 'explore', link && P[link[1]] ? link[1] : null);
+  setMode('explore');
   applyLanguage();
+  const wanted = link && P[link[1]] ? link[1] : null;
+  // Raise v when the shape of state.exam changes, so that older saved work is not opened.
+  const opened = window.OfflineSave.start({
+    name: 'microscope', v: 1, link: wanted, explore: !!ask,
+    // The slide itself is not saved: the same hidden values draw it again.
+    pack: () => state.exam && { exam: Object.assign({}, state.exam, { used: [...state.exam.used], bench: Object.assign({}, state.exam.bench, { set: null }) }) },
+    open(work, on) { const e = state.exam = work.exam; e.used = new Set(e.used); e.bench.set = P[e.id].slide(e.h, e.stage, e.vary); if (on) setMode('exam'); else renderExam(); },
+    again() { newExam(state.exam.id); everything(); toast(t('toastNew')); }
+  });
+  if (wanted && !opened) setMode('exam', wanted);
   new ResizeObserver(resize).observe(dom.bench);
   new ResizeObserver(() => drawPlot()).observe(dom.panelPlot);
   if (document.fonts && document.fonts.load) document.fonts.load('600 14px "OL Barlow"').then(resize, () => {});

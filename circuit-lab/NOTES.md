@@ -14,7 +14,7 @@
 - The knee voltage is read by extending the steep part of the graph back to zero current.
 - In Explore Mode a diode burns out above 2 A (silicon), 0.1 A (germanium) or 0.06 A (LED). In a practical nothing burns out.
 - The metre bridge answer is the mean of the values of X in the table. The graph is a cross-check.
-- Feedback wording changes at 5% and 10% error. This is not the CBSE marking scheme.
+- Feedback wording changes at 5% and 10% error, and at 10% and 20% for the knee voltage, because half a division of the voltmeter is already 4% of a germanium knee. A diode named wrongly never gets "good lab work". This is not the CBSE marking scheme.
 
 ## Left out
 

@@ -38,6 +38,21 @@
     .probes i { flex: none; width: 10px; height: 26px; border-radius: 3px; }
     .result { font-weight: 600; background: var(--ok-soft); color: var(--ok); border-radius: 12px; padding: 11px 14px; } .result.none { background: var(--tint); color: var(--muted); } .result:empty { display: none; }
     .notebook { list-style: none; display: grid; gap: 0; } .notebook li { padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 15px; } .notebook li:last-child { border: 0; } .notebook span { display: block; color: var(--muted); font-size: 14px; }
+    .stepper { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .takes { display: grid; grid-template-columns: repeat(auto-fit, minmax(90px, 1fr)); gap: 8px; } .takes:empty { display: none; }
+    .takes .btn { background: #fffdf2; }
+    .entry { background: #fff6d8; border-radius: 14px; padding: 12px 14px 14px; display: grid; gap: 6px; }
+    .doing { font-size: 14px; color: var(--muted); font-weight: 600; min-height: 1.5em; }
+    .entry-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+    .kit { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 8px; }
+    .kit .btn { flex-direction: column; gap: 1px; font-size: 13px; min-height: 58px; padding: 6px 8px; font-weight: 500; } .kit b { font: 600 17px var(--num); color: var(--peacock); direction: ltr; }
+    .kit .btn[aria-pressed="true"] { border-color: var(--magenta); box-shadow: inset 0 0 0 1.5px var(--magenta); background: #fff6fa; }
+    .schematic { border-radius: 14px; overflow: hidden; direction: ltr; } .schematic svg { display: block; width: 100%; }
+    .check-bad { background: var(--warn-soft); color: var(--warn); border-radius: 12px; padding: 12px 14px; font-weight: 600; font-size: 15px; } .check-bad:empty { display: none; }
+    #st2 + #st3 + #records, #after2, #after3 { margin-top: 14px; }
+    .answers { display: grid; gap: 14px; } .answers .field { gap: 5px; }
+    .verdict { padding: 12px 0; border-top: 1px solid rgba(16,40,47,.16); color: var(--ink); display: grid; gap: 3px; } .verdict b { font-size: 17px; } .verdict .num { font: 600 15px/1.5 var(--num); color: var(--peacock); overflow-wrap: anywhere; }
+    #examBody td { vertical-align: top; } #examBody td:last-child { font-weight: 600; }
     @media (max-width: 480px) { .probes { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   </style>
 </head>
@@ -51,6 +66,10 @@
       </div>
     </div>
     <div class="topbar-controls">
+      <div class="mode-tabs">
+        <button class="mode-tab active" id="tabExplore" data-mode="explore" data-i18n="modeExplore">Explore Mode</button>
+        <button class="mode-tab" id="tabExam" data-mode="exam" data-i18n="modeExam">Practical Mode</button>
+      </div>
       <select id="langSelect" class="lang-select" aria-label="Language"></select>
     </div>
   </header>
@@ -67,7 +86,8 @@
           <div id="slots"></div>
         </div>
         <div class="card-body">
-          <div class="controls-grid">
+          <div class="controls-grid" id="controls">
+            <div class="takes" id="takes"></div>
             <div class="hands">
               <button class="btn btn-pour" id="btnDrop"><span data-i18n="btnDrop"></span><small data-i18n="btnDropHold"></small></button>
               <button class="btn btn-primary" id="btnShake" data-i18n="btnShake"></button>
@@ -75,13 +95,20 @@
             </div>
             <div class="shelf" id="shelf" role="group" data-i18n-label="shelfTitle"></div>
             <p class="hint" id="hint" aria-live="polite"></p>
+            <div class="entry" id="entry">
+              <p class="doing" id="doing"></p>
+              <label class="field-label" for="selObs" data-i18n="lblSaw"></label>
+              <div class="entry-row"><select id="selObs" class="input-ctrl"></select><button class="btn btn-success" id="btnLog" data-i18n="btnLog"></button></div>
+            </div>
+            <label class="toggle-item" id="namesRow"><input type="checkbox" id="chkNames" /> <span data-i18n="chkNames"></span></label>
             <dl class="seen" id="seen" aria-live="polite" data-i18n-label="seenTitle"></dl>
-            <label class="toggle-item"><input type="checkbox" id="chkFormula" /> <span data-i18n="formulas"></span></label>
+            <label class="toggle-item" id="formulaRow"><input type="checkbox" id="chkFormula" /> <span data-i18n="formulas"></span></label>
             <p class="part-title" data-i18n="probeTitle"></p>
             <div class="probes" id="probes"></div>
             <p class="result" id="result" role="status"></p>
             <div class="btn-row">
               <button class="btn" id="btnFoil" data-i18n="btnFoil"></button>
+              <button class="btn" id="btnWire" data-i18n="btnWire"></button>
               <button class="btn" id="btnWash" data-i18n="btnWash"></button>
             </div>
           </div>
@@ -90,7 +117,60 @@
     </section>
 
     <section class="column side-col">
-      <div class="card">
+      <!-- PRACTICAL MODE -->
+      <div class="card hidden" id="panelExam">
+        <div class="card-header">
+          <h2 class="card-title" id="examTitle"></h2>
+          <button class="btn btn-small" id="btnNew" data-i18n="btnNewUnknown"></button>
+        </div>
+        <nav class="stepper" id="stepper">
+          <button class="step" data-step="0"><b>1</b><span data-i18n="stepPredict"></span></button>
+          <button class="step" data-step="1"><b>2</b><span data-i18n="stepConfig"></span></button>
+          <button class="step" data-step="2"><b>3</b><span data-i18n="stepMeasure"></span></button>
+          <button class="step" data-step="3"><b>4</b><span data-i18n="stepCalc"></span></button>
+        </nav>
+        <div class="card-body">
+          <div class="step-panel" id="st0">
+            <div class="field"><label class="field-label" for="selPractical" data-i18n="lblPractical"></label><select id="selPractical" class="input-ctrl"></select></div>
+            <p class="exam-banner" id="aim"></p>
+            <fieldset class="q" id="predQ"><legend id="predText"></legend>
+              <label class="radio"><input type="radio" name="pred" value="0" /> <span id="pred0"></span></label>
+              <label class="radio"><input type="radio" name="pred" value="1" /> <span id="pred1"></span></label>
+              <label class="radio"><input type="radio" name="pred" value="2" /> <span id="pred2"></span></label>
+            </fieldset>
+            <button class="btn btn-primary" id="btnLock" data-i18n="btnLock"></button>
+          </div>
+          <div class="step-panel hidden" id="st1">
+            <p class="exam-banner" id="cfgText"></p>
+            <div class="kit" id="kit"></div>
+            <div class="schematic" id="schematic"></div>
+            <div class="param-grid" id="looks">
+              <div class="field"><label class="field-label" for="selLook" data-i18n="lblColour"></label><select id="selLook" class="input-ctrl"></select></div>
+              <div class="field"><label class="field-label" for="selDissolve" data-i18n="lblDissolve"></label><select id="selDissolve" class="input-ctrl"></select></div>
+            </div>
+            <p class="check-bad" id="checkMsg" role="status"></p>
+            <div class="btn-row"><button class="btn btn-primary" id="btnCheck" data-i18n="btnCheck"></button><button class="btn" id="btnAuto"></button></div>
+          </div>
+          <div class="step-panel hidden" id="st2"><p class="exam-banner" id="measText"></p></div>
+          <div class="step-panel hidden" id="st3"><p class="exam-banner" data-i18n="calc"></p></div>
+          <div class="step-panel hidden" id="records">
+            <div class="scroll"><table class="ledger-table"><thead id="examHead"></thead><tbody id="examBody"></tbody></table></div>
+          </div>
+          <div class="step-panel hidden" id="after2">
+            <div class="btn-row"><button class="btn" id="btnUndo" data-i18n="btnUndo"></button></div>
+            <p class="note" id="needNote"></p>
+            <button class="btn btn-primary" id="btnToCalc" data-i18n="btnNext"></button>
+          </div>
+          <div class="step-panel hidden" id="after3">
+            <div class="answers" id="answers"></div>
+            <button class="btn btn-primary" id="btnSubmit" data-i18n="btnSubmit"></button>
+            <div id="examFeedback" class="hidden" role="status"></div>
+            <div class="btn-row hidden" id="afterSubmit"><button class="btn" id="btnCopy" data-i18n="btnCopy"></button></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" id="panelSample">
         <div class="card-header"><h2 class="card-title" id="sampleTitle"></h2></div>
         <div class="card-body step-panel">
           <div class="field"><label class="field-label" for="selPreset" data-i18n="lblSalt"></label><select id="selPreset" class="input-ctrl"></select></div>
@@ -102,7 +182,7 @@
           <p class="note" data-i18n="sampleNote"></p>
         </div>
       </div>
-      <div class="card">
+      <div class="card" id="panelLog">
         <div class="card-header"><h2 class="card-title" id="logTitle"></h2></div>
         <div class="card-body"><ul class="notebook" id="log"></ul></div>
       </div>
@@ -126,6 +206,9 @@
   </script>
   <script>
 /*@KERNEL@*/
+  </script>
+  <script>
+/*@PRACTICALS@*/
   </script>
   <script>
 /*@DRAW@*/

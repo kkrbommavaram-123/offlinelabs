@@ -17,6 +17,7 @@ const html = flat(r('src/shell.html')
   .replace('/*@PACK@*/', () => r('../shared/pack.js'))
   .replace('/*@SAVE@*/', () => r('../shared/save.js'))
   .replace('/*@KERNEL@*/', () => r('src/kernel.js'))
+  .replace('/*@PRACTICALS@*/', () => r('src/practicals.js'))
   .replace('/*@DRAW@*/', () => r('src/draw.js'))
   .replace('/*@APP@*/', () => r('src/app.js')));
 fs.mkdirSync(path.join(__dirname, 'dist'), { recursive: true });

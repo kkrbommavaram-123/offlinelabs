@@ -1,16 +1,19 @@
-/* Test-tube bench: the hands, the rack, the bottles and the notebook.
-   Chemistry comes from TubeKernel, pictures from TubeDraw. All text comes from the JSON block with id "i18n". */
+/* Test-tube bench: the hands, the rack, the bottles, the notebook and Practical Mode.
+   Chemistry comes from TubeKernel, unknowns and marking from TubePracticals, pictures from TubeDraw. All text comes from the JSON block with id "i18n". */
 {
-  const K = window.TubeKernel, D = window.TubeDraw, I18N = window.OfflineI18n;
+  const K = window.TubeKernel, E = window.TubePracticals, D = window.TubeDraw, P = E.PRACTICALS, I18N = window.OfflineI18n;
   const STR = window.OfflinePack.unpack(JSON.parse(document.getElementById('i18n').textContent));
   const dom = {};
   document.querySelectorAll('[id]').forEach(e => { dom[e.id] = e; });
-  const state = { lang: I18N.saved(STR), tubes: Array(6).fill(null), now: 0, bottle: 'naoh', formulas: false };
+  const state = { lang: I18N.saved(STR), mode: 'explore', shelf: { tubes: Array(6).fill(null), now: 0 }, exam: null, bottle: 'naoh', formulas: false, dirty: true };
+  const exam = () => state.mode === 'exam', open = () => !exam() || state.exam.step === 2;   // the bench can be used
+  const rack = () => (exam() ? state.exam : state.shelf), tubes = () => rack().tubes;
 
   // ---------- text ----------
   const t = (key, vars) => I18N.text(STR, state.lang, key, vars);
   function toast(msg) { dom.toast.textContent = msg; dom.toast.classList.add('show'); clearTimeout(toast.timer); toast.timer = setTimeout(() => dom.toast.classList.remove('show'), 3000); }
   function el(tag, props, ...kids) { const e = Object.assign(document.createElement(tag), props); e.append(...kids.filter(k => k != null)); return e; }
+  const ltr = x => (I18N.info(state.lang).dir === 'rtl' && x ? '\u2066' + x + '\u2069' : x);   // a whole formula, kept left to right inside Arabic
   const show = (e, on) => e.classList.toggle('hidden', !on);
   const FORMULA = { naoh: 'NaOH', ammonia: 'NH₃', hno3: 'HNO₃', hcl: 'HCl', h2so4: 'H₂SO₄', agno3: 'AgNO₃', bano3: 'Ba(NO₃)₂', ki: 'KI', kmno4: 'KMnO₄/H⁺', water: 'H₂O' };
   const CAP = { naoh: '#2f7f8f', ammonia: '#3a6fc4', hno3: '#e0a020', hcl: '#d2622a', h2so4: '#b3261e', agno3: '#4a3a34', bano3: '#7a8a90', ki: '#8a5a2a', kmno4: '#6b1a86', water: '#8fb9c6' };
@@ -18,19 +21,30 @@
   const LIQUID = b => (b === 'kmno4' ? '#7a1f98' : '#bfe0ea');
   const SOLID = { AlOH: 'Al(OH)₃', CrOH: 'Cr(OH)₃', CuOH: 'Cu(OH)₂', ZnOH: 'Zn(OH)₂', PbOH: 'Pb(OH)₂', Fe2OH: 'Fe(OH)₂', Fe3OH: 'Fe(OH)₃', CaOH: 'Ca(OH)₂', CaCO3: 'CaCO₃', CuCO3: 'CuCO₃', ZnCO3: 'ZnCO₃', BaCO3: 'BaCO₃', BaSO4: 'BaSO₄', BaSO3: 'BaSO₃',
     AgCl: 'AgCl', AgBr: 'AgBr', AgI: 'AgI', Ag2CO3: 'Ag₂CO₃', Ag2SO3: 'Ag₂SO₃', Ag2O: 'Ag₂O', Ag2SO4: 'Ag₂SO₄', PbSO4: 'PbSO₄', PbI2: 'PbI₂', PbCl2: 'PbCl₂', CaSO4: 'CaSO₄', CuI: 'CuI', CuO: 'CuO', PbMetal: 'Pb', MnO2: 'MnO₂' };
+  const ION = { NH4: 'NH₄⁺', Al: 'Al³⁺', Ca: 'Ca²⁺', Cr: 'Cr³⁺', Cu: 'Cu²⁺', Fe2: 'Fe²⁺', Fe3: 'Fe³⁺', Pb: 'Pb²⁺', Zn: 'Zn²⁺', Na: 'Na⁺', K: 'K⁺', Li: 'Li⁺', Ba: 'Ba²⁺', Cl: 'Cl⁻', Br: 'Br⁻', I: 'I⁻', NO3: 'NO₃⁻', SO4: 'SO₄²⁻', CO3: 'CO₃²⁻', SO3: 'SO₃²⁻' };
+  const cap = s => s.charAt(0).toLocaleUpperCase(state.lang) + s.slice(1);
+  const ionName = x => cap(t('i.' + x)) + ' ' + ltr(ION[x]);
   const saltName = s => { const [c, a] = s.split('-'); return t('salt', { c: t('i.' + c), a: t('i.' + a) }); };
 
   // ---------- the tube in hand ----------
   const calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const cur = () => state.tubes[state.now];
+  const cur = () => tubes()[rack().now];
   let falling = [], plumes = [], shaking = 0, heat = null, held = null, squeeze = 0, streaming = null, clock = 0, last = 0, asked = false;
 
-  function take(salt, known) {
-    const k = K.tube(salt, Math.random());
-    state.tubes[state.now] = { k, salt, known, mix: 1, stood: K.INSOLUBLE.includes(salt) ? 1 : 0, air: {}, fizz: 0, foilFor: 0, idle: 0, log: [{ id: 'take' }], drops: 0 };
+  const still = { mix: 1, stood: 1.45, air: {}, fizz: 0, foilFor: 99, idle: 0, hotFor: null };   // how a tube looks when nothing is going on
+  function fill(salt, known, j, u) {
+    tubes()[rack().now] = Object.assign({}, still, { k: K.tube(salt, j), salt, known, u, stood: K.INSOLUBLE.includes(salt) ? 1 : 0, air: {}, log: [{ id: 'take' }], acts: [], seen: {} });
     falling = []; plumes = []; held = null; everything();
   }
+  const take = (salt, known) => fill(salt, known, Math.random());
+  function takeUnknown(u) {   // into the tube in hand if it is empty, or else into the next empty one
+    if (heat) return; stopStream(); if (cur()) catchUp();
+    const e = state.exam, n = cur() ? e.tubes.indexOf(null) : e.now;
+    if (n < 0) { toast(t('toastRack')); return; }
+    e.now = n; fill(e.h[u].salt, false, e.h[u].j, u);
+  }
   const ready = () => { if (!cur()) toast(t('toastEmpty')); return !!cur(); };
+  function act(...a) { const L = cur().acts, was = L[L.length - 1]; if (a.length > 1 && typeof a[1] === 'number' && was && was[0] === a[0]) was[1] += a[1]; else L.push(a); }
   function note(id, what) {   // drops from the same bottle, one after another, are one line
     const L = cur().log, was = L[L.length - 1];
     if (!(id === 'drops' && was.id === 'drops' && was.what === what)) L.push({ id, what });
@@ -61,7 +75,7 @@
     if (col) plumes.push({ q: 0, col });
     breathe(q, K.add(q.k, b, 1));
     q.stood *= 0.6; q.mix = Math.max(0, q.mix - 0.4); q.idle = 0; if (q.k.foil) q.foilFor = 0;
-    note('drops', b); q.log[q.log.length - 1].look = seen(q); renderSeen(); renderLog();
+    act(b, 1); note('drops', b); q.log[q.log.length - 1].look = seen(q); renderSeen(); renderLog();
   }
   function startStream() { if (!ready()) return; squeezeOnce(); clearTimeout(streaming); streaming = setTimeout(function more() { squeezeOnce(); if (streaming) streaming = setTimeout(more, 105); }, 420); }
   function stopStream() { clearTimeout(streaming); streaming = null; }
@@ -69,16 +83,31 @@
   function shake() { if (!ready() || heat) return; stopStream(); catchUp(); shaking = calm ? 0.05 : 0.8; const q = cur(); q.stood = 0; q.mix = 1; q.idle = 0; note('shake'); renderHint(); renderLog(); wake(); }
   function warm() { if (!ready() || heat) return; stopStream(); catchUp(); heat = { q: 0, done: false }; note('warm'); wake(); renderHint(); }
   function heated() {
-    const q = cur(); breathe(q, K.warm(q.k)); q.hotFor = 0; q.idle = 0; q.log[q.log.length - 1].look = seen(q); renderSeen(); renderLog();
+    const q = cur(); breathe(q, K.warm(q.k)); act('warm'); q.hotFor = 0; q.idle = 0; q.log[q.log.length - 1].look = seen(q); renderSeen(); renderLog();
   }
   function addFoil() {
     if (!ready()) return; const q = cur(); if (q.k.foil) { toast(t('toastFoil')); return; }
     catchUp();
-    breathe(q, K.dropFoil(q.k)); q.foilFor = 0; note('foil'); q.log[q.log.length - 1].look = seen(q); renderSeen(); renderLog(); wake();
+    breathe(q, K.dropFoil(q.k)); act('foil'); q.foilFor = 0; note('foil'); q.log[q.log.length - 1].look = seen(q); renderSeen(); renderLog(); wake();
   }
-  function wash() { state.tubes[state.now] = null; falling = []; plumes = []; held = null; heat = null; everything(); }
-  function pickSlot(n) { if (heat || n === state.now) return; stopStream(); if (cur()) catchUp(); state.now = n; falling = []; plumes = []; held = null; everything(); }
-  function hold(id) { held = held && held.id === id ? null : { id, sign: 'none', q: 0, for: 0 }; renderProbes(); wake(); }
+  function wash() { tubes()[rack().now] = null; falling = []; plumes = []; held = null; heat = null; everything(); }
+  function pickSlot(n) { if (heat || !open() || n === rack().now) return; stopStream(); if (cur()) catchUp(); rack().now = n; falling = []; plumes = []; held = null; everything(); }
+  function hold(id) {
+    if (heat && id === 'flame') return;
+    held = held && held.id === id ? null : { id, sign: 'none', q: 0, for: 0 };
+    if (held && id === 'flame') {
+      if (!ready()) { held = null; return; }
+      const q = cur(), dirty = state.dirty || q.acts.some(a => a[0] === 'naoh');   // sodium from the bottle, or left on the wire
+      held.sign = K.flame(q.salt, dirty); held.told = true; act('flame', dirty); state.dirty = true; renderDoing();
+    }
+    renderProbes(); wake();
+  }
+  function noteSign() {   // the gas test in hand, kept with the tube for the notes and the marking
+    const q = cur(); if (!q || held.id === 'flame') return;
+    let n = held.act == null ? -1 : held.act;
+    if (n < 0) { q.acts.push(['hold', held.id]); n = held.act = q.acts.length - 1; }
+    q.seen[n] = held.sign; renderDoing();
+  }
   function sniff() {   // the first thing in the air that does something; a flame going out counts last
     const q = cur(); if (!q) return 'none';
     const signs = Object.keys(q.air).map(g => K.probe(held.id, g)).filter(s => s !== 'none');
@@ -96,7 +125,7 @@
     [bg, ctx].forEach(c => c.setTransform(dpr * k, 0, 0, dpr * k, 0, 0));
     const put = (e, x, y, w, h) => Object.assign(e.style, { left: x * k + 'px', top: y * k + 'px', width: w * k + 'px', height: h * k + 'px' });
     put(dom.hitDrop, scene.x - 40, 0, 80, scene.rim - 6); put(dom.hitShake, scene.x - 52, scene.rim, 104, scene.base - scene.rim + 10);
-    [...dom.slots.children].forEach((b, i) => put(b, D.slot(scene, i) - scene.rack.dx / 2, scene.rack.top - 14, scene.rack.dx, 110));
+    dom.bench.scrollLeft = 0; [...dom.slots.children].forEach((b, i) => put(b, D.slot(scene, i) - scene.rack.dx / 2, scene.rack.top - 14, scene.rack.dx, 110));
     D.room(bg, scene); wake();
   }
   function wake() { if (!asked) { asked = true; last = performance.now(); requestAnimationFrame(tick); } }
@@ -123,7 +152,7 @@
     }
     if (held) {
       held.for += dt; busy = true;
-      if (held.sign === 'none') { held.sign = sniff(); if (held.sign !== 'none' || (held.for > 1.4 && !held.told)) { held.told = true; renderResult(); } } else held.q = Math.min(1, held.q + dt / 1.1);
+      if (held.sign === 'none') { held.sign = sniff(); if (held.sign !== 'none' || (held.for > 1.4 && !held.told)) { held.told = true; noteSign(); renderResult(); } } else held.q = Math.min(1, held.q + dt / 1.1);
     }
     paint();
     if (busy) requestAnimationFrame(tick); else asked = false;
@@ -143,14 +172,14 @@
       if (heat && heat.q > 0.9) D.bubbles(c, g.x, base, D.R, H, 0.22, time);
       plumes.forEach(p => D.plume(c, g.x, base - H, base, D.R, p.col, p.q));
     }
-    D.glass(c, g.x, rim, base, D.R); D.peg(c, g.x, rim + 34, g.w); c.restore();
-    const away = held || heat;
+    D.glass(c, g.x, rim, base, D.R); if (q && q.u) D.tag(c, g.x, rim + 66, 1.15, q.u); D.peg(c, g.x, rim + 34, g.w); c.restore();
+    const away = (held && held.id !== 'flame') || heat;
     if (!away) D.dropper(c, g.x, g.rim - 4, LIQUID(state.bottle), FORMULA[state.bottle], squeeze, squeeze);
     falling.forEach(f => D.bead(c, g.x, g.rim - 2 + f.y, LIQUID(f.b)));
-    if (held) D.probe(c, g, rim, held.id, held.sign, held.q, time);
+    if (held && held.id === 'flame') D.burner(c, g, held.sign, held.q, time); else if (held) D.probe(c, g, rim, held.id, held.sign, held.q, time);
     D.rackBack(c, g);
-    state.tubes.forEach((v, i) => { if (i !== state.now) D.small(c, g, i, v && { look: K.look(v.k), v: v.k.v, stood: Math.min(1, v.stood), mix: v.mix }); });
-    D.rackFront(c, g, state.now);
+    tubes().forEach((v, i) => { if (i !== rack().now) D.small(c, g, i, v && { look: K.look(v.k), v: v.k.v, u: v.u, stood: Math.min(1, v.stood), mix: v.mix }); });
+    D.rackFront(c, g, rack().now);
   }
 
   // ---------- panels ----------
@@ -176,31 +205,159 @@
     renderHint();
   }
   function renderResult() {
-    const h = held, on = h && (h.sign !== 'none' || h.told);
-    dom.result.textContent = !on ? '' : h.sign !== 'none' ? t('r.' + h.id + '.' + h.sign) : t(cur() ? 'r.wait' : 'r.none'); dom.result.classList.toggle('none', !on || h.sign === 'none');
+    const h = held, on = h && (h.sign !== 'none' || h.told) && (!exam() || state.exam.named);   // in a practical the student has to look
+    dom.result.textContent = !on ? '' : h.id === 'flame' ? (h.sign === 'none' ? t('flameNone') : t('flameIs', { c: t('c.' + h.sign) })) : h.sign !== 'none' ? t('r.' + h.id + '.' + h.sign) : t(cur() ? 'r.wait' : 'r.none'); dom.result.classList.toggle('none', !on || h.sign === 'none');
   }
-  const STRIP = { redLitmus: '#e0567a', blueLitmus: '#5b74d6', limewater: '#d3eaf0', manganatePaper: '#7c2a9a', litSplint: '#ff9a1e', glowingSplint: '#ff5a14', ammoniaRod: '#bcdde8' };
+  const STRIP = { redLitmus: '#e0567a', blueLitmus: '#5b74d6', limewater: '#d3eaf0', manganatePaper: '#7c2a9a', litSplint: '#ff9a1e', glowingSplint: '#ff5a14', ammoniaRod: '#bcdde8', flame: 'linear-gradient(#ff5a1c,#ffc400,#4a8cff)' };
   function renderProbes() {
-    dom.probes.replaceChildren(...Object.keys(STRIP).map(id => { const i = el('i'); i.style.background = STRIP[id]; const b = el('button', { className: 'btn', onclick: () => hold(id) }, i, t('p.' + id)); b.setAttribute('aria-pressed', !!held && held.id === id); return b; }));
+    const wire = !exam() || state.exam.id === 'salt'; show(dom.btnWire, wire); show(dom.btnFoil, !exam() || state.exam.id !== 'positive');
+    dom.probes.replaceChildren(...Object.keys(STRIP).filter(id => wire || id !== 'flame').map(id => { const i = el('i'); i.style.background = STRIP[id]; const b = el('button', { className: 'btn', onclick: () => hold(id) }, i, t(id === 'flame' ? 'flameTest' : 'p.' + id)); b.setAttribute('aria-pressed', !!held && held.id === id); return b; }));
     renderResult();
   }
   const bottleSvg = b => `<svg viewBox="0 0 34 46" aria-hidden="true"><rect x="12" y="0" width="10" height="9" rx="3" fill="${CAP[b]}"/><rect x="10" y="8" width="14" height="5" rx="1.5" fill="${CAP[b]}"/><path d="M11 13h12v3c7 2 9 5 9 10v15a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V26c0-5 2-8 9-10z" fill="${GLASS[b] || '#e3f2f5'}" stroke="#8fa9ad"/><rect x="5" y="26" width="24" height="12" rx="1.5" fill="#fffdf4"/><rect x="5" y="26" width="24" height="3.4" fill="${CAP[b]}"/><path d="M6 20c2-2 4-2 5-3" stroke="#fff" stroke-width="1.6" fill="none" opacity=".8"/></svg>`;
   function renderShelf() {
-    const at = dom.shelf.scrollLeft;
-    dom.shelf.replaceChildren(...Object.keys(FORMULA).map(b => { const x = el('button', { className: 'bottle ' + b, onclick: () => { state.bottle = b; [...dom.shelf.children].forEach(c => c.setAttribute('aria-pressed', c === x)); if (held) { held = null; renderProbes(); } wake(); } }); x.innerHTML = bottleSvg(b); x.append(el('b', { className: 'num', textContent: FORMULA[b] }), t('b.' + b)); x.setAttribute('aria-pressed', b === state.bottle); return x; }));
+    const at = dom.shelf.scrollLeft, list = Object.keys(FORMULA).filter(b => !exam() || state.exam.kit.includes(b));
+    if (!list.includes(state.bottle)) state.bottle = list[0] || 'naoh';
+    dom.shelf.replaceChildren(...list.map(b => { const x = el('button', { className: 'bottle ' + b, onclick: () => { state.bottle = b; [...dom.shelf.children].forEach(c => c.setAttribute('aria-pressed', c === x)); if (held) { held = null; renderProbes(); } wake(); } }); x.innerHTML = bottleSvg(b); x.append(el('b', { className: 'num', textContent: FORMULA[b] }), t('b.' + b)); x.setAttribute('aria-pressed', b === state.bottle); return x; }));
     dom.shelf.scrollLeft = at;
   }
   function renderSample() {
-    const n = state.now + 1, q = cur(), was = dom.selPreset.value;
+    const n = rack().now + 1, q = cur(), was = dom.selPreset.value;
     dom.sampleTitle.textContent = t('sampleTitle', { n }); dom.logTitle.textContent = t('logTitle', { n });
     dom.selPreset.replaceChildren(...Object.keys(K.SHELF).map(c => el('optgroup', { label: t('i.' + c) }, ...K.SHELF[c].map(a => new Option(saltName(c + '-' + a), c + '-' + a)))));
     if (q && !q.known) dom.selPreset.prepend(new Option(t('unknown'), ''));   // the list must not hint at the answer
+    if (exam()) return;
     dom.selPreset.value = q ? (q.known ? q.salt : '') : was || 'Cu-SO4';
     show(dom.btnReveal, !!q && !q.known);
-    [...dom.slots.children].forEach((b, i) => { b.setAttribute('aria-label', t(state.tubes[i] ? 'slotLabel' : 'slotEmpty', { n: i + 1 })); b.setAttribute('aria-pressed', i === state.now); });
+    [...dom.slots.children].forEach((b, i) => { b.setAttribute('aria-label', t(tubes()[i] ? 'slotLabel' : 'slotEmpty', { n: i + 1 })); b.setAttribute('aria-pressed', i === rack().now); });
   }
-  function everything() { renderSample(); renderSeen(); renderProbes(); renderLog(); renderHint(); wake(); }
-  function applyLanguage() { I18N.apply(STR, state.lang); document.title = I18N.plain(STR, state.lang, 'appTitle'); renderShelf(); everything(); }
+  function everything() { renderSample(); renderSeen(); renderProbes(); renderLog(); renderHint(); renderExam(); wake(); }
+  function applyLanguage() { I18N.apply(STR, state.lang); document.title = I18N.plain(STR, state.lang, 'appTitle'); renderObs(); renderShelf(); everything(); }
+
+  // ---------- Practical Mode ----------
+  const prac = () => P[state.exam.id];
+  function newExam(id) {
+    const h = prac0(id); state.exam = { id, run: Math.random(), h, step: 0, maxStep: 0, pred: null, kit: id === 'salt' ? E.KIT.salt.slice() : [], look: '', dissolve: '', checked: null, passed: false, helped: false, named: false, obs: '', rows: [], answers: {}, result: null, tubes: Array(6).fill(null), now: 0 };
+    document.querySelectorAll('input[name=pred]').forEach(x => { x.checked = false; });
+  }
+  function prac0(id) { const h = P[id].make(Math.random); Object.values(h).forEach(x => { x.j = Math.random(); }); return h; }
+  const least = () => Object.keys(state.exam.h).every(u => state.exam.rows.filter(x => x.u === u).length >= prac().need);
+  function setLimit() { const e = state.exam; e.maxStep = e.passed ? (least() ? 3 : 2) : e.pred ? 1 : 0; }
+  const toTop = () => { if (window.innerWidth <= 1020) window.scrollTo(0, 0); };
+  function goStep(n) { const e = state.exam; if (n > e.maxStep) return; stopStream(); if (cur()) catchUp(); held = null; e.step = n; renderShelf(); everything(); toTop(); }
+  function lock() { const x = document.querySelector('input[name=pred]:checked'); if (!x) { toast(t('toastPredict')); return; } state.exam.pred = { pick: Number(x.value) }; setLimit(); goStep(1); }
+  function checkSetup() {
+    const e = state.exam, salt = e.h.A.salt;
+    e.checked = prac().cfg === 'bottles' ? E.missing(e.id, e.kit) || 'ok' : e.look !== K.solidColour(salt) ? 'cfg.look' : e.dissolve !== (K.INSOLUBLE.includes(salt) ? 'no' : 'yes') ? 'cfg.dissolve' : 'ok';
+    renderExam(); if (e.checked !== 'ok') return;
+    e.passed = true; setLimit(); goStep(2); toast(t('toastReady'));
+  }
+  function helpSetup() {
+    const e = state.exam, salt = e.h.A.salt;
+    if (prac().cfg === 'bottles') e.kit = E.KIT[e.id].slice(); else { e.look = K.solidColour(salt); e.dissolve = K.INSOLUBLE.includes(salt) ? 'no' : 'yes'; }
+    e.helped = true; e.checked = null; renderExam(); toast(t('toastAuto'));
+  }
+  function logRow() {
+    const e = state.exam, q = cur(), say = dom.selObs.value;
+    if (!q || !q.acts.length) { toast(t('toastDo')); return; }
+    if (!say) { toast(t('toastSee')); return; }
+    catchUp();
+    const acts = JSON.parse(JSON.stringify(q.acts)), set = E.truths(q.salt, acts, q.k.j, q.seen), all = E.truths(q.salt, acts, q.k.j);
+    const faded = acts.some((a, n) => a[0] === 'hold' && q.seen[n] === 'none' && [...all].some(k => k.startsWith('sign.' + a[1] + '.')));
+    e.rows.push({ u: q.u, acts, say, ok: set.has(say), truth: E.best(set, acts), faded });
+    e.obs = ''; e.result = null; setLimit(); renderObs(); renderExam(); toast(t('toastRow', { n: e.rows.length }));
+  }
+  function undo() { const e = state.exam; e.rows.pop(); e.result = null; setLimit(); renderExam(); }
+  function submit() {
+    const e = state.exam; if (Object.keys(e.h).some(u => prac().ask.some(a => !e.answers[u + a]))) { toast(t('toastAnswers')); return; }
+    e.result = Object.assign({}, e.answers); renderExam();
+  }
+
+  const say = k => t('o.' + k);
+  function didText(acts) {
+    return cap(acts.map(a => (K.BOTTLES[a[0]] ? t('actDrops', { b: ltr(FORMULA[a[0]]), n: t(a[1] <= 8 ? 'few' : 'plenty') }) : a[0] === 'warm' ? t('actWarm') : a[0] === 'foil' ? t('actFoil') : a[0] === 'flame' ? t('actFlame') : t('p.' + a[1]))).join('; '));
+  }
+  const who = u => (state.exam.id === 'salt' ? t('unknown') : u);
+  function renderDoing() { const q = cur(); if (!exam()) return; dom.doing.textContent = q ? t('doing', { n: rack().now + 1, u: who(q.u), a: q.acts.length ? didText(q.acts) : t('doingNone') }) : t('toastEmpty'); }
+  function renderObs() {
+    dom.selObs.replaceChildren(new Option(t('pick'), ''), ...Object.keys(E.SAY).map(g => el('optgroup', { label: t('g.' + g) }, ...E.SAY[g].map(k => new Option(say(k), k)))));
+    dom.selObs.value = state.exam ? state.exam.obs : '';
+  }
+  function select(id, list, value, f) { const x = el('select', { className: 'input-ctrl', id }, new Option(t('pick'), ''), ...list.map(([v, name]) => new Option(name, v))); x.value = value || ''; x.onchange = () => f(x.value); return x; }
+  function renderExam() {
+    const ex = exam(), e = state.exam;
+    show(dom.controls, open()); dom.controls.parentNode.style.padding = open() ? '' : '0'; [dom.takes, dom.entry, dom.namesRow].forEach(x => show(x, ex));
+    show(dom.seen, !ex || e.named); [dom.formulaRow, dom.panelSample, dom.panelLog].forEach(x => show(x, !ex)); show(dom.panelExam, ex); show(dom.btnReveal, !ex && !!cur() && !cur().known);
+    if (!e) return;
+    const p = prac(), step = e.step; document.body.dataset.step = step;
+    dom.examTitle.textContent = t('p.' + e.id);
+    dom.stepper.querySelectorAll('.step').forEach(b => {
+      const i = Number(b.dataset.step);
+      b.classList.toggle('active', i === step); b.classList.toggle('done', i < e.maxStep && i !== step); b.disabled = i > e.maxStep;
+      if (i === step) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
+    });
+    for (let i = 0; i < 4; i++) show(dom['st' + i], i === step);
+    show(dom.records, step >= 2); show(dom.after2, step === 2); show(dom.after3, step === 3);
+
+    // 1 Predict
+    dom.selPractical.replaceChildren(...Object.keys(P).map(id => new Option(t('p.' + id), id))); dom.selPractical.value = e.id;
+    dom.aim.textContent = t('aim.' + e.id); dom.predText.textContent = t('q.' + e.id); [0, 1, 2].forEach(i => { dom['pred' + i].textContent = t('q.' + e.id + '.' + i); });
+    document.querySelectorAll('#predQ input, #btnLock').forEach(x => { x.disabled = !!e.pred; });
+
+    // 2 Set up
+    const kit = p.cfg === 'bottles'; dom.cfgText.textContent = t('cfg.' + p.cfg); dom.btnAuto.textContent = t(kit ? 'btnChoose' : 'btnSeeIt');
+    show(dom.kit, kit); show(dom.schematic, !kit); show(dom.looks, !kit);
+    if (kit) dom.kit.replaceChildren(...Object.keys(FORMULA).map(b => { const x = el('button', { className: 'btn', onclick: () => { e.kit = e.kit.includes(b) ? e.kit.filter(y => y !== b) : e.kit.concat(b); e.checked = null; if (e.passed && E.missing(e.id, e.kit)) { e.passed = false; setLimit(); } renderExam(); } }, el('b', { textContent: FORMULA[b] }), t('b.' + b)); x.setAttribute('aria-pressed', e.kit.includes(b)); return x; }));
+    else {
+      const salt = e.h.A.salt, wet = K.look(K.tube(salt)), sinks = K.INSOLUBLE.includes(salt); dom.schematic.innerHTML = D.samplePicture(K.solidColour(salt), sinks ? 'colourless' : wet.liquid, sinks);
+      const put = (x, list, v, f) => { x.replaceChildren(new Option(t('pick'), ''), ...list.map(([a, name]) => new Option(name, a))); x.value = v; x.onchange = () => { f(x.value); e.checked = null; dom.checkMsg.textContent = ''; }; };
+      put(dom.selLook, E.COLOURS.map(c => [c, t('c.' + c)]), e.look, v => { e.look = v; }); put(dom.selDissolve, [['yes', t('yes')], ['no', t('no')]], e.dissolve, v => { e.dissolve = v; });
+    }
+    dom.checkMsg.textContent = e.checked && e.checked !== 'ok' ? t(e.checked) : '';
+
+    // 3 Test
+    dom.measText.textContent = t('meas.' + e.id); renderDoing(); dom.chkNames.checked = e.named;
+    dom.takes.replaceChildren(...(ex ? Object.keys(e.h).map(u => el('button', { className: 'btn', textContent: e.id === 'salt' ? t('takeSalt') : t('takeOne', { u }), onclick: () => takeUnknown(u) })) : []));
+    const many = Object.keys(e.h).length > 1, heads = ['#', ...(many ? [t('colWho')] : []), t('colDid'), t('colSaw')];
+    dom.examHead.replaceChildren(el('tr', {}, ...heads.map(x => el('th', { textContent: x }))));
+    dom.examBody.replaceChildren(...(e.rows.length ? e.rows.map((x, i) => el('tr', {}, ...[String(i + 1), ...(many ? [x.u] : []), didText(x.acts), say(x.say)].map(y => el('td', { textContent: y })))) : [el('tr', {}, el('td', { colSpan: heads.length, textContent: t('noRows') }))]));
+    dom.btnUndo.disabled = !e.rows.length; dom.btnToCalc.disabled = !least();
+    dom.needNote.textContent = least() ? t('needEach', { a: many ? Object.keys(e.h).map(u => u + ' ' + e.rows.filter(x => x.u === u).length).join(', ') : String(e.rows.length) }) : t('needMore', { n: p.need }); dom.needNote.className = 'note' + (least() ? ' ok' : '');
+
+    // 4 Conclude
+    dom.answers.replaceChildren(...Object.keys(e.h).flatMap(u => p.ask.map(a => { const id = 'ans-' + u + a; return el('div', { className: 'field' }, el('label', { className: 'field-label', htmlFor: id, textContent: many ? t('ansIon', { u }) : t('ans.' + a) }), select(id, p.list[a].map(x => [x, ionName(x)]), e.answers[u + a], v => { e.answers[u + a] = v; })); })));
+    show(dom.examFeedback, !!e.result); show(dom.afterSubmit, !!e.result); if (e.result) renderFeedback();
+  }
+  function verdicts() {
+    const e = state.exam, m = E.mark(Object.assign({}, e, { answers: e.result })), many = Object.keys(e.h).length > 1;
+    const lines = m.marks.map(x => {
+      const out = [], names = l => l.map(ionName).join(', ');
+      if (x.right) out.push(x.proved ? t('fbProved') : t('fbLucky', { l: names(x.also) })); else out.push(t('fbWrong', { b: ionName(x.got) }), x.misread ? t('fbMisread') : x.also.includes(x.got) ? t('fbFits') : t('fbRuled', { b: ionName(x.got) }));
+      if (x.help && !(x.right && x.proved)) out.push(t('helpWith', { h: (x.dissolve ? t('help.dissolve') + ' ' : '') + t('help.' + x.help) }));
+      return { title: (many ? t('ansIon', { u: x.u }) : t('ans.' + x.part)) + ': ' + ionName(x.truth), out, eq: E.EQUATION[x.truth] };
+    });
+    const notes = []; e.rows.forEach((x, i) => { if (x.faded) notes.push(t('fbFaded', { r: i + 1 })); if (!x.ok) notes.push(t('fbRow', { r: i + 1, a: say(x.say), b: E.ALL.includes(x.truth) ? say(x.truth) : say('none') })); });
+    m.notes.forEach(k => notes.push(t(k))); notes.push(t(e.pred.pick === prac().right ? 'fbPredYes' : 'fbPredNo', { a: t('q.' + e.id + '.' + prac().right) }));
+    if (e.named) notes.push(t('fbNamed')); if (e.helped) notes.push(t('fbHelped'));
+    const right = m.marks.every(x => x.right), all = right && m.marks.every(x => x.proved);
+    return { kind: all ? 'pass' : right ? 'warn' : 'fail', head: t(all ? 'fbAll' : right ? 'fbSome' : 'fbNot'), lines, notes };
+  }
+  function renderFeedback() {
+    const v = verdicts(), box = dom.examFeedback; box.className = 'feedback-box ' + v.kind;
+    box.replaceChildren(el('p', { textContent: v.head, style: 'font-weight:600;margin-bottom:10px' }), ...v.lines.map(x => el('div', { className: 'verdict' }, el('b', { textContent: x.title }), ...x.out.map(o => el('span', { textContent: o })), x.eq ? el('span', { className: 'num', textContent: x.eq }) : null)), el('ul', {}, ...v.notes.map(n => el('li', { textContent: n }))));
+  }
+  function labSheet() {
+    const e = state.exam, v = verdicts(), out = [t('p.' + e.id), t('aim.' + e.id), ''];
+    e.rows.forEach((x, i) => out.push([i + 1, who(x.u), didText(x.acts), say(x.say)].join('\t')));
+    out.push(''); v.lines.forEach(x => out.push(x.title, ...x.out.map(o => '  ' + o), ...(x.eq ? ['  ' + x.eq] : []))); out.push('', ...v.notes.map(n => '- ' + n)); return out.join('\n');
+  }
+  function setMode(mode, practical) {
+    stopStream(); if (cur()) catchUp(); heat = null; held = null; plumes = [];
+    if (mode === 'exam' && (!state.exam || practical)) newExam(practical || 'positive');
+    state.mode = mode; document.body.dataset.mode = mode;
+    [[dom.tabExplore, mode !== 'exam'], [dom.tabExam, mode === 'exam']].forEach(([b, on]) => { b.classList.toggle('active', on); b.setAttribute('aria-pressed', on); });
+    renderObs(); renderShelf(); everything();
+  }
 
   // ---------- start ----------
   function bind() {
@@ -215,14 +372,34 @@
     dom.btnTake.onclick = () => { if (dom.selPreset.value) take(dom.selPreset.value, true); else toast(t('toastChoose')); };
     dom.btnUnknown.onclick = () => take(K.UNKNOWNS[Math.floor(Math.random() * K.UNKNOWNS.length)], false);
     dom.btnReveal.onclick = () => { const q = cur(); q.known = true; toast(t('answerIs', { s: saltName(q.salt) })); everything(); };
+    [dom.tabExplore, dom.tabExam].forEach(b => b.addEventListener('click', () => { if (state.mode !== b.dataset.mode) setMode(b.dataset.mode); }));
+    dom.btnWire.onclick = () => { state.dirty = false; if (held && held.id === 'flame') { held = null; renderProbes(); } toast(t('toastWire')); wake(); };
+    dom.selPractical.addEventListener('change', e => { newExam(e.target.value); everything(); }); dom.btnNew.onclick = () => { newExam(state.exam.id); everything(); toast(t('toastNew')); };
+    dom.stepper.addEventListener('click', e => { const b = e.target.closest('.step'); if (b && !b.disabled) goStep(Number(b.dataset.step)); });
+    dom.btnLock.onclick = lock; dom.btnCheck.onclick = checkSetup; dom.btnAuto.onclick = helpSetup; dom.btnLog.onclick = logRow; dom.btnUndo.onclick = undo; dom.btnToCalc.onclick = () => goStep(3); dom.btnSubmit.onclick = submit;
+    dom.selObs.onchange = () => { if (state.exam) state.exam.obs = dom.selObs.value; }; dom.chkNames.onchange = () => { state.exam.named = dom.chkNames.checked; renderSeen(); renderResult(); renderExam(); };
+    dom.btnCopy.onclick = () => { try { navigator.clipboard.writeText(labSheet()).then(() => toast(t('toastCopied')), () => toast(t('toastCopyFailed'))); } catch (x) { toast(t('toastCopyFailed')); } };
     dom.chkFormula.onchange = () => { state.formulas = dom.chkFormula.checked; renderSeen(); };
     window.addEventListener('blur', stopStream); document.addEventListener('visibilitychange', stopStream);
     new ResizeObserver(resize).observe(dom.bench); if (document.fonts && document.fonts.ready) document.fonts.ready.then(resize);
   }
   for (let i = 0; i < 6; i++) dom.slots.append(el('button', { className: 'hit', onclick: () => pickSlot(i) }));
-  document.body.dataset.mode = 'explore';
   I18N.menu(dom.langSelect, STR, state.lang);
-  bind(); I18N.apply(STR, state.lang); renderShelf(); dom.selPreset.value = 'Cu-SO4';
-  take('Cu-SO4', true); resize(); applyLanguage();
-  window.bench = { state, take, pickSlot, K };   // for the browser checks
+  const link = /^#practical-(\w+)$/.exec(location.hash), wanted = link && P[link[1]] ? link[1] : null;   // the library links straight to one practical
+  bind(); I18N.apply(STR, state.lang); renderObs(); setMode('explore'); dom.selPreset.value = 'Cu-SO4'; take('Cu-SO4', true); resize(); applyLanguage();
+  // What is kept of a tube: what is in it and what was done, not how it was swirling.
+  const keep = q => q && { k: Object.assign({}, q.k, { hot: false }), salt: q.salt, known: q.known, u: q.u, log: q.log, acts: q.acts, seen: q.seen };
+  // Raise v when the shape of state.exam changes, so that older saved work is not opened.
+  const opened = window.OfflineSave.start({
+    name: 'testtube', v: 1, link: wanted, explore: false,
+    pack: () => state.exam && { exam: Object.assign({}, state.exam, { tubes: state.exam.tubes.map(keep) }) },
+    open(work, on) {
+      if (!P[work.exam.id]) throw new Error('unknown practical');
+      work.exam.tubes = work.exam.tubes.map(q => q && Object.assign({}, still, { air: {} }, q)); state.exam = work.exam;
+      if (on) setMode('exam'); else renderExam();
+    },
+    again() { newExam(state.exam.id); everything(); toast(t('toastNew')); }
+  });
+  if (wanted && !opened) setMode('exam', wanted);
+  window.bench = { state, take, pickSlot, K, tubes };   // for the browser checks
 }

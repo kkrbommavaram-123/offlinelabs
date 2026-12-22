@@ -189,6 +189,24 @@
     }
   }
 
+  function tag(c, x, y, k, letter) { box(c, x - 13 * k, y - 11 * k, 26 * k, 22 * k, 3 * k, '#fffdf2'); c.strokeStyle = 'rgba(16,40,47,.35)'; c.lineWidth = 0.8 * k; c.strokeRect(x - 10.5 * k, y - 8.5 * k, 21 * k, 17 * k); text(c, letter, x, y + 0.6 * k, 15 * k, '#10282f'); }
+  const FLAME = { red: ['#ff1f2d', '#ff8f8a'], orangeRed: ['#ff5a1c', '#ffb27a'], yellow: ['#ffc400', '#fff0a0'], lilac: ['#a772ff', '#e6d3ff'], lightGreen: ['#79d63c', '#dcffb8'], blueGreen: ['#0fbf9a', '#a8ffe6'] };
+  function burner(c, g, color, q, time) {   // gas burner with a wire loop held in its edge
+    const x = g === WIDE ? g.side - 20 : g.side, D = g.desk + 4, mouth = D - 74, sway = Math.sin(time * 6) * 1.5, tongue = (w, h, fill) => { c.fillStyle = fill; c.beginPath(); c.moveTo(x - w * 0.6, mouth); c.bezierCurveTo(x - w * 1.5, mouth - h * 0.35, x - w * 0.5 + sway, mouth - h * 0.75, x + sway, mouth - h); c.bezierCurveTo(x + w * 0.5 + sway, mouth - h * 0.75, x + w * 1.5, mouth - h * 0.35, x + w * 0.6, mouth); c.fill(); };
+    c.fillStyle = 'rgba(0,0,0,.3)'; c.beginPath(); c.ellipse(x + 5, D + 1, 34, 5, 0, 0, TAU); c.fill();
+    box(c, x - 28, D - 9, 56, 10, 4, lin(c, 0, D - 9, 0, D + 1, ['#5b7480', '#24363e'])); box(c, x - 7, mouth, 14, 66, 2, lin(c, x - 7, 0, x + 7, 0, ['#8a5a14', '#ffe3a0', '#c9942e', '#6d4a08'])); box(c, x - 10, mouth + 38, 20, 13, 2, lin(c, x - 10, 0, x + 10, 0, ['#5b7480', '#dfe9ec', '#4a616b'])); disc(c, x + 1, mouth + 44, 2.6, '#1d2c33');
+    tongue(13, 84 + Math.sin(time * 21) * 3, 'rgba(70,140,255,.55)');
+    if (FLAME[color] && q > 0) { c.globalAlpha = Math.min(1, q * 1.4); tongue(20, 112 + Math.sin(time * 17) * 5, rgba(FLAME[color][0], 0.82)); tongue(12, 78 + Math.sin(time * 23) * 4, rgba(FLAME[color][1], 0.85)); c.globalAlpha = 1; }
+    tongue(7, 34, 'rgba(190,235,255,.95)');
+    const y = mouth - 34; line(c, [[g.w, y - 18], [x + 20, y - 3], [x + 7, y]], '#8fa1a8', 2); c.strokeStyle = FLAME[color] && q > 0.3 ? FLAME[color][1] : '#ffd9a0'; c.lineWidth = 2.4; c.beginPath(); c.ellipse(x + 1, y, 6, 4, 0, 0, TAU); c.stroke(); box(c, g.w - 26, y - 23, 30, 9, 3, '#5a3412');
+  }
+  /* The solid on a watch glass, and a little of it shaken with water. For setting up "Find the salt". */
+  function samplePicture(solid, liquid, sinks) {
+    const heap = SOLID[solid], [w, a] = LIQUID[liquid], dots = SPOT.slice(0, 46).map(s => `<circle cx="${(92 + s.u * 44 * (1 - s.v * 0.7)).toFixed(1)}" cy="${(112 - s.v * 32).toFixed(1)}" r="${(2.4 + s.r * 3.4).toFixed(1)}" fill="${s.p > 3 ? shade(heap, 0.3) : s.p > 1.5 ? heap : shade(heap, -0.16)}"/>`).join('');
+    return `<svg viewBox="0 0 320 150" aria-hidden="true"><rect x="0" y="0" width="160" height="150" fill="#12262d"/><rect x="160" y="0" width="160" height="150" fill="#fbfaf5"/><ellipse cx="92" cy="126" rx="74" ry="9" fill="rgba(0,0,0,.35)"/><path d="M14 104q78 42 156 0q-10 24-78 25q-68-1-78-25z" fill="#cfe8ee" opacity=".75"/><path d="M42 116q50 14 100 0q-12-36-50-38q-38 2-50 38z" fill="${heap}"/>${dots}<ellipse cx="92" cy="104" rx="78" ry="9" fill="none" stroke="#e8f7fa" stroke-width="2" opacity=".85"/>
+<path d="M214 18v84a26 26 0 0 0 52 0V18" fill="#cfe2e6" opacity=".35"/><path d="M216 58v44a24 24 0 0 0 48 0V58z" fill="${w}" opacity="${Math.max(0.3, a)}"/>${sinks ? `<path d="M217 108a24 24 0 0 0 46 0q-23-8-46 0z" fill="${solid === 'green' ? own.CuCO3 : '#e3e9e8'}" stroke="#9fb0b2" stroke-width=".8"/>` : ''}<path d="M214 18v84a26 26 0 0 0 52 0V18" fill="none" stroke="#7f9fa9" stroke-width="3"/><ellipse cx="240" cy="18" rx="29" ry="4" fill="none" stroke="#7f9fa9" stroke-width="2.4"/><path d="M221 28v62" stroke="#fff" stroke-width="4" opacity=".7"/></svg>`;
+  }
+
   // ---------- the rack ----------
   const slot = (g, i) => g.rack.x + i * g.rack.dx;
   function rackBack(c, g) {
@@ -204,10 +222,10 @@
   function small(c, g, i, tube) {   // a tube standing in the rack
     const x = slot(g, i), top = g.rack.top, r = 12, base = top + 72;
     if (tube && tube.look) contents(c, x, base, r, depth(tube.v) * r / R, { look: tube.look, stood: tube.stood, mix: tube.mix });
-    glass(c, x, top - 6, base, r);
+    glass(c, x, top - 6, base, r); if (tube && tube.u) tag(c, x, top + 14, 0.68, tube.u);
   }
 
-  const api = { TALL, WIDE, R, LIFT, FULL, LIQUID, SOLID, FORM, depth, tint, room, contents, glass, foil, bubbles, peg, dropper, bead, plume, lamp, probe, rackBack, rackFront, small, slot, disc, text, shade };
+  const api = { TALL, WIDE, R, LIFT, FULL, LIQUID, SOLID, FORM, depth, tint, room, contents, glass, foil, bubbles, peg, dropper, bead, plume, lamp, probe, tag, burner, samplePicture, rackBack, rackFront, small, slot, disc, text, shade };
   root.TubeDraw = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

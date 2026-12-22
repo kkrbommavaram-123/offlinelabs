@@ -30,6 +30,12 @@ const LOG = {
     await p.click('#btnOneMl'); await log(p);
     assert.strictEqual(await p.evaluate(() => { window.dispatchEvent(new Event('pagehide')); return JSON.parse(history.state).work.exam.rows.length; }), 1, 'redox: the trial was not logged');
   },
+  testtube: async p => {   // one test on a fresh sample, and what was seen
+    await p.locator('#takes button').first().click(); await p.focus('#btnDrop'); for (let i = 0; i < 4; i++) await p.keyboard.press('Enter');
+    await p.waitForTimeout(900); await p.click('#btnShake'); await p.waitForTimeout(1500);
+    await p.selectOption('#selObs', 'solid.white'); await p.click('#btnLog');
+    assert.strictEqual(await p.evaluate(() => { window.dispatchEvent(new Event('pagehide')); return JSON.parse(history.state).work.exam.rows.length; }), 1, 'testtube: the test was not written down');
+  },
   microscope: async p => {
     const obj = { size: 1, pollen: 1 }[await p.inputValue('#selPractical')] || 2;
     await p.click(`.lens-btn >> nth=${obj}`); await p.click('#btnFocus');

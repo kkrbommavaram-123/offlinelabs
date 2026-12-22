@@ -2,13 +2,23 @@
 
 `node testtube-lab/build.js` makes `dist/testtube-lab.html` (one offline file). `node --test testtube-lab/test/*.test.js` runs the tests.
 
-The open shelf works, in English only. The practicals, flames, gas tubes, foods and other languages are still to come. The lab is not on the site yet, and "every lab keeps its practical" in `shared/test/save.test.js` fails until it has a practical to keep.
+The open shelf and three practicals work, in English only: name the positive ion, name the negative ion, find the salt. The other three practicals, the gas tubes, the foods and the other languages are still to come. The lab is not on the site yet.
 
 - `src/kernel.js`: bottles, salts, what is dissolved, what is solid, gases, flames and foods. No page code and no text: it returns keys such as `lightBlue`.
 - `src/draw.js`: the pictures. The card behind the tube is half black and half white, because white solids show on black and pale colours on white.
-- `src/app.js`: the hands, the rack, the bottles and the notebook. A drop first meets only the liquid around it, which is how a swirl can show and then clear.
+- `src/practicals.js`: the unknowns, what a tube can truly be said to show, and the marking. No page code and no text.
+- `src/app.js`: the hands, the rack, the bottles, the notebook and Practical Mode. A drop first meets only the liquid around it, which is how a swirl can show and then clear.
 
 A tube is kept as amounts. What is solid is worked out from those amounts, so drops can go in in any order. Only gas that has left, and heating, cannot be undone.
+
+## How a practical is marked
+
+- Every tube keeps a list of what was done to it (`acts`). The same acts are replayed on every other salt it could be. An ion is **proved** when no other ion fits all the correct observations. This gives "right, but not proved" for a lucky guess, and it needs no list of accepted methods.
+- What was seen and what it means are marked apart. A wrong observation proves nothing, and the results say what the tube showed.
+- The suggested test is the one that parts the true ion from the ion that was chosen. A test checks that following the advice always ends in proof, for all 46 unknown salts.
+- The lab does not name the colours unless the student asks for it, and the results say so. This is for students who cannot tell the colours apart.
+- Drops are recorded as "a few" (up to 8) or "plenty", not as a number.
+- Paler or greyer shades can be named simply: grey-green and dark green count as green, off-white as white.
 
 ## Where the results come from
 

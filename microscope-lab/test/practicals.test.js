@@ -13,7 +13,7 @@ function student(id, h, s) {
   if (id === 'size') return at().cells.slice(40, 240).filter((_, i) => i % 40 === 0).map(c => ({ r: [Math.round(c.len / 10 / h.cal)], truth: [c.len / 10 / h.cal] }));
   if (id === 'stomata') return FIELDS.map(f => at().within(...f, 225).length).map(n => ({ r: [n], truth: [n] }));
   if (id === 'plasmolysis') return [0.1, 0.2, 0.3, 0.4, 0.5, 0.6].map(sugar => { const c = at({ sugar }).within(0, 0, 215), a = c.filter(q => !q.state).length; return { r: [sugar, a, c.length - a], states: [] }; });
-  if (id === 'mitosis') return FIELDS.slice(1, 3).map(f => { const c = at().within(f[0] / 2, f[1] / 2, 130), n = [0, 1, 2, 3, 4].map(i => c.filter(q => q.state === i).length); return { r: n, states: c.map(q => q.state) }; });
+  if (id === 'mitosis') return FIELDS.slice(0, 3).map(f => { const c = at().within(f[0] / 2, f[1] / 2, 130), n = [0, 1, 2, 3, 4].map(i => c.filter(q => q.state === i).length); return { r: n, states: c.map(q => q.state) }; });
   const one = at({ t: 60 }).cells.find(g => g.grows && g.lag < 20);
   return [30, 50, 70, 90, 110].map(t => { const len = K.tube(one, t) / 10; return { r: [t, Math.round(len)], truth: [t, len] }; });
 }
@@ -32,5 +32,5 @@ test('every practical has four slide-making steps and a 40x or 10x lens', () => 
   for (const id in P) { P[id].prep.filter(Boolean).forEach(t => assert.strictEqual(PREP[t].length, 4)); assert.ok([1, 2].includes(P[id].obj)); assert.strictEqual(P[id].need.length, P[id].stages.length); }
 });
 test('root tips in the practical have enough dividing cells to count', () => {
-  for (let k = 0; k < 20; k++) { const m = P.mitosis.make(rnd).mix; assert.ok(Math.abs(m.reduce((a, b) => a + b, 0) - 1) < 1e-9); assert.ok(m[1] > 0.06); }
+  for (let k = 0; k < 20; k++) { const m = P.mitosis.make(rnd).mix; assert.ok(Math.abs(m.reduce((a, b) => a + b, 0) - 1) < 1e-9); const d = 1 - m[0]; assert.ok(d > 0.1099 && d < 0.1701, 'mitosis takes 2.6 to 4.1 of 24 hours'); assert.ok(m[1] > Math.max(m[2], m[3], m[4])); }
 });

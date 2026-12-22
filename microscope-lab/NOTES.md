@@ -22,7 +22,7 @@ The picture is upside down and turned left to right, as in a real microscope. Th
 - Sizes: onion cells about 300 µm long, stomata about 40 µm, root tip cells 27 to 43 µm, yeast 6 to 8 µm, pollen about 40 µm.
 - Stomata: 65 to 105 per mm² on the lower side and 18 to 40 on the upper side. Real leaves differ widely.
 - Plasmolysis: half the cells are plasmolysed between 0.24 and 0.42 mol/L of sugar. Water potential is taken from van 't Hoff's law at room temperature, with no pressure potential.
-- Mitosis: 20 to 32% of the cells are dividing, mixed evenly through the tip, and one whole cycle takes 24 hours. In a real tip the dividing cells are crowded near the end.
+- Mitosis: 11 to 17% of the cells are dividing, mixed evenly through the tip, and one whole cycle takes 24 hours. That makes mitosis 2.6 to 4.1 hours long; textbooks give 2 to 4 hours. Untreated onion roots in one study (PMC5101310, table 1) had 5 to 8%. The lab uses the top of the textbook range so that three patches hold enough dividing cells to count. In a real tip the dividing cells are crowded near the end.
 - Pollen tubes grow 3 to 6 µm per minute, after a short wait.
 - Stains: iodine for onion, safranin for the leaf, methylene blue for cheek and yeast, acetocarmine for the root tip.
 - Feedback wording changes at 10% and 20% error, wider than in the physics labs because counts scatter. This is not the CBSE marking scheme.

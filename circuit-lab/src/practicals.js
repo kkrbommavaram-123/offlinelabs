@@ -12,6 +12,7 @@
   const mean = list => list.reduce((a, b) => a + b, 0) / list.length;
   const between = (rnd, a, b, d) => round(a + rnd() * (b - a), d);
 
+  const TOL = [5, 10];   // percent errors for "good" and "fair"
   const PRACTICALS = {
     ohm: {
       stages: ['one'], need: 5, cols: ['V', 'I'],
@@ -73,7 +74,7 @@
       guess: h => 100 * h.label / (h.label + 5), guessUnit: 'cm', right: 1
     },
     diode: {
-      stages: ['forward', 'reverse'], need: 5, cols: ['V', 'I'], ruled: 1,
+      stages: ['forward', 'reverse'], need: 5, cols: ['V', 'I'], ruled: 1, tol: [10, 20],   // half a division is 4% of a germanium knee voltage
       make: rnd => ({ model: rnd() < 0.5 ? 'si' : 'ge' }),
       parts: (h, s) => Object.assign(viParts(s === 0 ? 3 : 24, 200), {
         P: { type: 'resistor', ohm: 100, name: '', slot: 3, shown: true }, D: { type: 'diode', model: h.model, slot: 5, wide: 4 }
@@ -87,6 +88,12 @@
       guess: h => kneeVoltage(h.model), guessUnit: 'V', right: 0
     }
   };
+
+  // The box above the feedback: pass, warn or fail. `worst` is the largest error in percent. A diode named wrongly is not good work.
+  function verdict(id, h, worst, mat) {
+    const [good, fair] = PRACTICALS[id].tol || TOL;
+    return worst > fair ? 'fail' : worst > good || (id === 'diode' && mat !== h.model) ? 'warn' : 'pass';
+  }
 
   // Knee voltage as read from a graph: extend the steep part (10 to 20 mA here) back to zero current.
   function kneeVoltage(model) {
@@ -175,7 +182,7 @@
     return null;
   }
 
-  const api = { PRACTICALS, check, kneeVoltage };
+  const api = { PRACTICALS, TOL, verdict, check, kneeVoltage };
   root.CircuitPracticals = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

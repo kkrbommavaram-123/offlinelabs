@@ -27,19 +27,25 @@
     return solvent === 'water' ? 'chkCloudy' : solvent === 'hcl' ? 'chkEarly' : 'chkSulphate';
   }
 
-  // Did the student write a fair inference? An ion counts when the test narrows the list to three ions or fewer and it is one of them.
-  function inference(row, truth) {
-    const lists = ['anion', 'cation'].map(kind => K.fits(kind, row.test, row.tester, truth.obs)).filter(Boolean);
-    if (row.inf === 'no') return lists.every(l => l.length !== 1);
-    return lists.some(l => l.length <= 3 && l.includes(row.inf));
+  /* Did the student write a fair inference from what they saw? An ion counts when it fits and the observation leaves three
+     ions or fewer, alone or together with the rows before it: a brown ring fits four ions, but it proves nitrate once
+     halides and nitrite are ruled out. A test that shows nothing cannot borrow from the rows before it. */
+  function inference(row, truth, obs = truth.obs, before = []) {
+    const seen = { test: row.test, tester: row.tester, obs }, kinds = ['anion', 'cation'].filter(kind => K.fits(kind, row.test, row.tester, obs));
+    const fits = kind => K.fits(kind, row.test, row.tester, obs);
+    if (row.inf === 'no') return kinds.every(kind => fits(kind).length !== 1);
+    const shows = !['none', (K.TESTS[row.test].show || {})['']].includes(obs);
+    return kinds.some(kind => fits(kind).includes(row.inf) && (fits(kind).length <= 3 || (shows && K.left(kind, before.concat(seen)).length <= 3)));
   }
 
   /* What the whole practical is worth, out of 8. This split is ours, not the marking scheme of a board:
      2 for each ion, 1 for each ion that the tests alone prove (dry tests are hints, so they do not count here), 1 for the formula, 1 for observations that are all right */
   function mark(salt, rows, answer) {
     const s = S[salt];
-    const checked = rows.map(row => { const r = K.run(salt, row.test, row.tester); return { row, truth: r, obs: K.right(salt, row), inf: inference(row, r) }; });
-    const seen = rows.map((r, i) => ({ test: r.test, tester: r.tester, obs: checked[i].obs ? r.obs : checked[i].truth.obs })).filter(r => K.TESTS[r.test].cat !== 'dry');
+    const truths = rows.map(row => K.run(salt, row.test, row.tester));
+    const all = rows.map((row, i) => ({ test: row.test, tester: row.tester, obs: K.right(salt, row) ? row.obs : truths[i].obs }));   // an accepted answer counts as written
+    const checked = rows.map((row, i) => ({ row, truth: truths[i], obs: K.right(salt, row), inf: inference(row, truths[i], all[i].obs, all.slice(0, i)) }));
+    const seen = all.filter(r => K.TESTS[r.test].cat !== 'dry');
     const still = { anion: K.left('anion', seen), cation: K.left('cation', seen) };
     const parts = [
       ['anion', answer.anion === s.anion ? 2 : 0, 2], ['cation', answer.cation === s.cation ? 2 : 0, 2],

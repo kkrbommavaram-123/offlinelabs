@@ -14,17 +14,26 @@
 
 ## Choices to confirm with a chemistry teacher
 
-- Tests follow the NCERT Class XI laboratory manual, unit 7, read in a copy on the web. Its borax bead table was hard to read there, so the bead colours were completed from general knowledge.
+- Tests follow the NCERT Class XI laboratory manual, unit 7, read in a copy on the web.
 - Carbonates, zinc sulphide and magnesium sulphite need dilute hydrochloric acid and are included, because they are common in schools.
 - Phosphate and oxalate occur only as ammonium salts. With a metal they would fall in group III and need extra steps to remove.
-- Bromide and iodide also give a brown ring in the nitrate test. The NCERT manual does not mention it; it comes from standard analysis books, from memory.
 - Hydrogen sulphide turns acidified dichromate paper green, just as sulphur dioxide does.
 - Iron(III) makes group II milky with sulphur. Lead shows in group I and again in group II.
 - Where a real tube can fairly be described in two ways, both answers count as right (`also` and `alt` in `kernel.js`).
-- What a dry tube shows on heating is simplified for hydrated chlorides and for acetates.
+- What a dry tube shows on heating is simplified for hydrated chlorides and for acetates. Calcium acetate gives water, then acetone and calcium carbonate, so vinegar is only an accepted answer there. For lead and zinc acetate we found water but no source for the vinegar smell.
 - The marks out of 8 are our own split, not the marking scheme of a board. Tests on the dry salt count as hints, not proof.
-- The graph: 0.03 M of each ion, 0.1 M hydrogen sulphide, pH 0.3 in group II and 8.25 in groups III and IV. The pKsp values are the forms that fall first from solution (Martell and Smith); some were checked in a published table (CuS, PbS, Fe(OH)₃, Al(OH)₃, Mg(OH)₂, Mn(OH)₂), the freshly fallen forms of ZnS, CoS, NiS and MnS were not.
+- The graph: 0.03 M of each ion, 0.1 M hydrogen sulphide, pH 0.3 in group II and 8.25 in groups III and IV. The pKsp values are the forms that fall first from solution (Martell and Smith); all of them were checked in published tables (see below).
 - Groups V and VI are not explained with solubility products: with the simple values magnesium carbonate should fall in group V, and at the bench it does not.
+
+- An inference counts when the observation leaves three ions or fewer, alone or with the rows before it. It changes the feedback, not the marks.
+
+## Checked against sources (2026-12-22)
+
+- Borax bead colours: a web copy of the NCERT manual and Wikipedia, "Bead test".
+- Brown ring with bromide, iodide and nitrite: IGNOU practical unit (egyankosh.ac.in, 123456789/79535) and saltanalysis.com.
+- pKsp of ZnS (β), CoS (α), NiS (α), MnS (pink), PbS and CuS: periodni.com. Hydroxides: Harvey, Analytical Chemistry (LibreTexts).
+- Barium carbonate is poisonous when swallowed: cameochemicals.noaa.gov, chemical 8302.
+- Manganese with ferrocyanide: white in our table, "dirty pink" in a table from a university in Poznań, so both count.
 
 ## Left out
 

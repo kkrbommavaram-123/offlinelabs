@@ -54,3 +54,15 @@ test('the cross tells a child who stops too early or too late', () => {
   const clear = Object.assign({}, b, { filter: 'paper', mud: 1, level: 60 }); assert.strictEqual(A.filter.wait(clear), null, 'a full tube is enough');
 });
 test('saved work is plain data', () => { for (const id in A) { const b = E.BENCH[id](A[id].make(seeded(3))); assert.deepStrictEqual(JSON.parse(JSON.stringify(b)), b); } });
+test('two waters that both fill the tube: the clearer one is right, and the other is not an answer', () => {
+  const rows = A.filter.choices.filter.map(filter => { const b = Object.assign(E.BENCH.filter({}), { filter, mud: 1, cups: 2 }); return E.row('filter', b, Math.min(60, Math.round(K.seeDepth(E.ntu(b))))); });
+  assert.deepStrictEqual(rows.slice(3).map(o => o.value), [60, 60]);
+  const q = E.asks('filter', rows, {})[0]; assert.strictEqual(q.right, 'paper'); assert.ok(!q.of.includes('sand')); assert.strictEqual(q.of.length, 4);
+});
+test('water is never called an insulator', () => {
+  for (const thing of A.wire.choices.thing.concat(A.wire.extra)) for (const cells of [1, 2, 3]) for (const lamps of [1, 2]) {
+    const says = E.passes({ thing, cells, lamps });
+    if (K.THINGS[thing].need) assert.ok(['wire.wet', 'wire.little'].includes(says), thing + ' ' + says);
+    else assert.strictEqual(says, K.THINGS[thing].ohm < 100 ? 'wire.yes' : 'wire.no', thing);
+  }
+});

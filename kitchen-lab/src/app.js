@@ -156,7 +156,7 @@
     const b = bench(), id = act(); let key = null;
     if (open() && id === 'sort') key = b.did;
     if (!exam() && id === 'heat') key = b.pot.water + b.pot.ice < 8 ? 'stage.dry' : 'stage.' + K.stage(b.pot, E.boils(b));
-    if (!exam() && id === 'wire' && b.thing) { const I = K.circuit(b).mA; key = I > 20 ? 'wire.yes' : I > 0.05 ? 'wire.little' : 'wire.no'; }
+    if (!exam() && id === 'wire' && b.thing) key = E.passes(b);
     dom.did.textContent = key ? t(key) : '';
   }
 

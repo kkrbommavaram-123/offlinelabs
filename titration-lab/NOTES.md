@@ -16,6 +16,8 @@ Built on the uploaded file (kept in `reference/uploaded-original.html`). Build: 
 - Indicator colours are hand-tuned absorbances, not measured spectra.
 - "Indicator works" means it changes colour within 1% of the titre (or 0.1 mL).
 - Concordant means within 0.10 mL.
+- The feedback on readings and end points uses the two trials that agree, not the rough one. A V₂ more than 0.1 mL from their mean is pointed out.
+- An indicator belongs to the equivalence point nearest in volume to where it changes (methyl red with oxalic acid: the second, though it is a poor choice).
 - Trial 1 is the rough one and never counts as concordant, so a student needs at least three trials.
 - Phenolphthalein is taken to change to the eye at pH 8.3 (first faint pink), although the middle of its range is 9.3.
 - pH points in Practical Mode are logged at the true titre (to 0.01 mL), not a student-read value.

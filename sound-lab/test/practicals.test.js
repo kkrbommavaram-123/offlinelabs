@@ -11,7 +11,7 @@ const mm = x => Number(x.toFixed(1));
 const row = s => ({ r: E.loudPlaces(s).map(mm), f: s.f, d: s.d, unknown: s.unknown });
 
 function marked(id, h, rows, read) {
-  const p = P[id], pts = rows.map(p.point).filter(Boolean), a = p.range();
+  const p = P[id], pts = rows.map(p.point).filter(Boolean), a = p.range(pts);
   pts.forEach(q => assert.ok(q.x > a.x0 && q.x <= a.x && q.y > a.y0 && q.y <= a.y, `${id}: a point is off the graph`));
   assert.strictEqual(E.missing(p, rows), null);
   p.answers(h).forEach(w => near(w.from(K.fit(pts), { h, rows, read }), w.value, p.tol[0] / 100 * 0.8, id + ' ' + w.id));
@@ -32,6 +32,7 @@ test('modes: the loud notes give the speed', () => each('modes', h => {
   rows.forEach(o => { assert.ok(o.r[1] > E.NOTES[0] && o.r[1] < E.NOTES[1]); assert.strictEqual(E.loudNote(Object.assign({}, s, { f: o.r[1] }))[0], o.r[0]); });
   marked('modes', h, rows, h.level);
 }));
+test('modes: a loud note with nine quarter waves is still on the graph', () => { const a = P.modes.range([{ x: 9, y: 1180 }]); assert.ok(a.x > 9); assert.strictEqual(P.modes.range([{ x: 7, y: 900 }]).x, 8); });
 test('the set-up checks accept a correct set-up only', () => {
   const h = { t: 27.5, level: 61.3 };
   assert.deepStrictEqual([27.5, 28, 26, NaN].map(x => E.check(P.speed, h, {}, x)), [null, null, 'chkThermo', 'chkEmpty']);
@@ -39,3 +40,11 @@ test('the set-up checks accept a correct set-up only', () => {
   assert.deepStrictEqual([0, 0.1, -0.1, 1.2].map(shift => E.check(P.end, h, { shift })), [null, null, null, 'chkZero']);
 });
 test('saved work is plain data', () => { for (const id in P) { const s = P[id].setup(P[id].make(seeded(3))); assert.deepStrictEqual(JSON.parse(JSON.stringify(s)), s); } });
+
+test('a right calculation from any point on the line is accepted, a wrong one is not', () => {
+  const line = { m: 0.04, c: 0.06 }, rings = [{ x: 0, y: 0.06 }, { x: 100, y: 4.06 }], pts = [{ x: 30, y: 1.26 }, { x: 110, y: 4.46 }];
+  const low = E.fromZero(line, rings, pts), ok = m => E.agrees(m, [line.m, low.m], 0.015);
+  assert.ok(Math.abs(low.m - 1.26 / 30) < 1e-12);
+  assert.deepStrictEqual([0.04, 1.26 / 30, 4.06 / 100, 4.46 / 110, 0.045, 0.036].map(ok), [true, true, true, true, false, false]);
+  assert.strictEqual(E.fromZero({ m: 2, c: 0 }, rings, pts).m, 2);
+});

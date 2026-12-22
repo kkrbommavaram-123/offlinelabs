@@ -22,11 +22,12 @@
   const tidy = x => { const p = 10 ** Math.floor(Math.log10(x)); return [1, 2, 3, 4, 5, 6, 8, 10].map(m => m * p).find(v => v >= x * 0.999); };
   const G = m => 4 * Math.PI ** 2 / (m * 100);   // slope in s²/cm to g in m/s²
   const square = {   // T² against L
-    line: 'slope', cfg: 'vernier', free: ['top'],
+    line: 'slope', cfg: 'vernier', free: ['top'], tol: [5, 10],
     point: (r, d, n) => ({ x: r[0] + d / 2, y: (r[1] / n) ** 2 }),
     start: s => { s.top = 60; }
   };
 
+  // tol: percent errors for "good" and "fair". Counting one swing of 20 wrongly changes T by 5%, which must not pass as good timing.
   const PRACTICALS = {
     second: Object.assign({}, square, {
       need: 6, swings: 20, right: 1,
@@ -35,11 +36,11 @@
       range: pts => ({ x0: 0, x: 140, y0: 0, y: Math.max(6, up(Math.max(0, ...pts.map(p => p.y)), 1)), xl: 'L (cm)', yl: 'T² (s²)' }),
       answers: () => [
         { id: 'Ls', value: K.WORLDS.earth * 100 / Math.PI ** 2, unit: 'cm', digits: 1, from: L => L.m > 0 && (4 - L.c) / L.m },
-        { id: 'g', value: K.WORLDS.earth, unit: 'm/s²', digits: 2, from: L => L.m > 0 && G(L.m) }],
+        { id: 'g', value: K.WORLDS.earth, unit: 'm/s²', digits: 2, any: true, from: L => L.m > 0 && G(L.m) }],
       guess: () => 2
     }),
     mass: {
-      need: 5, swings: 20, right: 2, line: 'level', cfg: 'vernier', free: ['bob'],
+      need: 5, swings: 20, right: 2, line: 'level', cfg: 'vernier', free: ['bob'], tol: [2, 6],
       make: rnd => ({ d: between(rnd, 2.2, 3, 2), top: between(rnd, 50, 95, 0) }),
       setup: h => stand({ d: h.d, top: h.top, bob: 'wood' }),
       start: () => {},
@@ -48,7 +49,7 @@
       answers: h => [{ id: 'T', value: K.period(systemOf(stand({ d: h.d, top: h.top })), 0.05), unit: 's', digits: 2, from: L => L.c }]
     },
     damping: {
-      need: 7, right: 0, line: 'level', curve: true, cfg: 'zero', free: [], camera: true,
+      need: 7, right: 0, line: 'level', curve: true, cfg: 'zero', free: [], camera: true, tol: [5, 10],
       make: rnd => ({ d: 3, top: between(rnd, 70, 95, 0), loss: between(rnd, 0.007, 0.013, 4), shift: between(rnd, 1.2, 2.6, 1) * (rnd() < 0.5 ? -1 : 1) }),
       setup: h => stand({ d: h.d, top: h.top, bob: 'aluminium', loss: h.loss, shift: h.shift, ruler: true, angle: 6 }),
       start: s => { s.shift = 0; },
@@ -66,7 +67,7 @@
       make: rnd => ({ d: between(rnd, 1.8, 3, 2), world: ['moon', 'mars', 'venus', 'jupiter', 'titan'][Math.floor(rnd() * 5)] }),
       setup: h => stand({ d: h.d, world: h.world }),
       range: pts => ({ x0: 0, x: 140, y0: 0, y: tidy(Math.max(2, ...pts.map(p => p.y * 1.1))), xl: 'L (cm)', yl: 'T² (s²)' }),
-      answers: h => [{ id: 'g', value: K.WORLDS[h.world], unit: 'm/s²', digits: 2, from: L => L.m > 0 && G(L.m) }],
+      answers: h => [{ id: 'g', value: K.WORLDS[h.world], unit: 'm/s²', digits: 2, any: true, from: L => L.m > 0 && G(L.m) }],
       guess: () => 4
     })
   };
@@ -80,7 +81,15 @@
   const check = (p, h, s, read) => (p.cfg === 'zero' ? (Math.abs(s.shift) <= 0.1 + 1e-9 ? null : 'chkZero')
     : !(read > 0) ? 'chkEmpty' : Math.abs(read - h.d) <= 0.011 ? null : Math.abs(read - h.d * 10) <= 0.11 ? 'chkUnit' : 'chkVernier');
 
-  const api = { PRACTICALS, LOW, HIGH, stand, lengthOf, systemOf, massOf, watchOf, check, crossing };
+  /* "Any point on the line" gives the slope only when the line runs exactly through zero. This is the line from zero to its lowest
+     point in use (a ring or a reading), so an answer between the two was worked out correctly. */
+  function fromZero(L, rings, pts) {
+    const x = Math.min(...[...rings, ...pts].map(q => q.x).filter(v => v > 0 && L.m * v + L.c > 0));
+    return { m: L.m + L.c / x, c: 0 };
+  }
+  const agrees = (got, list, share) => { const own = list.filter(v => v > 0); return got >= Math.min(...own) * (1 - share) && got <= Math.max(...own) * (1 + share); };
+
+  const api = { PRACTICALS, fromZero, agrees, LOW, HIGH, stand, lengthOf, systemOf, massOf, watchOf, check, crossing };
   root.PendulumPracticals = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -42,6 +42,15 @@ const LOG = {
     await p.click('#btnGo'); await p.waitForTimeout(300); await p.click('#btnGo'); await log(p);
     assert.strictEqual(await p.evaluate(() => { window.dispatchEvent(new Event('pagehide')); return JSON.parse(history.state).work.exam.rows.length; }), 1, 'rates: the reading was not logged');
   },
+  electro: async p => {   // the clock runs as far as a reading needs, and the reading goes into the table
+    if (await p.locator('#live .bob-btn').count()) await p.locator('#live .bob-btn').last().click();
+    if (await p.evaluate(() => electro.state.set.kind !== 'cell')) {
+      await p.click('#btnGo'); await p.waitForTimeout(100); await p.evaluate(() => { const s = electro.state.set, K = electro.K; s.time = s.kind === 'distil' ? K.WARM + 300 : s.kind === 'crystal' ? K.startAt(s) + 5 : K.limit(s); }); await p.waitForTimeout(200);
+      if (await p.evaluate(() => electro.state.set.phase === 'running')) await p.click('#btnGo');
+    }
+    await log(p);
+    assert.strictEqual(await p.evaluate(() => { window.dispatchEvent(new Event('pagehide')); return JSON.parse(history.state).work.exam.rows.length; }), 1, 'electro: the reading was not logged');
+  },
   plants: async p => {   // the clock runs, to its end where it must, and the reading goes into the table
     if (await p.locator('#live .bob-btn').count()) await p.locator('#live .bob-btn').last().click();
     await p.click('#btnGo'); await p.waitForTimeout(100); await p.evaluate(() => { const s = plants.state.set; s.time = plants.K.limit(s) * (s.kind === 'light' || s.kind === 'seed' ? 1 : 0.3); }); await p.waitForTimeout(200);

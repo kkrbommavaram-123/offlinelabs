@@ -92,6 +92,16 @@ const icon = (r, s) => fs.readFileSync(path.join(__dirname, 'icon.svg'), 'utf8')
     await x.waitForTimeout(300);
     await x.locator('.bench-wrapper').screenshot({ path: path.join(src, 'img', 'rates.jpg'), type: 'jpeg', quality: 78 });
   }
+  // Electrolysis and separation: water split into two gases
+  {
+    const u = await b.newPage({ viewport: { width: 1290, height: 1000 }, deviceScaleFactor: 1.5 });
+    await u.goto(pathToFileURL(path.join(root, 'electro-lab', 'dist', 'electro-lab.html')).href + '#try-water');
+    await u.click('#btnGo'); await u.evaluate(() => { const s = electro.state.set; s.time = electro.K.limit(s) * 0.8; }); await u.waitForTimeout(400); await u.click('#btnGo');
+    await u.addStyleTag({ content: '.topbar,.toast{visibility:hidden}' });
+    await u.waitForTimeout(300);
+    await u.locator('.bench-wrapper').screenshot({ path: path.join(src, 'img', 'electro.jpg'), type: 'jpeg', quality: 78 });
+  }
+
   // Living plants: the lamp near the water plant
   {
     const u = await b.newPage({ viewport: { width: 1290, height: 1000 }, deviceScaleFactor: 1.5 });

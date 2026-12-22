@@ -22,7 +22,7 @@
       make: rnd => { const cr = pick(rnd, [1, 0.5, 0.2]); return { left: pick(rnd, ['zinc', 'iron', 'nickel']), cr, ask: pick(rnd, [0.2, 0.05, 0.01].filter(v => v !== cr)) }; },
       setup: h => bench({ left: h.left, cr: h.cr, cl: 1 }),
       point: (o, h) => ({ x: Math.log10(o.m / h.cr), y: o.r[0] }), range: (rows, h) => { const low = Math.floor((K.E0.copper - K.E0[h.left] - 0.045) * 20 + 1e-6) / 20; return { x0: -3, x: 1, y0: low, y: low + 0.2, xl: 'log₁₀(c₁ ÷ c₂)', yl: 'E (V)' }; },
-      answers: h => [{ id: 'e0', value: K.E0.copper - K.E0[h.left], unit: 'V', digits: 2, from: L => L.c }, { id: 'step', value: K.STEP * 500, unit: 'mV', digits: 0, tol: [12, 24], from: L => -1000 * L.m }], guess: () => 1.1, unit: 'V'
+      answers: h => [{ id: 'e0', value: K.E0.copper - K.E0[h.left], unit: 'V', digits: 2, from: L => L.c }, { id: 'step', value: K.STEP * 500, unit: 'mV', digits: 1, tol: [12, 24], from: L => -1000 * L.m }], guess: () => 1.1, unit: 'V'
     },
     plate: {
       kind: 'plate', field: 'mins', list: PLATE, inputs: ['mass'], need: 5, right: 0, cfg: 'ammeter', tol: [4, 8], read: [0.003], run: 'end', line: 'start',

@@ -11,7 +11,7 @@
   const state = { lang: I18N.saved(STR), mode: 'explore', set: null, exploreSet: null, exam: null, curves: [] };
 
   // ---------- text ----------
-  const t = (key, vars) => I18N.text(STR, state.lang, key, vars).replace(/(\d) (?=(?:mm|cm|min|mL|mol|mV|kg|°C|g|s|V|A|C|L)(?![A-Za-z]))/g, '$1\u00a0').replace(/ ÷ /g, '\u00a0÷\u00a0').replace(/([₀-₉]) − (?=[a-z])/g, '$1\u00a0−\u00a0');   // a number stays on one line with its unit, and a short formula stays whole
+  const t = (key, vars) => I18N.text(STR, state.lang, key, vars).replace(/(\d) (?=(?:mm|cm|min|mL|mol|mV|kg|°C|g|s|V|A|C|L)(?![A-Za-z]))/g, '$1\u00a0').replace(/ ÷ /g, '\u00a0÷\u00a0').replace(/([₀-₉]) − (?=[A-Za-z])/g, '$1\u00a0−\u00a0');   // a number stays on one line with its unit, and a short formula stays whole
   const big = s => s.charAt(0).toLocaleUpperCase(state.lang) + s.slice(1);   // the first word of an option
   const iso = s => I18N.isolate(s, state.lang);
   const tie = s => String(s).replace(/(\d|g) (?=[°A-Za-z])/g, '$1\u00a0');   // a number stays on one line with its unit
@@ -294,7 +294,7 @@
   }
   function lineOf(L) { if (L.length < 2) return { m: 0, c: L[0].y, x: L[0].x, y: L[0].y }; if (prac().line === 'curve') { const [p, q] = L[0].x <= L[1].x ? L : [L[1], L[0]]; return { m: 0, c: 0, x1: p.x, y1: p.y, x2: q.x, y2: q.y }; } const m = (L[1].y - L[0].y) / (L[1].x - L[0].x); return { m, c: L[0].y - m * L[0].x, x: L[0].x }; }
   function renderLineInfo() {
-    const L = state.exam.line, [p, q] = { cell: [2, 3], plate: [0, 3], water: [0, 1], distil: [1, 1], crystal: [1, 1] }[state.exam.id], pair = w => ltr('(' + w.x.toFixed(p).replace('-', '−') + ', ' + w.y.toFixed(q) + ')');
+    const L = state.exam.line, [p, q] = { cell: [2, 3], plate: [0, 3], water: [0, 1], distil: [1, 1], crystal: [1, 1] }[state.exam.id], pair = w => ltr('(' + w.x.toFixed(p).replace('-', '−') + ',\u00a0' + w.y.toFixed(q) + ')');
     dom.lineInfo.textContent = !L ? '' : L.length > 1 ? t('linePoints', { a: pair(L[0]), b: pair(L[1]) }) : t('lineJump', { a: pair(L[0]) });
   }
 

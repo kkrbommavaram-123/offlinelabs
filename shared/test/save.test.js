@@ -33,6 +33,8 @@ test('a reload opens this tab\'s own work', () => {
 test('a new visit opens started work, unless a link asks for another practical', () => {
   const kept = { id: 'a', run: 1, at: 10, begun: true };
   assert.strictEqual(choose(null, kept, null), kept);
+  const test = { id: 'a', begun: false, work: { exam: { test: {} } } };
+  assert.strictEqual(choose(null, test, 'b'), test);                                    // a teacher's test is not put aside for a link to another practical
   assert.strictEqual(choose(null, kept, 'a'), kept);
   assert.strictEqual(choose(null, kept, 'b'), null);
   assert.strictEqual(choose(null, Object.assign({}, kept, { begun: false }), null), null);

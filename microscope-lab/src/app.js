@@ -138,7 +138,7 @@
     if (kind() === 'count') { mark(q, 12 / D.unit(scene, o)); return; }
     if (exam()) return;
     const part = sharp() ? state.bench.set.partAt(q.x, q.y) : 'blurred';
-    state.pin = { x: q.x, y: q.y, text: t(/^cls/.test(part) ? part : 'part.' + (part || 'empty')) };
+    state.pin = { x: q.x, y: q.y, part, text: t(/^cls/.test(part) ? part : 'part.' + (part || 'empty')) };
     dom.hint.textContent = state.pin.text + '. ' + t('hintExplore');
     wake();
   }
@@ -660,6 +660,27 @@
     again() { newExam(state.exam.id); everything(); toast(t('toastNew')); }
   });
   if (wanted && !opened) setMode('exam', wanted);
+
+  // ---------- Discover: puzzles for ages 9 to 14 (shared/discover.js) ----------
+  function openScope(d) {   // the slide itself is drawn again from its name
+    state.slide = d.slide; state.opts = d.opts; state.own = null; loadSlide();
+    Object.assign(state.bench, d.bench, { set: state.bench.set });
+    everything();
+  }
+  function putSlide(slide, opts, bench) { openScope({ slide, opts: Object.assign({}, state.opts, opts), bench: {} }); const b = state.bench; Object.assign(b, bench); b.coarse += 200; everything(); }
+  const tapped = (say, ...parts) => (state.pin && parts.includes(state.pin.part) ? null : say);
+  const PUZZLES = [
+    { id: 'letter', hide: '#btnFocus', set: () => putSlide('letter', {}, { x: 2300, y: -1500, obj: 1 }), check: () => (Math.hypot(state.bench.x, state.bench.y) > 550 ? 'd.letter.away' : sharp() ? null : 'd.letter.blur') },
+    { id: 'nucleus', set: () => putSlide('onion'), check: () => tapped('d.nucleus.no', 'nucleus') },
+    { id: 'animal', mix: ['cheek', 'onion', 'rhoeo'], set: id => putSlide(id, { sugar: 0 }), tested: sharp },
+    { id: 'split', set: () => putSlide('root', { mix: [0.72, 0.08, 0.05, 0.09, 0.06] }), check: () => tapped('d.split.no', 'cls.ana', 'cls.telo') }
+  ];
+  window.OfflineDiscover.start({
+    name: 'microscope', t, puzzles: PUZZLES, hide: '#panelParts, #panelPlot, #panelBook, #readouts, #btnShot',
+    explore: () => { if (exam()) setMode('explore'); }, open: openScope,
+    pack: () => ({ slide: state.slide, opts: state.opts, bench: Object.assign({}, state.own, { set: undefined }) })
+  });
+
   new ResizeObserver(resize).observe(dom.bench);
   new ResizeObserver(() => drawPlot()).observe(dom.panelPlot);
   if (document.fonts && document.fonts.load) document.fonts.load('600 14px "OL Barlow"').then(resize, () => {});

@@ -6,7 +6,7 @@ const read = f => fs.readFileSync(path.join(__dirname, 'src', f), 'utf8');
 
 module.exports = function pages(strings, { labels }) {
   const EN = strings.en;
-  const { labs, subjects, young } = JSON.parse(read('catalog.json'));
+  const { labs, subjects, young, puzzles } = JSON.parse(read('catalog.json'));
   const chalk = JSON.parse(read('chalk.json'));
   const tracks = fs.readdirSync(path.join(__dirname, 'src', 'tracks')).filter(f => f.endsWith('.json')).sort()
     .map(f => JSON.parse(read('tracks/' + f)));
@@ -136,6 +136,7 @@ ${board(planned, 'labs.planned', 'labs.plannedText')}
     title: 'title.young', path: '/young/', desc: 'young.lead',
     main: head('young.title', 'young.lead') + `<section class="band"><div class="wrap">
 ${young.filter(y => labs[y.lab].ready).map(y => feature(y.lab) + group('young.activities', y.activities.map(([id, hash]) => row('young.' + id, y.lab, `young.${id}.text`, 'btn.openLab', hash)))).join('')}
+<section class="group" id="puzzles">${el('h2', 'young.puzzles')}${el('p', 'young.puzzles.text')}<ol class="rows">${puzzles.map(([id, first]) => row('lab.' + id, id, 'puzzle.' + id, 'btn.openLab', '#discover-' + first)).join('')}</ol></section>
 <div class="prose">${el('h2', 'young.how')}<ul>${['young.how1', 'young.how2', 'young.how3', 'young.how4'].map(k => el('li', k)).join('')}</ul>${el('p', 'young.source', 'class="small"')}${el('p', 'young.source2', 'class="small"')}${el('p', 'young.source3', 'class="small"')}${el('p', 'young.source4', 'class="small"')}</div>
 </div></section>` + board(young.map(y => y.lab).filter(id => !labs[id].ready), 'young.planned', 'labs.plannedText')
   });

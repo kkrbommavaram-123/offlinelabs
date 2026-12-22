@@ -4,7 +4,8 @@ const fs = require('fs');
 const path = require('path');
 const read = f => fs.readFileSync(path.join(__dirname, 'src', f), 'utf8');
 
-module.exports = function pages(strings, { labels }) {
+// bundle: true makes the pages for Kiwix and the start page of the ZIP, where there is nothing to download or install.
+module.exports = function pages(strings, { labels, bundle }) {
   const EN = strings.en;
   const { labs, subjects, young, puzzles } = JSON.parse(read('catalog.json'));
   const chalk = JSON.parse(read('chalk.json'));
@@ -31,7 +32,7 @@ module.exports = function pages(strings, { labels }) {
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>${say(title)}</title>
-  ${noindex ? '<meta name="robots" content="noindex" />' : `<meta name="description" content="${say(desc)}" />
+  ${bundle ? '' : noindex ? '<meta name="robots" content="noindex" />' : `<meta name="description" content="${say(desc)}" />
   <link rel="canonical" href="https://offlinelabs.org${url}" />
   <meta property="og:title" content="${say(title)}" />
   <meta property="og:description" content="${say(desc)}" />
@@ -39,10 +40,8 @@ module.exports = function pages(strings, { labels }) {
   <meta property="og:image" content="https://offlinelabs.org/img/share.jpg" />
   <meta name="twitter:card" content="summary_large_image" />`}
   <meta name="theme-color" content="#ffd772" />
-  <link rel="manifest" href="/manifest.webmanifest" />
-  <link rel="icon" href="/icons/favicon-48.png" sizes="48x48" />
-  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
-  <link rel="stylesheet" href="/site.css" />
+${bundle ? '' : '  <link rel="manifest" href="/manifest.webmanifest" />\n'}  <link rel="icon" href="/icons/favicon-48.png" sizes="48x48" />
+${bundle ? '' : '  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />\n'}  <link rel="stylesheet" href="/site.css" />
   <script src="/i18n.js"></script>
 </head>
 <body>
@@ -65,7 +64,7 @@ ${main}
   }
 
   const head = (title, lead) => `<div class="head"><div class="wrap">${el('h1', title)}${lead ? el('p', lead) : ''}</div></div>`;
-  const download = id => `<a class="btn" href="${lab(id).file}" download data-i18n="btn.download">${say('btn.download')}</a>`;
+  const download = id => bundle ? '' : `<a class="btn" href="${lab(id).file}" download data-i18n="btn.download">${say('btn.download')}</a>`;
   // One topic or practical. Only a lab marked "ready" in catalog.json gets a link.
   function row(title, labId, text, action, hash = '') {
     const l = lab(labId);
@@ -97,17 +96,19 @@ ${main}
   const steps = keys => `<ol class="steps">${keys.map(k => `<li>${el('span', k)}</li>`).join('')}</ol>`;
   const nameList = keys => keys.map(k => el('span', k)).join(' · ');
 
+  const allLabs = '<a class="btn" href="/download/offlinelabs-all-labs.zip" download data-i18n="btn.downloadAll">' + say('btn.downloadAll') + '</a>';
   const home = page({
     title: 'title.home', path: '/', desc: 'hero.lead',
     scripts: '<script src="/hero.js"></script>',
     main: `<section class="hero"><div class="wrap">
   <div class="say">${el('h1', 'hero.title')}${el('p', 'hero.lead', 'class="lead"')}
     <div class="btns">${el('a', 'hero.open', 'class="btn main" href="/titration/"')}${download('titration')}
-    ${el('button', 'btn.install', 'class="btn" type="button" data-install hidden')}</div>
+    ${bundle ? '' : el('button', 'btn.install', 'class="btn" type="button" data-install hidden')}</div>
     ${el('p', 'hero.note', 'class="note"')}</div>
   <div class="scene">${scene()}${el('button', 'hero.again', 'class="btn again" id="again" type="button"')}</div>
 </div></section>
 <section class="band"><div class="wrap">${el('h2', 'labs.title')}
+  ${bundle ? '' : `<p class="all">${el('span', 'offline.all1')} ${allLabs}</p>`}
   ${ready.map(feature).join('')}
 </div></section>
 ${board(planned, 'labs.planned', 'labs.plannedText')}
@@ -119,10 +120,12 @@ ${board(planned, 'labs.planned', 'labs.plannedText')}
     <a class="path gold" href="/young/">${el('h3', 'young.title')}${el('p', 'paths.young.text')}<span class="list">${nameList(young.map(y => 'lab.' + y.lab))}</span></a>
   </div>${el('p', 'paths.more')}
 </div></section>
-<section class="band offline"><div class="wrap">${el('h2', 'offline.title')}<div class="two">
+${bundle ? '' : `<section class="band offline"><div class="wrap">${el('h2', 'offline.title')}<div class="two">
   <div>${el('h3', 'offline.phone')}${steps(['offline.phone1', 'offline.phone2', 'offline.phone3'])}</div>
-  <div>${el('h3', 'offline.class')}${steps(['offline.class1', 'offline.class2', 'offline.class3'])}</div>
-</div></div></section>`
+  <div>${el('h3', 'offline.class')}${steps(['offline.class1', 'offline.class2', 'offline.class3'])}${el('p', 'offline.whatsapp', 'class="tip"')}</div>
+  <div>${el('h3', 'offline.all')}${steps(['offline.all1', 'offline.all2', 'offline.all3'])}<div class="btns">${allLabs}</div></div>
+  <div>${el('h3', 'offline.kiwix')}${steps(['offline.kiwix1', 'offline.kiwix2', 'offline.kiwix3'])}<div class="btns"><a class="btn" href="/download/offlinelabs.zim" download data-i18n="btn.downloadKiwix">${say('btn.downloadKiwix')}</a></div></div>
+</div></div></section>`}`
   });
 
   const topics = page({
@@ -180,6 +183,7 @@ ${el('h2', 'about.balance')}<ul>${['about.balance1', 'about.balance2', 'about.ba
 ${el('h2', 'about.sky')}<ul>${['about.sky1', 'about.sky2', 'about.sky3'].map(k => el('li', k)).join('')}</ul>
 ${el('h2', 'about.chance')}<ul>${['about.chance1', 'about.chance2', 'about.chance3'].map(k => el('li', k)).join('')}</ul>
 ${el('h2', 'about.limits')}${el('p', 'about.limits1')}${el('p', 'about.limits2')}
+${el('h2', 'about.licence')}${el('p', 'about.licence1')}
 ${el('h2', 'about.privacy')}${el('p', 'about.privacy1')}${el('p', 'about.privacy2')}</div></div>`
   });
 
@@ -190,5 +194,35 @@ ${el('h2', 'about.privacy')}${el('p', 'about.privacy1')}${el('p', 'about.privacy
 
   const out = { '/': home, '/young/': kids, '/topics/': topics, '/tracks/': boards, '/about/': about };
   tracks.forEach(t => { out[trackUrl(t)] = track(t); });
-  return { pages: out, notFound, readyLabs: ready.map(id => labs[id].url) };
+  // The start page of the ZIP: one file that needs nothing beside it except the labs it links to.
+  const start = (fileOf, teachersFile) => {
+    const inSubject = s => ready.filter(id => !young.some(y => y.lab === id) && s === (subjects.find(x => x.topics.some(t => t[1] === id)) || subjects[0]).id);
+    const kidsLabs = ready.filter(id => young.some(y => y.lab === id)), keys = new Set(['nav.language']);
+    const text = (tag, key, attrs) => { keys.add(key); return el(tag, key, attrs); };
+    const rows = ids => `<ol class="rows">${ids.map(id => `<li class="row on"><div>${text('h3', 'lab.' + id)}${text('p', `lab.${id}.text`)}</div>${text('a', 'btn.openLab', `class="btn main" href="${fileOf(id)}"`)}</li>`).join('')}</ol>`;
+    const section = (heading, ids) => (ids.length ? `<section class="group">${text('h2', heading)}${rows(ids)}</section>` : '');
+    const main = `<div class="head"><div class="wrap">${text('h1', 'start.title')}${text('p', 'start.lead')}</div></div>
+<div class="band"><div class="wrap">${subjects.map(s => section('subject.' + s.id, inSubject(s.id))).join('')}${section('young.title', kidsLabs)}<a class="path" href="${teachersFile}">${text('h3', 'teach.title')}${text('p', 'teach.text')}</a></div></div>`;
+    keys.add('title.home');
+    const own = Object.fromEntries(Object.keys(strings).map(code => [code, Object.fromEntries([...keys].map(k => [k, strings[code][k]]))]));
+    const css = read('site.css').replace(/@font-face \{.*\}\n/g, '');
+    return `<!DOCTYPE html>
+<html lang="en" data-title="title.home">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${say('title.home')}</title>
+  <style>${css}</style>
+</head>
+<body>
+  <header class="top"><div class="wrap"><span class="logo"><bdi>Offline Labs</bdi></span>
+    <select id="langSelect" data-i18n-label="nav.language" aria-label="${say('nav.language')}"><option>English</option></select></div></header>
+  <main>${main}</main>
+  <script>${fs.readFileSync(path.join(__dirname, '..', 'shared', 'i18n.js'), 'utf8')}window.SITE_STRINGS = ${JSON.stringify(own).replace(/</g, '\\u003c')};
+${read('site.js')}</script>
+</body>
+</html>
+`;
+  };
+  return { pages: out, start, notFound, readyLabs: ready.map(id => labs[id].url) };
 };

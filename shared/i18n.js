@@ -60,11 +60,22 @@
     document.querySelectorAll('[data-i18n-label]').forEach(n => { n.setAttribute('aria-label', text(strings, code, n.getAttribute('data-i18n-label'))); });
   }
 
-  // Fills a <select> with the languages that `strings` has, in LANGS order.
+  // Fills a <select> with the languages that `strings` has: the chosen one first, the rest in LANGS order.
+  // A Mac opens the list with the chosen line level with the button. The button is at the top of the page,
+  // so any line above the chosen one would be off the screen.
   function menu(select, strings, code) {
-    select.textContent = '';
-    LANGS.forEach(l => { if (strings[l.code]) select.appendChild(new Option(l.name, l.code)); });
-    select.value = code;
+    const fill = chosen => {
+      select.textContent = '';
+      LANGS.filter(l => strings[l.code]).sort((a, b) => (b.code === chosen) - (a.code === chosen))
+        .forEach(l => select.appendChild(new Option(l.name, l.code)));
+      select.value = chosen;
+    };
+    fill(code);
+    // Sorted again just before the list opens, not on every change: on Windows and Linux the arrow keys
+    // change the language while the list is closed, and a moving list would trap them between two languages.
+    const sort = () => { if (select.options[0].value !== select.value) fill(select.value); };
+    ['mousedown', 'focus'].forEach(e => select.addEventListener(e, sort));
+    select.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') sort(); });
   }
 
   const api = { LANGS, DEFAULT, KEY, info, saved, save, isolate, text, plain, apply, menu };

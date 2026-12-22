@@ -45,19 +45,6 @@ img, svg { display: block; max-width: 100%; }
 .top nav a:hover { background: rgba(255,255,255,.45); }
 .top nav a[aria-current] { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 7px; text-decoration-color: var(--magenta); }
 .top select { font: 600 16px var(--sans); color: var(--ink); min-height: 46px; padding-inline: 12px; border: 2px solid var(--ink); border-radius: 12px; background: transparent; cursor: pointer; max-width: 150px; }
-/* Language menu on computers: the page draws the list, below the button, so every language is in view.
-   A Mac's own menu lines the current language up with the button and pushes the first ones off the screen.
-   Phones and older browsers keep their own list. */
-@media (hover: hover) and (pointer: fine) {
-  @supports (appearance: base-select) {
-    .top select, .top select::picker(select) { appearance: base-select; }
-    .top select { align-items: center; justify-content: space-between; min-width: 124px; }
-    .top select::picker(select) { margin-block: 6px; padding: 6px; border: 1px solid var(--line); border-radius: 12px; background: #fff; color: var(--ink); box-shadow: 0 10px 28px rgba(8,63,75,.24); }
-    .top select option { min-height: 40px; padding: 4px 12px; border-radius: 8px; font-weight: 600; }
-    .top select option:hover, .top select option:focus-visible { background: var(--cream, #fdf1cd); outline: 0; }
-    .top select option:checked { color: var(--magenta); }
-  }
-}
 
 /* Hero: the wall, dado and desk run the full width behind the drawing, at the drawing's own scale */
 .hero { --sh: min(50vw, 640px); background:

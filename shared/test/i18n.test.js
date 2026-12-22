@@ -35,3 +35,20 @@ test('in every Arabic text the marks are paired, never nested, and hold balanced
     }
   }
 });
+
+test('when the language menu opens, the chosen language is first and every other one follows', () => {
+  const on = {}, had = globalThis.Option;
+  globalThis.Option = function (text, value) { this.text = text; this.value = value; };
+  try {
+    const select = { options: [], value: '', set textContent(v) { this.options = []; }, appendChild(o) { this.options.push(o); }, addEventListener(e, f) { on[e] = f; } };
+    const all = I.LANGS.map(l => l.code), strings = Object.fromEntries(all.map(c => [c, {}]));
+    const first = c => [c, ...all.filter(x => x !== c)], now = () => select.options.map(o => o.value);
+    I.menu(select, strings, 'ar');
+    assert.deepStrictEqual(now(), first('ar'));
+    for (const open of [() => on.mousedown({}), () => on.focus({}), () => on.keydown({ key: ' ' }), () => on.keydown({ key: 'Enter' })]) {
+      for (const c of all) { select.value = c; open(); assert.deepStrictEqual(now(), first(c)); assert.strictEqual(select.value, c); }
+    }
+    select.value = 'hi'; const before = now(); on.keydown({ key: 'ArrowDown' });
+    assert.deepStrictEqual(now(), before, 'arrow keys on a closed menu must not move the list');
+  } finally { globalThis.Option = had; }
+});

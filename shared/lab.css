@@ -195,5 +195,6 @@
       .feedback-grid strong { font-size: 19px; }
       #plotCanvas { height: 280px; }
     }
+    @media (max-width: 480px) { .eye-row { grid-template-columns: auto minmax(0, 1fr) auto; row-gap: 0; } .eye-row .flow-label { grid-column: 1 / -1; } }  /* phones: the slider needs the width */
     @media (max-width: 360px) { .mode-tab { flex: 1 1 auto; padding-inline: 1px; font-size: 13px; } .lang-select { padding-inline: 8px; } }  /* small phones: long mode names */
     @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

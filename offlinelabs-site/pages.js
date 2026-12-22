@@ -136,7 +136,7 @@ ${board(planned, 'labs.planned', 'labs.plannedText')}
     title: 'title.young', path: '/young/', desc: 'young.lead',
     main: head('young.title', 'young.lead') + `<section class="band"><div class="wrap">
 ${young.filter(y => labs[y.lab].ready).map(y => feature(y.lab) + group('young.activities', y.activities.map(([id, hash]) => row('young.' + id, y.lab, `young.${id}.text`, 'btn.openLab', hash)))).join('')}
-<div class="prose">${el('h2', 'young.how')}<ul>${['young.how1', 'young.how2', 'young.how3', 'young.how4'].map(k => el('li', k)).join('')}</ul>${el('p', 'young.source', 'class="small"')}${el('p', 'young.source2', 'class="small"')}${el('p', 'young.source3', 'class="small"')}</div>
+<div class="prose">${el('h2', 'young.how')}<ul>${['young.how1', 'young.how2', 'young.how3', 'young.how4'].map(k => el('li', k)).join('')}</ul>${el('p', 'young.source', 'class="small"')}${el('p', 'young.source2', 'class="small"')}${el('p', 'young.source3', 'class="small"')}${el('p', 'young.source4', 'class="small"')}</div>
 </div></section>` + board(young.map(y => y.lab).filter(id => !labs[id].ready), 'young.planned', 'labs.plannedText')
   });
 
@@ -162,6 +162,7 @@ ${el('h2', 'about.testtube')}<ul>${['about.testtube1', 'about.testtube2', 'about
 ${el('h2', 'about.kitchen')}<ul>${['about.kitchen1', 'about.kitchen2', 'about.kitchen3'].map(k => el('li', k)).join('')}</ul>
 ${el('h2', 'about.balance')}<ul>${['about.balance1', 'about.balance2', 'about.balance3'].map(k => el('li', k)).join('')}</ul>
 ${el('h2', 'about.sky')}<ul>${['about.sky1', 'about.sky2', 'about.sky3'].map(k => el('li', k)).join('')}</ul>
+${el('h2', 'about.chance')}<ul>${['about.chance1', 'about.chance2', 'about.chance3'].map(k => el('li', k)).join('')}</ul>
 ${el('h2', 'about.limits')}${el('p', 'about.limits1')}${el('p', 'about.limits2')}
 ${el('h2', 'about.privacy')}${el('p', 'about.privacy1')}</div></div>`
   });

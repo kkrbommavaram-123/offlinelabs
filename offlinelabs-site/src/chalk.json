@@ -1,4 +1,3 @@
 {
-  "rates": "<path d='M58 22h84M66 22v78q0 10 10 10h48q10 0 10-10V22M66 54q17-7 34 0t34 0'/><path class='p' d='M86 72l28 26M114 72L86 98'/><circle class='y' cx='176' cy='36' r='20'/><path class='y' d='M176 24v12l8 6M172 11h8'/><path d='M40 118h122'/>",
-  "chance": "<path d='M24 12v104h108'/><path class='y' d='M34 100l22-18 22-8 22-22 24-14'/><path d='M34 100h.1M56 82h.1M78 74h.1M100 52h.1'/><rect class='p' x='150' y='66' width='46' height='46' rx='8'/><path class='p' d='M162 78h.1M184 100h.1M173 89h.1'/><circle cx='172' cy='34' r='18'/><path d='M166 34h12'/>"
+  "rates": "<path d='M58 22h84M66 22v78q0 10 10 10h48q10 0 10-10V22M66 54q17-7 34 0t34 0'/><path class='p' d='M86 72l28 26M114 72L86 98'/><circle class='y' cx='176' cy='36' r='20'/><path class='y' d='M176 24v12l8 6M172 11h8'/><path d='M40 118h122'/>"
 }

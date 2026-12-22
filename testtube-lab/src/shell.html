@@ -21,7 +21,7 @@
     #btnDrop { flex-direction: column; gap: 0; } #btnDrop small { font-size: 13px; font-weight: 500; line-height: 1.2; }
     .shelf { display: flex; gap: 8px; overflow-x: auto; margin-inline: -18px; padding: 4px 18px 8px; scroll-snap-type: x proximity; scrollbar-width: thin; }
     .bottle { flex: 0 0 92px; scroll-snap-align: center; border: 1.5px solid var(--line-strong); background: #fff; border-radius: 14px; padding: 7px 4px 8px; cursor: pointer; font-size: 13px; line-height: 1.25; font-weight: 600; display: flex; flex-direction: column; align-items: center; gap: 3px; overflow-wrap: anywhere; }
-    .bottle.kmno4 { flex-basis: 136px; } .bottle.hcl { flex-basis: 104px; }
+    :lang(ta) .bottle, :lang(te) .bottle { flex-basis: 112px; } .bottle.kmno4 { flex-basis: 136px; } .bottle.hcl { flex-basis: 104px; }
     .bottle svg { width: 34px; height: 46px; display: block; }
     .bottle b { font: 600 16px/1.2 var(--num); color: var(--peacock); white-space: nowrap; direction: ltr; }
     .bottle[aria-pressed="true"] { border-color: var(--magenta); box-shadow: inset 0 0 0 1.5px var(--magenta); }
@@ -52,6 +52,7 @@
     .try:hover { background: #f3f8f8; } .try b { display: block; font-weight: 600; } .try i { font-style: normal; font-weight: 600; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--peacock); color: #fff; } .try.ok i { background: #1b7a45; }
     .kit i { width: 24px; height: 8px; border-radius: 4px; }
     .chips { display: flex; flex-wrap: wrap; gap: 8px; } .chips .btn { flex: 0 1 auto; min-height: 44px; padding: 8px 14px; font-size: 15px; font-weight: 500; } .chips .btn[aria-pressed="true"] { background: var(--peacock); border-color: var(--peacock); color: #fff; }
+    .brand-icon { direction: ltr; unicode-bidi: isolate; }
     .schematic { border-radius: 14px; overflow: hidden; direction: ltr; } .schematic svg { display: block; width: 100%; }
     .check-bad { background: var(--warn-soft); color: var(--warn); border-radius: 12px; padding: 12px 14px; font-weight: 600; font-size: 15px; } .check-bad:empty { display: none; }
     #st2 + #st3 + #records, #after2, #after3 { margin-top: 14px; }
@@ -212,6 +213,9 @@
   </script>
   <script>
 /*@PACK@*/
+  </script>
+  <script>
+/*@SQUEEZE@*/
   </script>
   <script>
 /*@SAVE@*/

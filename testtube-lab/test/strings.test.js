@@ -6,7 +6,8 @@ const path = require('node:path');
 const K = require('../src/kernel.js');
 const D = require('../src/draw.js');
 const src = f => fs.readFileSync(path.join(__dirname, '../src', f), 'utf8');
-const EN = JSON.parse(src('strings.json')).en, app = src('app.js'), shell = src('shell.html');
+const S = JSON.parse(src('strings.json')), I18N = require('../../shared/i18n.js'), E = require('../src/practicals.js');
+const EN = S.en, app = src('app.js'), shell = src('shell.html');
 const need = (k, why) => assert.ok(EN[k] && EN[k].trim(), 'no text for ' + k + ' (' + why + ')');
 
 test('labels in the page and fixed keys in the code', () => {
@@ -30,4 +31,30 @@ test('everything a tube can show can be drawn and named', () => {
   }
   colours.forEach(c => { need('c.' + c, 'solid'); assert.ok(D.SOLID[c], 'no paint for ' + c); });
   forms.forEach(f => assert.ok(D.FORM[f], f)); liquids.forEach(l => assert.ok(D.LIQUID[l], l));
+});
+
+const holes = s => (s.match(/\{\w+\}/g) || []).sort().join(), digits = s => (s.match(/\d+/g) || []).sort().join(' ');
+test('every language is complete and matches English', () => {
+  assert.deepStrictEqual(Object.keys(S).sort(), I18N.LANGS.map(l => l.code).sort());
+  for (const code in S) {
+    assert.deepStrictEqual(Object.keys(S[code]), Object.keys(EN), code + ' keys');
+    for (const k in EN) {
+      assert.ok(S[code][k].trim(), code + '.' + k + ' is empty');
+      assert.strictEqual(holes(S[code][k]), holes(EN[k]), code + '.' + k + ' placeholders'); assert.strictEqual(digits(S[code][k]), digits(EN[k]), code + '.' + k + ' numbers');
+      if (code !== 'en' && !/^(salt|actDrops|doing|no)$/.test(k)) assert.ok(S[code][k] !== EN[k] || /^(i\.(NO3|SO4|CO3|SO3|Al|Cr|Li|Zn)|c\.(violet|cream|orange)|q\.salt\.0|colTube|ansGas|takeGas|lblGas|lblSolid|actFoil)$/.test(k) && /^(es|fr|pt|sw)$/.test(code), code + '.' + k + ' is still English: ' + EN[k]);
+    }
+  }
+});
+test('things that must look different have different names in every language', () => {
+  for (const code in S) {
+    const t = S[code], unlike = keys => { const v = keys.map(k => t[k]); v.forEach((x, i) => assert.strictEqual(v.indexOf(x), i, code + ': ' + keys[i] + ' and ' + keys[v.indexOf(x)] + ' are both ' + x)); };
+    unlike(E.ALL.map(k => 'o.' + k)); unlike(Object.keys(t).filter(k => k.startsWith('c.'))); unlike(Object.keys(t).filter(k => /^b\./.test(k))); unlike(Object.keys(K.PROBES).map(p => 'p.' + p));
+    unlike(Object.keys(t).filter(k => /^i\./.test(k))); unlike(K.GASES.map(g => 'gs.' + g)); unlike(Object.keys(K.FOODS).map(f => 'fd.' + f)); unlike(K.FOOD_TESTS.concat('nothing').map(n => 'n.' + n)); unlike(Object.keys(E.PRACTICALS).map(p => 'p.' + p));
+    for (const p in E.PRACTICALS) unlike([0, 1, 2].map(i => 'q.' + p + '.' + i));
+  }
+});
+test('no text is left over', () => {
+  const code = app + shell + src('practicals.js') + src('kernel.js') + src('draw.js');
+  for (const k in EN) if (!/\./.test(k)) assert.ok(code.includes("'" + k + "'") || code.includes('"' + k + '"'), k + ' is never used');
+  for (const k in EN) if (/^(help|slip|cfg)\./.test(k)) assert.ok(code.includes(k) || code.includes(k.replace(/^\w+\./, '')), k + ' is never used');
 });

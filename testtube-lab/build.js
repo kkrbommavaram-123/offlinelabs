@@ -4,9 +4,12 @@
 const fs = require('fs');
 const path = require('path');
 const { pack } = require('../shared/pack.js');
+const { squeeze } = require('../shared/squeeze.js');
 const r = f => fs.readFileSync(path.join(__dirname, f), 'utf8');
 const flat = text => text.replace(/^[ \t]+/gm, '');
-const strings = JSON.stringify(pack(JSON.parse(r('src/strings.json'))), null, 1).replace(/<\//g, '<\\/');
+const packed = pack(JSON.parse(r('src/strings.json')));
+packed.packed = squeeze(packed.packed);   // this lab has more than twice the text of the others
+const strings = JSON.stringify(packed, null, 1).replace(/<\//g, '<\\/');
 const font = fs.readFileSync(path.join(__dirname, '../shared/fonts/barlow-semi-condensed-600.woff2')).toString('base64');
 const html = flat(r('src/shell.html')
   .replace('<body>', () => '<body>\n' + r('../shared/noscript.html'))
@@ -15,6 +18,7 @@ const html = flat(r('src/shell.html')
   .replace('@STRINGS@', () => strings)
   .replace('/*@I18N@*/', () => r('../shared/i18n.js'))
   .replace('/*@PACK@*/', () => r('../shared/pack.js'))
+  .replace('/*@SQUEEZE@*/', () => r('../shared/squeeze.js'))
   .replace('/*@SAVE@*/', () => r('../shared/save.js'))
   .replace('/*@KERNEL@*/', () => r('src/kernel.js'))
   .replace('/*@PRACTICALS@*/', () => r('src/practicals.js'))

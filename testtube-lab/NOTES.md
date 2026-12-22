@@ -2,7 +2,7 @@
 
 `node testtube-lab/build.js` makes `dist/testtube-lab.html` (one offline file). `node --test testtube-lab/test/*.test.js` runs the tests.
 
-The open shelf and all six practicals work, in English only: name the positive ion, name the negative ion, find the salt, flame colours, name the gas, what is in this food. The other nine languages are still to come. The lab is not on the site yet.
+The open shelf and all six practicals work, in ten languages: name the positive ion, name the negative ion, find the salt, flame colours, name the gas, what is in this food.
 
 - `src/kernel.js`: bottles, salts, what is dissolved, what is solid, gases, flames and foods. No page code and no text: it returns keys such as `lightBlue`.
 - `src/draw.js`: the pictures. The card behind the tube is half black and half white, because white solids show on black and pale colours on white.
@@ -58,3 +58,7 @@ A card in Explore Mode (`TRIES` in `src/app.js`). A tap takes the salt into an e
 - In real food tests the colour of the food can hide a result. Here the samples are pale, except milk and orange juice.
 - Ammonium nitrate is on the shelf but is never an unknown: its nitrate only shows after all the ammonia has been boiled off.
 - Drops always mix in the end. Before the tube is shaken, only the picture is uneven, not the chemistry.
+
+## Languages
+
+English was written first. The other nine are machine drafts and need a science teacher who teaches in that language. The tests check that every line is there, that its numbers and blanks match, and that no two results share a name. Each line was also checked by script for the right name of every chemical and colour it mentions. In Swahili, "reducing sugar" keeps the English term in brackets, because schools teach these tests in English.

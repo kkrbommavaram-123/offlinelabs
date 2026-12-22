@@ -74,15 +74,15 @@ const icon = (r, s) => fs.readFileSync(path.join(__dirname, 'icon.svg'), 'utf8')
   await r.waitForTimeout(3000);
   await r.locator('.bench-wrapper').screenshot({ path: path.join(src, 'img', 'redox.jpg'), type: 'jpeg', quality: 78 });
   // The test-tube bench with the five things to try done, copper in hand
-  const y = await b.newPage({ viewport: { width: 1290, height: 1000 }, deviceScaleFactor: 1.5 });
-  await y.goto(pathToFileURL(path.join(root, 'testtube-lab', 'dist', 'testtube-lab.html')).href);
-  await y.evaluate(() => {
+  const tt = await b.newPage({ viewport: { width: 1290, height: 1000 }, deviceScaleFactor: 1.5 });
+  await tt.goto(pathToFileURL(path.join(root, 'testtube-lab', 'dist', 'testtube-lab.html')).href);
+  await tt.evaluate(() => {
     const fill = (n, salt, acts) => { bench.pickSlot(n); bench.take(salt, true); const q = bench.tubes()[n], K = bench.K; acts.forEach(([b, d]) => { K.add(q.k, b, d); q.acts.push([b, d]); }); q.stood = 1.2; };
     fill(1, 'Fe3-Cl', [['naoh', 6]]); fill(2, 'Pb-NO3', [['ki', 6]]); fill(3, 'Fe2-SO4', [['naoh', 6]]); bench.K.stand(bench.tubes()[3].k); fill(4, 'Al-NO3', [['naoh', 5]]); fill(5, 'Cu-SO4', [['ammonia', 18]]); fill(0, 'Cu-SO4', [['naoh', 7]]); bench.tubes()[0].stood = 0.45;
   });
-  await y.addStyleTag({ content: '.topbar,.toast{visibility:hidden}' });
-  await y.waitForTimeout(900);
-  await y.locator('.bench-wrapper').screenshot({ path: path.join(src, 'img', 'testtube.jpg'), type: 'jpeg', quality: 78 });
+  await tt.addStyleTag({ content: '.topbar,.toast{visibility:hidden}' });
+  await tt.waitForTimeout(900);
+  await tt.locator('.bench-wrapper').screenshot({ path: path.join(src, 'img', 'testtube.jpg'), type: 'jpeg', quality: 78 });
   // The kitchen lab with ice melting over the flame
   const q = await b.newPage({ viewport: { width: 1290, height: 1000 }, deviceScaleFactor: 1.5 });
   await q.goto(pathToFileURL(path.join(root, 'kitchen-lab', 'dist', 'kitchen-lab.html')).href + '#try-heat');

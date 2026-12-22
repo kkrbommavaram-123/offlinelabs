@@ -135,6 +135,21 @@
       // The rheostat knob can sit beside the brass post at the end of its rod, so posts stay on top.
       dom.hits.insertBefore(e, dom.hits.firstChild);
     }
+    const id = wiringOpen() && state.chosen && state.chosen.part;
+    if (id) {
+      const e = el('button', { className: 'remove-x', id: 'removeX', ariaLabel: t('btnRemovePart') + ': ' + partName(id, b.parts[id]), title: t('btnRemovePart'), onclick: removeChosen });
+      place(e, removeAt(b.parts[id]));
+      dom.hits.append(e);
+    }
+  }
+  // The ✕ sits in the top right corner of the chosen part, or the top left when a brass post is too close.
+  // The metre bridge has posts along its top edge, so there it goes at the bottom right.
+  function removeAt(part) {
+    const c = D.center(scene, part);
+    if (part.type === 'bridge') return { x: c.x + 178, y: c.y + 40 };
+    const room = p => Math.min(...allPosts().map(n => { const q = D.postAt(scene, state.bench, n); return Math.hypot(q.x - p.x, q.y - p.y); }));
+    const right = { x: c.x + 46, y: c.y - 43 }, left = { x: c.x - 46, y: c.y - 43 };
+    return room(right) < 36 && room(left) > room(right) ? left : right;
   }
 
   // ---------- wiring ----------
@@ -918,7 +933,7 @@
       everything();
       if (window.innerWidth <= 1020) window.scrollTo(0, 0);
     });
-    dom.selPart.addEventListener('change', e => { state.chosen = e.target.value ? { part: e.target.value } : null; renderControls(); staticDirty = true; wake(); });
+    dom.selPart.addEventListener('change', e => { state.chosen = e.target.value ? { part: e.target.value } : null; buildHits(); renderControls(); staticDirty = true; wake(); });
     [0, 1].forEach(n => dom['selM' + n].addEventListener('change', e => {
       const b = state.bench; b.meters[n] = e.target.value || null;
       if (!K.METERS[b.meters[n]]) b.wires = b.wires.filter(w => !w.some(q => q.startsWith('m' + n + '.')));

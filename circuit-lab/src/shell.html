@@ -17,6 +17,9 @@
     .post.pending { box-shadow: inset 0 0 0 4px var(--magenta); animation: pulse 1s infinite alternate; }
     @keyframes pulse { to { box-shadow: inset 0 0 0 7px var(--magenta); } }
     .knob { width: 46px; height: 46px; touch-action: none; cursor: ew-resize; }
+    .remove-x { width: 44px; height: 44px; border-radius: 50%; cursor: pointer; }   /* the finger target is larger than the badge */
+    .remove-x::before { content: '✕'; position: absolute; inset: 8px; border-radius: 50%; background: var(--magenta); border: 2px solid #fff; box-shadow: 0 2px 5px rgba(52, 22, 6, .45); color: #fff; font: 700 15px/24px sans-serif; }
+    .remove-x:hover::before { background: var(--magenta-deep); }
     .meter-hit { cursor: zoom-in; border-radius: 14px !important; }
     .zoomed #hits > * { display: none; }
     .zoomed #hits > .meter-hit { display: block; cursor: zoom-out; }

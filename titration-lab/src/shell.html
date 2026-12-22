@@ -52,7 +52,8 @@
 
     /* Bench: canvas with live instruments on top. The scene never mirrors, so overlays use physical sides. */
     .bench-wrapper { position: relative; background: #ffe7a3; }
-    #benchCanvas { display: block; width: 100%; height: clamp(440px, calc(100vh - 330px), 640px); touch-action: pan-y; }
+    #benchCanvas { display: block; width: 100%; height: clamp(440px, calc(100vh - 330px), 640px); touch-action: pan-y; position: relative; }
+    #benchRoom { position: absolute; inset: 0; width: 100%; height: 100%; }
     #systemBadge { position: absolute; left: 14px; bottom: 10px; color: #ffe9d6; }
     .loupe-hit { position: absolute; border: 0; background: transparent; border-radius: 50%; touch-action: none; cursor: ns-resize; }
     .valve-hit { position: absolute; border: 0; background: transparent; width: 64px; height: 52px; transform: translate(-50%, -50%); border-radius: 26px; cursor: pointer; }
@@ -224,6 +225,7 @@
       <div class="card">
         <h2 class="sr" data-i18n="benchTitle">Interactive Titration Apparatus</h2>
         <div class="bench-wrapper">
+          <canvas id="benchRoom" aria-hidden="true"></canvas>
           <canvas id="benchCanvas" aria-label="Burette, flask and magnified meniscus"></canvas>
           <!-- Touch shortcuts for the eye slider and the stopcock buttons below. app.js positions them over the drawing. -->
           <div class="loupe-hit" id="loupeHit" aria-hidden="true"></div>

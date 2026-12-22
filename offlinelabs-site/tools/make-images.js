@@ -26,7 +26,7 @@ const icon = (r, s) => fs.readFileSync(path.join(__dirname, 'icon.svg'), 'utf8')
   await p.locator('.bench-wrapper').screenshot({ path: path.join(src, 'img', 'titration.jpg'), type: 'jpeg', quality: 78 });
   // Share picture: the top of the home page
   const pub = path.join(__dirname, '..', 'public');
-  const h = await b.newPage({ viewport: { width: 1200, height: 630 } });
+  const h = await b.newPage({ viewport: { width: 1200, height: 630 }, reducedMotion: 'reduce' });
   await h.route('http://site/**', r => {
     let f = path.join(pub, new URL(r.request().url()).pathname);
     if (f.endsWith('/')) f += 'index.html';
@@ -34,7 +34,7 @@ const icon = (r, s) => fs.readFileSync(path.join(__dirname, 'icon.svg'), 'utf8')
   });
   await h.goto('http://site/');
   await h.addStyleTag({ content: '.btns,.note,.again,.top nav,.top select{display:none!important}.hero{--sh:554px!important}' });
-  await h.waitForTimeout(12000);
+  await h.waitForTimeout(500);
   await h.screenshot({ path: path.join(src, 'img', 'share.jpg'), type: 'jpeg', quality: 80 });
   await b.close();
 })();

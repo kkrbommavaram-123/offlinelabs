@@ -73,6 +73,15 @@
   const meterOn = () => state.phMeterOn;
 
   // ---------- simulation ----------
+  // Numbers and graph are refreshed by the animation loop, at most ten times a second.
+  let stale = false, refreshed = 0;
+  function refresh(now) {
+    if (!stale || now - refreshed < 100) return;
+    stale = false; refreshed = now;
+    updateReadouts();
+    drawPlot();
+  }
+
   function recompute(record) {
     const p = P();
     const V = state.volumeAdded;
@@ -86,8 +95,7 @@
         state.tracePoints.push({ v: V, ph: state.displayPH, d: state.dpHdV });
       }
     }
-    updateReadouts();
-    drawPlot();
+    stale = true;
   }
 
   function dispense(vol) {
@@ -511,17 +519,17 @@
   function startTrialKeepIfLogged() { state.phMeterOn = dom.cfgMeter.checked; startTrial(); }
 
   // ---------- canvases ----------
-  // The bench is drawn in a scene 640 units tall that is scaled to the canvas. Everything that
-  // never moves is painted once into bgCanvas; each frame copies it and draws only the moving parts.
+  // The bench is drawn in a scene 640 units tall that is scaled to the canvas. To stay smooth on
+  // cheap phones: the room is painted once on its own canvas underneath, the burette and lens are
+  // redrawn only when the reading, eye or tap changes, and other frames redraw just the flask.
   const benchCtx = dom.benchCanvas.getContext('2d');
   const plotCtx = dom.plotCanvas.getContext('2d');
-  const bgCanvas = document.createElement('canvas');
   const TAU = Math.PI * 2;
   const NUM_FONT = '"OL Barlow", "Segoe UI", Roboto, sans-serif';
   const FL = { neck: 17, base: 62, top: 388, shoulder: 424, bottom: 524 };   // conical flask
   const BU = { w: 20, top: 24, y0: 42, y50: 318, end: 330, valve: 345, tip: 381 };  // burette
   const DESK_Y = 556;
-  let sc = null;
+  let sc = null, drawn = '';
 
   function layout() {
     const W = dom.benchCanvas.clientWidth, H = dom.benchCanvas.clientHeight;
@@ -540,19 +548,20 @@
 
   function resizeCanvases() {
     if (!dom.benchCanvas.clientWidth) return;
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const dpr = Math.min(navigator.deviceMemory <= 2 ? 1.5 : 2, window.devicePixelRatio || 1);
     [dom.benchCanvas, dom.plotCanvas].forEach(c => {
       c.width = Math.max(1, Math.round(c.clientWidth * dpr));
       c.height = Math.max(1, Math.round(c.clientHeight * dpr));
     });
     plotCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
     layout();
-    bgCanvas.width = dom.benchCanvas.width;
-    bgCanvas.height = dom.benchCanvas.height;
+    dom.benchRoom.width = dom.benchCanvas.width;
+    dom.benchRoom.height = dom.benchCanvas.height;
     benchCtx.setTransform(dpr * sc.k, 0, 0, dpr * sc.k, 0, 0);
-    const bg = bgCanvas.getContext('2d');
+    const bg = dom.benchRoom.getContext('2d');
     bg.setTransform(dpr * sc.k, 0, 0, dpr * sc.k, 0, 0);
     drawRoom(bg);
+    drawn = '';
     drawPlot();
   }
 
@@ -655,9 +664,15 @@
   function drawBench(dt) {
     if (!sc) return;
     const ctx = benchCtx, { cx } = sc;
-    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(bgCanvas, 0, 0); ctx.restore();
     const p = P();
     const R = reading();
+    const open = state.isPouring ? 1 : [0, 0.4, 0.7, 1][state.flowRate];
+    state.valveAngle += (open * Math.PI / 2 - state.valveAngle) * Math.min(1, dt * 14);
+    const now = [R, state.eye, state.valveAngle.toFixed(2)].join(), all = now !== drawn;
+    drawn = now;
+    ctx.save();
+    if (!all) { ctx.beginPath(); ctx.rect(cx - 70, FL.top - 46, 204, DESK_Y + 18 - FL.top + 46); ctx.clip(); }
+    ctx.clearRect(0, 0, sc.w, 640);
     const h = liquidHeight(p.Va + state.volumeAdded), liqY = FL.bottom - 2 - h, half = flaskHalf(h) - 2;
     const rgb = K.indicatorRGB(p.ind, state.truePH, 0.9);
     const col = (m, a) => 'rgba(' + Math.round(rgb[0] * m) + ',' + Math.round(rgb[1] * m) + ',' + Math.round(rgb[2] * m) + ',' + a + ')';
@@ -672,7 +687,7 @@
     ctx.fillStyle = lin(ctx, cx - half, 0, cx + half, 0, [col(0.86, 0.95), col(0.97, 0.88), col(0.95, 0.88), col(0.78, 0.95)]);
     ctx.fillRect(cx - 64, liqY, 128, h + 4);
 
-    if (state.plumes.length > 14) state.plumes.splice(0, state.plumes.length - 14);
+    if (state.plumes.length > 6) state.plumes.splice(0, state.plumes.length - 6);
     for (let i = state.plumes.length - 1; i >= 0; i--) {
       const pl = state.plumes[i];
       pl.life -= dt; pl.angle += dt * 7.5;
@@ -743,8 +758,6 @@
     ctx.fillStyle = 'rgba(29,54,64,.85)'; ctx.fillRect(cx - 14, 120, 28, 3.5);
 
     // stopcock: across the tube is closed, along the tube is open
-    const open = state.isPouring ? 1 : [0, 0.4, 0.7, 1][state.flowRate];
-    state.valveAngle += (open * Math.PI / 2 - state.valveAngle) * Math.min(1, dt * 14);
     box(ctx, cx - 13, BU.valve - 7, 26, 14, 4, lin(ctx, 0, BU.valve - 7, 0, BU.valve + 7, ['#ffffff', '#c3d3d3']));
     ctx.strokeStyle = 'rgba(38,78,88,.7)'; ctx.lineWidth = 1.2; ctx.stroke();
     ctx.save(); ctx.translate(cx, BU.valve); ctx.rotate(state.valveAngle);
@@ -760,7 +773,8 @@
       const y = BU.tip + d.y, r = d.r * 1.25;
       ctx.fillStyle = '#5fb3c4'; ctx.beginPath(); ctx.moveTo(cx, y - r * 1.9); ctx.quadraticCurveTo(cx + r * 1.2, y, cx, y + r); ctx.quadraticCurveTo(cx - r * 1.2, y, cx, y - r * 1.9); ctx.fill();
     }
-    drawLoupe(ctx, my, R);
+    if (all) drawLoupe(ctx, my, R);
+    ctx.restore();
   }
 
   // Magnified meniscus with parallax. Eye above the meniscus (eye > 0) makes the meniscus
@@ -925,6 +939,7 @@
       state.dropTimer += dt;
       if (state.dropTimer >= f[0]) { state.dropTimer = 0; dispense(f[1]); }
     }
+    refresh(now);
     drawBench(dt);
     requestAnimationFrame(animate);
   }

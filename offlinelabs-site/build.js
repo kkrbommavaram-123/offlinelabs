@@ -4,6 +4,7 @@
 //  - copies src/ to public/ and writes the pages from pages.js
 //  - writes public/<lab>/index.html (web version: links home, registers the service worker)
 //  - writes public/download/offlinelabs-<lab>.html (standalone file for WhatsApp/USB)
+//  - writes public/teachers/ and its download, the teacher's side of test mode (teacher-page/)
 //  - fills sw.js with the file list and a content hash, so each deploy updates phones
 const fs = require('fs');
 const path = require('path');
@@ -65,6 +66,15 @@ function inject(html, pairs) {
   return html;
 }
 
+const HOME_LINKS = '  <link rel="manifest" href="/manifest.webmanifest" />\n' +
+  '  <link rel="icon" href="/icons/favicon-48.png" sizes="48x48" />\n' +
+  '  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />\n</head>';
+const WORKER = '  <script>if (\'serviceWorker\' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register(\'/sw.js\').catch(function () {});</script>\n</body>';
+// The host drops ".html" from addresses, so the saved file name is set here. The star covers both forms.
+// no-transform keeps the host from adding its analytics script to a file that must work without internet.
+const saveAs = file => `${file.replace(/\.html$/, '')}*\n  Content-Disposition: attachment; filename="${path.basename(file)}"\n` +
+  '  Cache-Control: public, max-age=0, must-revalidate, no-transform\n';
+
 const sizes = {};
 let headers = fs.readFileSync(path.join(src, '_headers'), 'utf8');
 for (const id of ready) {
@@ -78,12 +88,9 @@ for (const id of ready) {
   // Web version
   const web = inject(lab, [
     ['</head>', headCommon +
-      `  <link rel="canonical" href="https://offlinelabs.org${url}" />\n` +
-      '  <link rel="manifest" href="/manifest.webmanifest" />\n' +
-      '  <link rel="icon" href="/icons/favicon-48.png" sizes="48x48" />\n' +
-      '  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />\n</head>'],
+      `  <link rel="canonical" href="https://offlinelabs.org${url}" />\n` + HOME_LINKS],
     [brandFind, `<a class="brand-icon" href="/" title="Offline Labs" style="text-decoration:none">${mark}</a>`],
-    ['</body>', '  <script>if (\'serviceWorker\' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register(\'/sw.js\').catch(function () {});</script>\n</body>'],
+    ['</body>', WORKER],
   ]);
   fs.mkdirSync(path.join(out, url), { recursive: true });
   fs.writeFileSync(path.join(out, url, 'index.html'), web);
@@ -96,11 +103,21 @@ for (const id of ready) {
   fs.mkdirSync(path.join(out, 'download'), { recursive: true });
   fs.writeFileSync(path.join(out, file), dl);
   sizes[id] = Math.ceil(Buffer.byteLength(dl) / 1024 / 5) * 5;
-  // The host drops ".html" from addresses, so the saved file name is set here. The star covers both forms.
-  // no-transform keeps the host from adding its analytics script to a file that must work without internet.
-  headers += `${file.replace(/\.html$/, '')}*\n  Content-Disposition: attachment; filename="${path.basename(file)}"\n` +
-    '  Cache-Control: public, max-age=0, must-revalidate, no-transform\n';
+  headers += saveAs(file);
   console.log(id, 'page', (Buffer.byteLength(web) / 1024).toFixed(1), 'KB; download', (Buffer.byteLength(dl) / 1024).toFixed(1), 'KB');
+}
+
+// The teacher's side of test mode: a page and a file to pass on, like a lab
+const TEACHERS = '/teachers/';
+{
+  execFileSync(process.execPath, [path.join(here, '../teacher-page/build.js')], { stdio: 'inherit' });
+  const html = fs.readFileSync(path.join(here, '../teacher-page/dist/teacher-page.html'), 'utf8'), file = '/download/offlinelabs-teachers.html', icon = '<div class="brand-icon">✓</div>';
+  const top = '  <meta name="description" content="Set a science practical as a class test and collect the results without internet. Free, with no sign-up, in ten languages." />\n  <meta name="theme-color" content="#083f4b" />\n';
+  const home = href => [icon, `<a class="brand-icon" href="${href}" title="Offline Labs" style="text-decoration:none">✓</a>`];
+  fs.mkdirSync(path.join(out, TEACHERS), { recursive: true });
+  fs.writeFileSync(path.join(out, TEACHERS, 'index.html'), inject(html, [['</head>', top + `  <link rel="canonical" href="https://offlinelabs.org${TEACHERS}" />\n` + HOME_LINKS], home('/'), ['</body>', WORKER]]));
+  fs.writeFileSync(path.join(out, file), inject(html, [['</head>', top + '</head>'], home('https://offlinelabs.org/')]));
+  headers += saveAs(file);
 }
 fs.writeFileSync(path.join(out, '_headers'), headers);
 
@@ -128,13 +145,13 @@ for (const url in site.pages) {
 }
 fs.writeFileSync(path.join(out, '404.html'), site.notFound);
 fs.writeFileSync(path.join(out, 'sitemap.xml'), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
-  Object.keys(site.pages).concat(site.readyLabs).map(u => `  <url><loc>https://offlinelabs.org${u}</loc></url>\n`).join('') + '</urlset>\n');
+  [...Object.keys(site.pages), ...site.readyLabs, TEACHERS].map(u => `  <url><loc>https://offlinelabs.org${u}</loc></url>\n`).join('') + '</urlset>\n');
 // Build inputs that are not served
 for (const f of ['strings.json', 'catalog.json', 'chalk.json', 'scene.svg']) fs.rmSync(path.join(out, f));
 for (const f of fs.readdirSync(path.join(src, 'tracks'))) fs.rmSync(path.join(out, 'tracks', f));
 
 // Service worker: precache pages by their folder URL (works on GitHub Pages, Cloudflare Pages and Netlify alike)
-const files = [...Object.keys(site.pages), ...site.readyLabs, '/site.css', '/site.js', '/i18n.js', '/hero.js', '/manifest.webmanifest',
+const files = [...Object.keys(site.pages), ...site.readyLabs, TEACHERS, '/site.css', '/site.js', '/i18n.js', '/hero.js', '/manifest.webmanifest',
   '/fonts/barlow-semi-condensed-500.woff2', '/fonts/barlow-semi-condensed-600.woff2', ...ready.map(id => `/img/${id}.jpg`),
   '/icons/icon-192.png', '/icons/icon-512.png', '/icons/maskable-512.png', '/icons/favicon-48.png', '/icons/apple-touch-icon.png'];
 const diskOf = u => path.join(out, u.endsWith('/') ? u + 'index.html' : u);

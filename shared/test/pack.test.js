@@ -14,6 +14,7 @@ test('the text of every lab comes back exactly', () => {
   for (const lab of labs) {
     const S = JSON.parse(fs.readFileSync(path.join(root, lab, 'src/strings.json'), 'utf8')), P = pack(S);
     assert.deepStrictEqual(open(P), S, lab);
+    assert.deepStrictEqual(open(pack(S, true)), S, lab + ', tight');
     for (const c in P.packed) assert.ok(!/[<&"\\\n]/.test(P.packed[c].s), lab + ' ' + c);
   }
 });

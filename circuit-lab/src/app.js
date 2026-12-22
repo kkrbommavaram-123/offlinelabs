@@ -25,6 +25,10 @@
   // A whole formula or unit, kept left to right inside Arabic.
   const ltr = s => (I18N.info(state.lang).dir === 'rtl' && s ? '\u2066' + s + '\u2069' : s);
   const showSheet = window.OfflineSheet.start({ t: (key, vars) => t(key, vars), data: () => sheetData() });
+  const showTest = window.OfflineTest.start({   // a teacher's test (shared/testmode.js)
+    name: 'circuits', practicals: /*@UNKNOWNS@*/, t: (key, vars) => t(key, vars), exam: () => state.exam, data: () => sheetData(), notes: () => analyse().notes,
+    make: (id, rnd) => P[id].make(rnd), begin: (id, h) => { newExam(id, h); everything(); }
+  });
   function toast(msg) {
     dom.toast.textContent = msg; dom.toast.classList.add('show');
     clearTimeout(toast.timer); toast.timer = setTimeout(() => dom.toast.classList.remove('show'), 3200);
@@ -531,8 +535,8 @@
   function message(text, span) { const td = el('td', { colSpan: span, textContent: text }); td.style.textAlign = 'center'; td.style.color = 'var(--muted)'; return el('tr', {}, td); }
 
   // ---------- Practical Mode ----------
-  function newExam(id) {
-    const h = P[id].make(Math.random);
+  function newExam(id, given) {
+    const h = given || P[id].make(Math.random);
     state.exam = {
       id, run: Math.random(), h, stage: 0, step: 0, maxStep: 0, pred: null, checked: null, helped: false,
       rows: P[id].stages.map(() => []), lines: P[id].stages.map(() => null), lineTab: 0,
@@ -853,6 +857,7 @@
     dom.examFeedback.classList.toggle('hidden', !e.result); dom.afterSubmit.classList.toggle('hidden', !e.result);
     showSheet(e.result ? e.id : null);
     if (e.result) renderFeedback();
+    showTest();
   }
 
   // ---------- marking ----------

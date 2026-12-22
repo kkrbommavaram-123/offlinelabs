@@ -55,7 +55,7 @@ ${main}
   </main>
   <footer><div class="wrap">
     <span><bdi>© 2026 Offline Labs</bdi> · ${el('span', 'footer.free')}</span>
-    <span>${nav('/', 'nav.home')}${nav('/young/', 'young.title')}${nav('/topics/', 'nav.topics')}${nav('/about/', 'nav.about')}</span>
+    <span>${nav('/', 'nav.home')}${nav('/young/', 'young.title')}${nav('/topics/', 'nav.topics')}${nav('/teachers/', 'teach.title')}${nav('/about/', 'nav.about')}</span>
   </div></footer>
   ${scripts}<script src="/site.js"></script>
 </body>
@@ -116,6 +116,7 @@ ${board(planned, 'labs.planned', 'labs.plannedText')}
   <div class="paths">
     <a class="path" href="/topics/">${el('h3', 'paths.topics')}${el('p', 'paths.topics.text')}<span class="list">${nameList(subjects.map(s => 'subject.' + s.id))}</span></a>
     <a class="path pink" href="/tracks/">${el('h3', 'paths.tracks')}${el('p', 'paths.tracks.text')}<span class="list">${nameList(tracks.map(t => 'track.' + t.id))}</span></a>
+    <a class="path" href="/teachers/">${el('h3', 'teach.title')}${el('p', 'teach.text')}</a>
     <a class="path gold" href="/young/">${el('h3', 'young.title')}${el('p', 'paths.young.text')}<span class="list">${nameList(young.map(y => 'lab.' + y.lab))}</span></a>
   </div>${el('p', 'paths.more')}
 </div></section>
@@ -179,7 +180,7 @@ ${el('h2', 'about.sky')}<ul>${['about.sky1', 'about.sky2', 'about.sky3'].map(k =
 ${el('h2', 'about.chance')}<ul>${['about.chance1', 'about.chance2', 'about.chance3'].map(k => el('li', k)).join('')}</ul>
 ${el('h2', 'about.limits')}${el('p', 'about.limits1')}${el('p', 'about.limits2')}
 ${el('h2', 'about.licence')}${el('p', 'about.licence1')}
-${el('h2', 'about.privacy')}${el('p', 'about.privacy1')}</div></div>`
+${el('h2', 'about.privacy')}${el('p', 'about.privacy1')}${el('p', 'about.privacy2')}</div></div>`
   });
 
   const notFound = page({
@@ -190,14 +191,14 @@ ${el('h2', 'about.privacy')}${el('p', 'about.privacy1')}</div></div>`
   const out = { '/': home, '/young/': kids, '/topics/': topics, '/tracks/': boards, '/about/': about };
   tracks.forEach(t => { out[trackUrl(t)] = track(t); });
   // The start page of the ZIP: one file that needs nothing beside it except the labs it links to.
-  const start = fileOf => {
+  const start = (fileOf, teachersFile) => {
     const inSubject = s => ready.filter(id => !young.some(y => y.lab === id) && s === (subjects.find(x => x.topics.some(t => t[1] === id)) || subjects[0]).id);
     const kidsLabs = ready.filter(id => young.some(y => y.lab === id)), keys = new Set(['nav.language']);
     const text = (tag, key, attrs) => { keys.add(key); return el(tag, key, attrs); };
     const rows = ids => `<ol class="rows">${ids.map(id => `<li class="row on"><div>${text('h3', 'lab.' + id)}${text('p', `lab.${id}.text`)}</div>${text('a', 'btn.openLab', `class="btn main" href="${fileOf(id)}"`)}</li>`).join('')}</ol>`;
     const section = (heading, ids) => (ids.length ? `<section class="group">${text('h2', heading)}${rows(ids)}</section>` : '');
     const main = `<div class="head"><div class="wrap">${text('h1', 'start.title')}${text('p', 'start.lead')}</div></div>
-<div class="band"><div class="wrap">${subjects.map(s => section('subject.' + s.id, inSubject(s.id))).join('')}${section('young.title', kidsLabs)}</div></div>`;
+<div class="band"><div class="wrap">${subjects.map(s => section('subject.' + s.id, inSubject(s.id))).join('')}${section('young.title', kidsLabs)}<a class="path" href="${teachersFile}">${text('h3', 'teach.title')}${text('p', 'teach.text')}</a></div></div>`;
     keys.add('title.home');
     const own = Object.fromEntries(Object.keys(strings).map(code => [code, Object.fromEntries([...keys].map(k => [k, strings[code][k]]))]));
     const css = read('site.css').replace(/@font-face \{.*\}\n/g, '');

@@ -24,8 +24,9 @@ function relative(html, url) {
 module.exports = { relative, licence, build };
 
 // here: the offlinelabs-site folder. labs: { id: { html, mark, home, file } }, where html has no link home yet.
+// teachers: the same for the teacher's page of test mode.
 // site: the pages made with { bundle: true }. siteFiles: files the pages load, by address.
-function build({ here, strings, catalog, labs, site, siteFiles }) {
+function build({ here, strings, catalog, labs, teachers, site, siteFiles }) {
   const EN = strings.en, ids = Object.keys(labs), out = path.join(here, 'public', 'download');
   const missing = LANGS.filter(l => !ISO3[l.code]).map(l => l.code);
   if (missing.length) throw new Error('build: add the three-letter code of ' + missing + ' to bundle/index.js');
@@ -34,8 +35,9 @@ function build({ here, strings, catalog, labs, site, siteFiles }) {
     '\n\nBarlow typeface:\n\n' + fs.readFileSync(path.join(here, '..', 'shared', 'fonts', 'OFL.txt'), 'utf8');
 
   // 1. One ZIP. Each lab in it is the same standalone file as on the site.
-  const files = { 'OfflineLabs/START-HERE.html': site.start(id => path.basename(labs[id].file)) };
+  const files = { 'OfflineLabs/START-HERE.html': site.start(id => path.basename(labs[id].file), path.basename(teachers.file)) };
   for (const id of ids) files['OfflineLabs/' + path.basename(labs[id].file)] = fs.readFileSync(path.join(here, 'public', labs[id].file));
+  files['OfflineLabs/' + path.basename(teachers.file)] = fs.readFileSync(path.join(here, 'public', teachers.file));
   files['OfflineLabs/LICENSE.txt'] = legal;
   const all = zip(files);
   fs.writeFileSync(path.join(out, 'offlinelabs-all-labs.zip'), all);
@@ -45,10 +47,8 @@ function build({ here, strings, catalog, labs, site, siteFiles }) {
   const entries = [];
   const add = (url, data, name) => entries.push({ path: url.slice(1) + (url.endsWith('/') ? 'index.html' : ''), mime: MIME[path.extname(url)] || MIME['.html'], data, title: name });
   for (const url in site.pages) { const html = relative(site.pages[url], url); add(url, html, url === '/' ? 'Offline Labs' : title(html)); }
-  for (const id of ids) {
-    const { html, mark, home, url } = labs[id];
-    add(url, html.replace(home, () => `<a class="brand-icon" href="../index.html" title="Offline Labs" style="text-decoration:none">${mark}</a>`), EN['lab.' + id]);
-  }
+  for (const [{ html, mark, home, url }, name] of [...ids.map(id => [labs[id], EN['lab.' + id]]), [teachers, title(teachers.html)]])
+    add(url, html.replace(home, () => `<a class="brand-icon" href="../index.html" title="Offline Labs" style="text-decoration:none">${mark}</a>`), name);
   for (const url of siteFiles) {
     const data = fs.readFileSync(path.join(here, 'public', url));
     add(url, url.endsWith('.css') ? data.toString().replace(/url\(\//g, 'url(') : data);

@@ -53,10 +53,13 @@
   function wide(rows, least) { return Math.max(least, 10 * Math.ceil(Math.max(0, ...rows.map(o => o.r[0])) / 10)); }
   function tall(list) { const top = 1.15 * Math.max(0, ...list); return [2.5, 5, 10, 15].find(v => v >= top) || 20; }
 
-  // The longest run of readings that stay level: where a pure sample freezes
+  // The longest run of readings that stay level and then fall again: where a pure sample freezes. The end of the curve is level too, at the
+  // temperature of the room, so a run counts first when a later reading is more than 2 °C lower.
   function level(pts) {
-    const p = pts.slice().sort((a, b) => a.x - b.x); let best = [], run = [];
-    p.forEach((q, i) => { run = run.length && Math.abs(q.y - run[0].y) <= 1 ? [...run, q] : [q]; if (run.length > best.length) best = run.slice(); });
+    const p = pts.slice().sort((a, b) => a.x - b.x), runs = []; let run = [];
+    p.forEach(q => { run = run.length && Math.abs(q.y - run[0].y) <= 1 ? [...run, q] : [q]; if (run.length === 1) runs.push(run); else runs[runs.length - 1] = run; });
+    const longest = l => l.reduce((a, r) => (r.length > a.length ? r : a), []), falls = r => p[p.length - 1].y < r[0].y - 2;
+    let best = longest(runs.filter(r => r.length > 2 && falls(r))); if (!best.length) best = longest(runs);
     return { best, after: p.filter(q => best.length && q.x > best[best.length - 1].x) };
   }
   const bestLine = (id, pts) => (id === 'melt' ? (l => ({ m: 0, c: l.reduce((a, q) => a + q.y, 0) / l.length, x: 0 }))(level(pts).best) : Object.assign({ x: 0 }, PRACTICALS[id].line === 'start' ? K.fitZero(pts) : K.fit(pts)));
@@ -74,7 +77,7 @@
   function check(p, h, read) {
     if (!(read >= 0)) return 'chkEmpty';
     const off = Math.abs(read - setupValue(p, h));
-    return off <= { thermo: 0.5, weigh: 0.15, moles: 0.0004 }[p.cfg] + 1e-9 ? null : { thermo: 'chkThermo', weigh: 'chkWeigh', moles: 'chkMoles' }[p.cfg];
+    return off <= { thermo: 0.3, weigh: 0.15, moles: 0.0004 }[p.cfg] + 1e-9 ? null : { thermo: 'chkThermo', weigh: 'chkWeigh', moles: 'chkMoles' }[p.cfg];
   }
 
   const api = { PRACTICALS, WATERS, PURE, METALS, MASSES, STRENGTHS, BENCH, LEAST, bench, level, bestLine, missing, setupValue, check };

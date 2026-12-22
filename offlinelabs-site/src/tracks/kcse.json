@@ -1,0 +1,10 @@
+{
+  "id": "kcse",
+  "kind": "board",
+  "check": true,
+  "groups": [
+    { "id": "subject.chemistry", "practicals": [["cbse.carbonate", "titration", "carbonate"], ["cbse.oxalic", "titration", "oxalic"], ["cbse.mohr", "redox", "mohr"], ["tracks.ions", "salt"]] },
+    { "id": "subject.physics", "practicals": [["waec.pendulum", "pendulum", "second"], ["tracks.moments", "balance", "#try-seesaw"], ["cbse.mirror", "optics", "mirror"], ["cbse.lens", "optics", "lens"], ["cbse.slab", "optics", "slab"], ["cbse.prism", "optics", "prism"], ["cbse.ohm", "circuits", "ohm"], ["cbse.series", "circuits", "series"], ["cbse.resistivity", "circuits", "resistivity"], ["cbse.bridge", "circuits", "bridge"]] },
+    { "id": "subject.biology", "practicals": [["topic.cells", "microscope", "#slide-onion"], ["topic.cellsize", "microscope", "size"], ["cbse.plasmolysis", "microscope", "plasmolysis"], ["cbse.stomcount", "microscope", "stomata"], ["cbse.mitosis", "microscope", "mitosis"]] }
+  ]
+}

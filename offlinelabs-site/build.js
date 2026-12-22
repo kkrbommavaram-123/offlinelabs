@@ -21,7 +21,9 @@ const LABS = {
   circuits: { dir: 'circuit-lab', mark: 'Ω',
     about: "Free offline circuit simulator in seven languages. Wire cells, resistors and meters by touch, read the scales, and do the CBSE practicals on Ohm's law, resistivity, the metre bridge and the p-n junction diode." },
   optics: { dir: 'optics-lab', mark: 'λ',
-    about: 'Free offline optical bench simulator in seven languages. Slide lenses, mirrors and a screen to find the sharp image, trace rays through a glass slab and a prism, and do five CBSE light practicals.' }
+    about: 'Free offline optical bench simulator in seven languages. Slide lenses, mirrors and a screen to find the sharp image, trace rays through a glass slab and a prism, and do five CBSE light practicals.' },
+  microscope: { dir: 'microscope-lab', mark: 'µm',
+    about: 'Free offline light microscope simulator in seven languages. Focus on ten slides, name the parts, measure cells with an eyepiece scale, and do practicals on stomata, plasmolysis, mitosis and pollen.' }
 };
 const catalog = JSON.parse(fs.readFileSync(path.join(src, 'catalog.json'), 'utf8')).labs;
 const ready = Object.keys(catalog).filter(id => catalog[id].ready);

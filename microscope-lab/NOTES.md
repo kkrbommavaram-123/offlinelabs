@@ -1,0 +1,37 @@
+# Microscope: notes
+
+`node microscope-lab/build.js` makes `dist/microscope-lab.html` (one offline file, kept under 300,000 bytes). `node --test microscope-lab/test/*.test.js` runs the tests.
+
+- `src/kernel.js`: optics of the three lenses (field, resolution, depth of field, blur, brightness, contrast) and the cell physiology (protoplast volume, water potential, tube growth). No page code in it.
+- `src/slides.js`: ten slides drawn from a seed, in micrometres. Each knows what lies at every point, so names, counts and lengths are checked against the slide itself.
+- `src/practicals.js`: the five practicals, their hidden values, graphs and answers.
+- `src/draw.js`, `src/app.js`: the picture and the controls.
+- `src/strings.json` is plain text. The build squeezes it with `shared/pack.js`, because the seven languages would not fit in 300 KB otherwise.
+
+The picture is upside down and turned left to right, as in a real microscope. The slide is drawn in layers, and each layer is blurred by its own distance from the focus.
+
+## Which practicals are in the CBSE syllabus (2026-27)
+
+- Class 10: temporary mount of a leaf peel to show stomata; binary fission in Amoeba and budding in yeast from prepared slides.
+- Class 11: plasmolysis in epidermal peels; stomata on the upper and lower surfaces of leaves.
+- Class 12: pollen germination on a slide; mitosis in an onion root tip.
+- "Measure a cell" with an eyepiece scale is not a CBSE practical. It is there for other boards and for the Topics page.
+
+## Guesses to confirm with a biology teacher
+
+- Sizes: onion cells about 300 µm long, stomata about 40 µm, root tip cells 27 to 43 µm, yeast 6 to 8 µm, pollen about 40 µm.
+- Stomata: 65 to 105 per mm² on the lower side and 18 to 40 on the upper side. Real leaves differ widely.
+- Plasmolysis: half the cells are plasmolysed between 0.24 and 0.42 mol/L of sugar. Water potential is taken from van 't Hoff's law at room temperature, with no pressure potential.
+- Mitosis: 20 to 32% of the cells are dividing, mixed evenly through the tip, and one whole cycle takes 24 hours. In a real tip the dividing cells are crowded near the end.
+- Pollen tubes grow 3 to 6 µm per minute, after a short wait.
+- Stains: iodine for onion, safranin for the leaf, methylene blue for cheek and yeast, acetocarmine for the root tip.
+- Feedback wording changes at 10% and 20% error, wider than in the physics labs because counts scatter. This is not the CBSE marking scheme.
+
+## Left out
+
+- The 100× oil lens, dark field and phase contrast.
+- Colour fringes and curved field of cheap lenses.
+- Blood, meiosis, and stem and root sections.
+- The cells are drawings, not photos. Real slides are messier.
+- All translations are machine drafts that no native speaker has checked.
+- Speed has not been measured on a real low-cost phone. The lab draws a coarser picture while things move, and lowers it further on a slow phone.

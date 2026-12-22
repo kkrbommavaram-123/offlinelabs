@@ -30,6 +30,11 @@ Work is saved as it was at the last thing the student did (a drop, the eye, the 
 - Feedback changes at 1% and 3% error, or 1.5% and 4% for the tablet and the peroxide. This is not the CBSE marking scheme.
 - The peroxide percentage is grams in 100 mL.
 
+## Checked against sources (2026-12-22)
+
+- Potentials: MnO₄⁻/Mn²⁺ 1.51 V, H₂O₂/H₂O 1.763 V, O₂/H₂O₂ 0.695 V (opentextbc.ca, Introductory Chemistry, appendix of standard reduction potentials). So permanganate is not a stronger oxidising agent than peroxide; what matters is that it lies above O₂/H₂O₂.
+- Heating to 50 to 60 °C, sulphuric acid and not hydrochloric or nitric acid (a school web page, vedantu.com). The upper limit of 70 °C in the lab is still a guess: that page gives 60 to 70 °C in one place and 50 to 60 °C in another.
+
 ## Left out
 
 - Dissolving and making up the solution, rinsing the burette, and pipetting errors.

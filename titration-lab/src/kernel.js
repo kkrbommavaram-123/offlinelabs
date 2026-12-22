@@ -181,11 +181,14 @@
     return [0, 1, 2].map(c => Math.round(255 * Math.pow(10, -k * ((1 - f) * ind.acid[c] + f * ind.base[c]))));
   }
 
-  // The equivalence point an indicator actually signals: the one whose pH is nearest pKIn.
+  // The equivalence point an indicator actually signals: the one nearest in volume to where its colour changes.
+  // Nearest in pH is not the same: methyl red in oxalic acid changes close to the second point. pH decides only
+  // when the colour never changes.
   function signalledEq(systemId, Ca, Va, Ct, indId) {
-    const eqs = equivalences(systemId, Ca, Va, Ct);
-    const p = INDICATORS[indId].pKIn;
-    return eqs.reduce((b, e) => (Math.abs(e.pH - p) < Math.abs(b.pH - p) ? e : b));
+    const eqs = equivalences(systemId, Ca, Va, Ct), ind = INDICATORS[indId];
+    const v = volumeAtPH(systemId, Ca, Va, Ct, ind.seen || ind.pKIn, 50);
+    const off = e => (v == null ? Math.abs(e.pH - ind.pKIn) : Math.abs(e.V - v));
+    return eqs.reduce((b, e) => (off(e) < off(b) ? e : b));
   }
 
   const api = {

@@ -1,4 +1,4 @@
-/* Chemistry of the unknown salt lab: 47 salts, what every test shows with each of them, and why sulphides and
+/* Chemistry of the unknown salt lab: 53 salts, what every test shows with each of them, and why sulphides and
    hydroxides fall at one pH and not at another. No DOM and no text: observations are keys of strings.json. */
 (function (root) {
   const CATIONS = { NH4: ['NH₄⁺', 1], Pb: ['Pb²⁺', 2], Cu: ['Cu²⁺', 2], Al: ['Al³⁺', 3], Fe: ['Fe³⁺', 3], Mn: ['Mn²⁺', 2], Ni: ['Ni²⁺', 2], Zn: ['Zn²⁺', 2], Co: ['Co²⁺', 2], Ca: ['Ca²⁺', 2], Sr: ['Sr²⁺', 2], Ba: ['Ba²⁺', 2], Mg: ['Mg²⁺', 2] };
@@ -19,7 +19,7 @@
   add('Ni', 'cGreen', [['Cl', 6, 'htWater'], ['SO4', 7, 'htWater'], ['NO3', 6, 'brownGas', { alt: ['htBlack'], rest: 'black' }]]);
   add('Zn', 'cWhite', [['SO4', 7, 'htWater'], ['Cl', 0, 'none', { alt: ['htWater'] }], ['I', 0, 'none', { alt: ['iodine'] }], ['NO3', 6, 'brownGas', { alt: ['htZinc', 'htWater'], rest: 'zinc' }], ['Ac', 2, 'vinegar', { alt: ['htWater', 'htZinc'], smell: 'vinegar' }], ['CO3', 0, 'htZinc', { acid }], ['S', 0, 'htZinc', { acid, alt: ['none'] }]]);
   add('Co', 'cPink', [['Cl', 6, 'htBlue', { alt: ['htWater'] }], ['SO4', 7, 'htWater'], ['NO3', 6, 'brownGas', { alt: ['htBlack'], rest: 'black' }]]);
-  add('Ca', 'cWhite', [['Cl', 2, 'htWater'], ['NO3', 4, 'brownGas', { alt: ['htWater'] }], ['CO3', 0, 'none', { acid }], ['Ac', 1, 'vinegar', { alt: ['htWater', 'none'], smell: 'vinegar' }]]);
+  add('Ca', 'cWhite', [['Cl', 2, 'htWater'], ['NO3', 4, 'brownGas', { alt: ['htWater'] }], ['CO3', 0, 'none', { acid }], ['Ac', 1, 'htWater', { alt: ['none', 'vinegar'], smell: 'vinegar' }]]);
   add('Sr', 'cWhite', [['Cl', 6, 'htWater'], ['Br', 6, 'htWater'], ['NO3', 0, 'brownGas', { alt: ['none'] }], ['CO3', 0, 'none', { acid }]]);
   add('Ba', 'cWhite', [['Cl', 2, 'htWater'], ['Br', 2, 'htWater'], ['NO3', 0, 'brownGas', { alt: ['none'] }], ['NO2', 1, 'brownGas', { alt: ['htWater'] }], ['CO3', 0, 'none', { acid }]]);
   add('Mg', 'cWhite', [['SO4', 7, 'htWater'], ['Cl', 6, 'htWater', { alt: ['hclGas'] }], ['NO3', 6, 'brownGas', { alt: ['htWater'] }], ['CO3', 0, 'none', { acid }], ['SO3', 6, 'htWater', { acid, alt: ['match'] }]]);
@@ -85,7 +85,7 @@
     chromate: { cat: 'sure', about: 'cation', gate: [1, 2, 5], show: { Pb: 'pYellow', Ba: 'pYellow', Cu: 'none', Sr: 'none', Ca: 'none' }, eq: { Pb: 'Pb²⁺ + CrO₄²⁻ → PbCrO₄↓', Ba: 'Ba²⁺ + CrO₄²⁻ → BaCrO₄↓' }, more: ['pWhite'] },
     sulphate: { cat: 'sure', about: 'cation', gate: [1, 2, 5], show: { Pb: 'pWhite', Ba: 'pWhite', Sr: 'pWhite', Cu: 'none', Ca: 'none' }, also: { Ca: ['pCloudy'] }, eq: { Pb: 'Pb²⁺ + SO₄²⁻ → PbSO₄↓', Ba: 'Ba²⁺ + SO₄²⁻ → BaSO₄↓', Sr: 'Sr²⁺ + SO₄²⁻ → SrSO₄↓' }, more: ['pCloudy'] },
     ammonia: { cat: 'sure', about: 'cation', gate: [2], show: { Pb: 'pWhite', Cu: 'sDeepBlue' }, eq: { Pb: 'Pb²⁺ + 2 NH₃ + 2 H₂O → Pb(OH)₂↓ + 2 NH₄⁺', Cu: 'Cu²⁺ + 4 NH₃ → [Cu(NH₃)₄]²⁺' }, more: ['pBrown'] },
-    ferro: { cat: 'sure', about: 'cation', gate: [2, 3, 4], show: { Pb: 'pWhite', Cu: 'pChoc', Fe: 'pPrussian', Al: 'none', Zn: 'pWhite', Mn: 'pWhite', Ni: 'pGreen', Co: 'pGreen' },
+    ferro: { cat: 'sure', about: 'cation', gate: [2, 3, 4], show: { Pb: 'pWhite', Cu: 'pChoc', Fe: 'pPrussian', Al: 'none', Zn: 'pWhite', Mn: 'pWhite', Ni: 'pGreen', Co: 'pGreen' }, also: { Mn: ['pFlesh'] },
       eq: { Pb: '2 Pb²⁺ + [Fe(CN)₆]⁴⁻ → Pb₂[Fe(CN)₆]↓', Cu: '2 Cu²⁺ + [Fe(CN)₆]⁴⁻ → Cu₂[Fe(CN)₆]↓', Fe: '4 Fe³⁺ + 3 [Fe(CN)₆]⁴⁻ → Fe₄[Fe(CN)₆]₃↓', Zn: '2 Zn²⁺ + [Fe(CN)₆]⁴⁻ → Zn₂[Fe(CN)₆]↓', Mn: '2 Mn²⁺ + [Fe(CN)₆]⁴⁻ → Mn₂[Fe(CN)₆]↓', Ni: '2 Ni²⁺ + [Fe(CN)₆]⁴⁻ → Ni₂[Fe(CN)₆]↓', Co: '2 Co²⁺ + [Fe(CN)₆]⁴⁻ → Co₂[Fe(CN)₆]↓' } },
     naoh: { cat: 'sure', about: 'cation', gate: [3, 4], show: { Fe: 'pBrown', Al: 'pWhiteEx', Zn: 'pWhiteEx', Mn: 'pBrowning', Ni: 'pGreen', Co: 'pBluePink' }, also: { Co: ['pPink'] },
       eq: { Fe: 'Fe³⁺ + 3 OH⁻ → Fe(OH)₃↓', Al: 'Al³⁺ + 3 OH⁻ → Al(OH)₃↓; Al(OH)₃ + OH⁻ → [Al(OH)₄]⁻', Zn: 'Zn²⁺ + 2 OH⁻ → Zn(OH)₂↓; Zn(OH)₂ + 2 OH⁻ → [Zn(OH)₄]²⁻', Mn: 'Mn²⁺ + 2 OH⁻ → Mn(OH)₂↓; 4 Mn(OH)₂ + O₂ → 4 MnO(OH) + 2 H₂O', Ni: 'Ni²⁺ + 2 OH⁻ → Ni(OH)₂↓', Co: 'Co²⁺ + 2 OH⁻ → Co(OH)₂↓' } },

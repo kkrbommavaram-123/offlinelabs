@@ -84,19 +84,23 @@ const icon = (r, s) => fs.readFileSync(path.join(__dirname, 'icon.svg'), 'utf8')
   await tt.waitForTimeout(900);
   await tt.locator('.bench-wrapper').screenshot({ path: path.join(src, 'img', 'testtube.jpg'), type: 'jpeg', quality: 78 });
   // The rate lab with the cross half gone
-  const x = await b.newPage({ viewport: { width: 1290, height: 1000 }, deviceScaleFactor: 1.5 });
-  await x.goto(pathToFileURL(path.join(root, 'rates-lab', 'dist', 'rates-lab.html')).href);
-  await x.click('#btnGo'); await x.evaluate(() => { rates.state.set.time = 26; }); await x.click('#btnGo');
-  await x.addStyleTag({ content: '.topbar,.toast{visibility:hidden}' });
-  await x.waitForTimeout(300);
-  await x.locator('.bench-wrapper').screenshot({ path: path.join(src, 'img', 'rates.jpg'), type: 'jpeg', quality: 78 });
+  {
+    const x = await b.newPage({ viewport: { width: 1290, height: 1000 }, deviceScaleFactor: 1.5 });
+    await x.goto(pathToFileURL(path.join(root, 'rates-lab', 'dist', 'rates-lab.html')).href);
+    await x.click('#btnGo'); await x.evaluate(() => { rates.state.set.time = 26; }); await x.click('#btnGo');
+    await x.addStyleTag({ content: '.topbar,.toast{visibility:hidden}' });
+    await x.waitForTimeout(300);
+    await x.locator('.bench-wrapper').screenshot({ path: path.join(src, 'img', 'rates.jpg'), type: 'jpeg', quality: 78 });
+  }
   // The heat bench with a sample half frozen
-  const z = await b.newPage({ viewport: { width: 1290, height: 1000 }, deviceScaleFactor: 1.5 });
-  await z.goto(pathToFileURL(path.join(root, 'heat-lab', 'dist', 'heat-lab.html')).href + '#try-tube');
-  await z.click('#btnGo'); await z.evaluate(() => { heat.state.set.time = 480; }); await z.click('#btnGo');
-  await z.addStyleTag({ content: '.topbar,.toast{visibility:hidden}' });
-  await z.waitForTimeout(300);
-  await z.locator('.bench-wrapper').screenshot({ path: path.join(src, 'img', 'heat.jpg'), type: 'jpeg', quality: 78 });
+  {
+    const z = await b.newPage({ viewport: { width: 1290, height: 1000 }, deviceScaleFactor: 1.5 });
+    await z.goto(pathToFileURL(path.join(root, 'heat-lab', 'dist', 'heat-lab.html')).href + '#try-tube');
+    await z.click('#btnGo'); await z.evaluate(() => { heat.state.set.time = 480; }); await z.click('#btnGo');
+    await z.addStyleTag({ content: '.topbar,.toast{visibility:hidden}' });
+    await z.waitForTimeout(300);
+    await z.locator('.bench-wrapper').screenshot({ path: path.join(src, 'img', 'heat.jpg'), type: 'jpeg', quality: 78 });
+  }
   // The kitchen lab with ice melting over the flame
   const q = await b.newPage({ viewport: { width: 1290, height: 1000 }, deviceScaleFactor: 1.5 });
   await q.goto(pathToFileURL(path.join(root, 'kitchen-lab', 'dist', 'kitchen-lab.html')).href + '#try-heat');

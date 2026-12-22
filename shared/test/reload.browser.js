@@ -30,6 +30,14 @@ const LOG = {
     await p.click('#btnOneMl'); await log(p);
     assert.strictEqual(await p.evaluate(() => { window.dispatchEvent(new Event('pagehide')); return JSON.parse(history.state).work.exam.rows.length; }), 1, 'redox: the trial was not logged');
   },
+  kitchen: async p => {   // the bench is used, the lab reads the instrument, and the reading goes into the table
+    const act = await p.inputValue('#selPractical'), rows = () => p.evaluate(() => { window.dispatchEvent(new Event('pagehide')); return JSON.parse(history.state).work.exam.rows.length; }), before = await rows();
+    if (act === 'wire') await p.click('.tile');
+    if (act === 'filter' || act === 'colour') await p.click('#live .btn-primary');
+    if (act === 'sort') { await p.locator('#live .btn').first().click(); await p.locator('#live .seg-btn').first().click(); }
+    await p.click('#btnHelp'); await p.click('#btnLog');
+    assert.strictEqual(await rows(), before + 1, 'kitchen: the reading was not logged');
+  },
   microscope: async p => {
     const obj = { size: 1, pollen: 1 }[await p.inputValue('#selPractical')] || 2;
     await p.click(`.lens-btn >> nth=${obj}`); await p.click('#btnFocus');
@@ -102,6 +110,7 @@ const look = p => p.evaluate(() => {
 
     // The phone kills the page without warning; the lab is then opened again.
     p = await open(url + '#practical-' + practicals[0]);
+    if (await p.isVisible('#kept')) await p.click('#kept .btn >> nth=1');   // a lab may keep one piece of work for each practical
     await p.locator('#st0 input[type=radio]').first().check(); await type(p, '#st0 input[type=number]'); await p.click('#btnLock');
     await p.waitForTimeout(1300);   // no more than the autosave needs
     const saved = await p.evaluate(() => JSON.parse(history.state).run);

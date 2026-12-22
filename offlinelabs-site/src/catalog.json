@@ -7,8 +7,14 @@
     "sound": { "ready": true, "url": "/sound/", "file": "/download/offlinelabs-sound.html" },
     "redox": { "ready": true, "url": "/permanganate/", "file": "/download/offlinelabs-permanganate.html" },
     "rates": {},
-    "microscope": { "ready": true, "url": "/microscope/", "file": "/download/offlinelabs-microscope.html" }
+    "microscope": { "ready": true, "url": "/microscope/", "file": "/download/offlinelabs-microscope.html" },
+    "kitchen": { "ready": true, "url": "/kitchen/", "file": "/download/offlinelabs-kitchen.html" },
+    "balance": {}, "sky": {}, "chance": {}
   },
+  "young": [
+    { "lab": "kitchen", "activities": [["mud", "#try-filter"], ["mixture", "#try-sort"], ["bulb", "#try-wire"], ["colours", "#try-colour"], ["ice", "#try-heat"]] },
+    { "lab": "balance" }, { "lab": "sky" }, { "lab": "chance" }
+  ],
   "subjects": [
     { "id": "chemistry", "topics": [["acids", "titration"], ["moles", "titration"], ["speed", "rates"], ["oxidation", "redox"], ["tablets", "redox", "#practical-tablet"], ["peroxide", "redox", "#practical-peroxide"]] },
     { "id": "physics", "topics": [["electricity", "circuits"], ["light", "optics"], ["motion", "pendulum"], ["worlds", "pendulum", "#world-moon"], ["energy", "pendulum", "#practical-damping"], ["waves", "sound"], ["pitch", "sound", "#practical-modes"]] },

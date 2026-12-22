@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en" class="young">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kitchen and water lab</title>
+  <style>
+@STYLE@
+@YOUNG@
+    /* Kitchen and water lab only */
+    .bench-wrapper, #plotCanvas { direction: ltr; }  /* drawings never mirror */
+    .bench-wrapper { background: #0c5563; }
+    #benchCanvas, #benchRoom { height: auto; aspect-ratio: 390 / 500; }
+    .wide #benchCanvas, .wide #benchRoom { aspect-ratio: 650 / 480; }
+    #benchRoom { height: 100%; }
+    #plotCanvas { height: 330px; }
+    .strips { display: grid; gap: 10px; grid-column: 1 / -1; }
+    .paper-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: 6px 12px; align-items: center; font-weight: 600; font-size: 16px; }
+    .paper-row .segmented { background: #fff; }
+    .dot { display: inline-block; width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid rgba(16, 40, 47, .45); margin-inline-end: 7px; vertical-align: -3px; }
+    .entry-row.many > .btn { grid-column: auto; }
+    .entry-row.many { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    .card-row { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 4px 12px; align-items: center; background: var(--tint); border-radius: 14px; padding: 8px 12px; }
+    .card-row canvas { width: 78px; height: 46px; }
+    .card-row .segmented { grid-column: 1 / -1; background: #fff; }
+    @media (max-width: 480px) { .paper-row { grid-template-columns: minmax(0, 1fr); } }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">H₂O</div>
+      <div>
+        <div class="brand-title" data-i18n="appTitle">Kitchen and water lab</div>
+        <span class="brand-sub" data-i18n="appSubtitle"></span>
+      </div>
+    </div>
+    <div class="topbar-controls">
+      <div class="mode-tabs">
+        <button class="mode-tab active" id="tabExplore" data-mode="explore" data-i18n="modeExplore">Play</button>
+        <button class="mode-tab" id="tabExam" data-mode="exam" data-i18n="modeExam">Investigate</button>
+      </div>
+      <select id="langSelect" class="lang-select" aria-label="Language"></select>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <nav class="shelf" id="acts" data-i18n-label="lblActs"></nav>
+    <section class="column bench-col">
+      <div class="card">
+        <h2 class="sr" data-i18n="appTitle"></h2>
+        <div class="bench-wrapper" id="bench">
+          <canvas id="benchRoom" aria-hidden="true"></canvas>
+          <canvas id="benchCanvas" role="img"></canvas>
+        </div>
+        <div class="card-body">
+          <div class="controls-grid">
+            <p class="ask hidden" id="benchAsk"></p>
+            <div class="told"><p id="hint"></p><button class="say" data-say="hint" data-i18n-label="btnSay"></button></div>
+            <div class="controls-grid" id="live"></div>
+            <p class="tip good" id="did" role="status"></p>
+            <div class="entry-row hidden" id="entry">
+              <div class="field" id="numField"><label class="field-label" for="in0" id="lab0"></label><input type="number" id="in0" class="input-ctrl" step="any" inputmode="decimal" /></div>
+              <div class="strips" id="strips"></div>
+              <button class="btn" id="btnHelp" data-i18n="btnHelp"></button>
+              <button class="btn btn-success" id="btnLog" data-i18n="btnLog"></button>
+            </div>
+            <p class="tip" id="tip" role="status"></p>
+            <div class="controls-grid hidden" id="nextBox">
+              <div class="dots" id="dots"></div>
+              <p class="note" id="needNote"></p>
+              <button class="btn btn-primary" id="btnToPlot" data-i18n="btnNext"></button>
+            </div>
+            <button class="btn btn-success" id="btnRecord" data-i18n="btnRecord"></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="column side-col">
+      <!-- INVESTIGATE -->
+      <div class="card hidden" id="panelExam">
+        <div class="card-header">
+          <h2 class="card-title" id="examTitle"></h2>
+          <button class="btn btn-small" id="btnNew" data-i18n="btnNew"></button>
+        </div>
+        <nav class="stepper" id="stepper">
+          <button class="step" data-step="0"><b>1</b><span data-i18n="stepGuess"></span></button>
+          <button class="step" data-step="1"><b>2</b><span data-i18n="stepPlan"></span></button>
+          <button class="step" data-step="2"><b>3</b><span data-i18n="stepTest"></span></button>
+          <button class="step" data-step="3"><b>4</b><span id="stepShow"></span></button>
+          <button class="step" data-step="4"><b>5</b><span data-i18n="stepExplain"></span></button>
+        </nav>
+        <div class="card-body">
+          <div class="step-panel" id="st0">
+            <select id="selPractical" class="sr" tabindex="-1" aria-hidden="true"></select>
+            <div class="told"><p id="aim"></p><button class="say" data-say="aim" data-i18n-label="btnSay"></button></div>
+            <fieldset class="q" id="predQ"><legend id="predText"></legend>
+              <label class="radio"><input type="radio" name="pred" value="0" /> <span id="pred0"></span></label>
+              <label class="radio"><input type="radio" name="pred" value="1" /> <span id="pred1"></span></label>
+              <label class="radio"><input type="radio" name="pred" value="2" /> <span id="pred2"></span></label>
+            </fieldset>
+            <button class="btn btn-primary" id="btnLock" data-i18n="btnLock"></button>
+          </div>
+          <div class="step-panel hidden" id="st1">
+            <div class="told"><p id="planText"></p><button class="say" data-say="planText" data-i18n-label="btnSay"></button></div>
+            <div class="plan" id="plan"></div>
+            <p class="tip" id="checkMsg" role="status"></p>
+            <div class="btn-row">
+              <button class="btn btn-primary" id="btnCheck" data-i18n="btnCheck"></button>
+              <button class="btn" id="btnAuto" data-i18n="btnShow"></button>
+            </div>
+          </div>
+          <div class="step-panel hidden" id="st2">
+            <h3 class="card-title" data-i18n="tableTitle"></h3>
+            <div class="scroll">
+              <table class="ledger-table">
+                <thead id="examHead"></thead>
+                <tbody id="examBody"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="step-panel hidden" id="st3">
+            <div class="told"><p id="plotText"></p><button class="say" data-say="plotText" data-i18n-label="btnSay"></button></div>
+            <div id="plotExam"></div>
+            <div class="step-panel" id="drawing"></div>
+            <p class="tip" id="drawMsg" role="status"></p>
+            <div class="btn-row">
+              <button class="btn btn-primary" id="btnDrawn" data-i18n="btnCheck"></button>
+              <button class="btn" id="btnDrawHelp" data-i18n="btnShow"></button>
+            </div>
+          </div>
+          <div class="step-panel hidden" id="st4">
+            <div class="step-panel" id="answers"></div>
+            <button class="btn btn-primary" id="btnSubmit" data-i18n="btnSubmit"></button>
+            <div id="examFeedback" class="told-back hidden" role="status"></div>
+            <div class="btn-row hidden" id="afterSubmit"><button class="btn" id="btnCopy" data-i18n="btnCopy"></button></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PLAY -->
+      <div class="card" id="panelTry">
+        <div class="card-header"><h2 class="card-title" data-i18n="tryTitle"></h2></div>
+        <div class="card-body step-panel">
+          <ol class="tries" id="tries"></ol>
+          <details id="why"><summary data-i18n="whyTitle"></summary><p id="whyText"></p></details>
+        </div>
+      </div>
+
+      <div class="card" id="panelPlot">
+        <div class="card-header"><h2 class="card-title" data-i18n="plotTitle"></h2></div>
+        <div class="card-body" id="plotFree"><canvas id="plotCanvas" role="img" data-i18n-label="plotTitle"></canvas></div>
+      </div>
+
+      <div class="card" id="panelLedger">
+        <div class="card-header">
+          <h2 class="card-title" data-i18n="tableTitle"></h2>
+          <button class="btn btn-small" id="btnClear" data-i18n="btnClear"></button>
+        </div>
+        <div class="card-body ledger-scroll">
+          <table class="ledger-table">
+            <thead id="ledgerHead"></thead>
+            <tbody id="ledgerBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <p class="foot" data-i18n="footNote"></p>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status"></div>
+
+  <script type="application/json" id="i18n">
+@STRINGS@
+  </script>
+  <script>
+/*@I18N@*/
+  </script>
+  <script>
+/*@PACK@*/
+  </script>
+  <script>
+/*@SAVE@*/
+  </script>
+  <script>
+/*@FAIR@*/
+  </script>
+  <script>
+/*@VOICE@*/
+  </script>
+  <script>
+/*@KERNEL@*/
+  </script>
+  <script>
+/*@PRACTICALS@*/
+  </script>
+  <script>
+/*@DRAW@*/
+  </script>
+  <script>
+/*@APP@*/
+  </script>
+</body>
+</html>

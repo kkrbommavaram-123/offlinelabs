@@ -5,6 +5,7 @@ microscope-lab/dist/
 pendulum-lab/dist/
 sound-lab/dist/
 redox-lab/dist/
+kitchen-lab/dist/
 offlinelabs-site/public/
 *.zip
 node_modules/

@@ -15,6 +15,10 @@
   const iso = s => I18N.isolate(s, state.lang);
   const ltr = s => (I18N.info(state.lang).dir === 'rtl' && s ? '\u2066' + s + '\u2069' : s);   // a whole formula, kept left to right inside Arabic
   const showSheet = window.OfflineSheet.start({ t: (key, vars) => t(key, vars), data: () => sheetData() });
+  const showTest = window.OfflineTest.start({   // a teacher's test (shared/testmode.js)
+    name: 'optics', practicals: /*@UNKNOWNS@*/, t: (key, vars) => t(key, vars), exam: () => state.exam, data: () => sheetData(), notes: () => analyse().notes,
+    make: (id, rnd) => P[id].make(rnd), begin: (id, h) => { newExam(id, h); everything(); }
+  });
   function toast(msg) {
     dom.toast.textContent = msg; dom.toast.classList.add('show');
     clearTimeout(toast.timer); toast.timer = setTimeout(() => dom.toast.classList.remove('show'), 3400);
@@ -261,8 +265,8 @@
   }
 
   // ---------- Practical Mode ----------
-  function newExam(id) {
-    state.exam = { id, run: Math.random(), h: P[id].make(Math.random), stage: 0, step: 0, maxStep: 0, pred: null, checked: null, helped: false, rows: P[id].stages.map(() => []), lines: P[id].stages.map(() => null), lineTab: 0, answers: {}, result: null, passed: P[id].stages.map(() => false), sets: P[id].stages.map(() => null), finished: false };
+  function newExam(id, given) {
+    state.exam = { id, run: Math.random(), h: given || P[id].make(Math.random), stage: 0, step: 0, maxStep: 0, pred: null, checked: null, helped: false, rows: P[id].stages.map(() => []), lines: P[id].stages.map(() => null), lineTab: 0, answers: {}, result: null, passed: P[id].stages.map(() => false), sets: P[id].stages.map(() => null), finished: false };
     clearInputs(); dom.inGuess.value = '';
     document.querySelectorAll('input[name=pred]').forEach(r => { r.checked = false; });
     layStage(0);
@@ -506,6 +510,7 @@
     dom.examFeedback.classList.toggle('hidden', !e.result); dom.afterSubmit.classList.toggle('hidden', !e.result);
     showSheet(e.result ? e.id : null);
     if (e.result) renderFeedback();
+    showTest();
   }
 
   // ---------- marking ----------

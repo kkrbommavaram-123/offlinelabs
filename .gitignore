@@ -15,3 +15,4 @@ offlinelabs-site/public/
 node_modules/
 .DS_Store
 testtube-lab/dist/
+teacher-page/dist/

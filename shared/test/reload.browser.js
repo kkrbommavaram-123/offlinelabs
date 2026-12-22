@@ -26,6 +26,10 @@ const LOG = {
     await log(p);
     assert.strictEqual(await p.locator('#examBody td.num').count() > 0, true, 'sound: the reading was not logged');
   },
+  redox: async p => {   // some permanganate, then the two burette readings
+    await p.click('#btnOneMl'); await log(p);
+    assert.strictEqual(await p.evaluate(() => { window.dispatchEvent(new Event('pagehide')); return JSON.parse(history.state).work.exam.rows.length; }), 1, 'redox: the trial was not logged');
+  },
   microscope: async p => {
     const obj = { size: 1, pollen: 1 }[await p.inputValue('#selPractical')] || 2;
     await p.click(`.lens-btn >> nth=${obj}`); await p.click('#btnFocus');

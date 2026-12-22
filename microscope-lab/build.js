@@ -9,6 +9,7 @@ const flat = text => text.replace(/^[ \t]+/gm, '');
 const strings = JSON.stringify(pack(JSON.parse(r('src/strings.json'))), null, 1).replace(/<\//g, '<\\/');
 const font = fs.readFileSync(path.join(__dirname, '../shared/fonts/barlow-semi-condensed-600.woff2')).toString('base64');
 const html = flat(r('src/shell.html')
+  .replace('<body>', () => '<body>\n' + r('../shared/noscript.html'))
   .replace('@STYLE@', () => r('../shared/lab.css'))
   .replace('@FONT@', () => 'data:font/woff2;base64,' + font)
   .replace('@STRINGS@', () => strings)

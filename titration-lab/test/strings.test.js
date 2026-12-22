@@ -34,3 +34,13 @@ test('numbers and formulas stay left to right inside Arabic', () => {
   assert.strictEqual(iso('ضمن 1% من'), 'ضمن [1%] من');
   assert.strictEqual(I18N.isolate('0.05 mL', 'ta'), '0.05 mL');
 });
+
+test('every lab carries the message for viewers without scripts, in every listed language', () => {
+  const fs = require('node:fs'), root = require('node:path').join(__dirname, '../..');
+  const message = fs.readFileSync(root + '/shared/noscript.html', 'utf8');
+  for (const l of I18N.LANGS) assert.ok(new RegExp('<p lang="' + l.code + '"[^>]*>[^<]+<b>Chrome</b>[^<]+</p>').test(message), l.code + ' is missing');
+  for (const lab of fs.readdirSync(root).filter(d => d.endsWith('-lab'))) {
+    assert.ok(fs.readFileSync(root + '/' + lab + '/build.js', 'utf8').includes('noscript.html'), lab + ' does not include the message');
+    assert.ok(fs.readFileSync(root + '/' + lab + '/src/shell.html', 'utf8').includes('<body>'), lab + ' has no <body> for the message to follow');
+  }
+});

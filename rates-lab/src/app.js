@@ -11,9 +11,10 @@
   const state = { lang: I18N.saved(STR), mode: 'explore', set: null, exploreSet: null, exam: null, ledger: [], curves: [], axis: 'amount' };
 
   // ---------- text ----------
-  const t = (key, vars) => I18N.text(STR, state.lang, key, vars);
+  const t = (key, vars) => I18N.text(STR, state.lang, key, vars).replace(/(\d) (?=(?:mm|cm|mL|L|mol|min|kJ|J|kg|°C|g|s|K)(?![A-Za-z]))/g, '$1\u00a0').replace(/ ÷ /g, '\u00a0÷\u00a0').replace(/([₀-₉]) − (?=[A-Za-z])/g, '$1\u00a0−\u00a0');   // a number stays on one line with its unit, and a short formula stays whole
   const iso = s => I18N.isolate(s, state.lang);
-  const ltr = s => (I18N.info(state.lang).dir === 'rtl' && s ? '\u2066' + s + '\u2069' : s);   // a whole formula, kept left to right inside Arabic
+  const tie = s => String(s).replace(/(\d|g) (?=[°A-Za-z])/g, '$1\u00a0');   // a number stays on one line with its unit
+  const ltr = s => (I18N.info(state.lang).dir === 'rtl' && s ? '\u2066' + tie(s) + '\u2069' : tie(s));   // a whole formula, kept left to right inside Arabic
   function toast(msg) {
     dom.toast.textContent = msg; dom.toast.classList.add('show');
     clearTimeout(toast.timer); toast.timer = setTimeout(() => dom.toast.classList.remove('show'), 3400);
@@ -296,7 +297,7 @@
   }
   function lineOf(L) { const m = L.length > 1 ? (L[1].y - L[0].y) / (L[1].x - L[0].x) : 0; return { m, c: L[0].y - m * L[0].x, x: L[0].x }; }
   function renderLineInfo() {
-    const L = state.exam.line, [p, q] = { conc: [1, 1], temp: [3, 2], gas: [0, 1], starch: [1, 1] }[state.exam.id], pair = w => ltr('(' + w.x.toFixed(p) + ', ' + w.y.toFixed(q) + ')');
+    const L = state.exam.line, [p, q] = { conc: [1, 1], temp: [3, 2], gas: [0, 1], starch: [1, 1] }[state.exam.id], pair = w => ltr('(' + w.x.toFixed(p) + ',\u00a0' + w.y.toFixed(q) + ')');
     dom.lineInfo.textContent = !L ? '' : L.length > 1 ? t('linePoints', { a: pair(L[0]), b: pair(L[1]) }) : t('lineTop', { a: ltr(L[0].x.toFixed(1) + ' °C') });
   }
 
@@ -360,7 +361,7 @@
     e.result = {}; list.forEach(a => { e.result[a.id] = parseFloat(e.answers[a.id]); });
     renderExam();
   }
-  const withUnit = (x, a) => x.toFixed(a.digits) + (a.unit ? ' ' + a.unit : '');
+  const withUnit = (x, a) => tie(x.toFixed(a.digits) + (a.unit ? ' ' + a.unit : ''));
   function analyse() {
     const e = state.exam, p = prac(), N = [], line = lineOf(e.line), gas = e.id === 'gas', best = E.bestLine(e.id, points()), sec = x => ltr(x.toFixed(1) + ' s');
     const rowsOf = f => e.rows.map((o, i) => [i + 1, o]).filter(([, o]) => f(o));
@@ -377,7 +378,8 @@
       if (own > 0 && Math.abs(got / own - 1) > 0.03) N.push(t(a.id === 'end' ? 'fbEnd' : 'fbMath', { q, m: ltr(withUnit(own, a)) }));
     });
     N.push(t('fact.' + e.id)); N.push(t(e.pred.pick === p.right ? 'fbPredYes' : 'fbPredNo', { a: '“' + t('q.' + e.id + '.' + p.right) + '”' }));
-    N.push(t('fbGuess', { a: ltr((sig(e.pred.guess, 4) + ' ' + p.unit).trim()), b: ltr((sig(p.guess(e.h), 3) + ' ' + p.unit).trim()) }));
+    const guess = p.guess(e.h), said = x => ltr((x + ' ' + p.unit).trim());
+    N.push(Math.abs(e.pred.guess / guess - 1) <= 0.02 ? t('fbPredYes', { a: said(sig(guess, 3)) }) : t('fbGuess', { a: said(sig(e.pred.guess, 4)), b: said(sig(guess, 3)) }));
     if (e.helped) N.push(t('fbHelped'));
     return { rows, notes: N };
   }

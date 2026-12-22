@@ -34,6 +34,8 @@ const LABS = {
     about: 'Free offline test-tube bench in ten languages. Find the ions in an unknown salt with drops, flames and gases, name a gas with litmus, limewater and a splint, and test food for starch, sugar, protein, fat and vitamin C.' },
   rates: { dir: 'rates-lab', mark: '1/t',
     about: 'Free offline reaction rate simulator in ten languages. Time a cross that disappears in cloudy sulfur, collect gas from marble chips in a syringe, find an activation energy and the temperature at which an enzyme works fastest.' },
+  salt: { dir: 'salt-lab', mark: 'Mⁿ⁺',
+    about: 'Free offline salt analysis simulator in ten languages. Test 53 salts with acids, flames, borax beads and the six group reagents, and find the anion and the cation of an unknown salt as in the CBSE Class XI and XII practicals.' },
   kitchen: { dir: 'kitchen-lab', mark: 'H₂O',
     about: 'Free offline science lab for children aged 8 to 13, in ten languages. Filter muddy water, separate iron, sand and salt, test what lets electricity through, use litmus and turmeric paper, and heat ice until it boils.' },
   balance: { dir: 'balance-lab', mark: 'N',

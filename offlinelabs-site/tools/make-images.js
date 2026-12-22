@@ -90,6 +90,13 @@ const icon = (r, s) => fs.readFileSync(path.join(__dirname, 'icon.svg'), 'utf8')
   await x.addStyleTag({ content: '.topbar,.toast{visibility:hidden}' });
   await x.waitForTimeout(300);
   await x.locator('.bench-wrapper').screenshot({ path: path.join(src, 'img', 'rates.jpg'), type: 'jpeg', quality: 78 });
+  // Lead iodide, the yellow solid of the unknown salt lab
+  const i = await b.newPage({ viewport: { width: 1290, height: 1000 }, deviceScaleFactor: 1.5 });
+  await i.goto(pathToFileURL(path.join(root, 'salt-lab', 'dist', 'salt-lab.html')).href);
+  await i.click('[data-cat=group]'); await i.click('[data-test=g1]'); await i.click('[data-cat=sure]'); await i.click('[data-test=iodide]');
+  await i.addStyleTag({ content: '.topbar{visibility:hidden}' });
+  await i.waitForTimeout(3500);
+  await i.locator('.bench-wrapper').screenshot({ path: path.join(src, 'img', 'salt.jpg'), type: 'jpeg', quality: 78 });
   // The kitchen lab with ice melting over the flame
   const q = await b.newPage({ viewport: { width: 1290, height: 1000 }, deviceScaleFactor: 1.5 });
   await q.goto(pathToFileURL(path.join(root, 'kitchen-lab', 'dist', 'kitchen-lab.html')).href + '#try-heat');

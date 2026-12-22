@@ -20,7 +20,7 @@ const pages = pdf => (pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || []
     const file = path.join(site, 'public', labs[id].file), prints = fs.readFileSync(file, 'utf8').includes('OfflineSheet.start(');
     if (!prints) return;
     assert.ok(DONE[id], `${id} prints a lab sheet: add a finished practical for it to shared/test/done.js`);
-    const { list, fill } = DONE[id](), url = pathToFileURL(file).href;
+    const { list, fill, last = 4 } = DONE[id](), url = pathToFileURL(file).href;
     for (const name of list) {
       const context = await browser.newContext({ viewport: { width: 390, height: 800 }, deviceScaleFactor: 2 }), errors = [];
       context.setDefaultTimeout(5000);
@@ -31,11 +31,11 @@ const pages = pdf => (pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || []
       for (const e of await p.locator('#st0 input[type=number]').all()) if (await e.isVisible()) await e.fill('2');
       await p.click('#btnLock'); await p.waitForTimeout(1100);
       const saved = await p.evaluate(() => JSON.parse(history.state)), exam = saved.work.exam;
-      fill(exam); exam.answers = Object.assign(exam.answers || {}, exam.result === true ? {} : exam.result); exam.step = exam.maxStep = 4;
+      fill(exam); exam.answers = Object.assign(exam.answers || {}, exam.result === true ? {} : exam.result); exam.step = exam.maxStep = last;
       // The page saves itself while it closes. It must not write over the finished one.
       await p.evaluate(([k, v]) => { localStorage.setItem(k, v); Storage.prototype.setItem = history.replaceState = () => {}; }, ['offlinelabs.' + id, JSON.stringify(Object.assign(saved, { begun: true, mode: 'exam', at: Date.now() + 1e6, fields: {} }))]);
       await p.close(); p = await context.newPage(); p.on('pageerror', e => errors.push(e.message)); await p.goto(url);
-      assert.strictEqual(await p.getAttribute('body', 'data-step'), '4', `${id} ${name}: the finished practical did not open (${errors})`);
+      assert.strictEqual(await p.getAttribute('body', 'data-step'), String(last), `${id} ${name}: the finished practical did not open (${errors})`);
 
       for (const { code, dir } of LANGS.filter(l => !process.env.ONLY || process.env.ONLY.includes(l.code))) {
         const at = `${id} ${name} ${code}`;

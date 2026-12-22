@@ -1,0 +1,43 @@
+# Heat bench: notes
+
+`node heat-lab/build.js` makes `dist/heat-lab.html` (one offline file). `node --test heat-lab/test/*.test.js` runs the tests.
+
+- `src/kernel.js`: the physics. The temperature at any moment, from the masses, the heat and the time. No page code and no text.
+- `src/practicals.js`: the four practicals, their hidden values, the set-up checks, the best line and the answers. Messages are returned as keys.
+- `src/draw.js`: the pictures, on a phone and on a wide screen.
+- `src/app.js`: the clock, the controls, the graph and Practical Mode. It follows `rates-lab/src/app.js`.
+
+## The physics
+
+- **Beaker.** Newton's law of cooling. Heat leaves in step with the difference from the room, so the difference shrinks by the same share every minute. ln(T − T₀) against time is a straight line.
+- **Tube.** 10 g of a fatty acid loses heat to the air. It cools, stays at its freezing point until its latent heat is gone, and cools again. A test adds up the heat lost and compares it with the heat given out. Candle wax is a mixture: it freezes little by little between 62 and 48 °C, so its curve has no level part.
+- **Metal in water.** The heat is shared out within about a minute, and 1.2% of the difference from the room leaks away every minute. So the reading climbs, turns and falls slowly. The highest reading is about 2% low, as in a real calorimeter.
+- **Reactions.** 57 kJ for each mole of acid, −34.9 kJ for potassium nitrate that dissolves (the cup turns cold) and 81.3 kJ for calcium chloride. The liquid counts as 50 g of water, and the foam cup takes in nothing.
+
+## How a practical is marked
+
+- The clock runs only while the page is looked at. Pausing it stops the heat too, which no real clock can do.
+- In the slow practicals the clock shows minutes with one decimal, so the student can type what it shows.
+- The feedback names each reading taken more than 0.4 °C below the highest temperature, and each value written down wrongly. Then it compares the student's line with the best line, and the arithmetic with the student's own line.
+- The graph of the freezing point opens only when three readings are level and a later one is lower. The end of the curve is level too, at the temperature of the room, so only a level part before a later fall counts.
+
+## Where the numbers come from
+
+- Specific heats: water 4.18, aluminium 0.90, iron 0.45, copper 0.385, lead 0.13 J/(g °C). Freezing points: lauric acid 44, myristic acid 54, palmitic acid 63, stearic acid 69 °C. These are textbook values, rounded. School samples of stearic acid are often impure and freeze a little lower.
+- Heat of dissolving at 25 °C, checked in December 2026 in the LibreTexts table: dry calcium chloride −81.3 and potassium nitrate +34.9 kJ/mol. Calcium chloride with water in its crystals behaves differently, so the page says "dry".
+- The method for the freezing point follows the Royal Society of Chemistry's experiment with stearic acid: a reading every half minute or minute while the tube cools in air.
+
+## Settings and guesses to confirm
+
+- How fast the beaker and the tube lose heat: 0.62 W and 0.06 W for each °C. 200 mL of water with a lid needs 16 minutes to lose half of its difference from the room. Without a lid it loses heat 1.7 times as fast.
+- Latent heats of 181 to 209 J/g for the acids and 190 J/g for the wax.
+
+## Simplified
+
+- The liquid never cools below its freezing point before it starts to freeze. A real sample can dip a little and jump back.
+- Everything in a cup or tube has one temperature.
+- The copper cup takes in 38 J for each °C. The thermometer and the stirrer are left out.
+
+## Languages
+
+English was written first. The other nine are machine drafts and need a science teacher who teaches in that language. The tests check that every line is there and that its numbers and blanks match. Each line was also checked by script for the right word for every quantity, material and piece of glass it names.

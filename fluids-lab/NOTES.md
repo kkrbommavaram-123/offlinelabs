@@ -1,0 +1,45 @@
+# Springs and fluids: notes
+
+`node fluids-lab/build.js` makes `dist/fluids-lab.html` (one offline file). `node --test fluids-lab/test/*.test.js` runs the tests.
+
+- `src/kernel.js`: the physics. What each scale shows, from the load, the volume, the radius or the time. No page code and no text.
+- `src/practicals.js`: the five practicals, their hidden values, the set-up checks, the best line and the answers. Messages are returned as keys.
+- `src/draw.js`: the pictures, on a phone and on a wide screen, and the close-up of each scale.
+- `src/app.js`: the stopwatch, the controls, the graph and Practical Mode. It follows `rates-lab/src/app.js`.
+
+## The physics
+
+- **Spring.** Hooke's law: stretch = load ÷ stiffness, with g = 9.8 N/kg. Two springs in a row are half as stiff, two side by side twice as stiff.
+- **Block.** The upthrust is the weight of the liquid pushed aside, and depends on the volume under the surface, not on the depth. A block lighter than the liquid floats, and the balance shows zero.
+- **Ball.** Stokes' law: weight = upthrust + drag, and drag = 6πηrv. The highest Reynolds number in a practical is below 0.4, so the law holds well. The way needed to reach the steady speed is less than a millimetre and is left out.
+- **Tube.** h = 2T cos θ ÷ (ρ g r). The angle is 0 for water, soapy water, alcohol and the unknown liquid, and 140° for mercury, which goes down.
+- **Gas.** P × V stays the same at one temperature (Boyle). When it is warmed, P grows with the temperature in kelvin.
+
+## How a practical is marked
+
+- Every graph is a straight line through zero. The student's line is compared with the best line through the readings, and the arithmetic with the student's own line.
+- The feedback names each value written down wrongly, and each ball timed with a late start or stop.
+- Good and fair results: 6 and 12% for the spring and the tube, 8 and 16% for the density, 10 and 20% for the viscosity, 5 and 10% for the gas.
+
+## Where the numbers come from
+
+- Densities (g/cm³): salt water 1.15 (about 20% salt), alcohol 0.79, cooking oil 0.92, glycerine 1.26, castor oil 0.96; wood 0.6, aluminium 2.7, iron 7.9, steel 7.8, glass 2.5.
+- Viscosities at 20 °C (Pa s): glycerine 1.4, castor oil 0.99. Syrup is set to 3; real syrups differ widely.
+- Surface tensions (mN/m): water 72, alcohol 22, soapy water about 30, mercury 486.
+- These are textbook values, rounded, entered from general knowledge. The two viscosities were checked in December 2026: tables give 1.41 for pure glycerol (glycerine with a little water is much thinner) and 0.986 for castor oil.
+
+## In the CBSE syllabus
+
+Class 11 physics (2025-26 document): force constant of a helical spring, surface tension by capillary rise, viscosity from the terminal velocity of a sphere, pressure and volume of a gas, and the activity on detergent and surface tension. The 2026-27 document could not be opened. Upthrust is not on that list; it is taught in earlier classes and in many other countries.
+
+## Simplified
+
+- The walls of a real jar slow the ball. In a jar of 4 cm a ball of 2 mm radius is about 20% slower than Stokes' law says, so a real result comes out too thick. The lab says that a wide jar is better.
+- The unknown liquid in the tube has the density of water, so that T = 49 × h × r can be used.
+- The water level in the beaker does not rise when the block goes in.
+- The spring has no weight of its own. The first reading is taken with the empty hanger, as at a real bench.
+- The gas is pressed slowly, so it stays at the temperature of the room.
+
+## Languages
+
+English was written first. The other nine are machine drafts and need a science teacher who teaches in that language. The tests check that every line is there and that its numbers and blanks match.

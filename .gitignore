@@ -14,5 +14,11 @@ offlinelabs-site/public/
 *.zip
 node_modules/
 .DS_Store
+testtube-lab/dist/
+rates-lab/dist/
+heat-lab/dist/
+fluids-lab/dist/
+plants-lab/dist/
+electro-lab/dist/
 offlinelabs-site/kolibri/
 teacher-page/dist/

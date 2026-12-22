@@ -73,6 +73,68 @@ const icon = (r, s) => fs.readFileSync(path.join(__dirname, 'icon.svg'), 'utf8')
   await r.addStyleTag({ content: '#volChip,.topbar{visibility:hidden}' });
   await r.waitForTimeout(3000);
   await r.locator('.bench-wrapper').screenshot({ path: path.join(src, 'img', 'redox.jpg'), type: 'jpeg', quality: 78 });
+  // The test-tube bench with the five things to try done, copper in hand
+  const tt = await b.newPage({ viewport: { width: 1290, height: 1000 }, deviceScaleFactor: 1.5 });
+  await tt.goto(pathToFileURL(path.join(root, 'testtube-lab', 'dist', 'testtube-lab.html')).href);
+  await tt.evaluate(() => {
+    const fill = (n, salt, acts) => { bench.pickSlot(n); bench.take(salt, true); const q = bench.tubes()[n], K = bench.K; acts.forEach(([b, d]) => { K.add(q.k, b, d); q.acts.push([b, d]); }); q.stood = 1.2; };
+    fill(1, 'Fe3-Cl', [['naoh', 6]]); fill(2, 'Pb-NO3', [['ki', 6]]); fill(3, 'Fe2-SO4', [['naoh', 6]]); bench.K.stand(bench.tubes()[3].k); fill(4, 'Al-NO3', [['naoh', 5]]); fill(5, 'Cu-SO4', [['ammonia', 18]]); fill(0, 'Cu-SO4', [['naoh', 7]]); bench.tubes()[0].stood = 0.45;
+  });
+  await tt.addStyleTag({ content: '.topbar,.toast{visibility:hidden}' });
+  await tt.waitForTimeout(900);
+  await tt.locator('.bench-wrapper').screenshot({ path: path.join(src, 'img', 'testtube.jpg'), type: 'jpeg', quality: 78 });
+  // The rate lab with the cross half gone
+  {
+    const x = await b.newPage({ viewport: { width: 1290, height: 1000 }, deviceScaleFactor: 1.5 });
+    await x.goto(pathToFileURL(path.join(root, 'rates-lab', 'dist', 'rates-lab.html')).href);
+    await x.click('#btnGo'); await x.evaluate(() => { rates.state.set.time = 26; }); await x.click('#btnGo');
+    await x.addStyleTag({ content: '.topbar,.toast{visibility:hidden}' });
+    await x.waitForTimeout(300);
+    await x.locator('.bench-wrapper').screenshot({ path: path.join(src, 'img', 'rates.jpg'), type: 'jpeg', quality: 78 });
+  }
+  // Electrolysis and separation: water split into two gases
+  {
+    const u = await b.newPage({ viewport: { width: 1290, height: 1000 }, deviceScaleFactor: 1.5 });
+    await u.goto(pathToFileURL(path.join(root, 'electro-lab', 'dist', 'electro-lab.html')).href + '#try-water');
+    await u.click('#btnGo'); await u.evaluate(() => { const s = electro.state.set; s.time = electro.K.limit(s) * 0.8; }); await u.waitForTimeout(400); await u.click('#btnGo');
+    await u.addStyleTag({ content: '.topbar,.toast{visibility:hidden}' });
+    await u.waitForTimeout(300);
+    await u.locator('.bench-wrapper').screenshot({ path: path.join(src, 'img', 'electro.jpg'), type: 'jpeg', quality: 78 });
+  }
+
+  // Living plants: the lamp near the water plant
+  {
+    const u = await b.newPage({ viewport: { width: 1290, height: 1000 }, deviceScaleFactor: 1.5 });
+    await u.goto(pathToFileURL(path.join(root, 'plants-lab', 'dist', 'plants-lab.html')).href);
+    await u.click('#btnGo'); await u.evaluate(() => { plants.state.set.time = 280; }); await u.waitForTimeout(400); await u.click('#btnGo');
+    await u.addStyleTag({ content: '.topbar,.toast{visibility:hidden}' });
+    await u.waitForTimeout(300);
+    await u.locator('.bench-wrapper').screenshot({ path: path.join(src, 'img', 'plants.jpg'), type: 'jpeg', quality: 78 });
+  }
+  // Springs and fluids: a load on two springs, one below the other
+  {
+    const f = await b.newPage({ viewport: { width: 1290, height: 1000 }, deviceScaleFactor: 1.5 });
+    await f.goto(pathToFileURL(path.join(root, 'fluids-lab', 'dist', 'fluids-lab.html')).href);
+    await f.selectOption('#selMass', '200'); await f.selectOption('#selWay', 'series');
+    await f.addStyleTag({ content: '.topbar,.toast{visibility:hidden}' });
+    await f.waitForTimeout(300);
+    await f.locator('.bench-wrapper').screenshot({ path: path.join(src, 'img', 'fluids.jpg'), type: 'jpeg', quality: 78 });
+  }
+  // The heat bench with a sample half frozen
+  {
+    const z = await b.newPage({ viewport: { width: 1290, height: 1000 }, deviceScaleFactor: 1.5 });
+    await z.goto(pathToFileURL(path.join(root, 'heat-lab', 'dist', 'heat-lab.html')).href + '#try-tube');
+    await z.click('#btnGo'); await z.evaluate(() => { heat.state.set.time = 480; }); await z.click('#btnGo');
+    await z.addStyleTag({ content: '.topbar,.toast{visibility:hidden}' });
+    await z.waitForTimeout(300);
+    await z.locator('.bench-wrapper').screenshot({ path: path.join(src, 'img', 'heat.jpg'), type: 'jpeg', quality: 78 });
+  }
+  const x = await b.newPage({ viewport: { width: 1290, height: 1000 }, deviceScaleFactor: 1.5 });
+  await x.goto(pathToFileURL(path.join(root, 'rates-lab', 'dist', 'rates-lab.html')).href);
+  await x.click('#btnGo'); await x.evaluate(() => { rates.state.set.time = 26; }); await x.click('#btnGo');
+  await x.addStyleTag({ content: '.topbar,.toast{visibility:hidden}' });
+  await x.waitForTimeout(300);
+  await x.locator('.bench-wrapper').screenshot({ path: path.join(src, 'img', 'rates.jpg'), type: 'jpeg', quality: 78 });
   // Lead iodide, the yellow solid of the unknown salt lab
   const i = await b.newPage({ viewport: { width: 1290, height: 1000 }, deviceScaleFactor: 1.5 });
   await i.goto(pathToFileURL(path.join(root, 'salt-lab', 'dist', 'salt-lab.html')).href);

@@ -3,8 +3,9 @@
   "kind": "country",
   "check": true,
   "groups": [
-    { "id": "s2", "practicals": [["cbse.damping", "pendulum", "damping"]] },
-    { "id": "s4", "practicals": [["topic.acids", "titration"], ["topic.oxidation", "redox"]] },
+    { "id": "s1", "practicals": [["topic.freezing", "heat", "melt"]] },
+    { "id": "s2", "practicals": [["cbse.damping", "pendulum", "damping"], ["topic.heatstore", "heat", "mix"]] },
+    { "id": "s4", "practicals": [["topic.acids", "titration"], ["topic.oxidation", "redox"], ["topic.reactionheat", "heat", "#try-react"], ["topic.food", "testtube", "food"]] },
     { "id": "s5", "practicals": [["topic.waves", "sound"], ["cbse.slab", "optics", "slab"], ["cbse.lens", "optics", "lens"], ["cbse.ohm", "circuits", "ohm"]] },
     { "id": "s6", "practicals": [["topic.cells", "microscope", "#slide-onion"], ["cbse.mitosis", "microscope", "mitosis"]] }
   ]

@@ -35,7 +35,8 @@ const SOLVE = {
     green: async p => { await refused(p, () => p.click('#btnOneMl'), 'yellow'); await clicks(p, '#btnOneMl', 8); await until('green', async () => { await p.click('#btnPuzzle'); return p.locator('.told.good').count(); }, () => p.click('#btnOneDrop')); },
     pink: async p => { await refused(p, () => clicks(p, '#btnOneMl', 7), 'colourless'); await until('pink', async () => { await p.click('#btnPuzzle'); return p.locator('.told.good').count(); }, () => p.click('#btnOneDrop'), 130); },
     strongest: async p => -Number(await p.innerText('#oledPHVal')),
-    most: async (p, tested) => { await until('pink', tested, () => p.click('#btnOneMl')); return (await bench(p)).volumeAdded; }
+    // The puzzle looks at the bench every 300 ms. Faster clicks would pour past the end before it says ✓.
+    most: async (p, tested) => { await until('pink', tested, async () => { await p.click('#btnOneMl'); await p.waitForTimeout(350); }); return (await bench(p)).volumeAdded; }
   },
   circuits: {
     twin: async p => { await refused(p, async () => {}, 'one bulb'); await wire(p, 'L1.a', 'L2.a', 'L1.b', 'L2.b'); },

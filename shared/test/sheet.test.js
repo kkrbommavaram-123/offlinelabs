@@ -17,8 +17,8 @@ test('the words of the sheet are in every language', () => {
   assert.deepEqual([...new Set(used)].map(k => 'sheet.' + k).sort(), Object.keys(TEXT.en).sort());
 });
 
-test('the eight exam-level labs use the shared sheet', () => {
-  assert.deepEqual(labs, ['circuit', 'microscope', 'optics', 'pendulum', 'redox', 'salt', 'sound', 'titration'].map(x => x + '-lab'));
+test('the exam-level labs use the shared sheet', () => {
+  assert.deepEqual(labs, ['circuit', 'electro', 'fluids', 'heat', 'microscope', 'optics', 'pendulum', 'plants', 'rates', 'redox', 'salt', 'sound', 'testtube', 'titration'].map(x => x + '-lab'));
 });
 
 for (const lab of labs) test(lab + ': apparatus, precautions and five questions in every language', () => {

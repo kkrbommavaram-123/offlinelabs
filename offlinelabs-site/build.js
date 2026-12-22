@@ -25,7 +25,9 @@ const LABS = {
   microscope: { dir: 'microscope-lab', mark: 'µm',
     about: 'Free offline light microscope simulator in ten languages. Focus on ten slides, name the parts, measure cells with an eyepiece scale, and do practicals on stomata, plasmolysis, mitosis and pollen.' },
   pendulum: { dir: 'pendulum-lab', mark: 'T²',
-    about: "Free offline pendulum simulator in ten languages. Measure the bob with vernier callipers, time its swings, find g and the length of a second's pendulum, and try the same swing on the Moon, Mars and Jupiter." }
+    about: "Free offline pendulum simulator in ten languages. Measure the bob with vernier callipers, time its swings, find g and the length of a second's pendulum, and try the same swing on the Moon, Mars and Jupiter." },
+  sound: { dir: 'sound-lab', mark: 'Hz',
+    about: 'Free offline resonance tube simulator in ten languages. Strike a tuning fork, move the water, find the loud places and measure the speed of sound, the end correction and the frequency of an unknown fork.' }
 };
 const catalog = JSON.parse(fs.readFileSync(path.join(src, 'catalog.json'), 'utf8')).labs;
 const ready = Object.keys(catalog).filter(id => catalog[id].ready);

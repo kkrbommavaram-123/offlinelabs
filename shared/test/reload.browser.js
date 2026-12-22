@@ -21,6 +21,11 @@ const LOG = {
     await log(p);
     assert.strictEqual(await rows(), before + 1, 'pendulum: the reading was not logged');
   },
+  sound: async p => {   // two rings on the tube, or one loud note
+    if (await p.isVisible('#btnRing0')) { await p.click('#btnRing0'); await p.locator('#live input[type=range]').first().evaluate(e => { e.value = 60; e.dispatchEvent(new Event('input')); }); await p.click('#btnRing1'); }
+    await log(p);
+    assert.strictEqual(await p.locator('#examBody td.num').count() > 0, true, 'sound: the reading was not logged');
+  },
   microscope: async p => {
     const obj = { size: 1, pollen: 1 }[await p.inputValue('#selPractical')] || 2;
     await p.click(`.lens-btn >> nth=${obj}`); await p.click('#btnFocus');

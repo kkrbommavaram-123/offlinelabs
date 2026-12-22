@@ -21,7 +21,7 @@
     .live-row.plain { grid-template-columns: minmax(96px, 128px) minmax(0, 1fr); }
     .flow-label .swatch { display: inline-block; width: 13px; height: 13px; border-radius: 50%; margin-inline-end: 8px; border: 1.5px solid var(--peacock-deep); vertical-align: -1px; }
     .ring-dot { flex: none; width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; font: 600 12px var(--num); color: var(--peacock-deep); }
-    #btnMute { flex: 0 1 auto; }
+    #btnMute { flex: 0 1 auto; min-width: min-content; }
     .live-row .btn { min-height: 44px; flex: none; }
     .steps-btn { display: flex; gap: 6px; direction: ltr; }
     .steps-btn .btn { min-width: 48px; padding-inline: 8px; font-family: var(--num); }
@@ -51,6 +51,7 @@
       body[data-mode="exam"][data-step="1"][data-cfg]:not([data-cfg="thermo"]) .bench-col { padding-inline: 0; }
       body[data-mode="exam"][data-step="1"][data-cfg]:not([data-cfg="thermo"]) .bench-col .card { border-radius: 0 0 18px 18px; }
     }
+    @media (max-width: 360px) { .mode-tab { flex: 1 1 auto; padding-inline: 3px; font-size: 13px; } #langSelect { padding-inline: 8px; } }
     @media (max-width: 480px) {
       #motion .btn { flex-basis: 26%; }
       .entry-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } .entry-row .btn { grid-column: 1 / -1; }

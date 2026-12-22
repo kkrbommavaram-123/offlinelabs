@@ -1,5 +1,4 @@
 {
   "rates": "<path d='M58 22h84M66 22v78q0 10 10 10h48q10 0 10-10V22M66 54q17-7 34 0t34 0'/><path class='p' d='M86 72l28 26M114 72L86 98'/><circle class='y' cx='176' cy='36' r='20'/><path class='y' d='M176 24v12l8 6M172 11h8'/><path d='M40 118h122'/>",
-  "redox": "<path d='M92 2v58h16V2M96 60l4 14 4-14M82 66h36'/><path class='p' d='M92 22h16M100 80q6 9 0 12q-6-3 0-12z'/><path d='M88 90v-4M112 90v-4M88 88v10L64 124h72L112 98V88'/><path class='p' d='M76 111h48'/><path d='M94 32h6M94 40h6M94 48h6'/>",
-  "sound": "<path d='M84 40v84h42V40'/><path class='y' d='M84 76q21-7 42 0'/><path d='M94 2v18q0 10 11 10t11-10V2M105 30v0' /><path d='M116 20h34'/><path class='p' d='M66 8q-8 10 0 20M54 2q-13 16 0 32M144 6'/><path d='M146 56v68M142 56h8M142 76h8' stroke-dasharray='6 5'/>"
+  "redox": "<path d='M92 2v58h16V2M96 60l4 14 4-14M82 66h36'/><path class='p' d='M92 22h16M100 80q6 9 0 12q-6-3 0-12z'/><path d='M88 90v-4M112 90v-4M88 88v10L64 124h72L112 98V88'/><path class='p' d='M76 111h48'/><path d='M94 32h6M94 40h6M94 48h6'/>"
 }

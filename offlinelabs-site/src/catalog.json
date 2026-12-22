@@ -4,12 +4,13 @@
     "circuits": { "ready": true, "url": "/circuits/", "file": "/download/offlinelabs-circuits.html" },
     "optics": { "ready": true, "url": "/optics/", "file": "/download/offlinelabs-optics.html" },
     "pendulum": { "ready": true, "url": "/pendulum/", "file": "/download/offlinelabs-pendulum.html" },
-    "rates": {}, "redox": {}, "sound": {},
+    "sound": { "ready": true, "url": "/sound/", "file": "/download/offlinelabs-sound.html" },
+    "rates": {}, "redox": {},
     "microscope": { "ready": true, "url": "/microscope/", "file": "/download/offlinelabs-microscope.html" }
   },
   "subjects": [
     { "id": "chemistry", "topics": [["acids", "titration"], ["moles", "titration"], ["speed", "rates"], ["oxidation", "redox"]] },
-    { "id": "physics", "topics": [["electricity", "circuits"], ["light", "optics"], ["motion", "pendulum"], ["worlds", "pendulum", "#world-moon"], ["energy", "pendulum", "#practical-damping"], ["waves", "sound"]] },
+    { "id": "physics", "topics": [["electricity", "circuits"], ["light", "optics"], ["motion", "pendulum"], ["worlds", "pendulum", "#world-moon"], ["energy", "pendulum", "#practical-damping"], ["waves", "sound"], ["pitch", "sound", "#practical-modes"]] },
     { "id": "biology", "topics": [["cells", "microscope"], ["cellsize", "microscope", "#practical-size"], ["osmosis", "microscope", "#slide-rhoeo"], ["division", "microscope", "#slide-root"], ["leaves", "microscope", "#slide-leaf"]] }
   ]
 }

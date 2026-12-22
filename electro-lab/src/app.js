@@ -140,7 +140,7 @@
     const choose = (id, key, list, now, f) => {
       const q = el('select', { className: 'input-ctrl', id });
       list.forEach(([v, name]) => q.append(new Option(/^[\d.]/.test(name) ? ltr(name) : name, v))); q.value = now; q.onchange = () => f(q.value);
-      dom.partProps.append(el('div', { className: 'field' }, el('label', { className: 'field-label', htmlFor: id, textContent: t(key) }), q));
+      dom.partProps.append(el('div', { className: 'field', id: id + 'Box' }, el('label', { className: 'field-label', htmlFor: id, textContent: t(key) }), q));
     };
     const words = (id, key, pre, list, f) => choose(id, key, list.map(v => [v, big(t(pre + v))]), s[f], v => change(q => { q[f] = v; })), numbers = (id, key, list, f, unit) => choose(id, key, list.map(v => [v, v + unit]), s[f], v => change(q => { q[f] = Number(v); }));
     choose('selKind', 'propKind', Object.keys(E.BENCH).map(v => [v, t('kind.' + v)]), s.kind, v => change(q => { q.kind = v; }));
@@ -468,6 +468,21 @@
     again() { newExam(state.exam.id); everything(); toast(t('toastNew')); }
   });
   if (wanted && !opened) setMode('exam', wanted);
+
+  // ---------- Discover: puzzles for ages 9 to 14, on the same bench ----------
+  function openBench(s) { state.set = state.exploreSet = still(s); state.curves = []; renderControls(); renderExplore(); drawPlot(); wake(); }
+  const put = over => openBench(E.bench(over));
+  const passed = () => (state.set.phase === 'ready' ? 0 : state.set.time);
+  const PUZZLES = [
+    { id: 'volt', hide: '#selClBox, #selCrBox', set: () => put({ kind: 'cell', left: 'nickel', bridge: false }), check: () => (K.voltage(state.set) > 1.5 ? null : state.set.bridge ? 'd.volt.metal' : 'd.volt.bridge') },
+    { id: 'salt', mix: ['salt', 'sugar', 'pure'], hide: '#panelParts', set: liquid => put({ kind: 'water', liquid, blank: true }), tested: () => passed() >= 60 },
+    { id: 'polish', mix: [30, 20, 10], hide: '#panelParts', set: part => put({ kind: 'distil', first: 'acetone', part, speed: 80 }), tested: () => K.collected(state.set, passed()) > state.set.part + 2 },
+    { id: 'silver', set: () => put({ kind: 'plate', amps: 0.5, speed: 240 }), check: () => { const s = state.set; return passed() < end() ? 'd.silver.wait' : K.plated(s, end()) >= 3 ? null : s.amps < 1.5 ? 'd.silver.amps' : 'd.silver.other'; } }
+  ];
+  window.OfflineDiscover.start({
+    name: 'electro', t, safe: true, puzzles: PUZZLES, hide: '#hint, #real, #readouts, #panelPlot, #panelLedger, #btnRecord, #selKindBox',
+    explore: () => { if (exam()) setMode('explore'); }, pack: () => still(state.set), open: openBench
+  });
   new ResizeObserver(resize).observe(dom.bench);
   new ResizeObserver(() => drawPlot()).observe(dom.panelPlot);
   if (document.fonts && document.fonts.load) document.fonts.load('600 14px "OL Barlow"').then(resize, () => {});

@@ -136,7 +136,7 @@
     const choose = (id, key, list, now, f) => {
       const q = el('select', { className: 'input-ctrl', id });
       list.forEach(([v, name]) => q.append(new Option(/^[\d.]/.test(name) ? ltr(name) : name, v))); q.value = now; q.onchange = () => f(q.value);
-      dom.partProps.append(el('div', { className: 'field' }, el('label', { className: 'field-label', htmlFor: id, textContent: t(key) }), q));
+      dom.partProps.append(el('div', { className: 'field', id: id + 'Box' }, el('label', { className: 'field-label', htmlFor: id, textContent: t(key) }), q));
     };
     choose('selKind', 'propKind', ['cup', 'tube', 'mix', 'react'].map(v => [v, t('kind.' + v)]), s.kind, v => change(q => { q.kind = v; q.water = v === 'mix' ? 100 : 200; }));
     if (s.kind === 'cup') { choose('selWater', 'propWater', E.WATERS.map(v => [v, v + ' mL']), s.water, v => change(q => { q.water = Number(v); })); choose('selLid', 'propLid', [['on', t('lid.on')], ['off', t('lid.off')]], s.lid ? 'on' : 'off', v => change(q => { q.lid = v === 'on'; })); }
@@ -451,6 +451,21 @@
     again() { newExam(state.exam.id); everything(); toast(t('toastNew')); }
   });
   if (wanted && !opened) setMode('exam', wanted);
+
+  // ---------- Discover: puzzles for ages 9 to 14, on the same bench ----------
+  function openBench(s) { state.set = state.exploreSet = still(s); state.curves = []; renderControls(); renderExplore(); drawPlot(); wake(); }
+  const put = over => openBench(E.bench(over));
+  const passed = () => (state.set.phase === 'ready' ? 0 : state.set.time);
+  const PUZZLES = [
+    { id: 'warm', set: () => put({ kind: 'cup', water: 100, lid: false, speed: 60 }), check: () => (passed() < 1200 ? 'd.warm.wait' : K.cup(state.set, 1200) > 50 ? null : 'd.warm.cold') },
+    { id: 'metal', mix: ['aluminium', 'copper', 'lead'], hide: '#panelParts', set: metal => put({ kind: 'mix', metal, water: 100, mass: 200, speed: 5 }), tested: () => passed() > 40 },
+    { id: 'cold', set: () => put({ kind: 'react', change: 'acid', n: 0.02 }), check: () => { const s = state.set, coldest = passed() > 60 ? K.extreme(s) : tempNow(s); return !passed() ? 'd.cold.wait' : s.change !== 'nitrate' ? 'd.cold.hot' : coldest < 13 ? null : s.n < 0.05 ? 'd.cold.more' : 'd.cold.wait'; } },
+    { id: 'candle', mix: ['stearic', 'myristic', 'lauric'], hide: '#panelParts', set: sample => put({ kind: 'tube', sample, speed: 30 }), tested: () => K.tube(state.set, passed()).liquid < 0.8 }
+  ];
+  window.OfflineDiscover.start({
+    name: 'heat', t, safe: true, puzzles: PUZZLES, hide: '#hint, #real, #readouts, #panelPlot, #panelLedger, #btnRecord, #selKindBox',
+    explore: () => { if (exam()) setMode('explore'); }, pack: () => still(state.set), open: openBench
+  });
   new ResizeObserver(resize).observe(dom.bench);
   new ResizeObserver(() => drawPlot()).observe(dom.panelPlot);
   if (document.fonts && document.fonts.load) document.fonts.load('600 14px "OL Barlow"').then(resize, () => {});

@@ -501,18 +501,39 @@
   const link = /^#practical-(\w+)$/.exec(location.hash), wanted = link && P[link[1]] ? link[1] : null;   // the library links straight to one practical
   bind(); I18N.apply(STR, state.lang); renderObs(); setMode('explore'); dom.selPreset.value = 'Cu-SO4'; take('Cu-SO4', true); resize(); applyLanguage();
   // What is kept of a tube: what is in it and what was done, not how it was swirling.
-  const keep = q => q && { k: Object.assign({}, q.k, q.k.kind ? { cook: q.k.r === 'benedict' && q.acts.some(a => a[0] === 'warm') ? 1 : 0 } : { hot: false }), told: q.told, salt: q.salt, known: q.known, u: q.u, log: q.log, acts: q.acts, seen: q.seen };
+  const keep = q => q && { k: Object.assign({}, q.k, q.k.kind ? { cook: q.k.r === 'benedict' && q.acts.some(a => a[0] === 'warm') ? 1 : 0 } : { hot: false }), told: q.told, salt: q.salt, known: q.known, u: q.u, log: q.log, acts: q.acts, seen: q.seen, try: q.try }, revive = q => q && Object.assign({}, still, { air: {} }, q);
   // Raise v when the shape of state.exam changes, so that older saved work is not opened.
   const opened = window.OfflineSave.start({
     name: 'testtube', v: 1, link: wanted, explore: false,
     pack: () => state.exam && { exam: Object.assign({}, state.exam, { tubes: state.exam.tubes.map(keep) }) },
     open(work, on) {
       if (!P[work.exam.id]) throw new Error('unknown practical');
-      work.exam.tubes = work.exam.tubes.map(q => q && Object.assign({}, still, { air: {} }, q)); state.exam = Object.assign({ match: {} }, work.exam);
+      work.exam.tubes = work.exam.tubes.map(revive); state.exam = Object.assign({ match: {} }, work.exam);
       if (on) setMode('exam'); else renderExam();
     },
     again() { newExam(state.exam.id); renderObs(); renderShelf(); everything(); toast(t('toastNew')); }
   });
   if (wanted && !opened) setMode('exam', wanted);
+
+  // ---------- Discover: puzzles for ages 9 to 14, on the same bench ----------
+  function openRack(s) {
+    stopStream(); heat = held = null; falling = []; plumes = [];
+    state.shelf = { tubes: s.tubes.map(revive), now: s.now }; state.bottle = s.bottle; state.dirty = s.dirty; renderShelf(); everything();
+  }
+  // One tube, without a name on it. In a mystery it has a letter.
+  function put(salt, bottle, letter) { openRack({ tubes: Array(6).fill(null), now: 0, bottle, dirty: false }); fill(salt, false, 0.5, letter); }
+  const inTube = () => K.look(cur().k), SPLINTS = ['glowingSplint', 'litSplint'];
+  const PUZZLES = [
+    { id: 'gold', set: () => put('Pb-NO3', 'naoh'), check: () => (inTube().solids.some(s => s.colour === 'brightYellow') ? null : 'd.gold.no') },
+    { id: 'deep', set: () => put('Cu-SO4', 'naoh'), check: () => { const l = inTube(); return l.liquid === 'darkBlue' && l.clear ? null : l.clear ? 'd.deep.no' : 'd.deep.solid'; } },
+    { id: 'fire', mix: ['O2', 'CO2', 'H2'], vars: () => ({ a: t('p.glowingSplint') }), set(gas, letter) { put('gas-' + gas, 'naoh', letter); cur().k.how = 'open'; everything(); },   // three stoppers: the label must not tell
+      tested: () => { const q = cur(); return !!q.k.on && q.acts.some(a => a[0] === 'hold' && SPLINTS.includes(a[1])); } },
+    { id: 'starch', mix: ['rice', 'eggWhite', 'milk'], set: (food, letter) => put('food-' + food, 'iodine', letter), tested: () => cur().k.r === 'iodine' && cur().k.d >= 3 }
+  ];
+  window.OfflineDiscover.start({
+    name: 'testtube', t, safe: true, puzzles: PUZZLES, hide: '#panelTry, #panelSample, #panelLog, #formulaRow, #btnWash, #slots',
+    explore: () => { if (exam()) setMode('explore'); }, open: openRack,
+    pack: () => ({ tubes: state.shelf.tubes.map(keep), now: state.shelf.now, bottle: state.bottle, dirty: state.dirty })
+  });
   window.bench = { state, take, pickSlot, K, tubes };   // for the browser checks
 }

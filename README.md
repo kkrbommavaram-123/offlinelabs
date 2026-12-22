@@ -20,7 +20,7 @@ Free science lab simulators for schools without labs or internet. Live at https:
 - `balance-lab/`: Balance, pulleys and ramps for children aged 8 to 14 (a seesaw, pulleys, a cart on a ramp, a tilted board, a sliding block), in the same languages. `node balance-lab/build.js` makes one offline HTML file; `node --test balance-lab/test/*.test.js` runs its tests. Open guesses are in `balance-lab/NOTES.md`.
 - `sky-lab/`: Sky, seasons and shadows for children aged 8 to 15 (a stick's shadow, the Sun through the year, a globe that tilts, the shapes of the Moon, eclipses), in the same languages. `node sky-lab/build.js` makes one offline HTML file; `node --test sky-lab/test/*.test.js` runs its tests. Open guesses are in `sky-lab/NOTES.md`.
 - `measure-lab/`: Measuring, graphs and chance for children aged 8 to 15 (a ruler, a protractor, mixed warm water, tiles and cubes, points and a line by eye, up to 1000 throws of a coin, a spinner or a die), in the same languages. `node measure-lab/build.js` makes one offline HTML file; `node --test measure-lab/test/*.test.js` runs its tests. Open guesses are in `measure-lab/NOTES.md`.
-- `shared/pack.js`: squeezes the ten languages inside a built lab file so that it stays under 300 KB. Every lab uses it.
+- `shared/pack.js`: squeezes the ten languages inside a built lab file so that it stays under 300 KB. Every lab uses it. The test-tube bench also packs its drawing code, `src/draw.js`.
 - `shared/sheet.js` and `shared/sheet.css`: the printable one-page lab sheet and the five viva questions of every exam-level practical. `node shared/test/sheet.browser.js` finishes every practical in every language and checks that its sheet fits on one A4 or Letter page (build the site first; add a lab id to test one lab, and a folder to keep the PDFs).
 - `shared/discover.js`, `shared/discover.css` and `shared/discover.json`: the Discover tab of every exam-level lab, with four short puzzles for ages 9 to 14 on the same bench. `node shared/test/discover.browser.js` solves every puzzle in a real browser.
 - `teacher-page/`: the teacher's side of test mode, built as one offline file and served at `/teachers/`. It makes a test code for a practical and reads the results files of the students. It keeps results only in the teacher's own browser.
@@ -60,7 +60,7 @@ Everything the library shows comes from data files in `offlinelabs-site/src/`; E
   - The test in `kitchen-lab/test/strings.test.js` keeps English sentences short and at a low reading level. Copy it.
   - One saved investigation for each activity, so that moving between them loses nothing.
 
-The look (colours, type, icons) is shared: `offlinelabs-site/src/site.css` for the site, `shared/lab.css` for the labs, `offlinelabs-site/tools/make-images.js` to redraw icons and pictures. The Barlow font in `shared/fonts/` is under the SIL Open Font License.
+The look (colours, type, icons) is shared: `offlinelabs-site/src/site.css` for the site, `shared/lab.css` for the labs, `offlinelabs-site/tools/make-images.js` to redraw icons and pictures. The Barlow font in `shared/fonts/` is under the SIL Open Font License. The 600 weight goes into every lab, so it is kept without its hinting data, which only old low-resolution screens used.
 
 ## Cloudflare Pages settings
 

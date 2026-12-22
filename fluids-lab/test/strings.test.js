@@ -37,4 +37,5 @@ for (const kind of ['spring', 'float', 'ball', 'tube', 'gas']) ['kind.', 'do.', 
 const all = (k, list) => Object.keys(list).forEach(v => used.push(k + v));
 all('k.', K.SPRINGS); all('way.', { one: 1, series: 1, parallel: 1 }); all('b.', K.BLOCKS); all('o.', K.BALLS); all('l.', { ...K.LIQUIDS, ...K.THICK, ...K.WET });
 test('every key used by the page and the marking exists', () => used.forEach(k => assert.ok(k in S.en, k + ' has no text')));
-test('no text is left over', () => assert.deepStrictEqual(Object.keys(S.en).filter(k => !used.includes(k)), []));
+// The puzzles (d.) are checked in shared/test/discover.test.js.
+test('no text is left over', () => assert.deepStrictEqual(Object.keys(S.en).filter(k => !k.startsWith('d.') && !used.includes(k)), []));

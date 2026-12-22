@@ -141,7 +141,7 @@
     const choose = (id, key, list, now, f) => {
       const q = el('select', { className: 'input-ctrl', id });
       list.forEach(([v, name]) => q.append(new Option(/^[\d.]|^pH/.test(name) ? ltr(name) : name, v))); q.value = now; q.onchange = () => f(q.value);
-      dom.partProps.append(el('div', { className: 'field' }, el('label', { className: 'field-label', htmlFor: id, textContent: t(key) }), q));
+      dom.partProps.append(el('div', { className: 'field', id: id + 'Box' }, el('label', { className: 'field-label', htmlFor: id, textContent: t(key) }), q));
     };
     const temps = (a, b) => { const l = []; for (let v = a; v <= b; v += 5) l.push([v, v + ' °C']); return l; };
     choose('selKind', 'propKind', ['cross', 'gas', 'starch'].map(v => [v, t('kind.' + v)]), s.kind, v => change(q => { q.kind = v; q.t = v === 'starch' ? 35 : 20; }));
@@ -473,6 +473,21 @@
     again() { newExam(state.exam.id); everything(); toast(t('toastNew')); }
   });
   if (wanted && !opened) setMode('exam', wanted);
+
+  // ---------- Discover: puzzles for ages 9 to 14, on the same bench ----------
+  function openBench(s) { state.set = state.exploreSet = still(s); state.curves = []; renderControls(); renderExplore(); drawPlot(); wake(); }
+  const put = over => openBench(E.bench(over));
+  const passed = () => (state.set.phase === 'ready' ? 0 : state.set.time);
+  const PUZZLES = [
+    { id: 'hide', set: () => put({ kind: 'cross', v: 20 }), check: () => { const end = K.crossTime(state.set); return passed() < Math.min(end, 10) ? 'd.hide.wait' : end < 10 ? null : 'd.hide.slow'; } },
+    { id: 'chips', hide: '#selTempBox', set: () => put({ kind: 'gas', size: 'large', c: 0.1, speed: 5 }), check: () => { const s = state.set; return passed() < 40 && K.gas(s, passed()) < 60 ? 'd.chips.wait' : K.gas(s, 40) >= 60 ? null : s.c < 0.3 ? 'd.chips.acid' : 'd.chips.slow'; } },
+    { id: 'spit', mix: [40, 10, 70], hide: '#panelParts', set: at => put({ kind: 'starch', t: at, speed: 20 }), tested: () => passed() >= Math.min(240, K.starchTime(state.set)) },
+    { id: 'most', mix: [0.3, 0.2, 0.1], hide: '#panelParts', set: c => put({ kind: 'gas', size: 'small', c, speed: 5 }), tested: () => K.gas(state.set, passed()) > 0.95 * K.gasEnd(state.set) }
+  ];
+  window.OfflineDiscover.start({
+    name: 'rates', t, safe: true, puzzles: PUZZLES, hide: '#hint, #real, #readouts, #panelPlot, #panelLedger, #btnRecord, #selKindBox',
+    explore: () => { if (exam()) setMode('explore'); }, pack: () => still(state.set), open: openBench
+  });
   new ResizeObserver(resize).observe(dom.bench);
   new ResizeObserver(() => drawPlot()).observe(dom.panelPlot);
   if (document.fonts && document.fonts.load) document.fonts.load('600 14px "OL Barlow"').then(resize, () => {});

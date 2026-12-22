@@ -35,4 +35,5 @@ for (const id in PRACTICALS) {
 for (const kind of ['cross', 'gas', 'starch']) ['kind.', 'go.', 'hint.', 'real.', 'plot.free.'].forEach(k => used.push(k + kind));
 SIZES.forEach(v => used.push('size.' + v));
 test('every key used by the page and the marking exists', () => used.forEach(k => assert.ok(k in S.en, k + ' has no text')));
-test('no text is left over', () => assert.deepStrictEqual(Object.keys(S.en).filter(k => !used.includes(k)), []));
+// The puzzles (d.) are checked in shared/test/discover.test.js.
+test('no text is left over', () => assert.deepStrictEqual(Object.keys(S.en).filter(k => !k.startsWith('d.') && !used.includes(k)), []));

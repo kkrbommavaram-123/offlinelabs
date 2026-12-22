@@ -1,6 +1,6 @@
 # Putting offlinelabs.org live: GitHub + Cloudflare Pages + GoDaddy
 
-The plan: the code lives in a private GitHub repository called `offlinelabs`. Cloudflare Pages watches the repository, builds the site and serves it. Every push to `main` updates the live site within a minute or two. GoDaddy stays the place where the domain is registered, but its DNS moves to Cloudflare.
+The plan: the code lives in a private GitHub repository called `offlinelabs`. Cloudflare watches the repository, builds the site and serves it. Every push to `main` updates the live site within a minute or two. GoDaddy stays the place where the domain is registered, but its DNS moves to Cloudflare.
 
 You do steps 2 to 5 yourself, because they need your own logins. Never send anyone your passwords; the sites ask you directly.
 
@@ -22,27 +22,26 @@ The private repository `kkrbommavaram-123/offlinelabs` holds `titration-lab/` (t
 4. Choose **I'll use my own nameservers**. Enter the two Cloudflare nameservers and remove any others. Choose **Save**, then **Continue**. GoDaddy may ask for a verification code.
 5. This usually takes effect within an hour, and at most 48 hours. Cloudflare emails you when the domain is **Active**. You can do step 4 while you wait.
 
-## 4. Connect the repository to Cloudflare Pages
+## 4. Connect the repository to Cloudflare
 
-1. In Cloudflare, go to **Workers & Pages**, then **Create application**. Choose the link to Pages (**Get started** or **Continue to Pages**), then **Import an existing Git repository**.
-2. Choose **GitHub** and sign in. When GitHub asks which repositories Cloudflare can see, choose **Only select repositories** and pick `offlinelabs`.
-3. Select `offlinelabs`, then choose **Begin setup**. Fill in:
+Cloudflare's newer dashboard creates a **Worker** (not a classic Pages project) when you import a repository. The repository has a `wrangler.jsonc` file that tells it to serve the built site, so the defaults work.
+
+1. In Cloudflare, go to **Workers & Pages** → **Create application** → import the GitHub repository `offlinelabs` (give Cloudflare access to just that repository when GitHub asks).
+2. Fill in:
 
    | Field | Value |
    |---|---|
    | Project name | `offlinelabs` |
-   | Production branch | `main` |
-   | Framework preset | None |
    | Build command | `node offlinelabs-site/build.js` |
-   | Build output directory | `offlinelabs-site/public` |
-   | Root directory | leave empty |
-   | Environment variable | `NODE_VERSION` = `22` |
+   | Deploy command | `npx wrangler deploy` (the default) |
+   | Preview command | `npx wrangler versions upload` or the default |
+   | Root directory (Advanced settings) | leave empty |
 
-4. Choose **Save and Deploy**. After a minute you get a test address, `offlinelabs.pages.dev`. Open it and check that it works.
+3. Choose **Deploy**. After a minute or two you get a test address ending in `workers.dev`. Open it and check it.
 
 ## 5. Use your domain
 
-1. Open the Pages project and choose **Custom domains**, then **Set up a custom domain**. Enter `offlinelabs.org` and choose **Continue**, then confirm. Cloudflare adds the DNS record itself.
+1. Wait until Cloudflare shows the domain as **Active** (nameservers accepted). Then open the `offlinelabs` Worker → **Settings** → **Domains & Routes** → **Add** → **Custom domain**, enter `offlinelabs.org` and confirm. Cloudflare adds the DNS record itself.
 2. Repeat for `www.offlinelabs.org`.
 3. Wait until both show **Active**. The HTTPS certificate is set up automatically, usually within a few minutes.
 

@@ -1,7 +1,7 @@
 // Checks the words of the printable lab sheet: every practical of every exam-level lab has its apparatus,
 // precautions and five viva questions, in every language.
 const test = require('node:test'), assert = require('node:assert'), fs = require('fs'), path = require('path');
-const { TEXT, WORDS } = require('../sheet.js');
+const TEXT = require('../sheet.json');
 const { LANGS } = require('../i18n.js');
 const root = path.join(__dirname, '../..');
 const read = f => fs.readFileSync(path.join(root, f), 'utf8');
@@ -9,7 +9,12 @@ const labs = fs.readdirSync(root).filter(d => d.endsWith('-lab') && read(d + '/b
 
 test('the words of the sheet are in every language', () => {
   assert.deepEqual(Object.keys(TEXT).sort(), LANGS.map(l => l.code).sort());
-  for (const code in TEXT) assert(TEXT[code].length === WORDS.length && TEXT[code].every(s => s.trim()), code);
+  const used = [...read('shared/sheet.js').matchAll(/(?:word|part)\('(\w+)'|\['name', 'class', 'roll', 'date'\]|blank\('(\w+)'\)/g)].map(m => m[1] || m[2]).filter(Boolean).concat('name', 'class', 'roll', 'date');
+  for (const code in TEXT) {
+    assert.deepEqual(Object.keys(TEXT[code]), Object.keys(TEXT.en), code);
+    assert(Object.values(TEXT[code]).every(s => s.trim()), code);
+  }
+  assert.deepEqual([...new Set(used)].map(k => 'sheet.' + k).sort(), Object.keys(TEXT.en).sort());
 });
 
 test('the eight exam-level labs use the shared sheet', () => {

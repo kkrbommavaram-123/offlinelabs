@@ -17,6 +17,8 @@ jobs:
           node-version: 22
       - run: node --test */test/*.test.js
       - run: node offlinelabs-site/build.js
+      - run: sudo apt-get update && sudo apt-get install -y zim-tools
+      - run: zimcheck -A offlinelabs-site/public/download/offlinelabs.zim && unzip -tq offlinelabs-site/public/download/offlinelabs-all-labs.zip
       - run: npm install --no-save --no-package-lock playwright@1.63.0
       - run: npx playwright install --with-deps chromium
       - run: node shared/test/reload.browser.js

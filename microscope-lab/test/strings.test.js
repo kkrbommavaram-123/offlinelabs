@@ -41,6 +41,7 @@ test('every key used by the page, the slides and the marking exists', () => {
   }
   keys.forEach(k => assert.ok(k in S.en, k + ' has no text'));
   const used = new Set(keys), dynamic = /^(shared|mode|step|coarse|fine)/;
-  Object.keys(S.en).forEach(k => { if (!used.has(k) && !dynamic.test(k)) assert.ok(app.includes("'" + k + "'"), k + ' is never used'); });
+  // the texts of Discover, d.*, are checked in shared/test/discover.test.js
+  Object.keys(S.en).filter(k => !k.startsWith('d.')).forEach(k => { if (!used.has(k) && !dynamic.test(k)) assert.ok(app.includes("'" + k + "'"), k + ' is never used'); });
   assert.ok(slide('micro', 1).partAt(0, 0) === 'micro');
 });

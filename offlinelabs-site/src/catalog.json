@@ -21,6 +21,7 @@
     { "lab": "sky", "activities": [["shadow", "#try-shadow"], ["season", "#try-season"], ["lean", "#try-tilt"], ["moon", "#try-moon"], ["eclipse", "#try-eclipse"]] },
     { "lab": "chance", "activities": [["length", "#try-ruler"], ["corner", "#try-angle"], ["warm", "#try-mix"], ["tiles", "#try-tile"], ["line", "#try-spring"], ["luck", "#try-chance"]] }
   ],
+  "puzzles": [["circuits", "twin"], ["optics", "big"], ["microscope", "animal"], ["pendulum", "moon"], ["sound", "loud"], ["titration", "green"], ["redox", "stay"], ["salt", "firework"]],
   "subjects": [
     { "id": "chemistry", "topics": [["acids", "titration"], ["moles", "titration"], ["ions", "salt"], ["gases", "testtube", "#practical-gas"], ["flames", "testtube", "#practical-flame"], ["speed", "rates"], ["chips", "rates", "#try-gas"], ["oxidation", "redox"], ["tablets", "redox", "#practical-tablet"], ["peroxide", "redox", "#practical-peroxide"]] },
     { "id": "physics", "topics": [["electricity", "circuits"], ["light", "optics"], ["motion", "pendulum"], ["worlds", "pendulum", "#world-moon"], ["energy", "pendulum", "#practical-damping"], ["waves", "sound"], ["pitch", "sound", "#practical-modes"]] },

@@ -115,7 +115,7 @@
     roomFor = ''; wake(); drawPlot();
   }
   function wake() { if (!asked) { asked = true; last = performance.now(); requestAnimationFrame(tick); } }
-  const secret = () => exam() && !!prac().secret && !state.exam.result;
+  const secret = () => (exam() ? !!prac().secret && !state.exam.result : !!state.set.secret);
   function paint() {
     const s = state.set, room = s.world + s.ruler + secret();
     if (roomFor !== room) { roomFor = room; D.room(bgCtx, scene, s, secret()); }
@@ -598,6 +598,28 @@
     again() { newExam(state.exam.id); everything(); toast(t('toastNew')); }
   });
   if (wanted && !opened) setMode('exam', wanted);
+
+  // ---------- Discover: puzzles for ages 9 to 14 (shared/discover.js) ----------
+  // As in setMode, a swing that was going on waits for the student to carry on.
+  function openStand(s) {
+    state.set = state.exploreSet = s; trail = []; trace = []; gate = { at: null, T: null }; paused = s.phase === 'swing' || s.watch.on;
+    everything();
+  }
+  const timed = () => (state.set.phase === 'swing' ? gate.T : null);   // the last full swing, in seconds
+  const PUZZLES = [
+    { id: 'two', hide: '.bobs', set: () => openStand(E.stand({ top: 50, angle: 10 })), check() { const T = timed() || K.small(system().g, system().L); return T < 1.95 ? 'd.two.fast' : T > 2.05 ? 'd.two.slow' : null; } },
+    { id: 'heavy', hide: '#live > :nth-child(2)', ask: 3, right: 2, need: 2, set: () => openStand(E.stand({ bob: 'wood', top: 80, angle: 10 })), tested: () => (timed() && state.set.top === 80 && ['wood', 'lead'].includes(state.set.bob) ? state.set.bob : null) },
+    { id: 'freeze', hide: '.bobs', set: () => openStand(E.stand({ top: 115, angle: 25 })), vars: () => ({ a: t('btnPause'), b: t('btnGoOn') }), check() {
+      if (state.set.phase !== 'swing' || !paused) return 'd.freeze.go';
+      const e = K.energy(system(), state.set); return e.kinetic > 0.85 * (e.kinetic + e.height) ? null : 'd.freeze.high';
+    } },
+    { id: 'moon', hide: '.bobs', mix: ['moon', 'earth', 'jupiter'], set: world => openStand(E.stand({ world, secret: true, top: 80, angle: 15 })), tested: timed }
+  ];
+  window.OfflineDiscover.start({
+    name: 'pendulum', t, puzzles: PUZZLES, hide: '#panelParts, #panelPlot, #panelLedger, #readouts, #btnRecord, #btnPhoto',
+    explore: () => { if (exam()) setMode('explore'); }, pack: () => state.set, open: openStand
+  });
+
   new ResizeObserver(resize).observe(dom.bench);
   new ResizeObserver(() => drawPlot()).observe(dom.panelPlot);
   if (document.fonts && document.fonts.load) document.fonts.load('600 14px "OL Barlow"').then(resize, () => {});

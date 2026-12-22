@@ -1104,6 +1104,26 @@
     recompute(true);
     renderExam();
     requestAnimationFrame(animate);
+    // Discover: puzzles for ages 9 to 14 (shared/discover.js)
+    const KEEP = ['systemId', 'indicatorId', 'analyteConc', 'analyteVol', 'titrantConc', 'buretteStart', 'volumeAdded', 'eye', 'phMeterOn', 'noiseOn', 'tracePoints'];
+    function openBench(d) {
+      resetBench(0); Object.assign(state, d);
+      dom.rngEye.value = state.eye; dom.chkPhMeter.checked = state.phMeterOn; dom.chkNoise.checked = state.noiseOn;
+      stopPour(); populateSelects(); recompute(false); updateReadouts(); resizeCanvases();
+    }
+    const put = d => openBench(Object.assign({ indicatorId: 'bromothymol_blue', analyteConc: 0.1, analyteVol: 10, titrantConc: 0.1, buretteStart: 0, volumeAdded: 0, eye: 0, phMeterOn: true, noiseOn: false, tracePoints: [] }, d));
+    window.OfflineDiscover.start({
+      name: 'titration', t, safe: true, hide: '#panelCurve, #panelSpecies, #panelExplore, #panelExploreLedger, #systemBadge, #btnRecord, .eye-row, #loupeHit, .toggle-bar',
+      explore: () => { if (state.mode === 'exam') setMode('explore'); }, open: openBench,
+      pack: () => Object.fromEntries(KEEP.map(k => [k, state[k]])),
+      puzzles: [
+        { id: 'green', set: () => put({ systemId: 'weak_acid' }), check: () => (state.truePH < 6.5 ? 'd.green.yellow' : state.truePH > 7.6 ? 'd.green.blue' : null) },
+        { id: 'pink', set: () => put({ systemId: 'strong_acid', indicatorId: 'phenolphthalein', analyteConc: 0.02, titrantConc: 0.02, analyteVol: Number((8 + Math.random() * 5).toFixed(1)) }),
+          check: () => (state.truePH < 8.3 ? 'd.pink.clear' : state.volumeAdded - state.analyteVol > 0.11 ? 'd.pink.dark' : null) },
+        { id: 'strongest', mix: ['strong_acid', 'weak_acid', 'weak_base'], hide: '.flow-row, #valveHit, .bench-col .btn-row', set: systemId => put({ systemId }), tested: () => true },
+        { id: 'most', mix: [0.03, 0.02, 0.012], hide: '#meterBox', set: analyteConc => put({ systemId: 'strong_acid', indicatorId: 'phenolphthalein', analyteConc, titrantConc: 0.02, phMeterOn: false }), tested: () => state.truePH > 8.3 }
+      ]
+    });
     // The canvas numerals use the embedded font, which is ready a moment after the first paint.
     if (document.fonts && document.fonts.load) document.fonts.load('600 14px "OL Barlow"').then(resizeCanvases, () => {});
     const hot = window.claude && window.claude.hot;

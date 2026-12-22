@@ -48,6 +48,7 @@ When labs are added or changed, repeat steps 4 and 5.
 
 - Kiwix: `zimcheck -A` passes, and in kiwix-serve every page and lab opens with no missing file, no broken link and no request to the internet. Not tried: the Kiwix apps for phones and Windows.
 - Kolibri: every lab was opened in Kolibri 0.19.5 as a guest. A practical survives a reload: for a guest as long as the tab is open, for a signed-in student in the account. Not tried: uploading to Studio itself.
+- Kolibri does not let a lab open the print window, so the Print button of a lab sheet does nothing there. Print from the site or from a lab file instead.
 - Kiwix has no full-text search here, only search by title.
 
 Sources: [Kiwix Community Library](https://hub.kiwix.org/weblog/2026/11/community-library-your-zims-available-to-all/), [ZIM naming](https://github.com/openzim/overview/wiki/ZIMs-Naming-Convention), [Kolibri Community Library](https://medium.com/learning-equality/introducing-the-kolibri-community-library-9a83a575ebe8), [how to submit](https://community.learningequality.org/t/share-your-kolibri-channels-in-the-community-library/4002).

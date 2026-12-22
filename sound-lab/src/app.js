@@ -14,6 +14,7 @@
   const t = (key, vars) => I18N.text(STR, state.lang, key, vars);
   const iso = s => I18N.isolate(s, state.lang);
   const ltr = s => (I18N.info(state.lang).dir === 'rtl' && s ? '\u2066' + s + '\u2069' : s);   // a whole formula, kept left to right inside Arabic
+  const showSheet = window.OfflineSheet.start({ t: (key, vars) => t(key, vars), data: () => sheetData() });
   function toast(msg) {
     dom.toast.textContent = msg; dom.toast.classList.add('show');
     clearTimeout(toast.timer); toast.timer = setTimeout(() => dom.toast.classList.remove('show'), 3400);
@@ -438,6 +439,7 @@
       dom.answers.append(el('div', { className: 'field' }, el('label', { className: 'field-label', htmlFor: id, textContent: t('ans.' + a.id) }), inp));
     });
     show(dom.examFeedback, !!e.result); show(dom.afterSubmit, !!e.result);
+    showSheet(e.result ? e.id : null);
     if (e.result) renderFeedback();
   }
 
@@ -489,6 +491,17 @@
     });
     if (worst <= good) box.append(el('div', { textContent: t('fbGood', { n: good }) }));
     box.append(el('ul', {}, ...r.notes.map(n => el('li', { textContent: n }))));
+  }
+  // The finished practical for the printed sheet (shared/sheet.js)
+  function sheetData() {
+    const e = state.exam, T = table(e.id);
+    return {
+      id: e.id, title: t('p.' + e.id), aim: t('aim.' + e.id),
+      notes: [e.read && t(prac().cfg === 'thermo' ? 'lblTemp' : 'lblLevel') + ': ' + iso(String(e.read))],
+      tables: [{ heads: ['#', ...T.heads], rows: e.rows.map((o, i) => [i + 1, ...T.row(o)]) }],
+      graphs: [dom.plotCanvas.toDataURL()], calc: [dom.lineInfo.textContent, dom.calcText.textContent],
+      results: analyse().rows.map(({ a, got, err }) => [[t('ans.' + a.id), ltr(withUnit(got, a))], [t('fbTrue'), ltr(withUnit(a.value, a))], [t('fbErr'), ltr(err.toFixed(1) + '%')]])
+    };
   }
   function labSheet() {
     const e = state.exam, r = analyse(), T = table(e.id), cfg = prac().cfg, out = [t('p.' + e.id), t('aim.' + e.id), ''];
@@ -566,6 +579,25 @@
     again() { newExam(state.exam.id); everything(); toast(t('toastNew')); }
   });
   if (wanted && !opened) setMode('exam', wanted);
+
+  // ---------- Discover: puzzles for ages 9 to 14 (shared/discover.js) ----------
+  function openTube(s) { state.set = state.exploreSet = s; state.graph = 'loud'; ring = 0; roomFor = ''; newTrace(s.source === 'speaker' ? 'f' : 'level'); everything(); }
+  // The number of the loud place that the water stands at, or 0
+  const loudPlace = () => [1, 2, 3].find(n => Math.abs(K.place(system(), state.set.f, n) * 100 - state.set.level) <= 0.6) || 0;
+  const PUZZLES = [
+    { id: 'loud', set: () => openTube(E.stand({ level: 4, view: 'air' })), check: () => (loudPlace() ? null : 'd.quiet') },
+    { id: 'second', set: () => openTube(E.stand({ level: 10, view: 'air' })), check: () => ['d.quiet', 'd.second.first', null, 'd.second.third'][loudPlace()] },
+    { id: 'high', mix: [512, 384, 288], set: f => openTube(E.stand({ f, unknown: true, level: 5, view: 'air' })), tested: () => ring > 0 && loudPlace() === 1 },
+    { id: 'lowest', set: () => openTube(E.stand({ source: 'speaker', f: 100, level: 35, view: 'air' })), check() {
+      const s = state.set, off = n => Math.abs(K.note(system(), s.level / 100, n) - s.f);
+      return off(1) <= 5 ? null : [2, 3, 4, 5].some(n => off(n) <= 8) ? 'd.lowest.higher' : 'd.lowest.quiet';
+    } }
+  ];
+  window.OfflineDiscover.start({
+    name: 'sound', t, puzzles: PUZZLES, hide: '#panelParts, #panelLedger, #plotTabs, #readouts, #btnRecord, .bobs',
+    explore: () => { if (exam()) setMode('explore'); }, pack: () => state.set, open: openTube
+  });
+
   new ResizeObserver(resize).observe(dom.bench);
   new ResizeObserver(() => drawPlot()).observe(dom.panelPlot);
   if (document.fonts && document.fonts.load) document.fonts.load('600 14px "OL Barlow"').then(resize, () => {});

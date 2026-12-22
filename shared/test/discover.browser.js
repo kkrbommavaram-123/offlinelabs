@@ -1,0 +1,202 @@
+// Solves every Discover puzzle of every exam-level lab in a real browser, with the same buttons a child uses.
+// Checks that wrong and untested answers are refused, that a reload loses nothing, and that Explore and Practical Mode are left as they were.
+// Run: node offlinelabs-site/build.js && node shared/test/discover.browser.js [lab]      (needs Playwright with Chromium)
+const assert = require('node:assert');
+const fs = require('fs');
+const path = require('path');
+const { pathToFileURL } = require('url');
+const { chromium } = require('playwright');
+const site = path.join(__dirname, '../../offlinelabs-site');
+const labs = JSON.parse(fs.readFileSync(path.join(site, 'src/catalog.json'), 'utf8')).labs;
+
+const state = p => p.evaluate(() => { window.dispatchEvent(new Event('pagehide')); const s = JSON.parse(history.state).side; return Object.assign({}, s, s.works[s.now]); });
+const bench = async p => (await state(p)).bench;
+const range = (p, n, v) => p.locator('#live input[type=range]').nth(n).evaluate((e, v) => { e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); }, v);
+const clicks = async (p, sel, n) => { for (let i = 0; i < n; i++) await p.click(sel); };
+const said = p => p.locator('.told').innerText();
+const refused = async (p, act, what) => { await act(); await p.click('#btnPuzzle'); assert.ok(await said(p), what + ': nothing was said'); assert.strictEqual(await p.locator('.told.good').count(), 0, what + ' was accepted'); };
+const until = async (what, ok, act, most = 60) => { for (let i = 0; !(await ok()); i++) { assert.ok(i < most, what + ': never happened'); await act(); } };
+const wire = async (p, ...posts) => { for (const id of posts) await p.click(`[data-post="${id}"]`, { force: true }); };
+const tapAround = async (p, what) => {   // taps the picture here and there until the right thing is found
+  const b = await p.locator('#viewHit').boundingBox(), done = () => p.locator('.told.good').count();
+  let taps = 0;
+  for (let r = 0.04; r < 0.44; r += 0.03) for (let a = 0; a < 6.28; a += 0.05 / r) {
+    await p.mouse.click(b.x + b.width / 2 + Math.cos(a) * r * b.width, b.y + b.height / 2 + Math.sin(a) * r * b.height);
+    await p.click('#btnPuzzle'); taps++;
+    if (await done()) return taps;
+  }
+  assert.fail(what + ' could not be found by tapping');
+};
+const swing = async p => { await p.click('#live .seg-btn >> nth=2'); await p.click('#btnGo'); };
+
+// do: what a child does. For a mystery it is done with each of A, B and C, and gives a number; the answer is the largest.
+const SOLVE = {
+  titration: {
+    green: async p => { await refused(p, () => p.click('#btnOneMl'), 'yellow'); await clicks(p, '#btnOneMl', 8); await until('green', async () => { await p.click('#btnPuzzle'); return p.locator('.told.good').count(); }, () => p.click('#btnOneDrop')); },
+    pink: async p => { await refused(p, () => clicks(p, '#btnOneMl', 7), 'colourless'); await until('pink', async () => { await p.click('#btnPuzzle'); return p.locator('.told.good').count(); }, () => p.click('#btnOneDrop'), 130); },
+    strongest: async p => -Number(await p.innerText('#oledPHVal')),
+    most: async (p, tested) => { await until('pink', tested, () => p.click('#btnOneMl')); return (await bench(p)).volumeAdded; }
+  },
+  circuits: {
+    twin: async p => { await refused(p, async () => {}, 'one bulb'); await wire(p, 'L1.a', 'L2.a', 'L1.b', 'L2.b'); },
+    full: async p => { await refused(p, async () => {}, 'dim bulbs'); await p.click('#btnUnwire'); await wire(p, 'cell.+', 'key.a', 'key.b', 'L1.a', 'L1.b', 'cell.-', 'L1.a', 'L2.a', 'L1.b', 'L2.b'); },
+    oneway: async p => { await refused(p, async () => {}, 'dark LED'); await p.click('#btnUnwire'); await wire(p, 'cell.+', 'key.a', 'key.b', 'R.a', 'R.b', 'D.a', 'D.k', 'cell.-'); },
+    path: async (p, tested) => { await p.locator('#live .btn-pour').first().click(); await until('current', tested, () => p.waitForTimeout(100)); return parseFloat(await p.locator('#outM0').textContent()); }
+  },
+  optics: {
+    big: async p => { await refused(p, async () => {}, 'blur'); await refused(p, async () => { await range(p, 0, 36); await range(p, 1, 54); }, 'small picture'); await range(p, 0, 18); await range(p, 1, 54); },
+    strong: async (p, tested) => { let at = 28; await range(p, 1, at); await until('sharp', tested, async () => { await range(p, 1, at += 0.5); await p.waitForTimeout(350); }); return -at; },
+    straight: async p => { await refused(p, () => range(p, 0, 20), 'slant'); await range(p, 0, 0); },
+    rainbow: async p => { await refused(p, async () => {}, 'trapped light'); let i = 8; await until('rainbow', async () => { await p.click('#btnPuzzle'); return p.locator('.told.good').count(); }, () => range(p, 0, i += 2), 38); }
+  },
+  microscope: {
+    letter: async p => {
+      await refused(p, async () => {}, 'empty slide');
+      await p.click('.lens-btn >> nth=0');
+      const far = async () => { const { bench: b } = await bench(p); return Math.hypot(b.x, b.y); };
+      for (const n of [0, 1, 2, 3]) for (;;) {   // the four arrows
+        const was = await far(), b = p.locator('#more .live-row').filter({ hasText: '→' }).locator('button').nth(n);
+        await b.click(); if (await far() < was) continue;
+        await p.locator('#more .live-row').filter({ hasText: '→' }).locator('button').nth(n ^ 1).click(); break;
+      }
+      let z = -300; await until('sharp', async () => { await p.click('#btnPuzzle'); return p.locator('.told.good').count(); }, () => range(p, 0, z += 10));
+    },
+    nucleus: async p => { await p.click('#btnFocus'); await tapAround(p, 'a nucleus'); },
+    animal: async (p, tested) => { await p.click('#btnFocus'); await until('sharp', tested, () => p.waitForTimeout(100), 5); return (await bench(p)).slide === 'cheek' ? 1 : 0; },
+    split: async p => { await p.click('#btnFocus'); await tapAround(p, 'a dividing cell'); }
+  },
+  pendulum: {
+    two: async p => { await refused(p, async () => {}, 'a short thread'); await refused(p, () => range(p, 0, 115), 'a long thread'); await range(p, 0, 98); await swing(p); await p.waitForTimeout(1500); },
+    heavy: async p => {
+      for (const n of [0, 4]) { await p.click(`.bobs > * >> nth=${n}`); await swing(p); const k = n ? 2 : 1; await until('a timed swing', async () => (await state(p)).seen.length === k, () => p.waitForTimeout(200)); }
+      return 2;
+    },
+    freeze: async p => {
+      await refused(p, async () => {}, 'a bob at rest');
+      const at = (lo, hi) => p.evaluate(([lo, hi]) => new Promise(done => { const look = () => { const k = parseFloat(document.getElementById('eK').style.width), all = k + parseFloat(document.getElementById('eH').style.width); if (all > 0 && k / all >= lo && k / all <= hi) { document.getElementById('btnPause').click(); done(); } else requestAnimationFrame(look); }; look(); }), [lo, hi]);
+      await p.click('#btnGo'); await refused(p, () => at(0, 0.3), 'the end of the swing');
+      await p.click('#btnPause'); await at(0.95, 1);
+    },
+    moon: async (p, tested) => { await swing(p); const from = Date.now(); await until('a timed swing', tested, () => p.waitForTimeout(100), 100); return Date.now() - from; }
+  },
+  sound: {
+    loud: async p => { await refused(p, () => p.click('#btnGo'), 'a quiet place'); await loudest(p, 12, 20); },
+    second: async p => { await refused(p, () => range(p, 0, 15.9), 'the first loud place'); await loudest(p, 42, 58); },
+    high: async (p, tested) => { await p.click('#btnGo'); let at = 13; await until('loud', tested, async () => { await range(p, 0, at += 1); await p.waitForTimeout(350); }, 40); return -at; },
+    lowest: async p => { await p.click('#btnGo'); await refused(p, async () => {}, 'a quiet note'); let f = 180; await refused(p, () => range(p, 1, 719), 'a higher note'); await until('the lowest note', async () => { await p.click('#btnPuzzle'); return p.locator('.told.good').count(); }, () => range(p, 1, f += 4)); }
+  },
+  redox: {
+    stay: async p => { await refused(p, () => p.click('#btnOneMl'), 'a clear flask'); await clicks(p, '#btnOneMl', 6); await until('pink', async () => { await p.click('#btnPuzzle'); return p.locator('.told.good').count(); }, () => p.click('#btnOneDrop'), 140); },
+    wake: async p => { await refused(p, async () => {}, 'a cold flask'); await p.click('#btnHeat'); await p.waitForFunction(() => parseFloat(document.getElementById('meterVal').textContent) >= 58, null, { timeout: 60000 }); await p.click('#btnHeat'); await p.click('#btnOneDrop'); await until('clear', async () => { await p.click('#btnPuzzle'); return p.locator('.told.good').count(); }, () => p.waitForTimeout(500)); },
+    noacid: async (p, tested) => { await p.click('#btnOneMl'); await p.waitForTimeout(1500); await until('some purple', tested, () => p.waitForTimeout(100)); return (await bench(p)).f.mn4; },
+    oldest: async (p, tested) => { await until('pink', tested, async () => { await p.click('#btnOneMl'); await p.waitForTimeout(400); }); return -(await bench(p)).added; }
+  },
+  salt: {
+    firework: async p => { await p.click('[data-test=flame]'); return seen(p, /green/i); },
+    chalk: async p => { await p.click('[data-cat=gas]'); await p.click('[data-test=dilute]'); return seen(p, /fizz|bubble|effervescence/i); },
+    plant: async p => { await p.click('[data-cat=gas]'); await p.click('[data-test=warmNaOH]'); return seen(p, /^smell of ammonia/im); },
+    blue: async p => { await refused(p, () => p.click('[data-test=flame]'), 'the flame test'); await p.click('[data-test=heat]'); }
+  }
+};
+async function seen(p, words) { await p.waitForTimeout(3500); const s = await p.innerText('#panelSalt'); return words.test(s) ? 1 : 0; }
+async function loudest(p, from, to) {
+  for (let at = from; at <= to; at += 0.5) { await range(p, 0, at); await p.click('#btnPuzzle'); if (await p.locator('.told.good').count()) return; }
+  assert.fail('no loud place between ' + from + ' and ' + to);
+}
+
+const look = p => p.evaluate(() => { const s = q => [...document.querySelectorAll(q)].map(e => e.innerText).join('\n'); return { goal: s('#panelDiscover'), reply: s('#panelAnswer'), live: s('#live, #more') }; });
+const still = b => JSON.stringify(b, (k, v) => (['th', 'om', 't', 'from', 'sum', 'start', 'f'].includes(k) && typeof v !== 'string' ? undefined : v));   // without what goes on moving
+
+(async () => {
+  const browser = await chromium.launch(), only = process.argv[2];
+  let count = 0;
+  for (const id in SOLVE) {
+    if (only && only !== id) continue;
+    const url = pathToFileURL(path.join(site, 'public', labs[id].file)).href;
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 } }), errors = []; context.setDefaultTimeout(8000);
+    const p = await context.newPage(); p.on('pageerror', e => errors.push(e.message));
+    await p.goto(url + '#explore');
+    if (await p.getAttribute('body', 'data-mode') !== 'explore') await p.click('#tabExplore');
+    const before = await p.locator('main').innerText();
+    await p.click('#tabDiscover');
+    const ids = await p.$$eval('[data-puzzle]', x => x.map(e => e.dataset.puzzle));
+    assert.deepStrictEqual(ids, Object.keys(SOLVE[id]), id + ': every puzzle needs a solution here');
+
+    for (const name of ids) {
+      const at = id + ' ' + name, solve = SOLVE[id][name];
+      if ((await state(p)).now !== name) await p.click(`[data-puzzle=${name}]`);
+      const things = await p.locator('[data-thing]').count(), good = () => p.locator('.told.good').count();
+      if (!things && !await p.locator('[data-answer]').count()) {
+        await solve(p);
+        if (!await good()) await p.click('#btnPuzzle');
+        assert.ok(await good(), `${at}: not solved. It says: ${await said(p)}`);
+      } else {
+        let right;
+        await p.click('[data-answer="0"]');
+        assert.ok(await said(p) && !await good(), at + ': an answer before testing was not refused');
+        if (things) {
+          const found = [];
+          for (let i = 0; i < things; i++) {
+            if (i) await p.click(`[data-thing="${i}"]`);
+            found.push(await solve(p, async () => /✓/.test(await p.locator(`[data-thing="${i}"]`).innerText())));
+          }
+          right = found.indexOf(Math.max(...found));
+          assert.strictEqual(found.filter(x => x === found[right]).length, 1, `${at}: the test does not tell them apart: ${found}`);
+        } else right = await solve(p);
+        await p.waitForTimeout(400);
+        const wrong = right ? 0 : 1;
+        await p.click(`[data-answer="${wrong}"]`);
+        assert.ok(await said(p) && !await good() && await p.locator(`[data-answer="${wrong}"]`).isDisabled(), at + ': a wrong answer was taken');
+        const was = await look(p), b = still(await bench(p));
+        await p.reload(); await p.waitForTimeout(200);
+        assert.deepStrictEqual((await look(p)).goal + (await look(p)).reply, was.goal + was.reply, at + ': a reload changed the puzzle');
+        assert.strictEqual(still(await bench(p)), b, at + ': a reload changed the bench');
+        await p.click(`[data-answer="${right}"]`);
+        assert.ok(await good(), `${at}: the right answer was refused: ${await said(p)}`);
+      }
+      count++;
+      const was = await look(p);
+      await p.reload();
+      assert.deepStrictEqual((await look(p)).reply, was.reply, at + ': a reload lost the solved puzzle');
+    }
+    assert.strictEqual(await p.locator('.puzzle.won').count(), ids.length, id + ': all puzzles should be ticked');
+
+    // Leaving gives back the bench of Explore Mode. A practical is left as it was.
+    await p.click('#tabExplore'); await p.waitForTimeout(400);
+    assert.strictEqual(await p.locator('main').innerText(), before, id + ': the Explore bench changed');
+    await p.click('#tabExam');
+    await p.locator('#st0 input[type=radio]').first().check();
+    for (const e of await p.locator('#st0 input[type=number]').all()) if (await e.isVisible()) await e.fill('3');
+    await p.click('#btnLock');
+    const step = () => p.evaluate(() => [document.body.dataset.step, document.body.dataset.mode, document.getElementById('panelExam').innerText].join('\n')), work = await step();
+    await p.click('#tabDiscover'); await p.click('#btnPuzzleAgain'); await p.reload();
+    assert.ok(await p.isVisible('#panelDiscover'), id + ': a reload left Discover');
+    assert.strictEqual(await p.isVisible('#panelExam'), false, id + ': the practical shows in Discover');
+    await p.click('#tabExam');
+    assert.strictEqual(await step(), work, id + ': Discover changed the practical');
+    assert.strictEqual(await p.isVisible('#panelDiscover'), false);
+
+    // A new visit through a link to one puzzle; the ticks are still there
+    await p.close();
+    const q = await context.newPage(); q.on('pageerror', e => errors.push(e.message));
+    await q.goto(url + '#discover-' + ids[1]);
+    assert.strictEqual((await state(q)).now, ids[1], id + ': the link did not open its puzzle');
+    assert.strictEqual(await q.locator('.puzzle.won').count(), ids.length, id + ': the ticks were lost');
+
+    // Nothing is cut off on a small phone, in any language
+    await q.setViewportSize({ width: 360, height: 740 });
+    for (const lang of await q.$$eval('#langSelect option, select.lang option, header select option', o => o.map(x => x.value))) {
+      await q.locator('header select').selectOption(lang);
+      for (const name of ids) {
+        await q.click(`[data-puzzle=${name}]`);
+        const wide = await q.evaluate(() => [document.documentElement.scrollWidth > innerWidth && 'page', ...[...document.querySelectorAll('.mode-tab, #panelDiscover *, #panelAnswer *')].filter(e => e.scrollWidth > e.clientWidth + 1 && e.clientWidth && getComputedStyle(e).display !== 'inline').map(e => e.className + ': ' + e.innerText)].filter(Boolean));
+        assert.deepStrictEqual(wide, [], `${id} ${name} in ${lang}: too wide`);
+      }
+    }
+    assert.deepStrictEqual(errors, [], id);
+    await context.close();
+    console.log('ok', id, ids.join(', '));
+  }
+  await browser.close();
+  console.log(count + ' puzzles solved');
+})().catch(e => { console.error(e); process.exit(1); });

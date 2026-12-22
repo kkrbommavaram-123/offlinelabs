@@ -51,6 +51,7 @@
   // ---------- text ----------
   const t = (key, vars) => I18N.text(STR, state.lang, key, vars);
   const iso = s => I18N.isolate(s, state.lang);  // for numbers and formulas joined to translated text
+  const showSheet = window.OfflineSheet.start({ t: (key, vars) => t(key, vars), data: () => sheetData() });
   function toast(msg) {
     dom.toast.textContent = msg;
     dom.toast.classList.add('show');
@@ -376,6 +377,7 @@
     // Result
     if (e.result) { renderResult(); dom.afterSubmit.classList.remove('hidden'); }
     else { dom.examFeedback.classList.add('hidden'); dom.afterSubmit.classList.add('hidden'); }
+    showSheet(e.result ? e.systemId : null);
   }
 
   function phClass(p) { return p < 6.5 ? 'acid' : p > 7.5 ? 'base' : 'neutral'; }
@@ -456,6 +458,21 @@
     box.appendChild(ul);
   }
 
+  // The finished practical for the printed sheet (shared/sheet.js)
+  function sheetData() {
+    const e = state.exam, r = e.result, endV = parseFloat(e.form.inEndV);
+    return {
+      id: e.systemId, title: t('examTitle'), aim: t('examInstructions'),
+      notes: [
+        t('metaSystem') + ': ' + iso(shortName(e.systemId)) + '. ' + t('lblIndicator') + ': ' + indName(e.indicatorId),
+        t('metaAnalyteVol') + ': ' + iso(dom.examAnalyteVol.textContent) + '. ' + t('metaTitrantConc') + ': ' + iso(dom.examTitrantConc.textContent)
+      ],
+      tables: [{ heads: ['colTrial', 'colInit', 'colFinal', 'colTitre'].map(k => t(k)), rows: e.trials.map((x, i) => [i + 1, f2(x.init), f2(x.fin), f2(x.fin - x.init)]) }],
+      graphs: plotPoints().length > 1 ? [dom.plotCanvas.toDataURL()] : [],
+      calc: [t('calcText'), iso('n\u2081 = ' + r.n1 + ', n\u2082 = ' + r.n2), endV >= 0 && t('lblEndV') + ': ' + iso(f2(endV))],
+      results: [[[t('lblMeanV'), iso(f2(r.Vm))], [t('lblSubmitMolarity'), iso(r.M.toFixed(4))]], [[t('fbTrue'), iso(e.trueConc.toFixed(4) + ' M')], [t('fbErr'), iso(analyse().err.toFixed(2) + '%')]]]
+    };
+  }
   function labSheet() {
     const e = state.exam, r = e.result, a = analyse();
     const lines = [
@@ -1087,6 +1104,26 @@
     recompute(true);
     renderExam();
     requestAnimationFrame(animate);
+    // Discover: puzzles for ages 9 to 14 (shared/discover.js)
+    const KEEP = ['systemId', 'indicatorId', 'analyteConc', 'analyteVol', 'titrantConc', 'buretteStart', 'volumeAdded', 'eye', 'phMeterOn', 'noiseOn', 'tracePoints'];
+    function openBench(d) {
+      resetBench(0); Object.assign(state, d);
+      dom.rngEye.value = state.eye; dom.chkPhMeter.checked = state.phMeterOn; dom.chkNoise.checked = state.noiseOn;
+      stopPour(); populateSelects(); recompute(false); updateReadouts(); resizeCanvases();
+    }
+    const put = d => openBench(Object.assign({ indicatorId: 'bromothymol_blue', analyteConc: 0.1, analyteVol: 10, titrantConc: 0.1, buretteStart: 0, volumeAdded: 0, eye: 0, phMeterOn: true, noiseOn: false, tracePoints: [] }, d));
+    window.OfflineDiscover.start({
+      name: 'titration', t, safe: true, hide: '#panelCurve, #panelSpecies, #panelExplore, #panelExploreLedger, #systemBadge, #btnRecord, .eye-row, #loupeHit, .toggle-bar',
+      explore: () => { if (state.mode === 'exam') setMode('explore'); }, open: openBench,
+      pack: () => Object.fromEntries(KEEP.map(k => [k, state[k]])),
+      puzzles: [
+        { id: 'green', set: () => put({ systemId: 'weak_acid' }), check: () => (state.truePH < 6.5 ? 'd.green.yellow' : state.truePH > 7.6 ? 'd.green.blue' : null) },
+        { id: 'pink', set: () => put({ systemId: 'strong_acid', indicatorId: 'phenolphthalein', analyteConc: 0.02, titrantConc: 0.02, analyteVol: Number((8 + Math.random() * 5).toFixed(1)) }),
+          check: () => (state.truePH < 8.3 ? 'd.pink.clear' : state.volumeAdded - state.analyteVol > 0.11 ? 'd.pink.dark' : null) },
+        { id: 'strongest', mix: ['strong_acid', 'weak_acid', 'weak_base'], hide: '.flow-row, #valveHit, .bench-col .btn-row', set: systemId => put({ systemId }), tested: () => true },
+        { id: 'most', mix: [0.03, 0.02, 0.012], hide: '#meterBox', set: analyteConc => put({ systemId: 'strong_acid', indicatorId: 'phenolphthalein', analyteConc, titrantConc: 0.02, phMeterOn: false }), tested: () => state.truePH > 8.3 }
+      ]
+    });
     // The canvas numerals use the embedded font, which is ready a moment after the first paint.
     if (document.fonts && document.fonts.load) document.fonts.load('600 14px "OL Barlow"').then(resizeCanvases, () => {});
     const hot = window.claude && window.claude.hot;

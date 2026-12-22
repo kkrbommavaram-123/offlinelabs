@@ -14,6 +14,7 @@
   const t = (key, vars) => I18N.text(STR, state.lang, key, vars);
   const iso = s => I18N.isolate(s, state.lang);
   const ltr = s => (I18N.info(state.lang).dir === 'rtl' && s ? '\u2066' + s + '\u2069' : s);   // a whole formula, kept left to right inside Arabic
+  const showSheet = window.OfflineSheet.start({ t: (key, vars) => t(key, vars), data: () => sheetData() });
   function toast(msg) {
     dom.toast.textContent = msg; dom.toast.classList.add('show');
     clearTimeout(toast.timer); toast.timer = setTimeout(() => dom.toast.classList.remove('show'), 3400);
@@ -114,7 +115,7 @@
     roomFor = ''; wake(); drawPlot();
   }
   function wake() { if (!asked) { asked = true; last = performance.now(); requestAnimationFrame(tick); } }
-  const secret = () => exam() && !!prac().secret && !state.exam.result;
+  const secret = () => (exam() ? !!prac().secret && !state.exam.result : !!state.set.secret);
   function paint() {
     const s = state.set, room = s.world + s.ruler + secret();
     if (roomFor !== room) { roomFor = room; D.room(bgCtx, scene, s, secret()); }
@@ -438,6 +439,7 @@
       dom.answers.append(el('div', { className: 'field' }, el('label', { className: 'field-label', htmlFor: id, textContent: t('ans.' + a.id) }), inp));
     });
     show(dom.examFeedback, !!e.result); show(dom.afterSubmit, !!e.result);
+    showSheet(e.result ? e.id : null);
     if (e.result) renderFeedback();
   }
 
@@ -492,6 +494,17 @@
     });
     if (worst <= good) box.append(el('div', { textContent: t('fbGood', { n: good }) }));
     box.append(el('ul', {}, ...r.notes.map(n => el('li', { textContent: n }))));
+  }
+  // The finished practical for the printed sheet (shared/sheet.js)
+  function sheetData() {
+    const e = state.exam, T = table(e.id);
+    return {
+      id: e.id, title: t('p.' + e.id), aim: t('aim.' + e.id),
+      notes: [e.d && t('lblDia') + ': ' + iso(String(e.d))],
+      tables: [{ heads: ['#', ...T.read, ...T.more], rows: e.rows.map((o, i) => [i + 1, ...o.r, ...T.work(o.r, e.d)]) }],
+      graphs: [dom.plotCanvas.toDataURL()], calc: [dom.lineInfo.textContent, t('calc.' + e.id)],
+      results: analyse().rows.map(({ a, got, err }) => [[t('ans.' + a.id), ltr(withUnit(got, a))], [t('fbTrue'), ltr(withUnit(a.value, a))], [t('fbErr'), ltr(err.toFixed(1) + '%')]])
+    };
   }
   function labSheet() {
     const e = state.exam, r = analyse(), T = table(e.id), out = [t('p.' + e.id), t('aim.' + e.id), ''];
@@ -585,6 +598,28 @@
     again() { newExam(state.exam.id); everything(); toast(t('toastNew')); }
   });
   if (wanted && !opened) setMode('exam', wanted);
+
+  // ---------- Discover: puzzles for ages 9 to 14 (shared/discover.js) ----------
+  // As in setMode, a swing that was going on waits for the student to carry on.
+  function openStand(s) {
+    state.set = state.exploreSet = s; trail = []; trace = []; gate = { at: null, T: null }; paused = s.phase === 'swing' || s.watch.on;
+    everything();
+  }
+  const timed = () => (state.set.phase === 'swing' ? gate.T : null);   // the last full swing, in seconds
+  const PUZZLES = [
+    { id: 'two', hide: '.bobs', set: () => openStand(E.stand({ top: 50, angle: 10 })), check() { const T = timed() || K.small(system().g, system().L); return T < 1.95 ? 'd.two.fast' : T > 2.05 ? 'd.two.slow' : null; } },
+    { id: 'heavy', hide: '#live > :nth-child(2)', ask: 3, right: 2, need: 2, set: () => openStand(E.stand({ bob: 'wood', top: 80, angle: 10 })), tested: () => (timed() && state.set.top === 80 && ['wood', 'lead'].includes(state.set.bob) ? state.set.bob : null) },
+    { id: 'freeze', hide: '.bobs', set: () => openStand(E.stand({ top: 115, angle: 25 })), vars: () => ({ a: t('btnPause'), b: t('btnGoOn') }), check() {
+      if (state.set.phase !== 'swing' || !paused) return 'd.freeze.go';
+      const e = K.energy(system(), state.set); return e.kinetic > 0.85 * (e.kinetic + e.height) ? null : 'd.freeze.high';
+    } },
+    { id: 'moon', hide: '.bobs', mix: ['moon', 'earth', 'jupiter'], set: world => openStand(E.stand({ world, secret: true, top: 80, angle: 15 })), tested: timed }
+  ];
+  window.OfflineDiscover.start({
+    name: 'pendulum', t, puzzles: PUZZLES, hide: '#panelParts, #panelPlot, #panelLedger, #readouts, #btnRecord, #btnPhoto',
+    explore: () => { if (exam()) setMode('explore'); }, pack: () => state.set, open: openStand
+  });
+
   new ResizeObserver(resize).observe(dom.bench);
   new ResizeObserver(() => drawPlot()).observe(dom.panelPlot);
   if (document.fonts && document.fonts.load) document.fonts.load('600 14px "OL Barlow"').then(resize, () => {});

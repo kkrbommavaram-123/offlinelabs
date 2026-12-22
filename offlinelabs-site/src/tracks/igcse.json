@@ -1,0 +1,10 @@
+{
+  "id": "igcse",
+  "kind": "board",
+  "check": true,
+  "groups": [
+    { "id": "subject.chemistry", "practicals": [["titration", "titration", "carbonate"], ["tracks.ions", "salt"], ["redox", "redox"]] },
+    { "id": "subject.physics", "practicals": [["pendulum", "pendulum", "second"], ["tracks.moments", "balance", "#try-seesaw"], ["cbse.slab", "optics", "slab"], ["white", "optics"], ["cbse.lens", "optics", "lens"], ["cbse.ohm", "circuits", "ohm"], ["cbse.series", "circuits", "series"], ["cbse.diode", "circuits", "diode"], ["sky", "sky"]] },
+    { "id": "subject.biology", "practicals": [["topic.cells", "microscope", "#slide-onion"], ["topic.cellsize", "microscope", "size"], ["cbse.plasmolysis", "microscope", "plasmolysis"], ["cbse.stomata", "microscope", "#slide-leaf"], ["waec.chromosomes", "microscope", "#slide-root"], ["cbse.pollen", "microscope", "pollen"]] }
+  ]
+}

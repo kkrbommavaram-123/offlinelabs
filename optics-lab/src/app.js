@@ -14,6 +14,7 @@
   const t = (key, vars) => I18N.text(STR, state.lang, key, vars);
   const iso = s => I18N.isolate(s, state.lang);
   const ltr = s => (I18N.info(state.lang).dir === 'rtl' && s ? '\u2066' + s + '\u2069' : s);   // a whole formula, kept left to right inside Arabic
+  const showSheet = window.OfflineSheet.start({ t: (key, vars) => t(key, vars), data: () => sheetData() });
   function toast(msg) {
     dom.toast.textContent = msg; dom.toast.classList.add('show');
     clearTimeout(toast.timer); toast.timer = setTimeout(() => dom.toast.classList.remove('show'), 3400);
@@ -503,6 +504,7 @@
       dom.answers.append(el('div', { className: 'field' }, el('label', { className: 'field-label', htmlFor: id, textContent: t('ans.' + a.id) }), inp));
     });
     dom.examFeedback.classList.toggle('hidden', !e.result); dom.afterSubmit.classList.toggle('hidden', !e.result);
+    showSheet(e.result ? e.id : null);
     if (e.result) renderFeedback();
   }
 
@@ -549,6 +551,24 @@
     });
     if (worst <= 5) box.append(el('div', { textContent: t('fbGood') }));
     box.append(el('ul', {}, ...r.notes.map(n => el('li', { textContent: n }))));
+  }
+  // The student's graphs with their lines, as they looked in Plot: one picture for each stage
+  function graphPictures() {
+    const e = state.exam, was = [e.step, e.lineTab], hidden = dom.panelPlot.classList.contains('hidden');
+    e.step = 3; dom.panelPlot.classList.remove('hidden');
+    const list = P[e.id].stages.map((_, n) => { e.lineTab = n; drawPlot(); return dom.plotCanvas.toDataURL(); });
+    [e.step, e.lineTab] = was; dom.panelPlot.classList.toggle('hidden', hidden); drawPlot();
+    return list;
+  }
+  // The finished practical for the printed sheet (shared/sheet.js)
+  function sheetData() {
+    const e = state.exam, p = P[e.id];
+    return {
+      id: e.id, title: t('p.' + e.id), aim: t('aim.' + e.id),
+      tables: p.stages.map((_, n) => { const T = TABLE[e.id](p.setup(e.h, n)); return { name: p.stages.length > 1 && stageName(e.id, n), heads: ['#', ...T.read, ...T.more], rows: e.rows[n].map((o, i) => [i + 1, ...o.r, ...T.work(o.r)]) }; }),
+      graphs: graphPictures(), calc: [dom.lineInfo.textContent, t('calc.' + e.id)],
+      results: analyse().rows.map(({ a, got, err }) => [[t('ans.' + a.id), ltr(withUnit(got, a))], [t('fbTrue'), ltr(withUnit(a.value, a))], [t('fbErr'), ltr(err.toFixed(1) + '%')]])
+    };
   }
   function labSheet() {
     const e = state.exam, p = P[e.id], r = analyse(), out = [t('p.' + e.id), t('aim.' + e.id), ''];
@@ -630,6 +650,26 @@
     again() { newExam(state.exam.id); everything(); toast(t('toastNew')); }
   });
   if (wanted && !opened) setMode('exam', wanted);
+
+  // ---------- Discover: puzzles for ages 9 to 14 (shared/discover.js) ----------
+  function openSet(s) { state.set = state.exploreSet = s; state.close = false; everything(); }
+  // How far the screen is from the sharpest place, as a share of the distance. Null when no picture can form on a screen.
+  const missed = () => { const at = sharpAt(state.set); return at > 0 && at < 2000 ? Math.abs(D.distances(state.set).v - at) / at : null; };
+  const BOARD = '#hint, #knobB, #live > :not(:first-child)';
+  const PUZZLES = [
+    { id: 'big', set: () => openSet(E.bench({ f: 12, pos: { obj: 0, opt: 38, scr: 62 } })), check() {
+      const s = state.set, off = missed(), v = D.distances(s).v;
+      return off == null ? 'd.big.near' : off > 0.04 ? 'd.big.blur' : v / D.distances(s).u < 1.1 ? 'd.big.small' : null;
+    } },
+    { id: 'strong', mix: [9, 14, 21], hide: '#raysToggle', set: f => openSet(E.bench({ far: true, f, pos: { obj: 0, opt: 25, scr: 60 } })), tested: () => missed() < 0.05 },
+    { id: 'straight', hide: BOARD, set: () => openSet(E.board({ i: 50, arm: 0 })), check: () => (state.set.i > 1 ? 'd.straight.bends' : null) },
+    { id: 'rainbow', hide: BOARD, set: () => openSet(E.board({ shape: 'prism', glass: 'flint', i: 8, arm: 0, at: 'd', light: 'white' })), check: () => (plan.spots.length < 7 ? 'd.rainbow.trapped' : null) }
+  ];
+  window.OfflineDiscover.start({
+    name: 'optics', t, safe: true, puzzles: PUZZLES, hide: '#panelParts, #panelPlot, #panelLedger, #readouts, #btnRecord',
+    explore: () => { if (exam()) setMode('explore'); }, pack: () => state.set, open: openSet
+  });
+
   new ResizeObserver(resize).observe(dom.bench);
   new ResizeObserver(() => drawPlot()).observe(dom.panelPlot);
   if (document.fonts && document.fonts.load) document.fonts.load('600 14px "OL Barlow"').then(resize, () => {});

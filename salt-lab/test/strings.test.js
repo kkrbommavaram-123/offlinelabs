@@ -34,7 +34,7 @@ const used = () => {
   const keys = [...src('shell.html').matchAll(/data-i18n(?:-label)?="([^"]+)"/g)].map(m => m[1])
     .concat([...app.matchAll(/\bt\('([\w.]+)'(?=[,)])/g)].map(m => m[1]), src('practicals.js').match(/'chk[A-Z]\w*'/g).map(k => k.slice(1, -1)))
     .concat([...app.matchAll(/(?:[?:]) '((?:hint|fb|plot|sm)[A-Z]\w*)'/g)].map(m => m[1]), app.match(/'sm[A-Z]\w*'/g).map(k => k.slice(1, -1)));
-  for (const id in PRACTICALS) { ['p.', 'aim.', 'q.'].forEach(k => keys.push(k + id)); [0, 1, 2].forEach(n => keys.push('q.' + id + '.' + n)); }
+  for (const id in PRACTICALS) { ['p.', 'aim.', 'q.'].forEach(k => keys.push(k + id)); [0, 1, 2].forEach(n => keys.push('q.' + id + '.' + n)); keys.push(...require('../../shared/sheet.js').keys(id).filter(k => k.startsWith('viva.'))); }   // app and care are shared: app.any, care.any
   for (const t in K.TESTS) { keys.push('x.' + t, 'cat.' + K.TESTS[t].cat, 'note.' + K.TESTS[t].cat); ['', ...(K.TESTS[t].gas || [])].forEach(w => { if (w) keys.push('w.' + w); K.options(t, w).forEach(o => keys.push('o.' + o)); }); }
   Object.keys(K.IONS).forEach(i => keys.push('fact.' + i));
   SOLVENTS.forEach(s => keys.push('sol.' + s));
@@ -44,5 +44,6 @@ const used = () => {
 test('every key used by the page and the marking exists, and no text is left over', () => {
   const keys = used();
   keys.forEach(k => assert.ok(k in S.en, k + ' has no text'));
-  Object.keys(S.en).forEach(k => assert.ok(keys.has(k), k + ' is never used'));
+  // the texts of Discover, d.*, are checked in shared/test/discover.test.js
+  Object.keys(S.en).filter(k => !k.startsWith('d.')).forEach(k => assert.ok(keys.has(k), k + ' is never used'));
 });

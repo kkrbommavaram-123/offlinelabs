@@ -19,6 +19,7 @@
   const comma = () => (state.lang === 'ar' ? '، ' : ', ');
   const ionList = list => list.map(i => ltr(K.IONS[i][0])).join(comma());
   const obsText = o => t('o.' + o), testName = (test, tester) => t('x.' + test) + (tester ? ' › ' + t('w.' + tester) : '');
+  const showSheet = window.OfflineSheet.start({ t: (key, vars) => t(key, vars), data: () => sheetData() });
   function toast(msg) {
     dom.toast.textContent = msg; dom.toast.classList.add('show');
     clearTimeout(toast.timer); toast.timer = setTimeout(() => dom.toast.classList.remove('show'), 3400);
@@ -252,6 +253,7 @@
     options(dom.selAnion, [['', '–'], ...Object.keys(K.ANIONS).map(i => [i, ltr(K.IONS[i][0])])], a.anion); options(dom.selCation, [['', '–'], ...Object.keys(K.CATIONS).map(i => [i, ltr(K.IONS[i][0])])], a.cation);
     options(dom.selFormula, [['', '–'], ...(both ? K.choices(a.cation, a.anion).map(f => [f, ltr(f)]) : [])], a.formula); dom.selFormula.disabled = !both;
     show(dom.examFeedback, e.result); show(dom.afterSubmit, e.result);
+    showSheet(e.result ? e.id : null);
     if (e.result) renderFeedback();
   }
 
@@ -285,6 +287,16 @@
       el('div', { className: 'note', textContent: t('fbSplit') }),
       el('ul', {}, ...m.notes.map(n => el('li', { textContent: n }))),
       el('div', { className: 'eq', style: 'margin-top:12px;color:var(--ink)' }, ...m.eqs.map(q => el('div', { textContent: q }))));
+  }
+  // The finished practical for the printed sheet (shared/sheet.js)
+  function sheetData() {
+    const e = state.exam, m = analyse(), a = e.answer;
+    return {
+      id: e.id, title: t('p.' + e.id), aim: t('aim.' + e.id), apparatus: t('app.any'), care: t('care.any'),
+      tables: [{ heads: ['#', t('colTest'), t('colObs'), t('colInf')], rows: e.rows.map((r, i) => [i + 1, testName(r.test, r.tester), obsText(r.obs), infText(r.inf)]) }],
+      graphs: [], calc: m.eqs.map(iso),
+      results: [[[t('lblAnion'), iso(K.IONS[a.anion][0])], [t('lblCation'), iso(K.IONS[a.cation][0])], [t('lblFormula'), iso(a.formula)]], [[t('fbTrue'), iso(K.saltName(e.set.salt))]]]
+    };
   }
   function labSheet() {
     const e = state.exam, m = analyse(), a = e.answer, out = [t('p.' + e.id), t('aim.' + e.id), ''];
@@ -350,6 +362,22 @@
     again() { newExam(state.exam.id); everything(); toast(t('toastNew')); }
   });
   if (wanted && !opened) setMode('exam', wanted);
+
+  // ---------- Discover: puzzles for ages 9 to 14 (shared/discover.js) ----------
+  function openSalt(s) { state.set = state.exploreSet = s; rest(); everything(); }
+  const putSalt = salt => openSalt(Object.assign(fresh(salt), { cat: state.set.cat === 'gas' ? 'gas' : 'dry' }));
+  const ran = test => state.set.test === test, names = (cat, test, tester) => () => ({ a: t('cat.' + cat), b: t('x.' + test), c: tester ? t('w.' + tester) : '' });
+  const PUZZLES = [
+    { id: 'firework', mix: ['BaCl', 'CaCl', 'MgCl'], set: putSalt, tested: () => ran('flame'), vars: names('dry', 'flame') },
+    { id: 'chalk', mix: ['CaCO3', 'CaCl', 'MgSO4'], set: putSalt, tested: () => ran('dilute'), vars: names('gas', 'dilute') },
+    { id: 'plant', mix: ['NH4SO4', 'MgSO4', 'ZnSO4'], set: putSalt, tested: () => ran('warmNaOH'), vars: names('gas', 'warmNaOH', 'litmus') },
+    { id: 'blue', set: () => openSalt(fresh('CoCl')), check: () => (ran('heat') ? null : 'd.blue.pink') }
+  ];
+  window.OfflineDiscover.start({
+    name: 'salt', t, safe: true, puzzles: PUZZLES, hide: '#hint, #panelSalt .field, #nowEq, #nowFits, #panelPlot, #cats > :nth-child(n+3)',
+    explore: () => { if (exam()) setMode('explore'); }, pack: () => state.set, open: openSalt
+  });
+
   new ResizeObserver(resize).observe(dom.bench);
   new ResizeObserver(() => drawPlot()).observe(dom.panelPlot);
   requestAnimationFrame(tick);

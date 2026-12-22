@@ -1,0 +1,10 @@
+{
+  "id": "spain",
+  "kind": "country",
+  "check": true,
+  "groups": [
+    { "id": "subject.chemistry", "practicals": [["titration", "titration"], ["cbse.permanganate", "redox", "oxalic"]] },
+    { "id": "subject.physics", "practicals": [["waec.pendulum", "pendulum", "second"], ["cbse.slab", "optics", "slab"], ["cbse.lens", "optics", "lens"], ["cbse.mirror", "optics", "mirror"]] },
+    { "id": "subject.biology", "practicals": [["cbse.plasmolysis", "microscope", "plasmolysis"], ["cbse.mitosis", "microscope", "mitosis"]] }
+  ]
+}

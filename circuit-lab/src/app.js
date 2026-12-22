@@ -24,6 +24,7 @@
   const iso = s => I18N.isolate(s, state.lang);
   // A whole formula or unit, kept left to right inside Arabic.
   const ltr = s => (I18N.info(state.lang).dir === 'rtl' && s ? '\u2066' + s + '\u2069' : s);
+  const showSheet = window.OfflineSheet.start({ t: (key, vars) => t(key, vars), data: () => sheetData() });
   function toast(msg) {
     dom.toast.textContent = msg; dom.toast.classList.add('show');
     clearTimeout(toast.timer); toast.timer = setTimeout(() => dom.toast.classList.remove('show'), 3200);
@@ -850,6 +851,7 @@
       dom.answers.append(el('div', { className: 'field' }, el('label', { className: 'field-label', htmlFor: 'ans-mat', textContent: t('ans.mat') }), sel));
     }
     dom.examFeedback.classList.toggle('hidden', !e.result); dom.afterSubmit.classList.toggle('hidden', !e.result);
+    showSheet(e.result ? e.id : null);
     if (e.result) renderFeedback();
   }
 
@@ -906,6 +908,28 @@
     });
     if (verdict === 'pass') box.append(el('div', { textContent: t('fbGood', { n: (P[e.id].tol || E.TOL)[0] }) }));
     box.append(el('ul', {}, ...r.notes.map(n => el('li', { textContent: n }))));
+  }
+  // The student's graph with its lines, as it looked in Plot. All stages share one graph.
+  function graphPicture() {
+    const e = state.exam, was = e.step;
+    e.step = 3; drawPlot();
+    const picture = dom.plotCanvas.toDataURL();
+    e.step = was; drawPlot();
+    return picture;
+  }
+  // The finished practical for the printed sheet (shared/sheet.js)
+  function sheetData() {
+    const e = state.exam, p = P[e.id];
+    return {
+      id: e.id, title: t('p.' + e.id), aim: t('aim.' + e.id),
+      tables: p.stages.map((s, n) => ({
+        name: [p.stages.length > 1 && t('stage.' + e.id + '.' + s), p.gauge && iso('d = ' + e.dia[n] + ' mm')].filter(Boolean).join(', '),
+        heads: ['#', ...columns(n).filter(Boolean)], rows: e.rows[n].map((o, i) => [i + 1, ...[o.r[0], o.r[1], third(o.r, n)].filter(x => x !== '')])
+      })),
+      graphs: [graphPicture()], calc: [t('calc.' + e.id)],
+      results: analyse().rows.map(({ a, got, err }) => [[t('ans.' + a.id, { u: a.unit }), ltr(got.toFixed(a.digits))], [t('fbTrue'), ltr(a.value.toFixed(a.digits))], [t('fbErr'), ltr(err.toFixed(1) + '%')]])
+        .concat(e.id === 'diode' ? [[[t('ans.mat'), t('mat.' + e.result.mat)], [t('fbTrue'), t('mat.' + e.h.model)]]] : [])
+    };
   }
   function labSheet() {
     const e = state.exam, p = P[e.id], r = analyse(), out = [t('p.' + e.id), t('aim.' + e.id), ''];
@@ -1014,6 +1038,34 @@
     again() { newExam(state.exam.id); everything(); toast(t('toastNew')); }
   });
   if (wanted && !opened) setMode('exam', wanted);
+
+  // ---------- Discover: puzzles for ages 9 to 14 (shared/discover.js) ----------
+  function openBench(b) {
+    state.bench = state.exploreBench = b; state.chosen = null; state.pending = null;
+    if (state.zoom) toggleZoom();
+    everything();
+  }
+  const twoLamps = wires => ({ parts: { cell: make('cell', 0), key: make('key', 1, { on: true }), L1: make('lamp', 3, { name: 'A' }), L2: make('lamp', 4, { name: 'B' }) }, meters: ['A3', 'V3'], wires });
+  function lampPuzzle(enough) {   // null when solved, otherwise what to say
+    const [a, b] = ['L1', 'L2'].map(id => (state.bench.parts[id] ? glowOf(id) : 0));
+    if (a < 0.1 && b < 0.1) return 'd.dark';
+    return a < 0.1 || b < 0.1 ? 'd.twin.one' : Math.abs(a - b) > 0.06 ? 'd.twin.uneven' : Math.min(a, b) < enough ? 'd.full.dim' : null;
+  }
+  const PUZZLES = [
+    { id: 'twin', set: () => openBench(twoLamps([['cell.+', 'key.a'], ['key.b', 'm0.+'], ['m0.-', 'L1.a'], ['L1.b', 'cell.-'], ['m1.+', 'L1.a'], ['m1.-', 'L1.b']])), check: () => lampPuzzle(0) },
+    { id: 'full', set: () => openBench(twoLamps(PRESETS.lampsSeries().wires)), check: () => lampPuzzle(0.9) },
+    { id: 'oneway', check() { const q = state.bench.parts.D; return !q || q.blown ? 'd.oneway.burnt' : glowOf('D') > 0.3 ? null : 'd.oneway.dark'; },
+      set: () => openBench({ parts: { cell: make('cell', 0), key: make('key', 1, { on: true }), R: make('resistor', 3, { ohm: 100 }), D: make('led', 4) }, meters: ['mA30', 'V3'],
+        wires: [['cell.+', 'key.a'], ['key.b', 'R.a'], ['R.b', 'D.k'], ['D.a', 'm0.+'], ['m0.-', 'cell.-']] }) },
+    { id: 'path', mix: [8, 15, 30], tested: () => result.amps.R > 0.01,
+      set: (ohm, name) => openBench({ parts: { cell: make('cell', 0), key: make('key', 1), R: make('resistor', 4, { ohm, shown: false, name }) }, meters: ['A06', 'V3'],
+        wires: [['cell.+', 'key.a'], ['key.b', 'm0.+'], ['m0.-', 'R.a'], ['R.b', 'cell.-'], ['m1.+', 'R.a'], ['m1.-', 'R.b']] }) }
+  ];
+  window.OfflineDiscover.start({
+    name: 'circuits', t, safe: true, puzzles: PUZZLES, hide: '#panelParts, #panelPlot, #panelLedger, #readouts, #btnRecord',
+    explore: () => { if (exam()) setMode('explore'); }, pack: () => state.bench, open: openBench
+  });
+
   new ResizeObserver(resize).observe(dom.bench);
   new ResizeObserver(() => { drawPlot(); drawGauge(); }).observe(dom.panelPlot);
   if (document.fonts && document.fonts.load) document.fonts.load('600 14px "OL Barlow"').then(resize, () => {});

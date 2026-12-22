@@ -7,7 +7,7 @@ const read = f => fs.readFileSync(path.join(__dirname, 'src', f), 'utf8');
 // bundle: true makes the pages for Kiwix and the start page of the ZIP, where there is nothing to download or install.
 module.exports = function pages(strings, { labels, bundle }) {
   const EN = strings.en;
-  const { labs, subjects, young } = JSON.parse(read('catalog.json'));
+  const { labs, subjects, young, puzzles } = JSON.parse(read('catalog.json'));
   const chalk = JSON.parse(read('chalk.json'));
   const tracks = fs.readdirSync(path.join(__dirname, 'src', 'tracks')).filter(f => f.endsWith('.json')).sort()
     .map(f => JSON.parse(read('tracks/' + f)));
@@ -47,7 +47,7 @@ ${bundle ? '' : '  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.pn
 <body>
   <header class="top"><div class="wrap">
     <a class="logo" href="/"><img src="/icons/icon-192.png" alt="" width="44" height="44" /><bdi>Offline Labs</bdi></a>
-    <nav>${nav('/young/', 'young.title')}${nav('/topics/', 'nav.topics')}${tracks.map(t => nav(trackUrl(t), 'track.' + t.id)).join('')}${nav('/about/', 'nav.about')}</nav>
+    <nav>${nav('/young/', 'young.title')}${nav('/topics/', 'nav.topics')}${nav('/tracks/', 'paths.tracks')}${nav('/about/', 'nav.about')}</nav>
     <select id="langSelect" data-i18n-label="nav.language" aria-label="${say('nav.language')}"><option>English</option></select>
   </div></header>
   <main>
@@ -115,7 +115,7 @@ ${board(planned, 'labs.planned', 'labs.plannedText')}
 <section class="band"><div class="wrap">${el('h2', 'paths.title')}
   <div class="paths">
     <a class="path" href="/topics/">${el('h3', 'paths.topics')}${el('p', 'paths.topics.text')}<span class="list">${nameList(subjects.map(s => 'subject.' + s.id))}</span></a>
-    ${tracks.map(t => `<a class="path pink" href="${trackUrl(t)}">${el('h3', `track.${t.id}.title`)}${el('p', 'paths.tracks.text')}<span class="list">${el('span', `track.${t.id}.where`)}</span></a>`).join('')}
+    <a class="path pink" href="/tracks/">${el('h3', 'paths.tracks')}${el('p', 'paths.tracks.text')}<span class="list">${nameList(tracks.map(t => 'track.' + t.id))}</span></a>
     <a class="path gold" href="/young/">${el('h3', 'young.title')}${el('p', 'paths.young.text')}<span class="list">${nameList(young.map(y => 'lab.' + y.lab))}</span></a>
   </div>${el('p', 'paths.more')}
 </div></section>
@@ -139,6 +139,7 @@ ${bundle ? '' : `<section class="band offline"><div class="wrap">${el('h2', 'off
     title: 'title.young', path: '/young/', desc: 'young.lead',
     main: head('young.title', 'young.lead') + `<section class="band"><div class="wrap">
 ${young.filter(y => labs[y.lab].ready).map(y => feature(y.lab) + group('young.activities', y.activities.map(([id, hash]) => row('young.' + id, y.lab, `young.${id}.text`, 'btn.openLab', hash)))).join('')}
+<section class="group" id="puzzles">${el('h2', 'young.puzzles')}${el('p', 'young.puzzles.text')}<ol class="rows">${puzzles.map(([id, first]) => row('lab.' + id, id, 'puzzle.' + id, 'btn.openLab', '#discover-' + first)).join('')}</ol></section>
 <div class="prose">${el('h2', 'young.how')}<ul>${['young.how1', 'young.how2', 'young.how3', 'young.how4'].map(k => el('li', k)).join('')}</ul>${el('p', 'young.source', 'class="small"')}${el('p', 'young.source2', 'class="small"')}${el('p', 'young.source3', 'class="small"')}${el('p', 'young.source4', 'class="small"')}</div>
 </div></section>` + board(young.map(y => y.lab).filter(id => !labs[id].ready), 'young.planned', 'labs.plannedText')
   });
@@ -150,7 +151,15 @@ ${young.filter(y => labs[y.lab].ready).map(y => feature(y.lab) + group('young.ac
     main: head(`track.${t.id}.title`, `track.${t.id}.lead`) + '<div class="band"><div class="wrap">' +
       t.groups.map(g => group(named(g.id, `track.${t.id}.`), g.practicals.map(([id, l, practical]) =>
         row(named(id, t.id + '.'), l, '', practical && !place(practical) ? 'btn.practical' : 'btn.openLab', practical ? place(practical) || '#practical-' + practical : '')))).join('') +
-      el('p', `track.${t.id}.source`, 'class="small"') + '</div></div>'
+      el('p', `track.${t.id}.source`, 'class="small"') + (t.check ? el('p', 'tracks.check', 'class="small"') : '') + '</div></div>'
+  });
+
+  // One tile for each file in tracks/
+  const boards = page({
+    title: 'title.tracks', path: '/tracks/', desc: 'paths.tracks.text',
+    main: head('paths.tracks', 'paths.tracks.text') + `<div class="band"><div class="wrap"><div class="paths all">
+${tracks.map(t => `<a class="path" href="${trackUrl(t)}">${el('h2', 'track.' + t.id)}<span class="list">${el('span', `track.${t.id}.where`)}</span></a>`).join('\n')}
+</div>${el('p', 'paths.more')}</div></div>`
   });
 
   const about = page({
@@ -178,7 +187,7 @@ ${el('h2', 'about.privacy')}${el('p', 'about.privacy1')}</div></div>`
     main: head('404.title', '404.text') + `<div class="band"><div class="wrap">${el('a', 'nav.home', 'class="btn main" href="/"')}</div></div>`
   });
 
-  const out = { '/': home, '/young/': kids, '/topics/': topics, '/about/': about };
+  const out = { '/': home, '/young/': kids, '/topics/': topics, '/tracks/': boards, '/about/': about };
   tracks.forEach(t => { out[trackUrl(t)] = track(t); });
   // The start page of the ZIP: one file that needs nothing beside it except the labs it links to.
   const start = fileOf => {

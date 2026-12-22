@@ -22,3 +22,5 @@ jobs:
       - run: npm install --no-save --no-package-lock playwright@1.63.0
       - run: npx playwright install --with-deps chromium
       - run: node shared/test/reload.browser.js
+      - run: node shared/test/sheet.browser.js
+      - run: node shared/test/discover.browser.js

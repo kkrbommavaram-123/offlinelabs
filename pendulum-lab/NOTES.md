@@ -21,10 +21,11 @@ All times come from the lab's own clock, which stops while the page is hidden. A
 - Bobs of 1.8 to 3.0 cm, lengths of 15 to 120 cm, 20 swings on Earth and 10 on other worlds.
 - The scale is read at the top of the bob and the radius is added. There is no hook to allow for.
 - Callipers with a least count of 0.01 cm and no zero error.
-- Air drag follows the Schiller and Naumann fit. The support takes 0.4% of the energy a second, and 0.7 to 1.3% in the energy practical, so that half is lost in about a minute or two. Real stands differ widely.
+- Air drag follows the Schiller and Naumann fit, with a steady drag coefficient of 0.44 for fast, wide swings. The support takes 0.4% of the energy a second, and 0.7 to 1.3% in the energy practical, so that half is lost in about a minute or two. Real stands differ widely.
 - In the energy practical the student stops the picture at a turn to read the scale. In a school the reading is taken by eye.
 - Time can run at ×2 or ×4 to save waiting. The feedback says that this makes a late press count more.
-- Feedback wording changes at 5% and 10% error. This is not the CBSE marking scheme.
+- Feedback wording changes at 5% and 10% error, and at 2% and 6% for the bobs of different mass, where one swing counted wrongly makes 5%. This is not the CBSE marking scheme.
+- Jupiter has no ground, so its g depends on what is meant. The lab uses 24.79 m/s². NASA's fact sheet gives 25.9 as the mean, and 23.1 at the equator once the spin is counted.
 
 ## Left out
 

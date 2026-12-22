@@ -97,10 +97,11 @@
       make: () => ({}),
       read: b => { if (b.seed == null) return 0; const s = spread(b); return s.high - s.low; }, wait: b => (b.seed == null ? 'waitThrow' : null),
       hint: (b, v) => { const s = spread(b); return Math.abs(v - s.high) <= 1 || Math.abs(v - s.low) <= 1 ? 'hint.gap' : null; },
-      asks: rows => [
-        { id: 'close', right: rows.reduce((a, o) => (o.value < a.value ? o : a)).throws, slack: 0, unit: '' },
+      // When two rows share the smallest gap, both are right, and the feedback names the one with more throws.
+      asks: rows => { const least = Math.min(...rows.map(o => o.value)), all = rows.filter(o => o.value === least).map(o => o.throws); return [
+        { id: 'close', right: Math.max(...all), also: all, slack: 0, unit: '' },
         { id: 'next', of: ['star', 'number', 'equal'], text: 'next', right: 'equal' },
-        { id: 'fifty', of: ['always', 'near', 'never'], text: 'fifty', right: 'near' }]
+        { id: 'fifty', of: ['always', 'near', 'never'], text: 'fifty', right: 'near' }]; }
     }
   };
   const ORDER = Object.keys(ACTIVITIES);
@@ -146,7 +147,7 @@
 
   // ---------- the questions at the end ----------
   const asks = (id, rows, drawn) => ACTIVITIES[id].asks(counted(rows), drawn && drawn.line);
-  const right = (q, a) => (q.of ? a === q.right : a !== '' && a != null && Math.abs(Number(a) - q.right) <= q.slack + 1e-9);
+  const right = (q, a) => (q.of ? a === q.right : a !== '' && a != null && [q.right, ...(q.also || [])].some(x => Math.abs(Number(a) - x) <= q.slack + 1e-9));
 
   const api = { ACTIVITIES, ORDER, BENCH, SIDES, LONG, round, long, end, corner, spread, about, shows, keep, check, plan, row, misread, hint, unfair, counted, missing, sorted, wrong, wrongLine, bestLine, drawnRight, drawnStart, asks, right };
   root.MeasurePracticals = api;

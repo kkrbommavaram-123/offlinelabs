@@ -2,7 +2,8 @@
 const test = require('node:test');
 const assert = require('node:assert');
 const K = require('../src/kernel.js');
-const { PRACTICALS: P, check } = require('../src/practicals.js');
+const E = require('../src/practicals.js');
+const { PRACTICALS: P, check } = E;
 let seed = 7;
 const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 const mm = x => Math.round(x * 10) / 10, half = x => Math.round(x * 2) / 2;
@@ -52,4 +53,12 @@ test('the ray leaves every prism at all the angles the student is asked for', ()
     const set = P.prism.setup(P.prism.make(rnd), 0), n = K.index(set.glass, K.SODIUM);
     for (let i = 35; i <= 65; i += 5) assert.ok(K.deviation(60, n, i) > 0, 'n = ' + n + ', i = ' + i);
   }
+});
+
+test('a right calculation from any point on the line is accepted, a wrong one is not', () => {
+  const line = { m: 0.04, c: 0.06 }, rings = [{ x: 0, y: 0.06 }, { x: 100, y: 4.06 }], pts = [{ x: 30, y: 1.26 }, { x: 110, y: 4.46 }];
+  const low = E.fromZero(line, rings, pts), ok = m => E.agrees(m, [line.m, low.m], 0.015);
+  assert.ok(Math.abs(low.m - 1.26 / 30) < 1e-12);
+  assert.deepStrictEqual([0.04, 1.26 / 30, 4.06 / 100, 4.46 / 110, 0.045, 0.036].map(ok), [true, true, true, true, false, false]);
+  assert.strictEqual(E.fromZero({ m: 2, c: 0 }, rings, pts).m, 2);
 });

@@ -162,7 +162,7 @@
   "fact.speed": "At {t}, the textbook formula for dry air gives {a}. The air above water is damp, and sound is slightly faster in damp air.",
   "fact.end": "The air just above the mouth moves with the wave, so the tube acts longer than it is. Textbooks use e = 0.3 d. Taking two loud places removes e from the speed of sound.",
   "fact.fork": "All forks sound in the same air, so their waves travel at the same speed. A fork that vibrates more slowly makes a longer wave.",
-  "fact.modes": "A tube open at both ends plays 1, 2, 3, 4 times its lowest note. Closing one end removes the even ones, which is why a clarinet and a flute sound different.",
+  "fact.modes": "A tube open at both ends plays 1, 2, 3 and 4 times its lowest note. Close one end and the lowest note drops to half its frequency, and only 1, 3, 5 and 7 times that new note are left. This is one reason why a clarinet and a flute sound different.",
   "footNote": "The loudness is worked out from the sound wave in the tube, with losses at the wall and at the open end. No loud place is put in by hand. The tube is drawn wider than life. Runs offline from this one file."
  },
  "hi": {
@@ -328,7 +328,7 @@
   "fact.speed": "{t} पर सूखी हवा का पाठ्यपुस्तक सूत्र {a} देता है। पानी के ऊपर की हवा नम होती है, और नम हवा में ध्वनि थोड़ी तेज़ चलती है।",
   "fact.end": "मुँह के ठीक ऊपर की हवा भी तरंग के साथ हिलती है, इसलिए नली अपनी लंबाई से लंबी जैसा व्यवहार करती है। पाठ्यपुस्तकें e = 0.3 d लेती हैं। दो तेज़ स्थान लेने से ध्वनि की चाल में से e हट जाता है।",
   "fact.fork": "सभी स्वरित्र एक ही हवा में बजते हैं, इसलिए उनकी तरंगें एक ही चाल से चलती हैं। जो स्वरित्र धीरे कंपन करता है उसकी तरंग लंबी होती है।",
-  "fact.modes": "दोनों सिरों पर खुली नली अपने सबसे निचले सुर के 1, 2, 3, 4 गुना सुर देती है। एक सिरा बंद करने पर सम वाले हट जाते हैं। इसीलिए क्लैरिनेट और बाँसुरी की ध्वनि अलग होती है।",
+  "fact.modes": "दोनों सिरों पर खुली नली अपने सबसे निचले सुर के 1, 2, 3 और 4 गुना सुर देती है। एक सिरा बंद करने पर सबसे निचले सुर की आवृत्ति आधी रह जाती है, और इस नए सुर के केवल 1, 3, 5 और 7 गुना सुर बचते हैं। क्लैरिनेट और बाँसुरी की ध्वनि अलग होने का यह एक कारण है।",
   "footNote": "ध्वनि की तेज़ी नली की ध्वनि तरंग से निकाली जाती है, दीवार और खुले सिरे पर होने वाली हानि के साथ। कोई तेज़ स्थान हाथ से नहीं रखा गया। नली असली से चौड़ी बनी है। इसी एक फ़ाइल से ऑफ़लाइन चलता है।"
  },
  "te": {
@@ -494,7 +494,7 @@
   "fact.speed": "{t} వద్ద పొడి గాలికి పాఠ్యపుస్తక సూత్రం {a} ఇస్తుంది. నీటి పైన గాలి తేమగా ఉంటుంది, తేమ గాలిలో ధ్వని కొంచెం వేగంగా వెళ్తుంది.",
   "fact.end": "నోటికి సరిగ్గా పైన ఉన్న గాలి కూడా తరంగంతో కదులుతుంది, కాబట్టి గొట్టం అసలు కంటే పొడవైనదిగా పనిచేస్తుంది. పాఠ్యపుస్తకాలు e = 0.3 d వాడతాయి. రెండు చోట్లు తీసుకుంటే ధ్వని వేగం లెక్క నుండి e తొలగిపోతుంది.",
   "fact.fork": "అన్ని శృతిదండాలూ ఒకే గాలిలో మోగుతాయి, కాబట్టి వాటి తరంగాలు ఒకే వేగంతో వెళ్తాయి. నెమ్మదిగా కంపించే శృతిదండం పొడవైన తరంగం చేస్తుంది.",
-  "fact.modes": "రెండు చివరలూ తెరిచిన గొట్టం తన అతి తక్కువ స్వరానికి 1, 2, 3, 4 రెట్ల స్వరాలు ఇస్తుంది. ఒక చివర మూస్తే సరి సంఖ్యలవి పోతాయి. అందుకే క్లారినెట్, వేణువు వేర్వేరుగా వినిపిస్తాయి.",
+  "fact.modes": "రెండు చివరలూ తెరిచిన గొట్టం తన అతి తక్కువ స్వరానికి 1, 2, 3, 4 రెట్ల స్వరాలు ఇస్తుంది. ఒక చివర మూస్తే అతి తక్కువ స్వరం పౌనఃపున్యం సగానికి తగ్గుతుంది, ఆ కొత్త స్వరానికి 1, 3, 5, 7 రెట్లవి మాత్రమే మిగులుతాయి. క్లారినెట్, వేణువు వేర్వేరుగా వినిపించడానికి ఇది ఒక కారణం.",
   "footNote": "గొట్టంలోని ధ్వని తరంగం నుండి, గోడ వద్ద, తెరిచిన చివర వద్ద నష్టాలతో శబ్ద తీవ్రత లెక్కించబడుతుంది. ఏ పెద్ద శబ్దం చోటూ చేతితో పెట్టలేదు. గొట్టం అసలు కంటే వెడల్పుగా గీయబడింది. ఈ ఒక్క ఫైల్‌తో ఆఫ్‌లైన్‌లో పనిచేస్తుంది."
  },
  "ta": {
@@ -660,7 +660,7 @@
   "fact.speed": "{t} இல், உலர் காற்றுக்கான பாடநூல் சூத்திரம் {a} தருகிறது. நீரின் மேலுள்ள காற்று ஈரமானது; ஈரக் காற்றில் ஒலி சற்று வேகமாகச் செல்லும்.",
   "fact.end": "வாய்க்குச் சற்று மேலுள்ள காற்றும் அலையுடன் அசைகிறது, ஆகவே குழாய் உண்மையைவிட நீளமானது போல் செயல்படுகிறது. பாடநூல்கள் e = 0.3 d எனக் கொள்கின்றன. இரண்டு உரத்த இடங்களை எடுத்தால், ஒலியின் வேகத்திலிருந்து e நீங்கிவிடும்.",
   "fact.fork": "எல்லா இசைக்கவைகளும் ஒரே காற்றில் ஒலிக்கின்றன, ஆகவே அவற்றின் அலைகள் ஒரே வேகத்தில் செல்கின்றன. மெதுவாக அதிரும் இசைக்கவை நீளமான அலையை உண்டாக்குகிறது.",
-  "fact.modes": "இரு முனைகளும் திறந்த குழாய் தன் மிகக் குறைந்த சுரத்தின் 1, 2, 3, 4 மடங்குச் சுரங்களைத் தரும். ஒரு முனையை மூடினால் இரட்டை மடங்குகள் நீங்கும். அதனால்தான் கிளாரினெட்டும் புல்லாங்குழலும் வேறுபட்டு ஒலிக்கின்றன.",
+  "fact.modes": "இரு முனைகளும் திறந்த குழாய் தன் மிகக் குறைந்த சுரத்தின் 1, 2, 3, 4 மடங்குச் சுரங்களைத் தரும். ஒரு முனையை மூடினால் மிகக் குறைந்த சுரத்தின் அதிர்வெண் பாதியாகக் குறையும்; அந்தப் புதிய சுரத்தின் 1, 3, 5, 7 மடங்குகள் மட்டுமே மிஞ்சும். கிளாரினெட்டும் புல்லாங்குழலும் வேறுபட்டு ஒலிக்க இது ஒரு காரணம்.",
   "footNote": "குழாயிலுள்ள ஒலி அலையிலிருந்து, சுவரிலும் திறந்த முனையிலும் ஏற்படும் இழப்புகளுடன் ஒலி உரப்பு கணக்கிடப்படுகிறது. எந்த உரத்த இடமும் கையால் வைக்கப்படவில்லை. குழாய் உண்மையைவிட அகலமாக வரையப்பட்டுள்ளது. இந்த ஒரே கோப்பிலிருந்து இணையமின்றி இயங்கும்."
  },
  "bn": {
@@ -826,7 +826,7 @@
   "fact.speed": "{t}-এ শুষ্ক বাতাসের পাঠ্যবইয়ের সূত্র দেয় {a}। জলের উপরের বাতাস আর্দ্র, আর আর্দ্র বাতাসে শব্দ সামান্য দ্রুত চলে।",
   "fact.end": "মুখের ঠিক উপরের বাতাসও তরঙ্গের সঙ্গে নড়ে, তাই নলটি আসলের চেয়ে লম্বার মতো আচরণ করে। পাঠ্যবইয়ে e = 0.3 d ধরা হয়। দুটি জোরালো স্থান নিলে শব্দের বেগের হিসাব থেকে e বাদ যায়।",
   "fact.fork": "সব সুরশলাকা একই বাতাসে বাজে, তাই তাদের তরঙ্গ একই বেগে চলে। যে সুরশলাকা ধীরে কাঁপে তার তরঙ্গ লম্বা।",
-  "fact.modes": "দুই প্রান্ত খোলা নল তার সবচেয়ে নিচু সুরের 1, 2, 3, 4 গুণ সুর দেয়। এক প্রান্ত বন্ধ করলে জোড়গুলো বাদ যায়। তাই ক্ল্যারিনেট ও বাঁশির শব্দ আলাদা।",
+  "fact.modes": "দুই প্রান্ত খোলা নল তার সবচেয়ে নিচু সুরের 1, 2, 3 ও 4 গুণ সুর দেয়। এক প্রান্ত বন্ধ করলে সবচেয়ে নিচু সুরের কম্পাঙ্ক অর্ধেক হয়ে যায়, আর সেই নতুন সুরের শুধু 1, 3, 5 ও 7 গুণ সুর থাকে। ক্ল্যারিনেট ও বাঁশির শব্দ আলাদা হওয়ার এটি একটি কারণ।",
   "footNote": "নলের শব্দতরঙ্গ থেকে শব্দের জোর হিসাব করা হয়, দেয়ালে ও খোলা প্রান্তে ক্ষয় ধরে। কোনো জোরালো স্থান হাতে বসানো নয়। নলটি আসলের চেয়ে চওড়া আঁকা। এই একটি ফাইল থেকেই অফলাইনে চলে।"
  },
  "ar": {
@@ -992,7 +992,7 @@
   "fact.speed": "عند {t} تعطي صيغة الكتاب المدرسي للهواء الجاف {a}. الهواء فوق الماء رطب، والصوت أسرع قليلًا في الهواء الرطب.",
   "fact.end": "يتحرك الهواء فوق الفوهة مباشرة مع الموجة، فيتصرف الأنبوب كأنه أطول مما هو. تستعمل الكتب المدرسية e = 0.3 d. وأخذ موضعين قويين يزيل e من حساب سرعة الصوت.",
   "fact.fork": "تصدر كل الشوكات صوتها في الهواء نفسه، فتنتقل موجاتها بالسرعة نفسها. والشوكة التي تهتز أبطأ تصدر موجة أطول.",
-  "fact.modes": "الأنبوب المفتوح من الطرفين يصدر 1 و 2 و 3 و 4 أضعاف أخفض نغماته. وإغلاق أحد الطرفين يزيل الأضعاف الزوجية، ولهذا يختلف صوت الكلارينيت عن صوت الناي.",
+  "fact.modes": "الأنبوب المفتوح من الطرفين يصدر 1 و 2 و 3 و 4 أضعاف أخفض نغماته. عند إغلاق أحد الطرفين يهبط تردد أخفض نغمة إلى النصف، ولا يبقى إلا 1 و 3 و 5 و 7 أضعاف هذه النغمة الجديدة. وهذا أحد أسباب اختلاف صوت الكلارينيت عن صوت الناي.",
   "footNote": "تُحسب شدة الصوت من الموجة الصوتية في الأنبوب، مع الفقد عند الجدار وعند الطرف المفتوح. لم يوضع أي موضع قوي يدويًا. الأنبوب مرسوم أعرض من حقيقته. يعمل دون إنترنت من هذا الملف وحده."
  },
  "es": {
@@ -1158,7 +1158,7 @@
   "fact.speed": "A {t}, la fórmula del libro para aire seco da {a}. El aire sobre el agua es húmedo, y en él el sonido va un poco más rápido.",
   "fact.end": "El aire que está justo sobre la boca se mueve con la onda, así que el tubo actúa como si fuera más largo. Los libros usan e = 0.3 d. Al tomar dos puntos fuertes, e desaparece del cálculo de la velocidad.",
   "fact.fork": "Todos los diapasones suenan en el mismo aire, así que sus ondas viajan a la misma velocidad. El que vibra más despacio produce una onda más larga.",
-  "fact.modes": "Un tubo abierto por los dos extremos da 1, 2, 3 y 4 veces su nota más baja. Al cerrar un extremo desaparecen las pares; por eso un clarinete y una flauta suenan distinto.",
+  "fact.modes": "Un tubo abierto por los dos extremos da 1, 2, 3 y 4 veces su nota más baja. Al cerrar un extremo, la nota más baja baja a la mitad de su frecuencia y solo quedan 1, 3, 5 y 7 veces esa nueva nota. Es una de las razones por las que un clarinete y una flauta suenan distinto.",
   "footNote": "La intensidad se calcula con la onda sonora del tubo, con pérdidas en la pared y en el extremo abierto. Ningún punto fuerte está puesto a mano. El tubo está dibujado más ancho que el real. Funciona sin conexión con este único archivo."
  },
  "fr": {
@@ -1324,7 +1324,7 @@
   "fact.speed": "À {t}, la formule des manuels pour l’air sec donne {a}. L’air au-dessus de l’eau est humide, et le son y va un peu plus vite.",
   "fact.end": "L’air juste au-dessus de la bouche bouge avec l’onde : le tube se comporte comme s’il était plus long. Les manuels prennent e = 0.3 d. Utiliser deux points forts élimine e du calcul de la vitesse du son.",
   "fact.fork": "Tous les diapasons sonnent dans le même air, donc leurs ondes vont à la même vitesse. Un diapason qui vibre plus lentement produit une onde plus longue.",
-  "fact.modes": "Un tube ouvert aux deux bouts donne 1, 2, 3 et 4 fois sa note la plus grave. En fermer un supprime les multiples pairs : c’est pourquoi une clarinette et une flûte ne sonnent pas pareil.",
+  "fact.modes": "Un tube ouvert aux deux bouts donne 1, 2, 3 et 4 fois sa note la plus grave. Si on en ferme un, la fréquence de la note la plus grave tombe à la moitié, et il ne reste que 1, 3, 5 et 7 fois cette nouvelle note. C’est l’une des raisons pour lesquelles une clarinette et une flûte ne sonnent pas pareil.",
   "footNote": "Le niveau sonore est calculé à partir de l’onde dans le tube, avec les pertes à la paroi et au bout ouvert. Aucun point fort n’est placé à la main. Le tube est dessiné plus large qu’en réalité. Fonctionne hors ligne avec ce seul fichier."
  },
  "pt": {
@@ -1490,7 +1490,7 @@
   "fact.speed": "A {t}, a fórmula do livro para ar seco dá {a}. O ar acima da água é úmido, e nele o som é um pouco mais rápido.",
   "fact.end": "O ar logo acima da boca se move com a onda, por isso o tubo age como se fosse mais comprido. Os livros usam e = 0.3 d. Usar dois pontos fortes elimina e do cálculo da velocidade do som.",
   "fact.fork": "Todos os diapasões soam no mesmo ar, por isso as ondas deles viajam à mesma velocidade. Um diapasão que vibra mais devagar produz uma onda mais longa.",
-  "fact.modes": "Um tubo aberto nas duas pontas dá 1, 2, 3 e 4 vezes a sua nota mais grave. Fechar uma ponta elimina os múltiplos pares; por isso um clarinete e uma flauta soam diferentes.",
+  "fact.modes": "Um tubo aberto nas duas pontas dá 1, 2, 3 e 4 vezes a sua nota mais grave. Ao fechar uma ponta, a nota mais grave cai para metade da frequência, e só restam 1, 3, 5 e 7 vezes essa nova nota. Essa é uma das razões pelas quais um clarinete e uma flauta soam diferentes.",
   "footNote": "A intensidade é calculada a partir da onda sonora no tubo, com perdas na parede e na ponta aberta. Nenhum ponto forte é colocado à mão. O tubo está desenhado mais largo que o real. Funciona sem internet com este único arquivo."
  },
  "sw": {
@@ -1656,7 +1656,7 @@
   "fact.speed": "Katika {t}, kanuni ya vitabu kwa hewa kavu inatoa {a}. Hewa iliyo juu ya maji ina unyevu, na sauti huenda kasi kidogo zaidi katika hewa yenye unyevu.",
   "fact.end": "Hewa iliyo juu kidogo ya mdomo husogea pamoja na wimbi, kwa hiyo mrija hufanya kazi kama ni mrefu zaidi. Vitabu hutumia e = 0.3 d. Kutumia mahali pawili pa sauti kubwa huondoa e katika hesabu ya kasi ya sauti.",
   "fact.fork": "Nyuma zote hulia katika hewa ileile, kwa hiyo mawimbi yake husafiri kwa kasi ileile. Uma unaotetemeka polepole zaidi hutoa wimbi refu zaidi.",
-  "fact.modes": "Mrija ulio wazi pande zote mbili hutoa mara 1, 2, 3 na 4 ya sauti yake ya chini kabisa. Kufunga upande mmoja huondoa zile za namba shufwa, ndiyo maana klarineti na filimbi husikika tofauti.",
+  "fact.modes": "Mrija ulio wazi pande zote mbili hutoa mara 1, 2, 3 na 4 ya sauti yake ya chini kabisa. Ukifunga upande mmoja, frikwensi ya sauti ya chini kabisa hushuka hadi nusu, na hubaki mara 1, 3, 5 na 7 tu ya sauti hiyo mpya. Hii ni sababu moja inayofanya klarineti na filimbi zisikike tofauti.",
   "footNote": "Ukubwa wa sauti hukokotolewa kutoka kwenye wimbi la sauti ndani ya mrija, pamoja na upotevu kwenye ukuta na kwenye mwisho ulio wazi. Hakuna mahali pa sauti kubwa palipowekwa kwa mkono. Mrija umechorwa mpana kuliko ulivyo. Hufanya kazi bila intaneti kutoka faili hili moja."
  }
 }

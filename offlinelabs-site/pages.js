@@ -47,7 +47,7 @@ ${bundle ? '' : '  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.pn
 <body>
   <header class="top"><div class="wrap">
     <a class="logo" href="/"><img src="/icons/icon-192.png" alt="" width="44" height="44" /><bdi>Offline Labs</bdi></a>
-    <nav>${nav('/young/', 'young.title')}${nav('/topics/', 'nav.topics')}${nav('/tracks/', 'paths.tracks')}${nav('/about/', 'nav.about')}</nav>
+    <nav>${nav('/young/', 'young.title')}${nav('/topics/', 'nav.topics')}${nav('/tracks/', 'paths.tracks')}${nav('/teachers/', 'nav.teachers')}${nav('/about/', 'nav.about')}</nav>
     <select id="langSelect" data-i18n-label="nav.language" aria-label="${say('nav.language')}"><option>English</option></select>
   </div></header>
   <main>
@@ -107,7 +107,8 @@ ${main}
     ${el('p', 'hero.note', 'class="note"')}</div>
   <div class="scene">${scene()}${el('button', 'hero.again', 'class="btn again" id="again" type="button"')}</div>
 </div></section>
-<section class="band"><div class="wrap">${el('h2', 'labs.title')}
+<section class="band"><div class="wrap"><a class="path teach" href="/teachers/">${el('h2', 'teach.title')}${el('p', 'teach.text')}</a>
+  ${el('h2', 'labs.title')}
   ${bundle ? '' : `<p class="all">${el('span', 'offline.all1')} ${allLabs}</p>`}
   ${ready.map(feature).join('')}
 </div></section>
@@ -116,7 +117,6 @@ ${board(planned, 'labs.planned', 'labs.plannedText')}
   <div class="paths">
     <a class="path" href="/topics/">${el('h3', 'paths.topics')}${el('p', 'paths.topics.text')}<span class="list">${nameList(subjects.map(s => 'subject.' + s.id))}</span></a>
     <a class="path pink" href="/tracks/">${el('h3', 'paths.tracks')}${el('p', 'paths.tracks.text')}<span class="list">${nameList(tracks.map(t => 'track.' + t.id))}</span></a>
-    <a class="path" href="/teachers/">${el('h3', 'teach.title')}${el('p', 'teach.text')}</a>
     <a class="path gold" href="/young/">${el('h3', 'young.title')}${el('p', 'paths.young.text')}<span class="list">${nameList(young.map(y => 'lab.' + y.lab))}</span></a>
   </div>${el('p', 'paths.more')}
 </div></section>
@@ -204,7 +204,7 @@ ${el('h2', 'about.privacy')}${el('p', 'about.privacy1')}${el('p', 'about.privacy
     const rows = ids => `<ol class="rows">${ids.map(id => `<li class="row on"><div>${text('h3', 'lab.' + id)}${text('p', `lab.${id}.text`)}</div>${text('a', 'btn.openLab', `class="btn main" href="${fileOf(id)}"`)}</li>`).join('')}</ol>`;
     const section = (heading, ids) => (ids.length ? `<section class="group">${text('h2', heading)}${rows(ids)}</section>` : '');
     const main = `<div class="head"><div class="wrap">${text('h1', 'start.title')}${text('p', 'start.lead')}</div></div>
-<div class="band"><div class="wrap">${subjects.map(s => section('subject.' + s.id, inSubject(s.id))).join('')}${section('young.title', kidsLabs)}<a class="path" href="${teachersFile}">${text('h3', 'teach.title')}${text('p', 'teach.text')}</a></div></div>`;
+<div class="band"><div class="wrap"><a class="path teach" href="${teachersFile}">${text('h2', 'teach.title')}${text('p', 'teach.text')}</a>${subjects.map(s => section('subject.' + s.id, inSubject(s.id))).join('')}${section('young.title', kidsLabs)}</div></div>`;
     keys.add('title.home');
     const own = Object.fromEntries(Object.keys(strings).map(code => [code, Object.fromEntries([...keys].map(k => [k, strings[code][k]]))]));
     const css = read('site.css').replace(/@font-face \{.*\}\n/g, '');

@@ -97,6 +97,10 @@ img, svg { display: block; max-width: 100%; }
 .path h3 { font-size: clamp(28px, 3.2vw, 40px); line-height: 1.2; }
 .path .list { margin-top: auto; padding-top: 24px; font-weight: 600; }
 
+/* For teachers: a slim card above the labs, on the home page and the start page of the ZIP */
+.path.teach { min-height: 0; padding: clamp(20px, 2.6vw, 32px) clamp(22px, 3vw, 40px); margin-bottom: clamp(40px, 5vw, 64px); }
+.path.teach + .group { border-top: 0; padding-top: 0; }
+
 /* Offline */
 .offline { background: var(--cream); }
 .two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 64px; margin-top: 32px; }

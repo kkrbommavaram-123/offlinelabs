@@ -24,10 +24,11 @@
   const SOLID = { AlOH: 'Al(OH)₃', CrOH: 'Cr(OH)₃', CuOH: 'Cu(OH)₂', ZnOH: 'Zn(OH)₂', PbOH: 'Pb(OH)₂', Fe2OH: 'Fe(OH)₂', Fe3OH: 'Fe(OH)₃', CaOH: 'Ca(OH)₂', CaCO3: 'CaCO₃', CuCO3: 'CuCO₃', ZnCO3: 'ZnCO₃', BaCO3: 'BaCO₃', BaSO4: 'BaSO₄', BaSO3: 'BaSO₃',
     AgCl: 'AgCl', AgBr: 'AgBr', AgI: 'AgI', Ag2CO3: 'Ag₂CO₃', Ag2SO3: 'Ag₂SO₃', Ag2O: 'Ag₂O', Ag2SO4: 'Ag₂SO₄', PbSO4: 'PbSO₄', PbI2: 'PbI₂', PbCl2: 'PbCl₂', CaSO4: 'CaSO₄', CuI: 'CuI', CuO: 'CuO', PbMetal: 'Pb', MnO2: 'MnO₂', Cu2O: 'Cu₂O' };
   const ION = { NH4: 'NH₄⁺', Al: 'Al³⁺', Ca: 'Ca²⁺', Cr: 'Cr³⁺', Cu: 'Cu²⁺', Fe2: 'Fe²⁺', Fe3: 'Fe³⁺', Pb: 'Pb²⁺', Zn: 'Zn²⁺', Na: 'Na⁺', K: 'K⁺', Li: 'Li⁺', Ba: 'Ba²⁺', Cl: 'Cl⁻', Br: 'Br⁻', I: 'I⁻', NO3: 'NO₃⁻', SO4: 'SO₄²⁻', CO3: 'CO₃²⁻', SO3: 'SO₃²⁻' };
+  const list = a => a.join(state.lang === 'ar' ? '، ' : ', '), steps = a => a.join(state.lang === 'ar' ? '؛ ' : '; ');
   const cap = s => s.charAt(0).toLocaleUpperCase(state.lang) + s.slice(1);
   const ionName = x => cap(t('i.' + x)) + ' ' + ltr(ION[x]);
   const GAS = { NH3: 'NH₃', CO2: 'CO₂', Cl2: 'Cl₂', H2: 'H₂', O2: 'O₂', SO2: 'SO₂', HCl: 'HCl' }, gasName = x => t('gs.' + x) + ' ' + ltr(GAS[x]);
-  const saltName = s => { const [c, a] = s.split('-'); return c === 'gas' ? gasName(a) : c === 'food' ? t('fd.' + a) : t('salt', { c: t('i.' + c), a: t('i.' + a) }); };
+  const saltName = s => { const [c, a] = s.split('-'); return c === 'gas' ? gasName(a) : c === 'food' ? t('fd.' + a) : t('salt', { c: t('i.' + c), a: t('i.' + a) }).replace(/ de (?=[aeiou])/i, state.lang === 'fr' ? ' d’' : ' de '); };   // sulfate d’aluminium
 
   // ---------- the tube in hand ----------
   const calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -235,7 +236,7 @@
   function dab(color) { const i = el('i', { className: 'dab' }); i.style.background = color; return i; }
   const colourOf = l => l.liquid || D.SAMPLE[l.food][2];
   function describe(l) {   // one line for the notebook
-    const s = l.solids.map(q => t('c.' + q.colour) + ', ' + t('f.' + q.form)).join('; ');
+    const s = steps(l.solids.map(q => list([t('c.' + q.colour), t('f.' + q.form)])));
     return t('lblLiquid') + ': ' + t('c.' + colourOf(l)) + '. ' + t('lblSolid') + ': ' + (s || (l.haze ? t('cloudy') : t('noSolid'))) + '.';
   }
   function renderSeen() {
@@ -245,7 +246,7 @@
     if (q.k.kind === 'gas') { row(t('lblGas'), t(q.k.on ? 'gasOn' : 'gasOff')); return; }
     row(t('lblLiquid'), dab(D.liquid(l)[0]), t('c.' + colourOf(l)));
     if (!l.solids.length) row(t('lblSolid'), t(l.haze ? 'cloudy' : 'noSolid'));
-    l.solids.forEach(s => row(t('lblSolid'), dab(D.tint(s)), [t('c.' + s.colour), t('f.' + s.form), t(s.slight ? 'slight' : 'a.' + s.much)].concat(s.brownTop ? t('brownTop') : []).join(', '), state.formulas ? el('span', { className: 'formula-name num', textContent: SOLID[s.id] }) : null));
+    l.solids.forEach(s => row(t('lblSolid'), dab(D.tint(s)), list([t('c.' + s.colour), t('f.' + s.form), t(s.slight ? 'slight' : 'a.' + s.much)].concat(s.brownTop ? t('brownTop') : [])), state.formulas ? el('span', { className: 'formula-name num', textContent: SOLID[s.id] }) : null));
     q.shown = fizzing(q); if (q.shown) row(t('lblGas'), t('gasFizz')); checkTry();
   }
   function renderHint() {
@@ -261,7 +262,7 @@
   }
   function renderResult() {
     const h = held, on = h && (h.sign !== 'none' || h.told) && (!exam() || state.exam.named);   // in a practical the student has to look
-    dom.result.textContent = !on ? '' : h.id === 'flame' ? (h.sign === 'none' ? t('flameNone') : t('flameIs', { c: t('c.' + h.sign) })) : h.sign !== 'none' ? t('r.' + h.id + '.' + h.sign) : t(cur() ? 'r.wait' : 'r.none'); dom.result.classList.toggle('none', !on || h.sign === 'none');
+    dom.result.textContent = !on ? '' : h.id === 'flame' ? say('flame.' + h.sign) : h.sign !== 'none' ? say('sign.' + h.id + '.' + h.sign) : cur() && cur().k.kind !== 'gas' ? t('r.wait') : say('none'); dom.result.classList.toggle('none', !on || h.sign === 'none');
   }
   function renderTools() {
     const what = kind(), q = cur(), drops = what === 'salt' || what === 'food'; show(dom.hands, drops); show(dom.shelf, drops); show(dom.btnStart, what === 'gas' && !!q && !q.k.on); show(dom.probeTitle, what === 'salt' || what === 'gas'); show(dom.probes, what !== 'food');
@@ -348,7 +349,7 @@
   const say = k => t('o.' + k);
   function didText(acts) {
     const food = prac().kind === 'food';
-    return cap(acts.map(a => (food && a[0] === 'warm' ? t('actBath') : a[0] === 'shake' ? t('actShake') : a[0] === 'start' ? t('did.' + a[1]) : food && a[0] !== 'dcpip' ? t('b.' + a[0]) : food ? t('actDrops', { b: 'DCPIP', n: t(a[1] <= 4 ? 'few' : 'plenty') }) : K.BOTTLES[a[0]] ? t('actDrops', { b: ltr(FORMULA[a[0]]), n: t(a[1] <= 8 ? 'few' : 'plenty') }) : a[0] === 'warm' ? t('actWarm') : a[0] === 'foil' ? t('actFoil') : a[0] === 'flame' ? t('actFlame') : t('p.' + a[1]))).join('; '));
+    return cap(steps(acts.map(a => (food && a[0] === 'warm' ? t('actBath') : a[0] === 'shake' ? t('actShake') : a[0] === 'start' ? t('did.' + a[1]) : food && a[0] !== 'dcpip' ? t('b.' + a[0]) : food ? t('actDrops', { b: 'DCPIP', n: t(a[1] <= 4 ? 'few' : 'plenty') }) : K.BOTTLES[a[0]] ? t('actDrops', { b: ltr(FORMULA[a[0]]), n: t(a[1] <= 8 ? 'few' : 'plenty') }) : a[0] === 'warm' ? t('actWarm') : a[0] === 'foil' ? t('actFoil') : a[0] === 'flame' ? t('actFlame') : t('p.' + a[1])))));
   }
   const who = u => (state.exam.id === 'salt' ? t('unknown') : u);
   function renderDoing() { const q = cur(); if (!exam()) return; dom.doing.textContent = q ? t('doing', { n: rack().now + 1, u: who(q.u), a: q.acts.length ? didText(part(q)[0]) : t('doingNone') }) : t('toastEmpty'); }
@@ -402,7 +403,7 @@
     dom.examHead.replaceChildren(el('tr', {}, ...heads.map(x => el('th', { textContent: x }))));
     dom.examBody.replaceChildren(...(e.rows.length ? e.rows.map((x, i) => el('tr', {}, ...[String(i + 1), ...(many ? [x.u] : []), didText(x.acts), say(x.say)].map(y => el('td', { textContent: y })))) : [el('tr', {}, el('td', { colSpan: heads.length, textContent: t('noRows') }))]));
     dom.btnUndo.disabled = !e.rows.length; dom.btnToCalc.disabled = !least();
-    dom.needNote.textContent = least() ? t('needEach', { a: many ? Object.keys(e.h).map(u => u + ' ' + e.rows.filter(x => x.u === u).length).join(', ') : String(e.rows.length) }) : t('needMore', { n: p.need }); dom.needNote.className = 'note' + (least() ? ' ok' : '');
+    dom.needNote.textContent = least() ? t('needEach', { a: many ? Object.keys(e.h).map(u => u + ' ' + e.rows.filter(x => x.u === u).length).join(state.lang === 'ar' ? '، ' : ', ') : String(e.rows.length) }) : t('needMore', { n: p.need }); dom.needNote.className = 'note' + (least() ? ' ok' : '');
 
     // 4 Conclude
     dom.calcText.textContent = (p.kind === 'food' ? t('calcFood') + ' ' : '') + t('calc');
@@ -415,7 +416,7 @@
   }
   const whose = u => t({ gas: 'ansGas', food: 'ansFood' }[prac().kind] || 'ansIon', { u });
   function foodLine(x) {   // one sample: what is in it, what was missed or added, and what the notes do not prove
-    const list = f => x.sheet.filter(f).map(q => t('n.' + q.test)).join(', '), has = list(q => q.truth), missed = list(q => q.truth && !q.got), extra = list(q => !q.truth && q.got), open = list(q => !q.proved), next = x.sheet.find(q => !q.right && !q.proved) || x.sheet.find(q => !q.proved);
+    const some = f => list(x.sheet.filter(f).map(q => t('n.' + q.test))), has = some(q => q.truth), missed = some(q => q.truth && !q.got), extra = some(q => !q.truth && q.got), open = some(q => !q.proved), next = x.sheet.find(q => !q.right && !q.proved) || x.sheet.find(q => !q.proved);
     const out = [has ? t('foodHas', { l: has }) : t('foodNone')]; if (missed) out.push(t('fbMissed', { l: missed })); if (extra) out.push(t('fbExtra', { l: extra }));
     out.push(open ? t('fbUntested', { l: open }) : x.right ? t('fbProved') : t('fbCheck')); if (next) out.push(t('helpWith', { h: t('help.' + next.test) }));
     return { title: whose(x.u) + ': ' + t('fd.' + x.food), out };
@@ -424,7 +425,7 @@
     const e = state.exam, m = E.mark(Object.assign({}, e, { answers: e.result })), many = Object.keys(e.h).length > 1;
     const lines = m.marks.map(x => {
       if (x.sheet) return foodLine(x);
-      const gas = x.part === 'g', name = gas ? gasName : ionName, out = [], names = l => l.map(name).join(', ');
+      const gas = x.part === 'g', name = gas ? gasName : ionName, out = [], names = l => list(l.map(name));
       if (x.right) out.push(x.proved ? t('fbProved') : t('fbLucky', { l: names(x.also) })); else out.push(t('fbWrong', { b: name(x.got) }), x.misread ? t('fbMisread') : x.also.includes(x.got) ? t('fbFits') : t('fbRuled', { b: name(x.got) }));
       if (x.help && !(x.right && x.proved)) out.push(t('helpWith', { h: (x.dissolve ? t('help.dissolve') + ' ' : '') + (gas ? t('help.gas', { x: t('p.' + x.help) }) : t('help.' + x.help)) }));
       return { title: (many ? whose(x.u) : t('ans.' + x.part)) + ': ' + name(x.truth), out, eq: gas ? E.GAS_EQUATION[x.truth] : prac().kind === 'flame' ? null : E.EQUATION[x.truth] };

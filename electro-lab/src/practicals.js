@@ -68,7 +68,7 @@
   }
   // Is the set-up right? Null when it is, otherwise the key of what to fix. `read` is the value the student typed.
   const setupValue = (id, h) => ({ cell: () => h.ask / h.cr, plate: () => h.amps, water: () => h.show, distil: () => h.show, crystal: () => h.ask * 10 })[id]();
-  const NEAR = { cell: h => 0.011 * h.ask / h.cr, plate: () => 0.03, water: () => 0.5, distil: () => 0.5, crystal: () => 0.01 }, WRONG = { cell: 'chkRatio', plate: 'chkAmmeter', water: 'chkBurette', distil: 'chkThermo', crystal: 'chkTenfold' };
+  const NEAR = { cell: h => 0.011 * h.ask / h.cr, plate: () => 0.03, water: () => 0.3, distil: () => 0.3, crystal: () => 0.01 }, WRONG = { cell: 'chkRatio', plate: 'chkAmmeter', water: 'chkBurette', distil: 'chkThermo', crystal: 'chkTenfold' };
   function check(id, h, read) { if (!(read > 0)) return 'chkEmpty'; return Math.abs(read - setupValue(id, h)) <= NEAR[id](h) + 1e-9 ? null : WRONG[id]; }
 
   const api = { PRACTICALS, STRENGTHS, PLATE, GAS, MASSES, AMPS, BENCH, LEAST, bench, bestLine, missing, setupValue, check };

@@ -25,5 +25,5 @@ test('the graph stays closed until the readings can show the line', () => {
 test('the set-up checks accept a correct set-up only', () => {
   const at = (id, h, list) => list.map(x => E.check(id, h, x));
   assert.deepStrictEqual(at('cell', { ask: 0.05, cr: 0.2 }, [0.25, 4, NaN]), [null, 'chkRatio', 'chkEmpty']); assert.deepStrictEqual(at('plate', { amps: 1.35 }, [1.35, 1.3, 1.5]), [null, 'chkAmmeter', 'chkAmmeter']);
-  assert.deepStrictEqual(at('water', { show: 23.5 }, [23.5, 24, 26.5]), [null, null, 'chkBurette']); assert.deepStrictEqual(at('distil', { show: 78.5 }, [78.5, 80]), [null, 'chkThermo']); assert.deepStrictEqual(at('crystal', { ask: 6 }, [60, 6]), [null, 'chkTenfold']);
+  assert.deepStrictEqual(at('water', { show: 23.5 }, [23.5, 23.7, 24]), [null, null, 'chkBurette']); assert.deepStrictEqual(at('distil', { show: 78.5 }, [78.5, 79]), [null, 'chkThermo']); assert.deepStrictEqual(at('crystal', { ask: 6 }, [60, 6]), [null, 'chkTenfold']);
 });

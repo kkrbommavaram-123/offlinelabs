@@ -375,7 +375,8 @@
       if (own > 0 && Math.abs(got / own - 1) > Math.min(0.03, (a.tol || p.tol)[0] / 100)) N.push(t('fbMath', { q, m: ltr(withUnit(own, a)) }));
     });
     N.push(t('fact.' + e.id, vars())); N.push(t(e.pred.pick === p.right ? 'fbPredYes' : 'fbPredNo', { a: '“' + t('q.' + e.id + '.' + p.right) + '”' }));
-    N.push(t('fbGuess', { a: ltr((sig(e.pred.guess, 4) + ' ' + p.unit).trim()), b: ltr((sig(p.guess(e.h), 3) + ' ' + p.unit).trim()) }));
+    const guess = p.guess(e.h), said = x => ltr((x + ' ' + p.unit).trim());
+    N.push(Math.abs(e.pred.guess / guess - 1) <= 0.02 ? t('fbPredYes', { a: said(sig(guess, 3)) }) : t('fbGuess', { a: said(sig(e.pred.guess, 4)), b: said(sig(guess, 3)) }));
     if (e.helped) N.push(t('fbHelped'));
     return { rows, notes: N };
   }

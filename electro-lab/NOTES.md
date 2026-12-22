@@ -25,7 +25,7 @@
 
 - Standard potentials in V: zinc −0.76, iron −0.44, nickel −0.25, copper +0.34, silver +0.80.
 - Boiling points in °C: acetone 56, methanol 65, alcohol (ethanol) 78.
-- Solubility in g for 100 g of water at 0 to 90 °C: common tables for potassium nitrate, ammonium chloride, potassium chloride and sodium chloride.
+- Solubility in g for 100 g of water at 0 to 90 °C: common tables for potassium nitrate, ammonium chloride, potassium chloride and sodium chloride. Potassium nitrate was checked in December 2026 (31.6 at 20 °C, 63.9 at 40 °C, 110 at 60 °C). The table in Indian class 9 books gives 32, 62 and 106.
 - Molar volume of a gas: 8.31446 × T ÷ 101325 Pa.
 
 ## Settings and guesses to confirm with a chemistry teacher

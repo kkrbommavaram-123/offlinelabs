@@ -58,7 +58,6 @@ Change the files in the repository and push to `main`. Cloudflare rebuilds the s
 
 ## Still open
 
-- A licence for the text and translations (the code is MIT, from the repository's LICENSE file). CC BY 4.0 would fit.
 - A contact address for feedback. There is none on the site yet.
 - Credits: left out on purpose for now.
 

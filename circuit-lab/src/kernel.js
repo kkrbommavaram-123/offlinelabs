@@ -8,10 +8,11 @@
   const ROOM_K = 300;
 
   // Diode models: I = Is (exp(Vj / n VT) - 1) + Vj / leak, with a series resistance rs.
+  // `burn` is the current in amperes that destroys the part: two to three times its rating (a guess).
   const DIODES = {
-    si: { Is: 7.03e-9, n: 1.808, rs: 0.034, leak: 5e7 },   // rectifier such as 1N4007
-    ge: { Is: 3e-6, n: 1.4, rs: 6, leak: 2e6 },            // point-contact type, larger leakage
-    led: { Is: 1e-18, n: 2, rs: 3, leak: 1e9 }             // red LED
+    si: { Is: 7.03e-9, n: 1.808, rs: 0.034, leak: 5e7, burn: 2 },   // rectifier such as 1N4007
+    ge: { Is: 3e-6, n: 1.4, rs: 6, leak: 2e6, burn: 0.1 },            // point-contact type, larger leakage
+    led: { Is: 1e-18, n: 2, rs: 3, leak: 1e9, burn: 0.06 }             // red LED
   };
 
   // Moving-coil meters: full scale, one small division, a number every `label` divisions, coil resistance.
@@ -198,7 +199,7 @@
     return Object.keys(bench.parts).filter(id => {
       const p = bench.parts[id], i = Math.abs(r.amps[id] || 0);
       if (p.blown) return false;
-      return (p.type === 'fuse' && i > p.amps) || (p.type === 'led' && i > 0.06) || (p.type === 'lamp' && Math.abs(r.volts[id]) > 1.7 * p.volts);
+      return (p.type === 'fuse' && i > p.amps) || ((p.type === 'led' || p.type === 'diode') && i > DIODES[p.model || 'led'].burn) || (p.type === 'lamp' && Math.abs(r.volts[id]) > 1.7 * p.volts);
     });
   }
   const lampGlow = (p, v) => Math.max(0, Math.min(1.4, (lampTemperature(filament(p), v) - 900) / (HOT_K - 900)));

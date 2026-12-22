@@ -84,3 +84,11 @@ test('prism: traced rays match the formula, and the least deviation is at the sy
   near(K.indexFrom(A, D), n, 1e-12);
   assert.strictEqual(K.deviation(A, n, 20), null, 'total internal reflection');
 });
+
+test('the image of a far object is upside down, like that of a near one', () => {
+  for (const s of ['convexLens', 'concaveMirror']) {
+    const el = K.element(s, 15);
+    assert.ok(K.scale(el, K.SODIUM, Infinity, K.sharpest(el, K.SODIUM, Infinity, 3)) < 0, s);
+    assert.ok(K.scale(el, K.SODIUM, 40, K.sharpest(el, K.SODIUM, 40, 3)) < 0, s);
+  }
+});

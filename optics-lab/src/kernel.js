@@ -75,10 +75,10 @@
     return { path, p, d };
   }
   // A ray from a point u cm in front and y cm above the axis, aimed at height h in the plane of the lens.
-  // For a far object u is Infinity and y is the slope of the incoming light.
+  // For a far object u is Infinity and y is how high it stands, as a slope: light from its top comes down at that slope.
   function ray(el, nm, u, y, h) {
-    const far = u === Infinity, start = far ? { x: -HALF, y: h - y * HALF } : { x: -u, y };
-    return follow(el.surfaces(nm), start, far ? unit(1, y) : unit(u, h - y));
+    const far = u === Infinity, start = far ? { x: -HALF, y: h + y * HALF } : { x: -u, y };
+    return follow(el.surfaces(nm), start, far ? unit(1, -y) : unit(u, h - y));
   }
   // Height of a leaving ray at distance v from the lens (behind it) or from the mirror (in front of it)
   const heightAt = (el, r, v) => r.p.y + r.d.y / r.d.x * ((el.mirror ? -v : v) - r.p.x);

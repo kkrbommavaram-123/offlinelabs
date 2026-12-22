@@ -9,6 +9,7 @@
   const viParts = (emf, ohm) => ({ cell: supply(emf, 0), key: { type: 'key', on: false, slot: 1 }, rheo: { type: 'rheostat', ohm, x: 0.75, slot: 2 } });
   const round = (x, d) => Number(x.toFixed(d));
   const pick = (rnd, list) => list[Math.floor(rnd() * list.length)];
+  const mean = list => list.reduce((a, b) => a + b, 0) / list.length;
   const between = (rnd, a, b, d) => round(a + rnd() * (b - a), d);
 
   const PRACTICALS = {
@@ -20,7 +21,7 @@
       wires: () => across('X'),
       point: r => ({ x: r[1], y: r[0] }),
       answers: h => [{ id: 'X', value: h.X, unit: 'Ω', digits: 2, from: L => L[0] && L[0].m }],
-      guess: h => 0.3 * h.label, right: 0
+      guess: h => 0.3 * h.label, guessUnit: 'V', right: 0
     },
     series: {
       stages: ['series', 'parallel'], need: 3, cols: ['V', 'I'],
@@ -34,7 +35,7 @@
       answers: h => [
         { id: 'Rs', value: h.R1 + h.R2, unit: 'Ω', digits: 2, from: L => L[0] && L[0].m },
         { id: 'Rp', value: h.R1 * h.R2 / (h.R1 + h.R2), unit: 'Ω', digits: 2, from: L => L[1] && L[1].m }],
-      guess: h => h.R1 + h.R2, right: 0
+      guess: h => h.R1 + h.R2, guessUnit: 'Ω', right: 0
     },
     resistivity: {
       stages: ['wire1', 'wire2'], need: 4, cols: ['V', 'I'], gauge: true,
@@ -67,8 +68,9 @@
       },
       // ratio of the two lengths = X / R, so the graph against 1/R has slope X
       point: (r, s) => ({ x: 1 / r[0], y: s === 0 ? r[1] / (100 - r[1]) : (100 - r[1]) / r[1] }),
-      answers: h => [{ id: 'X', value: h.X, unit: 'Ω', digits: 2, from: L => { const m = L.filter(Boolean).map(l => l.m); return m.length ? m.reduce((a, b) => a + b, 0) / m.length : null; } }],
-      guess: h => 100 * h.label / (h.label + 5), right: 1
+      // The student is told to take the mean of X from the table, first with X on the left and then on the right.
+      answers: h => [{ id: 'X', value: h.X, unit: 'Ω', digits: 2, table: true, from: (L, d, rows) => mean(rows.map((list, s) => mean(list.map(r => r[0] * PRACTICALS.bridge.point(r, s).y)))) }],
+      guess: h => 100 * h.label / (h.label + 5), guessUnit: 'cm', right: 1
     },
     diode: {
       stages: ['forward', 'reverse'], need: 5, cols: ['V', 'I'], ruled: 1,
@@ -82,7 +84,7 @@
         : [['m0.-', 'D.k'], ['D.a', 'cell.-'], ['m1.+', 'm0.+'], ['m1.-', 'D.a']]),
       point: r => ({ x: r[0], y: r[1] }),
       answers: h => [{ id: 'Vk', value: kneeVoltage(h.model), unit: 'V', digits: 2, from: L => L[0] && L[0].m && -L[0].c / L[0].m }],
-      guess: h => kneeVoltage(h.model), right: 0
+      guess: h => kneeVoltage(h.model), guessUnit: 'V', right: 0
     }
   };
 

@@ -365,10 +365,16 @@
     rows.push(o); e.lines[e.stage] = null; e.result = null; clearInputs();
     renderExam(); drawPlot(); changed(); toast(t('toastRow', { n: rows.length }));
   }
-  function undo() { const e = state.exam; e.rows[e.stage].pop(); e.lines[e.stage] = null; e.result = null; renderExam(); drawPlot(); }
+  const least = () => Math.min(task().need[state.exam.stage], 3);   // readings needed before the next stage or the graph
+  function undo() {
+    const e = state.exam;
+    e.rows[e.stage].pop(); e.lines[e.stage] = null; e.result = null;
+    if (e.rows[e.stage].length < least()) e.maxStep = Math.min(e.maxStep, 2);   // the graph and the marking need readings
+    renderExam(); drawPlot();
+  }
   function nextStage() {
     const e = state.exam, p = task();
-    if (e.rows[e.stage].length < Math.min(p.need[e.stage], 3)) { toast(t('toastMore')); return; }
+    if (e.rows[e.stage].length < least()) { toast(t('toastMore')); return; }
     if (e.stage + 1 < p.stages.length) { layStage(e.stage + 1); if (p.prep[e.stage]) { e.maxStep = 1; goStep(1); } else goStep(2); }
     else { e.maxStep = 4; goStep(3); }
   }

@@ -46,10 +46,11 @@ test('resistors and rheostats work either way round', () => {
 // A careful student: reads each dial to half a small division, uses the best line.
 test('careful readings recover the hidden value', () => each((id, s, h) => {
   if (s) return;
-  const p = PRACTICALS[id];
+  const p = PRACTICALS[id], rows = [];
   const lines = p.stages.map((_, st) => {
     if (p.ruled && st >= p.ruled) return null;
     const pts = [];
+    rows[st] = [];
     for (let n = 0; n < 6; n++) {
       const b = bench(id, st, h); b.parts.key.on = true;
       if (id === 'bridge') {
@@ -57,7 +58,8 @@ test('careful readings recover the hidden value', () => each((id, s, h) => {
         let lo = 0.5, hi = 99.5; const g = at => { b.parts.wire.at = at; return K.run(b).dial[0]; };
         const up = g(lo) > 0;
         for (let k = 0; k < 40; k++) { const m = (lo + hi) / 2; (g(m) > 0) === up ? lo = m : hi = m; }
-        pts.push(p.point([b.parts.box.ohm, Math.round(lo * 10) / 10], st));
+        const reading = [b.parts.box.ohm, Math.round(lo * 10) / 10];
+        rows[st].push(reading); pts.push(p.point(reading, st));
       } else {
         b.parts.rheo.x = id === 'diode' ? 0.02 + n * 0.1 : 0.02 + n * 0.18;
         const d = K.run(b).dial, read = k => Math.round(d[k] / K.METERS[b.meters[k]].div * 2) / 2 * K.METERS[b.meters[k]].div;
@@ -70,5 +72,5 @@ test('careful readings recover the hidden value', () => each((id, s, h) => {
     return K.fit(pts);
   });
   const dia = h.diameter ? h.diameter.map(d => d * 1000) : [];
-  p.answers(h).forEach(a => { const got = a.from(lines, dia), err = Math.abs(got / a.value - 1); assert.ok(err < (id === 'diode' ? 0.08 : 0.03), id + ' ' + a.id + ': ' + got + ' vs ' + a.value); });
+  p.answers(h).forEach(a => { const got = a.from(lines, dia, rows), err = Math.abs(got / a.value - 1); assert.ok(err < (id === 'diode' ? 0.08 : 0.03), id + ' ' + a.id + ': ' + got + ' vs ' + a.value); });
 }));

@@ -64,12 +64,14 @@
   function changed(what) {
     const b = state.bench;
     result = K.run(b);
-    let blown = K.overloaded(b, result);
+    // In a practical nothing burns out: a wrong wiring is explained by the check instead.
+    const burnt = () => (exam() ? [] : K.overloaded(b, result));
+    let blown = burnt();
     while (blown.length) {
       blown.forEach(id => { b.parts[id].blown = true; });
       toast(t(blown.some(id => b.parts[id].type === 'fuse') ? 'toastFuse' : 'toastBlown'));
       result = K.run(b);
-      blown = K.overloaded(b, result);
+      blown = burnt();
       what = 'parts';
     }
     if (Object.keys(b.parts).some(id => b.parts[id].type === 'cell' && Math.abs(result.amps[id]) > 4)) toast(t('toastShort'));
@@ -257,7 +259,11 @@
     const b = state.bench, c = state.chosen;
     if (!c) return;
     if (c.wire != null) b.wires.splice(c.wire, 1);
-    else { delete b.parts[c.part]; b.wires = b.wires.filter(w => !w.some(q => q.startsWith(c.part + '.'))); }
+    else {
+      delete b.parts[c.part]; b.wires = b.wires.filter(w => !w.some(q => q.startsWith(c.part + '.')));
+      // The magnifier over the metre scale goes with the metre bridge.
+      if (b.meters.includes('lens') && !Object.values(b.parts).some(p => p.type === 'bridge')) { b.meters = b.meters.map(m => (m === 'lens' ? null : m)); renderExplore(); }
+    }
     state.chosen = null; state.pending = null;
     if (exam()) state.exam.checked = null;
     afterWiring();
@@ -356,7 +362,6 @@
     if (busy) requestAnimationFrame(frame); else running = false;
   }
   // Conventional current as moving beads. Speed follows the logarithm of the current, so 10 µA and 1 A both show.
-  const travel = [];
   function paintFlow() {
     let any = false;
     state.bench.wires.forEach((w, n) => {
@@ -530,17 +535,38 @@
     state.exam = {
       id, run: Math.random(), h, stage: 0, step: 0, maxStep: 0, pred: null, checked: null, helped: false,
       rows: P[id].stages.map(() => []), lines: P[id].stages.map(() => null), lineTab: 0,
-      dia: [], answers: {}, result: null
+      dia: [], answers: {}, result: null,
+      passed: P[id].stages.map(() => false), benches: P[id].stages.map(() => null), finished: false
     };
     dom.inGuess.value = ''; dom.in0.value = ''; dom.in1.value = ''; dom.inDia.value = '';
     document.querySelectorAll('input[name=pred]').forEach(r => { r.checked = false; });
     layStage(0);
   }
+  // Work saved before a student could go back to an earlier stage lacks these three.
+  const withStages = e => Object.assign({ passed: e.rows.map((_, s) => s < e.stage || (s === e.stage && e.maxStep >= 2)), benches: e.rows.map(() => null), finished: e.maxStep >= 4 }, e);
   function layStage(s) {
     const e = state.exam, p = P[e.id], old = state.bench;
     e.stage = s; e.checked = null;
     state.bench = { parts: p.parts(e.h, s), meters: p.meters(s), wires: s && old ? old.wires : [] };   // later set-ups start from the last wiring
     state.chosen = null; state.pending = null;
+  }
+  // Go to a stage, new or already begun. Its bench and readings are as they were left.
+  function openStage(s) {
+    const e = state.exam, d = e.dia[s];
+    e.benches[e.stage] = state.bench;
+    layStage(s);
+    if (e.benches[s]) state.bench = e.benches[s];
+    dom.in0.value = ''; dom.in1.value = ''; dom.inDia.value = d > 0 ? d : '';
+    // A second wire goes straight into the same circuit, so there is nothing to wire again.
+    if (!e.passed[s] && s && !E.check(e.id, s, state.bench)) e.passed[s] = true;
+    setLimit(); goStep(e.passed[s] ? 2 : 1);
+  }
+  const LEAST = 2;   // readings needed in every stage before the graph
+  const enough = s => state.exam.rows[s].length >= LEAST && (!P[state.exam.id].gauge || state.exam.dia[s] > 0);
+  // The furthest step open now. Taking readings back out closes the graph and the marking again.
+  function setLimit() {
+    const e = state.exam;
+    e.maxStep = e.finished && e.rows.every((_, s) => enough(s)) ? 4 : e.passed[e.stage] ? 2 : 1;
   }
   const stageKey = () => 'stage.' + state.exam.id + '.' + P[state.exam.id].stages[state.exam.stage];
   const unitI = s => K.METERS[P[state.exam.id].meters(s)[0]].unit;
@@ -577,7 +603,7 @@
     e.checked = E.check(e.id, e.stage, state.bench) || 'ok';
     renderCheck();
     if (e.checked !== 'ok') return;
-    e.maxStep = Math.max(e.maxStep, 2);
+    e.passed[e.stage] = true; setLimit();
     goStep(2);
     toast(t('toastWired'));
   }
@@ -598,26 +624,23 @@
     if (e.id !== 'bridge' && (truth[0] > meters[1].max * 1.02 || truth[1] > meters[0].max * 1.02)) { toast(t('toastOff')); return; }
     if (e.id === 'bridge' && Math.abs(result.dial[0]) > 1.5) { toast(t('toastNotNull')); return; }
     if (!state.bench.parts.key.on) { toast(t('toastKey')); return; }
+    // A number the box or the scale cannot show is a slip of the finger, not a reading.
+    const slip = e.id === 'bridge' ? (a !== truth[0] ? a + ' Ω' : '') : a > meters[1].max ? a + ' ' + meters[1].unit : b > meters[0].max ? b + ' ' + meters[0].unit : '';
+    if (slip) { toast(t('toastSlip', { v: slip })); return; }
     e.rows[e.stage].push({ r: [a, b], truth });
-    e.lines[e.stage] = null;
+    e.lines[e.stage] = null; e.result = null; setLimit();
     dom.in0.value = ''; dom.in1.value = '';
     renderExam(); drawPlot();
     toast(t('toastRow', { n: e.rows[e.stage].length }));
   }
   function nextStage() {
     const e = state.exam, p = P[e.id];
-    if (e.rows[e.stage].length < 2) { toast(t('toastMore')); return; }
-    if (p.gauge) {
-      const d = parseFloat(dom.inDia.value);
-      if (!(d > 0)) { toast(t('toastDia')); return; }
-      e.dia[e.stage] = d; dom.inDia.value = '';
-    }
-    if (e.stage + 1 < p.stages.length) {
-      layStage(e.stage + 1); dom.in0.value = ''; dom.in1.value = '';
-      // A second wire goes straight into the same circuit, so there is nothing to wire again.
-      const ready = !E.check(e.id, e.stage, state.bench);
-      e.maxStep = ready ? 2 : 1; goStep(ready ? 2 : 1);
-    } else { e.maxStep = 4; goStep(3); }
+    if (e.rows[e.stage].length < LEAST) { toast(t('toastMore')); return; }
+    if (p.gauge && !(e.dia[e.stage] > 0)) { toast(t('toastDia')); return; }
+    if (e.stage + 1 < p.stages.length) { openStage(e.stage + 1); return; }
+    const short = p.stages.findIndex((_, s) => !enough(s));
+    if (short >= 0) { openStage(short); toast(t(e.rows[short].length < LEAST ? 'toastMore' : 'toastDia')); return; }
+    e.finished = true; setLimit(); goStep(3);
   }
 
   // ---------- graph ----------
@@ -655,11 +678,6 @@
     if (!b) { D.text(c, '–', W / 2, H / 2, 20, '#46606a'); dom.plotLegend.textContent = t('plotNoPair'); return; }
     const { a, pad } = b;
     c.fillStyle = '#fbfefd'; c.fillRect(pad.l, pad.t, b.w, b.h);
-    const grid = (n, color) => {
-      c.strokeStyle = color; c.lineWidth = 1; c.beginPath();
-      for (let i = 0; i <= n; i++) { const x = Math.round(b.X(a.x * i / n)) + 0.5, y = Math.round(b.Y(a.y * i / n)) + 0.5; c.moveTo(x, pad.t); c.lineTo(x, a.reverse ? pad.t + b.h : b.oy); c.moveTo(a.reverse ? pad.l : b.ox, y); c.lineTo(pad.l + b.w, y); }
-      c.stroke();
-    };
     const big = v => { const m = Number((v / Math.pow(10, Math.floor(Math.log10(v)))).toPrecision(2)); return m === 1 || m === 5 || m === 2 ? (m === 2 ? 4 : 5) : m; };
     const nx = big(a.x), ny = big(a.y);
     c.strokeStyle = 'rgba(13,92,107,.09)'; c.lineWidth = 1; c.beginPath();
@@ -758,6 +776,17 @@
     const x = c.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0);
     D.gauge(x, W, H, state.exam.h.diameter[state.exam.stage] * 1000);
   }
+  // The name of the stage, or a button for each when there are two, to go back and add readings.
+  function renderStages(box) {
+    const e = state.exam, p = P[e.id];
+    if (p.stages.length < 2) { box.textContent = t(stageKey()); return; }
+    box.textContent = '';
+    box.append(el('div', { className: 'segmented two' }, ...p.stages.map((q, s) => {
+      const b = el('button', { className: 'seg-btn' + (s === e.stage ? ' active' : ''), textContent: t('stage.' + e.id + '.' + q), disabled: s > e.stage && !e.passed[s], onclick: () => { if (s !== e.stage) openStage(s); } });
+      b.setAttribute('aria-pressed', s === e.stage);
+      return b;
+    })));
+  }
   function renderExam() {
     const e = state.exam;
     if (!e) return;
@@ -783,7 +812,7 @@
     document.querySelectorAll('#predQ input, #inGuess, #btnLock').forEach(x => { x.disabled = !!e.pred; });
 
     // 2 Configure, 3 Measure
-    dom.stage1.textContent = dom.stage2.textContent = t(stageKey());
+    [dom.stage1, dom.stage2].forEach(renderStages);
     dom.schematic.innerHTML = D.schematic(e.id, s);
     renderCheck();
     dom.measText.textContent = t('meas.' + e.id + (e.id === 'diode' ? s : ''));
@@ -852,13 +881,17 @@
       let pts = points(s);
       if (e.id === 'diode') pts = pts.filter(q => q.y >= 8);
       const f = K.fit(pts);
-      if (f && pts.length > 2) N.push(e.id === 'diode' ? t('fbKnee', { a: (-lines[s].c / lines[s].m).toFixed(2), b: (-f.c / f.m).toFixed(2) }) : t('fbLine', { s: t('stage.' + e.id + '.' + p.stages[s]), a: lines[s].m.toFixed(2), b: f.m.toFixed(2) }));
+      const flat = e.id === 'diode' && !(lines[s].m > 0 && f && f.m > 0);   // a level line never meets the voltage axis
+      if (f && pts.length > 2 && !flat) N.push(e.id === 'diode' ? t('fbKnee', { a: (-lines[s].c / lines[s].m).toFixed(2), b: (-f.c / f.m).toFixed(2) }) : t('fbLine', { s: t('stage.' + e.id + '.' + p.stages[s]), a: lines[s].m.toFixed(2), b: f.m.toFixed(2) }));
     });
-    out.rows.forEach(({ a, got }) => { const own = a.from(lines, e.dia); if (own > 0 && Math.abs(got / own - 1) > 0.02) N.push(t('fbMath', { m: own.toFixed(a.digits) + ' ' + a.unit })); });
+    out.rows.forEach(({ a, got }) => { const own = a.from(lines, e.dia, e.rows.map(q => q.map(o => o.r))); if (own > 0 && Math.abs(got / own - 1) > 0.02) N.push(t(a.table ? 'fbMathTable' : 'fbMath', { m: own.toFixed(a.digits) + ' ' + a.unit })); });
     if (p.gauge) e.dia.forEach((d, s) => { const real = e.h.diameter[s] * 1000; if (Math.abs(d - real) > 0.006) N.push(t('fbDia', { s: t('stage.resistivity.' + p.stages[s]), a: d.toFixed(2), b: real.toFixed(2) })); });
     if (e.id === 'diode') N.push(t(e.result.mat === e.h.model ? 'fbMatYes' : 'fbMatNo', { m: t('mat.' + e.h.model) }), t('fbReverse'));
     N.push(t(e.pred.pick === p.right ? 'fbPredYes' : 'fbPredNo', { a: t('q.' + e.id + '.' + p.right) }));
-    if (p.guess) N.push(t('fbGuess', { a: sig(e.pred.guess), b: sig(p.guess(e.h)) }));
+    const withUnit = x => ltr(sig(x) + ' ' + p.guessUnit);
+    // The student cannot know the material before measuring, so both answers are given.
+    if (e.id === 'diode') N.push(t('fbGuessDiode', { a: withUnit(e.pred.guess), s: withUnit(E.kneeVoltage('si')), g: withUnit(E.kneeVoltage('ge')) }));
+    else if (p.guess) N.push(t('fbGuess', { a: withUnit(e.pred.guess), b: withUnit(p.guess(e.h)) }));
     if (e.helped) N.push(t('fbHelped'));
     return out;
   }
@@ -892,8 +925,8 @@
   function setMode(mode, practical) {
     if (state.mode === 'explore') state.exploreBench = state.bench || state.exploreBench;
     else if (state.exam) state.exam.bench = state.bench;
+    if (state.zoom) toggleZoom();   // while the old mode is still set: the practical may not exist yet
     state.mode = mode; state.chosen = null; state.pending = null;
-    if (state.zoom) toggleZoom();
     document.body.dataset.mode = mode;
     const ex = mode === 'exam';
     dom.tabExplore.classList.toggle('active', !ex); dom.tabExam.classList.toggle('active', ex);
@@ -951,7 +984,8 @@
     dom.in1.addEventListener('keydown', e => { if (e.key === 'Enter') { logRow(); dom.in0.focus(); } });
     dom.btnDrawing.addEventListener('click', () => showDrawing(dom.drawing.classList.contains('hidden')));
     dom.drawing.addEventListener('click', () => showDrawing(false));
-    dom.btnUndo.addEventListener('click', () => { const e = state.exam; e.rows[e.stage].pop(); renderExam(); drawPlot(); });
+    dom.btnUndo.addEventListener('click', () => { const e = state.exam; e.rows[e.stage].pop(); e.lines[e.stage] = null; e.result = null; setLimit(); renderExam(); drawPlot(); });
+    dom.inDia.addEventListener('input', () => { const e = state.exam; e.dia[e.stage] = parseFloat(dom.inDia.value) || null; e.result = null; setLimit(); renderExam(); });
     dom.btnStage.addEventListener('click', nextStage);
     dom.btnToCalc.addEventListener('click', () => goStep(4));
     dom.btnSubmit.addEventListener('click', submit);
@@ -976,7 +1010,7 @@
   const opened = window.OfflineSave.start({
     name: 'circuits', v: 1, link: wanted,
     pack: () => state.exam && { exam: Object.assign({}, state.exam, { bench: exam() ? state.bench : state.exam.bench }) },
-    open(work, on) { state.exam = work.exam; if (on) setMode('exam'); else renderExam(); },
+    open(work, on) { state.exam = withStages(work.exam); if (on) setMode('exam'); else renderExam(); },
     again() { newExam(state.exam.id); everything(); toast(t('toastNew')); }
   });
   if (wanted && !opened) setMode('exam', wanted);

@@ -37,8 +37,10 @@
   // Indicators. Colour uses Beer-Lambert mixing: absorbance per RGB channel of the
   // acid form and base form (at the depth of liquid in the flask), weighted by fraction.
   // Absorbance numbers are hand-tuned to look right, not measured spectra (a guess).
+  // `seen` is the pH at which the eye sees the change, where that is not the middle of the range: the last
+  // (or first) faint pink of phenolphthalein is close to pH 8.3, not 9.3.
   const INDICATORS = {
-    phenolphthalein:  { pKIn: 9.3, low: 8.2, high: 10.0, i18n: 'indPhen', acid: [0, 0, 0], base: [0.04, 1.25, 0.35], band: '#db2777' },
+    phenolphthalein:  { pKIn: 9.3, seen: 8.3, low: 8.2, high: 10.0, i18n: 'indPhen', acid: [0, 0, 0], base: [0.04, 1.25, 0.35], band: '#db2777' },
     methyl_orange:    { pKIn: 3.46, low: 3.1, high: 4.4, i18n: 'indMo', acid: [0.03, 1.05, 0.85], base: [0.0, 0.28, 1.2], band: '#ea580c' },
     methyl_red:       { pKIn: 5.0, low: 4.4, high: 6.2, i18n: 'indMr', acid: [0.02, 1.1, 0.55], base: [0.0, 0.12, 0.95], band: '#e11d48' },
     bromothymol_blue: { pKIn: 7.1, low: 6.0, high: 7.6, i18n: 'indBtb', acid: [0.02, 0.1, 1.0], base: [1.05, 0.5, 0.05], band: '#2563eb' }
@@ -156,6 +158,16 @@
     return a.map((v, i) => ({ name: w.names[i], value: v }));
   }
 
+  // Moles of a strong acid or base in the flask as fractions: left over, neutralised to salt, and excess titrant.
+  function strongShares(systemId, Ca, Va, Ct, Vt) {
+    const a = Ca * Va, b = Ct * Vt, all = Math.max(a, b), acid = SYSTEMS[systemId].analyte === 'HCl';
+    return [
+      { name: acid ? 'H\u207A' : 'OH\u207B', value: Math.max(0, a - b) / all },
+      { name: 'NaCl', value: Math.min(a, b) / all },
+      { name: acid ? 'OH\u207B' : 'H\u207A', value: Math.max(0, b - a) / all }
+    ];
+  }
+
   // Fraction of indicator in its base form.
   function indicatorBaseFraction(indId, pHv) {
     return 1 / (1 + Math.pow(10, INDICATORS[indId].pKIn - pHv));
@@ -179,7 +191,7 @@
   const api = {
     KW, SUBSTANCES, SYSTEMS, INDICATORS,
     compose, alphas, charge, solvePH, flask, pH, localPH, slope,
-    equivalences, volumeAtPH, species, indicatorBaseFraction, indicatorRGB, signalledEq
+    equivalences, volumeAtPH, species, strongShares, indicatorBaseFraction, indicatorRGB, signalledEq
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.TitrationKernel = api;

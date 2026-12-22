@@ -1,7 +1,10 @@
 # Used by Cloudflare Pages and Netlify (GitHub Pages ignores this file).
 /sw.js
   Cache-Control: no-cache
+# Below: only this site's own scripts and requests may run. The site promises no tracking,
+# and Cloudflare can add an analytics script to pages by itself.
 /*
+  Content-Security-Policy: script-src 'self' 'unsafe-inline'; connect-src 'self'
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=()

@@ -90,3 +90,11 @@ test('a drop of base turns the zone it lands in alkaline only near equivalence',
   assert.ok(K.localPH('weak_acid', 0.1, 25, 0.1, 5, 0.05, 0.5) < 6, 'early: no flash');
   assert.ok(K.localPH('weak_acid', 0.1, 25, 0.1, 24.8, 0.05, 0.5) > 9, 'near end point: flash');
 });
+
+test('strong acid and base: shares of what is left, what is salt and what is extra', () => {
+  const at = v => K.strongShares('strong_acid', 0.1, 25, 0.1, v).map(s => +s.value.toFixed(3));
+  assert.deepStrictEqual(at(0), [1, 0, 0]);
+  assert.deepStrictEqual(at(10), [0.6, 0.4, 0]);
+  assert.deepStrictEqual(at(25), [0, 1, 0]);
+  assert.deepStrictEqual(at(50), [0, 0.5, 0.5]);
+});

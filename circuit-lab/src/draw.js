@@ -213,10 +213,11 @@
       disc(c, -4, -4, 3.4, 'rgba(255,255,255,.7)');
       diodeMark(c, 0, 29);
     },
-    diode(c) {
+    diode(c, p) {
       wood(c, -31, -20, 62, 40);
       line(c, [[-34, 0], [34, 0]], '#c9d2d4', 3);
-      box(c, -19, -9, 38, 18, 4, lin(c, 0, -9, 0, 9, ['#59666b', '#15191b'])); c.fillStyle = '#e4e9ea'; c.fillRect(9, -9, 5, 18);
+      box(c, -19, -9, 38, 18, 4, lin(c, 0, -9, 0, 9, p.blown ? ['#7a5a45', '#2b1a12'] : ['#59666b', '#15191b'])); c.fillStyle = '#e4e9ea'; c.fillRect(9, -9, 5, 18);
+      if (p.blown) line(c, [[-6, -9], [-1, -3], [-5, 2], [1, 9]], '#e9d9b0', 1.8);
       diodeMark(c, 0, 29);
     },
     fuse(c, p) {

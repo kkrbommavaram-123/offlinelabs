@@ -60,7 +60,7 @@
     const s = state.set, give = Math.min(mL, 50 - reading());
     if (!open()) return;
     if (give <= 1e-9) { atRest(); toast(t('toastEmpty')); return; }
-    K.pour(s.f, give, s.M); s.added += give; waited = 0;
+    K.pour(s.f, give, s.M); s.added += give; s.last = s.f.T; waited = 0;
     if (s.f.left > 0) s.low = s.low == null ? s.f.T : Math.min(s.low, s.f.T);
     D.drip(fx, give); note(); keep(); stale = true;
   }
@@ -490,6 +490,26 @@
     again() { newExam(state.exam.id); everything(); toast(t('toastNew')); }
   });
   if (wanted && !opened) setMode('exam', wanted);
+
+  // ---------- Discover: puzzles for ages 9 to 14 (shared/discover.js) ----------
+  function openFlask(s) { state.set = state.exploreSet = s; trace = []; atRest(); note(); everything(); }
+  const PUZZLES = [
+    { id: 'stay', set: () => openFlask(stand('iron', Number((0.08 + Math.random() * 0.04).toFixed(3)), 10, 0.02, 'sulphuric', 0, 0)), check() {
+      const s = state.set, over = s.added - K.exact(s.sample, s.C, s.V, s.M);
+      return s.f.left > 0.002 * s.f.start || !K.pink(s.f) ? 'd.stay.clear' : over > 0.21 ? 'd.stay.dark' : null;
+    } },
+    { id: 'wake', set() { const s = stand('oxalic', 0.1, 10, 0.02, 'sulphuric', 0, 0); K.pour(s.f, 1, s.M); s.added = 1; openFlask(s); }, check() {
+      const s = state.set, f = s.f;   // s.last: how warm the flask was when the last drop went in
+      return f.T > 76 ? 'd.wake.hot' : f.T < 48 ? 'd.wake.cold' : !(s.last >= 48) ? 'd.wake.drop' : K.pink(f) ? 'd.wake.pink' : null;
+    } },
+    { id: 'noacid', mix: [['none', 0.1], ['sulphuric', 0.1], ['sulphuric', 0.08]], set: ([acid, C]) => openFlask(stand('iron', C, 10, 0.02, acid, 0, 0)), tested: () => state.set.added >= 0.5 },
+    { id: 'oldest', mix: [0.03, 0.05, 0.08], set: C => openFlask(stand('peroxide', C, 10, 0.02, 'sulphuric', 0, 0)), tested: () => K.pink(state.set.f) && state.set.f.left <= 0.002 * state.set.f.start }
+  ];
+  window.OfflineDiscover.start({
+    name: 'redox', t, safe: true, puzzles: PUZZLES, hide: '#panelElectrons, #panelParts, #panelPlot, #panelLedger, #btnRecord, #hint, .eye-row, #loupeHit',
+    explore: () => { if (exam()) setMode('explore'); }, pack: () => state.set, open: openFlask
+  });
+
   new ResizeObserver(resize).observe(dom.bench);
   new ResizeObserver(() => drawPlot()).observe(dom.panelPlot);
   requestAnimationFrame(now => { last = now; tick(now); });

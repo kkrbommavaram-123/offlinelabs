@@ -24,6 +24,7 @@
   const iso = s => I18N.isolate(s, state.lang);
   // A whole formula or unit, kept left to right inside Arabic.
   const ltr = s => (I18N.info(state.lang).dir === 'rtl' && s ? '\u2066' + s + '\u2069' : s);
+  const showSheet = window.OfflineSheet.start({ t: (key, vars) => t(key, vars), data: () => sheetData() });
   function toast(msg) {
     dom.toast.textContent = msg; dom.toast.classList.add('show');
     clearTimeout(toast.timer); toast.timer = setTimeout(() => dom.toast.classList.remove('show'), 3200);
@@ -850,6 +851,7 @@
       dom.answers.append(el('div', { className: 'field' }, el('label', { className: 'field-label', htmlFor: 'ans-mat', textContent: t('ans.mat') }), sel));
     }
     dom.examFeedback.classList.toggle('hidden', !e.result); dom.afterSubmit.classList.toggle('hidden', !e.result);
+    showSheet(e.result ? e.id : null);
     if (e.result) renderFeedback();
   }
 
@@ -906,6 +908,28 @@
     });
     if (verdict === 'pass') box.append(el('div', { textContent: t('fbGood', { n: (P[e.id].tol || E.TOL)[0] }) }));
     box.append(el('ul', {}, ...r.notes.map(n => el('li', { textContent: n }))));
+  }
+  // The student's graph with its lines, as it looked in Plot. All stages share one graph.
+  function graphPicture() {
+    const e = state.exam, was = e.step;
+    e.step = 3; drawPlot();
+    const picture = dom.plotCanvas.toDataURL();
+    e.step = was; drawPlot();
+    return picture;
+  }
+  // The finished practical for the printed sheet (shared/sheet.js)
+  function sheetData() {
+    const e = state.exam, p = P[e.id];
+    return {
+      id: e.id, title: t('p.' + e.id), aim: t('aim.' + e.id),
+      tables: p.stages.map((s, n) => ({
+        name: [p.stages.length > 1 && t('stage.' + e.id + '.' + s), p.gauge && iso('d = ' + e.dia[n] + ' mm')].filter(Boolean).join(', '),
+        heads: ['#', ...columns(n).filter(Boolean)], rows: e.rows[n].map((o, i) => [i + 1, ...[o.r[0], o.r[1], third(o.r, n)].filter(x => x !== '')])
+      })),
+      graphs: [graphPicture()], calc: [t('calc.' + e.id)],
+      results: analyse().rows.map(({ a, got, err }) => [[t('ans.' + a.id, { u: a.unit }), ltr(got.toFixed(a.digits))], [t('fbTrue'), ltr(a.value.toFixed(a.digits))], [t('fbErr'), ltr(err.toFixed(1) + '%')]])
+        .concat(e.id === 'diode' ? [[[t('ans.mat'), t('mat.' + e.result.mat)], [t('fbTrue'), t('mat.' + e.h.model)]]] : [])
+    };
   }
   function labSheet() {
     const e = state.exam, p = P[e.id], r = analyse(), out = [t('p.' + e.id), t('aim.' + e.id), ''];

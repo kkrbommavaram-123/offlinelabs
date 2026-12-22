@@ -51,6 +51,7 @@
   // ---------- text ----------
   const t = (key, vars) => I18N.text(STR, state.lang, key, vars);
   const iso = s => I18N.isolate(s, state.lang);  // for numbers and formulas joined to translated text
+  const showSheet = window.OfflineSheet.start({ t: (key, vars) => t(key, vars), data: () => sheetData() });
   function toast(msg) {
     dom.toast.textContent = msg;
     dom.toast.classList.add('show');
@@ -376,6 +377,7 @@
     // Result
     if (e.result) { renderResult(); dom.afterSubmit.classList.remove('hidden'); }
     else { dom.examFeedback.classList.add('hidden'); dom.afterSubmit.classList.add('hidden'); }
+    showSheet(e.result ? e.systemId : null);
   }
 
   function phClass(p) { return p < 6.5 ? 'acid' : p > 7.5 ? 'base' : 'neutral'; }
@@ -456,6 +458,21 @@
     box.appendChild(ul);
   }
 
+  // The finished practical for the printed sheet (shared/sheet.js)
+  function sheetData() {
+    const e = state.exam, r = e.result, endV = parseFloat(e.form.inEndV);
+    return {
+      id: e.systemId, title: t('examTitle'), aim: t('examInstructions'),
+      notes: [
+        t('metaSystem') + ': ' + iso(shortName(e.systemId)) + '. ' + t('lblIndicator') + ': ' + indName(e.indicatorId),
+        t('metaAnalyteVol') + ': ' + iso(dom.examAnalyteVol.textContent) + '. ' + t('metaTitrantConc') + ': ' + iso(dom.examTitrantConc.textContent)
+      ],
+      tables: [{ heads: ['colTrial', 'colInit', 'colFinal', 'colTitre'].map(k => t(k)), rows: e.trials.map((x, i) => [i + 1, f2(x.init), f2(x.fin), f2(x.fin - x.init)]) }],
+      graphs: plotPoints().length > 1 ? [dom.plotCanvas.toDataURL()] : [],
+      calc: [t('calcText'), iso('n\u2081 = ' + r.n1 + ', n\u2082 = ' + r.n2), endV >= 0 && t('lblEndV') + ': ' + iso(f2(endV))],
+      results: [[[t('lblMeanV'), iso(f2(r.Vm))], [t('lblSubmitMolarity'), iso(r.M.toFixed(4))]], [[t('fbTrue'), iso(e.trueConc.toFixed(4) + ' M')], [t('fbErr'), iso(analyse().err.toFixed(2) + '%')]]]
+    };
+  }
   function labSheet() {
     const e = state.exam, r = e.result, a = analyse();
     const lines = [

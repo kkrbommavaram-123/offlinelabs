@@ -1,0 +1,86 @@
+/* The four pendulum practicals: hidden values, set-ups, checks and answers.
+   No DOM and no text: messages are returned as keys of strings.json. */
+(function (root) {
+  const K = root.PendulumKernel || require('./kernel.js');
+  const between = (rnd, a, b, d) => Number((a + rnd() * (b - a)).toFixed(d));
+  const LOW = 15, HIGH = 120;   // cm: where the top of the bob can hang
+
+  /* A pendulum on the stand. Lengths in cm, angles in degrees, time in seconds.
+     top    reading of the metre scale at the top of the bob; its zero is at the support
+     d      diameter of the bob;  shift: how far the zero of the sideways scale is from the resting bob
+     phase  rest (hanging), held (pulled aside to `angle`) or swing
+     th, om the motion now, in radians;  t: the lab's clock
+     watch  on, from (clock at the last start), sum (time before that), and what was swinging when it started */
+  const stand = over => Object.assign({ world: 'earth', bob: 'steel', top: 60, d: 2.4, air: true, loss: 0.004, angle: 8, shift: 0, ruler: false,
+    phase: 'rest', th: 0, om: 0, t: 0, speed: 1, photo: false, shot: false, watch: { on: false, from: 0, sum: 0, start: null } }, over);
+  const lengthOf = s => s.top + s.d / 2;   // support to the centre of the bob
+  const systemOf = s => K.system({ g: K.WORLDS[s.world], L: lengthOf(s) / 100, d: s.d / 100, rho: K.BOBS[s.bob], air: s.air, loss: s.loss });
+  const massOf = (bob, d) => Number((K.BOBS[bob] * K.volume(d / 100) * 1000).toFixed(1));   // grams, as stamped on the bob
+  const watchOf = s => s.watch.sum + (s.watch.on ? s.t - s.watch.from : 0);
+
+  const up = (x, step) => Math.ceil(x / step - 1e-9) * step;
+  const tidy = x => { const p = 10 ** Math.floor(Math.log10(x)); return [1, 2, 3, 4, 5, 6, 8, 10].map(m => m * p).find(v => v >= x * 0.999); };
+  const G = m => 4 * Math.PI ** 2 / (m * 100);   // slope in s²/cm to g in m/s²
+  const square = {   // T² against L
+    line: 'slope', cfg: 'vernier', free: ['top'],
+    point: (r, d, n) => ({ x: r[0] + d / 2, y: (r[1] / n) ** 2 }),
+    start: s => { s.top = 60; }
+  };
+
+  const PRACTICALS = {
+    second: Object.assign({}, square, {
+      need: 6, swings: 20, right: 1,
+      make: rnd => ({ d: between(rnd, 1.8, 3, 2) }),
+      setup: h => stand({ d: h.d }),
+      range: pts => ({ x0: 0, x: 140, y0: 0, y: Math.max(6, up(Math.max(0, ...pts.map(p => p.y)), 1)), xl: 'L (cm)', yl: 'T² (s²)' }),
+      answers: () => [
+        { id: 'Ls', value: K.WORLDS.earth * 100 / Math.PI ** 2, unit: 'cm', digits: 1, from: L => L.m > 0 && (4 - L.c) / L.m },
+        { id: 'g', value: K.WORLDS.earth, unit: 'm/s²', digits: 2, from: L => L.m > 0 && G(L.m) }],
+      guess: () => 2
+    }),
+    mass: {
+      need: 5, swings: 20, right: 2, line: 'level', cfg: 'vernier', free: ['bob'],
+      make: rnd => ({ d: between(rnd, 2.2, 3, 2), top: between(rnd, 50, 95, 0) }),
+      setup: h => stand({ d: h.d, top: h.top, bob: 'wood' }),
+      start: () => {},
+      point: (r, d, n) => ({ x: r[0], y: r[1] / n }),
+      range: pts => { const y = pts.length ? pts.map(p => p.y) : [1.7]; return { x0: 0, x: Math.max(100, up(Math.max(0, ...pts.map(p => p.x)) + 5, 20)), y0: Math.max(0, Math.floor((Math.min(...y) - 0.12) * 10) / 10), y: Math.ceil((Math.max(...y) + 0.12) * 10) / 10, xl: 'm (g)', yl: 'T (s)' }; },
+      answers: h => [{ id: 'T', value: K.period(systemOf(stand({ d: h.d, top: h.top })), 0.05), unit: 's', digits: 2, from: L => L.c }]
+    },
+    damping: {
+      need: 7, right: 0, line: 'level', curve: true, cfg: 'zero', free: [], camera: true,
+      make: rnd => ({ d: 3, top: between(rnd, 70, 95, 0), loss: between(rnd, 0.007, 0.013, 4), shift: between(rnd, 1.2, 2.6, 1) * (rnd() < 0.5 ? -1 : 1) }),
+      setup: h => stand({ d: h.d, top: h.top, bob: 'aluminium', loss: h.loss, shift: h.shift, ruler: true, angle: 6 }),
+      start: s => { s.shift = 0; },
+      point: r => ({ x: r[0], y: r[1] ** 2 }),
+      range: pts => ({ x0: 0, x: Math.max(60, up(Math.max(0, ...pts.map(p => p.x)) + 2, 20)), y0: 0, y: tidy(Math.max(20, ...pts.map(p => p.y * 1.05))), xl: 't (s)', yl: 'A² (cm²)' }),
+      // The half time runs from the student's own first reading, so it depends on how far out the bob was then.
+      answers: (h, rows) => {
+        const s = stand({ d: h.d, top: h.top, bob: 'aluminium', loss: h.loss }), A = rows && rows.length ? rows[0].truth[1] : 8;
+        return [{ id: 'half', value: K.halfTime(systemOf(s), Math.asin(A / lengthOf(s))), unit: 's', digits: 0, from: (L, pts) => { const t = crossing(pts, L.c); return t == null ? null : t - pts[0].x; } }];
+      },
+      ask: () => ({ a: 8 }), guess: () => 8 / Math.SQRT2, unit: 'cm'
+    },
+    planet: Object.assign({}, square, {
+      need: 5, swings: 10, right: 1, secret: true,
+      make: rnd => ({ d: between(rnd, 1.8, 3, 2), world: ['moon', 'mars', 'venus', 'jupiter', 'titan'][Math.floor(rnd() * 5)] }),
+      setup: h => stand({ d: h.d, world: h.world }),
+      range: pts => ({ x0: 0, x: 140, y0: 0, y: tidy(Math.max(2, ...pts.map(p => p.y * 1.1))), xl: 'L (cm)', yl: 'T² (s²)' }),
+      answers: h => [{ id: 'g', value: K.WORLDS[h.world], unit: 'm/s²', digits: 2, from: L => L.m > 0 && G(L.m) }],
+      guess: () => 4
+    })
+  };
+  // Where the line through the points, taken in order of x, comes down to the height y
+  function crossing(pts, y) {
+    for (let i = 1; i < pts.length; i++) { const a = pts[i - 1], b = pts[i]; if (a.y >= y && b.y < y) return a.x + (b.x - a.x) * (a.y - y) / (a.y - b.y); }
+    return null;
+  }
+
+  // Is the set-up right? Null when it is, otherwise the key of what to fix. `read` is the diameter the student typed.
+  const check = (p, h, s, read) => (p.cfg === 'zero' ? (Math.abs(s.shift) <= 0.1 + 1e-9 ? null : 'chkZero')
+    : !(read > 0) ? 'chkEmpty' : Math.abs(read - h.d) <= 0.011 ? null : Math.abs(read - h.d * 10) <= 0.11 ? 'chkUnit' : 'chkVernier');
+
+  const api = { PRACTICALS, LOW, HIGH, stand, lengthOf, systemOf, massOf, watchOf, check, crossing };
+  root.PendulumPracticals = api;
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+})(typeof window !== 'undefined' ? window : globalThis);

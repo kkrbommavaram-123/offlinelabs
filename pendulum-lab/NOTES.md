@@ -1,0 +1,36 @@
+# Pendulum: notes
+
+`node pendulum-lab/build.js` makes `dist/pendulum-lab.html` (one offline file, kept under 300,000 bytes). `node --test pendulum-lab/test/*.test.js` runs the tests.
+
+- `src/kernel.js`: the motion. RK4 with 240 steps a second on the full equation: weight, buoyancy, air drag on a sphere, and a loss at the support. No page code in it. Tested against energy conservation and the exact period at wide angles.
+- `src/practicals.js`: the four practicals, their hidden values, graphs and answers.
+- `src/draw.js`, `src/app.js`: the picture and the controls.
+- `src/strings.json` is plain text. The build squeezes it with `shared/pack.js`.
+
+All times come from the lab's own clock, which stops while the page is hidden. After a reload a swing waits, paused, until the student carries on.
+
+## Which practicals are in the CBSE syllabus (Class 11, read in the 2025-26 document)
+
+- Length of a second's pendulum from a graph of L and T² (Section A, experiment).
+- Time period with bobs of the same size but different mass (Section A, experiment).
+- Loss of energy: a graph of A² against time (Section A, activity).
+- "Find g on an unknown world" is not a CBSE practical. It is there for any student and for the Topics page.
+
+## Guesses to confirm with a physics teacher
+
+- Bobs of 1.8 to 3.0 cm, lengths of 15 to 120 cm, 20 swings on Earth and 10 on other worlds.
+- The scale is read at the top of the bob and the radius is added. There is no hook to allow for.
+- Callipers with a least count of 0.01 cm and no zero error.
+- Air drag follows the Schiller and Naumann fit. The support takes 0.4% of the energy a second, and 0.7 to 1.3% in the energy practical, so that half is lost in about a minute or two. Real stands differ widely.
+- In the energy practical the student stops the picture at a turn to read the scale. In a school the reading is taken by eye.
+- Time can run at ×2 or ×4 to save waiting. The feedback says that this makes a late press count more.
+- Feedback wording changes at 5% and 10% error. This is not the CBSE marking scheme.
+
+## Left out
+
+- The bob on the stand is drawn about four to five times too wide, with its top in the right place. In the magnifier it has its true size.
+- A thread with weight or stretch, swings that turn into an ellipse, and the turning of the Earth.
+- Other worlds have classroom air, as if inside a dome. Jupiter and Titan have no such ground.
+- Parallax on the metre scale.
+- All translations are machine drafts that no native speaker has checked.
+- Speed has not been measured on a real low-cost phone.

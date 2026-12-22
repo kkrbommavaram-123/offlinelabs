@@ -14,6 +14,13 @@ const track = Object.values(JSON.parse(fs.readFileSync(path.join(site, 'src/trac
 const LOG = {
   titration: async p => { await p.click('#btnOneMl', { force: true, timeout: 500 }).catch(() => p.click('#btnOneDrop')); await p.fill('#inInit', '0.55'); await p.fill('#inFinal', '9.85'); await p.click('#btnLogTrial'); },
   circuits: async p => { const key = p.locator('#live .btn-pour').first(); if (await p.evaluate(() => !JSON.parse(history.state).work.exam.bench.parts.key.on)) await key.click(); await p.waitForTimeout(150); await log(p); },
+  pendulum: async p => {   // one timed swing, or a photo in the middle of the damping run
+    await p.click('#btnGo'); await p.click('#btnWatch'); await p.waitForTimeout(600);
+    if (await p.isVisible('#btnPhoto')) { await p.click('#btnPhoto'); await p.waitForSelector('#shotFlag:not(.hidden)'); } else await p.click('#btnWatch');
+    const rows = () => p.evaluate(() => { window.dispatchEvent(new Event('pagehide')); return JSON.parse(history.state).work.exam.rows.length; }), before = await rows();
+    await log(p);
+    assert.strictEqual(await rows(), before + 1, 'pendulum: the reading was not logged');
+  },
   microscope: async p => {
     const obj = { size: 1, pollen: 1 }[await p.inputValue('#selPractical')] || 2;
     await p.click(`.lens-btn >> nth=${obj}`); await p.click('#btnFocus');

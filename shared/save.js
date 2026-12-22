@@ -1,5 +1,5 @@
 // Keeps a practical across a reload, a closed tab or a phone that runs out of memory. Every lab uses this file.
-// Once a second, and whenever the page is hidden, the practical is copied to two places:
+// Once a second, after every tap, and whenever the page is hidden, the practical is copied to two places:
 //  - this tab's history entry: survives a reload, belongs to this tab only, and works where storage is blocked
 //  - localStorage: survives closing the tab. The next visitor may be another student, so it opens with a notice.
 // See "Lab" in the README for what a lab has to provide. The site build refuses a lab that does not use it.
@@ -87,6 +87,8 @@
       if (!mine) notice();
     }
     setInterval(() => { if (!document.hidden) save(); }, 1000);
+    // Straight after every tap too: what is written while the page is closing can get lost on a busy phone.
+    ['click', 'change'].forEach(n => document.addEventListener(n, () => setTimeout(save)));
     document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
     window.addEventListener('pagehide', save);
     return !!d;

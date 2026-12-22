@@ -54,7 +54,7 @@
       make: rnd => ({ glass: { nd: between(rnd, 1.48, 1.62, 3), V: 55 }, tilt: between(rnd, 5, 11, 0) * (rnd() < 0.5 ? -1 : 1) }),
       setup: h => board({ glass: h.glass, tilt: h.tilt, i: 40, arm: 10 }),
       start: s => { s.i = 30; s.arm = 10; s.at = 'r'; },
-      line: 'slope', point: r => ({ x: Math.sin(r[1] * RAD), y: Math.sin(r[0] * RAD) }),
+      line: 'slope', zero: true, point: r => ({ x: Math.sin(r[1] * RAD), y: Math.sin(r[0] * RAD) }),
       range: () => ({ x0: 0, x: 0.7, y0: 0, y: 1, xl: 'sin r', yl: 'sin i' }),
       answers: h => [{ id: 'n', value: K.index(h.glass, K.SODIUM), unit: '', digits: 2, from: L => L[0] && L[0].m }]
     },
@@ -81,7 +81,15 @@
     return Math.abs(s.height.scr) > LEVEL + 1e-9 ? 'chkScreen' : null;
   }
 
-  const api = { PRACTICALS, bench, board, check, uv };
+  /* "Any point on the line" gives the slope only when the line runs exactly through zero. This is the line from zero to its lowest
+     point in use (a ring or a reading), so an answer between the two was worked out correctly. */
+  function fromZero(L, rings, pts) {
+    const x = Math.min(...[...rings, ...pts].map(q => q.x).filter(v => v > 0 && L.m * v + L.c > 0));
+    return { m: L.m + L.c / x, c: 0 };
+  }
+  const agrees = (got, list, share) => { const own = list.filter(v => v > 0); return got >= Math.min(...own) * (1 - share) && got <= Math.max(...own) * (1 + share); };
+
+  const api = { PRACTICALS, bench, board, check, uv, fromZero, agrees };
   root.OpticsPracticals = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

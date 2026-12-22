@@ -890,21 +890,21 @@
     N.push(t(e.pred.pick === p.right ? 'fbPredYes' : 'fbPredNo', { a: t('q.' + e.id + '.' + p.right) }));
     const withUnit = x => ltr(sig(x) + ' ' + p.guessUnit);
     // The student cannot know the material before measuring, so both answers are given.
-    if (e.id === 'diode') N.push(t('fbGuessDiode', { a: withUnit(e.pred.guess), s: withUnit(E.kneeVoltage('si')), g: withUnit(E.kneeVoltage('ge')) }));
+    if (e.id === 'diode') N.push(t('fbGuessDiode', { a: withUnit(e.pred.guess), s: ltr(E.kneeVoltage('si').toFixed(2) + ' V'), g: ltr(E.kneeVoltage('ge').toFixed(2) + ' V') }));
     else if (p.guess) N.push(t('fbGuess', { a: withUnit(e.pred.guess), b: withUnit(p.guess(e.h)) }));
     if (e.helped) N.push(t('fbHelped'));
     return out;
   }
   function renderFeedback() {
-    const r = analyse(), box = dom.examFeedback, worst = Math.max(...r.rows.map(x => Math.abs(x.err)));
-    box.className = 'feedback-box ' + (worst <= 5 ? 'pass' : worst <= 10 ? 'warn' : 'fail');
+    const r = analyse(), box = dom.examFeedback, worst = Math.max(...r.rows.map(x => Math.abs(x.err))), e = state.exam, verdict = E.verdict(e.id, e.h, worst, e.result.mat);
+    box.className = 'feedback-box ' + verdict;
     box.textContent = '';
     r.rows.forEach(({ a, got, err }) => {
       const g = el('div', { className: 'feedback-grid' });
       [[t('fbTrue'), a.value.toFixed(a.digits) + ' ' + a.unit], [t('fbCalc'), got.toFixed(a.digits) + ' ' + a.unit], [t('fbErr'), (err >= 0 ? '+' : '') + err.toFixed(1) + '%']].forEach(([n, v]) => g.append(el('div', {}, el('div', { textContent: n }), el('strong', { className: 'num', textContent: v }))));
       box.append(g);
     });
-    if (worst <= 5) box.append(el('div', { textContent: t('fbGood') }));
+    if (verdict === 'pass') box.append(el('div', { textContent: t('fbGood', { n: (P[e.id].tol || E.TOL)[0] }) }));
     box.append(el('ul', {}, ...r.notes.map(n => el('li', { textContent: n }))));
   }
   function labSheet() {

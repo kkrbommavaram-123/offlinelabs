@@ -43,6 +43,15 @@ test('inferences', () => {
   assert.ok(inf('CaCl', 'dilute', 'no')); assert.ok(!inf('CaCl', 'dilute', 'Cl'));
   assert.ok(inf('CaCO3', 'g5', 'Ca')); assert.ok(inf('CaCO3', 'g5', 'no'));
 });
+test('inferences follow what the student saw, and the rows before', () => {
+  const row = (test, obs, inf, tester = '') => ({ test, tester, obs, inf }), none = { anion: 'Cl', cation: 'Na', formula: '' };
+  const last = (salt, ...rows) => E.mark(salt, rows, none).checked[rows.length - 1];
+  const ring = row('ring', 'ring', 'NO3'), silver = row('silver', 'none', 'no'), dilute = row('dilute', 'noGas', 'no');
+  assert.ok(!last('CaNO3', ring).inf, 'halides and nitrite are still possible');
+  assert.ok(last('CaNO3', silver, dilute, ring).inf, 'they are ruled out');
+  assert.ok(!E.mark('CaNO3', [ring, silver, dilute], none).checked[0].inf, 'later rows do not count');
+  assert.ok(!last('CaCl', row('silver', 'agCl', 'Cl'), row('dilute', 'noGas', 'Cl')).inf, 'no gas does not prove chloride');
+});
 test('the salts of each practical', () => {
   for (const id in E.PRACTICALS) {
     const list = E.PRACTICALS[id].salts, seen = new Set(), rnd = seeded(77); let last = '';

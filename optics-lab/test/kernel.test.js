@@ -92,3 +92,13 @@ test('the image of a far object is upside down, like that of a near one', () => 
     assert.ok(K.scale(el, K.SODIUM, 40, K.sharpest(el, K.SODIUM, 40, 3)) < 0, s);
   }
 });
+
+test('edge light meets the axis nearer than middle light, by about one and a half times the shift of the sharpest picture', () => {
+  for (const shape of ['convexLens', 'concaveMirror']) {
+    const q = K.element(shape, 15), mid = K.paraxial(q, K.SODIUM, Infinity), edge = K.edge(q, K.SODIUM, Infinity, 5), best = K.sharpest(q, K.SODIUM, Infinity, 5);
+    assert.ok(Math.abs((mid - edge) / (mid - best) - 1.5) < 0.05, shape + ' ' + (mid - edge) / (mid - best));   // third order theory: best focus is 2/3 of the way
+    assert.ok(Math.abs(K.heightAt(q, K.ray(q, K.SODIUM, Infinity, 0, 2.5), edge)) < 1e-9);
+  }
+  const m = K.element('concaveMirror', 15), h = 2.5;   // exact for a spherical mirror: R - R / (2 cos i), sin i = h / R
+  assert.ok(Math.abs(K.edge(m, K.SODIUM, Infinity, 5) - (30 - 15 / Math.sqrt(1 - (h / 30) ** 2))) < 1e-6);
+});

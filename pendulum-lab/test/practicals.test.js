@@ -42,3 +42,13 @@ test('the set-up checks accept a correct set-up only', () => {
   assert.strictEqual(E.check(d, {}, q), 'chkZero'); d.start(q); assert.strictEqual(E.check(d, {}, q), null);
 });
 test('saved work is plain data', () => { for (const id in P) { const s = P[id].setup(P[id].make(seeded(3))); assert.deepStrictEqual(JSON.parse(JSON.stringify(s)), s); } });
+
+test('a right calculation from any point on the line is accepted, a wrong one is not', () => {
+  const line = { m: 0.04, c: 0.06 }, rings = [{ x: 0, y: 0.06 }, { x: 100, y: 4.06 }], pts = [{ x: 30, y: 1.26 }, { x: 110, y: 4.46 }];
+  const low = E.fromZero(line, rings, pts), ok = m => E.agrees(m, [line.m, low.m], 0.015);
+  assert.ok(Math.abs(low.m - 1.26 / 30) < 1e-12);
+  assert.deepStrictEqual([0.04, 1.26 / 30, 4.06 / 100, 4.46 / 110, 0.045, 0.036].map(ok), [true, true, true, true, false, false]);
+  assert.strictEqual(E.fromZero({ m: 2, c: 0 }, rings, pts).m, 2);
+});
+
+test('mass: one swing counted wrongly in every reading does not pass', () => { const off = 100 / P.mass.swings; assert.ok(off - 1 > P.mass.tol[0] && off < P.mass.tol[1]); });

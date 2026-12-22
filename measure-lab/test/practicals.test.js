@@ -61,3 +61,7 @@ test('the bench tells a child what is still to be done', () => {
   const b = id => E.BENCH[id]({}); assert.deepStrictEqual(['angle', 'mix', 'tile', 'chance'].map(id => A[id].wait(b(id))), ['waitArm', 'waitPour', 'waitFill', 'waitThrow']);
 });
 test('saved work is plain data', () => E.ORDER.forEach(id => { const b = E.BENCH[id](A[id].make(seeded(3))); assert.deepStrictEqual(JSON.parse(JSON.stringify(b)), b); }));
+test('when two rows share the smallest gap, either answer is right', () => {
+  const q = E.asks('chance', [[10, 40], [50, 12], [200, 5], [1000, 5]].map(([throws, value]) => ({ throws, value })))[0];
+  assert.deepStrictEqual([10, 50, 200, 1000].map(n => E.right(q, String(n))), [false, false, true, true]); assert.strictEqual(q.right, 1000);
+});

@@ -467,12 +467,12 @@
     }
     rowsOf(o => Math.abs(o.r[1] - o.truth[1]) > (p.camera ? 0.35 : 0.06)).forEach(([i, o]) => N.push(t(p.camera ? 'fbWrotePlace' : 'fbWrote', { r: i, a: o.truth[1].toFixed(p.camera ? 1 : 2), b: String(o.r[1]) })));
     if (p.camera) rowsOf(o => Math.abs(o.r[0] - o.truth[0]) > 0.6).forEach(([i, o]) => N.push(t('fbWrote', { r: i, a: o.truth[0].toFixed(2), b: String(o.r[0]) })));
-    const best = p.line === 'slope' ? K.fit(pts) : { m: 0, c: p.curve ? pts[0].y / 2 : pts.reduce((s, q) => s + q.y, 0) / pts.length };
+    const best = p.line === 'slope' ? K.fitZero(pts) : { m: 0, c: p.curve ? pts[0].y / 2 : pts.reduce((s, q) => s + q.y, 0) / pts.length };
     if (p.curve) N.push(t('fbHalf', { a: ltr(best.c.toFixed(1) + ' cm²'), b: ltr(line.c.toFixed(1) + ' cm²') }));
     rows.forEach(({ a, got }) => {
       const own = a.from(line, pts), top = a.from(best, pts);
       if (own > 0 && top > 0) N.push(t(e.id === 'mass' ? 'fbMean' : 'fbLine', { q: t('ans.' + a.id), a: ltr(withUnit(own, a)), b: ltr(withUnit(top, a)) }));
-      if (own > 0 && Math.abs(got / own - 1) > 0.015) N.push(t('fbMath', { q: t('ans.' + a.id), m: ltr(withUnit(own, a)) }));
+      if (own > 0 && !E.agrees(got, a.any ? [own, a.from(E.fromZero(line, e.line, pts), pts)] : [own], 0.015)) N.push(t('fbMath', { q: t('ans.' + a.id), m: ltr(withUnit(own, a)) }));
     });
     N.push(t('fact.' + e.id));
     N.push(t(e.pred.pick === p.right ? 'fbPredYes' : 'fbPredNo', { a: t('q.' + e.id + '.' + p.right) }));
@@ -481,8 +481,8 @@
     return { rows, notes: N };
   }
   function renderFeedback() {
-    const r = analyse(), box = dom.examFeedback, worst = Math.max(...r.rows.map(x => Math.abs(x.err)));
-    box.className = 'feedback-box ' + (worst <= 5 ? 'pass' : worst <= 10 ? 'warn' : 'fail');
+    const r = analyse(), box = dom.examFeedback, worst = Math.max(...r.rows.map(x => Math.abs(x.err))), [good, fair] = prac().tol;
+    box.className = 'feedback-box ' + (worst <= good ? 'pass' : worst <= fair ? 'warn' : 'fail');
     box.textContent = '';
     r.rows.forEach(({ a, got, err }) => {
       if (r.rows.length > 1) box.append(el('p', { className: 'stage-title', textContent: t('ans.' + a.id) }));
@@ -490,7 +490,7 @@
       [[t('fbTrue'), withUnit(a.value, a)], [t('fbCalc'), withUnit(got, a)], [t('fbErr'), (err >= 0 ? '+' : '−') + Math.abs(err).toFixed(1) + '%']].forEach(([n, v]) => g.append(el('div', {}, el('div', { textContent: n }), el('strong', { className: 'num', textContent: v }))));
       box.append(g);
     });
-    if (worst <= 5) box.append(el('div', { textContent: t('fbGood') }));
+    if (worst <= good) box.append(el('div', { textContent: t('fbGood', { n: good }) }));
     box.append(el('ul', {}, ...r.notes.map(n => el('li', { textContent: n }))));
   }
   function labSheet() {

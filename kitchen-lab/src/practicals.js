@@ -24,6 +24,8 @@
   const boils = b => K.boilsAt(b.place), minutes = b => Math.round(b.pot.t / 6) / 10;
   const ntu = b => K.cloudiness(b, b.soil), real = b => (b.liquid === 'mystery' ? b.mystery : b.liquid);
   const papers = b => PAPERS.map((q, i) => (b.dipped ? K.paperNow(q, K.pH(real(b)), b.drops, b.used ? b.used[i] : null) : b.used ? b.used[i] : 0));
+  // What the needle tells. Water does carry electricity, so a needle that seems still must not make it an insulator.
+  const passes = b => { const I = K.circuit(b).mA; return I > 20 ? 'wire.yes' : I >= 5 ? 'wire.little' : K.THINGS[b.thing].need ? 'wire.wet' : 'wire.no'; };
   const turned = b => papers(b).map(f => (f > 0.45 ? 1 : 0));   // 1: the paper shows its other colour
 
   /* choices: what the bench lets a child change;  things: the cards of the plan;  change: what the question asks about
@@ -41,10 +43,11 @@
         if (b.level < Math.min(K.TUBE, Math.min(d * 0.75, d - 1))) return 'waitSee';
         return b.level > Math.max(d * 1.25, d + 1) ? 'waitGone' : null;
       },
-      asks: rows => [
-        { id: 'clear', of: rows.map(o => o.filter), text: 'filter', right: most(rows, o => o.value).filter },
+      // Two very clear waters can both fill the tube. The clearer one counts, and the other is not offered as an answer.
+      asks: rows => { const top = most(rows, o => -K.cloudiness(o)); return [
+        { id: 'clear', of: rows.filter(o => o === top || o.value < top.value).map(o => o.filter), text: 'filter', right: top.filter },
         { id: 'deeper', right: most(rows, o => o.value).value - most(rows, o => -o.value).value, slack: 1 },
-        { id: 'drink', of: ['yes', 'no'], text: 'drink', right: 'no' }]
+        { id: 'drink', of: ['yes', 'no'], text: 'drink', right: 'no' }]; }
     },
     sort: {
       choices: {}, things: PARTS, tools: { iron: 'magnet', sand: 'filter', salt: 'heat' }, need: 3, right: 1, graph: 'bars', top: 30, tick: 1, major: 5, unit: 'g', slack: 1,
@@ -147,7 +150,7 @@
   const asks = (id, rows, h) => ACTIVITIES[id].asks(counted(rows), h);
   const right = (q, a) => (q.of ? a === q.right : a !== '' && a != null && Math.abs(Number(a) - q.right) <= q.slack + 1e-9);
 
-  const api = { ACTIVITIES, ORDER, BENCH, PARTS, PAPERS, KINDS, about, boils, minutes, ntu, real, papers, turned, keep, check, plan, row, misread, slips, counted, missing, levels, wrong, drawnRight, drawnStart, asks, right };
+  const api = { ACTIVITIES, ORDER, BENCH, PARTS, PAPERS, KINDS, about, boils, minutes, ntu, real, papers, passes, turned, keep, check, plan, row, misread, slips, counted, missing, levels, wrong, drawnRight, drawnStart, asks, right };
   root.KitchenPracticals = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

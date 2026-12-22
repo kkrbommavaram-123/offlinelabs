@@ -304,7 +304,7 @@
   const points = () => state.exam.rows.map(prac().point).filter(Boolean);
   const theUnknown = () => { const o = state.exam.rows.find(q => q.unknown); return o ? P.speed.point(o).y : null; };   // the wave of the unknown fork, in cm
   function graph() {
-    if (exam()) return { pts: points(), a: prac().range() };
+    if (exam()) { const pts = points(); return { pts, a: prac().range(pts) }; }
     if (state.graph === 'loud') return { loud: true, pts: [], a: trace.by === 'level' ? { x0: 0, x: 110, y0: 20, y: 90, xl: 'L (cm)', yl: 'dB' } : { x0: 0, x: 1200, y0: 20, y: 90, xl: 'f (Hz)', yl: 'dB' } };
     const pts = state.ledger.map(r => ({ x: 1000 / r.f, y: r.L })), most = Math.max(4, ...pts.map(p => p.x));
     return { pts, a: { x0: 0, x: Math.ceil(most * 1.05), y0: 0, y: 120, xl: 'T = 1/f (ms)', yl: 'L (cm)' } };
@@ -470,7 +470,7 @@
     rows.forEach(({ a, got }) => {
       const own = a.from(line, e), top = a.from(best, e);
       if (own > 0 && top > 0) N.push(t('fbLine', { q: t('ans.' + a.id), a: ltr(withUnit(own, a)), b: ltr(withUnit(top, a)) }));
-      if (own > 0 && Math.abs(got / own - 1) > (a.id === 'k' ? 0.04 : 0.015)) N.push(t('fbMath', { q: t('ans.' + a.id), m: ltr(withUnit(own, a)) }));
+      if (own > 0 && !E.agrees(got, a.any ? [own, a.from(E.fromZero(line, e.line, points()), e)] : [own], a.id === 'k' ? 0.04 : 0.015)) N.push(t('fbMath', { q: t('ans.' + a.id), m: ltr(withUnit(own, a)) }));
     });
     N.push(t('fact.' + e.id, e.id === 'speed' ? { t: ltr(e.h.t + ' °C'), a: ltr(K.dry(e.h.t).toFixed(0) + ' m/s') } : null));
     N.push(t(e.pred.pick === p.right ? 'fbPredYes' : 'fbPredNo', { a: t('q.' + e.id + '.' + p.right) }));

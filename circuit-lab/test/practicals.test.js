@@ -2,7 +2,7 @@
 const test = require('node:test');
 const assert = require('node:assert');
 const K = require('../src/kernel.js');
-const { PRACTICALS, check } = require('../src/practicals.js');
+const { PRACTICALS, check, verdict: v, kneeVoltage } = require('../src/practicals.js');
 let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 const bench = (id, s, h) => { const p = PRACTICALS[id]; return { parts: p.parts(h, s), meters: p.meters(s), wires: p.wires(s) }; };
 const each = f => { for (const id in PRACTICALS) for (let n = 0; n < 6; n++) { const h = PRACTICALS[id].make(rnd); PRACTICALS[id].stages.forEach((_, s) => f(id, s, h)); } };
@@ -74,3 +74,10 @@ test('careful readings recover the hidden value', () => each((id, s, h) => {
   const dia = h.diameter ? h.diameter.map(d => d * 1000) : [];
   p.answers(h).forEach(a => { const got = a.from(lines, dia, rows), err = Math.abs(got / a.value - 1); assert.ok(err < (id === 'diode' ? 0.08 : 0.03), id + ' ' + a.id + ': ' + got + ' vs ' + a.value); });
 }));
+
+test('the diode: half a division of reading error still passes, a wrong material never does', () => {
+  const half = 0.01 / kneeVoltage('ge') * 100;   // the voltmeter has 0.02 V divisions
+  assert.ok(half < PRACTICALS.diode.tol[0] / 2, 'half a division: ' + half);
+  assert.deepStrictEqual([v('diode', { model: 'ge' }, half, 'ge'), v('diode', { model: 'ge' }, half, 'si'), v('diode', { model: 'si' }, 30, 'si')], ['pass', 'warn', 'fail']);
+  assert.deepStrictEqual([v('ohm', {}, 5), v('ohm', {}, 7), v('ohm', {}, 11)], ['pass', 'warn', 'fail']);
+});

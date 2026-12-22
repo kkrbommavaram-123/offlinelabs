@@ -6,7 +6,7 @@ You do steps 2 to 5 yourself, because they need your own logins. Never send anyo
 
 ## 1. Repository (done)
 
-The private repository `kkrbommavaram-123/offlinelabs` holds `titration-lab/` (the lab) and `offlinelabs-site/` (the website). The build needs only Node.js, with no packages to install.
+The private repository `kkrbommavaram-123/offlinelabs` holds `titration-lab/` and `circuit-lab/` (the labs) and `offlinelabs-site/` (the website). The build needs only Node.js, with no packages to install.
 
 ## 2. Cloudflare account and domain
 
@@ -51,7 +51,7 @@ Change the files in the repository and push to `main`. Cloudflare rebuilds the s
 
 ## Check after it is live
 
-1. Open https://offlinelabs.org on a phone and open the titration lab once.
+1. Open https://offlinelabs.org on a phone and open each lab once.
 2. Turn on airplane mode, close the browser, and open offlinelabs.org again. The home page, the lab and the about page should all open.
 3. In Chrome on Android, the menu should offer **Install app** or **Add to Home screen**.
 4. Tap **Download offline file**, send the file to another phone by WhatsApp, and open it there with no signal.

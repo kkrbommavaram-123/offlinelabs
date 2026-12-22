@@ -3,7 +3,7 @@
   "kind": "board",
   "groups": [
     { "id": "xi", "practicals": [["oxalic", "titration", "oxalic"], ["carbonate", "titration", "carbonate"], ["phchange", "titration"], ["pendulum", "pendulum"], ["resonance", "sound"]] },
-    { "id": "xii", "practicals": [["permanganate", "redox"], ["thiosulphate", "rates"], ["resistivity", "circuits"], ["bridge", "circuits"], ["diode", "circuits"], ["lens", "optics"], ["prism", "optics"]] },
-    { "id": "x", "practicals": [["ohm", "circuits"], ["series", "circuits"], ["focal", "optics"], ["slab", "optics"], ["stomata", "microscope"]] }
+    { "id": "xii", "practicals": [["permanganate", "redox"], ["thiosulphate", "rates"], ["resistivity", "circuits", "resistivity"], ["bridge", "circuits", "bridge"], ["diode", "circuits", "diode"], ["lens", "optics"], ["prism", "optics"]] },
+    { "id": "x", "practicals": [["ohm", "circuits", "ohm"], ["series", "circuits", "series"], ["focal", "optics"], ["slab", "optics"], ["stomata", "microscope"]] }
   ]
 }

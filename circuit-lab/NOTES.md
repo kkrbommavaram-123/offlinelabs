@@ -1,0 +1,23 @@
+# Circuit bench: notes
+
+`node circuit-lab/build.js` makes `dist/circuit-lab.html` (one offline file, kept under 300,000 bytes). `node --test circuit-lab/test/*.test.js` runs the tests.
+
+- `src/kernel.js`: solves any wiring with Kirchhoff's laws. No page code in it.
+- `src/practicals.js`: the five CBSE practicals, their hidden values and the wiring checks. A check closes the key and moves the rheostat, then looks at how the circuit behaves, so any equivalent wiring passes.
+- `src/draw.js`, `src/app.js`: the picture and the controls.
+
+## Guesses to confirm with a physics teacher
+
+- Meter ranges and small divisions (0–0.6 A in 0.01 A, 0–3 V in 0.05 V, 0–30 mA, 0–50 µA). Many school meters are 0–500 mA or 0–1 A.
+- Cells of 0.4 Ω internal resistance, wire diameters, and end errors of the metre bridge.
+- Diode models: silicon like a 1N4007, and a germanium point-contact type. They are typical parts, not measured ones.
+- The knee voltage is read by extending the steep part of the graph back to zero current.
+- Feedback wording changes at 5% and 10% error. This is not the CBSE marking scheme.
+
+## Left out
+
+- Meters have no zero error, and the jockey keeps touching the wire as it slides.
+- Resistors and wires do not heat up. Only lamps do.
+- Direct current only: no oscilloscope, coils or capacitors yet.
+- All translations are machine drafts that no native speaker has checked.
+- Speed has not been measured on a real low-cost phone.

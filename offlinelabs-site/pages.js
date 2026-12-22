@@ -138,6 +138,7 @@ ${main}
     title: 'title.about', path: '/about/', desc: 'about.why',
     main: head('about.title') + `<div class="band"><div class="wrap prose">${el('p', 'about.why')}
 ${el('h2', 'about.how')}<ul>${['about.how1', 'about.how2', 'about.how3'].map(k => el('li', k)).join('')}</ul>
+${el('h2', 'about.circuits')}<ul>${['about.circuits1', 'about.circuits2', 'about.circuits3'].map(k => el('li', k)).join('')}</ul>
 ${el('h2', 'about.limits')}${el('p', 'about.limits1')}${el('p', 'about.limits2')}
 ${el('h2', 'about.privacy')}${el('p', 'about.privacy1')}</div></div>`
   });

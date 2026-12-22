@@ -12,26 +12,41 @@ The licence comes from `bundle/licence.json`: CC BY 4.0 for text, pictures and t
 
 ## Kiwix Community Library
 
-You need your own accounts for steps 1 and 2.
+You need your own Kiwix account and your own GitHub account.
 
-1. Make an account at https://cms.openzim.org.
-2. Open a request at https://github.com/openzim/zim-requests/issues/new/choose with the template for uploading a community ZIM. Use the text below and add your user name from step 1.
-3. Kiwix creates the title and gives your account permission to upload.
-4. Download https://offlinelabs.org/download/offlinelabs.zim. It is saved as `offlinelabs.org_mul_all_<year>-<month>.zim`. Upload it.
-5. Kiwix checks it, asks for changes if needed, and publishes it. To update later, upload a newer file.
+1. Make an account at https://cms.openzim.org. Turn on two-factor login (2FA) in the account's **Settings**, then log out and in again with it. The CMS refuses accounts without 2FA.
+2. In the CMS, click your name at the top right and choose **Copy user ID**. Do not use **Copy token** in the same menu: a token works like a password.
+3. Open [Kiwix's request form](https://github.com/openzim/zim-requests/issues/new?template=upload-community-zim.md) on GitHub. The request is public. Use the title and text below, with your user ID in it. Read it first: as publisher you vouch for what it says.
+4. Kiwix creates the title, allows your account to upload, and says so in the request.
+5. In the CMS, open the title "Offline Labs", then the **Upload** tab. Choose the URL option and paste `https://offlinelabs.org/download/offlinelabs.zim`, or drop in the downloaded file. Press **Upload**.
+6. Kiwix checks it, asks for changes if needed, and publishes it. To update later, upload a newer file.
 
-> **Upload community ZIM: Offline Labs**
->
-> - Name: `offlinelabs.org_mul_all`
-> - Title: Offline Labs
-> - Description: Science practicals you do yourself, in ten languages, with no internet
-> - Website: https://offlinelabs.org
-> - Languages: eng, hin, tel, tam, ben, ara, spa, fra, por, swa (every page has all ten)
-> - Creator and publisher: Offline Labs
-> - Licence: CC BY 4.0 for text, pictures and translations; MIT for the code
-> - Made with: our own writer, part of the site build. It passes `zimcheck -A`.
-> - Educational content, made by us. Translations are first drafts that teachers have not checked yet.
-> - CMS user name: …
+Title: `Upload community ZIM: Offline Labs`
+
+```
+- [x] I have a CMS account
+**Your CMS user account ID**: PASTE-YOUR-USER-ID-HERE
+
+- [x] Original Website(s) URL: https://offlinelabs.org
+- [x] Content is legal in Switzerland
+- [x] Content does not advertise fringe theory
+- [x] Content is free content
+  License: CC BY 4.0 (text, pictures, translations), MIT (code)
+- Scraper or tool used: our own ZIM writer, part of the site's build
+- Suggested Title Name: offlinelabs.org_mul_all
+
+ZIM: https://offlinelabs.org/download/offlinelabs.zim
+
+- [x] ZIM Title: Offline Labs
+- [x] ZIM Description: Science practicals you do yourself, in ten languages, with no internet
+- [x] ZIM Publisher: Offline Labs
+- [x] ZIM Creator: Offline Labs
+- [x] ZIM Language: eng,hin,tel,tam,ben,ara,spa,fra,por,swa
+  One file for all languages, because every page contains all ten and separate files would repeat the same labs.
+- [x] zimcheck raises no significant errors (zimcheck -A passes)
+```
+
+These steps were checked on 2026-12-22 against Kiwix's request form and the source code of the CMS, not by going through the screens.
 
 ## Kolibri
 

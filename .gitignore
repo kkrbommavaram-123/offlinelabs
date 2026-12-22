@@ -6,6 +6,7 @@ pendulum-lab/dist/
 sound-lab/dist/
 redox-lab/dist/
 kitchen-lab/dist/
+balance-lab/dist/
 offlinelabs-site/public/
 *.zip
 node_modules/

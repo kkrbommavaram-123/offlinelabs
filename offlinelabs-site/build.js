@@ -33,7 +33,9 @@ const LABS = {
   testtube: { dir: 'testtube-lab', mark: 'Cu²⁺',
     about: 'Free offline test-tube bench in ten languages. Find the ions in an unknown salt with drops, flames and gases, name a gas with litmus, limewater and a splint, and test food for starch, sugar, protein, fat and vitamin C.' },
   kitchen: { dir: 'kitchen-lab', mark: 'H₂O',
-    about: 'Free offline science lab for children aged 8 to 13, in ten languages. Filter muddy water, separate iron, sand and salt, test what lets electricity through, use litmus and turmeric paper, and heat ice until it boils.' }
+    about: 'Free offline science lab for children aged 8 to 13, in ten languages. Filter muddy water, separate iron, sand and salt, test what lets electricity through, use litmus and turmeric paper, and heat ice until it boils.' },
+  balance: { dir: 'balance-lab', mark: 'N',
+    about: 'Free offline forces lab for children aged 8 to 14, in ten languages. Balance a seesaw, lift a box with one to four ropes, pull a cart up ramps, find which surface grips best and measure how far a block slides.' }
 };
 const catalog = JSON.parse(fs.readFileSync(path.join(src, 'catalog.json'), 'utf8')).labs;
 const ready = Object.keys(catalog).filter(id => catalog[id].ready);

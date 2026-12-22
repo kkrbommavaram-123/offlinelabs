@@ -90,6 +90,14 @@ const icon = (r, s) => fs.readFileSync(path.join(__dirname, 'icon.svg'), 'utf8')
   await q.waitForTimeout(5000);
   await q.addStyleTag({ content: '.topbar,.toast,#live{visibility:hidden}.bench-wrapper{position:relative!important;border-radius:0!important}.bench-wrapper *{border-radius:0!important}' });
   await q.locator('.bench-wrapper').screenshot({ path: path.join(src, 'img', 'kitchen.jpg'), type: 'jpeg', quality: 78 });
+  // The balance lab with a box on four ropes
+  const s = await b.newPage({ viewport: { width: 1290, height: 1000 }, deviceScaleFactor: 1.5 });
+  await s.goto(pathToFileURL(path.join(root, 'balance-lab', 'dist', 'balance-lab.html')).href + '#try-pulley');
+  await s.locator('#live .seg-btn').nth(3).click();
+  await s.locator('#live input[type=range]').first().evaluate(e => { e.value = 60; e.dispatchEvent(new Event('input')); });
+  await s.waitForTimeout(500);
+  await s.addStyleTag({ content: '.topbar,.toast,#live{visibility:hidden}.bench-wrapper{position:relative!important;border-radius:0!important}.bench-wrapper *{border-radius:0!important}' });
+  await s.locator('.bench-wrapper').screenshot({ path: path.join(src, 'img', 'balance.jpg'), type: 'jpeg', quality: 78 });
   // Share picture: the top of the home page
   const pub = path.join(__dirname, '..', 'public');
   const h = await b.newPage({ viewport: { width: 1200, height: 630 }, reducedMotion: 'reduce' });

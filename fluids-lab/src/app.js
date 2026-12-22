@@ -13,6 +13,10 @@
   // ---------- text ----------
   const t = (key, vars) => I18N.text(STR, state.lang, key, vars).replace(/(\d) (?=(?:mm|cm|m|mL|N|mN|kPa|Pa|kg|g|s)(?![A-Za-z]))/g, '$1\u00a0');   // a number stays on one line with its unit
   const showSheet = window.OfflineSheet.start({ t: (key, vars) => t(key, vars), data: () => sheetData() });
+  const showTest = window.OfflineTest.start({   // a teacher's test (shared/testmode.js)
+    name: 'fluids', practicals: /*@UNKNOWNS@*/, t: (key, vars) => t(key, vars), exam: () => state.exam, data: () => sheetData(), notes: () => analyse().notes,
+    make: (id, rnd) => P[id].make(rnd), begin: (id, h) => { newExam(id, h); everything(); }
+  });
   const iso = s => I18N.isolate(s, state.lang);
   const tie = s => String(s).replace(/(\d|g) (?=[°A-Za-z])/g, '$1\u00a0');   // a number stays on one line with its unit
   const ltr = s => (I18N.info(state.lang).dir === 'rtl' && s ? '\u2066' + tie(s) + '\u2069' : tie(s));   // a whole formula, kept left to right inside Arabic
@@ -138,7 +142,7 @@
     const choose = (id, key, list, now, f) => {
       const q = el('select', { className: 'input-ctrl', id });
       list.forEach(([v, name]) => q.append(new Option(/^[\d.]/.test(name) ? ltr(name) : name, v))); q.value = now; q.onchange = () => f(q.value);
-      dom.partProps.append(el('div', { className: 'field' }, el('label', { className: 'field-label', htmlFor: id, textContent: t(key) }), q));
+      dom.partProps.append(el('div', { className: 'field', id: id + 'Box' }, el('label', { className: 'field-label', htmlFor: id, textContent: t(key) }), q));
     };
     const words = (id, key, pre, list, field) => choose(id, key, list.map(v => [v, t(pre + v)]), s[field], v => change(q => { q[field] = v; })), numbers = (id, key, list, unit, field) => choose(id, key, list.map(v => [v, v + ' ' + unit]), s[field], v => change(q => { q[field] = Number(v); }));
     words('selKind', 'propKind', 'kind.', Object.keys(READ), 'kind');
@@ -158,8 +162,8 @@
   }
 
   // ---------- Practical Mode ----------
-  function newExam(id) {
-    const h = P[id].make(Math.random);
+  function newExam(id, given) {
+    const h = given || P[id].make(Math.random);
     state.exam = { id, run: Math.random(), h, step: 0, maxStep: 0, pred: null, checked: null, helped: false, passed: false, finished: false, rows: [], line: null, answers: {}, result: null };
     state.set = P[id].setup(h);
     [dom.in0, dom.inCheck, dom.inGuess].forEach(e => { e.value = ''; });
@@ -340,7 +344,7 @@
     });
     show(dom.examFeedback, !!e.result); show(dom.afterSubmit, !!e.result);
     if (e.result) renderFeedback();
-    showSheet(e.result ? e.id : null);
+    showSheet(e.result ? e.id : null); showTest();
   }
 
   // ---------- marking ----------
@@ -452,6 +456,21 @@
     again() { newExam(state.exam.id); everything(); toast(t('toastNew')); }
   });
   if (wanted && !opened) setMode('exam', wanted);
+
+  // ---------- Discover: puzzles for ages 9 to 14, on the same bench ----------
+  function openBench(s) { state.set = state.exploreSet = still(s); renderControls(); renderExplore(); drawPlot(); wake(); }
+  const put = over => openBench(E.bench(over));
+  const ran = share => state.set.phase === 'stopped' && K.ballAt(state.set, state.set.time) > share * K.MARKS.foot;   // the ball has sunk that far
+  const PUZZLES = [
+    { id: 'low', hide: '#selMassBox', set: () => put({ kind: 'spring' }), check: () => (K.stretch(state.set) > 9 ? null : state.set.spring === 'soft' ? 'd.low.way' : 'd.low.stiff') },
+    { id: 'push', mix: [1.26, 1, 0.79], hide: '#selBlockBox, #selLiquidBox', set: rho => put({ kind: 'float', rho }), tested: () => state.set.dip >= 1 },
+    { id: 'thick', mix: [2.4, 1.2, 0.75], hide: '#panelParts', set: eta => put({ kind: 'ball', r: 2, eta }), tested: () => ran(0.8) },
+    { id: 'climb', set: () => put({ kind: 'tube', wet: 'soap', bore: 0.5 }), check: () => (K.climb(state.set) > 7 ? null : state.set.bore > 0.2 ? 'd.climb.wide' : 'd.climb.other') }
+  ];
+  window.OfflineDiscover.start({
+    name: 'fluids', t, puzzles: PUZZLES, hide: '#hint, #real, #readouts, #panelPlot, #panelLedger, #btnRecord, #selKindBox',
+    explore: () => { if (exam()) setMode('explore'); }, pack: () => still(state.set), open: openBench
+  });
   new ResizeObserver(resize).observe(dom.bench);
   new ResizeObserver(() => drawPlot()).observe(dom.panelPlot);
   if (document.fonts && document.fonts.load) document.fonts.load('600 14px "OL Barlow"').then(resize, () => {});

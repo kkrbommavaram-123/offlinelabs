@@ -3,6 +3,7 @@
     .discover .goal { display: grid; gap: 8px; grid-column: 1 / -1; padding: 14px 18px 16px; }
     .discover .reply { display: block; }
     .discover .kept { display: none; }
+    .discover #panelParts { order: -1; }   /* what a child can change stays next to the bench */
     .goal-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
     .goal h2 { font: 600 21px/1.35 var(--head); }
     .task { font-size: 18px; line-height: 1.5; max-width: 44em; }

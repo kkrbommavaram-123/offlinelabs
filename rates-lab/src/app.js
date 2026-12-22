@@ -13,6 +13,10 @@
   // ---------- text ----------
   const t = (key, vars) => I18N.text(STR, state.lang, key, vars).replace(/(\d) (?=(?:mm|cm|mL|L|mol|min|kJ|J|kg|°C|g|s|K)(?![A-Za-z]))/g, '$1\u00a0').replace(/ ÷ /g, '\u00a0÷\u00a0').replace(/([₀-₉]) − (?=[A-Za-z])/g, '$1\u00a0−\u00a0');   // a number stays on one line with its unit, and a short formula stays whole
   const showSheet = window.OfflineSheet.start({ t: (key, vars) => t(key, vars), data: () => sheetData() });
+  const showTest = window.OfflineTest.start({   // a teacher's test (shared/testmode.js)
+    name: 'rates', practicals: /*@UNKNOWNS@*/, t: (key, vars) => t(key, vars), exam: () => state.exam, data: () => sheetData(), notes: () => analyse().notes,
+    make: (id, rnd) => P[id].make(rnd), begin: (id, h) => { newExam(id, h); everything(); }
+  });
   const iso = s => I18N.isolate(s, state.lang);
   const tie = s => String(s).replace(/(\d|g) (?=[°A-Za-z])/g, '$1\u00a0');   // a number stays on one line with its unit
   const ltr = s => (I18N.info(state.lang).dir === 'rtl' && s ? '\u2066' + tie(s) + '\u2069' : tie(s));   // a whole formula, kept left to right inside Arabic
@@ -137,7 +141,7 @@
     const choose = (id, key, list, now, f) => {
       const q = el('select', { className: 'input-ctrl', id });
       list.forEach(([v, name]) => q.append(new Option(/^[\d.]|^pH/.test(name) ? ltr(name) : name, v))); q.value = now; q.onchange = () => f(q.value);
-      dom.partProps.append(el('div', { className: 'field' }, el('label', { className: 'field-label', htmlFor: id, textContent: t(key) }), q));
+      dom.partProps.append(el('div', { className: 'field', id: id + 'Box' }, el('label', { className: 'field-label', htmlFor: id, textContent: t(key) }), q));
     };
     const temps = (a, b) => { const l = []; for (let v = a; v <= b; v += 5) l.push([v, v + ' °C']); return l; };
     choose('selKind', 'propKind', ['cross', 'gas', 'starch'].map(v => [v, t('kind.' + v)]), s.kind, v => change(q => { q.kind = v; q.t = v === 'starch' ? 35 : 20; }));
@@ -161,8 +165,8 @@
   }
 
   // ---------- Practical Mode ----------
-  function newExam(id) {
-    const h = P[id].make(Math.random);
+  function newExam(id, given) {
+    const h = given || P[id].make(Math.random);
     state.exam = { id, run: Math.random(), h, step: 0, maxStep: 0, pred: null, checked: null, helped: false, passed: false, finished: false, rows: [], line: null, answers: {}, result: null };
     state.set = P[id].setup(h);
     [dom.in0, dom.in1, dom.inCheck, dom.inGuess].forEach(e => { e.value = ''; });
@@ -352,7 +356,7 @@
     });
     show(dom.examFeedback, !!e.result); show(dom.afterSubmit, !!e.result);
     if (e.result) renderFeedback();
-    showSheet(e.result ? e.id : null);
+    showSheet(e.result ? e.id : null); showTest();
   }
 
   // ---------- marking ----------
@@ -469,6 +473,21 @@
     again() { newExam(state.exam.id); everything(); toast(t('toastNew')); }
   });
   if (wanted && !opened) setMode('exam', wanted);
+
+  // ---------- Discover: puzzles for ages 9 to 14, on the same bench ----------
+  function openBench(s) { state.set = state.exploreSet = still(s); state.curves = []; renderControls(); renderExplore(); drawPlot(); wake(); }
+  const put = over => openBench(E.bench(over));
+  const passed = () => (state.set.phase === 'ready' ? 0 : state.set.time);
+  const PUZZLES = [
+    { id: 'hide', set: () => put({ kind: 'cross', v: 20 }), check: () => { const end = K.crossTime(state.set); return passed() < Math.min(end, 10) ? 'd.hide.wait' : end < 10 ? null : 'd.hide.slow'; } },
+    { id: 'chips', hide: '#selTempBox', set: () => put({ kind: 'gas', size: 'large', c: 0.1, speed: 5 }), check: () => { const s = state.set; return passed() < 40 && K.gas(s, passed()) < 60 ? 'd.chips.wait' : K.gas(s, 40) >= 60 ? null : s.c < 0.3 ? 'd.chips.acid' : 'd.chips.slow'; } },
+    { id: 'spit', mix: [40, 10, 70], hide: '#panelParts', set: at => put({ kind: 'starch', t: at, speed: 20 }), tested: () => passed() >= Math.min(240, K.starchTime(state.set)) },
+    { id: 'most', mix: [0.3, 0.2, 0.1], hide: '#panelParts', set: c => put({ kind: 'gas', size: 'small', c, speed: 5 }), tested: () => K.gas(state.set, passed()) > 0.95 * K.gasEnd(state.set) }
+  ];
+  window.OfflineDiscover.start({
+    name: 'rates', t, safe: true, puzzles: PUZZLES, hide: '#hint, #real, #readouts, #panelPlot, #panelLedger, #btnRecord, #selKindBox',
+    explore: () => { if (exam()) setMode('explore'); }, pack: () => still(state.set), open: openBench
+  });
   new ResizeObserver(resize).observe(dom.bench);
   new ResizeObserver(() => drawPlot()).observe(dom.panelPlot);
   if (document.fonts && document.fonts.load) document.fonts.load('600 14px "OL Barlow"').then(resize, () => {});

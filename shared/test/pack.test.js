@@ -4,7 +4,8 @@ const assert = require('node:assert');
 const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');
-const { pack, unpack, inflate } = require('../pack.js');
+const { pack, unpack, squeeze, expand, inflate } = require('../pack.js');
+const { flat } = require('../build.js');
 const root = path.join(__dirname, '../..');
 const open = data => { const o = unpack(JSON.parse(JSON.stringify(data))), all = {}; for (const c in o) all[c] = o[c]; return all; };
 
@@ -31,4 +32,8 @@ test('inflate reads all three kinds of block', () => {
   for (const data of [noise, words]) for (const opt of [{ level: 0 }, { level: 9 }, { strategy: zlib.constants.Z_FIXED }]) {
     assert.ok(Buffer.from(inflate(zlib.deflateRawSync(data, opt), data.length)).equals(data));
   }
+});
+
+test('packed code comes back exactly (the drawing code of the test-tube bench)', () => {
+  for (const code of [flat(fs.readFileSync(path.join(root, 'testtube-lab/src/draw.js'), 'utf8')), 'a\nb </script> é 😀']) assert.strictEqual(expand(JSON.parse(JSON.stringify(squeeze(code)))), code);
 });

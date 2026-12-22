@@ -13,6 +13,10 @@
   // ---------- text ----------
   const t = (key, vars) => I18N.text(STR, state.lang, key, vars).replace(/(\d) (?=(?:mm|cm|mL|L|mol|min|kJ|J|kg|°C|g|s|K|W)(?![A-Za-z]))/g, '$1\u00a0').replace(/ ÷ /g, '\u00a0÷\u00a0').replace(/([₀-₉]) − (?=[A-Za-z])/g, '$1\u00a0−\u00a0');   // a number stays on one line with its unit, and a short formula stays whole
   const showSheet = window.OfflineSheet.start({ t: (key, vars) => t(key, vars), data: () => sheetData() });
+  const showTest = window.OfflineTest.start({   // a teacher's test (shared/testmode.js)
+    name: 'heat', practicals: /*@UNKNOWNS@*/, t: (key, vars) => t(key, vars), exam: () => state.exam, data: () => sheetData(), notes: () => analyse().notes,
+    make: (id, rnd) => P[id].make(rnd), begin: (id, h) => { newExam(id, h); everything(); }
+  });
   const iso = s => I18N.isolate(s, state.lang);
   const tie = s => String(s).replace(/(\d|g) (?=[°A-Za-z])/g, '$1\u00a0');   // a number stays on one line with its unit
   const ltr = s => (I18N.info(state.lang).dir === 'rtl' && s ? '\u2066' + tie(s) + '\u2069' : tie(s));   // a whole formula, kept left to right inside Arabic
@@ -132,7 +136,7 @@
     const choose = (id, key, list, now, f) => {
       const q = el('select', { className: 'input-ctrl', id });
       list.forEach(([v, name]) => q.append(new Option(/^[\d.]/.test(name) ? ltr(name) : name, v))); q.value = now; q.onchange = () => f(q.value);
-      dom.partProps.append(el('div', { className: 'field' }, el('label', { className: 'field-label', htmlFor: id, textContent: t(key) }), q));
+      dom.partProps.append(el('div', { className: 'field', id: id + 'Box' }, el('label', { className: 'field-label', htmlFor: id, textContent: t(key) }), q));
     };
     choose('selKind', 'propKind', ['cup', 'tube', 'mix', 'react'].map(v => [v, t('kind.' + v)]), s.kind, v => change(q => { q.kind = v; q.water = v === 'mix' ? 100 : 200; }));
     if (s.kind === 'cup') { choose('selWater', 'propWater', E.WATERS.map(v => [v, v + ' mL']), s.water, v => change(q => { q.water = Number(v); })); choose('selLid', 'propLid', [['on', t('lid.on')], ['off', t('lid.off')]], s.lid ? 'on' : 'off', v => change(q => { q.lid = v === 'on'; })); }
@@ -144,8 +148,8 @@
   }
 
   // ---------- Practical Mode ----------
-  function newExam(id) {
-    const h = P[id].make(Math.random);
+  function newExam(id, given) {
+    const h = given || P[id].make(Math.random);
     state.exam = { id, run: Math.random(), h, step: 0, maxStep: 0, pred: null, checked: null, helped: false, passed: false, finished: false, rows: [], line: null, answers: {}, result: null };
     state.set = P[id].setup(h);
     [dom.in0, dom.in1, dom.inCheck, dom.inGuess].forEach(e => { e.value = ''; });
@@ -334,7 +338,7 @@
     });
     show(dom.examFeedback, !!e.result); show(dom.afterSubmit, !!e.result);
     if (e.result) renderFeedback();
-    showSheet(e.result ? e.id : null);
+    showSheet(e.result ? e.id : null); showTest();
   }
 
   // ---------- marking ----------
@@ -447,6 +451,21 @@
     again() { newExam(state.exam.id); everything(); toast(t('toastNew')); }
   });
   if (wanted && !opened) setMode('exam', wanted);
+
+  // ---------- Discover: puzzles for ages 9 to 14, on the same bench ----------
+  function openBench(s) { state.set = state.exploreSet = still(s); state.curves = []; renderControls(); renderExplore(); drawPlot(); wake(); }
+  const put = over => openBench(E.bench(over));
+  const passed = () => (state.set.phase === 'ready' ? 0 : state.set.time);
+  const PUZZLES = [
+    { id: 'warm', set: () => put({ kind: 'cup', water: 100, lid: false, speed: 60 }), check: () => (passed() < 1200 ? 'd.warm.wait' : K.cup(state.set, 1200) > 50 ? null : 'd.warm.cold') },
+    { id: 'metal', mix: ['aluminium', 'copper', 'lead'], hide: '#panelParts', set: metal => put({ kind: 'mix', metal, water: 100, mass: 200, speed: 5 }), tested: () => passed() > 40 },
+    { id: 'cold', set: () => put({ kind: 'react', change: 'acid', n: 0.02 }), check: () => { const s = state.set, coldest = passed() > 60 ? K.extreme(s) : tempNow(s); return !passed() ? 'd.cold.wait' : s.change !== 'nitrate' ? 'd.cold.hot' : coldest < 13 ? null : s.n < 0.05 ? 'd.cold.more' : 'd.cold.wait'; } },
+    { id: 'candle', mix: ['stearic', 'myristic', 'lauric'], hide: '#panelParts', set: sample => put({ kind: 'tube', sample, speed: 30 }), tested: () => K.tube(state.set, passed()).liquid < 0.8 }
+  ];
+  window.OfflineDiscover.start({
+    name: 'heat', t, safe: true, puzzles: PUZZLES, hide: '#hint, #real, #readouts, #panelPlot, #panelLedger, #btnRecord, #selKindBox',
+    explore: () => { if (exam()) setMode('explore'); }, pack: () => still(state.set), open: openBench
+  });
   new ResizeObserver(resize).observe(dom.bench);
   new ResizeObserver(() => drawPlot()).observe(dom.panelPlot);
   if (document.fonts && document.fonts.load) document.fonts.load('600 14px "OL Barlow"').then(resize, () => {});

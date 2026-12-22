@@ -61,6 +61,33 @@ test('the same code gives the same experiment, and another code another one', ()
   assert.deepStrictEqual(h, { X: 8, label: 8 });   // the rounded value on the part follows the teacher's value
 });
 
+test('everything that hangs on the teacher’s value follows it', () => {
+  const G = require('../../plants-lab/src/practicals.js').PRACTICALS, K = require('../../plants-lab/src/kernel.js'), U = forLab('plants');
+  const T = require('../../testtube-lab/src/practicals.js'), S = require('../../testtube-lab/src/kernel.js'), V = forLab('testtube');
+  const picks = p => { const used = []; return p.set.map(f => { let v; do v = Math.floor(Math.random() * C.count(f)); while (p.set.length > 2 && used.includes(v)); used.push(v); return v; }); };
+  for (let i = 0; i < 600; i++) for (const id of ['light', 'shoot', 'leaf']) {
+    const h = C.open(C.encode(U[id], picks(U[id]), i), U, (p, rnd) => G[p].make(rnd)).h, own = JSON.stringify(h);
+    G[id].settle(h);
+    if (id === 'light') assert.ok(h.k > 1.199 && h.k < 1.801 && h.bend > 4.999 && h.bend < 8.001 && Math.abs(h.k * h.bend - h.cap) < 1e-9, own);
+    if (id === 'shoot') { const [a, b] = { still: [8, 12], wind: [15, 20], humid: [3, 4.5] }[h.air]; assert.ok(h.loss >= a && h.loss <= b, own); }
+    if (id === 'leaf') assert.ok(Math.abs(h.rf - K.RF[h.spot]) < 0.0201, own);
+    for (const a of G[id].answers(h)) assert.ok(a.value > 0, own);
+  }
+  for (let i = 0; i < 600; i++) for (const id in V) {
+    const h = C.open(C.encode(V[id], picks(V[id]), i), V, (p, rnd) => { const o = T.PRACTICALS[p].make(rnd); Object.values(o).forEach(x => { x.j = rnd(); }); return o; }).h;
+    T.settle(id, h);
+    const salts = Object.values(h).map(x => x.salt);
+    assert.strictEqual(new Set(salts).size, salts.length);
+    for (const x of Object.values(h)) {
+      const [c, a] = x.salt.split('-');
+      assert.ok(id === 'gas' ? c === 'gas' && S.GASES.includes(a) : id === 'food' ? c === 'food' && S.FOODS[a] : S.SALTS.includes(x.salt) && (id === 'salt' || !S.INSOLUBLE.includes(x.salt)), id + ' ' + x.salt);
+      if (x.of) assert.ok([c, a].includes(x.of), id + ' ' + x.salt);
+    }
+  }
+  // Without a teacher's value the salt stays as the practical made it.
+  const plain = { A: { salt: 'Al-SO4', j: 0.4 } }; T.settle('positive', plain); assert.strictEqual(plain.A.salt, 'Al-SO4');
+});
+
 test('a results file comes back exactly, also from a chat, and damage is noticed', () => {
   const one = { code: 'ABCDEFGH', name: 'ஆஷா 😀', n: [1.5, null, 'x.y'] }, two = Object.assign({}, one, { name: 'B' }), s = C.seal(one);
   assert.deepStrictEqual(C.unseal(`12/22/26, 9:14 - Asha: hello.\n${s.replace(/(.{60})/g, '$1\n')}\n12/22/26, 9:15 - B: ${C.seal(two)} done. bye.`), [one, two]);

@@ -219,6 +219,8 @@
   <script>
 /*@SAVE@*/
 /*@SHEET@*/
+/*@DISCOVER@*/
+/*@TEST@*/
   </script>
   <script>
 /*@KERNEL@*/
@@ -226,8 +228,9 @@
   <script>
 /*@PRACTICALS@*/
   </script>
+  <script type="application/json" id="drawing">@DRAW@</script>
   <script>
-/*@DRAW@*/
+{ const s = document.createElement('script'); s.textContent = window.OfflinePack.expand(JSON.parse(document.getElementById('drawing').textContent)); document.head.append(s); }   // src/draw.js, packed to save room
   </script>
   <script>
 /*@APP@*/

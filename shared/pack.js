@@ -8,26 +8,31 @@
   let CODES = '';
   for (let i = 35; i < 127 && CODES.length < 85; i++) if (!'<&\\'.includes(String.fromCharCode(i))) CODES += String.fromCharCode(i);
 
+  function squeeze(text) {
+    const count = {};
+    for (const c of text.split('')) if (!/[\ud800-\udfff]/.test(c)) count[c] = (count[c] || 0) + 1;
+    const a = Object.keys(count).sort((x, y) => count[y] - count[x]).slice(0, 255);
+    // Letter 0 to 254 is byte 1 to 255. Byte 0 announces any other character, written in the next two bytes.
+    const bytes = text.split('').flatMap(c => (a.includes(c) ? [a.indexOf(c) + 1] : [0, c.charCodeAt(0) >> 8, c.charCodeAt(0) & 255]));
+    const small = require('zlib').deflateRawSync(Buffer.from(bytes), { level: 9, memLevel: 9 });
+    let s = '';
+    for (let i = 0; i < small.length; i += 4) {
+      let v = 0, five = '';
+      for (let j = 0; j < 4; j++) v = v * 256 + (small[i + j] || 0);
+      for (let j = 0; j < 5; j++) { five = CODES[v % 85] + five; v = Math.floor(v / 85); }
+      s += five;
+    }
+    return { a: a.join(''), n: bytes.length, s };
+  }
+
   function pack(strings, tight) {
-    const zlib = require('zlib'), keys = Object.keys(strings.en), out = { en: tight ? undefined : strings.en, packed: {} };
+    const keys = Object.keys(strings.en), out = { en: tight ? undefined : strings.en, packed: {} };
     const texts = Object.assign(tight ? { '': Object.fromEntries(keys.map(k => [k, k])) } : {}, strings);   // the keys are packed under the name ''
     for (const code in texts) {
       if (code === 'en' && !tight) continue;
-      const all = keys.map(k => texts[code][k]).join('\n'), count = {};
+      const all = keys.map(k => texts[code][k]).join('\n');
       if (all.split('\n').length !== keys.length) throw new Error('pack: a line break in ' + code);
-      for (const c of all.split('')) if (!/[\ud800-\udfff]/.test(c)) count[c] = (count[c] || 0) + 1;
-      const a = Object.keys(count).sort((x, y) => count[y] - count[x]).slice(0, 255);
-      // Letter 0 to 254 is byte 1 to 255. Byte 0 announces any other character, written in the next two bytes.
-      const bytes = all.split('').flatMap(c => (a.includes(c) ? [a.indexOf(c) + 1] : [0, c.charCodeAt(0) >> 8, c.charCodeAt(0) & 255]));
-      const small = zlib.deflateRawSync(Buffer.from(bytes), { level: 9, memLevel: 9 });
-      let s = '';
-      for (let i = 0; i < small.length; i += 4) {
-        let v = 0, five = '';
-        for (let j = 0; j < 4; j++) v = v * 256 + (small[i + j] || 0);
-        for (let j = 0; j < 5; j++) { five = CODES[v % 85] + five; v = Math.floor(v / 85); }
-        s += five;
-      }
-      out.packed[code] = { a: a.join(''), n: bytes.length, s };
+      out.packed[code] = squeeze(all);
     }
     return out;
   }
@@ -103,12 +108,13 @@
     return out;
   }
 
+  function expand({ a, n, s }) {
+    const b = inflate(toBytes(s), n), text = [];
+    for (let i = 0; i < n; i++) text.push(b[i] ? a[b[i] - 1] : String.fromCharCode(b[++i] << 8 | b[++i]));
+    return text.join('');
+  }
   function unpack(data) {
-    const lines = code => {
-      const { a, n, s } = data.packed[code], b = inflate(toBytes(s), n), text = [];
-      for (let i = 0; i < n; i++) text.push(b[i] ? a[b[i] - 1] : String.fromCharCode(b[++i] << 8 | b[++i]));
-      return text.join('').split('\n');
-    };
+    const lines = code => expand(data.packed[code]).split('\n');
     const keys = data.en ? Object.keys(data.en) : lines(''), out = data.en ? { en: data.en } : {};
     const open = code => { const table = {}; lines(code).forEach((line, i) => { table[keys[i]] = line; }); return table; };
     Object.keys(data.packed).filter(code => code).forEach(code => {
@@ -117,7 +123,7 @@
     });
     return out;
   }
-  const api = { pack, unpack, toBytes, inflate };
+  const api = { pack, unpack, squeeze, expand, toBytes, inflate };
   root.OfflinePack = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

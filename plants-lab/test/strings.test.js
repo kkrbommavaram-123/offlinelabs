@@ -38,4 +38,5 @@ for (const id in PRACTICALS) if (PRACTICALS[id].list) used.push('do.' + id);
 const all = (k, list) => Object.keys(list).forEach(v => used.push(k + v));
 all('soda.', K.SODA); all('colour.', K.COLOUR); all('air.', K.AIR); all('grease.', K.GREASE); all('seeds.', K.LIFE); all('missing.', { none: 1, water: 1, air: 1, light: 1 }); all('strip.', K.STRIPS); all('spot.', K.RF); K.STRIPS.green.forEach(v => used.push('hue.' + v));
 test('every key used by the page and the marking exists', () => used.forEach(k => assert.ok(k in S.en, k + ' has no text')));
-test('no text is left over', () => assert.deepStrictEqual(Object.keys(S.en).filter(k => !used.includes(k)), []));
+// The puzzles (d.) are checked in shared/test/discover.test.js.
+test('no text is left over', () => assert.deepStrictEqual(Object.keys(S.en).filter(k => !k.startsWith('d.') && !used.includes(k)), []));

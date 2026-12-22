@@ -89,14 +89,14 @@
   }
 
   // ---------- gas from water ----------
-  const LIQ = { acid: 'rgba(150,206,222,.7)', salt: 'rgba(150,206,222,.7)', sugar: 'rgba(222,214,178,.7)', pure: 'rgba(170,216,230,.6)' };
+  const LIQ = 'rgba(150,206,222,.7)';   // acid, salt water, sugar water and pure water all look the same
   function waterBench(c, g, s, time) {
-    const x = g.x + (g === TALL ? 168 : 200), y = g.desk + 40, top = y - 222, px = 2.75, on = s.phase === 'running', H = K.hydrogen(s, s.time), O = K.other(s, s.time), L = x - 44, R = x + 44, foot = y - 58, flow = K.LIQUIDS[s.liquid].flows > 0.5, fill = LIQ[s.liquid];
+    const x = g.x + (g === TALL ? 168 : 200), y = g.desk + 40, top = y - 222, px = 2.75, on = s.phase === 'running', H = K.hydrogen(s, s.time), O = K.other(s, s.time), L = x - 44, R = x + 44, foot = y - 58, flow = K.LIQUIDS[s.liquid].flows > 0.5, fill = LIQ;
     shade(c, x, y + 4, 84); box(c, x - 74, y - 6, 148, 9, 4, '#33474f'); box(c, x - 4, y - 238, 8, 236, 3, lin(c, x - 4, 0, x + 4, 0, ['#5c7078', '#eef5f6', '#41535a']));
     // the two tubes, joined at the foot, and the open tube in the middle
     const pipe = (col, w) => { line(c, [[L, foot], [L, foot + 18], [R, foot + 18], [R, foot]], col, w); line(c, [[x, foot + 18], [x, top - 6]], col, w * 0.7); }; pipe(GLASS[2], 21); pipe('#eef8fa', 16.5); pipe(fill, 16.5); disc(c, x, top - 20, 19, GLASS[2]); disc(c, x, top - 20, 16.6, '#eef8fa'); c.save(); c.beginPath(); c.arc(x, top - 20, 16.6, 0, TAU); c.clip(); c.fillStyle = fill; c.fillRect(x - 18, top - 20 - Math.min(12, (H + O) * 0.14), 36, 40); c.restore();
     [[L, H], [R, O]].forEach(([q, v], n) => { box(c, q - 13, top, 26, foot - top + 8, 6, 'rgba(255,255,255,.75)'); const edge = top + 6 + v * px; box(c, q - 11, edge, 22, foot - edge + 6, 2, fill); for (let i = 0; i <= 50; i += 2) line(c, [[q + (n ? 11 : -11), top + 6 + i * px], [q + (n ? 1 : -1) * (i % 10 ? 7 : 3), top + 6 + i * px]], INK, i % 10 ? 0.7 : 1.2); c.strokeStyle = GLASS[2]; c.lineWidth = 2; c.beginPath(); c.roundRect(q - 13, top, 26, foot - top + 8, 6); c.stroke(); box(c, q - 4, foot - 24, 8, 34, 1, '#4a5257'); line(c, [[q, foot + 10], [q, foot + 34], [q + (n ? 22 : -22), foot + 34]], n ? PINK : INK, 2.6); text(c, n ? '+' : '−', q + (n ? 30 : -30), foot + 33, 18, n ? PINK : INK); if (on && flow) for (let i = 0; i < (n ? 7 : 12); i++) { const a = SPOT[i + n * 20], p = (time * 0.7 + a.v) % 1; disc(c, q + a.u * 7, foot - 6 - p * (foot - edge - 8), 1.4 + a.r * 1.2, 'rgba(255,255,255,.95)'); } });
-    text(c, 'H₂', L, top - 12, 16, INK); text(c, K.LIQUIDS[s.liquid].gas === 'oxygen' ? 'O₂' : 'Cl₂', R, top - 12, 16, INK); return [[L + 12, top + 6 + H * px], [R + 12, top + 6 + O * px]];
+    const [left, right] = gases(s); text(c, left, L, top - 12, 16, INK); text(c, right, R, top - 12, 16, INK); return [[L + 12, top + 6 + H * px], [R + 12, top + 6 + O * px]];
   }
 
   // ---------- distilling ----------
@@ -140,7 +140,8 @@
   function level(c, [x, y, r], v, to, fill, unit, down) {   // the edge of a liquid in a tube: a small line is 0.5 mL, or 1 mL in the cylinder
     lens(c, x, y, r, to, () => { c.fillStyle = '#fbfaf3'; c.fillRect(x - r, y - r, 2 * r, 2 * r); const L = x - 40, w = 40; c.fillStyle = fill; c.beginPath(); c.moveTo(L, y - 5); c.quadraticCurveTo(L + w / 2, y + 5, L + w, y - 5); c.lineTo(L + w, y + r); c.lineTo(L, y + r); c.fill(); line(c, [[L, y - r], [L, y + r]], GLASS[2], 3); line(c, [[L + w, y - r], [L + w, y + r]], GLASS[2], 3); scale(c, x + 4, y, r, v, down ? 0.5 : 1, down ? 2 : 5, down, down ? 7 : 8); line(c, [[x - 20, y], [x + 22, y]], PINK, 1.8); text(c, unit, x - 20, y - r * 0.5, 14, '#46606a'); });
   }
-  function viewWater(c, g, s, to) { const f = 'rgba(150,206,222,.9)'; level(c, g.pair[0], K.hydrogen(s, s.time), to[0], f, 'H₂', true); level(c, g.pair[1], K.other(s, s.time), to[1], f, K.LIQUIDS[s.liquid].gas === 'oxygen' ? 'O₂' : 'Cl₂', true); }
+  const gases = s => (s.blank ? ['−', '+'] : ['H₂', K.LIQUIDS[s.liquid].gas === 'oxygen' ? 'O₂' : 'Cl₂']);   // blank: a puzzle does not say which gases they are
+  function viewWater(c, g, s, to) { const f = 'rgba(150,206,222,.9)'; level(c, g.pair[0], K.hydrogen(s, s.time), to[0], f, gases(s)[0], true); level(c, g.pair[1], K.other(s, s.time), to[1], f, gases(s)[1], true); }
   function viewDistil(c, g, s, to) { gauge(c, g.pair[0], K.vapour(s, s.time), to[0], '°C'); level(c, g.pair[1], K.collected(s, s.time), to[1], 'rgba(176,214,228,.95)', 'mL', false); }
   function viewCrystal(c, g, s, time, to) {
     gauge(c, g.view, K.tubeT(s.time), to[0], '°C'); const [x, y, r] = g === TALL ? [318, 306, 56] : [530, 330, 66], made = K.crystals(s, s.time);

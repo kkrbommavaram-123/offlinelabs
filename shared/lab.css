@@ -126,6 +126,7 @@
     .step.active b { background: var(--magenta); color: #fff; }
     .step.done b, .step.done::before { background: var(--peacock); color: #fff; }
     .step:disabled { cursor: default; }
+    @media (max-width: 379px) { .stepper { padding-inline: 4px; } .step { font-size: clamp(11px, 3.4vw, 13px); padding-inline: 0; } }   /* so that “Configure” stays in one piece */
     .exam-meta { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px 14px; margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1.5px solid var(--line); }
     .meta-box .k { font-size: 13px; line-height: 1.35; color: var(--muted); }
     .meta-box .v { font-size: 15px; font-weight: 600; }

@@ -13,6 +13,10 @@
   // ---------- text ----------
   const t = (key, vars) => I18N.text(STR, state.lang, key, vars);
   const showSheet = window.OfflineSheet.start({ t: (key, vars) => t(key, vars), data: () => sheetData() });
+  const showTest = window.OfflineTest.start({   // a teacher's test (shared/testmode.js)
+    name: 'testtube', practicals: /*@UNKNOWNS@*/, t: (key, vars) => t(key, vars), exam: () => state.exam, data: () => sheetData(), notes: () => { const v = verdicts(); return v.lines.map(x => x.title + '. ' + x.out.join(' ')).concat(v.notes); },
+    make: (id, rnd) => prac0(id, rnd), begin: (id, h) => { if (h) E.settle(id, h); newExam(id, h); renderObs(); renderShelf(); everything(); }
+  });
   function toast(msg) { dom.toast.textContent = msg; dom.toast.classList.add('show'); clearTimeout(toast.timer); toast.timer = setTimeout(() => dom.toast.classList.remove('show'), 3000); }
   function el(tag, props, ...kids) { const e = Object.assign(document.createElement(tag), props); e.append(...kids.filter(k => k != null)); return e; }
   const ltr = x => (I18N.info(state.lang).dir === 'rtl' && x ? '\u2066' + x + '\u2069' : x);   // a whole formula, kept left to right inside Arabic
@@ -302,11 +306,11 @@
 
   // ---------- Practical Mode ----------
   const prac = () => P[state.exam.id];
-  function newExam(id) {
-    const h = prac0(id); state.exam = { id, run: Math.random(), h, step: 0, maxStep: 0, pred: null, kit: id === 'salt' ? E.KIT.salt.slice() : [], look: '', dissolve: '', match: {}, checked: null, passed: false, helped: false, named: false, obs: '', rows: [], answers: {}, result: null, tubes: Array(6).fill(null), now: 0 };
+  function newExam(id, given) {
+    const h = given || prac0(id, Math.random); state.exam = { id, run: Math.random(), h, step: 0, maxStep: 0, pred: null, kit: id === 'salt' ? E.KIT.salt.slice() : [], look: '', dissolve: '', match: {}, checked: null, passed: false, helped: false, named: false, obs: '', rows: [], answers: {}, result: null, tubes: Array(6).fill(null), now: 0 };
     document.querySelectorAll('input[name=pred]').forEach(x => { x.checked = false; });
   }
-  function prac0(id) { const h = P[id].make(Math.random); Object.values(h).forEach(x => { x.j = Math.random(); }); return h; }
+  function prac0(id, rnd) { const h = P[id].make(rnd); Object.values(h).forEach(x => { x.j = rnd(); }); return h; }
   const least = () => Object.keys(state.exam.h).every(u => state.exam.rows.filter(x => x.u === u).length >= prac().need);
   function setLimit() { const e = state.exam; e.maxStep = e.passed ? (least() ? 3 : 2) : e.pred ? 1 : 0; }
   const toTop = () => { if (window.innerWidth <= 1020) window.scrollTo(0, 0); };
@@ -415,7 +419,7 @@
     })))));
     else dom.answers.replaceChildren(...Object.keys(e.h).flatMap(u => p.ask.map(a => { const id = 'ans-' + u + a; return el('div', { className: 'field' }, el('label', { className: 'field-label', htmlFor: id, textContent: many ? whose(u) : t('ans.' + a) }), select(id, p.list[a].map(x => [x, a === 'g' ? gasName(x) : ionName(x)]), e.answers[u + a], v => { e.answers[u + a] = v; })); })));
     show(dom.examFeedback, !!e.result); show(dom.afterSubmit, !!e.result); if (e.result) renderFeedback();
-    showSheet(e.result ? e.id : null);
+    showSheet(e.result ? e.id : null); showTest();
   }
   const whose = u => t({ gas: 'ansGas', food: 'ansFood' }[prac().kind] || 'ansIon', { u });
   function foodLine(x) {   // one sample: what is in it, what was missed or added, and what the notes do not prove
@@ -497,18 +501,39 @@
   const link = /^#practical-(\w+)$/.exec(location.hash), wanted = link && P[link[1]] ? link[1] : null;   // the library links straight to one practical
   bind(); I18N.apply(STR, state.lang); renderObs(); setMode('explore'); dom.selPreset.value = 'Cu-SO4'; take('Cu-SO4', true); resize(); applyLanguage();
   // What is kept of a tube: what is in it and what was done, not how it was swirling.
-  const keep = q => q && { k: Object.assign({}, q.k, q.k.kind ? { cook: q.k.r === 'benedict' && q.acts.some(a => a[0] === 'warm') ? 1 : 0 } : { hot: false }), told: q.told, salt: q.salt, known: q.known, u: q.u, log: q.log, acts: q.acts, seen: q.seen };
+  const keep = q => q && { k: Object.assign({}, q.k, q.k.kind ? { cook: q.k.r === 'benedict' && q.acts.some(a => a[0] === 'warm') ? 1 : 0 } : { hot: false }), told: q.told, salt: q.salt, known: q.known, u: q.u, log: q.log, acts: q.acts, seen: q.seen, try: q.try }, revive = q => q && Object.assign({}, still, { air: {} }, q);
   // Raise v when the shape of state.exam changes, so that older saved work is not opened.
   const opened = window.OfflineSave.start({
     name: 'testtube', v: 1, link: wanted, explore: false,
     pack: () => state.exam && { exam: Object.assign({}, state.exam, { tubes: state.exam.tubes.map(keep) }) },
     open(work, on) {
       if (!P[work.exam.id]) throw new Error('unknown practical');
-      work.exam.tubes = work.exam.tubes.map(q => q && Object.assign({}, still, { air: {} }, q)); state.exam = Object.assign({ match: {} }, work.exam);
+      work.exam.tubes = work.exam.tubes.map(revive); state.exam = Object.assign({ match: {} }, work.exam);
       if (on) setMode('exam'); else renderExam();
     },
     again() { newExam(state.exam.id); renderObs(); renderShelf(); everything(); toast(t('toastNew')); }
   });
   if (wanted && !opened) setMode('exam', wanted);
+
+  // ---------- Discover: puzzles for ages 9 to 14, on the same bench ----------
+  function openRack(s) {
+    stopStream(); heat = held = null; falling = []; plumes = [];
+    state.shelf = { tubes: s.tubes.map(revive), now: s.now }; state.bottle = s.bottle; state.dirty = s.dirty; renderShelf(); everything();
+  }
+  // One tube, without a name on it. In a mystery it has a letter.
+  function put(salt, bottle, letter) { openRack({ tubes: Array(6).fill(null), now: 0, bottle, dirty: false }); fill(salt, false, 0.5, letter); }
+  const inTube = () => K.look(cur().k), SPLINTS = ['glowingSplint', 'litSplint'];
+  const PUZZLES = [
+    { id: 'gold', set: () => put('Pb-NO3', 'naoh'), check: () => (inTube().solids.some(s => s.colour === 'brightYellow') ? null : 'd.gold.no') },
+    { id: 'deep', set: () => put('Cu-SO4', 'naoh'), check: () => { const l = inTube(); return l.liquid === 'darkBlue' && l.clear ? null : l.clear ? 'd.deep.no' : 'd.deep.solid'; } },
+    { id: 'fire', mix: ['O2', 'CO2', 'H2'], vars: () => ({ a: t('p.glowingSplint') }), set(gas, letter) { put('gas-' + gas, 'naoh', letter); cur().k.how = 'open'; everything(); },   // three stoppers: the label must not tell
+      tested: () => { const q = cur(); return !!q.k.on && q.acts.some(a => a[0] === 'hold' && SPLINTS.includes(a[1])); } },
+    { id: 'starch', mix: ['rice', 'eggWhite', 'milk'], set: (food, letter) => put('food-' + food, 'iodine', letter), tested: () => cur().k.r === 'iodine' && cur().k.d >= 3 }
+  ];
+  window.OfflineDiscover.start({
+    name: 'testtube', t, safe: true, puzzles: PUZZLES, hide: '#panelTry, #panelSample, #panelLog, #formulaRow, #btnWash, #slots',
+    explore: () => { if (exam()) setMode('explore'); }, open: openRack,
+    pack: () => ({ tubes: state.shelf.tubes.map(keep), now: state.shelf.now, bottle: state.bottle, dirty: state.dirty })
+  });
   window.bench = { state, take, pickSlot, K, tubes };   // for the browser checks
 }

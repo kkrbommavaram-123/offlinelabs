@@ -27,6 +27,10 @@ const tapAround = async (p, what) => {   // taps the picture here and there unti
   }
   assert.fail(what + ' could not be found by tapping');
 };
+const read = async (p, n) => parseFloat((await p.locator('#readouts output').nth(n).textContent()).replace('−', '-'));   // hidden from the child, who reads the same from the picture
+const fast = p => p.click('#live .seg-btn >> nth=2');   // the highest speed of the clock
+const run = async (p, tested, wait = 300) => { await fast(p); await p.click('#btnGo'); await until('the end of the run', tested, () => p.waitForTimeout(100), wait); };
+const solved = p => async () => { await p.click('#btnPuzzle'); return p.locator('.told.good').count(); };
 const swing = async p => { await p.click('#live .seg-btn >> nth=2'); await p.click('#btnGo'); };
 
 // do: what a child does. For a mystery it is done with each of A, B and C, and gives a number; the answer is the largest.
@@ -97,6 +101,42 @@ const SOLVE = {
     chalk: async p => { await p.click('[data-cat=gas]'); await p.click('[data-test=dilute]'); return seen(p, /fizz|bubble|effervescence/i); },
     plant: async p => { await p.click('[data-cat=gas]'); await p.click('[data-test=warmNaOH]'); return seen(p, /^smell of ammonia/im); },
     blue: async p => { await refused(p, () => p.click('[data-test=flame]'), 'the flame test'); await p.click('[data-test=heat]'); }
+  },
+  fluids: {
+    low: async p => { await refused(p, () => p.selectOption('#selWay', 'series'), 'two medium springs'); await refused(p, async () => { await p.selectOption('#selWay', 'parallel'); await p.selectOption('#selSpring', 'soft'); }, 'springs side by side'); await p.selectOption('#selWay', 'series'); },
+    push: async (p, tested) => { await p.selectOption('#selDip', '0.5'); await p.waitForTimeout(400); assert.ok(!await tested(), 'half a block is not a test'); await p.selectOption('#selDip', '1'); await until('the block under', tested, () => p.waitForTimeout(100)); return -await read(p, 2); },
+    thick: async (p, tested) => { const from = Date.now(); await run(p, tested); return Date.now() - from; },
+    climb: async p => { await refused(p, () => p.selectOption('#selBore', '0.2'), 'soapy water'); await refused(p, async () => { await p.selectOption('#selWet', 'water'); await p.selectOption('#selBore', '0.25'); }, 'a wider tube'); await p.selectOption('#selBore', '0.2'); }
+  },
+  heat: {
+    warm: async p => { await refused(p, async () => { await p.selectOption('#selWater', '300'); await p.selectOption('#selLid', 'on'); }, 'no waiting'); await run(p, solved(p)); },
+    metal: async (p, tested) => { await run(p, tested); return read(p, 0); },
+    cold: async p => { await refused(p, () => run(p, async () => await read(p, 0) > 26), 'acid and alkali'); await p.selectOption('#selChange', 'nitrate'); await refused(p, async () => { await p.selectOption('#selMol', '0.04'); await run(p, async () => await read(p, 0) < 14); }, 'too little salt'); await p.selectOption('#selMol', '0.05'); await run(p, solved(p)); },
+    candle: async (p, tested) => { await run(p, tested); return read(p, 0); }
+  },
+  rates: {
+    hide: async p => { await refused(p, async () => { await run(p, async () => true); await p.waitForTimeout(900); }, 'a slow cross'); await p.selectOption('#selAmount', '50'); await p.selectOption('#selTemp', '50'); await run(p, solved(p)); },
+    chips: async p => { await refused(p, async () => { await p.selectOption('#selAcid', '0.3'); await run(p, async () => true); await p.waitForTimeout(2300); }, 'large chips'); await refused(p, async () => { await p.selectOption('#selAcid', '0.2'); await p.selectOption('#selSize', 'small'); await run(p, async () => true); await p.waitForTimeout(2300); }, 'weak acid'); await p.selectOption('#selAcid', '0.3'); await run(p, solved(p)); },
+    spit: async (p, tested) => { await run(p, tested); return -await read(p, 0); },
+    most: async (p, tested) => { await run(p, tested); return read(p, 0); }
+  },
+  plants: {
+    gas: async p => { await refused(p, async () => { await p.selectOption('#selD', '8'); await p.selectOption('#selSoda', 'plenty'); }, 'green light'); await refused(p, () => p.selectOption('#selColour', 'white').then(() => p.selectOption('#selSoda', 'little')), 'little carbon dioxide'); await refused(p, async () => { await p.selectOption('#selSoda', 'plenty'); await p.selectOption('#selD', '15'); }, 'a lamp far away'); await p.selectOption('#selD', '10'); },
+    alive: async (p, tested) => { await run(p, tested); return -await read(p, 0); },
+    thirst: async p => { await refused(p, () => p.selectOption('#selAir', 'still'), 'still air'); await p.selectOption('#selAir', 'humid'); await p.selectOption('#selGrease', 'lower'); },
+    need: async p => { const out = []; for (const q of ['water', 'light', 'air']) { const k = out.length + 1; await p.selectOption('#selMissing', q); await run(p, async () => (await state(p)).seen.length === k); out.push(await read(p, 0)); } return out.indexOf(Math.max(...out)); }
+  },
+  electro: {
+    volt: async p => { await refused(p, () => p.selectOption('#selLeft', 'zinc').then(() => p.selectOption('#selRight', 'silver')), 'no salt bridge'); await refused(p, async () => { await p.selectOption('#selBridge', 'on'); await p.selectOption('#selRight', 'copper'); }, 'zinc and copper'); await p.selectOption('#selRight', 'silver'); },
+    salt: async (p, tested) => { await run(p, tested); return read(p, 1); },
+    polish: async (p, tested) => { await run(p, tested); return read(p, 0); },
+    silver: async p => { await refused(p, async () => { await p.selectOption('#selMetal', 'silver'); await p.selectOption('#selAmps', '2'); }, 'no waiting'); await run(p, solved(p)); }
+  },
+  testtube: {
+    gold: async p => { await refused(p, async () => { await p.click('.bottle.naoh'); await clicks(p, '#btnDrop', 3); await p.waitForTimeout(500); }, 'a white solid'); await p.click('#btnPuzzleAgain'); await p.click('.bottle.ki'); await clicks(p, '#btnDrop', 3); await p.waitForTimeout(500); },
+    deep: async p => { await refused(p, async () => { await p.click('.bottle.ammonia'); await clicks(p, '#btnDrop', 2); await p.waitForTimeout(500); }, 'a pale blue solid'); await until('deep blue', solved(p), async () => { await p.click('#btnDrop'); await p.waitForTimeout(350); }); },
+    fire: async (p, tested) => { await p.click('#btnStart'); await p.click('#probes .btn:has-text("Glowing splint")'); await until('the splint', tested, () => p.waitForTimeout(100)); return (await p.locator('#result.none').count()) ? 0 : 1; },
+    starch: async (p, tested) => { await clicks(p, '#btnDrop', 4); await until('iodine', tested, () => p.waitForTimeout(100)); return /blue-black/.test(await p.innerText('#seen')) ? 1 : 0; }
   }
 };
 async function seen(p, words) { await p.waitForTimeout(3500); const s = await p.innerText('#panelSalt'); return words.test(s) ? 1 : 0; }
@@ -106,7 +146,7 @@ async function loudest(p, from, to) {
 }
 
 const look = p => p.evaluate(() => { const s = q => [...document.querySelectorAll(q)].map(e => e.innerText).join('\n'); return { goal: s('#panelDiscover'), reply: s('#panelAnswer'), live: s('#live, #more') }; });
-const still = b => JSON.stringify(b, (k, v) => (['th', 'om', 't', 'from', 'sum', 'start', 'f'].includes(k) && typeof v !== 'string' ? undefined : v));   // without what goes on moving
+const still = b => JSON.stringify(b, (k, v) => (['th', 'om', 't', 'time', 'from', 'sum', 'start', 'f'].includes(k) && typeof v !== 'string' ? undefined : v));   // without what goes on moving
 
 (async () => {
   const browser = await chromium.launch(), only = process.argv[2];

@@ -19,11 +19,12 @@
 - The clock runs only while the page is looked at. Pausing it stops the heat too, which no real clock can do.
 - In the slow practicals the clock shows minutes with one decimal, so the student can type what it shows.
 - The feedback names each reading taken more than 0.4 °C below the highest temperature, and each value written down wrongly. Then it compares the student's line with the best line, and the arithmetic with the student's own line.
-- The graph of the freezing point opens only when three readings are level and a later one is lower.
+- The graph of the freezing point opens only when three readings are level and a later one is lower. The end of the curve is level too, at the temperature of the room, so only a level part before a later fall counts.
 
 ## Where the numbers come from
 
 - Specific heats: water 4.18, aluminium 0.90, iron 0.45, copper 0.385, lead 0.13 J/(g °C). Freezing points: lauric acid 44, myristic acid 54, palmitic acid 63, stearic acid 69 °C. These are textbook values, rounded. School samples of stearic acid are often impure and freeze a little lower.
+- Heat of dissolving at 25 °C, checked in December 2026 in the LibreTexts table: dry calcium chloride −81.3 and potassium nitrate +34.9 kJ/mol. Calcium chloride with water in its crystals behaves differently, so the page says "dry".
 - The method for the freezing point follows the Royal Society of Chemistry's experiment with stearic acid: a reading every half minute or minute while the tube cools in air.
 
 ## Settings and guesses to confirm

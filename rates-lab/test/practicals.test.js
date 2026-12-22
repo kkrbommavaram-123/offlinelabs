@@ -44,5 +44,5 @@ test('what is still missing is named', () => {
 test('the set-up checks accept a correct set-up only', () => {
   const at = (id, h, list) => list.map(x => E.check(P[id], h, x));
   assert.deepStrictEqual(at('conc', { take: 20 }, [30, 20, 50, NaN]), [null, 'chkMix', 'chkMix', 'chkEmpty']);
-  assert.deepStrictEqual(at('temp', { t: 21.5 }, [21.5, 22, 23, NaN]), [null, null, 'chkThermo', 'chkEmpty']); assert.deepStrictEqual(at('gas', { show: 43 }, [43, 43.5, 45]), [null, null, 'chkSyringe']);
+  assert.deepStrictEqual(at('temp', { t: 21.5 }, [21.5, 21.7, 22, NaN]), [null, null, 'chkThermo', 'chkEmpty']); assert.deepStrictEqual(at('gas', { show: 43 }, [43, 43.5, 45]), [null, null, 'chkSyringe']);
 });

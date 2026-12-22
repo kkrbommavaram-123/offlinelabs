@@ -35,6 +35,6 @@ test('the graph stays closed until the readings can show the line', () => {
 test('the set-up checks accept a correct set-up only', () => {
   const at = (id, h, list) => list.map(x => E.check(id, h, x));
   assert.deepStrictEqual(at('light', { ask: 25 }, [1.6, 40, NaN]), [null, 'chkLamp', 'chkEmpty']); assert.deepStrictEqual(at('seed', { r: 1.2 }, [4.52, 4.5, 3.77, 1.44]), [null, null, 'chkBore', 'chkBore']);
-  assert.deepStrictEqual(at('sprout', { out: 12 }, [12, 13]), [null, 'chkCount']); assert.deepStrictEqual(at('leaf', { show: 84 }, [84, 85, 90]), [null, null, 'chkStrip']); assert.deepStrictEqual(at('shoot', { one: 14 }, [14, 15, 18]), [null, null, 'chkGrid']);
+  assert.deepStrictEqual(at('sprout', { out: 12 }, [12, 13]), [null, 'chkCount']); assert.deepStrictEqual(at('leaf', { show: 84 }, [84, 84.5, 85]), [null, null, 'chkStrip']); assert.deepStrictEqual(at('shoot', { one: 14 }, [14, 15, 18]), [null, null, 'chkGrid']);
 });
 test('the squared leaf has a size that can be counted', () => { const seen = new Set(); each('shoot', h => { assert.ok(h.one >= 8 && h.one <= 26, String(h.one)); seen.add(h.one); }); assert.ok(seen.size > 6); });

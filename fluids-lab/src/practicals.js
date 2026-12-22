@@ -58,7 +58,7 @@
   const LEAST = 3, missing = (id, rows) => (rows.length < LEAST ? 'toastMore' : null);
   // Is the set-up right? Null when it is, otherwise the key of what to fix. `read` is the value the student typed.
   const setupValue = (id, h) => ({ spring: h.zero, float: h.weight, ball: h.size, tube: h.show, gas: h.fill / 50 }[id]);
-  const NEAR = { spring: 0.1, float: 0.05, ball: 0.015, tube: 0.1, gas: 2.5 }, FIX = { spring: 'chkRuler', float: 'chkBalance', ball: 'chkGauge', tube: 'chkMeniscus', gas: 'chkDial' };
+  const NEAR = { spring: 0.06, float: 0.05, ball: 0.015, tube: 0.06, gas: 2.5 }, FIX = { spring: 'chkRuler', float: 'chkBalance', ball: 'chkGauge', tube: 'chkMeniscus', gas: 'chkDial' };
   const check = (id, h, read) => (!(read >= 0) ? 'chkEmpty' : Math.abs(read - setupValue(id, h)) <= NEAR[id] + 1e-9 ? null : FIX[id]);
 
   const api = { PRACTICALS, MASSES, DIPS, BORES, RADII, VOLUMES, LEAST, bench, reading, bestLine, missing, setupValue, check };

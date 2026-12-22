@@ -23,8 +23,8 @@
 
 ## Where the numbers come from
 
-- Rf of carotene 0.95, xanthophyll 0.71, chlorophyll a 0.65 and chlorophyll b 0.45: values commonly given in school books for petroleum ether with acetone. Each run varies by up to 0.02. Another solvent or paper gives other values.
-- Half of mung beans at 25 °C sprout after 40 hours here, with a lowest temperature of 10 °C. Germinating seeds use 0.14 to 0.25 mL of oxygen for each gram in an hour.
+- Rf of carotene 0.95, xanthophyll 0.71, chlorophyll a 0.65 and chlorophyll b 0.45: values commonly given in school books for petroleum ether with acetone. Each run varies by up to 0.02. Another solvent or paper gives other values. The four values were checked in December 2026 in a published school worksheet (BioNinja).
+- Half of mung beans at 25 °C sprout after 40 hours here, with a lowest temperature of 10 °C. A 2026 study in Frontiers in Plant Science also uses 10 °C for mung bean germination; 7.5 °C is given for its growth. Each run of the practical has a value between 6 and 11 °C. Germinating seeds use 0.14 to 0.25 mL of oxygen for each gram in an hour.
 
 ## Settings and guesses to confirm with a biology teacher
 

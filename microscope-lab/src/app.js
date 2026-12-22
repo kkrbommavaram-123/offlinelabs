@@ -17,6 +17,7 @@
   const t = (key, vars) => I18N.text(STR, state.lang, key, vars);
   const iso = s => I18N.isolate(s, state.lang);
   const ltr = s => (I18N.info(state.lang).dir === 'rtl' && s ? '\u2066' + s + '\u2069' : s);
+  const showSheet = window.OfflineSheet.start({ t: (key, vars) => t(key, vars), data: () => sheetData() });
   function toast(msg) {
     dom.toast.textContent = msg; dom.toast.classList.add('show');
     clearTimeout(toast.timer); toast.timer = setTimeout(() => dom.toast.classList.remove('show'), 3400);
@@ -519,6 +520,7 @@
       dom.answers.append(el('div', { className: 'field' }, el('label', { className: 'field-label', htmlFor: id, textContent: t('ans.' + a.id) }), inp));
     });
     show(dom.examFeedback, e.result); show(dom.afterSubmit, e.result);
+    showSheet(e.result ? e.id : null);
     if (e.result) renderFeedback();
   }
   function own(L, i) {   // what the student's own graph says, repeated beside the answers
@@ -570,6 +572,25 @@
     });
     if (worst <= GOOD) box.append(el('div', { textContent: t('fbGood') }));
     box.append(el('ul', {}, ...r.notes.map(n => el('li', { textContent: n }))));
+  }
+  // The student's graphs with their lines, as they looked in Plot: one picture for each stage
+  function graphPictures() {
+    const e = state.exam, was = [e.step, e.lineTab], hidden = dom.panelPlot.classList.contains('hidden');
+    e.step = 3; dom.panelPlot.classList.remove('hidden');
+    const list = P[e.id].stages.map((_, n) => { e.lineTab = n; drawPlot(); return dom.plotCanvas.toDataURL(); });
+    [e.step, e.lineTab] = was; dom.panelPlot.classList.toggle('hidden', hidden); drawPlot();
+    return list;
+  }
+  // The finished practical for the printed sheet (shared/sheet.js)
+  function sheetData() {
+    const e = state.exam, p = task();
+    return {
+      id: e.id, title: t('p.' + e.id), aim: t('aim.' + e.id),
+      notes: [p.classes && p.classes.length > 2 && p.classes.map((c, i) => i + 1 + ' = ' + t('cls.' + c)).join(', ')],
+      tables: p.stages.map((_, n) => { const T = tableFor(n); return { name: p.stages.length > 1 && stageName(e.id, n), heads: ['#', ...T.head, ...T.more], rows: e.rows[n].map((o, i) => [i + 1, ...o.r, ...T.work(o.r)]) }; }),
+      graphs: graphPictures(), calc: [t('calc.' + e.id)],
+      results: analyse().rows.map(({ a, got, err }) => [[t('ans.' + a.id), ltr(withUnit(got, a))], [t('fbTrue'), ltr(withUnit(a.value, a))], [t('fbErr'), ltr(err.toFixed(1) + '%')]])
+    };
   }
   function labSheet() {
     const e = state.exam, p = task(), r = analyse(), out = [t('p.' + e.id), t('aim.' + e.id), ''];

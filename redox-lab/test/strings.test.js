@@ -35,6 +35,7 @@ const used = () => {
     const p = PRACTICALS[id];
     ['p.', 'aim.', 'q.', 'g.', 'cfg.', 'calc.', 'fact.'].forEach(k => keys.push(k + id));
     [0, 1, 2].forEach(n => keys.push('q.' + id + '.' + n));
+    keys.push(...require('../../shared/sheet.js').keys(id));   // the printable sheet
     p.answers(p.make(Math.random), 3).forEach(a => keys.push('ans.' + a.id));
   }
   Object.keys(SAMPLES).forEach(id => keys.push('s.' + id));

@@ -1,0 +1,1774 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Resonance tube</title>
+<style>
+/* Look: a school lab wall. Marigold wall, peacock dado, teak desk, and magenta for the end point.
+Rules for every language: logical properties only, no uppercase, no letter-spacing, room for tall scripts. */
+@font-face { font-family: "OL Barlow"; font-weight: 600; font-display: swap; src: url(data:font/woff2;base64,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) format("woff2"); }
+:root {
+--ground: #fdf1cd; --panel: #ffffff; --tint: #eef7f6; --ink: #10282f; --muted: #46606a; --line: #d5e2e1; --line-strong: #8fa9ad;
+--peacock: #0d5c6b; --peacock-deep: #083f4b; --marigold: #ffc94a; --magenta: #c4126a; --magenta-deep: #9c0c53;
+--ok: #0b6b45; --ok-soft: #dff5e8; --warn: #7a4a00; --warn-soft: #ffefc9; --bad: #a81626; --bad-soft: #fde5e6;
+--num: "OL Barlow", -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif;
+--sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans", "Noto Sans Devanagari", "Noto Sans Telugu", "Noto Sans Tamil", "Noto Sans Bengali", "Noto Sans Arabic", Arial, sans-serif;
+--head: "OL Barlow", var(--sans);
+color-scheme: light;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; min-width: 0; }
+body { font: 15px/1.5 var(--sans); background: var(--ground); color: var(--ink); min-height: 100vh; overflow-x: hidden; -webkit-font-smoothing: antialiased; -webkit-text-size-adjust: 100%; }
+button, select, input { font-family: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--magenta); outline-offset: 2px; }
+/* Numbers, units and formulas read left to right in every language. */
+.num { direction: ltr; unicode-bidi: isolate; }
+.hidden { display: none !important; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Top bar */
+.topbar { background: var(--peacock-deep); color: #fff; padding: 8px max(14px, env(safe-area-inset-left)); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; position: sticky; top: 0; z-index: 30; }
+.brand { display: flex; align-items: center; gap: 12px; flex: 1 1 220px; }
+.brand-icon { width: 44px; height: 44px; border-radius: 12px; background: var(--marigold); color: var(--peacock-deep); display: grid; place-items: center; font: 600 19px var(--num); flex: none; }
+.brand-title { font: 600 19px/1.25 var(--head); }
+.brand-sub { font-size: 13px; color: #b9d6da; display: none; }
+.topbar-controls { display: flex; align-items: center; gap: 8px; flex: 0 1 auto; }
+.mode-tabs { display: flex; background: rgba(255,255,255,.12); padding: 3px; border-radius: 12px; }
+.mode-tab { border: 0; background: transparent; color: #dcebed; padding: 4px 14px; font: 600 14px/1.25 var(--sans); border-radius: 9px; cursor: pointer; min-height: 42px; }
+.mode-tab.active { background: #fff; color: var(--peacock-deep); }
+.lang-select { background: rgba(255,255,255,.12); color: #fff; border: 0; border-radius: 12px; padding: 0 10px; min-height: 48px; font-size: 16px; font-weight: 600; cursor: pointer; max-width: 130px; }
+.lang-select option { color: var(--ink); background: #fff; }
+.topbar :focus-visible { outline-color: var(--marigold); }
+
+/* Page */
+.workspace { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); gap: 18px; padding: 18px; max-width: 1480px; margin: 0 auto; align-items: start; }
+.column { display: flex; flex-direction: column; gap: 18px; }
+.card { background: var(--panel); border-radius: 18px; overflow: hidden; box-shadow: 0 1px 0 #e6d6a3; }
+.card-header { padding: 14px 18px 0; display: flex; align-items: center; justify-content: space-between; gap: 6px 14px; flex-wrap: wrap; }
+.card-title { font: 600 19px/1.3 var(--head); }
+.card-body { padding: 12px 18px 18px; }
+.badge, .mono { font: 600 14px var(--num); font-variant-numeric: tabular-nums; color: var(--muted); }
+
+/* Bench: canvas with live instruments on top. The scene never mirrors, so overlays use physical sides. */
+.bench-wrapper { position: relative; background: #ffe7a3; }
+#benchCanvas { display: block; width: 100%; height: clamp(440px, calc(100vh - 330px), 640px); touch-action: pan-y; position: relative; }
+#benchRoom { position: absolute; inset: 0; width: 100%; height: 100%; }
+#systemBadge { position: absolute; left: 14px; bottom: 10px; color: #ffe9d6; }
+.loupe-hit { position: absolute; border: 0; background: transparent; border-radius: 50%; touch-action: none; cursor: ns-resize; }
+.valve-hit { position: absolute; border: 0; background: transparent; width: 64px; height: 52px; transform: translate(-50%, -50%); border-radius: 26px; cursor: pointer; }
+.vol-chip { position: absolute; transform: translateX(-50%); background: var(--peacock-deep); color: #fff; border-radius: 12px; padding: 5px 14px 6px; text-align: center; white-space: nowrap; }
+.oled-label { display: block; font-size: 13px; line-height: 1.3; color: #b9d6da; }
+.oled-value { font: 600 21px/1.15 var(--num); font-variant-numeric: tabular-nums; }
+.oled-value.off { font-size: 16px; font-family: var(--sans); }
+.meter { position: absolute; right: 14px; width: 172px; background: #f6f3ea; border-radius: 14px 14px 10px 10px; padding: 9px 10px 11px; box-shadow: inset 0 -5px 0 #d9d2bd, 5px 5px 0 rgba(60, 26, 8, .28); }
+.meter-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 6px; font-size: 13px; line-height: 1.3; color: #4b4a3d; font-weight: 600; }
+.meter-lcd { background: #c9dcae; border-radius: 7px; padding: 3px 10px 4px; box-shadow: inset 0 3px 0 rgba(40, 60, 20, .18); color: #1c2a12; display: flex; align-items: baseline; justify-content: space-between; direction: ltr; }
+.meter-lcd .oled-value { font-size: 40px; line-height: 1.05; }
+.meter-lcd .oled-value.off { opacity: .35; font-family: var(--num); }
+.meter-lcd small { font: 600 15px var(--num); }
+
+/* Controls */
+.controls-grid { display: flex; flex-direction: column; gap: 14px; }
+.flow-label { font-size: 14px; font-weight: 600; }
+.eye-row { display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto; gap: 10px; align-items: center; }
+.eye-row input { min-height: 44px; }
+.eye-end { font-size: 13px; color: var(--muted); }
+.flow-row { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 6px 14px; }
+.segmented { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); background: var(--tint); border-radius: 12px; padding: 3px; }
+.segmented.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.seg-btn { border: 0; background: transparent; padding: 4px 6px; font-size: 14px; line-height: 1.25; font-weight: 600; border-radius: 9px; cursor: pointer; min-height: 44px; color: var(--muted); }
+.seg-btn.active { background: var(--peacock); color: #fff; }
+.seg-btn:disabled { opacity: .5; cursor: default; }
+.btn-row { display: flex; flex-wrap: wrap; gap: 10px; }
+.btn { border: 1.5px solid var(--line-strong); background: #fff; padding: 7px 14px; border-radius: 12px; font-size: 15px; line-height: 1.25; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; user-select: none; -webkit-user-select: none; flex: 1 1 auto; min-height: 48px; touch-action: manipulation; }
+.btn:hover { background: var(--tint); }
+.btn:active { transform: translateY(1px); }
+.btn:disabled { opacity: .5; cursor: default; }
+.btn-primary { background: var(--peacock); border-color: var(--peacock); color: #fff; }
+.btn-primary:hover { background: var(--peacock-deep); }
+.btn-pour { background: var(--marigold); border-color: var(--marigold); touch-action: none; }
+.btn-pour:hover, .btn-pour.pouring { background: #f5b41c; border-color: #f5b41c; }
+.btn-success { background: var(--magenta); border-color: var(--magenta); color: #fff; }
+.btn-success:hover { background: var(--magenta-deep); }
+.btn-small { flex: 0 0 auto; min-height: 44px; font-size: 14px; }
+.kbd, .field-val { flex: none; }
+.kbd { font: 600 13px var(--num); padding: 1px 7px; border-radius: 6px; background: rgba(255,255,255,.2); }
+@media (hover: none) { .kbd { display: none; } }
+.toggle-bar, .toggles-inline { display: flex; flex-wrap: wrap; gap: 0 20px; }
+.toggle-item { display: inline-flex; align-items: center; gap: 9px; font-size: 14px; min-height: 44px; cursor: pointer; }
+.toggle-item input, .radio input { accent-color: var(--peacock); width: 20px; height: 20px; flex: none; }
+input[type="range"] { width: 100%; accent-color: var(--peacock); cursor: pointer; min-height: 36px; }
+
+/* Graph */
+.plot-container { position: relative; }
+#plotCanvas { display: block; width: 100%; height: 320px; cursor: crosshair; touch-action: pan-y; }
+.plot-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; padding-top: 8px; font-size: 14px; color: var(--muted); align-items: center; justify-content: space-between; }
+.legend-items { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.legend-dot { display: inline-flex; align-items: center; gap: 7px; }
+.swatch { width: 13px; height: 13px; border-radius: 4px; display: inline-block; flex: none; }
+#indSwatch { border: 1.5px solid; }
+
+/* Species */
+.species-track { height: 34px; border-radius: 10px; overflow: hidden; display: flex; background: var(--tint); direction: ltr; }
+.species-seg { display: grid; place-items: center; font: 600 14px var(--num); color: #fff; overflow: hidden; white-space: nowrap; }
+.species-legend { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 10px; font-size: 14px; }
+.species-legend > span { display: inline-flex; align-items: center; gap: 4px; }
+
+/* Forms */
+.param-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 18px; }
+.field { display: flex; flex-direction: column; gap: 5px; }
+.field.full { grid-column: 1 / -1; }
+.field-label { display: flex; justify-content: space-between; gap: 10px; font-size: 14px; font-weight: 600; }
+.field-val { font: 600 16px var(--num); font-variant-numeric: tabular-nums; color: var(--peacock); white-space: nowrap; }
+.input-ctrl { width: 100%; padding: 8px 12px; border: 1.5px solid var(--line-strong); border-radius: 12px; font-size: 16px; min-height: 48px; background: #fff; }
+.input-ctrl:focus { border-color: var(--peacock); }
+
+/* Practical Mode */
+.stepper { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); padding: 14px 10px 0; }
+.step { border: 0; background: transparent; padding: 0 2px 8px; min-height: 60px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 5px; font-size: 13px; line-height: 1.25; font-weight: 600; color: var(--muted); position: relative; overflow-wrap: anywhere; }
+.step::before { content: ""; position: absolute; top: 16px; inset-inline-start: -50%; width: 100%; height: 3px; background: var(--line); }
+.step:first-child::before { display: none; }
+.step b { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: #e3eeed; color: var(--muted); font: 600 17px var(--num); position: relative; z-index: 1; }
+.step.active { color: var(--magenta); }
+.step.active b { background: var(--magenta); color: #fff; }
+.step.done b, .step.done::before { background: var(--peacock); color: #fff; }
+.step:disabled { cursor: default; }
+.exam-meta { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px 14px; margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1.5px solid var(--line); }
+.meta-box .k { font-size: 13px; line-height: 1.35; color: var(--muted); }
+.meta-box .v { font-size: 15px; font-weight: 600; }
+.step-panel { display: flex; flex-direction: column; gap: 14px; }
+.step-panel > .btn-primary { flex: 0 0 auto; align-self: flex-start; padding-inline: 26px; }
+.exam-banner { font-size: 16px; line-height: 1.55; }
+.formula { font-weight: 600; background: var(--tint); border-radius: 12px; padding: 12px 14px; }
+.q { border: 0; }
+.q legend { font-size: 14px; font-weight: 600; }
+.radio { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: 15px; cursor: pointer; }
+.note { font-size: 14px; color: var(--muted); }
+.note:empty { display: none; }
+.note.strong { font-weight: 600; color: var(--ink); }
+.note.ok { color: var(--ok); font-weight: 600; }
+.scroll { overflow-x: auto; }
+.ledger-table { width: 100%; border-collapse: collapse; font-size: 15px; font-variant-numeric: tabular-nums; }
+.ledger-table th { text-align: start; padding: 8px; font-size: 13px; line-height: 1.3; color: var(--muted); border-bottom: 1.5px solid var(--line-strong); }
+.ledger-table td { padding: 8px; border-bottom: 1px solid var(--line); }
+.ledger-table .entry td { background: var(--tint); padding: 6px; }
+.ledger-table .entry input { min-width: 76px; }
+.ledger-scroll { max-height: 230px; overflow-y: auto; }
+.submit-row { display: flex; gap: 10px; align-items: center; }
+.submit-row .btn { flex: 0 0 auto; }
+.feedback-box { padding: 16px; border-radius: 14px; font-size: 15px; }
+.feedback-box.pass { background: var(--ok-soft); color: var(--ok); }
+.feedback-box.warn { background: var(--warn-soft); color: var(--warn); }
+.feedback-box.fail { background: var(--bad-soft); color: var(--bad); }
+.feedback-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 10px; }
+.feedback-grid strong { font: 600 22px var(--num); font-variant-numeric: tabular-nums; display: block; }
+[dir="rtl"] :is(.meta-box .v, .feedback-grid strong, td.num) { text-align: right; }
+.feedback-box ul { margin-block-start: 10px; padding-inline-start: 20px; display: flex; flex-direction: column; gap: 7px; color: var(--ink); }
+
+.foot { font-size: 13px; color: var(--muted); padding: 0 4px; }
+.toast { position: fixed; bottom: 18px; left: 50%; transform: translate(-50%, 12px); background: var(--peacock-deep); color: #fff; padding: 12px 18px; border-radius: 12px; font-size: 15px; font-weight: 600; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; z-index: 50; max-width: calc(100vw - 32px); width: max-content; }
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+.kept { display: none; flex-wrap: wrap; align-items: center; gap: 8px 12px; background: var(--panel); padding: 12px 18px; margin: 14px 12px 0; border-radius: 14px; }
+body[data-mode="exam"] .kept { display: flex; }
+.kept p { flex: 1 1 260px; margin: 0; font-weight: 600; font-size: 15px; }
+.kept .btn { flex: 0 1 auto; }
+
+@media (min-width: 1021px) { .bench-col { position: sticky; top: 78px; } .brand-sub { display: block; } }
+@media (max-width: 1020px) {
+.workspace { grid-template-columns: minmax(0, 1fr); padding: 0 0 18px; gap: 14px; }
+.column { gap: 14px; }
+.side-col { padding-inline: 12px; }
+.bench-col .card { border-radius: 0 0 18px 18px; }
+#benchCanvas { height: clamp(380px, 58vh, 520px); }
+/* On a phone, Practical Mode shows the bench first only while measuring. */
+body[data-mode="exam"]:not([data-step="2"]) .side-col { order: -1; padding-top: 14px; }
+body[data-mode="exam"]:not([data-step="2"]) .bench-col { padding-inline: 12px; }
+body[data-mode="exam"]:not([data-step="2"]) .bench-col .card { border-radius: 18px; }
+}
+@media (max-width: 600px) {
+.topbar { position: static; }
+.topbar-controls { flex: 1 1 100%; }
+.mode-tabs { flex: 1; }
+.mode-tab { flex: 1; padding-inline: 6px; }
+.meter { width: 146px; right: 10px; }
+.meter-lcd .oled-value { font-size: 31px; }
+.meter-lcd small { font-size: 13px; }
+.controls-grid .btn { flex-basis: 40%; padding-inline: 8px; }
+.flow-row { grid-template-columns: minmax(0, 1fr); }
+:lang(ta) .segmented { grid-template-columns: repeat(2, minmax(0, 1fr)); }  /* Tamil words are too long for four in a row */
+.param-grid { grid-template-columns: minmax(0, 1fr); }
+.exam-meta { font-size: 14px; }
+.feedback-grid strong { font-size: 19px; }
+#plotCanvas { height: 280px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+/* Resonance tube only */
+.bench-wrapper, #plotCanvas, .live input[type="range"] { direction: ltr; }  /* drawings and sliders never mirror */
+.bench-wrapper { background: #0a313c; }
+#benchCanvas, #benchRoom { height: auto; aspect-ratio: 390 / 524; }
+.wide #benchCanvas, .wide #benchRoom { aspect-ratio: 650 / 470; }
+#benchRoom { height: 100%; }
+#knob { position: absolute; width: 60px; height: 60px; margin: -30px 0 0 -30px; border: 0; border-radius: 50%; background: transparent; touch-action: none; cursor: ns-resize; }
+#forkHit { position: absolute; transform: translate(-50%, -50%); border: 0; border-radius: 14px; background: transparent; cursor: pointer; touch-action: manipulation; }
+.bench-wrapper :focus-visible { outline-color: var(--marigold); }
+.hint { font-size: 15px; font-weight: 600; min-height: 1.5em; }
+.live { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; }
+.live-row { display: grid; grid-template-columns: minmax(96px, 128px) minmax(0, 1fr) auto; align-items: center; gap: 4px 12px; min-height: 48px; }
+.live-row.plain { grid-template-columns: minmax(96px, 128px) minmax(0, 1fr); }
+.flow-label .swatch { display: inline-block; width: 13px; height: 13px; border-radius: 50%; margin-inline-end: 8px; border: 1.5px solid var(--peacock-deep); vertical-align: -1px; }
+.ring-dot { flex: none; width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; font: 600 12px var(--num); color: var(--peacock-deep); }
+#btnMute { flex: 0 1 auto; }
+.live-row .btn { min-height: 44px; flex: none; }
+.steps-btn { display: flex; gap: 6px; direction: ltr; }
+.steps-btn .btn { min-width: 48px; padding-inline: 8px; font-family: var(--num); }
+.bobs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.bob-btn { border: 1.5px solid var(--line-strong); background: #fff; border-radius: 12px; padding: 7px 2px; min-height: 62px; cursor: pointer; font-size: 13px; line-height: 1.25; font-weight: 600; overflow-wrap: anywhere; }
+.bob-btn b { display: block; font: 600 15px var(--num); color: var(--peacock); }
+.bob-btn.active { border-color: var(--magenta); box-shadow: inset 0 0 0 1.5px var(--magenta); }
+.readouts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; background: var(--tint); border-radius: 14px; padding: 10px 14px; }
+.readouts span { display: block; font-size: 13px; line-height: 1.3; color: var(--muted); }
+.readouts output { display: block; font: 600 20px/1.3 var(--num); font-variant-numeric: tabular-nums; color: var(--peacock); direction: ltr; }
+[dir="rtl"] .readouts output { text-align: right; }
+.entry-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) auto; gap: 10px; align-items: end; }
+.schematic { background: var(--tint); border-radius: 14px; padding: 10px; direction: ltr; overflow: hidden; }
+.schematic svg { display: block; width: 100%; max-height: 330px; }
+.schematic path { fill: none; stroke: #10282f; stroke-width: 1.2; } .schematic .bold { stroke-width: 2; } .schematic .paper { fill: #fff6d8; }
+.schematic text { font: 600 16px var(--num); fill: #10282f; text-anchor: middle; } .schematic .unit { fill: #46606a; }
+.answers { display: grid; gap: 14px; }
+.check-bad { background: var(--warn-soft); color: var(--warn); border-radius: 12px; padding: 12px 14px; font-weight: 600; font-size: 15px; }
+.check-bad:empty { display: none; }
+.feedback-grid { align-items: end; overflow-wrap: anywhere; }
+.ledger-table th:not(:first-child), .ledger-table td:not(:first-child) { padding-inline: 5px; }
+#plotTabs { margin-bottom: 10px; }
+body[data-step="3"] #plotCanvas { touch-action: none; cursor: grab; }
+@media (max-width: 1020px) {
+/* The tube comes first while its scale is set or read, as well as while measuring. */
+body[data-mode="exam"][data-step="1"][data-cfg]:not([data-cfg="thermo"]) .side-col { order: 0; padding-top: 0; }
+body[data-mode="exam"][data-step="1"][data-cfg]:not([data-cfg="thermo"]) .bench-col { padding-inline: 0; }
+body[data-mode="exam"][data-step="1"][data-cfg]:not([data-cfg="thermo"]) .bench-col .card { border-radius: 0 0 18px 18px; }
+}
+@media (max-width: 480px) {
+.bobs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.entry-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } .entry-row .btn { grid-column: 1 / -1; }
+.readouts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.live-row { grid-template-columns: minmax(0, 1fr) auto; } .live-row.has-range > input { grid-column: 1 / -1; grid-row: 2; }
+.live-row.plain { grid-template-columns: minmax(0, 1fr); }
+.live-row.has-range.plain > input { grid-row: auto; }
+}
+@media (max-width: 350px) { .live-row.has-range { grid-template-columns: minmax(0, 1fr); } .live-row.has-range > input { grid-row: auto; } }
+</style>
+</head>
+<body>
+<!-- Shown only where scripts are off, such as Android's built-in HTML viewer, which often opens files sent by WhatsApp.
+One line per language in i18n.js. Copied into every lab by its build. -->
+<noscript>
+<style>body > :not(noscript) { display: none !important; } .nojs { padding: 20px; max-width: 40em; margin: auto; } .nojs p { padding: 12px 0; border-bottom: 1px solid var(--line); font-size: 17px; } .nojs b { color: var(--magenta); }</style>
+<div class="nojs">
+<p lang="en">This app cannot run the lab. Go back, open the file again and choose <b>Chrome</b> or another web browser.</p>
+<p lang="hi">यह ऐप लैब नहीं चला सकता। वापस जाएँ, फ़ाइल फिर से खोलें और <b>Chrome</b> या कोई दूसरा वेब ब्राउज़र चुनें।</p>
+<p lang="te">ఈ యాప్‌లో ల్యాబ్ పనిచేయదు. వెనక్కి వెళ్లి, ఫైల్‌ను మళ్లీ తెరిచి, <b>Chrome</b> లేదా మరో వెబ్ బ్రౌజర్‌ను ఎంచుకోండి.</p>
+<p lang="ta">இந்தச் செயலியில் ஆய்வகம் இயங்காது. திரும்பிச் சென்று, கோப்பை மீண்டும் திறந்து, <b>Chrome</b> அல்லது வேறு இணைய உலாவியைத் தேர்ந்தெடுக்கவும்.</p>
+<p lang="bn">এই অ্যাপে ল্যাবটি চলবে না। ফিরে যান, ফাইলটি আবার খুলুন এবং <b>Chrome</b> বা অন্য কোনো ওয়েব ব্রাউজার বেছে নিন।</p>
+<p lang="ar" dir="rtl">لا يمكن تشغيل المختبر في هذا التطبيق. ارجع وافتح الملف مرة أخرى واختر <b>Chrome</b> أو أي متصفح ويب آخر.</p>
+<p lang="es">Esta aplicación no puede ejecutar el laboratorio. Vuelve atrás, abre el archivo otra vez y elige <b>Chrome</b> u otro navegador web.</p>
+</div>
+</noscript>
+
+<header class="topbar">
+<div class="brand">
+<div class="brand-icon">Hz</div>
+<div>
+<div class="brand-title" data-i18n="appTitle">Resonance tube</div>
+<span class="brand-sub" data-i18n="appSubtitle"></span>
+</div>
+</div>
+<div class="topbar-controls">
+<div class="mode-tabs">
+<button class="mode-tab active" id="tabExplore" data-mode="explore" data-i18n="modeExplore">Explore Mode</button>
+<button class="mode-tab" id="tabExam" data-mode="exam" data-i18n="modeExam">Practical Mode</button>
+</div>
+<select id="langSelect" class="lang-select" aria-label="Language"></select>
+</div>
+</header>
+
+<main class="workspace">
+<section class="column bench-col">
+<div class="card">
+<h2 class="sr" data-i18n="appTitle"></h2>
+<div class="bench-wrapper" id="bench">
+<canvas id="benchRoom" aria-hidden="true"></canvas>
+<canvas id="benchCanvas" aria-hidden="true"></canvas>
+<button id="knob" data-i18n-label="knob"></button>
+<button id="forkHit" data-i18n-label="btnStrike"></button>
+</div>
+<div class="card-body">
+<div class="controls-grid">
+<p class="hint" id="hint" aria-live="polite"></p>
+<div class="btn-row" id="motion">
+<button class="btn btn-primary" id="btnGo"></button>
+<button class="btn" id="btnQuiet"></button>
+<button class="btn" id="btnMute"></button>
+</div>
+<div class="btn-row" id="rings">
+<button class="btn btn-ring" id="btnRing0"><i class="ring-dot" style="background:#ffc94a">1</i><span></span></button>
+<button class="btn btn-ring" id="btnRing1"><i class="ring-dot" style="background:#ff5fa2">2</i><span></span></button>
+</div>
+<div class="entry-row hidden" id="entry">
+<div class="field"><label class="field-label" for="in0" id="lab0"></label><input type="number" id="in0" class="input-ctrl" step="any" min="0" inputmode="decimal" /></div>
+<div class="field"><label class="field-label" for="in1" id="lab1"></label><input type="number" id="in1" class="input-ctrl" step="any" min="0" inputmode="decimal" /></div>
+<button class="btn btn-success" id="btnLog" data-i18n="btnLog"></button>
+</div>
+<div class="live" id="live"></div>
+<div class="readouts" id="readouts"></div>
+<button class="btn btn-success" id="btnRecord" data-i18n="btnRecord"></button>
+</div>
+</div>
+</div>
+</section>
+
+<section class="column side-col">
+<!-- PRACTICAL MODE -->
+<div class="card hidden" id="panelExam">
+<div class="card-header">
+<h2 class="card-title" id="examTitle"></h2>
+<button class="btn btn-small" id="btnNew" data-i18n="btnNewUnknown"></button>
+</div>
+<nav class="stepper" id="stepper">
+<button class="step" data-step="0"><b>1</b><span data-i18n="stepPredict"></span></button>
+<button class="step" data-step="1"><b>2</b><span data-i18n="stepConfig"></span></button>
+<button class="step" data-step="2"><b>3</b><span data-i18n="stepMeasure"></span></button>
+<button class="step" data-step="3"><b>4</b><span data-i18n="stepPlot"></span></button>
+<button class="step" data-step="4"><b>5</b><span data-i18n="stepCalc"></span></button>
+</nav>
+<div class="card-body">
+<div class="step-panel" id="st0">
+<div class="field">
+<label class="field-label" for="selPractical" data-i18n="lblPractical"></label>
+<select id="selPractical" class="input-ctrl"></select>
+</div>
+<p class="exam-banner" id="aim"></p>
+<fieldset class="q" id="predQ"><legend id="predText"></legend>
+<label class="radio"><input type="radio" name="pred" value="0" /> <span id="pred0"></span></label>
+<label class="radio"><input type="radio" name="pred" value="1" /> <span id="pred1"></span></label>
+<label class="radio"><input type="radio" name="pred" value="2" /> <span id="pred2"></span></label>
+</fieldset>
+<div class="field" id="guessField">
+<label class="field-label" for="inGuess" id="guessText"></label>
+<input type="number" id="inGuess" class="input-ctrl" step="any" min="0" inputmode="decimal" />
+</div>
+<button class="btn btn-primary" id="btnLock" data-i18n="btnLock"></button>
+</div>
+<div class="step-panel hidden" id="st1">
+<div class="schematic" id="schematic"></div>
+<p class="exam-banner" id="cfgText"></p>
+<div class="field" id="tempField">
+<label class="field-label" for="inTemp" data-i18n="lblTemp"></label>
+<input type="number" id="inTemp" class="input-ctrl" step="any" min="0" inputmode="decimal" />
+</div>
+<div class="field" id="levelField">
+<label class="field-label" for="inLevel" data-i18n="lblLevel"></label>
+<input type="number" id="inLevel" class="input-ctrl" step="any" min="0" inputmode="decimal" />
+</div>
+<p class="check-bad" id="checkMsg" role="status"></p>
+<div class="btn-row">
+<button class="btn btn-primary" id="btnCheck" data-i18n="btnCheck"></button>
+<button class="btn" id="btnAuto"></button>
+</div>
+</div>
+<div class="step-panel hidden" id="st2">
+<p class="exam-banner" id="measText"></p>
+<div class="scroll">
+<table class="ledger-table">
+<thead id="examHead"></thead>
+<tbody id="examBody"></tbody>
+</table>
+</div>
+<div class="btn-row">
+<button class="btn" id="btnUndo" data-i18n="btnUndo"></button>
+</div>
+<p class="note" id="needNote"></p>
+<button class="btn btn-primary" id="btnToPlot" data-i18n="btnNext"></button>
+</div>
+<div class="step-panel hidden" id="st3">
+<p class="exam-banner" id="plotText"></p>
+<p class="formula" id="lineInfo"></p>
+<button class="btn btn-primary" id="btnToCalc" data-i18n="btnNext"></button>
+</div>
+<div class="step-panel hidden" id="st4">
+<p class="formula" id="calcText"></p>
+<div class="answers" id="answers"></div>
+<button class="btn btn-primary" id="btnSubmit" data-i18n="btnSubmit"></button>
+<div id="examFeedback" class="hidden" role="status"></div>
+<div class="btn-row hidden" id="afterSubmit"><button class="btn" id="btnCopy" data-i18n="btnCopy"></button></div>
+</div>
+</div>
+</div>
+
+<!-- EXPLORE: set-ups and values -->
+<div class="card" id="panelParts">
+<div class="card-header"><h2 class="card-title" data-i18n="partsTitle"></h2></div>
+<div class="card-body step-panel">
+<div class="step-panel" id="partProps"></div>
+</div>
+</div>
+
+<div class="card" id="panelPlot">
+<div class="card-header"><h2 class="card-title" data-i18n="plotTitle"></h2></div>
+<div class="card-body">
+<div class="segmented two" id="plotTabs"></div>
+<canvas id="plotCanvas" tabindex="-1" role="img" data-i18n-label="plotTitle"></canvas>
+<div class="plot-legend" id="plotLegend"></div>
+</div>
+</div>
+
+<div class="card" id="panelLedger">
+<div class="card-header">
+<h2 class="card-title" data-i18n="ledgerTitle"></h2>
+<button class="btn btn-small" id="btnClear" data-i18n="btnClear"></button>
+</div>
+<div class="card-body ledger-scroll">
+<table class="ledger-table">
+<thead id="ledgerHead"></thead>
+<tbody id="ledgerBody"></tbody>
+</table>
+</div>
+</div>
+
+<p class="foot" data-i18n="footNote"></p>
+</section>
+</main>
+
+<div id="toast" class="toast" role="status"></div>
+
+<script type="application/json" id="i18n">
+{
+"en": {
+"modeExplore": "Explore Mode",
+"modeExam": "Practical Mode",
+"stepPredict": "Predict",
+"stepConfig": "Configure",
+"stepMeasure": "Measure",
+"stepPlot": "Plot",
+"stepCalc": "Calculate",
+"btnLock": "Lock predictions",
+"btnNext": "Next",
+"btnSubmit": "Submit",
+"btnClear": "Clear",
+"noReadings": "No readings logged yet.",
+"btnNewUnknown": "New experiment",
+"fbCalc": "Your value",
+"fbErr": "Percent error",
+"btnCopy": "Copy lab sheet",
+"toastCopied": "Lab sheet copied.",
+"toastCopyFailed": "Could not copy here. Select the results and copy them by hand.",
+"btnRecord": "Record reading",
+"plotTitle": "Graph of your readings",
+"toastRecorded": "Reading recorded.",
+"lblPractical": "Practical",
+"btnLog": "Add to the table",
+"btnUndo": "Remove the last row",
+"needMore": "Take at least {n} more, spread over the whole range.",
+"toastPredict": "Answer the predictions first.",
+"toastNew": "New experiment with new hidden values.",
+"toastNeed": "Read the scales and enter every value first.",
+"toastMore": "Take at least three readings first.",
+"toastAnswers": "Fill in every answer first.",
+"fbTrue": "True value",
+"fbGood": "Within {n}% of the true value: good lab work.",
+"fbPredYes": "Prediction: right, {a}.",
+"fbPredNo": "Prediction: the answer is {a}.",
+"fbGuess": "Prediction: you expected {a}. It works out as {b}.",
+"toastRow": "Reading {n} is in the table.",
+"ledgerTitle": "Recorded readings",
+"partsTitle": "Set-up",
+"btnCheck": "Check the set-up",
+"needDone": "Enough readings. More will make the result better.",
+"btnReadIt": "Read it for me",
+"btnSlideIt": "Slide it for me",
+"slideScale": "Slide the scale",
+"tabReadings": "Your readings",
+"toastReady": "Ready. Now take readings.",
+"toastAuto": "Done for you. Look at how it is read, then check the set-up.",
+"fbScale": "Metre scale: your largest reading error was {n} cm.",
+"fbLine": "{q}: your line gives {a}. The best line for your points gives {b}.",
+"fbMath": "{q}: check your arithmetic. Your line gives {m}.",
+"fbHelped": "The lab did the set-up for you. Try it yourself next time.",
+"appTitle": "Resonance tube",
+"appSubtitle": "Move the water, find the loud places, measure the speed of sound",
+"knob": "Reservoir: move it up or down to change the water level",
+"nWater": "Water",
+"nMouth": "Mouth of the tube",
+"nLoud": "Loudness",
+"btnStrike": "Strike the fork",
+"btnHold": "Hold it still",
+"btnPlay": "Switch on",
+"btnOff": "Switch off",
+"btnMute": "Mute",
+"btnUnmute": "Unmute",
+"btnRing": "Ring at the water",
+"btnRingMove": "Move the ring here",
+"hintFree": "Strike the fork and lower the water slowly. Where is the sound loudest?",
+"hintRings": "Strike the fork and lower the water from the top. Put ring 1 at the first loud place and ring 2 at the next one. Strike again when the sound gets faint.",
+"hintNotes": "Switch the loudspeaker on and raise the pitch slowly from the lowest note. The water stays where it is.",
+"hintZero": "Slide the scale until its zero is level with the mouth of the tube.",
+"water": "Water level",
+"pitch": "Pitch",
+"speaker": "Speaker",
+"unknownFork": "unknown",
+"outSpeed": "Speed of sound",
+"outWave": "Wavelength λ",
+"outQuarter": "Quarter wave λ/4",
+"outColumn": "Air column L",
+"propView": "Show inside the tube",
+"viewNone": "Nothing",
+"viewAir": "How far the air moves",
+"viewPressure": "How the pressure changes",
+"noteAir": "Air cannot move up and down at the water. It moves most near the mouth.",
+"notePressure": "Pink is high pressure, blue is low. The pressure changes most at the water and hardly at all near the mouth.",
+"propTube": "Inside width of the tube",
+"propTemp": "Temperature",
+"tabLoud": "Loudness",
+"plotLoud": "The loudness at every place you have passed, for a source that does not fade.",
+"plotFree": "Record the loud places of several forks. Which points lie on one line?",
+"plotUnknown": "The dashed line is the wave of the unknown fork, {a} long.",
+"colFirst": "1st loud place (cm)",
+"colSecond": "2nd loud place (cm)",
+"colLoud": "Loudness (dB)",
+"colQuarters": "Quarter waves n",
+"colPitch": "Pitch f (Hz)",
+"toastSound": "Make a sound first.",
+"toastRings": "Put both rings on the tube first, at the two loud places.",
+"toastOrder": "Ring 1 must be above ring 2.",
+"toastSameFork": "You already have a reading for this fork. Choose another one.",
+"toastSameTube": "You already have a reading for this tube. Choose another one.",
+"toastSameNote": "You already have this loud note. Look for another one.",
+"toastUnknown": "Measure the unknown fork too.",
+"p.speed": "Speed of sound in air",
+"p.end": "How far the wave reaches above the tube",
+"p.fork": "Find the frequency of an unknown fork",
+"p.modes": "The loud notes of a closed tube",
+"aim.speed": "Find the speed of sound at room temperature from the two loud places of several tuning forks.",
+"aim.end": "The wave does not stop exactly at the mouth of the tube. Find out how the extra length e, the end correction, depends on the inside width d.",
+"aim.fork": "One fork has lost its number. Measure the waves of forks you know, and use them to find its frequency.",
+"aim.modes": "Keep the water still and change the pitch. Find the loud notes, and use them to find the speed of sound.",
+"q.speed": "You change to a fork with a higher frequency. The first loud place will be:",
+"q.speed.0": "further down the tube",
+"q.speed.1": "nearer the mouth",
+"q.speed.2": "in the same place",
+"g.speed": "You see lightning and hear the thunder 3 s later. How far away was it (m)?",
+"q.end": "In a wider tube, the wave reaches above the mouth:",
+"q.end.0": "less far",
+"q.end.1": "further",
+"q.end.2": "just as far",
+"g.end": "In a tube 3 cm wide the wave reaches 0.9 cm above the mouth. How far will it reach in a tube 6 cm wide (cm)?",
+"q.fork": "Compared with a high fork, a low fork makes waves that are:",
+"q.fork.0": "longer",
+"q.fork.1": "shorter",
+"q.fork.2": "equally long",
+"g.fork": "A fork of 512 Hz makes waves 68 cm long. What is the frequency of a fork whose waves are 85 cm long (Hz)?",
+"q.modes": "You raise the pitch slowly. After the lowest loud note, the next ones come at:",
+"q.modes.0": "2, 3 and 4 times its frequency",
+"q.modes.1": "3, 5 and 7 times its frequency",
+"q.modes.2": "no other frequency",
+"g.modes": "The lowest loud note of a closed tube is 140 Hz. At what frequency is the next one (Hz)?",
+"cfg.thermo": "The speed of sound depends on the temperature. Read the thermometer: the end of the red column shows the temperature of the air. A small line is half a degree.",
+"cfg.zero": "The scale has slipped. Slide it until its zero is exactly level with the mouth of the tube, so that every reading is the length of the air column.",
+"cfg.level": "The water stays still in this practical. Read its level in the blue magnifier, at the lowest part of the curved surface. That is the length L of the air column.",
+"lblTemp": "Temperature of the air (°C)",
+"lblLevel": "Length of the air column L (cm)",
+"chkEmpty": "Read the scale and type the value first.",
+"chkThermo": "Not quite. Find the nearest number on the thermometer and count the lines from there: two lines are one degree.",
+"chkLevel": "Not quite. Read the scale where the pink line meets it: ten small lines are 1 cm.",
+"chkZero": "The zero is not level with the mouth yet. Look in the pink magnifier.",
+"meas.speed": "Choose a fork and find its two loud places. Put a ring at each one and read the scale in the blue magnifier. Repeat with at least five forks. From one loud place to the next is half a wave, so the table works out λ = 2 × (2nd − 1st).",
+"meas.end": "Choose a tube and find its two loud places with the same fork. Put a ring at each one and read the scale in the blue magnifier. Repeat with all five tubes. The table works out e = (2nd − 3 × 1st) ÷ 2.",
+"meas.fork": "Find the two loud places of each fork, the unknown one too. Put a ring at each place and read the scale in the blue magnifier. The table works out λ = 2 × (2nd − 1st).",
+"meas.modes": "Start at the lowest pitch and go up slowly. At each loud note, write its frequency f and how many quarter waves n fit in the tube. The lowest note has one. The air cannot move at the water and moves most at the mouth, so n is always odd.",
+"plot.speed": "Drag the two pink rings so that the line passes through zero and as close as possible to your points. A wave moves on by one wavelength λ in the time T of one vibration.",
+"plot.end": "Drag the two pink rings so that the line passes through zero and as close as possible to your points.",
+"plot.fork": "Drag the two pink rings so that the line passes through zero and as close as possible to your points. Then read the time T where the line meets the dashed line.",
+"plot.modes": "Drag the two pink rings so that the line passes through zero and as close as possible to your points.",
+"linePoints": "The line passes through {a} and {b}.",
+"calc.speed": "v = λ ÷ T for any point on your line. With λ in cm and T in ms, multiply by 10 to get m/s.",
+"calc.end": "e ÷ d for any point on your line",
+"calc.fork": "f = 1000 ÷ T, with T in ms, where your line meets the dashed line",
+"calc.modes": "v = 4 × (L + 0.3 d) × f ÷ n for any point on your line. For your tube, L + 0.3 d = {a}. Use metres.",
+"ans.v": "Speed of sound v (m/s)",
+"ans.k": "End correction ÷ width, e ÷ d",
+"ans.f": "Frequency of the unknown fork f (Hz)",
+"fbFind": "Rings: at worst you were {n} cm from the loudest place.",
+"fbNotes": "Loud notes: at worst you were {n}% away from the loudest pitch.",
+"fbNotLoudest": "Reading {r}: you chose {a}, but the sound is loudest at {b}.",
+"fbWrote": "Reading {r}: the lab showed {a}, but the table says {b}.",
+"fbQuarters": "Reading {r}: at this note the tube holds {a} quarter waves, not {b}.",
+"fact.speed": "At {t}, the textbook formula for dry air gives {a}. The air above water is damp, and sound is slightly faster in damp air.",
+"fact.end": "The air just above the mouth moves with the wave, so the tube acts longer than it is. Textbooks use e = 0.3 d. Taking two loud places removes e from the speed of sound.",
+"fact.fork": "All forks sound in the same air, so their waves travel at the same speed. A fork that vibrates more slowly makes a longer wave.",
+"fact.modes": "A tube open at both ends plays 1, 2, 3, 4 times its lowest note. Closing one end removes the even ones, which is why a clarinet and a flute sound different.",
+"footNote": "The loudness is worked out from the sound wave in the tube, with losses at the wall and at the open end. No loud place is put in by hand. The tube is drawn wider than life. Runs offline from this one file."
+},
+"packed": {
+"hi": {
+"a": " ाेरकीसत्ंनपहलि।वमैबजुोगदय़आचएँखधअथऔूभठछउटृईडढणइशौ,ञ{}ऊफ:m()ओλ÷cषॉan×03−12=-db?घHzeT4Lfs.5",
+"s": "D,*2#dQ\n-*$!;890% -$'%*d!\nD,73!,\n)4;!$'\n-*$#%*dQ\n9*$!Z=\n9Q,!\nD,73!, -%*%# %$#+\n>9#\n6!A?#+\n30L!@A\nDH' %8N -!I*;!+% :$*6 ,.'+1\n,;! -*$;89\n>-%! 3!,\n-*$)0S) )*$7L0\n-*$;89 -)*$% %e-' %$#+\n-*$;89 -)*$% %e-' .8 9;!1\n;.!A %e-' ,.'+ .8 (%!1 -$0Q!3 ?7,%$ (*2;+ %e-' %'60@1\n-!I*;!+% :$*6 %$#+\n>-%# -!I*;!+%8+ %! 9*$!Z=\n-!I*;!+% :$*6 .7>1\n-*$;89\n(!$Q' 3#+ /0B#+\nD+)03 -+%*)0 .L!@A\n%3 (# %3 WgX -!I*;!+% F$ /#+U -G$' ('3! 3#+ Z4/# .7@1\n-./# D,73!, H$0@1\n,@ J0-# 3!,8+ %# (!E ,;! -*$;891\n-./# -43!,# -P=%$ (H' 3!, H$#+1\n-./# %3 (# %3 )', -!I*;!+% /#+1\n-./# (H' K)*)$ H$#+1\n2!(*)20% 3!,\n2!(*)20% 3!, (# WgX~% %# H')$[ D?*J! -*$!;890% %!$*;1\nD,73!,[ (.'U WfX1\nD,73!,[ (.' K)*)$ .4 WfX1\nD,73!,[ >-,# WfX (8?! E!1 (.' 9Q,! (# WqX >)! .41\n-!I*;!+% WgX (!$Q' 3#+ :$*6 .8 9;!1\n:$*6 -!I*;!+%\n2*;2(*E!\n2*;2(*E! 6!A?#+\n-$*;!-*) -!I*;!+% .4+1 F$ /#,# (# -$0Q!3 5#.)$ .89!1\n3#$# /0@ -P= :#+\n3#$# /0@ B0(%! :#+\n-43!,! B0(%!@A\n>-%# -!I*;!+%\n)4;!$1 D5 -!I*;!+% /#+1\n>-%# /0@ %$ :0;! 9;!1 :#B#+ %0 R(# %4(# -P=)# .4+U Z0$ 2*;2(*E! 6!A?#+1\n3'L$ -43!,![ >-%' (5(# 5O=' -I, )*$7L0 WgX c] E'1\nW~qX[ >-%' $#B! WfX :#)' .41 >-%# 50+:7`+ %' (5(# D?*J' $#B! WqX :#)' .41\nW~qX[ D-,' 9Q,! 6!A?#+1 >-%' $#B! (# W]X >)! .41\n)4;!$' /45 ,# >-%# /0@ %'1 D9/' 5!$ B7: %$#+1\nD,7,!: ,/'\n-!,' B0(%!@AU )#6= C*2,0 %# (*E!, B86#+U C*2,0 %' ?!/ 3!-#+\n6/ -!)*$[ -!,' %! (*)$ 5:/,# %# /0@ Y-$ ;! ,'?# %$#+\n-!,'\n,/' %! 37A.\nC*2,0 %' )#6='\n(*2$0)*$ 56!@A\n-%O=%$ $8%#+\n?!/G %$#+\n5+: %$#+\n>2!6= 5+:\n>2!6= ?!/G\nJ/*/! -!,' -$ /9!@A\nJ/*/! ;.!A /!@A\n(*2$0)*$ 56!@A F$ -!,' C'$#oC'$# ,'?# %$#+1 C*2,0 (5(# )#6= %.!A .4r\n(*2$0)*$ 56!@A F$ -!,' %8 Y-$ (# ,'?# %$#+1 J/*/! l -./# )#6= (*E!, -$ F$ J/*/! m D9/# -$ /9!@A1 C*2,0 C'3' -O=# )8 Z0$ 56!@A1\n/!KO(*-'%$ ?!/G %$#+ F$ (5(# ,0?/# (7$ (# >2M)*)0 C'$#oC'$# 5P=!@A1 -!,' 2.'+ $.)! .41\n-43!,# %8 )5 )% B0(%!@A 65 )% K(%! SG,*; ,/' %# 37A. %# 5$!5$ , > 6!@1\n-!,' %! (*)$\n>2M)*)0\n(*-'%$\nD6*V!)\nC*2,0 %' ?!/\n)$+9:4$*s*; a\n?TE!N )$+9 a~/x\n2!;7 (*)+H y\n,/' %# D+:$ :0B!@A\n%7J ,.'+\n.2! %0),! .0/)' .4\n:!5 %4(# 5:/)! .4\n-!,' -$ .2! Y-$o,'?# ,.'+ .0/ (%)'1 37A. %# -!( 2. (5(# DC0% .0/)' .41\n97/!5' DC0% :!5 .4U ,'/! %31 :!5 -!,' -$ (5(# DC0% 5:/)! .4 F$ 37A. %# -!( /9H9 ,.'+ 5:/)!1\n,/' %' H')$' ?TO=!N\n)!-3!,\nC*2,0 %' )#6='\n6.!Ao6.!A (# >- 976=$# 2.!A C*2,0 %' )#6='U 3!,8 (*$8) C'3! ,.'+ -O=)!1\n%N (*2$0)*$8+ %# )#6= (*E!, :$*6 %$#+1 %T,o(# 50+:7 @% $#B! -$ .4+r\nLGL' $#B! D6*V!) (*2$0)*$ %' )$+9 .4U /+5!N WfX1\n-./! )#6= (*E!, ^c]_\n:G($! )#6= (*E!, ^c]_\nC*2,0 %' )#6=' ^p~B_\n?TE!N )$+9#+ g\n>2M)*)0 z ^tu_\n-./# C*2,0 K)*-,*, %$#+1\n-./# :8,8+ J/*/# ,/' -$ :8,8+ )#6= (*E!,8+ -$ /9!@A1\nJ/*/! l %8 J/*/! m (# Y-$ .8,! ?!.0@1\nR( (*2$0)*$ %! -!I*;!+% -./# (# .41 :G($! ?7,#+1\nR( ,/' %! -!I*;!+% -./# (# .41 :G($' ?7,#+1\n;. )#6= (7$ -./# (# :$*6 .41 :G($! B86#+1\nD6*V!) (*2$0)*$ %8 H' 3!-#+1\n2!;7 3#+ C*2,0 %' ?!/\n)$+9 ,/' %# Y-$ %0),' :G$ -.7A?)' .4\nD6*V!) (*2$0)*$ %' >2M)*)0 6*V!) %$,!\n5+: ,/' %# )#6= (7$\n%N (*2$0)*$ :*20H768+ %# :8 )#6= (*E!,8+ (# %3$# %# )!-3!, -$ C*2,0 %' ?!/ 6*V!) %$#+1\n)$+9 I'% ,/' %# 37A. -$ ,.'+ $7%)'1 -)! %$#+ %0 D)0$0%*) /+5!N vU ;!,' (0$! (+S8C,U H')$' ?TO=!N p -$ %4(# ,0$*H$ .41\n@% (*2$0)*$ %! D+% 30L 9;! .41 6*V!) (*2$0)*$8+ %' )$+9#+ 3!-#+ F$ K,(# R(%' >2M)*)0 6*V!) %$#+1\n-!,' %8 (*E0$ $B#+ F$ >2M)*)0 5:/#+1 )#6= (7$ B86#+ F$ K,(# C*2,0 %' ?!/ 6*V!) %$#+1\n>- DC0% >2M)*)0 2!/! (*2$0)*$ /#)# .4+1 -./! )#6= (*E!, .89![\n,/' 3#+ F$ ,'?#\n37A. %# F$ -!(\nK(' (*E!, -$\n>-%8 506/' :0B)' .4 F$ j { 5!: 9$6 (7,!N :#)' .41 2. %0),' :G$ E' ^]_r\nDC0% ?TO=' ,/' 3#+ )$+9 37A. %# Y-$ -.7A?)' .4[\n%3 :G$ )%\nDC0% :G$ )%\nK),' .' :G$ )%\nj c] ?TO=' ,/' 3#+ )$+9 37A. (# i|~9 c] Y-$ )% -.7A?)' .41 ~6 c] ?TO=' ,/' 3#+ %0),' Y-$ )% -.7A?#9' ^c]_r\nDC0% >2M)*)0 2!/# (*2$0)*$ %' )7/,! 3#+ %3 >2M)*)0 2!/# %' )$+9#+ .8)' .4+[\nDC0% /+5'\nJ8L'\n5$!5$ /+5'\n}lm tu %! (*2$0)*$ ~6~8 c] /+5' )$+9#+ 5,!)! .41 60( (*2$0)*$ %' )$+9#+ ~8} c] /+5' .4+ K(%' >2M)*)0 %*;! .4 ^tu_r\n>- >2M)*)0 C'$#oC'$# 5P=!)# .4+1 (5(# ,0?/# )#6= (7$ %# 5!: D9/# (7$ >)# .4+[\nK(%' >2M)*)0 %# mU j F$ x 97,! -$\nK(%' >2M)*)0 %# jU } F$ ~7 97,! -$\n%0(' F$ >2M)*)0 -$ ,.'+\n@% 5+: ,/' %! (5(# ,0?/! )#6= (7$ lxi tu .41 D9/! %0( >2M)*)0 -$ .89! ^tu_r\nC*2,0 %' ?!/ )!-3!, -$ ,0$*H$ .41 )!-3!-' -P=#+[ /!/ (*)+H %! (0$! .2! %! )!-3!, 5)!)! .41 @% J8L' $#B! >C! O09*$' .41\n-43!,! B0(% 9;! .41 K(# B0(%!%$ K(%! SG,*; I'% ,/' %# 37A. %# 5$!5$ /!@AU )!%0 .$ -!I*;!+% 2!;7 (*)+H %' /+5!N .81\nR( -*$;89 3#+ -!,' (*E0$ $.)! .41 ,'/# >2$*C% 3#+ K(%! (*)$ -P=#+U 37O=' (). %# (5(# ,0?/# H!9 -$1 2.' 2!;7 (*)+H %' /+5!N y .41\n.2! %! )!-3!, ^~°~C_\n2!;7 (*)+H %' /+5!N y ^c]_\n-./# -43!,! -P=%$ 3!, /0B#+1\nDH' (.' ,.'+1 )!-3!-' -$ (5(# -!( %' (+B*;! B86#+ F$ 2.!A (# $#B!@A 90,#+[ :8 $#B!@A @% O09*$' .4+1\nDH' (.' ,.'+1 -43!,! 2.!A -P=#+ 6.!A 97/!5' $#B! K((# 30/)' .4[ :( J8L' $#B!@A l c] .4+1\nSG,*; DH' 37A. %# 5$!5$ ,.'+ .41 97/!5' >2$*C% 3#+ :#B#+1\n@% (*2$0)*$ ?7,#+ F$ K(%# :8 )#6= (*E!, B86#+1 .$ (*E!, -$ J/*/! /9!@A F$ ,'/# >2$*C% 3#+ -43!,! -P=#+1 %3 (# %3 -!A? (*2$0)*$8+ %# (!E :8.$!@A1 @% )#6= (*E!, (# D9/# )% >C' )$+9 .8)' .4U R(/0@ (!$Q' a n m h ^:G($! k -./!_ ,0%!/)' .41\n@% ,/' ?7,#+ F$ K(' (*2$0)*$ (# K(%# :8 )#6= (*E!, B86#+1 .$ (*E!, -$ J/*/! /9!@A F$ ,'/# >2$*C% 3#+ -43!,! -P=#+1 -!A?8+ ,/0;8+ %# (!E :8.$!@A1 (!$Q' v n ^:G($! k j h -./!_ b m ,0%!/)' .41\n.$ (*2$0)*$ %# :8 )#6= (*E!, B86#+U D6*V!) %# H'1 .$ (*E!, -$ J/*/! /9!@A F$ ,'/# >2$*C% 3#+ -43!,! -P=#+1 (!$Q' a n m h ^:G($! k -./!_ ,0%!/)' .41\n(5(# %3 >2M)*)0 (# S7$G %$%# C'$#oC'$# 5P=!@A1 .$ )#6= (7$ -$ K(%' >2M)*)0 z /0B#+ F$ ;. H' %0 ,/' 3#+ %0),' ?TE!N )$+9#+ g >)' .4+1 (5(# ,0?/# (7$ 3#+ @% .8)' .41 -!,' -$ .2! ,.'+ .0/ (%)' F$ 37A. -$ (5(# DC0% .0/)' .4U R(/0@ g .3#S! 20d3 .8)! .41\n:8,8+ 97/!5' J/*/# B'+?#+ )!%0 $#B! SG,*; (# 976=$# F$ >-%# 50+:7`+ %# (5(# -!( $.#1 @% %+-, %# (3; w 3#+ )$+9 @% )$+9:4$*s*; a >9# 5P=)' .41\n:8,8+ 97/!5' J/*/# B'+?#+ )!%0 $#B! SG,*; (# 976=$# F$ >-%# 50+:7`+ %# (5(# -!( $.#1\n:8,8+ 97/!5' J/*/# B'+?#+ )!%0 $#B! SG,*; (# 976=$# F$ >-%# 50+:7`+ %# (5(# -!( $.#1 Z0$ 2. (3; w -P=#+ 6.!A $#B! LGL' $#B! (# 30/)' .41\n:8,8+ 97/!5' J/*/# B'+?#+ )!%0 $#B! SG,*; (# 976=$# F$ >-%# 50+:7`+ %# (5(# -!( $.#1\n$#B! WfX F$ WqX (# 976=$)' .41\n~v n a b wU >-%' $#B! %# %0(' H' 50+:7 %# /0@1 a c] 3#+ F$ w ]{ 3#+ .8 )8 ]~/{ -!,# %# /0@ li (# 97Q! %$#+1\nv b pU >-%' $#B! %# %0(' H' 50+:7 %# /0@\nz n liii b wU w ]{ 3#+U 6.!A >-%' $#B! LGL' $#B! (# 30/)' .4\n~v n x h ^y ~+ i|j p_ h z b gU >-%' $#B! %# %0(' H' 50+:7 %# /0@1 >-%' ,/' %# /0@ y ~+ i|j p n WfX1 3'L$ 3#+ 5:/#+1\nC*2,0 %' ?!/ ~v ^]~/{_\n(0$! (+S8C, b ?TO=!NU v b p\nD6*V!) (*2$0)*$ %' >2M)*)0 z ^tu_\nJ/*/#[ (5(# DC0% >- (5(# )#6= (*E!, (# WgX c] :G$ E#1\n)#6= (7$[ (5(# DC0% >- (5(# )#6= >2M)*)0 (# WgX~% :G$ E#1\n-!I*;!+% W~rX[ >-,# WfX ?7,!U -$ C*2,0 WqX -$ (5(# )#6= .41\n-!I*;!+% W~rX[ /45 3#+ WfX E!U -$ (!$Q' 3#+ WqX .41\n-!I*;!+% W~rX[ R( (7$ -$ ,/' 3#+ WfX ?TE!N )$+9#+ >)' .4+U WqX ,.'+1\nW~tX -$ (GB' .2! %! -!I*;-7(*)% (G)*$ WfX :#)! .41 -!,' %# Y-$ %' .2! ,3 .8)' .4U F$ ,3 .2! 3#+ C*2,0 E8O=' )#6= ?/)' .41\n37A. %# I'% Y-$ %' .2! H' )$+9 %# (!E .0/)' .4U R(/0@ ,/' D-,' /+5!N (# /+5' 64(! 2*;2.!$ %$)' .41 -!I*;-7(*)%#+ v n i|j p /#)' .4+1 :8 )#6= (*E!, /#,# (# C*2,0 %' ?!/ 3#+ (# v .L 6!)! .41\n(H' (*2$0)*$ @% .' .2! 3#+ 56)# .4+U R(/0@ K,%' )$+9#+ @% .' ?!/ (# ?/)' .4+1 68 (*2$0)*$ C'$# %+-, %$)! .4 K(%' )$+9 /+5' .8)' .41\n:8,8+ (0$8+ -$ B7/' ,/' D-,# (5(# ,0?/# (7$ %# lU mU jU x 97,! (7$ :#)' .41 @% (0$! 5+: %$,# -$ (3 2!/# .L 6!)# .4+1 R('/0@ %*/4$0,#L F$ 5!A(7$' %' C*2,0 D/9 .8)' .41\nC*2,0 %' )#6=' ,/' %' C*2,0 )$+9 (# ,0%!/' 6!)' .4U :'2!$ F$ B7/# (0$# -$ .8,# 2!/' .!,0 %# (!E1 %8N )#6= (*E!, .!E (# ,.'+ $B! 9;!1 ,/' D(/' (# ?TO=' 5,' .41 R(' @% Z=!R/ (# ~ऑZ=/!R, ?/)! .41"
+},
+"te": {
+"a": "ిం్ు దనరకలాతగవపడటచేోీసమెయొబశఅ.ైఉూఖృఇఎ,ౌధఃఒష‌జళభణ{}ఆహఫఏ:mఊఈ()λ÷c12ఠan×03−=db?ఘHzeథఐT4Lfs5/v",
+"s": "?(#/4MR%851#\n0#),*#2 *+#%851#\n[V !3$\n7 '#J!\n*;+-\n.#),W#\n+9*#* !0$\n[V+($%+,*#%34:!1 \n-)$/,-\n78)#0 !3$\n*#+ :)#\nF!*,%)61 !.#7#%(85'$%*,+4'$@\n*;-#-%0#):5.!\n86%/ +$/\n>,-!%+50!\n+#:,=#%M62#%*,06\n+#:,=#%M62#%*,06%?: !' @\nF*#*1%*,06%*,+4'$@%W+ -,+($%G!3$*$( %86)4%*,06%34:!1 @\n)61 !.#%(85'$\n86%)61 !.#N+%.#),W#\n)61 !.#%(85'A!' @\n0#),*#2 *+#\n02#2 *+5%34)#3!1 \n3 /) %/)$7%-674:!1 \n8;-#-!%/#:,0#- +5%*(67!%F!*,%SgT%)61 !.#N+$%-67$*5!1 @\n8$!'$%[V+*$%O/,=$%F/#/!1 @\n*;-#-%)V7#:%/ +$/+-5%*;-#-%0#):5.!@\n8$!'$%7#*4P#+$%3' / %?(#( %/ +$/+$%),:!1 @\n8$!'$%*(67!%8C1$%)61 !.#N+$%-67$*5!1 @\n8$!'$%?(#( %O/,=$+C%( !0!1 @\n( O8A(%/ +$/\n( O8A(%/ +$/*$%SgT~%%+50$Y%8!3 %0#):5.%0( @\n[VY%7)A(' H%SfT@\n[VY%7)A(%O/,=$%SfT@\n[VY%86)$%SfT%?($*$(#(,)$@%+9*#*%0#)*,)!%SnT%/7#-$!' @\n)61 !.#%SgT%02#2 *+5%34) !' @\n(85'$%347 (%)61 !.#N+$\n?8) *\n?8) *($%0)6*#M !3$\n7) 01,%)61 !.#N+$%B(#(,: @%F!*,%-67$*$!24%W+ -!%89)$./$-$!' @\n(,%*57!%3'$/$\n(,%*57!%O)$0$\n7#*4+$($%O)0!1 \n86%)61 !.#N+$\n7 '#J!@%F0#0$1$%)61 !.#N+$%-67$*5!1 @\n86%*57!%34>,!@%G+,%3'/,+5%3C7 H%?8) *($%0)6*#M !3!1 @\n862)$%7#*4+$Y%86%?- %09'#'%)61 !.#%+50!%SgT%bZ@\nS~qTY%86%)4D%SfT%F7#-$!' @%86%= !'$/$+*$%B-#-8%)4D%SnT%F7#-$!' @\nS~qTY%86%+9*#*%7) 3C1!1 @%86%)4D%SZT%F7#-$!' @\n?8) *($%+#:,=#%86%*57!%347 !' @%/3#347,) %86)4%0#):-#( !3!1 @\n?($(,'%.;2#2!\n(62 ( %O)0!1 H%09'#'%>=#'!%/3#34%352#+$%*($.;(!1 H%J#/( %/4.,(#( %*;+/!1 \n(62 %0,-#)Y%(62 %82#2!%8,)#31,( * %0A* %+4',%* !' * %O)0!1 \n(6)$\n.;2#2!%(5)$\n>=#'%-6/#)-\n>E- '!1!%85. !3$\n02#2$*$( %U0$\nU(#%34: \nUW#%34: \n>=#'!%U0$\n>=#'!%/ ( 0 !3$\n(62 %/'#'%B!.)!\nB!.)!%F*#*1 * \n>E- '!1,(#( %85. !3 H%(62 ( %(98#8' .,%' !3!1 @%>=#'!%G*#*1%?- %09'#'.,%B!' o\n>E- '!1,(#( %85. !3 H%(62 ( %0A%($!1 %' !3!1 @%8;'2 %09'#'%>=#'!%/'#'%B!.)!%cH%-)#/,- %',( %/'#'%B!.)!%d%092#2!1 @%>=#'!%-.#. -4%8P#+6%85. !3!1 @\n+I1#N7#06*)#%U(#%347 H%?- %-*#*$/%7#/)!%($!1 %0I(K0$(#:,(#( %(98#8' .,%09!3!1 @%(6)$%*'+'$@\n7#*4+$%7$(#(,%.;2#2!%(52 -5%78,(!.,%/3#34/)*$%7#*4+$($%O)0!1 @\n(62 %82#2!\n0I(K0$(#:!\n7#06*)#\n-9+ :( ' \nJ#/( %/4.!\n-)!.'A)#p#:!%`\n0,/$%-)!.!%`|w\n.,+ %7#-!Q!%x\n.;2#2!%+50+%3C0 !3$\nX86%/'#'$\n.,+ %G!-%*'$+$-$!' \n061(!%G+,%8,)$-$!' \n(62 %/'#'%.,+ %0A*6%* !' *6%*'++4'$@%(52 %'.#.)%?' %?-#:J *!.,%*'$+$-$!' @\n.$+,=6%?J *%061(!H%(6+!%-*#*$/@%061(!%(62 %/'#'%?-#:J *!.,%8,)$-$!' H%(52 %'.#.)%',',0$%8,)'$@\n.;2#2!%+50+ %/91+#0$\nBM#R5.#)-\n>=#'%-6/#)-\n86)$%',2 (%0#)- %352,%>=#'%-6/#)-H%8C+!%>=#'!%-.#.'( %?($*$!24@\n?(4*%>E- '!1,+*$%09'#'%>=#'!%/3#34%352#+$%(85'$%34:!1 @%X%= !'$/$+$%L*4%)4D0A%B(#(,: o\n.6-+%)4D%-9+ :( %>E- '!1!%-)!.!H%0;1/$%SfT@\nc/%09'#'%>=#'!%352$%^bZ_\nd/%09'#'%>=#'!%352$%^bZ_\n>=#'%-6/#)-%^m~B_\n0,/$%-)!.,+$%g\n0I(K0$(#:!%y%^qr_\n8$!'$%>=#'!%34:!1 @\n8$!'$%)9!1$%B!.),+(C%09'#'%>=#'!%/3#34%)9!1$%352#+%.;2#2!0A%092#2!1 @\nB!.)!%cH%B!.)!%d%*!24%0A(%B!1,+ @\n]%>E- '!1,( * %F0#02 *4%)61 !.#%B!' @%8);*2 %G!3$*5!1 @\n]%.;2#2,( * %F0#02 *4%)61 !.#%B!' @%8);*2 %G!3$*5!1 @\n]%09'#'%7#/)!%F0#02 *4%B!' @%8);*2 %/9-*!1 @\n-9+ :( %>E- '!1,(#( %*C1,%*;+/!1 @\n.,+ +5%J#/( %/4.!\n-)!.!%.;2#2!%0A(%G!-%'C)!%34)$-$!' \n-9+ :( %>E- '!1!%0I(K0$(#:,(#( %*($.;(1!\n8C7 (%.;2#2!%09'#'%7#/),+$\n?(4*%>E- '!1,+*$%09'#'%>=#'!%/3#34%)9!1$%352#+%($!1 %.' %BM#R5.#)-%/'#'%J#/( %/4.,(#( %*($.;(!1 @\n-)!.!%7) .#.,%.;2#2!%(52 %/'#'%U.'$@%?'(0$%0;1/$%sH%?!24%3 /) %7/)RH%+50+ %/91+#0$%m%0A%G+,%UJ,)01$-$!'5%*($.;(!1 @\nL*%>E- '!1!0A%7!D#:%39) . 05: !' @%-9+ 7 (%>E- '!1,+%-)!.,+($%*;+ 3 H%/,2 -5%',( %0I(K0$(#:,(#( %*($.;(!1 @\n(62 ( %*'0*$!1,%0I(K0$(#:,(#( %8,)#3!1 @%09'#'%7#/),+($%*($.;( H%/,2 -5%J#/( %/4.,(#( %*($.;(!1 @\n86)$%G*#*$/%0I(K0$(#:!%.+%>E- '!1!%-67$*$(#(,)$@%8;'2 %09'#'%>=#'!%/3#34%352$Y\n.;2#2!+5%F!*,%* !' * \n(52 * %F!*,%'.#.).,\n?'4%352\n89)$0$%*( 0 !3 (%j%z%-)#/,-%B)$8$%/ ( 0 !3 !' @%?' %G!-%'C)!+5%B!' %^Z_o\n/91+#0A(%.;2#2!+5%-)!.!%(52 %0A(%34)4%'C)!Y\n-*#*$/\nG*#*$/\n?!-4\nj%bZ%/91+#0$%.;2#2!+5%-)!.!%(52 * %i@~9%bZ%0A* %34)$-$!' @%~6%bZ%/91+#0$%.;2#2!+5%G!-%0A* %34)$-$!' %^bZ_o\nG*#*$/%0I(K0$(#:!%.+%>E- '!1!-5%05+ 7#-4H%-*#*$/%',( %-)!.,+$Y\n0;1/A(/ \n0;2#2 / \n78,(%0;1/$%.+/ \n{cd%qr%>E- '!1!%~6~8%bZ%0;1/A(%-)!.,+$%347#-$!' @%~8{%bZ%0;1/A(%-)!.,+$%3474%>E- '!1!%0I(K0$(#:!%G!-%^qr_o\n86)$%0I(K0$(#:,(#( %(98#8' .,%09!3$-,)$@%?- %-*#*$/%09'#'%7#/)!%-)#/,-H%8 .-,/ %/3#34' Y\n',( %0I(K0$(#:,( * %dH%jH%w%)92#+%/'#'\n',( %0I(K0$(#:,( * %jH%{H%~7%)92#+%/'#'\n8)4%0I(K0$(#:!%/'#',%),/$\nL*%8C7 (%.;2#2!%?- %-*#*$/%09'#'%7#/)!%cwi%qr@%-)#/,- ' %X%0I(K0$(#:!%/'#'%/7#-$!' %^qr_o\nJ#/( %/4.!%BM#R5.#)-0A%UJ,)01$-$!' @%t)#8,862)#%3'/!1 Y%G)#)%7#-!Q!%3 /)%.,+ %BM#R5.#)-($%3C0$-$!' @%L*%3 (#(%.6-%?)%1 .#)6@\n7#*4+$%O,) !' @%0#)- %)61 !.#%.,+ %7#-!Q!%0;1/$%?:#:4+,H%',( %7$(#(,($%7) .#.,%.;2#2!%(52 -5%78,(!.,%O)0!1 @\n]%0#):5.!+5%(6)$%*'+'$@%(6+!%QC-'#'!+5%',( %82#2,(#( H%/!. (%B0) -+!%?- %* !' %Q,.!%/'#'%3'/!1 @%?'4%.,+ %7#-!Q!%0;1/$%x@\n.,+ %BM#R5.#)-%^~°~C_\n.,+ %7#-!Q!%0;1/$%x%^bZ_\n8$!'$%7#*4+$%3' / %/ +$/%),:!1 @\nF!*,%7) *,+4'$@%t)#8,862)#N0A%'.#.) %7!D#:($%*($.;( H%?*#*1 %($!1 %.6-+$%+9*#* !3!1 Y%)9!1$%.6-+$%L*%1 .#)6@\nF!*,%7) *,+4'$@%.$+,=6%)4D%7#*4+$($%-,*4%352%3'/!1 Y%0' %3 (#(%.6-+$%c%bZ@\n7$(#(,%F!*,%(52 -5%78,(!.,%+4'$@%.$+,=6%QC-'#'!+5%3C1!1 @\nL*%>E- '!1!%G!3$*$( H%09'#'%>=#'!%/3#34%)9!1$%352#+$%*($.;(!1 @%L*#*5%352%B!.)!%092#2 H%(6+!%QC-'#'!+5%7#*4+$%3'/!1 @%*(67!%u'$%>E- '!1,+-5%8P#+6%34:!1 @%L*%09'#'%>=#'!%($!1 %-)#/,- %',( * %?)%-)!.!H%?!'$*4%02#2 *%`%l%d%h%^d/%k%c/_%+9*#* 7#-$!' @\nL*%.;2#2!%G!3$*$( H%?'4%>E- '!1!-5%09'#'%>=#'!%/3#34%)9!1$%352#+$%*($.;(!1 @%L*#*5%352%B!.)!%092#2 H%(6+!%QC-'#'!+5%7#*4+$%3'/!1 @%u'$%.;2#2,+-5(C%34:!1 @%02#2 *%s%l%^d/%k%j%h%c/_%a%d%+9*#* 7#-$!' @\n-9+ :( %',( -5%7V,%0#)- %>E- '!1,( * %09'#'%>=#'!%/3#34%)9!1$%352#+$%*($.;(!1 @%L*#*5%352%B!.)!%092#2 H%(6+!%QC-'#'!+5%7#*4+$%3'/!1 @%02#2 *%`%l%d%h%^d/%k%c/_%+9*#* 7#-$!' @\n?- %-*#*$/%0I(K0$(#:!-5%8;'+$092#2 %(98#8' .,%09!3!1 @%0#)- %09'#'%7#/)!%/'#'%',( %0I(K0$(#:!%yH%.;2#2!+5%02#24%0,/$%-)!.,+%7!D#:%g%),:!1 @%?- %-*#*$/%7#/)!+5%L*2 %B!2$!' @%(62 %/'#'%.,+ %*'++4'$H%(52 %/'#'%?-#:J *!.,%*'$+$-$!' H%*,=2#2 %g%G0#0$1C%=47 %7!D#:@\n)4D%7$(#(,%.$!1,H%86%= !'$/$+*$%/6+A(!-%'.#.).,%/9P#+4+,%)9!1$%.$+,=6%/+:,+($%+,.!1 @%L*%*!0(!%78:!%v%+5%-)!.!%L*%-)!.'A)#p#:!%`%8$!'$*$%/9P#-$!' @\n)4D%7$(#(,%.$!1,H%86%= !'$/$+*$%/6+A(!-%'.#.).,%/9P#+4+,%)9!1$%.$+,=6%/+:,+($%+,.!1 @\n)4D%7$(#(,%.$!1,H%86%= !'$/$+*$%/6+A(!-%'.#.).,%/9P#+4+,%)9!1$%.$+,=6%/+:,+($%+,.!1 @%-)#/,-%?' %.6-+%)4D($%*+ 74%352%78:!%v%3'/!1 @\n)4D%7$(#(,%.$!1,H%86%= !'$/$+*$%/6+A(!-%'.#.).,%/9P#+4+,%)9!1$%.$+,=6%/+:,+($%+,.!1 @\n)4D%SfTH%SnT%.$!1,%/9P#-$!' @\n}%l%`%a%vH%86%)4D0A%X%= !'$/$*A(,@%`%bZ%+5H%v%Zz%+5%B!24H%Z|z%*57!%ci%-5%.$R !3!1 @\ns%a%mH%86%)4D0A%X%= !'$/$*A(,\ny%l%ciii%a%vH%v%Zz%+5H%86%)4D%.6-+%)4D($%*+ 74%352\n}%l%w%h%^x%~+%i@j%m_%h%y%a%gH%86%)4D0A%X%= !'$/$*A(,@%86%.;2#2,( * %x%~+%i@j%m%l%SfT@%862)#++5* %8,)#3!1 @\nJ#/( %/4.!%}%^Z|z_\n3 /) %7/)R%a%/91+#0$H%s%a%m\n-9+ :( %>E- '!1!%0I(K0$(#:!%y%^qr_\nB!.),+$Y%.) M#e!.,%86)$%?- %09'#'%>=#'!%352$*$%SgT%bZ%'C)!+5%B(#(,)$@\n09'#'%7#/),+$Y%.) M#e!.,%86)$%?- %09'#'%>=#'!%0I(K0$(#:,( * %SgT~%%'C)!+5%B(#(,)$@\n)61 !.#%S~rTY%86)$%SfT%G!3$*$(#(,)$H%*,(6%>=#'!%SnT%/'#'%?- %09'#'.,%B!' @\n)61 !.#%S~rTY%+#:,=#%SfT%3C0 !' H%*,(6%02#2 *+5%SnT%B!' @\n)61 !.#%S~rTY%]%7#/)!%/'#'%.;2#2!+5%SfT%0,/$%-)!.,+$%01-,: H%SnT%*,'$@\nS~tT%/'#'%0;1 %.,+ * %0,e#:0$7#-*%7C-#)!%SfT%F7#-$!' @%(62 %0A(%.,+ %-48.,%B!2$!' H%-48%.,+ +5%J#/( %*;!39!%/4.!.,%/9P#-$!' @\n(52 * %7) .#.,%0A(%B(#(%.,+ %*C1,%-)!.!-5%*'$+$-$!' H%*,=2#2 %.;2#2!%?7+$%*!24%0;1/A(' .,%0( 347#-$!' @%0,e#:0$7#-*,+$%s%l%i@j%m%/,1-,: @%)9!1$%352#+$%-67$*$!24%J#/( %/4.!%+9*#*%($!1 %s%-;+. 05-$!' @\n?(#( %>E- '!1,+C%L*4%.,+ +5%85.$-,: H%*,=2#2 %/,2 %-)!.,+$%L*4%/4.!-5%/9P#-,: @%(98#8' .,%*!0 !34%>E- '!1!%0;1/A(%-)!.!%347#-$!' @\n)9!1$%3 /)+C%-9) 3 (%.;2#2!%-(%?- %-*#*$/%7#/),( * %cH%dH%jH%w%)92#+%7#/),+$%F7#-$!' @%L*%3 /)%8C7#-4%7) %7!D#:+/ %05-,: @%?!'$*4%*#+,) (92#H%/4R$/$%/4)#/4)$.,%/ ( 0 7#-,: @\n.;2#2!+5( %J#/( %-)!.!%($!1 H%.51%/'#'H%-9) 3 (%3 /)%/'#'%(M#2,+-5%>=#'%-6/#)-%+9*#* !3=1$-$!' @%X%09'#'%>=#'!%352C%34- -5%092#2+4'$@%.;2#2!%?7+$%*!24%/91+#0$.,%.6:=1 !' @%]%L*#*%WA+#N-5%UW#N+A(#N+5%0( 347#-$!' @"
+},
+"ta": {
+"a": "்குதி மவலைரடளபயாஅனறசநஇணெஉீேழஙஒ.ோஎஆ,ொூ{}ஞ:m-()ஏஐஓλ÷c12an×03−=db?HzeTஈ4Lfs5/vr68%q°+79BCt;",
+"s": "D,10 $* \n590 (#4+$ '$=, )#\n!8%/ /#\n$01,%/ /#\n2.);-#\n),+/-( \n!8! !;-#\n!8%/ /#!.+':4#$%'590 \n2-#$ $#\n5,%/1, \n2>%\n73 3#( '2.);-#!. '/$%)#'590 0/ /-)%* *+A\n/#$%0'5B$3+\n:? !. '($%/ /#\n5$);$/ '/%>+\n5B$3+$ '$1.+'6!*9-#\n5B$3+$ '$1. '6!*9-#! !/ /- -$#A\n7? !#'6!*9-#! !'(#-%0)%* *+A'(#-%)#!.+$ '$=, 6 $9-#$ $#'6;? !.='6!*9-#! !)#( A\n2.);- -+/ '/$%)#'590 \n:? !. '2.);-#!.%3 '),+/-( \n2.);-#'/$%)13$#A\n590 (#4+\n2- -)8+0%* '5=, \n!-+5%'),%5+0+'6;! !#\n(#>#'),( /%*#( '/,)*1!'73 3#( '!#4+6 $$#'HYI'2.);-#!. 'C-#! !)#( A\n(#$*%* '!8%/ /#!.+'6%,/ /)#( A\n/#$%0'(4+'($%/ /#!.#-3 '/#$%0'5B$3+A\n(#$*%* '2.)#!B* !.+/ '/-%$ $#'C* *1'($%/ /#!.+0#( ':. .%-)#( A\n(#$*%* '!#4+6 $$#'(G3 4#'2.);-#!. 'C-#! !)#( A\n(#$*%* 'C* *1')%-+!.+0#( '6%,/ /)#( A\n:8 (+013'($%/ /#\n:8 (+013'($%/ /%*%,#6 $#'HYIr'),( /#! !#. K'6* *'590 (#4+A\n!8%/ /#K'5,%E'HXIA\n!8%/ /#K'5,%013')%-+'HXIA\n!8%/ /#K'6;? !. 'C$%, /1, $ $$#'HXIA'!8! !%3 /-%'HaIA\n2.);-#'HYI'2- -)8+0%* ':. .$#A\n/$%)#'590 $'2.);-#!. \n2(+/ /#\n2(+/ /+5 '5,%/1, \n/B$#(13'2.);-#!. ':. .3A'(=*#( 'C-#$ $1* '(#-%)#'(=( /-#( A\nC3! !1!/ '/-%\nC3! !1!'6!, $ $#\n2.)#!B*+'6!, $ $#\n:? !. '2.);-#!. \n$01, A'7/ /B$#'2.);-#!. 'C-#! !)#( A\n:? !.#! !1!5 '590 0/ /- -$#A'C/ /-%/ '/-%/ /$#'C3/ '/1, $ $#E'2(+/ /+5 '5,%/1, ! !)#( A\n(;- -, '2.)#!B* K':? !. '(%!/ '/9,%0')15%/ /#/ '/%>+'HYI'ULA\nHsIK':? !. '!B-#'HXI'$,#!%4$#A':? !. '/#. .%!.#! !13'5%46 $'!B-#'HaI'$,#!%4$#A\nHsIK':? !. '!8! !+5 '5,%/1, ! !)#( A':? !. '!B-#'HLI'$,#!%4$#A\n2(+/ /+'D0 )!( ':? !.#! !1!5 '590 $$#A'2-#$ $'(#4+'6;? !.='(#0*#? !. A\n@$ $$%, )#! '!#>10 \n6;,+'6!, $ $%E':,$ $'7-? !.+! '!8 -#E'@*%0%3 ')=!$ $+'2.! !)#( \n6;, ! !*( K'6;, (- -$ $+'(14 4'(=*='2* *$#'!;>='6!, $ $)#( \n6;, \n!#>10%3 ')10 \n@*%':,/ /#\n75+! !)+0+$ '$- -#\n/%-%$ $#'6%4#$ $#\n70! !#\n6%4#$ $#\n@*%0+'2-! !#\n@*%0+! '!=. \n6;, (- -$ $%* ').+0( \n).+0$ $+'7? !#'6!, $ $#\n75+! !)+0+$ '$- -%E'6;,+'(9$#)1!'74! !)#( A'@*%'C? !='(%!':,$ $#. .$#b\n75+! !)+0+$ '$- -%E'6;,+'(=*%,#6 $#'74! !)#( A'(#$* ':,$ $'7-$ $%* ').+0( 'VE'2-#$ $$%* ').+0( 'W')+! !)#( A'@*%'(? !%31* '(;8 -#( '$- -)#( A\n@*%/9,#! !%0+'70! !%E'(%!! '!#4+6 $'5#,$ $%*%,#6 $#'2$%, )98 8+'(9$#)1!':0, $ $)#( A'6;, '25+01$#A\n2.)#!B*%3 '5#>%'!#>10%3 ')10 ! !#5 '5((1!'),#( '),+'2$+'6!, $ $)#( A\n6;, (- -( \n2$%, )98 \n@*%/9,#! !%\n$9,%01$$#\n@*%0%3 ')=!( \n2*+6;.( 'S\n!1* '2*+'Smh\n!14 4#$ '$( /( 'i\n!#>10%3#. '!1- -#\nC$#)#(%* *+\n!14 4#'C) ).)#'25+!%4$#\n2>#$ $( 'C/ /-%'(14#!%4$#\n6;,%3 '2,#!%* '!14 4#'(=*#( '!;>#( '25+0'(#-%01$#A')10%3 '2,#!%* '2$#'(%!'2$%!(1!'25+!%4$#A\n7.J 5%)/ /#':0, '2>#$ $( E'6;*( '!#4+6 $'2>#$ $( A'2>#$ $( '6;,%3 '2,#!%* '(%!'2$%!(1!'(14#!%4$#E')10%3 '2,#!%* 'P4! !#4+0'(14#)$%* *+A\n!#>10%3 ':. '2!*( \n)9/ /6%*+\n@*%':,/ /#\n6;? !. '!-6 $'@) )B, '7-$ $%*#( '@*%':,/ /#E'(G*( '(? !1$#'C3! '!F8 -1* A\n/*'75+! !)+!.%3 ':,$ $'7-? !.+/ '/$%)#'590 0)#( A'C6 $/ '/#. .%!. '@,='!B- -%* ':. .3b\n/#. .%! !B-#'$9,%01$'75+! !)+0%3 '2*+E'6;.( 'HXIA\nVMD( ':,$ $'7-( 'NULO\nWMD( ':,$ $'7-( 'NULO\n@*%':,/ /#'N`xO\n!1* '2*+!. 'Y\n2$%, )98 'j'NcdO\n(#$*%* '@*%'C>#/ /)#( A\n(#$*%* '7,#').+0? !.+0#( '!#>10%* '7,8 -#':,$ $'7-? !.%* ')+! !)#( A\n).+0( 'VE').+0( 'WM! !#'(=*='7,#! !')=8 -#( A\n76 $'75+! !)+! !#'P4 !3)='2.);-#':. .$#A')=4F3 4+$ '$=, 6 $9-#! !)#( A\n76 $! '!#>10 ! !#'P4 !3)='2.);-#':. .$#A')=4F3 4+$ '$=, 6 $9-#! !)#( A\n76 $':,$ $'5#,( 'P4 !3)=':. .$#A')=4F3 4+$ '$=-)#( A\n$9,%01$'75+! !)+0+0#( '2.! !)#( A\n!14 4%* '@*%0%3 ')=!( \n2*+'!#>10 ! !#'(=* 'C) ).)#'$G,( '59* !%4$#\n$9,%01$'75+! !)+0%3 '2$%, )98 8+! '!8 -4%$* \n(G-%0'!#>10%3 ':,$ $'5#,? !. \n/*'75+! !)+!.%3 '7,8 -#':,$ $'7-? !.%*%,#6 $#'24+')9/ /6%*+0%* '@*%0%3 ')=!$ $+! '!8 -4%0)#( A\n2*+'5,%01!! '!#>10%3 ')10%* '6%4 /$%* *+A'!G-#$* '6;.( 'eE'2$1)$#'(#3+$ '$%,#$ $( E':. '2!*( '`MQ'C/ /-%5 '51, 6 $#. .$#'C3! '!8 -4%0)#( A\nR, '75+! !)+0%3 'C8 '2>%6 $#)%- -$#A'$9,%6 $'75+! !)+!.%3 '2*+!.+'2.6 $#E'2)4 4+! '!F8 -#'2$3 '2$%, )98 8+! '!8 -4%0)#( A\n6;,+'25+! !1(* '2$%, )98 8+'(14 4)#( A':,$ $'5#,? !.+! '!8 -#E'2)4 4+! '!F8 -#'@*%0%3 ')=!$ $+! '!8 -4%0)#( A\n2$%!'2$%, )98 '!F8 -'75+! !)+! !#'(14#!%4;, !. A'(#$* ':,$ $'7-( K\n!#>10%* '73 3#( '!;>='7,#! !#( \n)10 ! !#'73 3#( '2,#!%* '7,#! !#( \n2$='7-$ $%* '7,#! !#( \n(%3 3*+/ '/1, $ $']'k'!>%$ $#'7-%0+! '!=- !%4;, !. A'2$#'C) ).)#'$F*+)%* '7,#6 $$#'NLOb\n2!*(13'!#>10%* E')10 ! !#'(=* '2*+'59* *#( '$G,( K\n!#4+)#\n2$%!( \n2$='2.)#\n]'UL'2!*! '!#>10%* '2*+')10 ! !#'[Aw'UL'(=*='59* !%4$#A'p'UL'2!*! '!#>10%* 'C) ).)#'(=*='59* *#( 'NULOb\n2$%!'2$%, )98 '75+! !)+0#-3 '@/ /%- -1* E'!#4+6 $'2$%, )98 '75+! !)+0%3 '2*+!. K\n6;.(13)+\n!#4#!%0)+\n5('6;.(13)+\nlVW'cd'75+! !)+'pq'UL'6;.'2*+!.+':8 -1! !#!%4$#A'ql'UL'6;.'2*+!.+':8 -1! !#( '75+! !)+0%3 '2$%, )98 'C3 3'NcdOb\n2$%, )98 8+'(9$#)1!':0, $ $#!%4;, !. A'(%!! '!#4+6 $':,$ $'5#,$ $#! !#/ '/%4!#'2-#$ $)+'),#)$#K\n2$3 '2$%, )98 8%3 'WE']E'h'(-? !%* \n2$3 '2$%, )98 8%3 ']E'lE'v'(-? !%* \n)=4#'C6 $'2$%, )98 8%*#( '7* *+\n@,#'(G-%0'!#>10%3 '(%!! '!#4+6 $':,$ $'5#,( 'Vh['cdA'2-#$ $$#'C6 $'2$%, )98 8%* '),#( 'NcdOb\n@*%0%3 ')=!( ')9/ /6%*+0+5 '51, 6 $$#A')9/ /(13%0+/ '/-%! !)#( K'5%)/ /#$ '$( /$ $%3 '(#3+'!14 4%3 ')9/ /6%*+0+! '!1- -#!%4$#A'@,#'5%4#'!B-#'2,+'-%!%,%A\n2.)#!B* '6>#)%)%- -$#A'@) )B, '2.);-#( '!14 4#$ '$( /$ $%3 '6;.(1!'7,#! !E'2$3 '5#>%0+5 '5,%01!! '!#>10%3 ')10 ! !#5 '5((1!'6!, $ $)#( A\n76 $5 '590 (#4+0%* '6;, '25+01$#A'6;*':,#/ /9,#! !%0%* E').+6 $'/,/ /%3 '(%!! '!;>13'/!#$%0%* '2$3 '(- -$ $+/ '/-%! !)#( A'2$#)='!14 4#$ '$( /$ $%3 '6;.( 'iA\n!14 4%3 ')9/ /6%*+'NtyO\n!14 4#$ '$( /$ $%3 '6;.( 'i'NULO\n(#$*%* '2.)#!B*+/ '/-%$ $#'($%/ /+':. .%-)#( A\n73 3#( '5,%0%* *+A')9/ /(13%0%* '2,#!%*#. .'C8 8+! '!8 -#E'2? !%,#6 $#'!B-#!.+'C8 8)#( K'7,8 -#'!B-#!. '@,#'-%!%,%A\n73 3#( '5,%0%* *+A'7.J 5%)/ /#! '!B-#'2.)#!B*+$ '$F-#( '7-$ $%* '/-%! !)#( K'/$ $#5 '5%4#'!B-#!. 'V'ULA\n5#>%'73 3#( ')10 ! !#5 '5((1!'7* *+A'7.J 5%)/ /#':,#/ /9,#! !%0%* '/1, ! !)#( A\nR, '75+! !)+0+$ '$=, 6 $9-#$ $#E'2$3 '7,8 -#':,$ $'7-? !.+! '!8 -4%0)#( A'@) )F3 4%*#( ').+0( ')+$ $#E'6;*':,#/ /9,#! !%0%* '2.)#!B*+/ '/-%! !)#( A'!#4+6 $$#'Q6 $#'75+! !)+!.#-3 '(;8 -#( '590 0)#( A'R, ':,$ $'7-$ $%*%,#6 $#'2-#$ $$#'),+'2,+'2*+E'D!)='2- -)8+'S'_'W'Z'NWMD( '^'VMD( O'C3! '!8! !%-#!%4$#A\n@,#'!#>10+$ '$=, 6 $9-#$ $#E'2$='75+! !)+01* '2$3 '7,8 -#':,$ $'7-? !.+! '!8 -4%0)#( A'@) )F3 4%*#( ').+0( ')+$ $#E'6;*':,#/ /9,#! !%0%* '2.)#!B*+/ '/-%! !)#( A'Q6 $#'!#>10 !.#-3#( '590 0)#( A'2- -)8+'e'_'NWMD( '^']'Z'VMD( O'T'W'C3! '!8! !%-#!%4$#A\n$9,%01$$#':- /-'@) )B, '75+! !)+0%3 '7,8 -#':,$ $'7-? !.+0#( '!8 -4%0)#( A'@) )F3 4%*#( ').+0( ')+$ $#E'6;*':,#/ /9,#! !%0%* '2.)#!B*+/ '/-%! !)#( A'2- -)8+'S'_'W'Z'NWMD( '^'VMD( O'C3! '!8! !%-#!%4$#A\n(%!! '!#4+6 $'2$%, )98 8%* '$F-? !%'(9$#)1!':0, $ $)#( A'@) )B, ':,$ $'5#,$ $%*#( '2$3 '2$%, )98 'jMQ0#( E'!#>10%* 'C$ $3+'!1* '2*+!. 'Y'2-? !#!%3 43'C3 /$+0#( 'C>#$)#( A'(%!! '!#4+6 $'5#,$ $%* '@3 4#A'6;,%3 '2,#!%* '!14 4#'25+0'(#-%01$#E')10%* '(%!'2$%!(1!'25+!%4$#E'D!)='Y'C/ /B$#( '@4 4+'C8 A\n!B-#'5#>%')>%0=0#( ':? !. '/#. .%!.#! !#'(%!'2,#!%*#( '59* *#(14#'7,#'7.J 5%)/ /#').+0? !.+'7>#! !)#( A'R, '2$%, )%3 '6=,( 'fM7* '2*+'R, '2*+6;.( 'S'(#3 3=4#!%4$#A\n!B-#'5#>%')>%0=0#( ':? !. '/#. .%!.#! !#'(%!'2,#!%*#( '59* *#(14#'7,#'7.J 5%)/ /#').+0? !.+'7>#! !)#( A\n!B-#'5#>%')>%0=0#( ':? !. '/#. .%!.#! !#'(%!'2,#!%*#( '59* *#(14#'7,#'7.J 5%)/ /#').+0? !.+'7>#! !)#( A'/%4!#'2$#'/#. .%! !B- -+5 '56 $%! !#( '7-$ $%* '6=,( 'fMQ/ '/-%! !)#( A\n!B-#'5#>%')>%0=0#( ':? !. '/#. .%!.#! !#'(%!'2,#!%*#( '59* *#(14#'7,#'7.J 5%)/ /#').+0? !.+'7>#! !)#( A\n!B-#'HXIE'HaI')>%0='59* !%4$#A\nn'_'S'T'fE':? !. '!B- -%3 'C6 $/ '/#. .%! !#( A'S'ULM7*#( 'f'LkM7*#( '7,#6 $1* E'Lmk'/94'V[MD* '/9,#! !)#( A\ne'T'`E':? !. '!B- -%3 'C6 $/ '/#. .%! !#( \nj'_'V[[['T'fE'f'LkM7* E':? !. '!B-#'/#. .%! !B- -+5 '56 $%! !#( '7-$ $%* \nn'_'h'Z'Ni'u'[A]'`O'Z'j'T'YE':? !. '!B- -%3 'C6 $/ '/#. .%! !#( A':? !. '!#>10 ! !#'i'u'[A]'`'_'HXIA'(;- -,%* '(14 4)#( A\n@*%0%3 ')=!( 'n'NLmkO\n(#3+$ '$%,#$ $( 'T'2!*( E'e'T'`\n$9,%01$'75+! !)+0%3 '2$%, )98 'j'NcdO\n).+0? !. K'2$%!/- 5(1!'(%!':,$ $'7-$ $%*%,#6 $#'HYI'UL'$. .%'7,#6 $;, !. A\n:,$ $'5#,? !. K'2$%!/- 5(1!'(%!':,$ $'2$%, )98 8%*%,#6 $#'HYIr'$. .%'7,#6 $;, !. A\n2.);-#'HoIK'6;? !. '$=, 6 $9-#$ $$#'HXIE'D31* '@*%'HaI'7* '(%!':,$ $#. .$#A\n2.);-#'HoIK'D0 )!( 'HXI'!1- -%0$#E'D31* '2- -)8+0%* 'HaI':. .$#A\n2.);-#'HoIK'76 $5 '5#,$ $%* '!#>10%* 'HXI'!1* '2*+!. '2-? !#( E'HaI'2* *A\nHzI'7* E':*, '!14 4#! !13'/1-6G* '5G$ $%,( 'HXI'$,#!%4$#A'6;,%3 '(=*#. .'!14 4#'g,(13$#{'g,! '!14 4%* '@*%'54 4#')=!(1!5 '59* *#( A\n)10 ! !#5 '54 4#'(=*#. .'!14 4#( '2*+0#-3 '25+!%4$#E'D!)='!#>10 ':8 (+0+)%-'6;.(13$#'/B* '590* /-#!%4$#A'/1-6G* !. 'e'_'[A]'`'C3! '!F. !%3 43A'7,8 -#':,$ $'7-? !.+'C-#$ $1* E'@*%0%3 ')=!$ $%*%,#6 $#'e'6;? !%)%-#( A\nC* *1'75+! !)+!.#( '@,='!14 4%* '@*%! !%3 43E'D!)='2)4 4%3 '2*+!. '@,=')=!$ $%* '59* !%3 43A'(9$#)1!'2$%,#( '75+! !)+'6;.(13'2*+0+':8 -1! !#!%4$#A\n7,#'(#3+!.#( '$%46 $'!#>10 '$3 '(%!! '!#4+6 $'5#,$ $%3 'VE'WE']E'h'(-? !#5 '5#,? !.+$ '$,#( A'@,#'(#3+0+'(G-%31* '7,- -+'(-? !#!. '6;? !#( A'2$31* $13 '!%.1,%39- -#( '/#* *1? !#>*#( ')=4#/- -#'@*%! !%3 43A\n!#>10%*#. .'@*%'2*+0%*%,#6 $#E'5#),%*#( '$%46 $'(#3+0%*#( 'P4 /-#( '7>/ /#!.#-3 '@*%':,/ /#'!8! !%-/ /-#!%4$#A'C6 $':,$ $'7-(#( '!+01* ')+! !/ /-)%* *+A'!#>10 ':8 (+0+)%-'2!*(1!'),+0/ /- -#. .$#A'76 $'@,='!B/ /%*%,#6 $#'78+0(%3 4%'70? !#( A"
+},
+"bn": {
+"a": "াের ন্কিলবযুপসত়।দোমগটজশখআএচথছঙইডহধঠীঅওণূউভষংঁ,{}ৈঘ:m()ফλ÷c12-an×03ৃৎ−=db?HzeT4Lfs.5/vr68%",
+"s": "H%'+!NJ\n+',+D #)($.#G('N \nH%-5 %\n.'#/'0-0)\n.#)5 .\n*!:>)0'#\n6J% \nH%-5 %$>KC1 %'0$(#-%\n.#+#'0G\n, > B$(#-%\n5-@-%\n=:%I$(4%4$. F$*!: $D,1%)2\n%0-%$.#G('N \n;.% #$5 %\n90(# $0'#-7)\n.#G('N #$. 0 $(.)$(#-%\n.#G('N #$. 0 $(.)$D,1!@!2\n=: %!$(.)$(# $6!*$% 2$Z* Z*$%)#'+ >%$(#!$%)8!$(.)$(#-%2\n. F$*):-%\n;.% #$. F!#$*!:>)0'#\n. F$*!: $D,1!@!2\n+',+D #)(\n/ #J)0!$,46$(#-%\n9!N$/ #)$/# %\n.-#4$. *'* $8-C1!$;#I$H%'00$RcS7)$. F$%)%2\n;6!$H%-5 %6-*)$.K#J$(#-%2\n%0-%$*-( %4$5 %$%),1!$%0-%$.#G('N 2\n;6!$/'(!*$.C1!$/+$5 %$*):-%2\n;6!$H%'00$0)%7)$. F$%)%2\n;6!$/+$L0'0#$.K#J$(#-%2\n.'#(g0$5 %\n.'#(g0$5 %!#$RcS}a=#$5E',!V$M *4$+',+D #)($( 82\nH%-5 %V$F)(Q$RbS2\nH%-5 %V$/F)($L0'0#$RbS2\nH%-5 %V$;.%)$M!+!@)*!%$RbS2$D)/ +$(#*!$D,1$RlS2\n. F$RcS$/ #J)0!$LF!@!2\n*!: $. F\n+',+/'? \n+',+/'? $, > B$(#-%\n,?!N'7$. F$D,1!@!2$;#I$%)*!$Z*$M *4$D+!2\n;5 #$8%',$.C1!$3)%\n;5 #$8%',$/#),1!$3)%\n/'(!*$/# %\n;.% #$. F\n.'#/'0-02$=+ #$. F$%)%2\n;.% #$8%',$(#!$3!I,1 $D*42$(GM +!$.C10!$D,1$3!:-%Q$0 #.#$+',+/'? $, > B$(#-%2\n5)7 #$/'(!*V$;.% #$/+>!,1!$+C1$. F!#$0'#-7)$RcS$^W2\nR~qSV$;.% #$#!: $3!,1$RbS2$;.% #$+)%'3-6-*4#$/!# $#!: $3!,1$RlS2\nR~qSV$;.% #$D)/ +$;+ #$3!:-%2$;.% #$#!: $3!,1$RWS2\n.'#/'0-0)#$( 8$*', +$;.% #$8%',$(#!@!2$.#!#$+ #$%)8!$>!N'7 $(#-%2\nH%-% 3$%*\n8*$/# %Q$84# *4$9+'3!#$/'? %$:-P8-%Q$9+'3!#$+!6$5 .-%\n8*. 0'#V$8*!#$0*$+3* 0!$L.#!$+ $%)>!$/# %\n8*\n%*!#$5-:\n9+'3!#$84#\n/-#9* ( $+ 8 %\nE#!$? 5 %\n> *-$(#-%\n+%'E$(#-%\n9+'3$+%'E\n9+'3$> *-\n8*!#$0*!$+*,1\n+*,1$=: %!$;%-%\n/-#9* ( $+ 8),1!$8*$EG#!$EG#!$% 5 %2$9+'3$(4? ,1$/+>!,1!$84# *4m\n/-#9* ( $+ 8),1!$8*$L.#$?!(!$% 5 %2$.'#?5$84# *4$/'? %!$+*,1$_$;#$.#!#7)0!$+*,1$`$* 6 %2$9+'3$('NGJ$D*!$;+ #$+ 8 %2\n* LC/'.)( #$> *-$(#!$/+>!,1!$%)>-$/-#$?!(!$(5'. A'($EG#!$EG#!$+ C1 %2$8*$=(B$8 ,16 ,1$? (!2\n/'(!*7)$/# %$,0('NJ$% $0 #$9K%',$%*!#$5-:!#$/5 %$D,12\n8*!#$0*\n(5'. A'(\n/'.)( #\nH8 % \n9+'3!#$+!6\n0#A'63T#'U',$[\n/)()$0#A'6$[xr\n+ ,1-/'05'M$s\n%*!#$M)0#!$3!: %\n()@-B$%,1\n+ 0 /$(07 $%C1!\n> .$(GM +!$+3* ,1\n8*!#$( @!$+ 0 /$L.#a%)>!$%C10!$. #!$% 2$5-:!#$( @!$0 $/+>!,1!$+!9)$%C1!2\n64* .)$5 %!$+!9)$> .Q$%G*$5 %!$(52$> .$8*!#$( @!$/+>!,1!$+!9)$+3* ,1Q$5-:!#$( @!$.'# ,1$+3* ,1$% 2\n%*!#$M)0#!#$.'#/'?\n0 .5 0'# \n9+'3!#$84#\n;.%)$,!/+$/'? %$.!#),1!@!%$/!: %!$9+'3!#$84#Q$Lh/$('NGJ$D,1$% $E#!2\n(,1!(7)$/-#9* ( #$84# *4$/'? %$*):-%2$(4%$+)%'3-6-*4$=($#!: ,1$;@!m\n( 7 $#!: 7)$H8 % $/-#9* ( #$0#A'6Q$3T#'U',$RbS2\n_5$84# *4$/'? %$X^WY\n`,1$84# *4$/'? %$X^WY\n9+'3!#$84#$Xk~BY\n/)()$0#A'6$c\n(5'. A'($t$XnoY\n;6!$9+'3$0T#)$(#-%2\n;6!$3-7)$+*,1B$%*!#$3-7)$84# *4$/'? %!$* 6 %2\n+*,1$_$H+9',B$+*,1$`a=#$L.#!$? (+!2\n=B$/-#9* ( #$. F$;6!B$;@!2$H%',$=(7)$+!@!$%)%2\n=B$%*!#$. F$;6!B$;@!2$H%',$=(7)$+!@!$%)%2\n=B$84# *4$/-#7)$;6!B$;@!2$H%',$=(7)$:-P8-%2\nH8 % $/-#9* ( 7)I$5 .-%2\n+ 0 /!$9+'3!#$+!6\n0#A'6$%*!#$L.#!$(0$3K#$, ,1\nH8 % $/-#9* ( #$(5'. A'($%)#'J,1\n+%'E$%*!#$84# *4$/-#\n(,1!(7)$/-#9* ( #$3-7)$84# *4$/'? %$?!(!$U#!#$0 .5 0'# ,1$9+'3!#$+!6$+!#$(#-%2\n0#A'6$F)($%*!#$5-:!$? 5!$% 2$+ C10)$3T#'U',$pQ$H#'? h$.'# %'0$/O94E%Q$M)0#!#$.'#/'?$ka=#$L.#$(GM +!$%)#'M#$(#!$0 $+!#$(#-%2\n=(7)$/-#9* ( #$/O:', $5-@!$6!@!2$8 % $/-#9* ( #$0#A'6$5 .-%$=+O$0 $3),1!$=#$(5'. A'($+!#$(#-%2\n8*$/'?)#$#!:!$(5'. A'($+3* %2$84# *4$/-#6-*4$:-P8-%$=+O$0 $3),1!$9+'3!#$+!6$+!#$(#-%2\n;.%)$+!9)$(5'. A'(!#$/-#9* ( $%)*!%2$.'#?5$84# *4$/'? %7)$D+!V\n%*!#$;#I$%)>!\n5-:!#$;#I$( @!\n=(B$/'? %!\n;.%)$+)3',-h$>5( 0!$3!:*!%$;#$f$u$.#!$5!U!#$C ($9-%*!%2$0 $(0$3K#!$@)*$XWYm\n>IC1 $%*!$0#A'6$5-:!#$L.#!$, ,1V\n(5$3K#\n+!9)$3K#\n=(B$3K#\nf$^W$>IC1 $%*!$0#A'6$5-:!#$ev~9$^W$L.#!$, ,12${$^W$>IC1 $%*!$(0$L.#!$, +!$X^WYm\n+!9)$(5'. A'(!#$/-#9* ( #$0-*% ,1$(5$(5'. A'(!#$/-#9* ( #$0#A'6V\n+!9)$*5'+ \n@47\n/5 %$*5'+ \nw_`$noa=#$/-#9* ( ${|$^W$*5'+ $0#A'6$0T#)$(#!2$,!$/-#9* ( #$0#A'6$|w$^W$*5'+ $0 #$(5'. A'($(0$XnoYm\n;.%)$(5'. A'($EG#!$EG#!$+ C1 *!%2$/+>!,1!$%)>-$84# *4$/-#!#$.#!$.#!#6-*4$;/!V\n0 #$(5'. A'(!#$`Q$f$I$r$6-J!\n0 #$(5'. A'(!#$fQ$w$I$~7$6-J!\n;#$(4%4$(5'. A'(!$%,1\n=(7)$+%'E$%*!#$/+>!,1!$%)>-$84# *4$/-#$_re$no2$.#!#7)$(4%$(5'. A'(!$XnoYm\n9+'3!#$+!6$0 .5 0'# #$L.#$%)#'M#$(#!2$? #'545)7 #$.C1-%V$* *$/'05'M!#$.'# %'0$+ 0 /!#$0 .5 0'# $3!: ,12$=(7)$@47$3 6$;E$C)6'#)2\n/'(!*7)$/#!$6!@!2$=#$9K%',$F)($%*!#$5-:!#$/5 %!$;%-%Q$, 0!$.'#0)7)$. FB$+ ,1-/'05'M!#$3T#'U',$D,12\n=B$+',+D #)(!$8*$/'?)#$? (!2$%G*$+)+#'E(!$0 #$0*$.C1-%Q$+ P( $.gN'F!#$/+>!,1!$%)>!#$HO9!2$/!7)B$+ ,1-/'05'M!#$3T#'U',$s2\n+ 0 /!#$0 .5 0'# $X~°~CY\n+ ,1-/'05'M!#$3T#'U',$s$X^WY\n;6!$/'(!*$.C1!$5 %$*):-%2\n=:%I$F)($D,1%)2$? #'545)7 #!$/+>!,1!$( @!#$/O:', 7)$:-P8!$/!: %$?!(!$3 6$6-%-%V$3-7)$3 6!$=($C)6'#)2\n=:%I$F)($D,1%)2$64* .)$#!: $,!: %!$/'(!*!$5!*!$/!: %!$.C1-%V$397)$@47$3 6!$_$^W2\n9K%',$=:%I$5-:!#$/5 %$%,12$64* .)$+)+#'E(!$3!:-%2\n=(7)$/-#9* ( $+!@!$0 #$3-7)$84# *4$/'? %$:-P8-%2$.'#0)7)0!$=(7)$+*,1$* 6 %$=+O$%G*$+)+#'E(!$/'(!*$.C1-%2$H%'00$. P>7)$/-#9* ( $3),1!$;+ #$(#-%2$=($84# *4$/'? %$?!(!$.#!#7)$.#',%'0$;E$0#A'6Q$0 B$/ #J)$[$j$`$d$X`,1$i$_5Y$D)/ +$(#!2\n=(7)$%*$+!@!$=(B$/-#9* ( $3),1!$0 #$3-7)$84# *4$/'? %$:-P8-%2$.'#0)7)0!$=(7)$+*,1$* 6 %$=+O$%G*$+)+#'E(!$/'(!*$.C1-%2$. P>7)$%*$3),1!B$(#-%2$/ #J)$p$j$X`,1$i$f$d$_5Y$]$`$D)/ +$(#!2\nH8 % 7)$/D$.'#0)7)$/-#9* ( #$3-7)$84# *4$/'? %$:-P8-%2$.'#0)7)0!$=(7)$+*,1$* 6 %$=+O$%G*$+)+#'E(!$/'(!*$.C1-%2$/ #J)$[$j$`$d$X`,1$i$_5Y$D)/ +$(#!2\n/+>!,1!$(5$(5'. A'($?!(!$9-#-$(#!$EG#!$EG#!$+ C1 %2$.'#0)7)$84# *4$/-#!$0 #$(5'. A'($t$=+O$%*!$(06-*)$/)()$0#A'6$c$E#!$0 $*):-%2$/+>!,1!$%)>-$/-#!$=(7)2$8*!#$( @!$+ 0 /$%C10!$. #!$% $;#$5-:!$/+>!,1!$+!9)$%C1!Q$0 B$c$/+$/5,1$+)84C12\n3-7)$64* .)$+*,1$7 %-%$, 0!$#!: 7)$9K%',$3),1!$=+O$;.% #$+)%'3-6-*4#$/+>!,1!$( @$3),1!$, ,12$=(7)$(5'.%!#$/5,1$qa0!$0#A'6$=($0#A'63T#'U',$[$=64,12\n3-7)$64* .)$+*,1$7 %-%$, 0!$#!: 7)$9K%',$3),1!$=+O$;.% #$+)%'3-6-*4#$/+>!,1!$( @$3),1!$, ,12\n3-7)$64* .)$+*,1$7 %-%$, 0!$#!: 7)$9K%',$3),1!$=+O$;.% #$+)%'3-6-*4#$/+>!,1!$( @$3),1!$, ,12$0 #.#$#!: 7)$,!: %!$( 7 $#!: ,1$5!*!$/!: %( #$/5,1$q$.C1-%2\n3-7)$64* .)$+*,1$7 %-%$, 0!$#!: 7)$9K%',$3),1!$=+O$;.% #$+)%'3-6-*4#$/+>!,1!$( @$3),1!$, ,12\n#!: 7)$RbS$I$RlS$3),1!$, ,12\ny$j$[$]$qQ$;.% #$#!: #$,!(4%4$+)%'3-#$8%',2$[$^Wa=$;#$q$Wua=$? (*!$Wxu$.!0!$_e$3),1!$6-J$(#-%2\np$]$kQ$;.% #$#!: #$,!(4%4$+)%'3-#$8%',\nt$j$_eee$]$qQ$q$Wua=Q$;.% #$#!: $,!: %!$( 7 $#!: ,1$5!*!\ny$j$r$d$Xs$~+$evf$kY$d$t$]$cQ$;.% #$#!: #$,!(4%4$+)%'3-#$8%',2$;.% #$%*!#$8%',$s$~+$evf$k$j$RbS2$5)7 #!$%)%2\n9+'3!#$+!6$y$XWxuY\n.'# %'0$/O94E%$]$.'#/'?Q$p$]$k\nH8 % $/-#9* ( #$(5'. A'($t$XnoY\n+*,1V$/+>!,1!$+!9)$;.%)$/+>!,1!$84# *4$/'? %$?!(!$RcS$^W$3K#!$@)*!%2\n84# *4$/-#V$/+>!,1!$+!9)$;.%)$/+>!,1!$84# *4$(5'. A'($?!(!$RcS}$3K#!$@)*!%2\n. F$RzSV$;.%)$RbS$+!@!@!%Q$()%'0-$9+'3$/+>!,1!$84# *4$RlSa=2\n. F$RzSV$*', +!$@)*$RbSQ$()%'0-$/ #J)0!$;@!$RlS2\n. F$RzSV$=B$/-#!$%*!$RbS7)$/)()$0#A'6$E#!Q$RlS7)$%,12\nR~tSa=$9-N'($+ 0 /!#$. F',+B,1!#$/K0'#$3!,1$RbS2$8*!#$L.#!#$+ 0 /$;#'3'#Q$;#$;#'3'#$+ 0 /!$9+'3$/ 5 %',$3'#-0$>*!2\n5-:!#$F)($L.#!#$+ 0 /I$0#A'6!#$/A'6!$%C1!Q$0 B$%*7)$;/*!#$>!,1!$*5'+ #$504$;>#J$(#!2$. F',+B,1!$p$j$evf$k$E# $D,12$3-7)$84# *4$/'? %$%)*!$9+'3!#$+!6!#$D)/ +$?!(!$p$+ 3$, ,12\n/+$/-#9* ( $=(B$+ 0 /!$+ 8!Q$0 B$0 3!#$0#A'6$=(B$+!6!$>*!2$,!$/-#9* ( $EG#!$( P.!$0 #$0#A'6$*5'+ 2\n3-B$.'# %'0$:4* $%*$0 #$/+>!,1!$%)>-$/-#!#$_Q$`Q$fQ$r$6-J$/-#$3!,12$=($.'# %'0$+%'E$(#*!$84C16-*4$+ 3$, ,12$0 B$('*', #)%!7$I$+ P9)#$9+'3$;* 3 2\n%*!#$9+'30#A'6$?!(!$9+'3!#$84#$D)/ +$(# $D,1Q$3!,1 *!$I$:4* $.'# %'0!$('N,1$E#!2$(4%4$84# *4$/'? %$D 0!$+/ %4$%,12$%*7)$;/*!#$>!,1!$>IC1 $;P( 2$=B$=(7)$Z B*$?!(!B$HZ* B%!$>*!2"
+},
+"ar": {
+"a": "ا لويرمتندةبقعأكهفسحطج.خصضءىشّغ،ًزذإث{}:m()λ÷c؟aُِn×03−12ظ=dئbآHzeT4Lfs5/vr68%qٍ°+79BCt",
+"s": " 4)1? 3\n)7'-,!/(#%,\n)$.@/\n72@D\n.S4\n '4(\n 54-\nG-@)! #)$./ )\n #) #%\n)5.@.\n(45\n# !)$7+!.' = )!(47#,!-/+8\n)7'-,!7+%+,\n.%()1\n*4-,! #960! #(`$%,\n *49!$'.,! #)7'-,\n*T49)!$'.,! #)7'-,8\n)/E@'! #*49!2* 8!5+@+! #*) `7!$ *492 !%+$%C 8\n47@#! #.' =,\n #'4(! #-% *%!#.' = )1\n4T7@#)! #.' =,8\n #)7'-,\n0;3!F#>! #7+$#\n0D#! #:3! #09%'\n #.' = )! #()-.%,!/#>! #0.#J!HUIB!($D/,!/#>! #(+>!1#28\n07-!/*! #)$./ )!0$#C 8\n)7'-,!7+%+,!-.%(!(93%,!7+%+,8\n .'0! #)+'%7!$0+9#!1#! #.%(!0$#C 8\n9E!G# G!.' = )!/#>! #0.#!0$#C 8\n01(#!1#! #F7 - )!0$#C 8\n #.%(,! #5.%.%,\n;(*!HUIq!(*! #.%(,! #5.%.%,J!/(#!(9-'%!7%+8\n #)$./J!:5%5B!HRI8\n #)$./J! #7$ -!2$!HRI8\n #)$./J!)$./)!HRI8!$ #54 -!%/6%!HaI8\n #.' =,!HUI!3%! #7+$#8\n #.' = )! #(47#,\n #)'1%-\n 35:! #)'1%-\n #.' = )!1 3%,8!$ #(D%+!(*2 !%54@*! #*)%7,8\n .'02!#%\n5'@12 !#%\n5'@1! #(46',\n.' = )1\n7 2D8!9E! #.' = )! #b*8\n)(!E#1!#18! *]'!1%3!)T.'0! #.%(,B!G(! 35:! #)'1%-8\n #(46',! #()'%,J!01-'!960!#1!3%! #.' =,!HUI!PK8\nHrIJ!961!%/6%!HRI8!$03;#!96!/-'!*. 61!%/6%!HaI8\nHrIJ!' 7/!54 -18!961!%/6%!HKI8\n72@D! #(9)-'! #)'1%-!#18!7'@-!E#1!-*341!3%! #(',! #. +(,8\n0*-$-! #'*%*\n5'@1! #( =B!$7+!($ ;/! #:$)! #.$%B!$.S4!4'/,! #:$)\n9D *! #( =J!5'@12!F#>!0/#>!0$!043#!#)A%%'!(4)$>! #( =\n #( =\n3$2,! #0*-$-\n?+,! #:$)\n 6'.! #?$1,\n0$.32 !-%+1\n)?A%#\nF%. 3\n1)(! #:$)\nF4( /! #:$)\n;/! #5#.,!/*+! #( =\n *.#! #5#.,!F#>!2* \n 6'.! #?$1,!$0*D#! #( =!--6=8!0%*!%1$*! #:$)!0.$>Q\n 6'.! #?$1,!$0*D#! #( =!(*! #0/#>8!;/! #5#.,!Z!/*+!0$#!($;/!.$%!$ #5#.,![!/*+! #($;/! #) #%8! 6'.!(7++C !/*+( !%;/3! #:$)8\n?A@#!(1-@'! #:$)!$ '3/! #)'++!--6=!(*!093;!*A(,8!%-.>! #( =!3%!(1 *28\n5'@1! #(46',!5)>!%:-5!:3'2 !-(4)$>!3$2,! #0*-$-8\n(4)$>! #( =\n #)'++\n(1-@'!:$)\n(72$#,\n4'/,! #:$)\n6$#! #($7,!N\n'-/! #($7,!Nlg\n/($+! #2$ =!h\n0]2'!+ 9#! #0*-$-\n# !?%=\n(.+ '!5'1,! #2$ =\n)A%@'! #;A6\n# !%4)6%/! #2$ =!0*!%)5'1!:/$+C !$2-$6C !/*+! #( =8!$)1$*!5'1)2!01-'!( !%(1*!.'-! #3$2,8\n #$'+%!;A6!(')3/!$ #0D'.!(*93;8!%)A%'! #;A6!01G'!( !%(1*!/*+! #( =B!$# !%1 +!%)A%'!.'-! #3$2,8\n #/';! #+ 9#%!##0*-$-\n+'7,! #5' ',\n?+,! #:$)\n?+,! #:$)!/*+!1#!($;/!('')!-2B!#(:+'!# !%;/38\n47@#!($ ;/! #:$)! #.$%!#/+,!?$1 )8!0%! #*. 6!)./!/#>!96!$ 5+Q\n #96! #().6/!2$!($7,! #?$1,! #(72$#,B!$6$#2 !HRI8\n #($;/! #.$%! #0$#!LPKM\n #($;/! #.$%! #G *%!LPKM\n?+,! #:$)!L_xM\n0'- /! #($7,!U\n #)'++!i!LcdM\n0:+'!:$)C !0$#C 8\n;/! #5#.)%*!/#>! #0*-$-!0$#C B!/*+! #($;/%*! #.$%%*8\n%7-!0*!)1$*! #5#.,!Z!3$.! #5#.,![8\n#+%1!.' =,!#2E2! #?$1,8! 9)'!?$1,!09'>8\n#+%1!.' =,!#2E ! #0*-$-8! 9)'!0*-$-C !b9'8\n#+%1!2E2! #*A(,! #.$%,8! -5G!/*!*A(,!09'>8\n.S4! #?$1,! #(72$#,!0%;C 8\n4'/,! #:$)!3%! #2$ =\nF#>!0%!5+!)()+! #($7,!3$.! #0*-$-\nF%7 +!)'++!?$1,!(72$#,\n #*A( )! #.$%,!#0*-$-!(A#.\n0$7+!4'/,! #:$)!/*+!+'7,!5' ',! #A'3,!(*! #($;/%*! #.$%%*!#/+,!?$1 )!'* *,8\n# !))$.3! #($7,!/*+!3$2,! #0*-$-!)( (C 8! 1)?3!1%3!%/)(+! #6$#! #F; 3%!eB!$2$!):5%5! #*2 %,B!/#>! #/';! #+ 9#%!_8\n3.+)!F5+>! #?$1 )!'.(2 8!.S4!($7 )! #?$1 )! #(/'$3,!$ 4)/(#2 !#F%7 +!)'++2 8\n0-.S! #( =!G -)C !$A%@'! #)'++8!7+! #*A( )! #.$%,!$ 4)/(#2 !#F%7 +!4'/,! #:$)8\n)*).#!F#>!?$1,!)'++2 !0/#>8!4%1$*! #($;/! #.$%! #0$#J\n0-/+!F#>!043#! #0*-$-\n0.'-!F#>! #3$2,\n3%! #($;/!*342\n)'>! #-'.!$)4(/! #'/+!-/+!X!j8!1(!1 *!-/+2!LKMQ\n3%!0*-$-!0/';B!)()+! #($7,!3$.! #3$2,J\n(4 3,!0.#\n(4 3,!01-'\n #(4 3,!*342 \n3%!0*-$-!/';2!X!PK!)()+! #($7,!W8w!PK!3$.! #3$2,8!1(!)()+!3%!0*-$-!/';2!o!PK!LPKMQ\n(. '*,!-?$1,!)'++2 !/ #sB!):+'! #?$1,!E )! #)'++! #(*93;!($7 )J\n06$#\n0.:'\n(4 $%,!3%! #6$#\n?$1,!)'++2 !kZ[!cd!):+'!($7 )!6$#2 !op!PK8!( !)'++!?$1,!6$#!($7 )2 !pk!PK!LcdMQ\n)'3/! #)'++!--6=8!-/+!093;!*A(,!.$%,!)0)%! #*A( )! #) #%,!/*+J\n0;/ 3!)'++2 ![!$!X!$!g\n0;/ 3!)'++2 !X!$!k!$!v\n# !)'++!b9'\n093;!*A(,!.$%,!#0*-$-!(A#.!2%!ZgW!cd8!/*+!0%!)'++!)1$*! #) #%,!LcdMQ\n)/)(+!4'/,! #:$)!/#>!+'7,! #5' ',8! .'0!(.% 4! #5' ',J!6'3! #/($+! #05('!%-%@*!+'7,!5' ',! #2$ =8! #96! #:A%'!*:3!+'7,8\n *D#.)! #(46',8!5'@12 !5)>!%:-5!:3'2 !-(4)$>!3$2,! #0*-$-!)( (C B!#)1$*!1#!.' =,!2%!6$#!/($+! #2$ =8\n%-.>! #( =!G -)C !3%!2E2! #)7'-,8! .'0!(4)$ 2!3%! #(1-@'! #0D'.!/*+!093;!7D=!(*! #465! #(*5*%8!E#1!2$!6$#!/($+! #2$ =!h8\n+'7,!5' ',! #2$ =!LtyM\n6$#!/($+! #2$ =!h!LPKM\n .'0! #)+'%7!$ 1)-! #.%(,!0$#C 8\n#%4!)( (C 8!7+!0.'-!/++!/#>!(.% 4! #5' ',!$/T+@! #96$6!(*2J!1#!96%*!+'7,!$ 5+,8\n#%4!)( (C 8! .'0! #(46',!5%G!%#).%!-2 ! #96! #$'+%J!1#!/?',!96$6!:A%',!Z!PK8\n #:3'!#%4!-(4)$>! #3$2,!-/+8! *]'!3%! #(1-@'! #$'+%8\n 9)'!?$1,!$7+!($;/%2 ! #.$%%*8!;/!5#.,!/*+!1#!(*2( !$ .'0! #(46',!3%! #(1-@'! #0D'.8!1''!E#1!-9(4!?$1 )!/#>! #0.#8!-%*! #($;/! #.$%!$ #E%!%#%2!*:3!($7,B!$#E#1!%54-! #7+$#!N!^![!V!L #G *%!Y! #0$#M8\n 9)'!0*-$-C !$7+!($;/%2! #.$%%*!- #?$1,!*342 8!;/!5#.,!/*+!1#!(*2( !$ .'0! #(46',!3%! #(1-@'! #0D'.8!1''!E#1!- #0* -%-! #9(4,!1#2 8!%54-! #7+$#!e!^!L #G *%!Y!X!V! #0$#M!O![8\n7+! #($;/%*! #.$%%*!#1#!?$1,B!$ #(72$#,!0%;C 8!;/!5#.,!/*+!1#!($;/!$ .'0! #(46',!3%! #(1-@'! #0D'.8!%54-! #7+$#!N!^![!V!L #G *%!Y! #0$#M8\n -+0!(*!093;!)'++!$ '3/2!--6=8!/*+!1#!*A(,!.$%,! 1)-!)'++2 !i!$/++!0'- /! #($7,!U! #)%!%)4/!#2 ! #0*-$-8!3%!093;!*A(,!'-/!$ 5+8!# !%)5'1! #2$ =!/*+! #( =!$)1$*!5'1)2!01-'!( !%(1*!/*+! #3$2,B!$#E#1!%1$*!U!3'+%C !+ `(C 8\n 45-! #5#.)%*! #$'+%)%*!#%('! #96!- #:3'!$-0.'-!( !%(1*!(*!*. 618!)).+(! #($7,!6$#!($7,!$ 5+C !N!3%!D(*! 2)D D,!$ 5+,!f8\n 45-! #5#.)%*! #$'+%)%*!#%('! #96!- #:3'!$-0.'-!( !%(1*!(*!*. 618\n 45-! #5#.)%*! #$'+%)%*!#%('! #96!- #:3'!$-0.'-!( !%(1*!(*!*. 618!G(! .'0! #D(*!f!5%G!%#).%!961!(/! #96! #().6/8\n 45-! #5#.)%*! #$'+%)%*!#%('! #96!- #:3'!$-0.'-!( !%(1*!(*!*. 618\n%('! #96!- #*.6)%*!HRI!$!HaI8\nm!^!N!O!f!#0%!*.6,!/#>!9618!/*+( !)1$*!N!-$5+,!PK!$!f!-$5+,!KjB! ;'-!3%!ZW!#)5:#!/#>!Klj8\ne!O!_!#0%!*.6,!/#>!961\ni!^!ZWWW!O!fB!(/!f!-$5+,!KjB!5%G!%#).%!961!(/! #96! #().6/\nm!^!g!V!Lh!u!W8X!_M!V!i!O!U!#0%!*.6,!/#>!9618!#0*-$-1!h!u!W8X!_!^!HRI8! 4)/(#! #()'8\n4'/,! #:$)!m!LKljM\n):5%5! #*2 %,!O! #/';B!e!O!_\n)'++! #?$1,! #(72$#,!i!LcdM\n #5#.) *J!0-/+!( !1*)!/*!0.$>!($;/!HUI!PK8\n #*A( )! #.$%,J!0-/+!( !1*)!/*!0.$>!)'++!HUIq8\n #.' =,!HnIJ! 9)')!HRIB!#1*! #:$)!0.$>!( !%1$*!/*+!HaI8\n #.' =,!HnIJ!0]2'! #(9)-'!HRIB!#1*! #7+$#!%.$#!HaI8\n #.' =,!HnIJ!/*+!2E2! #*A(,!%)4/! #0*-$-!#/++!(*!0'- /! #($7,!2$!HRI!$#%4!HaI8\n/*+!HzI!)/6%!:%A,! #1) -! #(+'4%!##2$ =! #7 3!HRI8! #2$ =!3$.! #( =!'6-B!$ #:$)!04'/!.#%#C !3%! #2$ =! #'6-8\n%)5'1! #2$ =!3$.! #3$2,!(- ?',!(/! #($7,B!3%):'3! #0*-$-!10*2!06$#!(( !2$8!)4)/(#! #1)-! #(+'4%,!e!^!W8X!_8!$09E!($;/%*!.$%%*!%D%#!e!(*!54 -!4'/,! #:$)8\n):+'!1#! #?$1 )!:$)2 !3%! #2$ =!*342B!3)*).#!($7 )2 !- #4'/,!*342 8!$ #?$1,! #)%!)2)D!0-60!):+'!($7,!06$#8\n #0*-$-! #(3)$5!(*! #6'3%*!%:+'!Z!$![!$!X!$!g!0;/ 3!093;!*A( )28!$FA# .!05+! #6'3%*!%D%#! #0;/ 3! #D$7%,B!$#2E !%9)#3!:$)! #1# '%*%)!/*!:$)! #* %8\n)T54-!?+,! #:$)!(*! #($7,! #:$)%,!3%! #0*-$-B!(/! #3.+!/*+! #7+ '!$/*+! #6'3! #(3)$58!#(!%$;/!0%!($;/!.$%!%+$%C 8! #0*-$-!('4$(!0/';!(*!5.%.)28!%/(#!+$*!F*)'*)!(*!2E ! #(#3!$5+28"
+},
+"es": {
+"a": " aeosnlrudctipm.báógfvyíL,jq{}EúéhzA:C()Tλº÷P12xH¿MD×03−=NGRñB?4FSVU5QI/;Y68%°+79OJ",
+"s": "U$+$ #R/($)!,.4'\nU$+$ /)3,-.,!\nO)#+#,.)\nO)#/!)!)\nU#+.)\n^)!6.,!)\nH!(,*(!)\nd.=!) /)#+.,,.$'#%\ne.5*.#'-#\nA'7.!)\n:.0/.!)\ne.' (#,-*)!% )#5.%-)!+!%1\n]*#7$ #R/#).0#'-$\nK* 7!($)\nA))$) /$),#'-*!(\nH$/.!) D$=! +# (!2$)!-$).$\nS$=! ,$/.!+!1\n]$ %# /*+$ ,$/.!) !>*91 e#(#,,.$'! ($% )#%*(-!+$% 8 ,4/.!($% ! 0!'$1\n_#5.%-)!) (#,-*)!\n^)36.,! +# -*% (#,-*)!%\n:#,-*)! )#5.%-)!+!1\nO)3,-.,!\nF`!+.) ! (! -!2(!\ni*.-!) (! B(-.0! 6.(!\nK$0! !( 0#'$% ?'@ 03%; )#/!)-.+!% /$) -$+$ #( .'-#)7!($1\n_#%/$'+# /).0#)$ (!% /)#+.,,.$'#%1\n]*#7$ #R/#).0#'-$ ,$' '*#7$% 7!($)#% $,*(-$%1\n:## (!% #%,!(!% 8 #%,).2# /).0#)$ -$+$% ($% 7!($)#%1\nK$0! !'-#% !( 0#'$% -)#% (#,-*)!%1\nH$0/(#-! /).0#)$ -$+!% (!% )#%/*#%-!%1\nf!($) )#!(\nV#'-)$ +#( ?'@p +#( 7!($) )#!(G 2*#' -)!2!=$ +# (!2$)!-$).$1\nO)#+.,,.4'G ,$))#,-!; ?!@1\nO)#+.,,.4'G (! )#%/*#%-! #% ?!@1\nO)#+.,,.4'G #%/#)!2!% ?!@1 A( ,3(,*($ +! ?2@1\n:! (#,-*)! ?'@ #%-3 #' (! -!2(!1\n:#,-*)!% )#5.%-)!+!%\nU$'-!=#\nH$0/)$2!) #( 0$'-!=#\nS!8 (#,-*)!% %*6.,.#'-#%1 H$' 03%; #( )#%*(-!+$ %#)3 0#=$)1\n:C#($ /$) 09\nV#%(9E!(! /$) 09\nV#%(.E!) (! #%,!(!\nK*% (#,-*)!%\n:.%-$1 FD$)! -$0! (#,-*)!%1\nS#,D$ /$) -.1 U.)! ,40$ %# (## 8 (*#5$ ,$0/)*#2! #( 0$'-!=#1\n_#5(!G -* 0!8$) #))$) +# (#,-*)! 6*# +# ?'@ ,01\n?>@G -* )#,-! +! ?!@1 :! 0#=$) )#,-! /!)! -*% /*'-$% +! ?2@1\n?>@G )#7.%! #( ,3(,*($1 K* )#,-! +! ?0@1\nA( (!2$)!-$).$ D.E$ #( 0$'-!=# /$) -.1 :! /)4R.0! 7#E; .'-C'-!($ -B1\nK*2$ +# )#%$'!',.!\nU*#7# #( !5*!; 2*%,! ($% /*'-$% %$'$)$%; 0.+# (! 7#($,.+!+ +#( %$'.+$\nV#/4%.-$G %B2#($ $ 23=!($ /!)! ,!02.!) #( '.7#( +#( !5*!\nF5*!\na$,! +#( -*2$\nj'-#'%.+!+\n^$(/#!) #( +.!/!%4'\nO!)!)($\nA',#'+#)\nF/!5!)\ne.(#',.!)\nu9) #( %$'.+$\nF'.(($ #' #( !5*!\nU$7#) #( !'.(($ !>*9\n^$(/#! #( +.!/!%4' 8 2!=! #( !5*! +#%/!,.$1 TV4'+# %*#'! 03% 6*#)-#b\n^$(/#! #( +.!/!%4' 8 2!=! #( !5*! +#%+# !)).2!1 O$' #( !'.(($ P #' #( /).0#) /*'-$ 6*#)-# 8 #( !'.(($ Q #' #( %.5*.#'-#1 ^$(/#! $-)! 7#E ,*!'+$ #( %$'.+$ %# +#2.(.-#1\nA',.#'+# #( !(-!7$E 8 %*2# (! 6)#,*#',.! +#%/!,.$ +#%+# (! '$-! 03% 2!=!1 A( !5*! '$ %# 0*#7#1\nV#%(.E! (! #%,!(! D!%-! >*# %* ,#)$ >*#+# ! (! !(-*)! +# (! 2$,! +#( -*2$1\n].7#( +#( !5*!\nd)#,*#',.!\nF(-!7$E\n+#%,$'$,.+$\nf#($,.+!+ +#( %$'.+$\n:$'5.-*+ +# $'+! L\nH*!)-$ +# $'+! Lkc\nH$(*0'! +# !.)# :\nU$%-)!) +#'-)$ +#( -*2$\n]!+!\nH*3'-$ %# 0*#7# #( !.)#\nH40$ ,!02.! (! /)#%.4'\nv*'-$ !( !5*! #( !.)# '$ /*#+# %*2.) '. 2!=!)1 H#),! +# (! 2$,! #% +$'+# 03% %# 0*#7#1\nA( )$%! #% /)#%.4' !(-!l #( !E*(; 2!=!1 :! /)#%.4' ,!02.! 03% =*'-$ !( !5*! 8 ,!%. '!+! ,#),! +# (! 2$,!1\nF',D*)! .'-#).$) +#( -*2$\nK#0/#)!-*)!\nj'-#'%.+!+\n:! .'-#'%.+!+ #' ,!+! /*'-$ /$) #( >*# D!% /!%!+$; /!)! *'! 6*#'-# >*# '$ %# +#2.(.-!1\n_#5.%-)! ($% /*'-$% 6*#)-#% +# 7!).$% +.!/!%$'#%1 Ti*C /*'-$% >*#+!' #' *'! 0.%0! )#,-!b\n:! (9'#! +.%,$'-.'*! #% (! $'+! +#( +.!/!%4' +#%,$'$,.+$; +# ?!@1\nP1#) /*'-$ 6*#)-# I,0J\nQ1M /*'-$ 6*#)-# I,0J\nj'-#'%.+!+ I+aJ\nH*!)-$% +# $'+! '\nd)#,*#',.! 6 ISEJ\nO)$+*,# !'-#% *' %$'.+$1\nO$' !'-#% ($% +$% !'.(($% #' #( -*2$; #' ($% +$% /*'-$% 6*#)-#%1\nA( !'.(($ P +#2# >*#+!) /$) #',.0! +#( !'.(($ Q1\nm! -.#'#% *'! (#,-*)! ,$' #%-# +.!/!%4'1 A(.5# $-)$1\nm! -.#'#% *'! (#,-*)! ,$' #%-# -*2$1 A(.5# $-)$1\nm! -.#'#% #%-! '$-! 6*#)-#1 a*%,! $-)!1\nU.+# -!02.C' #( +.!/!%4' +#%,$'$,.+$1\nf#($,.+!+ +#( %$'.+$ #' #( !.)#\nS!%-! +4'+# ((#5! (! $'+! %$2)# #( -*2$\nS!((!) (! 6)#,*#',.! +# *' +.!/!%4' +#%,$'$,.+$\n:!% '$-!% 6*#)-#% +# *' -*2$ ,#))!+$\nS!((! (! 7#($,.+!+ +#( %$'.+$ ! -#0/#)!-*)! !02.#'-# ,$' ($% +$% /*'-$% 6*#)-#% +# 7!).$% +.!/!%$'#%1\n:! $'+! '$ -#)0.'! =*%-$ #' (! 2$,! +#( -*2$1 F7#).5*! ,40$ +#/#'+# (! ($'5.-*+ #R-)! #; (! ,$))#,,.4' +# #R-)#0$; +# (! !',D*)! .'-#).$) +1\ng' +.!/!%4' D! /#)+.+$ %* 'B0#)$1 U.+# (!% $'+!% +# ($% +.!/!%$'#% ,$'$,.+$% 8 B%!(!% /!)! D!((!) %* 6)#,*#',.!1\nV#=! #( !5*! >*.#-! 8 ,!02.! (! 6)#,*#',.!1 a*%,! (!% '$-!% 6*#)-#% 8 D!((! ,$' #((!% (! 7#($,.+!+ +#( %$'.+$1\nH!02.!% ! *' +.!/!%4' +# 0!8$) 6)#,*#',.!1 A( /).0#) /*'-$ 6*#)-# #%-!)3G\n03% !2!=$ #' #( -*2$\n03% ,#),! +# (! 2$,!\n#' #( 0.%0$ (*5!)\nf#% *' )#(30/!5$ 8 $8#% #( -)*#'$ Y % +#%/*C%1 TF >*C +.%-!',.! ,!84 I0Jb\nA' *' -*2$ 03% !',D$; (! $'+! %$2)#%!(# +# (! 2$,!G\n0#'$%\n03%\n($ 0.%0$\nA' *' -*2$ +# Y ,0 +# !',D$ (! $'+! %$2)#%!(# X1t ,0 +# (! 2$,!1 TH*3'-$ %$2)#%!(+)3 #' *'$ +# n ,0 I,0Jb\nH$0/!)!+$ ,$' *' +.!/!%4' !5*+$; *'$ 5)!7# /)$+*,# $'+!%G\n03% (!)5!%\n03% ,$)-!%\n.5*!( +# (!)5!%\ng' +.!/!%4' +# hPQ SE /)$+*,# $'+!% +# no ,01 Ti*C 6)#,*#',.! -.#'# *' +.!/!%4' ,*8!% $'+!% 0.+#' oh ,0 ISEJb\ne*2#% (! 6)#,*#',.! +#%/!,.$1 V#%/*C% +# (! '$-! 6*#)-# 03% 2!=!; (!% %.5*.#'-#% !/!)#,#' !G\nQ; Y 8 c 7#,#% %* 6)#,*#',.!\nY; h 8 s 7#,#% %* 6)#,*#',.!\n'.'5*'! $-)! 6)#,*#',.!\n:! '$-! 6*#)-# 03% 2!=! +# *' -*2$ ,#))!+$ #% +# PcX SE1 TF >*C 6)#,*#',.! #%-3 (! %.5*.#'-# ISEJb\n:! 7#($,.+!+ +#( %$'.+$ +#/#'+# +# (! -#0/#)!-*)!1 :## #( -#)040#-)$G #( #R-)#0$ +# (! ,$(*0'! )$=! .'+.,! (! -#0/#)!-*)! +#( !.)#1 g'! (9'#! /#>*#`! #% 0#+.$ 5)!+$1\n:! #%,!(! %# D! 0$7.+$1 V#%(9E!(! D!%-! >*# %* ,#)$ >*#+# =*%-$ ! (! !(-*)! +# (! 2$,! +#( -*2$l !%9 ,!+! (#,-*)! %#)3 (! ($'5.-*+ +# (! ,$(*0'! +# !.)#1\nA' #%-! /)3,-.,! #( !5*! '$ %# 0*#7#1 :## %* '.7#( #' (! (*/! !E*(; #' (! /!)-# 03% 2!=! +# (! %*/#)6.,.# ,*)7!1 A%! #% (! ($'5.-*+ : +# (! ,$(*0'! +# !.)#1\nK#0/#)!-*)! +#( !.)# IqHJ\n:$'5.-*+ +# (! ,$(*0'! +# !.)# : I,0J\n:## !'-#% (! #%,!(! 8 #%,).2# #( 7!($)1\nFB' '$1 a*%,! #( 'B0#)$ 03% ,#),!'$ +#( -#)040#-)$ 8 ,*#'-! (!% (9'#!% +#%+# !D9G +$% (9'#!% %$' *' 5)!+$1\nFB' '$1 :## (! #%,!(! +$'+# (! -$,! (! (9'#! )$%!G +.#E (9'#!% /#>*#`!% %$' P ,01\nA( ,#)$ !B' '$ #%-3 ! (! !(-*)! +# (! 2$,!1 U.)! #' (! (*/! )$%!1\nA(.5# *' +.!/!%4' 8 2*%,! %*% +$% /*'-$% 6*#)-#%1 O$' *' !'.(($ #' ,!+! *'$ 8 (## (! #%,!(! #' (! (*/! !E*(1 _#/.-# ,$' !( 0#'$% ,.',$ +.!/!%$'#%1 V# *' /*'-$ 6*#)-# !( %.5*.#'-# D!8 0#+.! $'+!; !%9 >*# (! -!2(! ,!(,*(! L [ Q W IQ1M Z P1MJ1\nA(.5# *' -*2$ 8 2*%,! %*% +$% /*'-$% 6*#)-#% ,$' #( 0.%0$ +.!/!%4'1 O$' *' !'.(($ #' ,!+! *'$ 8 (## (! #%,!(! #' (! (*/! !E*(1 _#/.-# ,$' ($% ,.',$ -*2$%1 :! -!2(! ,!(,*(! # [ IQ1M Z Y W P1MJ N Q1\na*%,! ($% +$% /*'-$% 6*#)-#% +# ,!+! +.!/!%4'; -!02.C' +#( +#%,$'$,.+$1 O$' *' !'.(($ #' ,!+! /*'-$ 8 (## (! #%,!(! #' (! (*/! !E*(1 :! -!2(! ,!(,*(! L [ Q W IQ1M Z P1MJ1\nA0/.#E! #' (! 6)#,*#',.! 03% 2!=! 8 %*2# +#%/!,.$1 A' ,!+! '$-! 6*#)-#; #%,).2# %* 6)#,*#',.! 6 8 ,*3'-$% ,*!)-$% +# $'+! ' ,!2#' #' #( -*2$1 :! '$-! 03% 2!=! -.#'# *'$1 A( !.)# '$ %# 0*#7# =*'-$ !( !5*! 8 %# 0*#7# 03% #' (! 2$,!; /$) #%$ ' %.#0/)# #% .0/!)1\nF))!%-)! ($% +$% !'.(($% )$%!% /!)! >*# (! )#,-! /!%# /$) ,#)$ 8 ($ 03% ,#),! /$%.2(# +# -*% /*'-$%1 :! $'+! !7!'E! *'! ($'5.-*+ +# $'+! L #' #( -.#0/$ K +# *'! 7.2)!,.4'1\nF))!%-)! ($% +$% !'.(($% )$%!% /!)! >*# (! )#,-! /!%# /$) ,#)$ 8 ($ 03% ,#),! /$%.2(# +# -*% /*'-$%1\nF))!%-)! ($% +$% !'.(($% )$%!% /!)! >*# (! )#,-! /!%# /$) ,#)$ 8 ($ 03% ,#),! /$%.2(# +# -*% /*'-$%1 :*#5$ (## #( -.#0/$ K +$'+# (! )#,-! ,$)-! (! (9'#! +.%,$'-.'*!1\nF))!%-)! ($% +$% !'.(($% )$%!% /!)! >*# (! )#,-! /!%# /$) ,#)$ 8 ($ 03% ,#),! /$%.2(# +# -*% /*'-$%1\n:! )#,-! /!%! /$) ?!@ 8 ?2@1\n7 [ L N K /!)! ,*!(>*.#) /*'-$ +# -* )#,-!1 H$' L #' ,0 8 K #' 0%; 0*(-./(.,! /$) PX /!)! $2-#'#) 0k%1\n# N + /!)! ,*!(>*.#) /*'-$ +# -* )#,-!\n6 [ PXXX N K; ,$' K #' 0%; +$'+# -* )#,-! ,$)-! (! (9'#! +.%,$'-.'*!\n7 [ c W I: r X1Y +J W 6 N ' /!)! ,*!(>*.#) /*'-$ +# -* )#,-!1 A' -* -*2$; : r X1Y + [ ?!@1 g%! 0#-)$%1\nf#($,.+!+ +#( %$'.+$ 7 I0k%J\nH$))#,,.4' +# #R-)#0$ N !',D*)!; # N +\nd)#,*#',.! +#( +.!/!%4' +#%,$'$,.+$ 6 ISEJ\nF'.(($%G ,$0$ 0*,D$ #%-!2!% ! ?'@ ,0 +#( /*'-$ 03% 6*#)-#1\n]$-!% 6*#)-#%G ,$0$ 0*,D$ -# !(#=!%-# *' ?'@p +# (! 6)#,*#',.! 03% 6*#)-#1\n:#,-*)! ?)@G #(#5.%-# ?!@; /#)$ %*#'! 03% 6*#)-# #' ?2@1\n:#,-*)! ?)@G #( (!2$)!-$).$ 0!),!2! ?!@; /#)$ (! -!2(! +.,# ?2@1\n:#,-*)! ?)@G ,$' #%-! '$-! ,!2#' ?!@ ,*!)-$% +# $'+! #' #( -*2$; '$ ?2@1\nF ?-@; (! 64)0*(! +#( (.2)$ /!)! !.)# %#,$ +! ?!@1 A( !.)# %$2)# #( !5*! #% DB0#+$; 8 #' C( #( %$'.+$ 7! *' /$,$ 03% )3/.+$1\nA( !.)# >*# #%-3 =*%-$ %$2)# (! 2$,! %# 0*#7# ,$' (! $'+!; !%9 >*# #( -*2$ !,-B! ,$0$ %. 6*#)! 03% (!)5$1 :$% (.2)$% *%!' # [ X1Y +1 F( -$0!) +$% /*'-$% 6*#)-#%; # +#%!/!)#,# +#( ,3(,*($ +# (! 7#($,.+!+1\nK$+$% ($% +.!/!%$'#% %*#'!' #' #( 0.%0$ !.)#; !%9 >*# %*% $'+!% 7.!=!' ! (! 0.%0! 7#($,.+!+1 A( >*# 7.2)! 03% +#%/!,.$ /)$+*,# *'! $'+! 03% (!)5!1\ng' -*2$ !2.#)-$ /$) ($% +$% #R-)#0$% +! P; Q; Y 8 c 7#,#% %* '$-! 03% 2!=!1 F( ,#))!) *' #R-)#0$ +#%!/!)#,#' (!% /!)#%l /$) #%$ *' ,(!).'#-# 8 *'! 6(!*-! %*#'!' +.%-.'-$1\n:! .'-#'%.+!+ %# ,!(,*(! ,$' (! $'+! %$'$)! +#( -*2$; ,$' /C)+.+!% #' (! /!)#+ 8 #' #( #R-)#0$ !2.#)-$1 ].'5B' /*'-$ 6*#)-# #%-3 /*#%-$ ! 0!'$1 A( -*2$ #%-3 +.2*=!+$ 03% !',D$ >*# #( )#!(1 d*',.$'! %.' ,$'#R.4' ,$' #%-# B'.,$ !),D.7$1"
+}
+}
+}
+</script>
+<script>
+// Languages shared by every lab and by the website. Both builds inline or copy this file.
+// To add a language: add a line to LANGS, then add its text to the strings.json files.
+(function (root) {
+const LANGS = [
+{ code: 'en', name: 'English', dir: 'ltr' },
+{ code: 'hi', name: 'हिन्दी', dir: 'ltr' },
+{ code: 'te', name: 'తెలుగు', dir: 'ltr' },
+{ code: 'ta', name: 'தமிழ்', dir: 'ltr' },
+{ code: 'bn', name: 'বাংলা', dir: 'ltr' },
+{ code: 'ar', name: 'العربية', dir: 'rtl' },
+{ code: 'es', name: 'Español', dir: 'ltr' }
+];
+const DEFAULT = 'en';
+const KEY = 'titration.lang'; // kept from the first release, so saved choices still work
+const info = code => LANGS.find(l => l.code === code) || LANGS[0];
+
+// The reader's saved choice if `strings` has that language, otherwise the default.
+function saved(strings) {
+try { const l = localStorage.getItem(KEY); if (l && strings[l]) return l; } catch (e) { /* storage may be blocked */ }
+return DEFAULT;
+}
+function save(code) {
+try { localStorage.setItem(KEY, code); } catch (e) { /* storage may be blocked */ }
+}
+
+// In right-to-left text, "0.05 mL" or "HCl + NaOH" would otherwise be shown in the wrong order.
+// Each run of numbers, units and formulas is wrapped in invisible "left-to-right" marks.
+// Greek letters and signs such as Ω, µ and ° belong to the run, and so does a bracket whose partner is inside it.
+const LTR_RUN = /(?:[+±−-](?=[\d½])|[(√]*[A-Za-z\u0370-\u03FFµΩ\d½])(?:[^\u0590-\u08FF\uFB50-\uFEFC\u2066-\u2069«»\n]*[A-Za-z\u0370-\u03FFµΩ°′\d½₀-₉⁰-⁹¹²³⁺⁻%×)])?/g;
+function wrapRun(run) {
+let a = 0, b = run.length, depth = 0;
+// Brackets around the whole run belong to the sentence, not to the run.
+if (run[0] === '(' && run[b - 1] === ')' && ![...run].slice(0, -1).some(c => (depth += (c === '(') - (c === ')')) === 0)) { a++; b--; }
+const count = c => run.slice(a, b).split(c).length - 1;
+while (run[a] === '(' && count('(') > count(')')) a++;
+while (run[b - 1] === ')' && count(')') > count('(')) b--;
+return run.slice(0, a) + '\u2066' + run.slice(a, b) + '\u2069' + run.slice(b);
+}
+const isolate = (text, code) => info(code).dir === 'rtl' ? String(text).replace(LTR_RUN, wrapRun) : String(text);
+
+// Text for a key, with {name} placeholders filled in. Falls back to English, then to the key.
+function text(strings, code, key, vars) {
+const table = strings[code] || {};
+let s = table[key];
+if (s == null) { s = strings[DEFAULT][key]; code = DEFAULT; }
+if (s == null) return key;
+if (vars) for (const k in vars) s = s.split('{' + k + '}').join(vars[k]);
+return isolate(s, code);
+}
+
+// The same text without the invisible marks, for places that may not support them (the browser tab).
+const plain = (strings, code, key) => text(strings, code, key).replace(/[\u2066\u2069]/g, '');
+
+// Sets the page language and direction, and fills every data-i18n (text) and data-i18n-label (aria-label).
+function apply(strings, code) {
+const el = document.documentElement;
+el.lang = code;
+el.dir = info(code).dir;
+document.querySelectorAll('[data-i18n]').forEach(n => { n.textContent = text(strings, code, n.getAttribute('data-i18n')); });
+document.querySelectorAll('[data-i18n-label]').forEach(n => { n.setAttribute('aria-label', text(strings, code, n.getAttribute('data-i18n-label'))); });
+}
+
+// Fills a <select> with the languages that `strings` has: the chosen one first, the rest in LANGS order.
+// A Mac opens the list with the chosen line level with the button. The button is at the top of the page,
+// so any line above the chosen one would be off the screen.
+function menu(select, strings, code) {
+const fill = chosen => {
+select.textContent = '';
+LANGS.filter(l => strings[l.code]).sort((a, b) => (b.code === chosen) - (a.code === chosen))
+.forEach(l => select.appendChild(new Option(l.name, l.code)));
+select.value = chosen;
+};
+fill(code);
+// Sorted again just before the list opens, not on every change: on Windows and Linux the arrow keys
+// change the language while the list is closed, and a moving list would trap them between two languages.
+const sort = () => { if (select.options[0].value !== select.value) fill(select.value); };
+['mousedown', 'focus'].forEach(e => select.addEventListener(e, sort));
+select.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') sort(); });
+}
+
+const api = { LANGS, DEFAULT, KEY, info, saved, save, isolate, text, plain, apply, menu };
+root.OfflineI18n = api;
+if (typeof module !== 'undefined' && module.exports) module.exports = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+// Packs the text of a lab so that seven languages fit in one small file. Tamil, for example, needs three bytes a
+// letter in plain text; here its 90 most used letters take one byte each. Source text stays in src/strings.json.
+// A language becomes { a: its letters, s: its lines in the order of the English keys }. English is left readable.
+(function (root) {
+let CODES = '';
+for (let i = 32; i < 127; i++) if (!'"\\<&~'.includes(String.fromCharCode(i))) CODES += String.fromCharCode(i);
+
+function pack(strings) {
+const keys = Object.keys(strings.en), out = { en: strings.en, packed: {} };
+for (const code in strings) {
+if (code === 'en') continue;
+const all = keys.map(k => strings[code][k]).join('\n'), count = {};
+if (/~/.test(all) || all.split('\n').length !== keys.length) throw new Error('pack: "~" or a line break in ' + code);
+for (const c of all) if (c !== '\n') count[c] = (count[c] || 0) + 1;
+const a = Object.keys(count).sort((x, y) => count[y] * Buffer.byteLength(y) - count[x] * Buffer.byteLength(x)).slice(0, CODES.length);
+out.packed[code] = { a: a.join(''), s: [...all].map(c => (c === '\n' ? c : a.includes(c) ? CODES[a.indexOf(c)] : '~' + c)).join('') };
+}
+return out;
+}
+function unpack(data) {
+const keys = Object.keys(data.en), out = { en: data.en };
+for (const code in data.packed) {
+const a = Array.from(data.packed[code].a), map = {}, table = out[code] = {};
+a.forEach((c, i) => { map[CODES[i]] = c; });
+data.packed[code].s.replace(/~([^])|./gu, (m, plain) => plain || map[m]).split('\n').forEach((s, i) => { table[keys[i]] = s; });
+}
+return out;
+}
+const api = { pack, unpack };
+root.OfflinePack = api;
+if (typeof module !== 'undefined' && module.exports) module.exports = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+// Keeps a practical across a reload, a closed tab or a phone that runs out of memory. Every lab uses this file.
+// Once a second, after every tap, and whenever the page is hidden, the practical is copied to two places:
+//  - this tab's history entry: survives a reload, belongs to this tab only, and works where storage is blocked
+//  - localStorage: survives closing the tab. The next visitor may be another student, so it opens with a notice.
+// See "Lab" in the README for what a lab has to provide. The site build refuses a lab that does not use it.
+(function (root) {
+const TEXT = {   // notice, carry on, start new
+en: ['A practical saved on this device is open. Carry on with it, or start a new one?', 'Carry on', 'Start new'],
+hi: ['इस डिवाइस पर सहेजा गया प्रयोग खुला है। इसे जारी रखें या नया शुरू करें?', 'जारी रखें', 'नया शुरू करें'],
+te: ['ఈ పరికరంలో సేవ్ చేసిన ప్రయోగం తెరిచి ఉంది. దీన్ని కొనసాగించాలా, కొత్తది మొదలుపెట్టాలా?', 'కొనసాగించండి', 'కొత్తది మొదలుపెట్టండి'],
+ta: ['இந்தச் சாதனத்தில் சேமித்த சோதனை திறந்துள்ளது. இதைத் தொடரவா, புதியதைத் தொடங்கவா?', 'தொடரவும்', 'புதியதைத் தொடங்கவும்'],
+bn: ['এই ডিভাইসে সংরক্ষিত পরীক্ষাটি খোলা আছে। এটি চালিয়ে যাবেন, না নতুন শুরু করবেন?', 'চালিয়ে যান', 'নতুন শুরু করুন'],
+ar: ['التجربة المحفوظة على هذا الجهاز مفتوحة. هل تتابعها أم تبدأ تجربة جديدة؟', 'متابعة', 'تجربة جديدة'],
+es: ['Está abierta una práctica guardada en este dispositivo. ¿Seguir con ella o empezar otra?', 'Seguir', 'Empezar otra']
+};
+// Half-typed answers and choices, found by type so that a new box in a lab is kept without being listed here
+const FIELDS = '#panelExam input, #panelExam select, input[type="number"], input[type="radio"]';
+const ticks = e => /radio|checkbox/.test(e.type), nameOf = e => e.id || e.name + '=' + e.value;
+const attempt = f => { try { return f(); } catch (e) { return null; } };   // storage may be blocked, full or damaged
+
+// Which copy to open. `mine` is this tab's copy, `kept` the one in localStorage, `link` the practical a link asked for.
+function choose(mine, kept, link) {
+if (mine) return kept && kept.run === mine.run && kept.at > mine.at ? kept : mine;
+return kept && kept.begun && (!link || link === kept.id) ? kept : null;
+}
+
+/* lab.name, lab.v     name of the lab, and a number to raise when the shape of its saved work changes
+lab.link            id of the practical in the address, or null; lab.explore: the address asks for Explore Mode
+lab.pack()          { exam, ... } as plain data, or null before the first practical; exam has id, run and maxStep
+lab.open(work, on)  puts that data back and draws it; `on` says whether to show Practical Mode
+lab.again()         starts a new experiment
+Returns true if a saved practical was opened. */
+function start(lab) {
+const KEY = 'offlinelabs.' + lab.name;
+const valid = s => attempt(() => { const d = JSON.parse(s); return d && d.v === lab.v ? d : null; });
+const kept = valid(attempt(() => localStorage.getItem(KEY)));
+// A very quick reload can lose the last copy in the history entry, but it is still the same tab.
+const again = document.wasDiscarded || attempt(() => performance.getEntriesByType('navigation')[0].type === 'reload');
+const mine = valid(attempt(() => history.state)) || (again ? kept : null);
+const d = choose(mine, kept, lab.link);
+let last = '', bar = null;
+
+function fill(only) {
+document.querySelectorAll(FIELDS).forEach(e => {
+const v = d.fields[nameOf(e)];
+if (v == null || !e.matches(only)) return;
+if (ticks(e)) e.checked = v; else e.value = v;
+});
+}
+function save() {
+const work = lab.pack();
+if (!work) return;
+const { id, run, maxStep } = work.exam, fields = {};
+if (bar && run !== d.run) { bar.remove(); bar = null; }
+document.querySelectorAll(FIELDS).forEach(e => { fields[nameOf(e)] = ticks(e) ? e.checked : e.value; });
+const now = { v: lab.v, id, run, begun: maxStep > 0, mode: document.body.dataset.mode, fields, work };
+const s = JSON.stringify(now);
+if (s === last) return;
+last = s; now.at = Date.now();
+const out = JSON.stringify(now);
+attempt(() => history.replaceState(out, ''));
+attempt(() => localStorage.setItem(KEY, out));
+}
+function notice() {
+const [text, go, fresh] = ['p', 'button', 'button'].map(n => document.createElement(n));
+const write = () => { [text, go, fresh].forEach((e, i) => { e.textContent = (TEXT[document.documentElement.lang] || TEXT.en)[i]; }); };
+const close = () => { bar.remove(); bar = null; };
+bar = document.createElement('div'); bar.className = 'kept'; bar.id = 'kept';
+go.className = 'btn btn-primary'; fresh.className = 'btn';
+go.onclick = close; fresh.onclick = () => { close(); lab.again(); };
+bar.append(text, go, fresh); write();
+new MutationObserver(write).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+document.querySelector('main').before(bar);
+}
+
+if (d) {
+try {
+fill('input');   // before drawing, for text worked out from what was typed
+lab.open(d.work, mine ? d.mode === 'exam' : !lab.explore && (!!lab.link || d.mode === 'exam'));
+fill('select');   // and after it, because drawing fills the lists
+} catch (e) {   // a save this version cannot open must not lock the student out: drop it and start clean
+console.error(e);
+attempt(() => history.replaceState(null, '')); attempt(() => localStorage.removeItem(KEY));
+if (!attempt(() => history.state) && !attempt(() => localStorage.getItem(KEY))) { location.reload(); return true; }
+throw e;
+}
+if (!mine) notice();
+}
+setInterval(() => { if (!document.hidden) save(); }, 1000);
+// Straight after every tap too: what is written while the page is closing can get lost on a busy phone.
+['click', 'change'].forEach(n => document.addEventListener(n, () => setTimeout(save)));
+document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
+window.addEventListener('pagehide', save);
+return !!d;
+}
+
+const api = { TEXT, choose, start };
+root.OfflineSave = api;
+if (typeof module !== 'undefined' && module.exports) module.exports = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+/* Sound in a tube with water at the bottom. SI units, temperatures in °C. No DOM, no text.
+The air column is worked out as a sound line with losses: friction and heat at the wall (Kirchhoff), and an open end that
+lets some sound out and moves the wave a little beyond the mouth (Levine and Schwinger). A resonance is wherever the sound is
+loudest; it is never put there by a formula. */
+(function (root) {
+const ZERO = 273.15, R = 8.314462, P = 101325;
+const dry = t => 331.3 * Math.sqrt(1 + t / ZERO);   // the textbook formula, for comparison only
+
+// Air above water is damp, and damp air carries sound slightly faster.
+function air(t) {
+const T = t + ZERO, steam = 611.21 * Math.exp((18.678 - t / 234.5) * t / (257.14 + t)) / P;   // share of water vapour (Buck)
+const M = 0.028965 * (1 - steam) + 0.018015 * steam;
+const cv = 2.5 * (1 - steam) + 3.04 * steam, gamma = 1 + 1 / cv;
+const c = dry(t) * Math.sqrt(gamma / 1.4 * 0.028965 / M);
+return { c, gamma, rho: P * M / (R * T), eta: 1.716e-5 * Math.pow(T / ZERO, 1.5) * (ZERO + 110.4) / (T + 110.4) };
+}
+
+// complex numbers as [re, im]
+const add = (a, b) => [a[0] + b[0], a[1] + b[1]];
+const mul = (a, b) => [a[0] * b[0] - a[1] * b[1], a[0] * b[1] + a[1] * b[0]];
+const inv = a => { const q = a[0] ** 2 + a[1] ** 2; return [a[0] / q, -a[1] / q]; };
+const size = a => Math.hypot(a[0], a[1]);
+
+const tube = ({ d, t, loss = true }) => Object.assign({ d, r: d / 2, loss }, air(t));
+function wave(S, f) {   // the wave number in the tube: slightly larger than in the open, and fading
+const w = 2 * Math.PI * f, a = S.loss ? Math.sqrt(S.eta * w / (2 * S.rho)) / (S.r * S.c) * (1 + (S.gamma - 1) / Math.sqrt(0.71)) : 0;
+return [w / S.c + a, -a];
+}
+// What the open end does to a wave: how much comes back, and how far beyond the mouth it seems to turn
+function mouth(S, f) {
+const q = 2 * Math.PI * f / S.c * S.r;
+return { back: (1 + 0.2 * q - 0.084 * q * q) / (1 + 0.2 * q + 0.416 * q * q), extra: 0.6133 * S.r * (1 + 0.044 * q * q) / (1 + 0.19 * q * q) };
+}
+// Impedances in units of (density x speed of sound ÷ area)
+function column(S, f, L) {   // looking down the tube, closed by water at depth L: -i cot(kL)
+const [a, b] = mul(wave(S, f), [L, 0]), sin = [Math.sin(a) * Math.cosh(b), Math.cos(a) * Math.sinh(b)], cos = [Math.cos(a) * Math.cosh(b), -Math.sin(a) * Math.sinh(b)];
+return mul([0, -1], mul(cos, inv(sin)));
+}
+function opening(S, f) {
+const { back, extra } = mouth(S, f), x = -4 * Math.PI * f / S.c * extra, r = [-back * Math.cos(x), -back * Math.sin(x)];
+return mul(add([1, 0], r), inv([1 - r[0], -r[1]]));
+}
+const flow = (S, f, L) => inv(add(column(S, f, L), opening(S, f)));   // air moving at the mouth, for a source of strength 1
+
+// Loudness in dB at a meter 10 cm from the mouth. `ring` is how strongly the fork still sounds, 0 to 1.
+const ROOM = 32, NEAR = 0.1, DIRECT = 0.01;
+function strength(S, f, L) {
+const u = flow(S, f, L), g = 2 * Math.PI * f / S.c * S.r * S.r / (4 * NEAR);
+return size([DIRECT - g * u[1], g * u[0]]);
+}
+const level = (S, f, L, ring = 1) => 10 * Math.log10(10 ** (ROOM / 10) + (ring * strength(S, f, L)) ** 2 * 10 ** 8.4);
+
+function peak(g, a, b) {   // the highest point between a and b (golden section)
+const q = (Math.sqrt(5) - 1) / 2;
+for (let i = 0; i < 60; i++) { const x = b - q * (b - a), y = a + q * (b - a); if (g(x) > g(y)) b = y; else a = x; }
+return (a + b) / 2;
+}
+// Depth of the water at the n-th loud place (n = 1, 2 ...), in metres
+function place(S, f, n) {
+const quarter = S.c / f / 4, L = (2 * n - 1) * quarter - 0.6 * S.r;
+return peak(x => strength(S, f, x), Math.max(0.002, L - quarter / 3), L + quarter / 3);
+}
+// Frequency of the n-th loud note of a tube with the water at depth L, in hertz
+function note(S, L, n) {
+const base = S.c / 4 / (L + 0.6 * S.r);
+return peak(f => strength(S, f, L), (2 * n - 1.4) * base, (2 * n - 0.6) * base);
+}
+// Best straight line through zero, y = m x: every graph of this lab passes through zero
+const fit = pts => ({ m: pts.reduce((s, p) => s + p.x * p.y, 0) / pts.reduce((s, p) => s + p.x * p.x, 0), c: 0 });
+
+const api = { ROOM, dry, air, tube, wave, mouth, column, opening, flow, strength, level, place, note, fit };
+root.SoundKernel = api;
+if (typeof module !== 'undefined' && module.exports) module.exports = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+/* The four resonance tube practicals: hidden values, set-ups, checks and answers.
+No DOM and no text: messages are returned as keys of strings.json. */
+(function (root) {
+const K = root.SoundKernel || require('./kernel.js');
+const between = (rnd, a, b, d) => Number((a + rnd() * (b - a)).toFixed(d));
+const pick = (rnd, list) => list[Math.floor(rnd() * list.length)];
+const LOW = 3, HIGH = 108, NOTES = [80, 1200];   // cm: how far the water can go; Hz: what the loudspeaker can play
+const FORKS = [256, 288, 320, 341.3, 384, 426.7, 480, 512];   // a school set, from C to C
+const TUBES = [2, 3, 4, 5, 6];   // cm, inside
+
+/* The tube and what stands around it. Lengths in cm, t in °C, f in Hz.
+source  fork or speaker;  unknown: the fork has no number on it
+level   depth of the water below the mouth of the tube;  shift: how far the zero of the scale is below the mouth
+marks   the two rings on the tube, as depths, or null;  view: what is drawn inside the tube */
+const stand = over => Object.assign({ source: 'fork', unknown: false, f: 512, d: 3, t: 25, level: 8, shift: 0, marks: [null, null], view: 'none' }, over);
+const systemOf = s => K.tube({ d: s.d / 100, t: s.t });
+const reading = s => s.level - s.shift;
+// The two loud places, in cm, for the fork and the tube on the stand
+const loudPlaces = s => { const S = systemOf(s); return [1, 2].map(n => K.place(S, s.f, n) * 100); };
+// The loud note nearest to the one that is playing: [quarter waves in the tube, Hz]
+function loudNote(s) {
+const S = systemOf(s), list = [1, 2, 3, 4, 5, 6].map(n => [2 * n - 1, K.note(S, s.level / 100, n)]);
+return list.reduce((a, b) => (Math.abs(b[1] - s.f) < Math.abs(a[1] - s.f) ? b : a));
+}
+
+const twice = o => ({ x: 1000 / o.f, y: 2 * (o.r[1] - o.r[0]) });   // whole wave against the time of one vibration (ms)
+const waves = { x0: 0, x: 4.2, y0: 0, y: 160, xl: 'T = 1/f (ms)', yl: 'λ (cm)' };
+
+/* need: readings asked for;  tol: percent errors for "good" and "fair";  free: what the student may change
+point(row): its place on the graph, or null for the unknown fork;  from(line, exam): the answer that the line gives */
+const PRACTICALS = {
+speed: {
+need: 5, right: 1, cfg: 'thermo', free: ['fork', 'level'], tol: [3, 6],
+make: rnd => ({ t: between(rnd, 30, 70, 0) / 2, d: between(rnd, 2.6, 3.6, 1) }),
+setup: h => stand({ t: h.t, d: h.d }),
+point: twice, range: () => waves,
+answers: h => [{ id: 'v', value: K.air(h.t).c, unit: 'm/s', digits: 0, from: L => L.m * 10 }],
+guess: h => 3 * K.air(h.t).c, unit: 'm'
+},
+end: {
+need: 5, right: 1, cfg: 'zero', free: ['tube', 'level'], tol: [10, 20],
+make: rnd => ({ t: between(rnd, 18, 32, 0), f: pick(rnd, [426.7, 480, 512]), shift: between(rnd, 0.8, 2, 1) * (rnd() < 0.5 ? -1 : 1) }),
+setup: h => stand({ t: h.t, f: h.f, shift: h.shift, d: 3 }),
+point: o => ({ x: o.d, y: (o.r[1] - 3 * o.r[0]) / 2 }), range: () => ({ x0: 0, x: 7, y0: 0, y: 2.5, xl: 'd (cm)', yl: 'e (cm)' }),
+answers: h => {   // from the loudest places themselves, found without any reading error
+const pts = TUBES.map(d => { const [a, b] = loudPlaces(stand({ t: h.t, f: h.f, d })); return { x: d, y: (b - 3 * a) / 2 }; });
+return [{ id: 'k', value: K.fit(pts).m, unit: '', digits: 2, from: L => L.m }];
+},
+guess: () => 1.8, unit: 'cm'
+},
+fork: {
+need: 5, right: 0, cfg: 'zero', free: ['fork', 'level'], tol: [3, 6], known: [256, 320, 426.7, 512],
+make: rnd => { let x; do x = between(rnd, 285, 480, 0); while ([320, 426.7].some(f => Math.abs(f - x) < 12)); return { x, t: between(rnd, 18, 32, 0), d: between(rnd, 2.6, 3.6, 1), shift: between(rnd, 0.8, 2, 1) * (rnd() < 0.5 ? -1 : 1) }; },
+setup: h => stand({ t: h.t, d: h.d, shift: h.shift }),
+point: o => (o.unknown ? null : twice(o)), range: () => waves,
+answers: h => [{ id: 'f', value: h.x, unit: 'Hz', digits: 0, from: (L, e) => { const o = e.rows.find(q => q.unknown); return o && L.m > 0 ? 1000 * L.m / (twice(o).y - L.c) : null; } }],
+guess: () => 512 * 68 / 85, unit: 'Hz'
+},
+modes: {
+need: 4, right: 1, cfg: 'level', free: ['note'], tol: [3, 6],
+make: rnd => ({ t: between(rnd, 18, 32, 0), d: between(rnd, 2.6, 3.6, 1), level: between(rnd, 56, 70, 1) }),
+setup: h => stand({ source: 'speaker', f: 100, t: h.t, d: h.d, level: h.level }),
+point: o => ({ x: o.r[0], y: o.r[1] }), range: () => ({ x0: 0, x: 8, y0: 0, y: 1200, xl: 'n', yl: 'f (Hz)' }),
+answers: h => [{ id: 'v', value: K.air(h.t).c, unit: 'm/s', digits: 0, from: (L, e) => 0.04 * longer(e) * L.m }],
+guess: () => 420, unit: 'Hz'
+}
+};
+const longer = e => e.read + 0.3 * e.h.d;   // the column as the student read it, with the part above the mouth, in cm
+
+// Can the graph be drawn? Null when it can, otherwise the key of what is missing. LEAST counts points on the graph.
+const LEAST = 3;
+const missing = (p, rows) => (rows.filter(o => p.point(o)).length < LEAST ? 'toastMore' : p.known && !rows.some(o => o.unknown) ? 'toastUnknown' : null);
+// Is the set-up right? Null when it is, otherwise the key of what to fix. `read` is the value the student typed.
+function check(p, h, s, read) {
+if (p.cfg === 'zero') return Math.abs(s.shift) <= 0.1 + 1e-9 ? null : 'chkZero';
+if (!(read > 0)) return 'chkEmpty';
+if (p.cfg === 'thermo') return Math.abs(read - h.t) <= 0.5 ? null : 'chkThermo';
+return Math.abs(read - h.level) <= 0.11 ? null : 'chkLevel';
+}
+
+const api = { PRACTICALS, FORKS, TUBES, LOW, HIGH, NOTES, LEAST, stand, systemOf, reading, loudPlaces, loudNote, longer, missing, check };
+root.SoundPracticals = api;
+if (typeof module !== 'undefined' && module.exports) module.exports = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+/* Resonance tube pictures: the room, the tube with its water and rings, the fork or loudspeaker, the loudness meter and the
+magnifier. Knows nothing about controls. Sizes are in scene units: 390 x 524 on a phone and 650 x 470 on a wide screen.
+The tube is drawn wider than life. Heights are to scale. */
+(function (root) {
+const E = root.SoundPracticals, TAU = Math.PI * 2;
+const NUM = '"OL Barlow", "Segoe UI", Roboto, sans-serif', SANS = '-apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif';
+const TALL = { w: 390, h: 524, px: 3.15, mouth: [204, 88], desk: 462, res: 318, lens: [68, 232], r: 54, cm: 40, meter: [68, 374], warm: [372, 118] };
+const WIDE = { w: 650, h: 470, px: 2.8, mouth: [322, 82], desk: 412, res: 440, lens: [114, 178], r: 84, cm: 62, meter: [570, 330], warm: [570, 74] };
+const DEEP = 112;   // cm from the mouth to the stopper
+const A_COL = '#ffc94a', B_COL = '#ff5fa2';   // the two rings; the water shares its colour with its magnifier
+const WATER = '#5fc6de';
+
+// ---------- brush helpers ----------
+function lin(c, x0, y0, x1, y1, stops) { const g = c.createLinearGradient(x0, y0, x1, y1); stops.forEach((s, i) => g.addColorStop(i / (stops.length - 1), s)); return g; }
+function box(c, x, y, w, h, r, fill) { c.fillStyle = fill; c.beginPath(); c.roundRect(x, y, w, h, r); c.fill(); }
+function disc(c, x, y, r, fill) { c.fillStyle = fill; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); }
+function line(c, pts, color, width) { c.strokeStyle = color; c.lineWidth = width; c.beginPath(); pts.forEach((p, i) => { i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1]); }); c.stroke(); }
+function poly(c, pts, fill) { c.fillStyle = fill; c.beginPath(); pts.forEach((p, i) => { i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1]); }); c.closePath(); c.fill(); }
+function text(c, s, x, y, size, color, align, font) { c.font = '600 ' + size + 'px ' + (font || NUM); c.fillStyle = color; c.textAlign = align || 'center'; c.textBaseline = 'middle'; c.fillText(s, x, y); }
+
+const STEEL = ['#5c7078', '#eef5f6', '#93a6ad', '#41535a'], BRASS = ['#7a5208', '#ffe9a6', '#d3a02c', '#6d4a08'];
+const half = d => 5 + d * 3;   // half the width of the tube as drawn
+const yOf = (g, cm) => g.mouth[1] + cm * g.px;
+
+// ---------- room, stand and scale: painted once ----------
+function room(c, g, s) {
+const [x, y] = g.mouth, D = g.desk, w = g.w;
+c.clearRect(0, 0, w, g.h);
+c.fillStyle = lin(c, 0, 0, 0, D, ['#0a3b47', '#0f5563', '#0b4450']); c.fillRect(0, 0, w, D);
+// a wall of pierced stone, as in an old music hall: every opening is an eight-pointed star
+c.save(); c.beginPath(); c.rect(0, 0, w, D); c.clip();
+c.strokeStyle = 'rgba(140,220,225,.13)'; c.lineWidth = 1.2;
+for (let q = 0; q * 44 < w + 44; q++) for (let v = 0; v * 44 < D + 44; v++) { c.beginPath(); for (let k = 0; k <= 16; k++) { const a = k * TAU / 16, r = k % 2 ? 10 : 19; c.lineTo(q * 44 + r * Math.cos(a), v * 44 + r * Math.sin(a)); } c.stroke(); c.strokeRect(q * 44 + 17, v * 44 + 17, 10, 10); }
+const glow = c.createRadialGradient(x, D * 0.36, 10, x, D * 0.36, D * 0.75); glow.addColorStop(0, 'rgba(255,226,150,.34)'); glow.addColorStop(1, 'rgba(255,226,150,0)'); c.fillStyle = glow; c.fillRect(0, 0, w, D);
+c.fillStyle = lin(c, 0, D - 30, 0, D, ['rgba(3,22,28,0)', 'rgba(3,22,28,.45)']); c.fillRect(0, D - 30, w, 30);
+c.restore();
+// desk
+c.fillStyle = lin(c, 0, D, 0, g.h, ['#a05c2f', '#7a411f', '#542a12']); c.fillRect(0, D, w, g.h - D);
+c.strokeStyle = 'rgba(30,10,0,.22)'; c.lineWidth = 1;
+for (let q = D + 9; q < g.h; q += 8) { c.beginPath(); c.moveTo(0, q); for (let p = 0; p <= w; p += 65) c.quadraticCurveTo(p + 32, q + Math.sin(p * 0.02 + q) * 3, p + 65, q + Math.sin(p * 0.013 + q * 2) * 2); c.stroke(); }
+c.fillStyle = '#c98a55'; c.fillRect(0, D, w, 3); c.fillStyle = 'rgba(0,0,0,.28)'; c.fillRect(0, D + 3, w, 3);
+// back board, foot, and the rail that carries the reservoir
+c.fillStyle = 'rgba(0,0,0,.28)'; c.fillRect(x - 32, y - 10, 90, D - y + 10);
+box(c, x - 38, y - 14, 90, D - y + 18, 4, lin(c, x - 38, 0, x + 52, 0, ['#7a411f', '#b26c3a', '#a05c2f', '#6b3718']));
+box(c, x - 62, D - 6, 138, 16, 4, lin(c, 0, D - 6, 0, D + 10, ['#8a4c24', '#4b2410']));
+box(c, g.res + 27, y - 26, 6, D - y + 26, 2, lin(c, g.res + 27, 0, g.res + 33, 0, STEEL)); box(c, g.res + 4, D - 4, 52, 10, 3, lin(c, 0, D - 4, 0, D + 6, ['#5d7079', '#26343a']));
+// thermometer on the wall
+const [tx, ty] = g.warm, H = 108, at = t => ty + H - 12 - (t + 5) / 55 * (H - 20);
+box(c, tx - 13, ty - 6, 26, H + 24, 6, '#f6f3ea'); box(c, tx - 2.5, ty, 5, H, 2.5, '#dbe6e6'); disc(c, tx, ty + H + 5, 6.5, '#c4126a'); c.fillStyle = '#c4126a'; c.fillRect(tx - 1.4, at(s.t), 2.8, ty + H + 4 - at(s.t));
+for (let t = 0; t <= 45; t += 5) line(c, [[tx + 4, at(t)], [tx + (t % 10 ? 7 : 10), at(t)]], '#10282f', 0.8);
+[0, 20, 40].forEach(t => text(c, String(t), tx - 4, at(t), 6.5, '#10282f', 'right'));
+}
+
+// ---------- the scale, the tube, the water ----------
+function scale(c, g, s) {
+const x = g.mouth[0] + 26, y = yOf(g, s.shift), len = 110 * g.px;
+box(c, x, y - 4, 22, len + 6, 2, lin(c, x, 0, x + 22, 0, ['#fff9e4', '#fff0c4', '#ecd596']));
+for (let k = 0; k <= 110; k++) { const v = y + k * g.px, big = k % 10 === 0; if (big || k % 2 === 0) line(c, [[x, v], [x + (big ? 7 : 3.4), v]], '#10282f', big ? 1.1 : 0.45); if (big) text(c, String(k), x + 20.5, v + (k ? 0 : 1.5), 7.6, '#10282f', 'right'); }
+}
+function water(c, x, y, w, h) {   // water in glass, with its curved surface
+c.fillStyle = lin(c, x - w, 0, x + w, 0, ['#2f8ea8', '#8fe0ee', WATER, '#1f7390']); c.beginPath(); c.moveTo(x - w, y - 2.4); c.quadraticCurveTo(x, y + 2.4, x + w, y - 2.4); c.lineTo(x + w, y + h); c.lineTo(x - w, y + h); c.closePath(); c.fill();
+c.strokeStyle = '#e9fbff'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(x - w, y - 2.4); c.quadraticCurveTo(x, y + 2.4, x + w, y - 2.4); c.stroke();
+}
+/* view.wave: null, or { a: 0 to 1 how far the air moves, kq: wave number per cm, phase, extra: cm above the mouth, air: true for
+movement and false for pressure } */
+function tube(c, g, s, { grip, wave }) {
+const [x, y] = g.mouth, w = half(s.d), top = yOf(g, s.level), foot = yOf(g, DEEP), rx = g.res;
+// hose from the reservoir to the stopper
+c.lineCap = 'round'; [['#5e1f12', 9], ['#b8452c', 6.4], ['rgba(255,190,160,.5)', 1.6]].forEach(([col, width]) => { c.strokeStyle = col; c.lineWidth = width; c.beginPath(); c.moveTo(x, foot + 6); c.bezierCurveTo(x, foot + 30, rx - 34, g.desk + 34, rx, Math.max(top + 62, g.desk - 40)); c.lineTo(rx, top + 34); c.stroke(); }); c.lineCap = 'butt';
+// tube
+c.fillStyle = 'rgba(6,34,42,.62)'; c.fillRect(x - w, y, 2 * w, foot - y);
+if (wave) inside(c, g, s, wave, w);
+water(c, x, top, w, foot - top);
+box(c, x - w - 2, foot - 2, 2 * w + 4, 12, 3, '#2a1a12');
+[[x - w - 2.5, '#d9f3f7'], [x + w, '#9fcbd4']].forEach(([q, col]) => { c.globalAlpha = 0.85; c.fillStyle = col; c.fillRect(q, y - 1, 2.5, foot - y + 1); c.globalAlpha = 1; });
+c.fillStyle = 'rgba(255,255,255,.3)'; c.fillRect(x - w * 0.62, y + 4, Math.max(1.5, w * 0.16), foot - y - 14);
+c.strokeStyle = '#e9fbff'; c.lineWidth = 2; c.beginPath(); c.ellipse(x, y, w + 1.5, 3.4, 0, 0, TAU); c.stroke();
+s.marks.forEach((m, n) => { if (m == null) return; const v = yOf(g, m), col = n ? B_COL : A_COL; box(c, x - w - 5, v - 2, 2 * w + 10, 4, 2, col); box(c, x - w - 23, v - 8, 16, 16, 8, col); text(c, String(n + 1), x - w - 15, v + 0.5, 11, '#083f4b'); });
+// reservoir, its surface level with the water in the tube
+const y0 = top - 26;
+box(c, rx + 16, top - 6, 22, 9, 3, lin(c, 0, top - 6, 0, top + 3, BRASS));
+c.fillStyle = 'rgba(6,34,42,.45)'; c.beginPath(); c.roundRect(rx - 22, y0, 44, 58, [3, 3, 14, 14]); c.fill();
+c.save(); c.beginPath(); c.roundRect(rx - 21, y0, 42, 57, [3, 3, 13, 13]); c.clip(); water(c, rx, top, 21, 40); c.restore();
+c.strokeStyle = '#d9f3f7'; c.lineWidth = 2; c.beginPath(); c.roundRect(rx - 22, y0, 44, 58, [3, 3, 14, 14]); c.stroke(); c.fillStyle = 'rgba(255,255,255,.35)'; c.fillRect(rx - 16, y0 + 6, 4, 38);
+if (grip) [-1, 1].forEach(q => { const v = q < 0 ? y0 - 9 : y0 + 67; poly(c, [[rx, v + q * 8], [rx - 8, v - q * 2], [rx + 8, v - q * 2]], WATER); });
+}
+function inside(c, g, s, { a, kq, phase, extra, air }, w) {
+const [x, y] = g.mouth, from = -extra, now = Math.cos(phase), shape = q => (air ? Math.sin(kq * (s.level - q)) : Math.cos(kq * (s.level - q)));
+c.save(); c.beginPath(); c.rect(x - w, yOf(g, from) - 1, 2 * w, yOf(g, s.level) - yOf(g, from) + 1); c.clip();
+if (air) for (let q = from; q < s.level + 1; q += 1.5) for (let j = -2; j <= 2; j++) { const v = q + (j % 2 ? 0.75 : 0); if (v > s.level) continue; disc(c, x + j * w * 0.38, yOf(g, v) + shape(v) * a * now * 6, 1.15, 'rgba(255,240,200,.85)'); }
+else for (let q = from; q < s.level; q += 0.5) { const p = shape(q) * a * now; c.fillStyle = p > 0 ? 'rgba(255,95,162,' + (p * 0.85).toFixed(3) + ')' : 'rgba(110,190,255,' + (-p * 0.85).toFixed(3) + ')'; c.fillRect(x - w, yOf(g, q), 2 * w, 0.5 * g.px + 0.5); }
+[-1, 1].forEach(e => { const pts = []; for (let q = from; q <= s.level; q += 0.5) pts.push([x + e * shape(q) * a * w * 0.92, yOf(g, q)]); if (pts.length > 1) line(c, pts, air ? B_COL : '#fffaf0', 1.7); });
+c.restore();
+}
+
+// ---------- what makes the sound ----------
+// ring: how strongly it sounds, 0 to 1;  loud: 0 to 1 for the rings of sound;  time in seconds
+function source(c, g, s, { ring, loud, time }) {
+const [x, y] = g.mouth, yy = y - 20;
+if (ring > 0.01) for (let k = 0; k < 4; k++) { const q = (time * 0.7 + k / 4) % 1, r = 16 + q * 62; c.strokeStyle = 'rgba(255,225,140,' + ((1 - q) * loud * 0.75).toFixed(3) + ')'; c.lineWidth = 1 + 2 * loud; [-0.55, Math.PI - 0.55].forEach(a => { c.beginPath(); c.arc(x, y - 8, r + 10, a, a + 1.1); c.stroke(); }); }
+if (s.source === 'speaker') {
+box(c, x - 3, 0, 6, y - 66, 0, lin(c, x - 3, 0, x + 3, 0, STEEL));
+box(c, x - 41, y - 73, 82, 44, 8, 'rgba(0,0,0,.3)'); box(c, x - 41, y - 76, 82, 44, 8, lin(c, 0, y - 76, 0, y - 32, ['#3b4f58', '#1c2a30']));
+box(c, x - 34, y - 70, 68, 24, 4, '#c9dcae'); text(c, s.f + ' Hz', x, y - 57.5, 19, '#1c2a12');
+const e = ring > 0.01 ? Math.sin(time * 60) * 1.2 : 0; poly(c, [[x - 13, y - 32], [x + 13, y - 32], [x + 24, y - 16], [x - 24, y - 16]], lin(c, x - 24, 0, x + 24, 0, STEEL)); c.fillStyle = '#10282f'; c.beginPath(); c.ellipse(x, y - 16 + e, 23, 4, 0, 0, TAU); c.fill(); disc(c, x, y - 15.5 + e, 3.6, '#c4126a');
+return;
+}
+const len = 84 * Math.sqrt(256 / s.f), tip = x + 15, root = tip - len, shake = ring > 0.01 ? 2.6 * ring : 0;
+box(c, root - 29, 0, 6, yy + 4, 0, lin(c, root - 29, 0, root - 23, 0, STEEL)); box(c, root - 36, yy - 7, 20, 14, 3, lin(c, 0, yy - 7, 0, yy + 7, BRASS));
+box(c, root - 44, yy - 2.6, 48, 5.2, 2.6, lin(c, 0, yy - 3, 0, yy + 3, STEEL));
+c.strokeStyle = lin(c, 0, yy - 12, 0, yy + 12, STEEL); c.lineWidth = 5; c.beginPath(); c.arc(root + 7, yy, 7.5, Math.PI / 2, Math.PI * 1.5); c.stroke();
+(shake ? [-1, -0.5, 0, 0.5, 1] : [0]).forEach(q => { c.globalAlpha = shake ? 0.36 : 1; [-1, 1].forEach(e => { const v = yy + e * 7.5, z = v + e * q * shake; c.fillStyle = lin(c, 0, v - 3, 0, v + 3, STEEL); c.beginPath(); c.moveTo(root + 7, v - 2.5); c.quadraticCurveTo(root + len * 0.6, v - 2.5, tip, z - 2.5); c.lineTo(tip, z + 2.5); c.quadraticCurveTo(root + len * 0.6, v + 2.5, root + 7, v + 2.5); c.fill(); }); }); c.globalAlpha = 1;
+const tag = s.unknown ? '?' : s.f + ' Hz'; c.font = '600 12px ' + NUM; const tw = c.measureText(tag).width + 12;
+box(c, root - 8, yy - 33, tw, 17, 8.5, '#f6f3ea'); text(c, tag, root - 8 + tw / 2, yy - 24, 12, '#10282f');
+}
+// Where to tap the fork: centre x, y and size
+const forkSpot = g => [g.mouth[0] - 16, g.mouth[1] - 24, 118, 52];
+
+// ---------- loudness meter ----------
+function meter(c, g, dB, name) {
+const [x, y] = g.meter, a = v => Math.PI * (1.14 + 0.72 * (Math.max(20, Math.min(90, v)) - 20) / 70), R = 50, cy = y + 16;
+box(c, x - 57, y - 45, 118, 104, 12, 'rgba(0,0,0,.3)'); box(c, x - 60, y - 49, 120, 104, 12, '#f6f3ea'); box(c, x - 60, y + 49, 120, 6, 3, '#d9d2bd');
+box(c, x - 54, y - 43, 108, 58, 7, '#fffdf4');
+c.save(); c.beginPath(); c.rect(x - 54, y - 43, 108, 58); c.clip();
+c.lineWidth = 5; [[20, 60, '#8fc7b0'], [60, 80, A_COL], [80, 90, B_COL]].forEach(([p, q, col]) => { c.strokeStyle = col; c.beginPath(); c.arc(x, cy, R, a(p), a(q)); c.stroke(); });
+for (let v = 20; v <= 90; v += 5) { const q = a(v), r = v % 10 ? 43 : 40; line(c, [[x + 47 * Math.cos(q), cy + 47 * Math.sin(q)], [x + r * Math.cos(q), cy + r * Math.sin(q)]], '#10282f', v % 10 ? 0.8 : 1.4); if (v % 20 === 0) text(c, String(v), x + 32 * Math.cos(q), cy + 32 * Math.sin(q), 9.5, '#10282f'); }
+const q = a(dB); line(c, [[x, cy], [x + 48 * Math.cos(q), cy + 48 * Math.sin(q)]], '#c4126a', 2); disc(c, x, cy, 6, '#10282f'); c.restore();
+box(c, x - 54, y + 20, 58, 25, 5, '#c9dcae'); text(c, dB.toFixed(1), x - 25, y + 33.5, 19, '#1c2a12'); text(c, 'dB', x + 17, y + 33.5, 13, '#4b4a3d');
+disc(c, x + 42, y + 33, 9, '#33474f'); [[0, 0], [-3.6, 0], [3.6, 0], [0, -3.6], [0, 3.6]].forEach(p => disc(c, x + 42 + p[0], y + 33 + p[1], 1.2, '#a9b8bc'));
+c.font = '600 12px ' + SANS; const w = Math.min(122, c.measureText(name).width + 16); box(c, x - w / 2, y + 47, w, 19, 9.5, WATER); c.fillStyle = '#083f4b'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(name, x, y + 57, w - 8);
+}
+
+// ---------- magnifier: the water, or the mouth of the tube, against the scale ----------
+function lens(c, g, s, name, atMouth) {
+const [x, y] = g.lens, r = g.r, u = g.cm, focus = atMouth ? 0 : s.level, Y = cm => y + (cm - focus) * u, color = atMouth ? B_COL : WATER;
+disc(c, x + 3, y + 5, r + 4, 'rgba(0,0,0,.4)');
+c.save(); c.beginPath(); c.arc(x, y, r, 0, TAU); c.fillStyle = '#d3e4e6'; c.fill(); c.clip();
+const e = x - r * 0.06, wall = e - r * 0.1, rim = Math.max(y - 2 * r, Y(0));
+c.fillStyle = '#eef8f9'; c.fillRect(x - r, rim, wall - x + r, 3 * r);
+if (!atMouth) { const v = Y(s.level), b = r * 0.1; c.fillStyle = lin(c, x - r, 0, wall, 0, ['#8fe0ee', WATER, '#3a9db8']); c.beginPath(); c.moveTo(x - r * 1.5, v - b); c.quadraticCurveTo((x - r * 1.5 + wall) / 2, v + b, wall, v - b); c.lineTo(wall, y + r); c.lineTo(x - r * 1.5, y + r); c.closePath(); c.fill(); c.strokeStyle = '#1f7390'; c.lineWidth = 1.4; c.beginPath(); c.moveTo(x - r * 1.5, v - b); c.quadraticCurveTo((x - r * 1.5 + wall) / 2, v + b, wall, v - b); c.stroke(); }
+c.fillStyle = '#9fcbd4'; c.fillRect(wall, rim, r * 0.07, 3 * r); if (atMouth) line(c, [[x - r, y], [wall + r * 0.07, y]], '#5b98a5', 3);
+c.fillStyle = '#fff6d8'; c.fillRect(e, Math.max(y - 2 * r, Y(s.shift - 1)), 2 * r, 4 * r);
+for (let k = Math.max(0, Math.ceil((focus - s.shift - r / u) * 10 - 1e-6)); k <= (focus - s.shift + r / u) * 10 && k <= 1100; k++) {
+const v = Y(k / 10 + s.shift), big = k % 10 === 0;
+line(c, [[e, v], [e + r * (big ? 0.36 : k % 5 ? 0.17 : 0.27), v]], '#10282f', big ? 1.8 : 1);
+if (big) text(c, String(k / 10), e + r * 0.62, v, r * 0.28, '#10282f');
+}
+line(c, [[x - r, y], [e + r * 0.36, y]], '#c4126a', 1.4);
+c.restore();
+c.lineWidth = 6; c.strokeStyle = color; c.beginPath(); c.arc(x, y, r, 0, TAU); c.stroke();
+c.lineWidth = 1.5; c.strokeStyle = 'rgba(255,255,255,.65)'; c.beginPath(); c.arc(x, y, r + 1.5, Math.PI * 1.05, Math.PI * 1.45); c.stroke();
+c.font = '600 12px ' + SANS; const w = Math.min(2 * r + 8, c.measureText(name).width + 16);
+box(c, x - w / 2, y + r - 9, w, 19, 9.5, color); c.fillStyle = '#083f4b'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(name, x, y + r + 1, w - 8);
+}
+
+// ---------- thermometer, as an SVG for the page ----------
+function thermometer(t) {
+const w = 344, u = 34, from = Math.floor(t) - 4 + (Math.round(t * 2) % 3) * 0.7, X = v => 20 + (v - from) * u, out = [];   // the reading is not always in the same place
+out.push(`<rect class="paper" x="6" y="8" width="${w - 12}" height="96" rx="12"/><rect x="-12" y="70" width="${w + 24}" height="18" rx="9" fill="#dbe6e6"/><rect x="-12" y="75" width="${(X(t) + 12).toFixed(1)}" height="8" fill="#c4126a"/>`);
+for (let k = Math.ceil((from - 0.2) * 2); X(k / 2) < w - 12; k++) { const x = X(k / 2).toFixed(1), whole = k % 2 === 0; out.push(`<path d="M${x} 68V${whole ? (k % 10 ? 50 : 42) : 58}" ${k % 10 ? '' : 'class="bold"'}/>`); if (k % 10 === 0) out.push(`<text x="${x}" y="32">${k / 2}</text>`); }
+return `<svg viewBox="0 0 ${w} 112" aria-hidden="true">${out.join('')}<text class="unit" x="${w - 34}" y="32">°C</text></svg>`;
+}
+
+const api = { TALL, WIDE, A_COL, B_COL, WATER, room, scale, tube, source, forkSpot, meter, lens, thermometer, yOf, text, line, disc };
+root.SoundDraw = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+/* Resonance tube lab: the sound, controls, graph and Practical Mode.
+Acoustics come from SoundKernel, set-ups and marking from SoundPracticals, pictures from SoundDraw.
+All text comes from the JSON block with id "i18n". */
+{
+const K = window.SoundKernel, E = window.SoundPracticals, D = window.SoundDraw;
+const STR = window.OfflinePack.unpack(JSON.parse(document.getElementById('i18n').textContent));
+const I18N = window.OfflineI18n, P = E.PRACTICALS;
+const dom = {};
+document.querySelectorAll('[id]').forEach(e => { dom[e.id] = e; });
+
+const state = { lang: I18N.saved(STR), mode: 'explore', set: null, exploreSet: null, exam: null, ledger: [], graph: 'loud' };
+
+// ---------- text ----------
+const t = (key, vars) => I18N.text(STR, state.lang, key, vars);
+const iso = s => I18N.isolate(s, state.lang);
+const ltr = s => (I18N.info(state.lang).dir === 'rtl' && s ? '\u2066' + s + '\u2069' : s);   // a whole formula, kept left to right inside Arabic
+function toast(msg) {
+dom.toast.textContent = msg; dom.toast.classList.add('show');
+clearTimeout(toast.timer); toast.timer = setTimeout(() => dom.toast.classList.remove('show'), 3400);
+}
+function el(tag, props, ...kids) { const e = Object.assign(document.createElement(tag), props); e.append(...kids.filter(k => k != null)); return e; }
+const sig = (x, n = 3) => String(Number(Number(x).toPrecision(n)));
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x)), tenth = x => Math.round(x * 10) / 10;
+const show = (e, on) => e.classList.toggle('hidden', !on);
+
+// ---------- what is allowed now ----------
+const exam = () => state.mode === 'exam';
+const prac = () => P[state.exam.id];
+const lining = () => exam() && state.exam.step === 1 && prac().cfg === 'zero' && !state.exam.passed;   // sliding the scale to its zero
+const open = () => !exam() || state.exam.step === 2;                             // the tube can be used
+const has = what => !exam() || (open() && prac().free.includes(what));
+const ringing = () => exam() && has('level');                                    // the two rings are in use
+
+// ---------- the sound ----------
+// How strongly the source sounds now (0 to 1) is not saved: after a reload everything is quiet.
+const FADE = 20;   // seconds for a struck fork to fall to 37%
+let ring = 0, clock = 0, last = 0, needle = K.ROOM, S = null, sFor = '', audio = null, mute = false, trace = { by: 'level', at: {} };
+function system() {
+const s = state.set, key = s.d + ',' + s.t;
+if (key !== sFor) { sFor = key; S = E.systemOf(s); }
+return S;
+}
+const loudness = r => K.level(system(), state.set.f, state.set.level / 100, r);
+// The same sound from the phone itself. Its strength follows the lab, squeezed a little so that quiet places can be heard too.
+function hear() {
+if (!audio) return;
+const s = state.set, on = ring > 0.01 && !mute && !document.hidden, now = audio.ctx.currentTime;
+audio.tone.frequency.setTargetAtTime(s.f, now, 0.01);
+audio.gain.gain.setTargetAtTime(on ? Math.min(0.35, 0.3 * Math.pow(10, (loudness(ring) - 78) / 28)) : 0, now, 0.03);
+}
+function wakeAudio() {   // browsers allow sound only after a tap
+if (!audio) try {
+const ctx = new (window.AudioContext || window.webkitAudioContext)(), tone = ctx.createOscillator(), gain = ctx.createGain();
+gain.gain.value = 0; tone.connect(gain); gain.connect(ctx.destination); tone.start(); audio = { ctx, tone, gain };
+} catch (e) { return; }   // no sound on this device: the meter still works
+if (audio.ctx.state === 'suspended') audio.ctx.resume();
+}
+function play() { wakeAudio(); ring = 1; note(); renderMotion(); wake(); }
+function quiet() { ring = 0; hear(); renderMotion(); wake(); }
+const speaker = () => state.set.source === 'speaker';
+
+// ---------- changing the stand ----------
+// The loudness graph of Explore Mode. Water or pitch that moves passes every value on the way, so each one is noted.
+function note(from) {
+const s = state.set, t = trace;
+if (exam() || ring <= 0.01) return;
+const now = s[t.by], step = t.by === 'level' ? 0.1 : 1, a = from == null ? now : from, n = Math.round(Math.abs(now - a) / step);
+for (let i = 0; i <= n; i++) {
+const v = Number((n ? a + (now - a) * i / n : now).toFixed(1));
+t.at[v] = t.by === 'level' ? K.level(system(), s.f, v / 100) : K.level(system(), v, s.level / 100);
+}
+}
+const newTrace = by => { trace = { by, at: {} }; };
+function setLevel(v) {
+const s = state.set, was = s.level;
+s.level = clamp(tenth(v), E.LOW, E.HIGH);
+if (trace.by !== 'level') newTrace('level');
+note(was); syncLive(); wake();
+}
+function setNote(v) {
+const s = state.set, was = s.f;
+s.f = clamp(Math.round(v), E.NOTES[0], E.NOTES[1]);
+if (trace.by !== 'f') newTrace('f');
+note(was); syncLive(); wake();
+}
+function change(f) {   // another fork, tube or temperature: the sound stops, the rings come off and the graph starts again
+f(state.set); state.set.marks = [null, null]; newTrace('level'); ring = 0; roomFor = ''; renderControls(); quiet();
+}
+const useFork = (f, unknown) => change(s => { s.source = 'fork'; s.f = f; s.unknown = !!unknown; });
+function mark(n) { state.set.marks[n] = state.set.level; renderMotion(); wake(); }
+
+// ---------- painting ----------
+let scene = D.TALL, k = 1, dpr = 1, roomFor = '', asked = false;
+const calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+const bgCtx = dom.benchRoom.getContext('2d'), ctx = dom.benchCanvas.getContext('2d'), plotCtx = dom.plotCanvas.getContext('2d');
+function resize() {
+const W = dom.bench.clientWidth;
+if (!W) return;
+scene = W >= 560 ? D.WIDE : D.TALL;
+dom.bench.classList.toggle('wide', scene === D.WIDE);
+k = W / scene.w; dpr = Math.min(navigator.deviceMemory <= 2 ? 1.5 : 2, window.devicePixelRatio || 1);
+[dom.benchCanvas, dom.benchRoom].forEach(c => { c.width = Math.round(W * dpr); c.height = Math.round(scene.h * k * dpr); });
+[bgCtx, ctx].forEach(c => c.setTransform(dpr * k, 0, 0, dpr * k, 0, 0));
+const [x, y, w, h] = D.forkSpot(scene); Object.assign(dom.forkHit.style, { left: x * k + 'px', top: y * k + 'px', width: w * k + 'px', height: h * k + 'px' });
+roomFor = ''; wake(); drawPlot();
+}
+function wake() { if (!asked) { asked = true; last = performance.now(); requestAnimationFrame(tick); } }
+function tick(now) {
+const dt = Math.min(0.1, Math.max(0, (now - last) / 1000)), on = ring > 0; last = now; clock += dt;
+if (on && !speaker()) { ring *= Math.exp(-dt / FADE); if (ring < 0.01) { ring = 0; renderMotion(); } }
+const goal = loudness(ring) + (on ? 0.12 * Math.sin(clock * 9) * Math.sin(clock * 5.3) : 0), gap = goal - needle;
+needle = Math.abs(gap) < 0.05 || calm ? goal : needle + gap * Math.min(1, dt * 14);
+hear(); paint();
+if (ring > 0 || Math.abs(goal - needle) >= 0.05) requestAnimationFrame(tick); else asked = false;
+}
+function waveNow() {   // the air inside the tube, for Explore Mode
+const s = state.set;
+if (exam() || s.view === 'none') return null;
+const sys = system(), most = K.strength(sys, s.f, K.place(sys, s.f, 1)), a = Math.min(1, K.strength(sys, s.f, s.level / 100) / most);
+return { a: Math.sqrt(a) * ring, kq: 2 * Math.PI * s.f / sys.c / 100, phase: calm ? 0 : clock * 4.5, extra: K.mouth(sys, s.f).extra * 100, air: s.view === 'air' };
+}
+function paint() {
+const s = state.set, room = s.t + '';
+if (roomFor !== room) { roomFor = room; D.room(bgCtx, scene, s); }
+ctx.clearRect(0, 0, scene.w, scene.h);
+const hand = has('level');
+D.scale(ctx, scene, s);
+D.tube(ctx, scene, s, { grip: hand, wave: ring > 0 ? waveNow() : null });
+D.source(ctx, scene, s, { ring, loud: clamp((needle - 45) / 35, 0, 1), time: calm ? 0 : clock });
+D.meter(ctx, scene, needle, t('nLoud'));
+D.lens(ctx, scene, s, t(lining() ? 'nMouth' : 'nWater'), lining());
+show(dom.knob, hand); show(dom.forkHit, open());
+dom.knob.style.left = scene.res * k + 'px'; dom.knob.style.top = D.yOf(scene, s.level) * k + 'px';
+if (!exam()) { updateReadouts(); if (state.graph === 'loud') drawPlot(); }
+}
+function updateReadouts() {
+const s = state.set, c = system().c, list = dom.readouts.querySelectorAll('output'), put = (n, v) => { if (list[n].textContent !== v) list[n].textContent = v; };
+put(0, c.toFixed(1) + ' m/s'); put(1, (c / s.f * 100).toFixed(1) + ' cm'); put(2, (c / s.f * 25).toFixed(1) + ' cm'); put(3, s.level.toFixed(1) + ' cm');
+}
+
+// ---------- controls under the stand ----------
+const sync = [];
+const syncLive = () => { sync.forEach(f => f()); };
+function row(name, range, extra, color) {
+const label = el('span', { className: 'flow-label', textContent: name }), kids = [label];
+if (color) { const w = el('i', { className: 'swatch' }); w.style.background = color; label.prepend(w); }
+if (range) {
+const r = el('input', { type: 'range', min: range.min, max: range.max(), step: range.step, ariaLabel: name });
+r.value = range.get(); r.oninput = () => range.set(parseFloat(r.value));
+sync.push(() => { r.max = range.max(); r.value = range.get(); });
+kids.push(r);
+}
+return el('div', { className: 'live-row' + (range ? ' has-range' : '') + (extra ? '' : ' plain') }, ...kids, extra);
+}
+const steps = (list, unit, f) => el('div', { className: 'steps-btn' }, ...list.map(d => { const s = (d < 0 ? '−' : '+') + Math.abs(d); return el('button', { className: 'btn', textContent: s, ariaLabel: s + ' ' + unit, onclick: () => f(d) }); }));
+const seg = (list, now, f, cls = '') => el('div', { className: 'segmented ' + cls }, ...list.map(([v, name]) => { const b = el('button', { className: 'seg-btn' + (v === now ? ' active' : ''), textContent: name, onclick: () => f(v) }); b.setAttribute('aria-pressed', v === now); return b; }));
+const choice = (big, small, on, f, label) => { const x = el('button', { className: 'bob-btn' + (on ? ' active' : ''), onclick: f }, el('b', { className: 'num', textContent: big }), small); x.setAttribute('aria-pressed', on); if (label) x.setAttribute('aria-label', label); return x; };
+function renderControls() {
+const s = state.set, live = dom.live;
+sync.length = 0; live.textContent = '';
+if (lining()) live.append(row(t('slideScale'), { min: -4, max: () => 4, step: 0.05, get: () => s.shift, set: v => { s.shift = v; wake(); } }, steps([-0.1, 0.1], 'cm', d => { s.shift = clamp(tenth(s.shift + d), -4, 4); syncLive(); wake(); }), D.B_COL));
+if (open()) {
+if (has('fork')) {
+const list = exam() ? prac().known || E.FORKS : E.FORKS, box = el('div', { className: 'bobs' }, ...list.map(f => choice(f, 'Hz', !speaker() && !s.unknown && s.f === f, () => useFork(f))));
+if (exam() && prac().known) box.append(choice('?', t('unknownFork'), s.unknown, () => useFork(state.exam.h.x, true)));
+if (!exam()) box.append(choice('80–1200', t('speaker'), speaker(), () => change(q => { q.source = 'speaker'; q.unknown = false; })));
+live.append(box);
+}
+if (exam() && has('tube')) live.append(el('div', { className: 'bobs' }, ...E.TUBES.map(d => choice(d.toFixed(1), 'cm', s.d === d, () => change(q => { q.d = d; }), t('propTube') + ' ' + d + ' cm'))));
+if (has('level')) live.append(row(t('water'), { min: E.LOW, max: () => E.HIGH, step: 0.1, get: () => s.level, set: setLevel }, steps([-1, -0.1, 0.1, 1], 'cm', d => setLevel(s.level + d)), D.WATER));
+if (speaker()) live.append(row(t('pitch'), { min: E.NOTES[0], max: () => E.NOTES[1], step: 1, get: () => s.f, set: setNote }, steps([-10, -1, 1, 10], 'Hz', d => setNote(s.f + d)), D.A_COL));
+}
+show(dom.hint, open() || lining());
+dom.hint.textContent = t(lining() ? 'hintZero' : !exam() ? 'hintFree' : speaker() ? 'hintNotes' : 'hintRings');
+show(dom.entry, exam() && state.exam.step === 2);
+[dom.btnRecord, dom.readouts].forEach(e => show(e, !exam()));
+renderMotion();
+}
+function renderMotion() {   // buttons that follow the sound and the rings
+const s = state.set, on = ring > 0;
+show(dom.motion, open()); show(dom.rings, open() && ringing());
+show(dom.btnGo, !(speaker() && on)); dom.btnGo.textContent = t(speaker() ? 'btnPlay' : 'btnStrike');
+show(dom.btnQuiet, on); dom.btnQuiet.textContent = t(speaker() ? 'btnOff' : 'btnHold');
+dom.btnMute.textContent = t(mute ? 'btnUnmute' : 'btnMute');
+[dom.btnRing0, dom.btnRing1].forEach((b, n) => { b.lastElementChild.textContent = t(s.marks[n] == null ? 'btnRing' : 'btnRingMove', { n: n + 1 }); });
+}
+
+// ---------- tables shared by both modes ----------
+const EXPLORE = () => ['f (Hz)', 'd (cm)', 't (°C)', 'L (cm)'].map(ltr).concat(t('colLoud'));
+const two = () => [t('colFirst'), t('colSecond')], whole = o => { const q = P.speed.point(o); return [q.y.toFixed(1), q.x.toFixed(3)]; };
+const TABLE = {   // what each row is about, the names of the two values read, the worked-out columns, and how to work them out
+speed: { about: 'f (Hz)', name: o => String(o.f), read: two, more: ['λ (cm)', 'T (ms)'], work: whole },
+fork: { about: 'f (Hz)', name: o => (o.unknown ? '?' : String(o.f)), read: two, more: ['λ (cm)', 'T (ms)'], work: o => (o.unknown ? [whole(o)[0], '?'] : whole(o)) },
+end: { about: 'd (cm)', name: o => o.d.toFixed(1), read: two, more: ['e (cm)'], work: o => [P.end.point(o).y.toFixed(2)] },
+modes: { read: () => [t('colQuarters'), t('colPitch')], more: ['f ÷ n (Hz)'], work: o => [(o.r[1] / o.r[0]).toFixed(1)] }
+};
+function table(id) {
+const T = TABLE[id], read = T.read(), more = T.more.map(ltr);
+return { read, heads: [...(T.about ? [ltr(T.about)] : []), ...read, ...more], row: o => [...(T.name ? [T.name(o)] : []), ...o.r.map(String), ...T.work(o)] };
+}
+const cells = list => { const tr = el('tr'); list.forEach(c => tr.append(el('td', { className: /^[\d.–]/.test(c) ? 'num' : '', textContent: c }))); return tr; };
+function message(text, span) { const td = el('td', { colSpan: span, textContent: text }); td.style.textAlign = 'center'; td.style.color = 'var(--muted)'; return el('tr', {}, td); }
+function fillTable(head, body, heads, rows, newestFirst) {
+head.textContent = ''; body.textContent = '';
+head.append(el('tr', {}, ...['#', ...heads].map(h => el('th', { textContent: h }))));
+if (!rows.length) { body.append(message(t('noReadings'), heads.length + 1)); return; }
+rows.forEach((r, i) => body[newestFirst ? 'prepend' : 'append'](cells([i + 1, ...r])));
+}
+
+// ---------- explore panel ----------
+function renderExplore() {
+const s = state.exploreSet;
+dom.partProps.textContent = '';
+if (!s) return;
+const choose = (id, key, list, now, f) => {
+const q = el('select', { className: 'input-ctrl', id });
+list.forEach(([v, name]) => q.append(new Option(name, v))); q.value = now; q.onchange = () => f(q.value);
+dom.partProps.append(el('div', { className: 'field' }, el('label', { className: 'field-label', htmlFor: id, textContent: t(key) }), q));
+};
+choose('selView', 'propView', [['none', t('viewNone')], ['air', t('viewAir')], ['pressure', t('viewPressure')]], s.view, v => { s.view = v; renderExplore(); wake(); });
+if (s.view !== 'none') dom.partProps.append(el('p', { className: 'note', textContent: t(s.view === 'air' ? 'noteAir' : 'notePressure') }));
+choose('selTube', 'propTube', E.TUBES.map(d => [d, d.toFixed(1) + ' cm']), s.d, v => change(q => { q.d = Number(v); }));
+choose('selTemp', 'propTemp', [0, 5, 10, 15, 20, 25, 30, 35, 40, 45].map(v => [v, v + ' °C']), s.t, v => change(q => { q.t = Number(v); }));
+fillTable(dom.ledgerHead, dom.ledgerBody, EXPLORE(), state.ledger.map(r => [String(r.f), r.d.toFixed(1), String(r.t), r.L.toFixed(1), r.dB.toFixed(1)]), true);
+dom.plotTabs.replaceChildren(...seg([['loud', t('tabLoud')], ['readings', t('tabReadings')]], state.graph, v => { state.graph = v; renderExplore(); drawPlot(); }).childNodes);
+}
+function record() {
+const s = state.set;
+if (!ring) { toast(t('toastSound')); return; }
+state.ledger.push({ f: s.f, d: s.d, t: s.t, L: s.level, dB: loudness(1) });
+state.graph = 'readings'; renderExplore(); drawPlot(); toast(t('toastRecorded'));
+}
+
+// ---------- Practical Mode ----------
+const typed = { thermo: 'inTemp', level: 'inLevel' };   // the box to fill in while setting up
+function newExam(id) {
+const h = P[id].make(Math.random);
+state.exam = { id, run: Math.random(), h, step: 0, maxStep: 0, pred: null, checked: null, helped: false, read: null, passed: false, finished: false, rows: [], line: null, answers: {}, result: null };
+state.set = P[id].setup(h); ring = 0;
+[dom.in0, dom.in1, dom.inTemp, dom.inLevel, dom.inGuess].forEach(e => { e.value = ''; });
+document.querySelectorAll('input[name=pred]').forEach(r => { r.checked = false; });
+}
+const enough = () => !E.missing(prac(), state.exam.rows);
+// The furthest step open now. Taking readings back out closes the graph and the marking again.
+function setLimit() { const e = state.exam; e.maxStep = e.finished && enough() ? 4 : e.passed ? 2 : 1; }
+const toTop = () => { if (window.innerWidth <= 1020) window.scrollTo(0, 0); };
+function goStep(n) {
+const e = state.exam;
+if (n > e.maxStep) return;
+if (n !== 2) ring = 0;
+e.step = n;
+if (n >= 3 && !e.line) e.line = startLine();
+everything(); toTop();
+}
+function lock() {
+const e = state.exam, r = document.querySelector('input[name=pred]:checked'), g = parseFloat(dom.inGuess.value);
+if (!r || !(g > 0)) { toast(t('toastPredict')); return; }
+e.pred = { pick: Number(r.value), guess: g };
+e.maxStep = 1; goStep(1);
+}
+function checkSetup() {
+const e = state.exam, p = prac(), box = typed[p.cfg], v = box ? parseFloat(dom[box].value) : null;
+e.checked = E.check(p, e.h, state.set, v) || 'ok';
+renderCheck();
+if (e.checked !== 'ok') return;
+if (box) e.read = v; else if (!e.passed) state.set.shift = 0;
+e.passed = true;
+setLimit(); goStep(2); toast(t('toastReady'));
+}
+function renderCheck() { const c = state.exam.checked; dom.checkMsg.textContent = c && c !== 'ok' ? t(c) : ''; }
+function helpSetup() {
+const e = state.exam, cfg = prac().cfg;
+if (cfg === 'zero') { state.set.shift = 0; syncLive(); wake(); } else dom[typed[cfg]].value = String(cfg === 'thermo' ? e.h.t : e.h.level);
+e.helped = true; e.checked = null; renderCheck(); toast(t('toastAuto'));
+}
+function logRow() {
+const e = state.exam, s = state.set, r = [dom.in0, dom.in1].map(i => parseFloat(i.value));
+if (!r.every(x => x > 0)) { toast(t('toastNeed')); return; }
+if (speaker()) {
+const best = E.loudNote(s);
+if (e.rows.some(o => o.best[0] === best[0])) { toast(t('toastSameNote')); return; }
+e.rows.push({ r, truth: [best[0], s.f], best });
+} else {
+if (s.marks.includes(null)) { toast(t('toastRings')); return; }
+if (s.marks[0] >= s.marks[1]) { toast(t('toastOrder')); return; }
+if (e.rows.some(o => o.f === s.f && o.d === s.d)) { toast(t(e.id === 'end' ? 'toastSameTube' : 'toastSameFork')); return; }
+// the rings and the loudest places are kept to explain errors at the end
+e.rows.push({ r, truth: s.marks.map(m => tenth(m - s.shift)), best: E.loudPlaces(s), f: s.f, d: s.d, unknown: s.unknown });
+s.marks = [null, null];
+}
+e.line = null; e.result = null; setLimit(); dom.in0.value = dom.in1.value = '';
+everything(); toast(t('toastRow', { n: e.rows.length }));
+}
+function undo() {
+const e = state.exam; e.rows.pop(); e.line = null; e.result = null; setLimit(); everything();
+}
+function toPlot() {
+const no = E.missing(prac(), state.exam.rows);
+if (no) { toast(t(no)); return; }
+state.exam.finished = true; setLimit(); goStep(3);
+}
+
+// ---------- graph ----------
+const points = () => state.exam.rows.map(prac().point).filter(Boolean);
+const theUnknown = () => { const o = state.exam.rows.find(q => q.unknown); return o ? P.speed.point(o).y : null; };   // the wave of the unknown fork, in cm
+function graph() {
+if (exam()) return { pts: points(), a: prac().range() };
+if (state.graph === 'loud') return { loud: true, pts: [], a: trace.by === 'level' ? { x0: 0, x: 110, y0: 20, y: 90, xl: 'L (cm)', yl: 'dB' } : { x0: 0, x: 1200, y0: 20, y: 90, xl: 'f (Hz)', yl: 'dB' } };
+const pts = state.ledger.map(r => ({ x: 1000 / r.f, y: r.L })), most = Math.max(4, ...pts.map(p => p.x));
+return { pts, a: { x0: 0, x: Math.ceil(most * 1.05), y0: 0, y: 120, xl: 'T = 1/f (ms)', yl: 'L (cm)' } };
+}
+function startLine() {
+const a = graph().a, at = (x, y) => ({ x: a.x0 + (a.x - a.x0) * x, y: a.y0 + (a.y - a.y0) * y });
+return [at(0.15, 0.3), at(0.8, 0.45)];
+}
+function plotBox(a) {
+const W = dom.plotCanvas.clientWidth, H = dom.plotCanvas.clientHeight, pad = { l: 52, r: 14, t: 12, b: 46 }, w = W - pad.l - pad.r, h = H - pad.t - pad.b;
+return { a, W, H, pad, w, h, X: v => pad.l + (v - a.x0) / (a.x - a.x0) * w, Y: v => pad.t + h - (v - a.y0) / (a.y - a.y0) * h, toX: q => a.x0 + (q - pad.l) / w * (a.x - a.x0), toY: q => a.y0 + (pad.t + h - q) / h * (a.y - a.y0) };
+}
+function pitch(range) { const p = Math.pow(10, Math.floor(Math.log10(range / 4))); return [1, 2, 5, 10].map(m => m * p).find(v => range / v <= 7); }
+const TEAL = '#0d5c6b', PINK = '#c4126a';
+function drawPlot() {
+const c = plotCtx, W = dom.plotCanvas.clientWidth, H = dom.plotCanvas.clientHeight;
+if (!W || !state.set) return;
+const cw = Math.round(W * dpr), ch = Math.round(H * dpr);
+if (dom.plotCanvas.width !== cw || dom.plotCanvas.height !== ch) { dom.plotCanvas.width = cw; dom.plotCanvas.height = ch; }
+c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
+const { pts, a, loud } = graph(), b = plotBox(a), { pad } = b, right = pad.l + b.w, foot = pad.t + b.h;
+c.fillStyle = '#fbfefd'; c.fillRect(pad.l, pad.t, b.w, b.h);
+const sx = pitch(a.x - a.x0), sy = pitch(a.y - a.y0), each = (lo, hi, s, f) => { for (let q = Math.ceil(lo / s - 1e-6); q * s <= hi + s * 1e-6; q++) f(Number((q * s).toPrecision(8))); };
+const grid = (dx, dy, color) => { c.strokeStyle = color; c.lineWidth = 1; c.beginPath(); each(a.x0, a.x, dx, v => { const x = Math.round(b.X(v)) + 0.5; c.moveTo(x, pad.t); c.lineTo(x, foot); }); each(a.y0, a.y, dy, v => { const y = Math.round(b.Y(v)) + 0.5; c.moveTo(pad.l, y); c.lineTo(right, y); }); c.stroke(); };
+if (!loud) grid(sx / 5, sy / 5, 'rgba(13,92,107,.09)');
+grid(sx, sy, 'rgba(13,92,107,.26)');
+each(a.x0, a.x, sx, v => D.text(c, sig(v, 6), b.X(v), foot + 14, 13, '#46606a')); each(a.y0, a.y, sy, v => D.text(c, sig(v), pad.l - 6, b.Y(v), 13, '#46606a', 'right'));
+D.text(c, a.xl, right, H - 14, 14, '#10282f', 'right');
+c.save(); c.translate(11, pad.t + b.h / 2); c.rotate(-Math.PI / 2); D.text(c, a.yl, 0, 0, 14, '#10282f'); c.restore();
+D.line(c, [[pad.l, pad.t], [pad.l, foot], [right, foot]], '#10282f', 1.6);
+c.save(); c.beginPath(); c.rect(pad.l - 7, pad.t - 7, b.w + 14, b.h + 14); c.clip();
+if (loud) {
+const seen = Object.keys(trace.at).map(Number).sort((p, q) => p - q), gap = trace.by === 'level' ? 0.15 : 1.5;
+c.strokeStyle = PINK; c.lineWidth = 2.2; c.lineJoin = 'round'; c.beginPath();
+seen.forEach((v, n) => { const X = b.X(v), Y = b.Y(trace.at[v]); if (n && v - seen[n - 1] < gap) c.lineTo(X, Y); else c.moveTo(X, Y); }); c.stroke();
+if (ring > 0) { D.disc(c, b.X(state.set[trace.by]), b.Y(loudness(1)), 5.6, '#fff'); D.disc(c, b.X(state.set[trace.by]), b.Y(loudness(1)), 4.2, TEAL); }
+}
+pts.forEach(q => { D.disc(c, b.X(q.x), b.Y(q.y), 5.6, '#fff'); D.disc(c, b.X(q.x), b.Y(q.y), 4.2, TEAL); });
+if (!exam()) dom.plotLegend.textContent = t(loud ? 'plotLoud' : 'plotFree');
+else {
+const e = state.exam, L = e.step >= 3 && e.line, h = e.id === 'fork' ? theUnknown() : null;
+if (h != null) { c.setLineDash([6, 5]); D.line(c, [[pad.l, b.Y(h)], [right, b.Y(h)]], '#b36b00', 1.6); c.setLineDash([]); }
+dom.plotLegend.textContent = h != null ? t('plotUnknown', { a: ltr(h.toFixed(1) + ' cm') }) : '';
+if (L) {
+const { m, c: o } = lineOf(L);
+D.line(c, [[pad.l, b.Y(o + m * a.x0)], [right, b.Y(o + m * a.x)]], PINK, 2);
+if (e.step === 3) L.forEach((q, n) => { D.disc(c, b.X(q.x), b.Y(q.y), 12, 'rgba(196,18,106,.2)'); c.lineWidth = n === lineEnd ? 4 : 2.6; c.strokeStyle = PINK; c.beginPath(); c.arc(b.X(q.x), b.Y(q.y), 7.5, 0, 7); c.stroke(); });
+}
+}
+c.restore();
+}
+let lineEnd = 0, lineDrag = false;
+const activeLine = () => exam() && state.exam.step === 3 && state.exam.line;
+function moveLine(x, y) {
+const L = activeLine(), a = graph().a, q = L[lineEnd] || L[0], o = L[1 - lineEnd];
+if (L.length > 1) { const nx = clamp(x, a.x0, a.x); if (Math.abs(nx - o.x) < (a.x - a.x0) * 0.02) return; q.x = nx; }
+q.y = clamp(y, a.y0, a.y);
+renderLineInfo(); drawPlot();
+}
+function bindPlot() {
+const at = ev => { const r = dom.plotCanvas.getBoundingClientRect(); return [ev.clientX - r.left, ev.clientY - r.top]; };
+dom.plotCanvas.addEventListener('pointerdown', ev => {
+const L = activeLine(); if (!L) return;
+const [x, y] = at(ev), b = plotBox(graph().a), d = L.map(q => (L.length > 1 ? Math.hypot(b.X(q.x) - x, b.Y(q.y) - y) : Math.abs(b.Y(q.y) - y)));
+if (Math.min(...d) > 60) return;
+lineEnd = d.length < 2 || d[0] <= d[1] ? 0 : 1; lineDrag = true;
+dom.plotCanvas.setPointerCapture(ev.pointerId); drawPlot();
+});
+dom.plotCanvas.addEventListener('pointermove', ev => { if (!lineDrag) return; const [x, y] = at(ev), b = plotBox(graph().a); moveLine(b.toX(x), b.toY(y)); });
+['pointerup', 'pointercancel'].forEach(n => dom.plotCanvas.addEventListener(n, () => { lineDrag = false; }));
+dom.plotCanvas.addEventListener('keydown', ev => {
+const L = activeLine(); if (!L) return;
+const a = graph().a, q = L[lineEnd] || L[0], s = ev.shiftKey ? 0.05 : 0.005, d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[ev.key];
+if (d) { ev.preventDefault(); moveLine(q.x + d[0] * s * (a.x - a.x0), q.y + d[1] * s * (a.y - a.y0)); }
+else if ((ev.key === 'Enter' || ev.key === ' ') && L.length > 1) { ev.preventDefault(); lineEnd = 1 - lineEnd; drawPlot(); }
+});
+}
+function lineOf(L) { const m = L.length > 1 ? (L[1].y - L[0].y) / (L[1].x - L[0].x) : 0; return { m, c: L[0].y - m * L[0].x }; }
+function renderLineInfo() {
+const L = state.exam.line, digits = { end: 2, modes: 0 }[state.exam.id], pair = w => ltr('(' + w.x.toFixed(2) + ', ' + w.y.toFixed(digits == null ? 1 : digits) + ')');
+dom.lineInfo.textContent = L ? t('linePoints', { a: pair(L[0]), b: pair(L[1]) }) : '';
+}
+
+// ---------- render Practical Mode ----------
+function renderExam() {
+const e = state.exam;
+if (!e) return;
+const p = prac(), T = table(e.id);
+document.body.dataset.step = e.step; document.body.dataset.cfg = p.cfg;
+dom.examTitle.textContent = t('p.' + e.id);
+dom.stepper.querySelectorAll('.step').forEach(b => {
+const i = Number(b.dataset.step);
+b.classList.toggle('active', i === e.step); b.classList.toggle('done', i < e.maxStep && i !== e.step); b.disabled = i > e.maxStep;
+if (i === e.step) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
+});
+for (let i = 0; i < 5; i++) show(dom['st' + i], i === e.step);
+
+// 1 Predict
+dom.selPractical.textContent = '';
+Object.keys(P).forEach(id => dom.selPractical.append(new Option(t('p.' + id), id)));
+dom.selPractical.value = e.id;
+dom.aim.textContent = t('aim.' + e.id); dom.predText.textContent = t('q.' + e.id);
+[0, 1, 2].forEach(i => { dom['pred' + i].textContent = t('q.' + e.id + '.' + i); });
+dom.guessText.textContent = t('g.' + e.id);
+document.querySelectorAll('#predQ input, #inGuess, #btnLock').forEach(x => { x.disabled = !!e.pred; });
+
+// 2 Configure
+show(dom.schematic, p.cfg === 'thermo'); show(dom.tempField, p.cfg === 'thermo'); show(dom.levelField, p.cfg === 'level');
+if (p.cfg === 'thermo') dom.schematic.innerHTML = D.thermometer(e.h.t);
+dom.cfgText.textContent = t('cfg.' + p.cfg); dom.btnAuto.textContent = t(p.cfg === 'zero' ? 'btnSlideIt' : 'btnReadIt');
+dom.inTemp.disabled = dom.inLevel.disabled = e.passed;
+renderCheck();
+
+// 3 Measure
+dom.measText.textContent = t('meas.' + e.id);
+fillTable(dom.examHead, dom.examBody, T.heads, e.rows.map(T.row));
+dom.lab0.textContent = T.read[0]; dom.lab1.textContent = T.read[1];
+dom.btnUndo.disabled = !e.rows.length;
+const left = p.need - e.rows.length, no = E.missing(p, e.rows), ok = left <= 0 && !no;
+dom.needNote.textContent = ok ? t('needDone') : left > 0 ? t('needMore', { n: left }) : t(no);
+dom.needNote.className = 'note' + (ok ? ' ok' : '');
+
+// 4 Plot, 5 Calculate
+dom.plotText.textContent = t('plot.' + e.id); renderLineInfo();
+dom.plotCanvas.tabIndex = e.step === 3 ? 0 : -1;
+dom.calcText.textContent = t('calc.' + e.id, e.id === 'modes' && e.read ? { a: ltr(E.longer(e).toFixed(1) + ' cm') } : { a: '' });
+dom.answers.textContent = '';
+p.answers(e.h).forEach(a => {
+const id = 'ans-' + a.id, inp = el('input', { type: 'number', id, className: 'input-ctrl', step: 'any', min: 0, inputMode: 'decimal', value: e.answers[a.id] == null ? '' : e.answers[a.id] });
+inp.oninput = () => { e.answers[a.id] = inp.value; };
+dom.answers.append(el('div', { className: 'field' }, el('label', { className: 'field-label', htmlFor: id, textContent: t('ans.' + a.id) }), inp));
+});
+show(dom.examFeedback, !!e.result); show(dom.afterSubmit, !!e.result);
+if (e.result) renderFeedback();
+}
+
+// ---------- marking ----------
+function submit() {
+const e = state.exam, list = prac().answers(e.h);
+if (list.some(a => !(parseFloat(e.answers[a.id]) > 0))) { toast(t('toastAnswers')); return; }
+e.result = {}; list.forEach(a => { e.result[a.id] = parseFloat(e.answers[a.id]); });
+renderExam();
+}
+const withUnit = (x, a) => x.toFixed(a.digits) + (a.unit ? ' ' + a.unit : '');
+function analyse() {
+const e = state.exam, p = prac(), N = [], line = lineOf(e.line), notes = e.id === 'modes', best = K.fit(points());
+const rowsOf = f => e.rows.map((o, i) => [i + 1, o]).filter(([, o]) => f(o)), most = f => Math.max(...e.rows.map(f));
+const rows = p.answers(e.h).map(a => ({ a, got: e.result[a.id], err: (e.result[a.id] / a.value - 1) * 100 }));
+if (notes) {
+const slips = o => Math.abs(o.truth[1] / o.best[1] - 1) * 100;
+N.push(t('fbNotes', { n: most(slips).toFixed(1) }));
+rowsOf(o => o.r[0] !== o.best[0]).forEach(([i, o]) => N.push(t('fbQuarters', { r: i, a: o.best[0], b: String(o.r[0]) })));
+rowsOf(o => slips(o) > 4).forEach(([i, o]) => N.push(t('fbNotLoudest', { r: i, a: ltr(o.truth[1] + ' Hz'), b: ltr(o.best[1].toFixed(0) + ' Hz') })));
+rowsOf(o => Math.abs(o.r[1] - o.truth[1]) > 1.5).forEach(([i, o]) => N.push(t('fbWrote', { r: i, a: ltr(o.truth[1] + ' Hz'), b: String(o.r[1]) })));
+} else {
+const each = f => o => Math.max(f(o, 0), f(o, 1)), miss = (o, n) => Math.abs(o.truth[n] - o.best[n]), wrote = (o, n) => Math.abs(o.r[n] - o.truth[n]);
+N.push(t('fbFind', { n: most(each(miss)).toFixed(1) }), t('fbScale', { n: most(each(wrote)).toFixed(1) }));
+[0, 1].forEach(n => {
+rowsOf(o => miss(o, n) > 1).forEach(([i, o]) => N.push(t('fbNotLoudest', { r: i, a: ltr(o.truth[n].toFixed(1) + ' cm'), b: ltr(o.best[n].toFixed(1) + ' cm') })));
+rowsOf(o => wrote(o, n) > 0.25).forEach(([i, o]) => N.push(t('fbWrote', { r: i, a: ltr(o.truth[n].toFixed(1) + ' cm'), b: String(o.r[n]) })));
+});
+}
+rows.forEach(({ a, got }) => {
+const own = a.from(line, e), top = a.from(best, e);
+if (own > 0 && top > 0) N.push(t('fbLine', { q: t('ans.' + a.id), a: ltr(withUnit(own, a)), b: ltr(withUnit(top, a)) }));
+if (own > 0 && Math.abs(got / own - 1) > (a.id === 'k' ? 0.04 : 0.015)) N.push(t('fbMath', { q: t('ans.' + a.id), m: ltr(withUnit(own, a)) }));
+});
+N.push(t('fact.' + e.id, e.id === 'speed' ? { t: ltr(e.h.t + ' °C'), a: ltr(K.dry(e.h.t).toFixed(0) + ' m/s') } : null));
+N.push(t(e.pred.pick === p.right ? 'fbPredYes' : 'fbPredNo', { a: t('q.' + e.id + '.' + p.right) }));
+N.push(t('fbGuess', { a: ltr(sig(e.pred.guess, 4) + ' ' + p.unit), b: ltr(sig(p.guess(e.h), 3) + ' ' + p.unit) }));
+if (e.helped) N.push(t('fbHelped'));
+return { rows, notes: N };
+}
+function renderFeedback() {
+const r = analyse(), box = dom.examFeedback, worst = Math.max(...r.rows.map(x => Math.abs(x.err))), [good, fair] = prac().tol;
+box.className = 'feedback-box ' + (worst <= good ? 'pass' : worst <= fair ? 'warn' : 'fail');
+box.textContent = '';
+r.rows.forEach(({ a, got, err }) => {
+const g = el('div', { className: 'feedback-grid' });
+[[t('fbTrue'), withUnit(a.value, a)], [t('fbCalc'), withUnit(got, a)], [t('fbErr'), (err >= 0 ? '+' : '−') + Math.abs(err).toFixed(1) + '%']].forEach(([n, v]) => g.append(el('div', {}, el('div', { textContent: n }), el('strong', { className: 'num', textContent: v }))));
+box.append(g);
+});
+if (worst <= good) box.append(el('div', { textContent: t('fbGood', { n: good }) }));
+box.append(el('ul', {}, ...r.notes.map(n => el('li', { textContent: n }))));
+}
+function labSheet() {
+const e = state.exam, r = analyse(), T = table(e.id), cfg = prac().cfg, out = [t('p.' + e.id), t('aim.' + e.id), ''];
+if (e.read) out.push(t(cfg === 'thermo' ? 'lblTemp' : 'lblLevel') + ': ' + iso(String(e.read)));
+out.push(T.heads.join('\t'));
+e.rows.forEach(o => out.push(T.row(o).join('\t')));
+out.push('', dom.calcText.textContent);
+r.rows.forEach(({ a, got, err }) => out.push(t('ans.' + a.id) + ': ' + iso(withUnit(got, a)), t('fbTrue') + ': ' + iso(withUnit(a.value, a)), t('fbErr') + ': ' + iso(err.toFixed(1) + '%')));
+out.push('', ...r.notes.map(n => '- ' + n));
+return out.join('\n');
+}
+
+// ---------- modes and language ----------
+function setMode(mode, practical) {
+if (state.mode === 'explore') state.exploreSet = state.set; else if (state.exam) state.exam.set = state.set;
+state.mode = mode; document.body.dataset.mode = mode;
+const ex = mode === 'exam';
+[[dom.tabExplore, !ex], [dom.tabExam, ex]].forEach(([b, on]) => { b.classList.toggle('active', on); b.setAttribute('aria-pressed', on); });
+show(dom.panelExam, ex); [dom.panelParts, dom.panelLedger, dom.plotTabs].forEach(e => show(e, !ex));
+if (ex) { if (!state.exam || practical) newExam(practical || 'speed'); else state.set = state.exam.set; } else state.set = state.exploreSet;
+ring = 0; everything();
+}
+function everything() { renderExplore(); renderExam(); renderControls(); wake(); drawPlot(); }
+function applyLanguage() {
+I18N.apply(STR, state.lang);
+document.title = I18N.plain(STR, state.lang, 'appTitle');
+dom.readouts.replaceChildren(...['outSpeed', 'outWave', 'outQuarter', 'outColumn'].map(q => el('div', {}, el('span', { textContent: t(q) }), el('output', {}))));
+everything();
+}
+
+function bind() {
+dom.langSelect.addEventListener('change', e => { state.lang = e.target.value; I18N.save(state.lang); applyLanguage(); });
+[dom.tabExplore, dom.tabExam].forEach(b => b.addEventListener('click', () => { if (state.mode !== b.dataset.mode) setMode(b.dataset.mode); }));
+let drag = null;
+const depth = e => ((e.clientY - dom.bench.getBoundingClientRect().top) / k - scene.mouth[1]) / scene.px;
+dom.knob.addEventListener('pointerdown', e => { drag = state.set.level - depth(e); dom.knob.setPointerCapture(e.pointerId); e.preventDefault(); dom.knob.focus({ preventScroll: true }); });
+dom.knob.addEventListener('pointermove', e => { if (drag != null) setLevel(depth(e) + drag); });
+['pointerup', 'pointercancel'].forEach(n => dom.knob.addEventListener(n, () => { drag = null; }));
+dom.knob.addEventListener('keydown', e => { const d = { ArrowUp: -0.1, ArrowDown: 0.1 }[e.key]; if (d) { e.preventDefault(); setLevel(state.set.level + d * (e.shiftKey ? 10 : 1)); } });
+[dom.btnGo, dom.forkHit].forEach(b => b.addEventListener('click', play));
+dom.btnQuiet.addEventListener('click', quiet);
+dom.btnMute.addEventListener('click', () => { mute = !mute; hear(); renderMotion(); });
+dom.btnRing0.addEventListener('click', () => mark(0)); dom.btnRing1.addEventListener('click', () => mark(1));
+document.addEventListener('visibilitychange', () => { hear(); if (audio) document.hidden ? audio.ctx.suspend() : audio.ctx.resume(); });
+dom.btnRecord.addEventListener('click', record);
+dom.btnClear.addEventListener('click', () => { state.ledger = []; renderExplore(); drawPlot(); });
+
+dom.selPractical.addEventListener('change', e => { newExam(e.target.value); everything(); });
+dom.btnNew.addEventListener('click', () => { newExam(state.exam.id); everything(); toast(t('toastNew')); });
+dom.stepper.addEventListener('click', e => { const b = e.target.closest('.step'); if (b && !b.disabled) goStep(Number(b.dataset.step)); });
+dom.btnLock.addEventListener('click', lock); dom.btnCheck.addEventListener('click', checkSetup); dom.btnAuto.addEventListener('click', helpSetup);
+dom.btnLog.addEventListener('click', logRow);
+[dom.in0, dom.in1].forEach(i => i.addEventListener('keydown', e => { if (e.key === 'Enter') logRow(); }));
+[dom.inTemp, dom.inLevel].forEach(i => i.addEventListener('keydown', e => { if (e.key === 'Enter') checkSetup(); }));
+dom.btnUndo.addEventListener('click', undo); dom.btnToPlot.addEventListener('click', toPlot);
+dom.btnToCalc.addEventListener('click', () => goStep(4)); dom.btnSubmit.addEventListener('click', submit);
+dom.btnCopy.addEventListener('click', () => { try { navigator.clipboard.writeText(labSheet()).then(() => toast(t('toastCopied')), () => toast(t('toastCopyFailed'))); } catch (x) { toast(t('toastCopyFailed')); } });
+bindPlot();
+}
+
+// ---------- start ----------
+I18N.menu(dom.langSelect, STR, state.lang);
+const link = /^#practical-(\w+)$/.exec(location.hash);   // the library links straight to one practical
+state.set = state.exploreSet = E.stand({ level: 12, view: 'air' });
+bind();
+setMode('explore');
+resize();
+applyLanguage();
+const wanted = link && P[link[1]] ? link[1] : null;
+// Raise v when the shape of state.exam changes, so that older saved work is not opened.
+const opened = window.OfflineSave.start({
+name: 'sound', v: 1, link: wanted, explore: false,
+pack: () => state.exam && { exam: Object.assign({}, state.exam, { set: exam() ? state.set : state.exam.set }) },
+open(work, on) { if (!P[work.exam.id]) throw new Error('unknown practical'); state.exam = work.exam; if (on) setMode('exam'); else renderExam(); },
+again() { newExam(state.exam.id); everything(); toast(t('toastNew')); }
+});
+if (wanted && !opened) setMode('exam', wanted);
+new ResizeObserver(resize).observe(dom.bench);
+new ResizeObserver(() => drawPlot()).observe(dom.panelPlot);
+if (document.fonts && document.fonts.load) document.fonts.load('600 14px "OL Barlow"').then(resize, () => {});
+}
+
+</script>
+</body>
+</html>

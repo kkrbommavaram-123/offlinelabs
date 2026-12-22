@@ -73,7 +73,9 @@ for (const id of ready) {
   fs.writeFileSync(path.join(out, file), dl);
   sizes[id] = Math.ceil(Buffer.byteLength(dl) / 1024 / 5) * 5;
   // The host drops ".html" from addresses, so the saved file name is set here. The star covers both forms.
-  headers += `${file.replace(/\.html$/, '')}*\n  Content-Disposition: attachment; filename="${path.basename(file)}"\n`;
+  // no-transform keeps the host from adding its analytics script to a file that must work without internet.
+  headers += `${file.replace(/\.html$/, '')}*\n  Content-Disposition: attachment; filename="${path.basename(file)}"\n` +
+    '  Cache-Control: public, max-age=0, must-revalidate, no-transform\n';
   console.log(id, 'page', (Buffer.byteLength(web) / 1024).toFixed(1), 'KB; download', (Buffer.byteLength(dl) / 1024).toFixed(1), 'KB');
 }
 fs.writeFileSync(path.join(out, '_headers'), headers);

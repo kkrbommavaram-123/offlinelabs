@@ -206,13 +206,13 @@
     const nm = s.light === 'white' ? K.SODIUM : LIGHT[s.light][0][0], one = s.light === 'white' ? '255,205,90' : css(s.light), two = s.light === 'white' ? '90,220,235' : css(s.light);
     c.save(); c.beginPath(); c.rect(0, g.axis - 108, g.w, g.rail - 4 - g.axis + 108); c.clip();
     c.globalCompositeOperation = 'lighter'; c.lineCap = 'round';
-    (s.far ? [-0.06, 0.06] : [1, -1]).forEach((y, n) => {
+    (s.far ? [0.06, -0.06] : [1, -1]).forEach((y, n) => {
       const rgb = n ? two : one, vi = K.paraxial(el, nm, u);
       list.forEach(h => {
         const r = K.ray(el, nm, u, s.far ? y : y - hl, h);
         if (!r) return;
         const pts = r.path.slice();
-        if (s.far) pts[0] = { x: -130, y: h - 130 * y };
+        if (s.far) pts[0] = { x: -130, y: h + 130 * y };
         const end = Math.max(2, v), out = (el.mirror ? -1 : 1) * end;
         pts.push({ x: out, y: K.heightAt(el, r, end) });
         line(c, pts.map(place), 'rgba(' + rgb + ',.62)', 1.5);
@@ -271,7 +271,7 @@
   const turn = (from, to) => { let d = (to - from) / RAD; while (d > 180) d -= 360; while (d < -180) d += 360; return d; };
   // Everything the board needs: glass outline, rays, and where each protractor and arm turns
   function layout(g, s) {
-    const slab = s.shape === 'slab', o = slab ? g.slab : g.prism, O = { x: o[0], y: o[1] }, h = slab ? 0 : (90 - s.A / 2) * RAD;
+    const slab = s.shape === 'slab', o = slab ? g.slab : g.prism, O = { x: o[0], y: o[1] };
     // N points out of the face the light enters. The ray box swings from N towards T.
     const N = slab ? -Math.PI / 2 : Math.PI + s.A / 2 * RAD;
     const side = Math.min(SIDE, 118 / Math.sin(s.A / 2 * RAD) / 2);

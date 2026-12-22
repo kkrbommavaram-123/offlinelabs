@@ -75,3 +75,12 @@ test('a short circuit blows the fuse but not at normal current', () => {
   assert.deepStrictEqual(go(b(20)), []);
   assert.deepStrictEqual(go(b(0.01)), ['f']);
 });
+
+test('a diode straight across a cell burns out, and one behind a resistor does not', () => {
+  for (const model of ['si', 'ge', 'led']) {
+    const bench = ohm => ({ parts: { cell: { type: 'cell', emf: 6, ohm: 0.5 }, R: { type: 'resistor', ohm }, D: model === 'led' ? { type: 'led' } : { type: 'diode', model } }, meters: [], wires: [['cell.+', 'R.a'], ['R.b', 'D.a'], ['D.k', 'cell.-']] });
+    const go = x => K.overloaded(x, K.run(x));
+    assert.deepStrictEqual(go(bench(0.01)), ['D'], model);
+    assert.deepStrictEqual(go(bench(330)), [], model);
+  }
+});

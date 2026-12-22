@@ -141,7 +141,7 @@
     if (!meterOn()) { dom.oledPHVal.textContent = '--.--'; dom.oledPHVal.classList.add('off'); }
     else { dom.oledPHVal.textContent = f2(state.displayPH); dom.oledPHVal.classList.remove('off'); }
     if (exam) { dom.oledVolVal.textContent = t('readScale'); dom.oledVolVal.classList.add('off'); }
-    else { dom.oledVolVal.textContent = f2(reading() - state.eye * PARALLAX_ML) + ' mL';  // what this eye level would read
+    else { dom.oledVolVal.textContent = f2(Math.max(0, Math.min(50, reading() - state.eye * PARALLAX_ML))) + ' mL';  // what this eye level would read
       dom.oledVolVal.classList.remove('off'); }
     dom.systemBadge.textContent = shortName(p.sys);
     dom.totalVolBadge.textContent = 'V_total = ' + f2(p.Va + state.volumeAdded) + ' mL';
@@ -160,12 +160,7 @@
     const sp = K.species(p.sys, state.truePH);
     dom.speciesTrack.textContent = '';
     dom.speciesLegend.textContent = '';
-    if (!sp) {
-      const pct = Math.max(0, Math.min(100, (1 - Math.min(1, state.volumeAdded * p.Ct / (p.Ca * p.Va))) * 100));
-      sp2([{ name: K.SYSTEMS[p.sys].analyte === 'HCl' ? 'H⁺' : 'OH⁻', value: pct / 100 }, { name: '—', value: 1 - pct / 100 }]);
-      return;
-    }
-    sp2(sp);
+    sp2(sp || K.strongShares(p.sys, p.Ca, p.Va, p.Ct, state.volumeAdded));
     function sp2(list) {
       list.forEach((s, i) => {
         const pct = Math.max(0, Math.min(100, s.value * 100));
@@ -304,9 +299,10 @@
     renderExam();
   }
 
+  // The first trial is the rough one, so it never counts.
   function concordantPair(trials) {
     let best = null;
-    for (let i = 0; i < trials.length; i++) for (let j = i + 1; j < trials.length; j++) {
+    for (let i = 1; i < trials.length; i++) for (let j = i + 1; j < trials.length; j++) {
       const d = Math.abs((trials[i].fin - trials[i].init) - (trials[j].fin - trials[j].init));
       if (d <= 0.1 + 1e-9 && (!best || j > best[1] || (j === best[1] && d < best[2]))) best = [i, j, d];
     }
@@ -408,22 +404,26 @@
       const dEnd = e.trials.reduce((s, x) => s + ((x.trueFin - x.trueInit) - eq.V), 0) / e.trials.length;
       L.push(t('fbEndpoint', { d: f2(Math.abs(dEnd)), dir: t(dEnd >= 0 ? 'dirAfter' : 'dirBefore') }));
     }
-    const vInd = K.volumeAtPH(sys, Ca, Va, Ct, K.INDICATORS[e.indicatorId].pKIn, 50);
+    const ind = K.INDICATORS[e.indicatorId], vInd = K.volumeAtPH(sys, Ca, Va, Ct, ind.seen || ind.pKIn, 50);
     L.push(vInd == null ? t('fbIndNone', { ind: indName(e.indicatorId) })
       : t('fbIndicator', { ind: indName(e.indicatorId), d: f2(Math.abs(vInd - eq.V)), v: f2(eq.V) }));
     // n1M1V1 = n2M2V2 means moles in burette / moles in flask = n1 / n2, which must equal eq.n
     if (Math.abs(r.n1 / r.n2 - eq.n) > 1e-9) L.push(t('fbN', { n: eq.n }));
     const mOwn = r.n1 * Ca * Va / (r.n2 * r.Vm);
     if (Math.abs(r.M - mOwn) / mOwn > 0.005) L.push(t('fbMath', { v: f2(r.Vm), a: r.n1, b: r.n2, m: mOwn.toFixed(4) }));
+    const endV = parseFloat(e.form.inEndV), rise = steepest(plotPoints());
+    if (endV >= 0 && rise) L.push(t('fbEndV', { v: f2(endV), a: f2(rise.a), b: f2(rise.b) }));
     if (e.pred) {
-      L.push(t('fbPredPH', { a: t(PH_WORD[e.pred.ph]), p: f2(eq.pH), b: t(PH_WORD[phClass(eq.pH)]) }));
+      // The predictions were made for the practical itself, before an indicator was put in the flask.
+      const aim = K.signalledEq(sys, Ca, Va, Ct, EXAM_SYSTEMS[sys].ind);
+      L.push(t('fbPredPH', { a: t(PH_WORD[e.pred.ph]), p: f2(aim.pH), b: t(PH_WORD[phClass(aim.pH)]) }));
       const good = Object.keys(K.INDICATORS).filter(id => {
         const q = K.signalledEq(sys, Ca, Va, Ct, id);
         const v = K.volumeAtPH(sys, Ca, Va, Ct, K.INDICATORS[id].pKIn, 50);
         return v != null && Math.abs(v - q.V) <= Math.max(0.1, 0.01 * q.V);  // within 1% of the titre (a judgement call)
       }).map(indName);
       L.push(t('fbPredInd', { a: indName(e.pred.ind), list: good.join(state.lang === 'ar' ? '، ' : ', ') || '—' }));
-      L.push(t('fbPredVol', { a: f2(e.pred.vol), b: f2(eq.n * Ca * Va / e.labelConc) }));
+      L.push(t('fbPredVol', { a: f2(e.pred.vol), b: f2(aim.n * Ca * Va / e.labelConc) }));
     }
     return out;
   }
@@ -460,6 +460,8 @@
       [t('colTrial'), t('colInit'), t('colFinal'), t('colTitre')].join('\t')
     ];
     e.trials.forEach((x, i) => lines.push([i + 1, f2(x.init), f2(x.fin), f2(x.fin - x.init)].join('\t')));
+    const endV = parseFloat(e.form.inEndV);
+    if (endV >= 0) lines.push('', t('lblEndV') + ': ' + iso(f2(endV)));
     lines.push('', t('calcText'), t('lblMeanV') + ': ' + iso(f2(r.Vm) + ' mL'), iso('n\u2081 = ' + r.n1 + ', n\u2082 = ' + r.n2),
       t('fbCalc') + ': ' + iso(r.M.toFixed(4) + ' M'), t('fbTrue') + ': ' + iso(e.trueConc.toFixed(4) + ' M'),
       t('fbErr') + ': ' + iso(a.err.toFixed(2) + '%'), '');
@@ -501,6 +503,7 @@
     const exam = state.mode === 'exam';
     dom.tabExplore.classList.toggle('active', !exam);
     dom.tabExam.classList.toggle('active', exam);
+    dom.tabExplore.setAttribute('aria-pressed', !exam); dom.tabExam.setAttribute('aria-pressed', exam);
     ['panelExplore', 'panelExploreLedger', 'panelSpecies', 'wrapIdealCurve', 'wrapDeriv', 'wrapPhMeter', 'btnOneMl'].forEach(id => dom[id].classList.toggle('hidden', exam));
     dom.panelExam.classList.toggle('hidden', !exam);
   }
@@ -896,12 +899,14 @@
       else drawTrace(ctx, xOf, yOf, pad, ph);
     }
 
-    if (state.plotHoverX !== null && !exam) {
+    // In the Plot step the reading under the finger is one of the student's own points, nothing else.
+    const own = exam && state.exam.step >= 3;
+    if (state.plotHoverX !== null && (!exam || own)) {
       const hv = Math.max(0, Math.min(50, ((state.plotHoverX - pad.left) / pw) * 50));
       line(ctx, [[xOf(hv), pad.top], [xOf(hv), pad.top + ph]], 'rgba(16,40,47,.45)', 1);
       let best = null, md = 1.5;
-      state.tracePoints.forEach(pt => { const d = Math.abs(pt.v - hv); if (d < md) { md = d; best = pt; } });
-      dom.hoverReadout.textContent = best ? 'V: ' + f2(best.v) + ' mL | pH: ' + f2(best.ph) + ' | dpH/dV: ' + f2(best.d) : 'V: ' + f2(hv) + ' mL';
+      (own ? plotPoints() : state.tracePoints).forEach(pt => { const d = Math.abs(pt.v - hv); if (d < md) { md = d; best = pt; } });
+      dom.hoverReadout.textContent = best ? 'V: ' + f2(best.v) + ' mL | pH: ' + f2(best.ph) + (own ? '' : ' | dpH/dV: ' + f2(best.d)) : 'V: ' + f2(hv) + ' mL';
     }
     line(ctx, [[pad.left, pad.top], [pad.left, pad.top + ph], [pad.left + pw, pad.top + ph]], '#10282f', 1.6);
   }
@@ -1024,7 +1029,7 @@
       if (id === 'inInit' || id === 'inFinal') renderExam();
     }));
 
-    dom.plotCanvas.addEventListener('pointermove', e => { state.plotHoverX = e.clientX - dom.plotCanvas.getBoundingClientRect().left; drawPlot(); });
+    ['pointerdown', 'pointermove'].forEach(n => dom.plotCanvas.addEventListener(n, e => { state.plotHoverX = e.clientX - dom.plotCanvas.getBoundingClientRect().left; drawPlot(); }));
     dom.plotCanvas.addEventListener('pointerleave', () => { state.plotHoverX = null; updateReadouts(); drawPlot(); });
   }
 

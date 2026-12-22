@@ -255,13 +255,13 @@
   }
   function record() {
     const r = shownNow();
-    if (onBoard() ? r[1] == null || r[0] < 1 : !(sharpAt(state.set) > 0)) { toast(t(onBoard() ? 'toastNoRay' : 'toastNoImage')); return; }
+    if (onBoard() ? r[1] == null || r[0] < 1 : !(sharpAt(state.set) > 0)) { toast(t(onBoard() ? 'toastNoRay' : /^(concaveLens|convexMirror)$/.test(state.set.shape) ? 'toastSpreads' : 'toastNoImage')); return; }
     state.ledger.push(r); renderExplore(); drawPlot(); toast(t('toastRecorded'));
   }
 
   // ---------- Practical Mode ----------
   function newExam(id) {
-    state.exam = { id, run: Math.random(), h: P[id].make(Math.random), stage: 0, step: 0, maxStep: 0, pred: null, checked: null, helped: false, rows: P[id].stages.map(() => []), lines: P[id].stages.map(() => null), lineTab: 0, answers: {}, result: null };
+    state.exam = { id, run: Math.random(), h: P[id].make(Math.random), stage: 0, step: 0, maxStep: 0, pred: null, checked: null, helped: false, rows: P[id].stages.map(() => []), lines: P[id].stages.map(() => null), lineTab: 0, answers: {}, result: null, passed: P[id].stages.map(() => false), sets: P[id].stages.map(() => null), finished: false };
     clearInputs(); dom.inGuess.value = '';
     document.querySelectorAll('input[name=pred]').forEach(r => { r.checked = false; });
     layStage(0);
@@ -270,6 +270,23 @@
   function layStage(s) {
     const e = state.exam;
     e.stage = s; e.checked = null; state.set = P[e.id].setup(e.h, s); clearInputs();
+  }
+  // Work saved before a student could go back to an earlier stage lacks these three.
+  const withStages = e => Object.assign({ passed: e.rows.map((_, s) => s < e.stage || (s === e.stage && e.maxStep >= 2)), sets: e.rows.map(() => null), finished: e.maxStep >= 4 }, e);
+  // Go to a stage, new or already begun. Its bench and readings are as they were left.
+  function openStage(s) {
+    const e = state.exam;
+    e.sets[e.stage] = state.set;
+    layStage(s);
+    if (e.sets[s]) state.set = e.sets[s];
+    else if (e.passed[s]) { state.set.height = { opt: 0, scr: 0 }; P[e.id].start(state.set, e.h); state.set.ready = true; }
+    setLimit(); goStep(e.passed[s] ? 2 : 1);
+  }
+  const least = () => Math.min(3, P[state.exam.id].need);   // readings needed in every stage before the graph
+  // The furthest step open now. Taking readings back out closes the graph and the marking again.
+  function setLimit() {
+    const e = state.exam;
+    e.maxStep = e.finished && e.rows.every(r => r.length >= least()) ? 4 : e.passed[e.stage] ? 2 : 1;
   }
   const stageName = (id, s) => t('stage.' + id + '.' + P[id].stages[s]);
   const toTop = () => { if (window.innerWidth <= 1020) window.scrollTo(0, 0); };
@@ -291,8 +308,8 @@
     e.checked = E.check(s) || 'ok';
     renderCheck();
     if (e.checked !== 'ok') return;
-    if (e.maxStep < 2 || !s.ready) { if (onBoard()) s.tilt = 0; else s.height = { opt: 0, scr: 0 }; P[e.id].start(s, e.h); s.ready = true; }
-    e.maxStep = Math.max(e.maxStep, 2); goStep(2);
+    if (!s.ready) { if (onBoard()) s.tilt = 0; else s.height = { opt: 0, scr: 0 }; P[e.id].start(s, e.h); s.ready = true; }
+    e.passed[e.stage] = true; setLimit(); goStep(2);
     toast(t('toastLined'));
   }
   function renderCheck() { if (state.exam) dom.checkMsg.textContent = state.exam.checked && state.exam.checked !== 'ok' ? t(state.exam.checked) : ''; }
@@ -311,14 +328,16 @@
     if (rows.some(o => Math.abs(o.truth[0] - truth[0]) < 0.95)) { toast(t(onBoard() ? 'toastSameAngle' : 'toastSamePlace')); return; }
     // How far the screen was from the sharpest place is kept, to explain errors at the end.
     rows.push({ r, truth, off: onBoard() ? 0 : Math.abs(D.distances(s).v - sharpAt(s)), stop: s.stop });
-    e.lines[e.stage] = null; e.result = null; clearInputs();
+    e.lines[e.stage] = null; e.result = null; setLimit(); clearInputs();
     renderExam(); drawPlot(); toast(t('toastRow', { n: rows.length }));
   }
   function nextStage() {
     const e = state.exam, p = P[e.id];
-    if (e.rows[e.stage].length < Math.min(3, p.need)) { toast(t('toastMore')); return; }
-    if (e.stage + 1 < p.stages.length) { layStage(e.stage + 1); e.maxStep = 1; goStep(1); }
-    else { e.maxStep = 4; goStep(3); }
+    if (e.rows[e.stage].length < least()) { toast(t('toastMore')); return; }
+    if (e.stage + 1 < p.stages.length) { openStage(e.stage + 1); return; }
+    const short = e.rows.findIndex(r => r.length < least());
+    if (short >= 0) { openStage(short); toast(t('toastMore')); return; }
+    e.finished = true; setLimit(); goStep(3);
   }
 
   // ---------- graph ----------
@@ -419,6 +438,16 @@
   }
 
   // ---------- render Practical Mode ----------
+  // A button for each stage, to go back and add readings
+  function renderStages(box) {
+    const e = state.exam;
+    box.textContent = '';
+    box.append(el('div', { className: 'segmented two' }, ...P[e.id].stages.map((_, s) => {
+      const b = el('button', { className: 'seg-btn' + (s === e.stage ? ' active' : ''), textContent: stageName(e.id, s), disabled: s > e.stage && !e.passed[s], onclick: () => { if (s !== e.stage) openStage(s); } });
+      b.setAttribute('aria-pressed', s === e.stage);
+      return b;
+    })));
+  }
   function renderExam() {
     const e = state.exam;
     if (!e) return;
@@ -444,7 +473,7 @@
 
     // 2 Configure, 3 Measure
     const many = p.stages.length > 1;
-    [dom.stage1, dom.stage2].forEach(x => { x.textContent = many ? stageName(e.id, s) : ''; x.classList.toggle('hidden', !many); });
+    [dom.stage1, dom.stage2].forEach(x => { x.classList.toggle('hidden', !many); if (many) renderStages(x); });
     dom.schematic.innerHTML = D.schematic(e.id, s);
     dom.cfgText.textContent = t(p.setup(e.h, s).scene === 'board' ? 'cfgBoard' : 'cfgBench');
     renderCheck();
@@ -492,8 +521,8 @@
     N.push(t(board ? 'fbAngle' : 'fbScale', { n: worst.toFixed(1) }));
     if (!board) {
       N.push(t('fbFocus', { n: Math.max(...all.map(o => o.off)).toFixed(1) }));
-      const wide = Math.max(...all.map(o => o.stop));
-      if (wide > 3) { const q = K.element(e.id === 'mirror' ? 'concaveMirror' : 'convexLens', Array.isArray(e.h.f) ? e.h.f[0] : e.h.f); N.push(t('fbStop', { d: wide, n: ((K.paraxial(q, K.SODIUM, Infinity) - K.sharpest(q, K.SODIUM, Infinity, wide)) * 10).toFixed(1) })); }
+      const wide = Math.max(...all.map(o => o.stop)), at = e.rows.findIndex(r => r.some(o => o.stop === wide));
+      if (wide > 3) { const { shape, f } = p.setup(e.h, at), q = K.element(shape, f); N.push(t('fbStop', { d: wide, n: ((K.paraxial(q, K.SODIUM, Infinity) - K.sharpest(q, K.SODIUM, Infinity, wide)) * 10).toFixed(1) })); }
     }
     const best = p.stages.map((_, s) => { const q = points(s); return p.line === 'slope' ? K.fit(q) : { m: 0, c: e.id === 'prism' ? Math.min(...q.map(w => w.y)) : q.reduce((u, w) => u + w.y, 0) / q.length }; });
     p.answers(e.h).forEach((a, i) => {
@@ -575,7 +604,7 @@
     dom.btnLock.addEventListener('click', lock); dom.btnCheck.addEventListener('click', checkSetup); dom.btnAuto.addEventListener('click', lineUp);
     dom.btnLog.addEventListener('click', logRow);
     ['in0', 'in1', 'in2'].forEach(i => dom[i].addEventListener('keydown', e => { if (e.key === 'Enter') logRow(); }));
-    dom.btnUndo.addEventListener('click', () => { const e = state.exam; e.rows[e.stage].pop(); e.lines[e.stage] = null; e.result = null; renderExam(); drawPlot(); });
+    dom.btnUndo.addEventListener('click', () => { const e = state.exam; e.rows[e.stage].pop(); e.lines[e.stage] = null; e.result = null; setLimit(); renderExam(); drawPlot(); });
     dom.btnStage.addEventListener('click', nextStage);
     dom.btnToCalc.addEventListener('click', () => goStep(4)); dom.btnSubmit.addEventListener('click', submit);
     dom.btnCopy.addEventListener('click', () => { try { navigator.clipboard.writeText(labSheet()).then(() => toast(t('toastCopied')), () => toast(t('toastCopyFailed'))); } catch (x) { toast(t('toastCopyFailed')); } });
@@ -597,7 +626,7 @@
   const opened = window.OfflineSave.start({
     name: 'optics', v: 1, link: wanted,
     pack: () => state.exam && { exam: Object.assign({}, state.exam, { set: exam() ? state.set : state.exam.set }) },
-    open(work, on) { state.exam = work.exam; if (on) setMode('exam'); else renderExam(); },
+    open(work, on) { state.exam = withStages(work.exam); if (on) setMode('exam'); else renderExam(); },
     again() { newExam(state.exam.id); everything(); toast(t('toastNew')); }
   });
   if (wanted && !opened) setMode('exam', wanted);

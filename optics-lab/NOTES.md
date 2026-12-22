@@ -12,6 +12,7 @@ The picture on the screen is the object at the size given by the traced centre r
 
 - Focal lengths of 10 to 18 cm, lenses and mirrors 5.2 cm across, and a 120 cm rail with 1 mm divisions.
 - A protractor with 1° divisions, read to half a degree. The prism has A = 60°.
+- The prism's n is at most 1.58, so that the ray still leaves the glass at i = 35°, the smallest angle the practical asks for.
 - u and v are plotted as distances, all positive. Some schools use the sign convention and plot 1/v against 1/u with signs.
 - The mirror practical uses a lit object and a screen. Many schools use two pins and no parallax instead.
 - The slab and prism use a ray box and a sighting arm. Many schools use pins and pencil lines.

@@ -25,8 +25,18 @@
 
   // In right-to-left text, "0.05 mL" or "HCl + NaOH" would otherwise be shown in the wrong order.
   // Each run of numbers, units and formulas is wrapped in invisible "left-to-right" marks.
-  const LTR_RUN = /(?:[+±−-](?=[\d½])|[A-Za-zΔ\d½])(?:[^\u0590-\u08FF\uFB50-\uFEFC\u2066-\u2069«»\n]*[A-Za-z\d½₀-₉⁰-⁹⁺⁻%×])?/g;
-  const isolate = (text, code) => info(code).dir === 'rtl' ? String(text).replace(LTR_RUN, '\u2066$&\u2069') : String(text);
+  // Greek letters and signs such as Ω, µ and ° belong to the run, and so does a bracket whose partner is inside it.
+  const LTR_RUN = /(?:[+±−-](?=[\d½])|[(√]*[A-Za-z\u0370-\u03FFµΩ\d½])(?:[^\u0590-\u08FF\uFB50-\uFEFC\u2066-\u2069«»\n]*[A-Za-z\u0370-\u03FFµΩ°′\d½₀-₉⁰-⁹⁺⁻%×)])?/g;
+  function wrapRun(run) {
+    let a = 0, b = run.length, depth = 0;
+    // Brackets around the whole run belong to the sentence, not to the run.
+    if (run[0] === '(' && run[b - 1] === ')' && ![...run].slice(0, -1).some(c => (depth += (c === '(') - (c === ')')) === 0)) { a++; b--; }
+    const count = c => run.slice(a, b).split(c).length - 1;
+    while (run[a] === '(' && count('(') > count(')')) a++;
+    while (run[b - 1] === ')' && count(')') > count('(')) b--;
+    return run.slice(0, a) + '\u2066' + run.slice(a, b) + '\u2069' + run.slice(b);
+  }
+  const isolate = (text, code) => info(code).dir === 'rtl' ? String(text).replace(LTR_RUN, wrapRun) : String(text);
 
   // Text for a key, with {name} placeholders filled in. Falls back to English, then to the key.
   function text(strings, code, key, vars) {

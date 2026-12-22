@@ -46,3 +46,10 @@ test('set-ups start out of line, and the check says which part to move', () => {
     assert.strictEqual(check(set), null);
   });
 });
+
+test('the ray leaves every prism at all the angles the student is asked for', () => {
+  for (let k = 0; k < 200; k++) {
+    const set = P.prism.setup(P.prism.make(rnd), 0), n = K.index(set.glass, K.SODIUM);
+    for (let i = 35; i <= 65; i += 5) assert.ok(K.deviation(60, n, i) > 0, 'n = ' + n + ', i = ' + i);
+  }
+});

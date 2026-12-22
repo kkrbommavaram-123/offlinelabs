@@ -22,7 +22,6 @@
     .live-row.plain { grid-template-columns: minmax(96px, 128px) minmax(0, 1fr); }
     .flow-label .swatch { display: inline-block; width: 13px; height: 13px; border-radius: 50%; margin-inline-end: 8px; border: 1.5px solid var(--peacock-deep); vertical-align: -1px; }
     .live-row .btn { min-height: 44px; flex: none; }
-    .segmented.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .steps-btn { display: flex; gap: 6px; direction: ltr; }
     .steps-btn .btn { min-width: 48px; padding-inline: 8px; font-family: var(--num); }
     .readouts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; background: var(--tint); border-radius: 14px; padding: 10px 14px; }
@@ -143,7 +142,7 @@
             <button class="btn btn-primary" id="btnLock" data-i18n="btnLock"></button>
           </div>
           <div class="step-panel hidden" id="st1">
-            <p class="stage-title" id="stage1"></p>
+            <div class="stage-title" id="stage1"></div>
             <div class="schematic" id="schematic"></div>
             <p class="exam-banner" id="cfgText"></p>
             <p class="check-bad" id="checkMsg" role="status"></p>
@@ -153,7 +152,7 @@
             </div>
           </div>
           <div class="step-panel hidden" id="st2">
-            <p class="stage-title" id="stage2"></p>
+            <div class="stage-title" id="stage2"></div>
             <p class="exam-banner" id="measText"></p>
             <div class="scroll">
               <table class="ledger-table">

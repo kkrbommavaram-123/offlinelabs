@@ -37,7 +37,8 @@
       start: (s, h) => { s.pos.opt = 50; s.pos.scr = 50 + Math.round(3 * h.f); },
       line: uv.line, range: uv.range, point: r => uv.point([r[0], r[1] - r[0]]),
       answers: h => [{ id: 'f', value: h.f, unit: 'cm', digits: 1, from: L => L[0] && uv.from(L[0]) }],
-      ask: h => ({ a: h.label, b: 2 * h.label }), guess: h => 1 / (1 / h.f - 1 / (2 * h.label))
+      ask: h => ({ a: h.label, b: 2 * h.label }),   // worked out from the marked value, which is all the student has
+      guess: h => 2 * h.label
     },
     mirror: {
       stages: ['one'], need: 5, right: 1,
@@ -46,7 +47,7 @@
       start: (s, h) => { s.pos.obj = 50; s.pos.scr = Math.round(3 * h.f); },
       line: uv.line, range: uv.range, point: uv.point,
       answers: h => [{ id: 'f', value: h.f, unit: 'cm', digits: 1, from: L => L[0] && uv.from(L[0]) }],
-      ask: h => ({ a: h.label, b: 3 * h.label }), guess: h => 1 / (1 / h.f - 1 / (3 * h.label))
+      ask: h => ({ a: h.label, b: 3 * h.label }), guess: h => 1.5 * h.label
     },
     slab: {
       stages: ['one'], need: 5, right: 0,
@@ -59,7 +60,8 @@
     },
     prism: {
       stages: ['one'], need: 6, right: 0,
-      make: rnd => ({ glass: { nd: between(rnd, 1.50, 1.62, 3), V: 50 }, tilt: between(rnd, 5, 11, 0) * (rnd() < 0.5 ? -1 : 1) }),
+      // Above n = 1.59 the ray is trapped in the prism at i = 35°, where the readings start.
+      make: rnd => ({ glass: { nd: between(rnd, 1.50, 1.58, 3), V: 50 }, tilt: between(rnd, 5, 11, 0) * (rnd() < 0.5 ? -1 : 1) }),
       setup: h => board({ shape: 'prism', glass: h.glass, tilt: h.tilt, i: 50, arm: 20, at: 'd' }),
       start: s => { s.i = 40; s.arm = 20; },
       line: 'level', curve: true, point: r => ({ x: r[0], y: r[1] }),

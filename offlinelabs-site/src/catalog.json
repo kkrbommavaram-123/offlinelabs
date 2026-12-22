@@ -1,0 +1,11 @@
+{
+  "labs": {
+    "titration": { "ready": true, "url": "/titration/", "file": "/download/offlinelabs-titration.html" },
+    "circuits": {}, "optics": {}, "pendulum": {}, "rates": {}, "redox": {}, "sound": {}, "microscope": {}
+  },
+  "subjects": [
+    { "id": "chemistry", "topics": [["acids", "titration"], ["moles", "titration"], ["speed", "rates"], ["oxidation", "redox"]] },
+    { "id": "physics", "topics": [["electricity", "circuits"], ["light", "optics"], ["motion", "pendulum"], ["waves", "sound"]] },
+    { "id": "biology", "topics": [["cells", "microscope"]] }
+  ]
+}

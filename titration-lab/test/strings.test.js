@@ -1,0 +1,36 @@
+// Translation checks: every language has every key, with the same placeholders. Run: node --test titration-lab/test/*.test.js
+const test = require('node:test');
+const assert = require('node:assert');
+const I18N = require('../../shared/i18n.js');
+const files = {
+  lab: require('../src/strings.json'),
+  site: require('../../offlinelabs-site/src/strings.json'),
+};
+const holes = s => (s.match(/\{\w+\}/g) || []).sort().join();
+
+for (const [name, S] of Object.entries(files)) {
+  test(name + ': languages are complete and match English', () => {
+    for (const code of Object.keys(S)) {
+      assert.ok(I18N.LANGS.some(l => l.code === code), code + ' is missing from LANGS');
+      assert.deepStrictEqual(Object.keys(S[code]).sort(), Object.keys(S.en).sort(), code + ' keys');
+      for (const k in S.en) {
+        assert.ok(S[code][k].trim(), code + '.' + k + ' is empty');
+        assert.strictEqual(holes(S[code][k]), holes(S.en[k]), code + '.' + k + ' placeholders');
+      }
+    }
+  });
+}
+
+test('the lab has every listed language, and English is the default', () => {
+  assert.deepStrictEqual(Object.keys(files.lab).sort(), I18N.LANGS.map(l => l.code).sort());
+  assert.strictEqual(I18N.DEFAULT, 'en');
+});
+
+test('numbers and formulas stay left to right inside Arabic', () => {
+  const iso = s => I18N.isolate(s, 'ar').replace(/\u2066/g, '[').replace(/\u2069/g, ']');
+  assert.strictEqual(iso('حجم (0.05 mL).'), 'حجم ([0.05 mL]).');
+  assert.strictEqual(iso('حمض + NaOH'), 'حمض + [NaOH]');
+  assert.strictEqual(iso('+½ قطرة'), '[+½] قطرة');
+  assert.strictEqual(iso('ضمن 1% من'), 'ضمن [1%] من');
+  assert.strictEqual(I18N.isolate('0.05 mL', 'ta'), '0.05 mL');
+});

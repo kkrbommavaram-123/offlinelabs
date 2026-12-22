@@ -1,0 +1,9 @@
+{
+  "circuits": "<path d='M30 34h48M122 34h58v72h-52M82 106H30V34'/><circle class='y' cx='100' cy='34' r='21'/><path class='y' d='M90 44c0-26 20-26 20 0M100 3v-1M127 12l6-5M73 12l-6-5'/><path d='M94 90v32M104 98v16M94 106H82M104 106h24'/><circle cx='180' cy='70' r='14' fill='#14363c'/><path class='p' d='M174 76l11-12'/>",
+  "optics": "<path d='M8 112h196M106 112V96'/><path class='y' d='M106 18c18 24 18 54 0 78c-18-24-18-54 0-78z'/><path d='M36 112V52M28 62l8-12 8 12'/><path class='p' d='M36 52h70l74 58M36 52l144 58' stroke-dasharray='7 5'/><path d='M178 112V28'/>",
+  "pendulum": "<path d='M40 12h130M52 12l-6-8M76 12l-6-8M100 12l-6-8M124 12l-6-8M148 12l-6-8M105 12l46 84'/><circle class='y' cx='156' cy='105' r='13'/><path stroke-dasharray='5 7' d='M105 12v104M105 12L58 96'/><path class='p' d='M62 112q44 22 78 6M70 122l-10-10 13-3'/>",
+  "rates": "<path d='M58 22h84M66 22v78q0 10 10 10h48q10 0 10-10V22M66 54q17-7 34 0t34 0'/><path class='p' d='M86 72l28 26M114 72L86 98'/><circle class='y' cx='176' cy='36' r='20'/><path class='y' d='M176 24v12l8 6M172 11h8'/><path d='M40 118h122'/>",
+  "redox": "<path d='M92 2v58h16V2M96 60l4 14 4-14M82 66h36'/><path class='p' d='M92 22h16M100 80q6 9 0 12q-6-3 0-12z'/><path d='M88 90v-4M112 90v-4M88 88v10L64 124h72L112 98V88'/><path class='p' d='M76 111h48'/><path d='M94 32h6M94 40h6M94 48h6'/>",
+  "sound": "<path d='M84 40v84h42V40'/><path class='y' d='M84 76q21-7 42 0'/><path d='M94 2v18q0 10 11 10t11-10V2M105 30v0' /><path d='M116 20h34'/><path class='p' d='M66 8q-8 10 0 20M54 2q-13 16 0 32M144 6'/><path d='M146 56v68M142 56h8M142 76h8' stroke-dasharray='6 5'/>",
+  "microscope": "<path d='M52 122h100M72 122q0-14 16-14h38M124 108q28-22 10-54M84 92h54'/><path d='M92 12l22-9 24 58-22 9zM88 5l28-11'/><path class='y' d='M118 70l5 12 12-5-5-12'/><circle class='p' cx='178' cy='40' r='22'/><circle class='p' cx='173' cy='36' r='5'/><path class='p' d='M184 50h.1M188 38h.1M172 52h.1'/>"
+}

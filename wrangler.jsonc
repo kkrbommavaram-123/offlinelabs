@@ -7,5 +7,7 @@
     "directory": "./offlinelabs-site/public",
     "not_found_handling": "404-page",
     "html_handling": "auto-trailing-slash"
-  }
+  },
+  // Lets Cloudflare build a private preview of each pull request (npx wrangler preview)
+  "previews": {}
 }

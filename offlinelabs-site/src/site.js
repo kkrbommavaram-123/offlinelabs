@@ -1,28 +1,18 @@
 // Offline Labs site script: language switch, offline caching, install button.
 (function () {
-  var KEY = 'titration.lang'; // shared with the lab, so one choice sets both
-  var root = document.documentElement;
+  var I18N = window.OfflineI18n, STR = window.SITE_STRINGS; // from /i18n.js
+  var select = document.getElementById('langSelect');
 
-  function getLang() {
-    try { var l = localStorage.getItem(KEY); if (l) return l === 'hi' ? 'hi' : 'en'; } catch (e) {}
-    return 'hi';
+  function show(code) {
+    I18N.apply(STR, code);
+    document.title = I18N.plain(STR, code, document.documentElement.getAttribute('data-title'));
   }
-  function setLang(l) {
-    root.setAttribute('data-lang', l);
-    root.lang = l;
-    var btns = document.querySelectorAll('.lang button');
-    for (var i = 0; i < btns.length; i++) btns[i].setAttribute('aria-pressed', btns[i].getAttribute('data-set') === l ? 'true' : 'false');
-    var t = document.querySelector('meta[name="title-' + l + '"]');
-    if (t) document.title = t.content;
+  var lang = I18N.saved(STR); // the lab uses the same saved choice
+  show(lang);
+  if (select) {
+    I18N.menu(select, STR, lang);
+    select.addEventListener('change', function () { I18N.save(select.value); show(select.value); });
   }
-  setLang(getLang());
-  document.addEventListener('click', function (e) {
-    var b = e.target.closest && e.target.closest('.lang button');
-    if (!b) return;
-    var l = b.getAttribute('data-set');
-    try { localStorage.setItem(KEY, l); } catch (err) {}
-    setLang(l);
-  });
 
   // Cache the whole site for offline use (only works over https or localhost).
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {

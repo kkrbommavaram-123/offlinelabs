@@ -4,9 +4,9 @@
 const fs = require('fs');
 const path = require('path');
 const { pack } = require('../shared/pack.js');
-const { flat } = require('../shared/build.js');
+const { flat, withShared } = require('../shared/build.js');
 const r = f => fs.readFileSync(path.join(__dirname, f), 'utf8');
-const strings = JSON.stringify(pack(JSON.parse(r('src/strings.json'))), null, 1).replace(/<\//g, '<\\/');
+const strings = JSON.stringify(pack(withShared(JSON.parse(r('src/strings.json')), 'sheet')), null, 1).replace(/<\//g, '<\\/');
 const font = fs.readFileSync(path.join(__dirname, '../shared/fonts/barlow-semi-condensed-600.woff2')).toString('base64');
 const html = flat(r('src/shell.html')
   .replace('<body>', () => '<body>\n' + r('../shared/noscript.html'))

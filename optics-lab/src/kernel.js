@@ -96,6 +96,8 @@
     return -ab / bb;
   }
   const paraxial = (el, nm, u) => sharpest(el, nm, u, 1e-3, 3);
+  // Where light through the very edge of the opening crosses the axis
+  function edge(el, nm, u, D) { const r = ray(el, nm, u, 0, D / 2), a = heightAt(el, r, 0); return -a / (heightAt(el, r, 1) - a); }
   // Size of the picture on a screen at v, per cm of object (or per unit slope of a far object). Negative is upside down.
   function scale(el, nm, u, v) { const y = u === Infinity ? 0.02 : 0.1, r = ray(el, nm, u, y, 0); return heightAt(el, r, v) / y; }
 
@@ -145,8 +147,9 @@
     const m = p.reduce((s, q) => s + (q.x - X) * (q.y - Y), 0) / sxx;
     return { m, c: Y - m * X };
   }
+  const fitZero = p => ({ m: p.reduce((s, q) => s + q.x * q.y, 0) / p.reduce((s, q) => s + q.x * q.x, 0), c: 0 });   // the same for y = m x
 
-  const api = { RAD, GLASS, SODIUM, D_LINE, HALF, index, refract, reflect, reflectance, element, ray, heightAt, spread, sharpest, paraxial, scale, through, bend, deviation, leastDeviation, indexFrom, fit };
+  const api = { RAD, GLASS, SODIUM, D_LINE, HALF, index, refract, reflect, reflectance, element, ray, heightAt, spread, sharpest, paraxial, edge, scale, through, bend, deviation, leastDeviation, indexFrom, fit, fitZero };
   root.OpticsKernel = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

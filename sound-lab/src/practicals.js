@@ -34,7 +34,7 @@
       make: rnd => ({ t: between(rnd, 30, 70, 0) / 2, d: between(rnd, 2.6, 3.6, 1) }),
       setup: h => stand({ t: h.t, d: h.d }),
       point: twice, range: () => waves,
-      answers: h => [{ id: 'v', value: K.air(h.t).c, unit: 'm/s', digits: 0, from: L => L.m * 10 }],
+      answers: h => [{ id: 'v', value: K.air(h.t).c, unit: 'm/s', digits: 0, any: true, from: L => L.m * 10 }],
       guess: h => 3 * K.air(h.t).c, unit: 'm'
     },
     end: {
@@ -44,7 +44,7 @@
       point: o => ({ x: o.d, y: (o.r[1] - 3 * o.r[0]) / 2 }), range: () => ({ x0: 0, x: 7, y0: 0, y: 2.5, xl: 'd (cm)', yl: 'e (cm)' }),
       answers: h => {   // from the loudest places themselves, found without any reading error
         const pts = TUBES.map(d => { const [a, b] = loudPlaces(stand({ t: h.t, f: h.f, d })); return { x: d, y: (b - 3 * a) / 2 }; });
-        return [{ id: 'k', value: K.fit(pts).m, unit: '', digits: 2, from: L => L.m }];
+        return [{ id: 'k', value: K.fit(pts).m, unit: '', digits: 2, any: true, from: L => L.m }];
       },
       guess: () => 1.8, unit: 'cm'
     },
@@ -60,8 +60,8 @@
       need: 4, right: 1, cfg: 'level', free: ['note'], tol: [3, 6],
       make: rnd => ({ t: between(rnd, 18, 32, 0), d: between(rnd, 2.6, 3.6, 1), level: between(rnd, 56, 70, 1) }),
       setup: h => stand({ source: 'speaker', f: 100, t: h.t, d: h.d, level: h.level }),
-      point: o => ({ x: o.r[0], y: o.r[1] }), range: () => ({ x0: 0, x: 8, y0: 0, y: 1200, xl: 'n', yl: 'f (Hz)' }),
-      answers: h => [{ id: 'v', value: K.air(h.t).c, unit: 'm/s', digits: 0, from: (L, e) => 0.04 * longer(e) * L.m }],
+      point: o => ({ x: o.r[0], y: o.r[1] }), range: (pts = []) => ({ x0: 0, x: pts.some(q => q.x > 8) ? 12 : 8, y0: 0, y: 1200, xl: 'n', yl: 'f (Hz)' }),
+      answers: h => [{ id: 'v', value: K.air(h.t).c, unit: 'm/s', digits: 0, any: true, from: (L, e) => 0.04 * longer(e) * L.m }],
       guess: () => 420, unit: 'Hz'
     }
   };
@@ -78,7 +78,15 @@
     return Math.abs(read - h.level) <= 0.11 ? null : 'chkLevel';
   }
 
-  const api = { PRACTICALS, FORKS, TUBES, LOW, HIGH, NOTES, LEAST, stand, systemOf, reading, loudPlaces, loudNote, longer, missing, check };
+  /* "Any point on the line" gives the slope only when the line runs exactly through zero. This is the line from zero to its lowest
+     point in use (a ring or a reading), so an answer between the two was worked out correctly. */
+  function fromZero(L, rings, pts) {
+    const x = Math.min(...[...rings, ...pts].map(q => q.x).filter(v => v > 0 && L.m * v + L.c > 0));
+    return { m: L.m + L.c / x, c: 0 };
+  }
+  const agrees = (got, list, share) => { const own = list.filter(v => v > 0); return got >= Math.min(...own) * (1 - share) && got <= Math.max(...own) * (1 + share); };
+
+  const api = { PRACTICALS, fromZero, agrees, FORKS, TUBES, LOW, HIGH, NOTES, LEAST, stand, systemOf, reading, loudPlaces, loudNote, longer, missing, check };
   root.SoundPracticals = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

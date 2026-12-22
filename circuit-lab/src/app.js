@@ -3,7 +3,7 @@
    All text comes from the JSON block with id "i18n". */
 {
   const K = window.CircuitKernel, E = window.CircuitPracticals, D = window.CircuitDraw;
-  const STR = JSON.parse(document.getElementById('i18n').textContent);
+  const STR = window.OfflinePack.unpack(JSON.parse(document.getElementById('i18n').textContent));
   const I18N = window.OfflineI18n;
   const P = E.PRACTICALS;
   const dom = {};
@@ -528,7 +528,7 @@
   function newExam(id) {
     const h = P[id].make(Math.random);
     state.exam = {
-      id, h, stage: 0, step: 0, maxStep: 0, pred: null, checked: null, helped: false,
+      id, run: Math.random(), h, stage: 0, step: 0, maxStep: 0, pred: null, checked: null, helped: false,
       rows: P[id].stages.map(() => []), lines: P[id].stages.map(() => null), lineTab: 0,
       dia: [], answers: {}, result: null
     };
@@ -969,8 +969,17 @@
   const link = /^#practical-(\w+)$/.exec(location.hash);   // the library links straight to one practical
   result = K.run(state.bench);
   resize();
-  setMode(link && P[link[1]] ? 'exam' : 'explore', link && P[link[1]] ? link[1] : null);
+  setMode('explore');
   applyLanguage();
+  const wanted = link && P[link[1]] ? link[1] : null;
+  // Raise v when the shape of state.exam changes, so that older saved work is not opened.
+  const opened = window.OfflineSave.start({
+    name: 'circuits', v: 1, link: wanted,
+    pack: () => state.exam && { exam: Object.assign({}, state.exam, { bench: exam() ? state.bench : state.exam.bench }) },
+    open(work, on) { state.exam = work.exam; if (on) setMode('exam'); else renderExam(); },
+    again() { newExam(state.exam.id); everything(); toast(t('toastNew')); }
+  });
+  if (wanted && !opened) setMode('exam', wanted);
   new ResizeObserver(resize).observe(dom.bench);
   new ResizeObserver(() => { drawPlot(); drawGauge(); }).observe(dom.panelPlot);
   if (document.fonts && document.fonts.load) document.fonts.load('600 14px "OL Barlow"').then(resize, () => {});

@@ -46,6 +46,8 @@ let headers = fs.readFileSync(path.join(src, '_headers'), 'utf8');
 for (const id of ready) {
   const { dir, mark, about } = LABS[id], { url, file } = catalog[id];
   const lab = fs.readFileSync(labPath(id, 'dist', dir + '.html'), 'utf8');
+  // A practical must survive a reload (shared/save.js), so a lab that does not keep it cannot go live.
+  if (!lab.includes('OfflineSave.start(')) throw new Error(`build: ${dir} does not keep a practical after a reload. See "Lab" in the README.`);
   const brandFind = `<div class="brand-icon">${mark}</div>`;
   const headCommon = `  <meta name="description" content="${about}" />\n  <meta name="theme-color" content="#083f4b" />\n`;
 

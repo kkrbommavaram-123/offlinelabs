@@ -33,7 +33,7 @@ test('every key used by the page, the slides and the marking exists', () => {
   for (const t in PREP) for (let i = 0; i < 4; i++) keys.push('prep.' + t + '.' + i);
   for (const id in PRACTICALS) {
     const p = PRACTICALS[id];
-    keys.push('p.' + id, 'aim.' + id, 'q.' + id, 'q.' + id + '.0', 'q.' + id + '.1', 'q.' + id + '.2', 'calc.' + id, 'why.' + id);
+    keys.push('p.' + id, 'aim.' + id, 'q.' + id, 'q.' + id + '.0', 'q.' + id + '.1', 'q.' + id + '.2', 'calc.' + id, 'why.' + id, ...require('../../shared/sheet.js').keys(id));
     if (id !== 'size') keys.push('meas.' + id);
     (p.classes || []).forEach(c => keys.push('cls.' + c));
     if (p.stages.length > 1) p.stages.forEach(s => keys.push('stage.' + id + '.' + s));

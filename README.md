@@ -8,6 +8,7 @@ Free science lab simulators for schools without labs or internet. Live at https:
 - `microscope-lab/`: the light microscope (five biology practicals, four of them from the CBSE syllabus for Classes 10 to 12, and ten slides to explore), in the same languages. `node microscope-lab/build.js` makes one offline HTML file; `node --test microscope-lab/test/*.test.js` runs its tests. Open guesses are in `microscope-lab/NOTES.md`.
 - `shared/pack.js`: squeezes the seven languages inside a built lab file so that it stays under 300 KB. Only the microscope uses it so far.
 - `shared/i18n.js`: the language list, text direction and default language (English), used by the labs and the website. All text is in the `src/strings.json` of each lab and of `offlinelabs-site/`.
+- `shared/noscript.html`: the message shown when a lab file is opened in an app that cannot run scripts, such as Android's built-in HTML viewer. Each lab's build adds it; a new language needs a line here too.
 - `offlinelabs-site/`: the offlinelabs.org website (landing page, about page, offline caching, download file). `node offlinelabs-site/build.js` builds everything into `offlinelabs-site/public/`. Hosting steps: `offlinelabs-site/DEPLOY.md`.
 
 No dependencies: only Node.js 18 or newer is needed to build.

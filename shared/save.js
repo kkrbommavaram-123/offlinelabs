@@ -24,7 +24,8 @@
   // Which copy to open. `mine` is this tab's copy, `kept` the one in localStorage, `link` the practical a link asked for.
   function choose(mine, kept, link) {
     if (mine) return kept && kept.run === mine.run && kept.at > mine.at ? kept : mine;
-    return kept && kept.begun && (!link || link === kept.id) ? kept : null;
+    const test = kept && kept.work && kept.work.exam.test;   // a test is never put aside for a link to another practical
+    return kept && (kept.begun || test) && (!link || link === kept.id || test) ? kept : null;
   }
 
   /* lab.name, lab.v     name of the lab, and a number to raise when the shape of its saved work changes

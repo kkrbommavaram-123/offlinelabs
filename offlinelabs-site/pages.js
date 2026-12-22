@@ -56,7 +56,7 @@ ${main}
   </main>
   <footer><div class="wrap">
     <span><bdi>© 2026 Offline Labs</bdi> · ${el('span', 'footer.free')}</span>
-    <span>${nav('/', 'nav.home')}${nav('/young/', 'young.title')}${nav('/topics/', 'nav.topics')}${nav('/about/', 'nav.about')}</span>
+    <span>${nav('/', 'nav.home')}${nav('/young/', 'young.title')}${nav('/topics/', 'nav.topics')}${nav('/teachers/', 'teach.title')}${nav('/about/', 'nav.about')}</span>
   </div></footer>
   ${scripts}<script src="/site.js"></script>
 </body>
@@ -115,6 +115,7 @@ ${board(planned, 'labs.planned', 'labs.plannedText')}
   <div class="paths">
     <a class="path" href="/topics/">${el('h3', 'paths.topics')}${el('p', 'paths.topics.text')}<span class="list">${nameList(subjects.map(s => 'subject.' + s.id))}</span></a>
     <a class="path pink" href="/tracks/">${el('h3', 'paths.tracks')}${el('p', 'paths.tracks.text')}<span class="list">${nameList(tracks.map(t => 'track.' + t.id))}</span></a>
+    <a class="path" href="/teachers/">${el('h3', 'teach.title')}${el('p', 'teach.text')}</a>
     <a class="path gold" href="/young/">${el('h3', 'young.title')}${el('p', 'paths.young.text')}<span class="list">${nameList(young.map(y => 'lab.' + y.lab))}</span></a>
   </div>${el('p', 'paths.more')}
 </div></section>
@@ -177,7 +178,7 @@ ${el('h2', 'about.balance')}<ul>${['about.balance1', 'about.balance2', 'about.ba
 ${el('h2', 'about.sky')}<ul>${['about.sky1', 'about.sky2', 'about.sky3'].map(k => el('li', k)).join('')}</ul>
 ${el('h2', 'about.chance')}<ul>${['about.chance1', 'about.chance2', 'about.chance3'].map(k => el('li', k)).join('')}</ul>
 ${el('h2', 'about.limits')}${el('p', 'about.limits1')}${el('p', 'about.limits2')}
-${el('h2', 'about.privacy')}${el('p', 'about.privacy1')}</div></div>`
+${el('h2', 'about.privacy')}${el('p', 'about.privacy1')}${el('p', 'about.privacy2')}</div></div>`
   });
 
   const notFound = page({

@@ -34,7 +34,7 @@ Cloudflare's newer dashboard creates a **Worker** (not a classic Pages project) 
    | Project name | `offlinelabs` |
    | Build command | `node offlinelabs-site/build.js` |
    | Deploy command | `npx wrangler deploy` (the default) |
-   | Preview command | `npx wrangler versions upload` or the default |
+   | Preview command | leave the default |
    | Root directory (Advanced settings) | leave empty |
 
 3. Choose **Deploy**. After a minute or two you get a test address ending in `workers.dev`. Open it and check it.

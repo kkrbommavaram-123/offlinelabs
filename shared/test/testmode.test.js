@@ -1,0 +1,86 @@
+// Checks test codes, results files and the words of test mode, without a browser.
+const test = require('node:test');
+const assert = require('node:assert');
+const fs = require('fs');
+const path = require('path');
+const C = require('../testcode.js');
+const { LABS, forLab } = require('../unknowns.js');
+const { LANGS } = require('../i18n.js');
+const root = path.join(__dirname, '../..'), read = f => fs.readFileSync(path.join(root, f), 'utf8');
+const all = Object.entries(LABS).flatMap(([lab, { practicals }]) => Object.entries(practicals).map(([id, p]) => ({ lab, id, p })));
+const holes = s => (s.match(/\{\w+\}/g) || []).sort().join();
+
+test('every practical has its own number and its values fit in a code', () => {
+  assert.strictEqual(new Set(all.map(x => x.p.n)).size, all.length);
+  for (const { lab, id, p } of all) {
+    assert.ok(p.n > 0 && p.n < 128, lab + ' ' + id);
+    assert.ok(p.set.reduce((n, f) => n * C.count(f), 1) <= C.MOST, `${lab} ${id}: too many values`);
+    for (const f of p.set) if (!f.list) assert.ok(Math.abs(C.valueAt(f, C.count(f) - 1) - f.to) < 1e-9, `${lab} ${id}: the steps do not end at ${f.to}`);
+  }
+});
+
+test('codes that teachers have written down keep their meaning', () => {
+  // One code for each live practical. If this fails, do not change the test: give the practical a new number instead.
+  const known = JSON.parse(read('shared/test/codes.json'));
+  for (const { lab, id, p } of all) {
+    const k = known[lab + ' ' + id];
+    assert.ok(k, `${lab} ${id} is not in codes.json`);
+    assert.strictEqual(C.encode(p, p.set.map(f => C.count(f) - 1), 7), k.code, `${lab} ${id}`);
+    assert.strictEqual(C.hash(JSON.stringify(p.set.map(f => Array.from({ length: C.count(f) }, (_, i) => C.valueAt(f, i))))), k.values, `${lab} ${id}: the values changed`);
+  }
+});
+
+test('a code comes back as it was made, however it is typed', () => {
+  for (const { p } of all) for (let i = 0; i < 40; i++) {
+    const picks = p.set.map(f => Math.floor(Math.random() * C.count(f))), rest = i * 26, code = C.encode(p, picks, rest);
+    assert.match(code, /^[2-9A-HJ-NP-Z]{8}$/);
+    const d = C.decode(' ' + C.pretty(code).toLowerCase().replace('-', ' – ').replace(/l/g, '1'));
+    assert.strictEqual(d.n, p.n); assert.deepStrictEqual(d.picks(p.set), picks);
+  }
+});
+
+test('one wrong letter or two swapped letters are noticed', () => {
+  let missed = 0, tried = 0;
+  for (const { p } of all) {
+    const code = C.encode(p, p.set.map(() => 0), 500);
+    for (let i = 0; i < 8; i++) for (const c of C.LETTERS) if (c !== code[i]) { tried++; if (C.decode(code.slice(0, i) + c + code.slice(i + 1))) missed++; }
+    for (let i = 0; i < 7; i++) if (code[i] !== code[i + 1]) { tried++; if (C.decode(code.slice(0, i) + code[i + 1] + code[i] + code.slice(i + 2))) missed++; }
+  }
+  assert.ok(missed / tried < 0.004, `${missed} of ${tried} mistakes passed`);
+  for (const bad of ['', 'ABC', 'ABCDEFGHJ', 'O0O0O0O0', null]) assert.strictEqual(C.decode(bad), null);
+});
+
+test('the same code gives the same experiment, and another code another one', () => {
+  const P = require('../../pendulum-lab/src/practicals.js').PRACTICALS, U = forLab('pendulum'), make = (id, rnd) => P[id].make(rnd);
+  const a = C.encode(U.planet, [3], 1), b = C.encode(U.planet, [3], 2);
+  assert.deepStrictEqual(C.open(a, U, make), C.open(a, U, make));
+  assert.strictEqual(C.open(a, U, make).h.world, 'jupiter');
+  assert.notDeepStrictEqual(C.open(a, U, make).h, C.open(b, U, make).h);
+  assert.strictEqual(C.open(a, forLab('sound'), make), 'tst.other');
+  const O = require('../../circuit-lab/src/practicals.js').PRACTICALS, V = forLab('circuits'), h = C.open(C.encode(V.ohm, [80], 9), V, (id, rnd) => O[id].make(rnd)).h;
+  assert.deepStrictEqual(h, { X: 8, label: 8 });   // the rounded value on the part follows the teacher's value
+});
+
+test('a results file comes back exactly, also from a chat, and damage is noticed', () => {
+  const one = { code: 'ABCDEFGH', name: 'ஆஷா 😀', n: [1.5, null, 'x.y'] }, two = Object.assign({}, one, { name: 'B' }), s = C.seal(one);
+  assert.deepStrictEqual(C.unseal(`12/22/26, 9:14 - Asha: hello.\n${s.replace(/(.{60})/g, '$1\n')}\n12/22/26, 9:15 - B: ${C.seal(two)} done. bye.`), [one, two]);
+  assert.ok(!s.includes(Buffer.from('ABCDEFGH","name').toString('base64').slice(2, 12)), 'readable at a glance');
+  for (const bad of [s.slice(0, -2), s.slice(0, 40), s.replace('ABCDEFGH', 'ABCDEFGJ'), s.slice(0, 30) + (s[30] === 'A' ? 'B' : 'A') + s.slice(31)]) assert.deepStrictEqual(C.unseal(bad), [null], bad);
+  assert.deepStrictEqual(C.unseal('nothing here'), []);
+});
+
+test('the words are in every language, all used, and none forgotten', () => {
+  const codes = LANGS.map(l => l.code).sort();
+  for (const [file, src, prefix] of [['shared/testmode.json', read('shared/testmode.js') + read('shared/testcode.js'), 'tst'], ['teacher-page/src/strings.json', read('teacher-page/src/app.js') + read('teacher-page/src/shell.html'), 'tch']]) {
+    const S = JSON.parse(read(file)), keys = Object.keys(S.en), used = new Set(src.match(new RegExp(`\\b${prefix}\\.\\w+(?=['"])`, 'g')));
+    assert.deepStrictEqual(Object.keys(S).sort(), codes, file);
+    assert.deepStrictEqual(keys.filter(k => k !== 'appTitle').sort(), [...used].sort(), file);
+    for (const c of codes) {
+      assert.deepStrictEqual(Object.keys(S[c]), keys, file + ' ' + c);
+      for (const k of keys) {
+        assert.ok(S[c][k].trim() && !S[c][k].includes('\n'), `${c} ${k}`); assert.strictEqual(holes(S[c][k]), holes(S.en[k]), `${c} ${k} placeholders`);
+        if (c !== 'en' && S.en[k].length > 14) assert.notStrictEqual(S[c][k], S.en[k], `${c} ${k} is still English`);
+      }
+    }
+  }
+});

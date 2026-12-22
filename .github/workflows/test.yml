@@ -9,7 +9,7 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -22,3 +22,4 @@ jobs:
       - run: node shared/test/reload.browser.js
       - run: node shared/test/sheet.browser.js
       - run: node shared/test/discover.browser.js
+      - run: node shared/test/testmode.browser.js

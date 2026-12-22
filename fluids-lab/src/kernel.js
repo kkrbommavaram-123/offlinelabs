@@ -26,7 +26,7 @@
   /* ---------- the ball: Stokes ----------
      In a thick liquid a small ball soon falls at a steady speed: weight = upthrust + drag, and drag = 6 pi eta r v.
      r: mm. eta: Pa s. ball: g/cm³. The way it takes to get up to speed is less than a millimetre and is left out. */
-  const THICK = { glycerine: { eta: 1.4, rho: 1.26 }, syrup: { eta: 3, rho: 1.36 }, oil: { eta: 0.6, rho: 0.89 } }, BALLS = { steel: 7.8, glass: 2.5 };
+  const THICK = { glycerine: { eta: 1.4, rho: 1.26 }, syrup: { eta: 3, rho: 1.36 }, castor: { eta: 0.99, rho: 0.96 } }, BALLS = { steel: 7.8, glass: 2.5 };
   const eta = m => m.eta || THICK[m.thick].eta, thickRho = m => THICK[m.thick].rho;
   const fall = m => 2 * G * (BALLS[m.ball] - thickRho(m)) * 1000 * (m.r / 1000) ** 2 / (9 * eta(m)) * 100;   // cm/s
   const MARKS = { top: 8, gap: 20, foot: 32 };                          // cm below the surface: upper mark, way between the marks, bottom of the jar

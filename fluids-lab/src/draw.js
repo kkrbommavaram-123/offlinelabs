@@ -6,7 +6,7 @@
   const TALL = { w: 390, h: 500, desk: 420, clock: [322, 322, 48], view: [276, 144, 98], x: 92, cm: 7, top: 66 };
   const WIDE = { w: 650, h: 460, desk: 380, clock: [338, 150, 49], view: [520, 156, 112], x: 180, cm: 6.2, top: 58 };
   const PINK = '#c4126a', INK = '#10282f', TEAL = '#0d5c6b', GLASS = ['#f2fbfc', '#a9c4cb', '#6f929d'];
-  const TINT = { water: 'rgba(120,186,204,.6)', salt: 'rgba(120,190,180,.65)', alcohol: 'rgba(190,206,214,.55)', oil: 'rgba(230,190,70,.6)', glycerine: 'rgba(210,216,190,.7)', syrup: 'rgba(196,110,30,.65)', soap: 'rgba(170,200,230,.65)', ethanol: 'rgba(190,206,214,.55)', mercury: '#9aa4ab', unknown: 'rgba(140,196,170,.6)' };
+  const TINT = { water: 'rgba(120,186,204,.6)', salt: 'rgba(120,190,180,.65)', alcohol: 'rgba(190,206,214,.55)', oil: 'rgba(230,190,70,.6)', glycerine: 'rgba(210,216,190,.7)', castor: 'rgba(232,206,120,.6)', syrup: 'rgba(196,110,30,.65)', soap: 'rgba(170,200,230,.65)', ethanol: 'rgba(190,206,214,.55)', mercury: '#9aa4ab', unknown: 'rgba(140,196,170,.6)' };
 
   // ---------- brush helpers ----------
   function lin(c, x0, y0, x1, y1, stops) { const g = c.createLinearGradient(x0, y0, x1, y1); stops.forEach((s, i) => (Array.isArray(s) ? g.addColorStop(s[0], s[1]) : g.addColorStop(i / (stops.length - 1), s))); return g; }

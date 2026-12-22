@@ -11,7 +11,7 @@
   const state = { lang: I18N.saved(STR), mode: 'explore', set: null, exploreSet: null, exam: null, ledger: [] };
 
   // ---------- text ----------
-  const t = (key, vars) => I18N.text(STR, state.lang, key, vars);
+  const t = (key, vars) => I18N.text(STR, state.lang, key, vars).replace(/(\d) (?=(?:mm|cm|m|mL|N|mN|kPa|Pa|kg|g|s)(?![A-Za-z]))/g, '$1\u00a0');   // a number stays on one line with its unit
   const iso = s => I18N.isolate(s, state.lang);
   const tie = s => String(s).replace(/(\d|g) (?=[°A-Za-z])/g, '$1\u00a0');   // a number stays on one line with its unit
   const ltr = s => (I18N.info(state.lang).dir === 'rtl' && s ? '\u2066' + tie(s) + '\u2069' : tie(s));   // a whole formula, kept left to right inside Arabic
@@ -143,10 +143,10 @@
     words('selKind', 'propKind', 'kind.', Object.keys(READ), 'kind');
     if (s.kind === 'spring') { words('selSpring', 'propSpring', 'k.', ['soft', 'medium', 'stiff'], 'spring'); words('selWay', 'propWay', 'way.', ['one', 'series', 'parallel'], 'way'); numbers('selMass', 'propMass', [0, ...E.MASSES], 'g', 'mass'); }
     if (s.kind === 'float') { words('selBlock', 'propBlock', 'b.', ['wood', 'aluminium', 'iron'], 'block'); words('selLiquid', 'propLiquid', 'l.', ['water', 'salt', 'alcohol', 'oil', 'glycerine'], 'liquid'); choose('selDip', 'propDip', [0, ...E.DIPS].map(v => [v, v > 1 ? t('deeper') : v * 100 + '%']), s.dip, v => change(q => { q.dip = Number(v); })); }
-    if (s.kind === 'ball') { words('selThick', 'propLiquid', 'l.', ['glycerine', 'syrup', 'oil'], 'thick'); words('selBall', 'propBall', 'o.', ['steel', 'glass'], 'ball'); numbers('selR', 'propR', E.RADII, 'mm', 'r'); }
+    if (s.kind === 'ball') { words('selThick', 'propLiquid', 'l.', ['glycerine', 'syrup', 'castor'], 'thick'); words('selBall', 'propBall', 'o.', ['steel', 'glass'], 'ball'); numbers('selR', 'propR', E.RADII, 'mm', 'r'); }
     if (s.kind === 'tube') { words('selWet', 'propLiquid', 'l.', ['water', 'soap', 'ethanol', 'mercury'], 'wet'); numbers('selBore', 'propBore', E.BORES, 'mm', 'bore'); }
     if (s.kind === 'gas') { numbers('selV', 'propV', [20, 25, 30, 40, 50, 60], 'mL', 'gasV'); numbers('selT', 'propTemp', [0, 20, 40, 60], '°C', 't'); }
-    dom.readouts.replaceChildren(...READ[s.kind].map(q => el('div', {}, el('span', { textContent: t(q) }), el('output', {}))));
+    dom.readouts.replaceChildren(...READ[s.kind].map(q => el('div', {}, el('span', { textContent: t(q) }), el('output', {})))); if (!exam()) updateReadouts();
     const rows = state.ledger.filter(q => q.kind === s.kind), F = FREE[s.kind], n = s.kind === 'gas' ? 4 : 2;
     show(dom.panelLedger, !exam()); fillTable(dom.ledgerHead, dom.ledgerBody, F.names.map(ltr), rows.map(q => [q.x.toFixed(n), q.y.toFixed(2).replace('-', '−')]), true);
   }

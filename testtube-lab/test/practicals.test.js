@@ -29,6 +29,7 @@ test('what a tube shows, in the words a student can pick', () => {
   says('Na-CO3', [['hno3', 4]], 'fizz'); says('Na-CO3', A.acid, 'sign.limewater.milky'); says('Na-SO3', [['kmno4', 3]], 'purple.gone'); says('Na-SO4', [['kmno4', 3]], 'purple.stays'); says('K-I', [['kmno4', 3]], 'liquid.brown');
   says('Na-NO3', A.nitrate, 'sign.redLitmus.blue'); says('Na-SO4', A.barium, 'solid.white'); says('Na-NO3', A.barium, 'none'); says('K-Cl', C.flame, 'flame.lilac'); says('K-Cl', [['flame', true]], 'flame.yellow');
   assert.ok(!E.truths('Al-NO3', C.alkali, 0.5).has('none') && !E.truths('Al-NO3', C.plenty, 0.5).has('solid.white'));
+  says('Pb-NO3', [['hcl', 5], ['warm']], 'gone.colourless'); says('Pb-NO3', [['hcl', 5], ['warm']], 'solid.white');   // hot, and then cold again
   // everything true can be picked, and every pick can be true
   const met = new Set();
   for (const s of K.SALTS) for (const acts of [...Object.values(C), ...Object.values(A), [['kmno4', 3]], [['naoh', 6], ['warm']], [['naoh', 14], ['foil'], ['warm']], [['naoh', 6], ['foil'], ['hold', 'litSplint']], [['agno3', 5]], [['hcl', 6], ['hold', 'blueLitmus']], [['hcl', 6], ['warm'], ['hold', 'blueLitmus']], [['hcl', 6], ['warm'], ['hold', 'ammoniaRod']], [['hcl', 6], ['hold', 'litSplint']], [['agno3', 20], ['naoh', 6]]]) E.truths(s, acts, 0.5).forEach(k => met.add(k));

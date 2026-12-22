@@ -306,6 +306,18 @@
   "toastCopyFailed": "Could not copy here. Select the results and copy them by hand.",
   "cfg.noLead": "Aluminium and lead(II) behave the same with both alkalis. Which bottle gives a solid with lead(II) only?",
   "fbMisread": "One of your observations was not right. See the list below.",
-  "help.dissolve": "Dissolve it in dilute nitric acid first."
+  "help.dissolve": "Dissolve it in dilute nitric acid first.",
+  "tryTitle": "Five things to try",
+  "tryDone": "Done",
+  "try.1": "Aluminium nitrate + sodium hydroxide",
+  "try.1.do": "A white jelly forms, then clears if you keep going.",
+  "try.2": "Copper(II) sulfate + ammonia",
+  "try.2.do": "First a light blue solid, then a deep blue liquid.",
+  "try.3": "Iron(II) sulfate + sodium hydroxide",
+  "try.3.do": "Add a few drops, shake, then leave it for about 15 seconds. The top turns brown.",
+  "try.4": "Lead(II) nitrate + hydrochloric acid",
+  "try.4.do": "Add a few drops, then warm it. The white solid dissolves, then grows back as needles as it cools.",
+  "try.5": "Give me an unknown",
+  "try.5.do": "Work out which salt it is, then tap “Show the answer”."
  }
 }

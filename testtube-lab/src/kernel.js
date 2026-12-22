@@ -93,7 +93,7 @@
     if (!base) {
       x = Math.min(has('Pb'), has('SO4')); take('Pb', x); take('SO4', x); add('PbSO4', x, 'white', 'powder');
       x = over(has('Pb'), has('I'), 2, t.v, KSP.PbI2); take('Pb', x); take('I', 2 * x); add('PbI2', x, 'brightYellow', 'powder');
-      x = over(has('Pb'), has('Cl'), 2, t.v, t.hot ? KSP.PbCl2hot : KSP.PbCl2); take('Pb', x); take('Cl', 2 * x); add('PbCl2', x, 'white', 'needles');
+      x = over(has('Pb'), has('Cl'), 2, t.v, t.hot ? KSP.PbCl2hot : KSP.PbCl2); take('Pb', x); take('Cl', 2 * x); add('PbCl2', x, 'white', t.needles ? 'needles' : 'powder');
     }
     if (has('Ca')) { x = over(has('Ca'), sulfate(), 1, t.v, KSP.CaSO4); take('Ca', x); take('SO4', x); add('CaSO4', x, 'white', 'powder', true); }
 
@@ -192,7 +192,10 @@
     if (off > TINY) { put(t, 'N', -off); t.base -= off; gas(out, 'NH3', off); }
     return out;
   }
-  const cool = t => { t.hot = false; };
+  function cool(t) {   // lead chloride that had dissolved comes back as needles
+    const much = () => settle(t).solids.reduce((n, s) => n + (s.id === 'PbCl2' ? s.x : 0), 0), was = much();
+    t.hot = false; if (much() > was + 1e-4) t.needles = true;
+  }
   const stand = t => { t.stood = true; };
 
   // ---------- what the student sees ----------

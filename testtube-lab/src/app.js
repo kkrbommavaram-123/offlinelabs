@@ -37,6 +37,28 @@
     falling = []; plumes = []; held = null; everything();
   }
   const take = (salt, known) => fill(salt, known, Math.random());
+  // Five things to try, for a student who does not know where to begin. `done` looks at the tube, not at the taps.
+  const TRIES = [
+    { salt: 'Al-NO3', b: 'naoh', done: (q, l) => q.acts.some(a => a[0] === 'naoh' && a[1] > 8) && l.clear },
+    { salt: 'Cu-SO4', b: 'ammonia', done: (q, l) => l.liquid === 'darkBlue' && l.clear },
+    { salt: 'Fe2-SO4', b: 'naoh', done: (q, l) => l.solids.some(s => s.brownTop) },
+    { salt: 'Pb-NO3', b: 'hcl', done: (q, l) => l.solids.some(s => s.form === 'needles') },
+    { b: 'naoh', done: q => q.told }
+  ];
+  const tried = new Set();
+  function startTry(i) {   // a tube with something in it is kept, as long as there is an empty one
+    if (heat) return; stopStream(); if (cur()) catchUp();
+    if (cur() && cur().acts.length) { const n = tubes().indexOf(null); if (n < 0) { toast(t('toastRack')); return; } rack().now = n; }
+    const x = TRIES[i]; state.bottle = x.b; if (x.salt) take(x.salt, true); else unknown(); cur().try = i; renderShelf(); renderHint(); toTop();
+  }
+  const unknown = () => take(K.UNKNOWNS[Math.floor(Math.random() * K.UNKNOWNS.length)], false);
+  function checkTry() { const q = cur(); if (!q || q.try == null || tried.has(q.try) || !TRIES[q.try].done(q, K.look(q.k))) return; tried.add(q.try); renderTries(); }
+  function renderTries() {
+    dom.tries.replaceChildren(...TRIES.map((x, i) => {
+      const ok = tried.has(i), b = el('button', { className: 'try' + (ok ? ' ok' : ''), onclick: () => startTry(i) }, el('i', { className: 'num', textContent: ok ? '✓' : i + 1 }), el('span', {}, el('b', { textContent: t('try.' + (i + 1)) }), t('try.' + (i + 1) + '.do')));
+      if (ok) b.setAttribute('aria-label', t('try.' + (i + 1)) + '. ' + t('tryDone')); return b;
+    }));
+  }
   function takeUnknown(u) {   // into the tube in hand if it is empty, or else into the next empty one
     if (heat) return; stopStream(); if (cur()) catchUp();
     const e = state.exam, n = cur() ? e.tubes.indexOf(null) : e.now;
@@ -195,9 +217,9 @@
     row(t('lblLiquid'), dab(D.LIQUID[l.liquid][0]), t('c.' + l.liquid));
     if (!l.solids.length) row(t('lblSolid'), t(l.haze ? 'cloudy' : 'noSolid'));
     l.solids.forEach(s => row(t('lblSolid'), dab(D.tint(s)), [t('c.' + s.colour), t('f.' + s.form), t(s.slight ? 'slight' : 'a.' + s.much)].concat(s.brownTop ? t('brownTop') : []).join(', '), state.formulas ? el('span', { className: 'formula-name num', textContent: SOLID[s.id] }) : null));
-    q.shown = fizzing(q); if (q.shown) row(t('lblGas'), t('gasFizz'));
+    q.shown = fizzing(q); if (q.shown) row(t('lblGas'), t('gasFizz')); checkTry();
   }
-  function renderHint() { const q = cur(); dom.hint.textContent = !q ? '' : q.hotFor != null || heat ? t('hintHot') : q.mix < 0.75 ? t('hintUnshaken') : t('hintStart'); show(dom.hint, !!q); }
+  function renderHint() { const q = cur(); dom.hint.textContent = !q ? '' : q.hotFor != null || heat ? t('hintHot') : q.mix < 0.75 ? t('hintUnshaken') : q.try != null && !exam() ? t('try.' + (q.try + 1) + '.do') : t('hintStart'); show(dom.hint, !!q); }
   function renderLog() {
     const q = cur(); dom.log.textContent = '';
     if (!q) { dom.log.append(el('li', { textContent: t('logEmpty') })); return; }
@@ -232,7 +254,7 @@
     [...dom.slots.children].forEach((b, i) => { b.setAttribute('aria-label', t(tubes()[i] ? 'slotLabel' : 'slotEmpty', { n: i + 1 })); b.setAttribute('aria-pressed', i === rack().now); });
   }
   function everything() { renderSample(); renderSeen(); renderProbes(); renderLog(); renderHint(); renderExam(); wake(); }
-  function applyLanguage() { I18N.apply(STR, state.lang); document.title = I18N.plain(STR, state.lang, 'appTitle'); renderObs(); renderShelf(); everything(); }
+  function applyLanguage() { I18N.apply(STR, state.lang); document.title = I18N.plain(STR, state.lang, 'appTitle'); renderObs(); renderShelf(); renderTries(); everything(); }
 
   // ---------- Practical Mode ----------
   const prac = () => P[state.exam.id];
@@ -287,7 +309,7 @@
   function renderExam() {
     const ex = exam(), e = state.exam;
     show(dom.controls, open()); dom.controls.parentNode.style.padding = open() ? '' : '0'; [dom.takes, dom.entry, dom.namesRow].forEach(x => show(x, ex));
-    show(dom.seen, !ex || e.named); [dom.formulaRow, dom.panelSample, dom.panelLog].forEach(x => show(x, !ex)); show(dom.panelExam, ex); show(dom.btnReveal, !ex && !!cur() && !cur().known);
+    show(dom.seen, !ex || e.named); [dom.formulaRow, dom.panelTry, dom.panelSample, dom.panelLog].forEach(x => show(x, !ex)); show(dom.panelExam, ex); show(dom.btnReveal, !ex && !!cur() && !cur().known);
     if (!e) return;
     const p = prac(), step = e.step; document.body.dataset.step = step;
     dom.examTitle.textContent = t('p.' + e.id);
@@ -370,8 +392,8 @@
     });
     dom.btnShake.onclick = dom.hitShake.onclick = shake; dom.btnWarm.onclick = warm; dom.btnFoil.onclick = addFoil; dom.btnWash.onclick = wash;
     dom.btnTake.onclick = () => { if (dom.selPreset.value) take(dom.selPreset.value, true); else toast(t('toastChoose')); };
-    dom.btnUnknown.onclick = () => take(K.UNKNOWNS[Math.floor(Math.random() * K.UNKNOWNS.length)], false);
-    dom.btnReveal.onclick = () => { const q = cur(); q.known = true; toast(t('answerIs', { s: saltName(q.salt) })); everything(); };
+    dom.btnUnknown.onclick = unknown;
+    dom.btnReveal.onclick = () => { const q = cur(); q.known = q.told = true; toast(t('answerIs', { s: saltName(q.salt) })); everything(); };
     [dom.tabExplore, dom.tabExam].forEach(b => b.addEventListener('click', () => { if (state.mode !== b.dataset.mode) setMode(b.dataset.mode); }));
     dom.btnWire.onclick = () => { state.dirty = false; if (held && held.id === 'flame') { held = null; renderProbes(); } toast(t('toastWire')); wake(); };
     dom.selPractical.addEventListener('change', e => { newExam(e.target.value); everything(); }); dom.btnNew.onclick = () => { newExam(state.exam.id); everything(); toast(t('toastNew')); };

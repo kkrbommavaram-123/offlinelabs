@@ -171,3 +171,8 @@ test('every unknown can be named from the tests alone', () => {
   assert.strictEqual(K.UNKNOWNS.length, K.SALTS.length - 1);
   assert.strictEqual(analyse(() => K.tube('NH4-NO3'), () => K.flame('NH4-NO3')), 'NH4-null', 'ammonium nitrate is left out because it cannot be proved this way');
 });
+
+test('lead chloride falls as a fine solid and comes back from hot water as needles', () => {
+  const t = K.tube('Pb-NO3'), form = () => K.look(t).solids.map(s => s.id + ' ' + s.form).join();
+  K.add(t, 'hcl', 5); assert.strictEqual(form(), 'PbCl2 powder'); K.warm(t); assert.strictEqual(form(), ''); K.cool(t); assert.strictEqual(form(), 'PbCl2 needles');
+});

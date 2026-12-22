@@ -11,6 +11,10 @@ The open shelf and three practicals work, in English only: name the positive ion
 
 A tube is kept as amounts. What is solid is worked out from those amounts, so drops can go in in any order. Only gas that has left, and heating, cannot be undone.
 
+## Five things to try
+
+A card in Explore Mode (`TRIES` in `src/app.js`). A tap takes the salt into an empty tube and picks the bottle. The tick comes from what is in the tube, not from the taps, and is forgotten on reload.
+
 ## How a practical is marked
 
 - Every tube keeps a list of what was done to it (`acts`). The same acts are replayed on every other salt it could be. An ion is **proved** when no other ion fits all the correct observations. This gives "right, but not proved" for a lucky guess, and it needs no list of accepted methods.

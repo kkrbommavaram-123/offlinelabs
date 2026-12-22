@@ -72,7 +72,8 @@
       if (n === acts.length - 1) last = s;
     });
     const l = K.look(t);
-    l.solids.forEach(s => true_.add('solid.' + (PLAIN[s.colour] || s.colour)));
+    const solids = list => list.forEach(s => true_.add('solid.' + (PLAIN[s.colour] || s.colour)));
+    solids(l.solids); if (t.hot) { K.cool(t); solids(K.look(t).solids); }   // the tube cools while the student is looking
     if (l.haze) true_.add('haze');
     if (!l.solids.length && [...before].length) true_.add('gone.' + l.liquid);
     if (fizz) true_.add('fizz');

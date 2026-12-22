@@ -47,6 +47,9 @@
     .kit { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 8px; }
     .kit .btn { flex-direction: column; gap: 1px; font-size: 13px; min-height: 58px; padding: 6px 8px; font-weight: 500; } .kit b { font: 600 17px var(--num); color: var(--peacock); direction: ltr; }
     .kit .btn[aria-pressed="true"] { border-color: var(--magenta); box-shadow: inset 0 0 0 1.5px var(--magenta); background: #fff6fa; }
+    .tries { display: grid; gap: 8px; }
+    .try { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 12px; align-items: start; text-align: start; padding: 11px 12px; border: 1px solid var(--line, #9db5ba); border-radius: 14px; background: #fff; color: var(--ink); font: inherit; font-size: 15px; line-height: 1.45; cursor: pointer; }
+    .try:hover { background: #f3f8f8; } .try b { display: block; font-weight: 600; } .try i { font-style: normal; font-weight: 600; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--peacock); color: #fff; } .try.ok i { background: #1b7a45; }
     .schematic { border-radius: 14px; overflow: hidden; direction: ltr; } .schematic svg { display: block; width: 100%; }
     .check-bad { background: var(--warn-soft); color: var(--warn); border-radius: 12px; padding: 12px 14px; font-weight: 600; font-size: 15px; } .check-bad:empty { display: none; }
     #st2 + #st3 + #records, #after2, #after3 { margin-top: 14px; }
@@ -168,6 +171,11 @@
             <div class="btn-row hidden" id="afterSubmit"><button class="btn" id="btnCopy" data-i18n="btnCopy"></button></div>
           </div>
         </div>
+      </div>
+
+      <div class="card" id="panelTry">
+        <div class="card-header"><h2 class="card-title" data-i18n="tryTitle"></h2></div>
+        <div class="card-body tries" id="tries"></div>
       </div>
 
       <div class="card" id="panelSample">

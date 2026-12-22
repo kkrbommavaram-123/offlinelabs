@@ -149,7 +149,7 @@
     if (s.kind === 'water') { words('selLiquid', 'propLiquid', 'w.', Object.keys(K.LIQUIDS), 'liquid'); numbers('selAmps', 'propAmps', E.AMPS, 'amps', ' A'); }
     if (s.kind === 'distil') { words('selFirst', 'propFirst', 'f.', Object.keys(K.BOIL), 'first'); numbers('selPart', 'propPart', [10, 15, 20, 25, 30], 'part', ' mL'); }
     if (s.kind === 'crystal') { words('selSalt', 'propSalt', 'salt.', Object.keys(K.TABLE), 'salt'); numbers('selMass', 'propMass', E.MASSES, 'mass', ' g'); }
-    dom.readouts.replaceChildren(...READ[s.kind].map(q => el('div', {}, el('span', { textContent: t(q) }), el('output', {})))); if (!exam()) updateReadouts();
+    dom.readouts.replaceChildren(...READ[s.kind].map(q => el('div', {}, el('span', { textContent: q === 'outRatio' && s.right === 'silver' ? ltr('c₁ ÷ c₂²') : t(q) }), el('output', {})))); if (!exam()) updateReadouts();
     show(dom.btnClearCurves, !exam());
   }
 
@@ -219,7 +219,9 @@
   function graph() {
     if (exam()) return { pts: points(), a: prac().range(state.exam.rows, state.exam.h) };
     const k = kind(), up = (v, steps) => steps.find(q => q >= v) || steps[steps.length - 1];
-    if (k === 'cell') return { pts: state.curves.filter(v => v.kind === 'cell' && v.bridge).map(v => ({ x: Math.log10(K.ratio(v)), y: K.voltage(v) })), a: { x0: -7, x: 7, y0: 0, y: 2, xl: 'log₁₀(c₁ ÷ c₂)', yl: 'E (V)' } };
+    // Two silver ions take the electrons of one atom on the left, so the strength of the silver solution counts squared.
+    const tried = state.curves.filter(v => v.kind === 'cell' && v.bridge), silver = tried.some(v => v.right === 'silver'), two = tried.some(v => v.right !== 'silver');
+    if (k === 'cell') return { pts: tried.map(v => ({ x: Math.log10(K.ratio(v)), y: K.voltage(v) })), a: { x0: -7, x: 7, y0: 0, y: 2, xl: (two || !silver ? 'log₁₀(c₁ ÷ c₂)' : '') + (two && silver ? ', Ag: ' : '') + (silver ? 'log₁₀(c₁ ÷ c₂²)' : ''), yl: 'E (V)' } };
     const list = state.curves, most = Math.max(0, ...list.map(v => v.to)) / 60, high = Math.max(0, ...list.map(v => K.shown(v, v.to)));
     return { pts: [], curves: list, unit: 60, a: { x0: 0, x: { plate: 30, water: up(most, [10, 20, 30]), distil: 30, crystal: 25 }[k], y0: 0, y: { plate: up(high, [1.5, 5]), water: 50, distil: 110, crystal: up(high, [5, 10, 15]) }[k], xl: 't (min)', yl: { plate: 'm (g)', water: 'V(H₂) (mL)', distil: 'T (°C)', crystal: 'm (g)' }[k] } };
   }

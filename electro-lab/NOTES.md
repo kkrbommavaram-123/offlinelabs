@@ -9,8 +9,8 @@
 
 ## The rules behind the benches
 
-- **Cell.** E = E° − (0.05916 ÷ n) × log₁₀ of the ratio of the solutions, at 25 °C. For two metals that both give away two electrons the change for ten times is 29.6 mV. Without the salt bridge the meter shows zero.
-- **Plate.** Mass = Q ÷ 96485 × mass for one mole of electrons. The plate is weighed dry before and after, and all of the charge goes into metal.
+- **Cell.** E = E° − (0.05916 ÷ n) × log₁₀ of the ratio of the solutions, at 25 °C. For two metals that both give away two electrons the change for ten times is 29.6 mV. Without the salt bridge the meter shows zero. With silver the strength of the silver solution counts squared, and the readout and the graph say c₁ ÷ c₂².
+- **Plate.** Mass = Q ÷ 96485 × mass for one mole of electrons. The plate is weighed dry before and after, and all of the charge goes into metal. Copper (31.8 g) and zinc (32.7 g) are too close to tell apart by mass alone, so the student also looks at the colour.
 - **Water.** One hydrogen molecule for two electrons, one oxygen molecule for four. Salt water gives chlorine instead of oxygen, in the same number of molecules, but part of it dissolves. Sugar water and pure water let almost no current pass.
 - **Distilling.** The vapour stays at the boiling point of the first liquid until it is almost gone, then jumps to 100 °C. Two mL come over in a minute, and 5 mL stay in the flask.
 - **Crystals.** The hot tube cools towards the ice water. The first crystals show when the salt no longer fits into the water at that temperature.
@@ -41,7 +41,7 @@ Class 12: how the cell potential of a zinc and copper cell changes with concentr
 
 - The strength of a solution is used as it is. In real strong solutions the ions act as if there were fewer of them, so real voltages differ by some mV.
 - Gases are dry, and hydrogen and oxygen do not dissolve. In a real tube the oxygen is often a little less than half.
-- A real distillation of alcohol and water brings over about 4% of water with the alcohol, and methanol or acetone also carry a little water. Here the first liquid comes over pure.
+- A real distillation of alcohol and water brings over about 4% of water with the alcohol, and methanol or acetone also carry a little water. Here the first liquid comes over pure. The lab says so on the distilling bench.
 - Crystals often come late in a clean tube that is not stirred. Here they come at once.
 
 ## Languages

@@ -76,6 +76,10 @@
 
   // ---------- what a tube shows ----------
   const PLAIN = { greyGreen: 'green', darkGreen: 'green', offWhite: 'white' };   // shades that a student may name simply
+  /* Colours that books name differently: silver bromide is cream in Cambridge notes and pale yellow in Indian books, silver iodide yellow or pale yellow,
+     lead iodide yellow or bright yellow. What the student says fits when one of these is true. */
+  const ALSO = { 'solid.paleYellow': ['solid.cream', 'solid.yellow'], 'solid.yellow': ['solid.paleYellow', 'solid.brightYellow'], 'solid.brown': ['solid.redBrown'] };
+  const agrees = (set, say) => set.has(say) || (ALSO[say] || []).some(k => set.has(k));
   /* Everything that is true to say about a tube after these acts. `j` is the tube's own clearing point.
      `seen` gives the sign that the student really saw at the mouth, when the gas may have drifted away already. */
   function truths(salt, acts, j, seen) {
@@ -151,7 +155,7 @@
   // ---------- marking ----------
   // Which salts still fit everything the student saw correctly.
   function fitting(id, salt, rows, j) {
-    return PRACTICALS[id].rivals(salt).filter(s => s === salt || rows.every(r => !r.ok || r.faded || truths(s, r.acts, j).has(r.say)));
+    return PRACTICALS[id].rivals(salt).filter(s => s === salt || rows.every(r => !r.ok || r.faded || agrees(truths(s, r.acts, j), r.say)));
   }
   const half = { c: s => s.split('-')[0], a: s => s.split('-')[1], g: s => s.split('-')[1] };
   // Tests to suggest: the one that parts the true ion from the one the student chose, and rules out the most others.
@@ -248,7 +252,7 @@
     NH3: 'NH₄Cl + NaOH → NH₃ + NaCl + H₂O', CO2: 'CaCO₃ + 2HCl → CO₂ + CaCl₂ + H₂O', H2: 'Zn + 2HCl → H₂ + ZnCl₂', O2: '2H₂O₂ → O₂ + 2H₂O', SO2: 'Na₂SO₃ + 2HCl → SO₂ + 2NaCl + H₂O', Cl2: 'Cl₂ + H₂O ⇌ HCl + HClO', HCl: 'HCl + NH₃ → NH₄Cl'
   };
 
-  const api = { settle, COLOURED, MATCH, GAS_EQUATION, POSITIVE, NEGATIVE, PRACTICALS, LETTERS, KIT, COLOURS, missing, truths, SAY, ALL, best, fitting, split, solidFirst, slips, mark, HELP, EQUATION, half };
+  const api = { settle, COLOURED, MATCH, GAS_EQUATION, POSITIVE, NEGATIVE, PRACTICALS, LETTERS, KIT, COLOURS, missing, truths, agrees, SAY, ALL, best, fitting, split, solidFirst, slips, mark, HELP, EQUATION, half };
   root.TubePracticals = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

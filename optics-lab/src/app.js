@@ -261,7 +261,7 @@
 
   // ---------- Practical Mode ----------
   function newExam(id) {
-    state.exam = { id, h: P[id].make(Math.random), stage: 0, step: 0, maxStep: 0, pred: null, checked: null, helped: false, rows: P[id].stages.map(() => []), lines: P[id].stages.map(() => null), lineTab: 0, answers: {}, result: null };
+    state.exam = { id, run: Math.random(), h: P[id].make(Math.random), stage: 0, step: 0, maxStep: 0, pred: null, checked: null, helped: false, rows: P[id].stages.map(() => []), lines: P[id].stages.map(() => null), lineTab: 0, answers: {}, result: null };
     clearInputs(); dom.inGuess.value = '';
     document.querySelectorAll('input[name=pred]').forEach(r => { r.checked = false; });
     layStage(0);
@@ -590,8 +590,17 @@
   I18N.apply(STR, state.lang);
   const link = /^#practical-(\w+)$/.exec(location.hash);   // the library links straight to one practical
   resize();
-  setMode(link && P[link[1]] ? 'exam' : 'explore', link && P[link[1]] ? link[1] : null);
+  setMode('explore');
   applyLanguage();
+  const wanted = link && P[link[1]] ? link[1] : null;
+  // Raise v when the shape of state.exam changes, so that older saved work is not opened.
+  const opened = window.OfflineSave.start({
+    name: 'optics', v: 1, link: wanted,
+    pack: () => state.exam && { exam: Object.assign({}, state.exam, { set: exam() ? state.set : state.exam.set }) },
+    open(work, on) { state.exam = work.exam; if (on) setMode('exam'); else renderExam(); },
+    again() { newExam(state.exam.id); everything(); toast(t('toastNew')); }
+  });
+  if (wanted && !opened) setMode('exam', wanted);
   new ResizeObserver(resize).observe(dom.bench);
   new ResizeObserver(() => drawPlot()).observe(dom.panelPlot);
   if (document.fonts && document.fonts.load) document.fonts.load('600 14px "OL Barlow"').then(resize, () => {});

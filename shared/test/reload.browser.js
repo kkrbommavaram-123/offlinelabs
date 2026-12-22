@@ -1,0 +1,125 @@
+// Reloads every finished lab in a real browser, in the middle of each of its practicals, and checks that nothing is lost.
+// A lab added to catalog.json is tested without changing this file, as long as it uses the shared ids (README, "Lab").
+// Run: node offlinelabs-site/build.js && node shared/test/reload.browser.js [lab]      (needs Playwright with Chromium)
+const assert = require('node:assert');
+const fs = require('fs');
+const path = require('path');
+const { pathToFileURL } = require('url');
+const { chromium } = require('playwright');
+const site = path.join(__dirname, '../../offlinelabs-site');
+const labs = JSON.parse(fs.readFileSync(path.join(site, 'src/catalog.json'), 'utf8')).labs;
+const track = Object.values(JSON.parse(fs.readFileSync(path.join(site, 'src/tracks/cbse.json'), 'utf8')).groups).flatMap(g => g.practicals);
+
+// How to log one reading, for labs where typing numbers and pressing "log" is not enough
+const LOG = {
+  titration: async p => { await p.click('#btnOneMl', { force: true, timeout: 500 }).catch(() => p.click('#btnOneDrop')); await p.fill('#inInit', '0.55'); await p.fill('#inFinal', '9.85'); await p.click('#btnLogTrial'); },
+  circuits: async p => { const key = p.locator('#live .btn-pour').first(); if (await p.evaluate(() => !JSON.parse(history.state).work.exam.bench.parts.key.on)) await key.click(); await p.waitForTimeout(150); await log(p); },
+  microscope: async p => {
+    const obj = { size: 1, pollen: 1 }[await p.inputValue('#selPractical')] || 2;
+    await p.click(`.lens-btn >> nth=${obj}`); await p.click('#btnFocus');
+    const eye = await p.locator('#viewHit').boundingBox();
+    await p.mouse.click(eye.x + eye.width * 0.5, eye.y + eye.height * 0.55);   // puts a mark in the counting practicals
+    await p.mouse.click(eye.x + eye.width * 0.65, eye.y + eye.height * 0.4);
+    if (await p.isVisible('#in0')) await log(p);
+  }
+};
+async function log(p) { await type(p, '#entry input[type=number]'); await p.click('#btnLog'); }
+async function type(p, where) {
+  let n = 0;
+  for (const e of await p.locator(where).all()) if (await e.isVisible() && await e.isEnabled()) await e.fill(String(2 + 3 * n++));
+}
+
+// Everything the student can see or has typed, and the saved copy itself
+const look = p => p.evaluate(() => {
+  window.dispatchEvent(new Event('pagehide'));
+  const { at, ...saved } = JSON.parse(history.state);
+  const seen = s => document.querySelector(s) && document.querySelector(s).innerText;
+  return { saved, step: document.body.dataset.step, mode: document.body.dataset.mode, panel: seen('#panelExam'), live: seen('#live'), tools: seen('#tools') };
+});
+
+(async () => {
+  const browser = await chromium.launch(), only = process.argv[2];
+  let count = 0;
+  for (const id in labs) {
+    if (!labs[id].ready || (only && only !== id)) continue;
+    const url = pathToFileURL(path.join(site, 'public', labs[id].file)).href;   // the file that students pass around
+    const context = await browser.newContext({ viewport: { width: 390, height: 800 } }), errors = []; context.setDefaultTimeout(5000);
+    const open = async (address = url, where = context) => { const p = await where.newPage(); p.on('pageerror', e => errors.push(e.message)); await p.goto(address); return p; };
+    const same = async (p, what) => {
+      const before = await look(p);
+      await p.reload();
+      assert.deepStrictEqual(await look(p), before, `${id}: ${what} changed after a reload`);
+      assert.strictEqual(await p.locator('#kept').count(), 0, `${id}: a reload needs no notice`);
+      count++;
+    };
+    let p = await open();
+    await p.click('#tabExam');
+    const practicals = await p.locator('#selPractical option').evaluateAll(o => o.map(x => x.value));
+    if (!practicals.length) practicals.push(...track.filter(t => t[1] === id && t[2]).map(t => t[2]));
+    await p.close();
+    for (const name of practicals) {
+      p = await open(url + '#practical-' + name);
+      const at = what => `${name}, ${what}`;
+      await p.locator('#st0 input[type=radio]').first().check();
+      await type(p, '#st0 input[type=number]');
+      await same(p, at('half-made predictions'));
+      await p.click('#btnLock');
+      assert.strictEqual(await p.getAttribute('body', 'data-step'), '1', `${id}: ${name} did not lock`);
+      await same(p, at('predictions'));
+      if (await p.locator('#btnAuto').count()) { await p.click('#btnAuto'); await same(p, at('set-up')); }
+      await p.click('#btnCheck, #btnSetup');
+      assert.strictEqual(await p.getAttribute('body', 'data-step'), '2', `${id}: ${name} did not reach Measure`);
+      await same(p, at('bench'));
+      await type(p, '#entry input[type=number], #st2 input[type=number]');
+      await same(p, at('half-typed reading'));
+      await look(p); await (LOG[id] || log)(p);
+      await same(p, at('logged reading'));
+      const before = await look(p);
+      await p.click('#tabExplore'); await p.click('#tabExam');
+      assert.deepStrictEqual(await look(p), before, `${id}: ${at('logged reading')} changed after a visit to Explore Mode`);
+      await p.evaluate(() => history.replaceState(null, ''));   // as when a reload is quicker than the browser
+      await p.reload();
+      assert.strictEqual(await p.locator('#kept').count(), 0, `${id}: notice after a quick reload`);
+      assert.deepStrictEqual(await look(p), before, `${id}: ${at('logged reading')} changed after a quick reload`);
+      await p.close({ runBeforeUnload: false });
+    }
+
+    // The phone kills the page without warning; the lab is then opened again.
+    p = await open(url + '#practical-' + practicals[0]);
+    await p.locator('#st0 input[type=radio]').first().check(); await type(p, '#st0 input[type=number]'); await p.click('#btnLock');
+    await p.waitForTimeout(1300);   // no more than the autosave needs
+    const saved = await p.evaluate(() => JSON.parse(history.state).run);
+    const cdp = await context.newCDPSession(p); cdp.send('Page.crash').catch(() => {}); await new Promise(r => p.once('crash', r));
+    p = await open();
+    assert.deepStrictEqual([await p.getAttribute('body', 'data-step'), (await look(p)).saved.run], ['1', saved], `${id}: lost when the phone closed the page`);
+    assert.ok(await p.isVisible('#kept'), `${id}: no notice on a new visit`);
+    await p.click('#kept .btn >> nth=1');
+    assert.strictEqual(await p.getAttribute('body', 'data-step'), '0', `${id}: "Start new" did not start again`);
+    assert.notStrictEqual((await look(p)).saved.run, saved);
+    await p.click('#tabExplore'); await p.reload();
+    assert.strictEqual(await p.getAttribute('body', 'data-mode'), 'explore', `${id}: a reload left Explore Mode`);
+
+    // A saved copy that this version cannot open must not lock the student out.
+    await p.goto('about:blank'); await p.goto(url);
+    await p.evaluate(key => localStorage.setItem(key, JSON.stringify({ v: JSON.parse(history.state || '{"v":1}').v, id: 'gone', run: 1, begun: true, mode: 'exam', fields: {}, work: { exam: { id: 'gone' } } })), 'offlinelabs.' + id);
+    assert.deepStrictEqual(errors, [], id);
+    await p.close(); p = await open();
+    await p.waitForFunction(() => performance.getEntriesByType('navigation')[0].type === 'reload' && document.body.dataset.mode);
+    errors.length = 0;   // the page may complain in the moment before it opens again, clean
+    await p.click('#tabExam');
+    assert.strictEqual(await p.getAttribute('body', 'data-step'), '0', `${id}: a damaged save locks the lab`);
+
+    // Storage blocked, as in some viewers: a reload still works.
+    const viewer = await browser.newContext();
+    await viewer.addInitScript(() => Object.defineProperty(window, 'localStorage', { get() { throw new Error('blocked'); } }));
+    p = await open(url + '#practical-' + practicals[0], viewer);
+    await p.locator('#st0 input[type=radio]').first().check(); await type(p, '#st0 input[type=number]'); await p.click('#btnLock');
+    await same(p, 'work with storage blocked');
+    assert.deepStrictEqual(errors, [], id);
+    await viewer.close(); await context.close();
+    console.log('ok', id, practicals.join(', '));
+  }
+  await browser.close();
+  assert.ok(count, 'no lab was tested');
+  console.log(count + ' reloads, nothing lost');
+})().catch(e => { console.error(e); process.exit(1); });

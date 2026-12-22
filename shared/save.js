@@ -1,0 +1,98 @@
+// Keeps a practical across a reload, a closed tab or a phone that runs out of memory. Every lab uses this file.
+// Once a second, and whenever the page is hidden, the practical is copied to two places:
+//  - this tab's history entry: survives a reload, belongs to this tab only, and works where storage is blocked
+//  - localStorage: survives closing the tab. The next visitor may be another student, so it opens with a notice.
+// See "Lab" in the README for what a lab has to provide. The site build refuses a lab that does not use it.
+(function (root) {
+  const TEXT = {   // notice, carry on, start new
+    en: ['A practical saved on this device is open. Carry on with it, or start a new one?', 'Carry on', 'Start new'],
+    hi: ['इस डिवाइस पर सहेजा गया प्रयोग खुला है। इसे जारी रखें या नया शुरू करें?', 'जारी रखें', 'नया शुरू करें'],
+    te: ['ఈ పరికరంలో సేవ్ చేసిన ప్రయోగం తెరిచి ఉంది. దీన్ని కొనసాగించాలా, కొత్తది మొదలుపెట్టాలా?', 'కొనసాగించండి', 'కొత్తది మొదలుపెట్టండి'],
+    ta: ['இந்தச் சாதனத்தில் சேமித்த சோதனை திறந்துள்ளது. இதைத் தொடரவா, புதியதைத் தொடங்கவா?', 'தொடரவும்', 'புதியதைத் தொடங்கவும்'],
+    bn: ['এই ডিভাইসে সংরক্ষিত পরীক্ষাটি খোলা আছে। এটি চালিয়ে যাবেন, না নতুন শুরু করবেন?', 'চালিয়ে যান', 'নতুন শুরু করুন'],
+    ar: ['التجربة المحفوظة على هذا الجهاز مفتوحة. هل تتابعها أم تبدأ تجربة جديدة؟', 'متابعة', 'تجربة جديدة'],
+    es: ['Está abierta una práctica guardada en este dispositivo. ¿Seguir con ella o empezar otra?', 'Seguir', 'Empezar otra']
+  };
+  // Half-typed answers and choices, found by type so that a new box in a lab is kept without being listed here
+  const FIELDS = '#panelExam input, #panelExam select, input[type="number"], input[type="radio"]';
+  const ticks = e => /radio|checkbox/.test(e.type), nameOf = e => e.id || e.name + '=' + e.value;
+  const attempt = f => { try { return f(); } catch (e) { return null; } };   // storage may be blocked, full or damaged
+
+  // Which copy to open. `mine` is this tab's copy, `kept` the one in localStorage, `link` the practical a link asked for.
+  function choose(mine, kept, link) {
+    if (mine) return kept && kept.run === mine.run && kept.at > mine.at ? kept : mine;
+    return kept && kept.begun && (!link || link === kept.id) ? kept : null;
+  }
+
+  /* lab.name, lab.v     name of the lab, and a number to raise when the shape of its saved work changes
+     lab.link            id of the practical in the address, or null; lab.explore: the address asks for Explore Mode
+     lab.pack()          { exam, ... } as plain data, or null before the first practical; exam has id, run and maxStep
+     lab.open(work, on)  puts that data back and draws it; `on` says whether to show Practical Mode
+     lab.again()         starts a new experiment
+     Returns true if a saved practical was opened. */
+  function start(lab) {
+    const KEY = 'offlinelabs.' + lab.name;
+    const valid = s => attempt(() => { const d = JSON.parse(s); return d && d.v === lab.v ? d : null; });
+    const kept = valid(attempt(() => localStorage.getItem(KEY)));
+    // A very quick reload can lose the last copy in the history entry, but it is still the same tab.
+    const again = document.wasDiscarded || attempt(() => performance.getEntriesByType('navigation')[0].type === 'reload');
+    const mine = valid(attempt(() => history.state)) || (again ? kept : null);
+    const d = choose(mine, kept, lab.link);
+    let last = '', bar = null;
+
+    function fill(only) {
+      document.querySelectorAll(FIELDS).forEach(e => {
+        const v = d.fields[nameOf(e)];
+        if (v == null || !e.matches(only)) return;
+        if (ticks(e)) e.checked = v; else e.value = v;
+      });
+    }
+    function save() {
+      const work = lab.pack();
+      if (!work) return;
+      const { id, run, maxStep } = work.exam, fields = {};
+      if (bar && run !== d.run) { bar.remove(); bar = null; }
+      document.querySelectorAll(FIELDS).forEach(e => { fields[nameOf(e)] = ticks(e) ? e.checked : e.value; });
+      const now = { v: lab.v, id, run, begun: maxStep > 0, mode: document.body.dataset.mode, fields, work };
+      const s = JSON.stringify(now);
+      if (s === last) return;
+      last = s; now.at = Date.now();
+      const out = JSON.stringify(now);
+      attempt(() => history.replaceState(out, ''));
+      attempt(() => localStorage.setItem(KEY, out));
+    }
+    function notice() {
+      const [text, go, fresh] = ['p', 'button', 'button'].map(n => document.createElement(n));
+      const write = () => { [text, go, fresh].forEach((e, i) => { e.textContent = (TEXT[document.documentElement.lang] || TEXT.en)[i]; }); };
+      const close = () => { bar.remove(); bar = null; };
+      bar = document.createElement('div'); bar.className = 'kept'; bar.id = 'kept';
+      go.className = 'btn btn-primary'; fresh.className = 'btn';
+      go.onclick = close; fresh.onclick = () => { close(); lab.again(); };
+      bar.append(text, go, fresh); write();
+      new MutationObserver(write).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+      document.querySelector('main').before(bar);
+    }
+
+    if (d) {
+      try {
+        fill('input');   // before drawing, for text worked out from what was typed
+        lab.open(d.work, mine ? d.mode === 'exam' : !lab.explore && (!!lab.link || d.mode === 'exam'));
+        fill('select');   // and after it, because drawing fills the lists
+      } catch (e) {   // a save this version cannot open must not lock the student out: drop it and start clean
+        console.error(e);
+        attempt(() => history.replaceState(null, '')); attempt(() => localStorage.removeItem(KEY));
+        if (!attempt(() => history.state) && !attempt(() => localStorage.getItem(KEY))) { location.reload(); return true; }
+        throw e;
+      }
+      if (!mine) notice();
+    }
+    setInterval(() => { if (!document.hidden) save(); }, 1000);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
+    window.addEventListener('pagehide', save);
+    return !!d;
+  }
+
+  const api = { TEXT, choose, start };
+  root.OfflineSave = api;
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+})(typeof window !== 'undefined' ? window : globalThis);

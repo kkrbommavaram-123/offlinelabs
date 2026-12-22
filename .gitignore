@@ -7,6 +7,7 @@ sound-lab/dist/
 redox-lab/dist/
 kitchen-lab/dist/
 balance-lab/dist/
+sky-lab/dist/
 offlinelabs-site/public/
 *.zip
 node_modules/

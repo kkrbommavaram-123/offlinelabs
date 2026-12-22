@@ -3,7 +3,7 @@
    All UI text comes from the JSON block with id "i18n". */
 {
   const K = window.TitrationKernel;
-  const STR = JSON.parse(document.getElementById('i18n').textContent);
+  const STR = window.OfflinePack.unpack(JSON.parse(document.getElementById('i18n').textContent));
   const I18N = window.OfflineI18n;  // language list, direction, text lookup (shared/i18n.js)
   const $ = id => document.getElementById(id);
 

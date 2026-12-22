@@ -1,5 +1,5 @@
 // Builds dist/microscope-lab.html: one self-contained file. Code stays readable; only indentation is removed.
-// The text of six languages is packed (shared/pack.js), because in plain form it would pass the 300 KB limit.
+// The text of every language but English is packed (shared/pack.js), because in plain form it would pass the 300 KB limit.
 // Run: node build.js
 const fs = require('fs');
 const path = require('path');

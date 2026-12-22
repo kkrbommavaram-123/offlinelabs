@@ -1,5 +1,5 @@
 // Builds dist/pendulum-lab.html: one self-contained file. Code stays readable; only indentation is removed.
-// The text of six languages is packed (shared/pack.js), which keeps the file small.
+// The text of every language but English is packed (shared/pack.js), which keeps the file small.
 // Run: node build.js
 const fs = require('fs');
 const path = require('path');

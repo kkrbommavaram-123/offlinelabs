@@ -3,7 +3,7 @@
    All text comes from the JSON block with id "i18n". */
 {
   const K = window.OpticsKernel, E = window.OpticsPracticals, D = window.OpticsDraw;
-  const STR = JSON.parse(document.getElementById('i18n').textContent);
+  const STR = window.OfflinePack.unpack(JSON.parse(document.getElementById('i18n').textContent));
   const I18N = window.OfflineI18n, P = E.PRACTICALS;
   const dom = {};
   document.querySelectorAll('[id]').forEach(e => { dom[e.id] = e; });

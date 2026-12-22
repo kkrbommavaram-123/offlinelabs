@@ -6,7 +6,7 @@
 - `src/slides.js`: ten slides drawn from a seed, in micrometres. Each knows what lies at every point, so names, counts and lengths are checked against the slide itself.
 - `src/practicals.js`: the five practicals, their hidden values, graphs and answers.
 - `src/draw.js`, `src/app.js`: the picture and the controls.
-- `src/strings.json` is plain text. The build squeezes it with `shared/pack.js`, because the seven languages would not fit in 300 KB otherwise.
+- `src/strings.json` is plain text. The build squeezes it with `shared/pack.js`, because the ten languages would not fit in 300 KB otherwise.
 
 The picture is upside down and turned left to right, as in a real microscope. The slide is drawn in layers, and each layer is blurred by its own distance from the focus.
 

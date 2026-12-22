@@ -20,6 +20,11 @@
   const ionList = list => list.map(i => ltr(K.IONS[i][0])).join(comma());
   const obsText = o => t('o.' + o), testName = (test, tester) => t('x.' + test) + (tester ? ' › ' + t('w.' + tester) : '');
   const showSheet = window.OfflineSheet.start({ t: (key, vars) => t(key, vars), data: () => sheetData() });
+  const showTest = window.OfflineTest.start({   // a teacher's test (shared/testmode.js)
+    name: 'salt', practicals: /*@UNKNOWNS@*/, t: (key, vars) => t(key, vars), exam: () => state.exam, data: () => sheetData(), notes: () => analyse().notes,
+    make: (id, rnd) => ({ salt: E.draw(id, rnd) }), begin: (id, h) => { newExam(id, h); everything(); },
+    score: () => [[t('lblFormula'), iso(state.exam.answer.formula), iso(K.formula(K.SALTS[state.exam.set.salt].cation, K.SALTS[state.exam.set.salt].anion)), iso(analyse().total + ' / 8')]]
+  });
   function toast(msg) {
     dom.toast.textContent = msg; dom.toast.classList.add('show');
     clearTimeout(toast.timer); toast.timer = setTimeout(() => dom.toast.classList.remove('show'), 3400);
@@ -163,8 +168,8 @@
   }
 
   // ---------- Practical Mode ----------
-  function newExam(id) {
-    const s = E.draw(id, Math.random, state.exam && state.exam.set.salt);
+  function newExam(id, given) {
+    const s = given ? given.salt : E.draw(id, Math.random, state.exam && state.exam.set.salt);
     state.exam = { id, run: Math.random(), step: 0, maxStep: 0, pred: null, solvent: '', checked: null, helped: false, passed: false, rows: [], entry: { obs: '', inf: '' }, answer: { anion: '', cation: '', formula: '' }, result: false, set: fresh(s) };
     document.querySelectorAll('input[name=pred]').forEach(r => { r.checked = false; });
     state.set = Object.assign({}, state.exam.set); rest();
@@ -255,6 +260,7 @@
     show(dom.examFeedback, e.result); show(dom.afterSubmit, e.result);
     showSheet(e.result ? e.id : null);
     if (e.result) renderFeedback();
+    showTest();
   }
 
   // ---------- marking ----------

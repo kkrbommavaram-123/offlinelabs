@@ -52,6 +52,11 @@
   const t = (key, vars) => I18N.text(STR, state.lang, key, vars);
   const iso = s => I18N.isolate(s, state.lang);  // for numbers and formulas joined to translated text
   const showSheet = window.OfflineSheet.start({ t: (key, vars) => t(key, vars), data: () => sheetData() });
+  const showTest = window.OfflineTest.start({   // a teacher's test (shared/testmode.js)
+    name: 'titration', practicals: /*@UNKNOWNS@*/, t: (key, vars) => t(key, vars), exam: () => state.exam, data: () => sheetData(), notes: () => analyse().lines,
+    make: () => ({}), begin: (id, h) => newUnknown(id, h),
+    score: () => [[t('lblSubmitMolarity'), iso(state.exam.result.M.toFixed(4)), iso(state.exam.trueConc.toFixed(4)), iso(analyse().err.toFixed(2) + '%')]]
+  });
   function toast(msg) {
     dom.toast.textContent = msg;
     dom.toast.classList.add('show');
@@ -215,7 +220,7 @@
   }
 
   // ---------- Practical Mode ----------
-  function newUnknown(chosen) {
+  function newUnknown(chosen, given) {
     const ids = Object.keys(EXAM_SYSTEMS);
     const sys = EXAM_SYSTEMS[chosen] ? chosen : ids[Math.floor(Math.random() * ids.length)];
     const x = EXAM_SYSTEMS[sys];
@@ -223,7 +228,7 @@
       id: sys, run: Math.random(),
       systemId: sys,
       standardConc: x.std,
-      trueConc: Number((x.lo + Math.random() * (x.hi - x.lo)).toFixed(4)),
+      trueConc: given ? given.trueConc : Number((x.lo + Math.random() * (x.hi - x.lo)).toFixed(4)),
       labelConc: x.label,
       analyteVol: PIPETTE_ML,
       indicatorId: x.ind,
@@ -378,6 +383,7 @@
     if (e.result) { renderResult(); dom.afterSubmit.classList.remove('hidden'); }
     else { dom.examFeedback.classList.add('hidden'); dom.afterSubmit.classList.add('hidden'); }
     showSheet(e.result ? e.systemId : null);
+    showTest();
   }
 
   function phClass(p) { return p < 6.5 ? 'acid' : p > 7.5 ? 'base' : 'neutral'; }

@@ -91,7 +91,7 @@
       if (id === 'conc') row('propAmount', E.AMOUNTS.map(v => choice(v, 'mL', s.v === v, () => change(q => { q.v = v; }))));
       if (id === 'temp') row('propBath', state.exam.h.baths.map((b, n) => choice('≈ ' + E.BATHS[n], '°C', s.t === b, () => change(q => { q.t = b; }))));
       if (id === 'starch') row('propBath', E.WARM.map(b => choice(b, '°C', s.t === b, () => change(q => { q.t = b; }))));
-      live.append(el('div', { className: 'live-row' }, el('span', { className: 'flow-label', textContent: t('speed') }), seg([[1, '×1'], [5, '×5'], [20, '×20']], s.speed, v => { s.speed = v; renderControls(); }, 'three')));
+      live.append(el('div', { className: 'live-row' }, el('span', { className: 'flow-label', textContent: t('speed') }), seg([1, 5, 20].map(v => [v, ltr('×' + v)]), s.speed, v => { s.speed = v; renderControls(); }, 'three')));
     }
     show(dom.hint, open()); dom.hint.textContent = t('hint.' + s.kind); show(dom.real, open()); dom.real.textContent = t('real.' + s.kind);
     const inputs = exam() ? prac().inputs : []; show(dom.entry, exam() && state.exam.step === 2); show(dom.field1, inputs.length > 1); dom.entry.classList.toggle('one', inputs.length < 2); show(dom.readouts, !exam()); show(dom.btnRecord, !exam() && s.kind !== 'gas');
@@ -107,13 +107,14 @@
   const time = o => o.r[o.r.length - 1], per = o => E.rate(time(o)).toFixed(1);
   const TABLE = {   // what each row is about, the names of the values read, the worked-out columns, and how to work them out
     conc: { about: 'V (mL)', name: o => String(o.v), read: () => [t('colTime')], more: ['1000/t'], work: o => [per(o)] },
-    temp: { read: () => [t('colTemp'), t('colTime')], more: ['1000/T', 'ln(1000/t)'], work: o => { const q = P.temp.point(o); return [q.x.toFixed(3), q.y.toFixed(2)]; } },
+    temp: { read: () => [t('colTemp'), t('colTime')], short: ['T (°C)', 't (s)'],   // five columns have to fit on a small phone
+      more: ['1000/T', 'ln(1000/t)'], work: o => { const q = P.temp.point(o); return [q.x.toFixed(3), q.y.toFixed(2)]; } },
     gas: { read: () => [t('colTime'), t('colVol')], more: [], work: () => [] },
     starch: { about: 'T (°C)', name: o => String(o.t), read: () => [t('colTime')], more: ['1000/t'], work: o => [per(o)] }
   };
   function table(id) {
     const T = TABLE[id], read = T.read(), more = T.more.map(ltr);
-    return { read, heads: [...(T.about ? [ltr(T.about)] : []), ...read, ...more], row: o => [...(T.name ? [T.name(o)] : []), ...o.r.map(String), ...T.work(o)] };
+    return { read, heads: [...(T.about ? [ltr(T.about)] : []), ...(T.short ? T.short.map(ltr) : read), ...more], row: o => [...(T.name ? [T.name(o)] : []), ...o.r.map(String), ...T.work(o)] };
   }
   const cells = list => { const tr = el('tr'); list.forEach(c => tr.append(el('td', { className: /^[\d.–]/.test(c) ? 'num' : '', textContent: c }))); return tr; };
   function message(text, span) { const td = el('td', { colSpan: span, textContent: text }); td.style.textAlign = 'center'; td.style.color = 'var(--muted)'; return el('tr', {}, td); }
@@ -133,7 +134,7 @@
     if (!s) return;
     const choose = (id, key, list, now, f) => {
       const q = el('select', { className: 'input-ctrl', id });
-      list.forEach(([v, name]) => q.append(new Option(name, v))); q.value = now; q.onchange = () => f(q.value);
+      list.forEach(([v, name]) => q.append(new Option(/^[\d.]|^pH/.test(name) ? ltr(name) : name, v))); q.value = now; q.onchange = () => f(q.value);
       dom.partProps.append(el('div', { className: 'field' }, el('label', { className: 'field-label', htmlFor: id, textContent: t(key) }), q));
     };
     const temps = (a, b) => { const l = []; for (let v = a; v <= b; v += 5) l.push([v, v + ' °C']); return l; };
@@ -375,7 +376,7 @@
       if (a.id !== 'end' && own > 0 && top > 0) N.push(t('fbLine', { q, a: ltr(withUnit(own, a)), b: ltr(withUnit(top, a)) }));
       if (own > 0 && Math.abs(got / own - 1) > 0.03) N.push(t(a.id === 'end' ? 'fbEnd' : 'fbMath', { q, m: ltr(withUnit(own, a)) }));
     });
-    N.push(t('fact.' + e.id)); N.push(t(e.pred.pick === p.right ? 'fbPredYes' : 'fbPredNo', { a: t('q.' + e.id + '.' + p.right) }));
+    N.push(t('fact.' + e.id)); N.push(t(e.pred.pick === p.right ? 'fbPredYes' : 'fbPredNo', { a: '“' + t('q.' + e.id + '.' + p.right) + '”' }));
     N.push(t('fbGuess', { a: ltr((sig(e.pred.guess, 4) + ' ' + p.unit).trim()), b: ltr((sig(p.guess(e.h), 3) + ' ' + p.unit).trim()) }));
     if (e.helped) N.push(t('fbHelped'));
     return { rows, notes: N };

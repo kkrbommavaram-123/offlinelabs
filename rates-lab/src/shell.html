@@ -7,6 +7,7 @@
   <style>
 @STYLE@
     /* Reaction rate only */
+    .brand-icon { direction: ltr; unicode-bidi: isolate; }
     .bench-wrapper, #plotCanvas { direction: ltr; }  /* drawings never mirror */
     .bench-wrapper { background: #0a313c; }
     #benchCanvas, #benchRoom { height: auto; aspect-ratio: 390 / 500; }
@@ -46,6 +47,7 @@
       .readouts { padding-inline: 10px; gap: 6px; } .readouts output { font-size: 17px; }
       .live-row { grid-template-columns: minmax(0, 1fr) minmax(180px, 1.2fr); }
     }
+    @media (max-width: 350px) { .readouts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   </style>
 </head>
 <body>

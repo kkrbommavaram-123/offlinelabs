@@ -35,6 +35,8 @@
      Returns true if a saved practical was opened. */
   function start(lab) {
     const KEY = 'offlinelabs.' + lab.name;
+    // Discover (shared/discover.js) keeps its puzzles in this tab's history entry too. It sets `side` to a function that gives them.
+    api.kept = attempt(() => JSON.parse(history.state).side);
     const valid = s => attempt(() => { const d = JSON.parse(s); return d && d.v === lab.v ? d : null; });
     const kept = valid(attempt(() => localStorage.getItem(KEY)));
     // A very quick reload can lose the last copy in the history entry, but it is still the same tab.
@@ -51,12 +53,16 @@
       });
     }
     function save() {
-      const work = lab.pack();
-      if (!work) return;
+      const work = lab.pack(), side = api.side && api.side();
+      if (!work) {   // only Discover has been used
+        const s = side && JSON.stringify({ side });
+        if (s && s !== last) { last = s; attempt(() => history.replaceState(s, '')); }
+        return;
+      }
       const { id, run, maxStep } = work.exam, fields = {};
       if (bar && run !== d.run) { bar.remove(); bar = null; }
       document.querySelectorAll(FIELDS).forEach(e => { fields[nameOf(e)] = ticks(e) ? e.checked : e.value; });
-      const now = { v: lab.v, id, run, begun: maxStep > 0, mode: document.body.dataset.mode, fields, work };
+      const now = { v: lab.v, id, run, begun: maxStep > 0, mode: document.body.dataset.mode, fields, work, side };
       const s = JSON.stringify(now);
       if (s === last) return;
       last = s; now.at = Date.now();
@@ -97,7 +103,7 @@
     return !!d;
   }
 
-  const api = { TEXT, choose, start };
+  const api = { TEXT, choose, start, side: null, kept: null };
   root.OfflineSave = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

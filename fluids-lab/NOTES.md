@@ -26,7 +26,7 @@
 - Densities (g/cm³): salt water 1.15 (about 20% salt), alcohol 0.79, cooking oil 0.92, glycerine 1.26, castor oil 0.96; wood 0.6, aluminium 2.7, iron 7.9, steel 7.8, glass 2.5.
 - Viscosities at 20 °C (Pa s): glycerine 1.4, castor oil 0.99. Syrup is set to 3; real syrups differ widely.
 - Surface tensions (mN/m): water 72, alcohol 22, soapy water about 30, mercury 486.
-- These are textbook values, rounded, entered from general knowledge.
+- These are textbook values, rounded, entered from general knowledge. The two viscosities were checked in December 2026: tables give 1.41 for pure glycerol (glycerine with a little water is much thinner) and 0.986 for castor oil.
 
 ## In the CBSE syllabus
 

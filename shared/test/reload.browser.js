@@ -43,6 +43,11 @@ const LOG = {
     await p.click('#btnHelp'); await p.click('#btnLog');
     assert.strictEqual(await rows(), before + 1, 'balance: the reading was not logged');
   },
+  sky: async p => {   // the lab sets the bench and reads it, and the reading goes into the table
+    const rows = () => p.evaluate(() => { window.dispatchEvent(new Event('pagehide')); return JSON.parse(history.state).work.exam.rows.length; }), before = await rows();
+    await p.click('#btnHelp'); await p.click('#btnLog');
+    assert.strictEqual(await rows(), before + 1, 'sky: the reading was not logged');
+  },
   microscope: async p => {
     const obj = { size: 1, pollen: 1 }[await p.inputValue('#selPractical')] || 2;
     await p.click(`.lens-btn >> nth=${obj}`); await p.click('#btnFocus');

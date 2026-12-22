@@ -33,7 +33,9 @@ const LABS = {
   kitchen: { dir: 'kitchen-lab', mark: 'H₂O',
     about: 'Free offline science lab for children aged 8 to 13, in ten languages. Filter muddy water, separate iron, sand and salt, test what lets electricity through, use litmus and turmeric paper, and heat ice until it boils.' },
   balance: { dir: 'balance-lab', mark: 'N',
-    about: 'Free offline forces lab for children aged 8 to 14, in ten languages. Balance a seesaw, lift a box with one to four ropes, pull a cart up ramps, find which surface grips best and measure how far a block slides.' }
+    about: 'Free offline forces lab for children aged 8 to 14, in ten languages. Balance a seesaw, lift a box with one to four ropes, pull a cart up ramps, find which surface grips best and measure how far a block slides.' },
+  sky: { dir: 'sky-lab', mark: '☀︎',
+    about: "Free offline Earth and space lab for children aged 8 to 15, in ten languages. Measure a stick's shadow through the day, follow the noon Sun through the year, tilt the Earth, watch the Moon change and make eclipses." }
 };
 const catalog = JSON.parse(fs.readFileSync(path.join(src, 'catalog.json'), 'utf8')).labs;
 const ready = Object.keys(catalog).filter(id => catalog[id].ready);

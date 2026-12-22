@@ -10,12 +10,14 @@
     "microscope": { "ready": true, "url": "/microscope/", "file": "/download/offlinelabs-microscope.html" },
     "kitchen": { "ready": true, "url": "/kitchen/", "file": "/download/offlinelabs-kitchen.html" },
     "balance": { "ready": true, "url": "/balance/", "file": "/download/offlinelabs-balance.html" },
-    "sky": {}, "chance": {}
+    "sky": { "ready": true, "url": "/sky/", "file": "/download/offlinelabs-sky.html" },
+    "chance": {}
   },
   "young": [
     { "lab": "kitchen", "activities": [["mud", "#try-filter"], ["mixture", "#try-sort"], ["bulb", "#try-wire"], ["colours", "#try-colour"], ["ice", "#try-heat"]] },
     { "lab": "balance", "activities": [["seesaw", "#try-seesaw"], ["pulley", "#try-pulley"], ["slope", "#try-slope"], ["tilt", "#try-tilt"], ["slide", "#try-slide"]] },
-    { "lab": "sky" }, { "lab": "chance" }
+    { "lab": "sky", "activities": [["shadow", "#try-shadow"], ["season", "#try-season"], ["lean", "#try-tilt"], ["moon", "#try-moon"], ["eclipse", "#try-eclipse"]] },
+    { "lab": "chance" }
   ],
   "subjects": [
     { "id": "chemistry", "topics": [["acids", "titration"], ["moles", "titration"], ["speed", "rates"], ["oxidation", "redox"], ["tablets", "redox", "#practical-tablet"], ["peroxide", "redox", "#practical-peroxide"]] },

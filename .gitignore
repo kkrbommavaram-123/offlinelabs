@@ -14,4 +14,5 @@ offlinelabs-site/public/
 *.zip
 node_modules/
 .DS_Store
+offlinelabs-site/kolibri/
 teacher-page/dist/

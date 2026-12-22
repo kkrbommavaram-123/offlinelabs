@@ -4,6 +4,7 @@
 //  - copies src/ to public/ and writes the pages from pages.js
 //  - writes public/<lab>/index.html (web version: links home, registers the service worker)
 //  - writes public/download/offlinelabs-<lab>.html (standalone file for WhatsApp/USB)
+//  - writes the packages for places without internet (bundle/index.js): all labs in one ZIP, Kiwix, Kolibri
 //  - writes public/teachers/ and its download, the teacher's side of test mode (teacher-page/)
 //  - fills sw.js with the file list and a content hash, so each deploy updates phones
 const fs = require('fs');
@@ -42,7 +43,7 @@ const LABS = {
   chance: { dir: 'measure-lab', mark: 'x, y',
     about: 'Free offline measuring, graphs and probability lab for children aged 8 to 15, in ten languages. Read a ruler, a protractor and a thermometer, tile areas and volumes, plot points, fit a line by eye and throw coins and dice 1000 times.' }
 };
-const catalog = JSON.parse(fs.readFileSync(path.join(src, 'catalog.json'), 'utf8')).labs;
+const fullCatalog = JSON.parse(fs.readFileSync(path.join(src, 'catalog.json'), 'utf8')), catalog = fullCatalog.labs;
 const ready = Object.keys(catalog).filter(id => catalog[id].ready);
 const labPath = (id, ...p) => path.join(here, '..', LABS[id].dir, ...p);
 ready.forEach(id => execFileSync(process.execPath, [labPath(id, 'build.js')], { stdio: 'inherit' }));
@@ -67,7 +68,7 @@ const WORKER = '  <script>if (\'serviceWorker\' in navigator && /^https?:$/.test
 const saveAs = file => `${file.replace(/\.html$/, '')}*\n  Content-Disposition: attachment; filename="${path.basename(file)}"\n` +
   '  Cache-Control: public, max-age=0, must-revalidate, no-transform\n';
 
-const sizes = {};
+const sizes = {}, bundled = {};
 let headers = fs.readFileSync(path.join(src, '_headers'), 'utf8');
 for (const id of ready) {
   const { dir, mark, about } = LABS[id], { url, file } = catalog[id];
@@ -94,13 +95,14 @@ for (const id of ready) {
   ]);
   fs.mkdirSync(path.join(out, 'download'), { recursive: true });
   fs.writeFileSync(path.join(out, file), dl);
+  bundled[id] = { html: inject(lab, [['</head>', headCommon + '</head>']]), mark, home: brandFind, url, file };
   sizes[id] = Math.ceil(Buffer.byteLength(dl) / 1024 / 5) * 5;
   headers += saveAs(file);
   console.log(id, 'page', (Buffer.byteLength(web) / 1024).toFixed(1), 'KB; download', (Buffer.byteLength(dl) / 1024).toFixed(1), 'KB');
 }
 
 // The teacher's side of test mode: a page and a file to pass on, like a lab
-const TEACHERS = '/teachers/';
+const TEACHERS = '/teachers/', teachers = {};
 {
   execFileSync(process.execPath, [path.join(here, '../teacher-page/build.js')], { stdio: 'inherit' });
   const html = fs.readFileSync(path.join(here, '../teacher-page/dist/teacher-page.html'), 'utf8'), file = '/download/offlinelabs-teachers.html', icon = '<div class="brand-icon">✓</div>';
@@ -110,16 +112,17 @@ const TEACHERS = '/teachers/';
   fs.writeFileSync(path.join(out, TEACHERS, 'index.html'), inject(html, [['</head>', top + `  <link rel="canonical" href="https://offlinelabs.org${TEACHERS}" />\n` + HOME_LINKS], home('/'), ['</body>', WORKER]]));
   fs.writeFileSync(path.join(out, file), inject(html, [['</head>', top + '</head>'], home('https://offlinelabs.org/')]));
   headers += saveAs(file);
+  const save = /<a class="btn" href="\/download\/[^>]*><\/a>/.exec(html)[0];   // nothing to download inside the Kiwix file
+  Object.assign(teachers, { html: inject(html, [['</head>', top + '</head>'], [save, '']]), mark: '✓', home: icon, url: TEACHERS, file });
 }
-fs.writeFileSync(path.join(out, '_headers'), headers);
 
 // Language list + site text in one file, loaded in <head> by every page
 const strings = JSON.parse(fs.readFileSync(path.join(src, 'strings.json'), 'utf8'));
 const labLanguages = Object.fromEntries(ready.map(id => [id, JSON.parse(fs.readFileSync(labPath(id, 'src', 'strings.json'), 'utf8'))]));
 for (const code in strings) for (const id of ready) strings[code][`lab.${id}.facts`] = strings[code][`lab.${id}.facts`].replace('{size}', sizes[id]);
 // One Discover puzzle of each exam-level lab is shown on /young/, in the lab's own words
-for (const code in strings) for (const [id, first] of JSON.parse(fs.readFileSync(path.join(src, 'catalog.json'), 'utf8')).puzzles) strings[code]['puzzle.' + id] = labLanguages[id][code][`d.${first}.task`];
-fs.writeFileSync(path.join(out, 'i18n.js'),
+for (const code in strings) for (const [id, first] of fullCatalog.puzzles) strings[code]['puzzle.' + id] = labLanguages[id][code][`d.${first}.task`];
+const writeI18n = () => fs.writeFileSync(path.join(out, 'i18n.js'),
   fs.readFileSync(path.join(here, '..', 'shared', 'i18n.js'), 'utf8') + 'window.SITE_STRINGS = ' + JSON.stringify(strings) + ';\n');
 
 // The home page drawing runs the lab's own chemistry
@@ -128,9 +131,28 @@ fs.cpSync(path.join(here, '..', 'shared', 'fonts'), path.join(out, 'fonts'), { r
 
 // Pages, from pages.js + catalog.json + tracks/*.json
 const { LANGS } = require('../shared/i18n.js');
-const site = require('./pages.js')(strings, {
+const makePages = require('./pages.js');
+const options = {
   labels: id => LANGS.filter(l => labLanguages[id][l.code]).map(l => `<bdi lang="${l.code}">${l.name}</bdi>`).join(' · ')
+};
+
+// Packages for places without internet. They come first, because the home page gives their sizes.
+writeI18n();
+const packages = require('./bundle/index.js').build({
+  here, strings, catalog: fullCatalog, labs: bundled, teachers, site: makePages(strings, { ...options, bundle: true }),
+  siteFiles: ['/site.css', '/site.js', '/i18n.js', '/hero.js', '/fonts/barlow-semi-condensed-500.woff2', '/fonts/barlow-semi-condensed-600.woff2',
+    '/icons/icon-192.png', '/icons/favicon-48.png', ...ready.map(id => `/img/${id}.jpg`)]
 });
+const MB = bytes => (bytes / 1024 / 1024).toFixed(1);
+console.log('all labs ZIP', MB(packages.zip), 'MB; Kiwix', MB(packages.zim), 'MB');
+for (const code in strings) for (const key of ['offline.all1', 'offline.kiwix2'])
+  strings[code][key] = strings[code][key].replace('{count}', ready.length).replace('{zip}', MB(packages.zip)).replace('{zim}', MB(packages.zim));
+writeI18n();
+for (const [file, name] of [['offlinelabs-all-labs.zip', 'offlinelabs-all-labs.zip'], ['offlinelabs.zim', `offlinelabs.org_mul_all_${packages.month}.zim`]])
+  headers += `/download/${file}\n  Content-Disposition: attachment; filename="${name}"\n  Cache-Control: public, max-age=0, must-revalidate, no-transform\n`;
+fs.writeFileSync(path.join(out, '_headers'), headers);
+
+const site = makePages(strings, options);
 for (const url in site.pages) {
   fs.mkdirSync(path.join(out, url), { recursive: true });
   fs.writeFileSync(path.join(out, url, 'index.html'), site.pages[url]);

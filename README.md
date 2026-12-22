@@ -4,6 +4,7 @@ Free science lab simulators for schools without labs or internet. Live at https:
 
 - `titration-lab/`: the acid-base titration lab (CBSE Class XI, in English, Hindi, Telugu, Tamil, Bengali, Arabic and Spanish). `node titration-lab/build.js` makes one offline HTML file; `node --test titration-lab/test/kernel.test.js` runs the chemistry tests, and `strings.test.js` beside it checks the translations. Open guesses are in `titration-lab/NOTES.md`.
 - `circuit-lab/`: the circuit bench (five CBSE electricity practicals for Classes 10 and 12, and free wiring), in the same languages. `node circuit-lab/build.js` makes one offline HTML file; `node --test circuit-lab/test/*.test.js` runs its tests. Open guesses are in `circuit-lab/NOTES.md`.
+- `optics-lab/`: the optical bench (five CBSE light practicals for Classes 10 and 12, and free set-ups with lenses, mirrors, a glass slab and a prism), in the same languages. `node optics-lab/build.js` makes one offline HTML file; `node --test optics-lab/test/*.test.js` runs its tests. Open guesses are in `optics-lab/NOTES.md`.
 - `shared/i18n.js`: the language list, text direction and default language (English), used by the labs and the website. All text is in the `src/strings.json` of each lab and of `offlinelabs-site/`.
 - `offlinelabs-site/`: the offlinelabs.org website (landing page, about page, offline caching, download file). `node offlinelabs-site/build.js` builds everything into `offlinelabs-site/public/`. Hosting steps: `offlinelabs-site/DEPLOY.md`.
 

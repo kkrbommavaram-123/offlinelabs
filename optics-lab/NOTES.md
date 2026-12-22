@@ -1,0 +1,28 @@
+# Optical bench: notes
+
+`node optics-lab/build.js` makes `dist/optics-lab.html` (one offline file, kept under 300,000 bytes). `node --test optics-lab/test/*.test.js` runs the tests.
+
+- `src/kernel.js`: traces rays through spherical surfaces and flat-sided glass with Snell's law. No page code in it.
+- `src/practicals.js`: the five CBSE practicals, their hidden values, graphs and answers.
+- `src/draw.js`, `src/app.js`: the picture and the controls.
+
+The picture on the screen is the object at the size given by the traced centre ray, blurred by where 24 traced rays per colour land (red, green and blue for white light).
+
+## Guesses to confirm with a physics teacher
+
+- Focal lengths of 10 to 18 cm, lenses and mirrors 5.2 cm across, and a 120 cm rail with 1 mm divisions.
+- A protractor with 1° divisions, read to half a degree. The prism has A = 60°.
+- u and v are plotted as distances, all positive. Some schools use the sign convention and plot 1/v against 1/u with signs.
+- The mirror practical uses a lit object and a screen. Many schools use two pins and no parallax instead.
+- The slab and prism use a ray box and a sighting arm. Many schools use pins and pencil lines.
+- Feedback wording changes at 5% and 10% error. This is not the CBSE marking scheme.
+
+## Left out
+
+- The blur is worked out for the middle of the picture and used everywhere, so coma, astigmatism and field curvature are not shown.
+- In front of a mirror the screen would block some light. It is treated as standing a little to one side.
+- No index (bench) correction: every pointer is exactly under its part.
+- Dispersion uses a two-term Cauchy formula fitted to n and the Abbe number.
+- No double slit, grating, travelling microscope, concave lens with convex lens, or liquid lens yet.
+- All translations are machine drafts that no native speaker has checked.
+- Speed has not been measured on a real low-cost phone.

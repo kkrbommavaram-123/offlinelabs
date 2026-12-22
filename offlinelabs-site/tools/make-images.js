@@ -32,6 +32,13 @@ const icon = (r, s) => fs.readFileSync(path.join(__dirname, 'icon.svg'), 'utf8')
   await c.addStyleTag({ content: '.topbar{visibility:hidden}' });
   await c.waitForTimeout(1500);
   await c.locator('.bench-wrapper').screenshot({ path: path.join(src, 'img', 'circuits.jpg'), type: 'jpeg', quality: 78 });
+  // The optical bench with a sharp image on the screen
+  const o = await b.newPage({ viewport: { width: 1290, height: 1000 }, deviceScaleFactor: 1.5 });
+  await o.goto(pathToFileURL(path.join(root, 'optics-lab', 'dist', 'optics-lab.html')).href);
+  await o.locator('#live input').nth(1).evaluate(e => { e.value = 61; e.dispatchEvent(new Event('input')); });
+  await o.addStyleTag({ content: '.topbar{visibility:hidden}' });
+  await o.waitForTimeout(1500);
+  await o.locator('.bench-wrapper').screenshot({ path: path.join(src, 'img', 'optics.jpg'), type: 'jpeg', quality: 78 });
   // Share picture: the top of the home page
   const pub = path.join(__dirname, '..', 'public');
   const h = await b.newPage({ viewport: { width: 1200, height: 630 }, reducedMotion: 'reduce' });

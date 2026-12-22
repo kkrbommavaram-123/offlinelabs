@@ -19,7 +19,9 @@ const LABS = {
   titration: { dir: 'titration-lab', mark: 'pH',
     about: 'Free offline acid-base titration simulator for CBSE Class XI practicals, in seven languages. Read the burette, watch the indicator, plot pH and work out percent error.' },
   circuits: { dir: 'circuit-lab', mark: 'Ω',
-    about: "Free offline circuit simulator in seven languages. Wire cells, resistors and meters by touch, read the scales, and do the CBSE practicals on Ohm's law, resistivity, the metre bridge and the p-n junction diode." }
+    about: "Free offline circuit simulator in seven languages. Wire cells, resistors and meters by touch, read the scales, and do the CBSE practicals on Ohm's law, resistivity, the metre bridge and the p-n junction diode." },
+  optics: { dir: 'optics-lab', mark: 'λ',
+    about: 'Free offline optical bench simulator in seven languages. Slide lenses, mirrors and a screen to find the sharp image, trace rays through a glass slab and a prism, and do five CBSE light practicals.' }
 };
 const catalog = JSON.parse(fs.readFileSync(path.join(src, 'catalog.json'), 'utf8')).labs;
 const ready = Object.keys(catalog).filter(id => catalog[id].ready);

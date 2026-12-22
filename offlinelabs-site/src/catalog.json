@@ -2,7 +2,8 @@
   "labs": {
     "titration": { "ready": true, "url": "/titration/", "file": "/download/offlinelabs-titration.html" },
     "circuits": { "ready": true, "url": "/circuits/", "file": "/download/offlinelabs-circuits.html" },
-    "optics": {}, "pendulum": {}, "rates": {}, "redox": {}, "sound": {}, "microscope": {}
+    "optics": { "ready": true, "url": "/optics/", "file": "/download/offlinelabs-optics.html" },
+    "pendulum": {}, "rates": {}, "redox": {}, "sound": {}, "microscope": {}
   },
   "subjects": [
     { "id": "chemistry", "topics": [["acids", "titration"], ["moles", "titration"], ["speed", "rates"], ["oxidation", "redox"]] },

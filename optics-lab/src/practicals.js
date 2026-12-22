@@ -1,0 +1,85 @@
+/* The five CBSE light practicals: hidden values, set-ups, checks and answers.
+   No DOM and no text: messages are returned as keys of strings.json. */
+(function (root) {
+  const K = root.OpticsKernel || require('./kernel.js');
+  const RAD = K.RAD;
+  const between = (rnd, a, b, d) => Number((a + rnd() * (b - a)).toFixed(d));
+
+  /* A bench set-up. Places are cm on the rail; heights are cm above the line of the light.
+     `move` names the two parts that slide. With a lens the light goes right; with a mirror it comes back to the right. */
+  const bench = over => Object.assign({ scene: 'bench', shape: 'convexLens', f: 15, glass: 'crown', stop: 3, far: false, light: 'white',
+    pos: { obj: 0, opt: 35, scr: 80 }, height: { opt: 0, scr: 0 }, move: ['opt', 'scr'] }, over);
+  /* A drawing board set-up. Angles in degrees. `arm` is the sighting arm, `at` the ray it follows:
+     r (inside the glass), e (leaving the slab) or d (deviation by the prism). */
+  const board = over => Object.assign({ scene: 'board', shape: 'slab', glass: 'crown', A: 60, i: 40, arm: 20, at: 'r', tilt: 0, light: 'yellow' }, over);
+
+  const uv = {   // straight line of 1/v against 1/u; both ends of it give 1/f
+    line: 'slope', point: r => ({ x: 1 / r[0], y: 1 / r[1] }),
+    range: () => ({ x0: 0, x: 0.12, y0: 0, y: 0.12, xl: '1/u (cm⁻¹)', yl: '1/v (cm⁻¹)' }),
+    from: L => { const a = -L.c / L.m, b = L.c; return a > 0 && b > 0 ? 2 / (a + b) : null; }
+  };
+  const span = (list, step, pad) => ({ y0: Math.max(0, Math.floor((Math.min(...list) - pad) / step) * step), y: Math.ceil((Math.max(...list) + pad) / step) * step });
+
+  const PRACTICALS = {
+    focal: {
+      stages: ['lens', 'mirror'], need: 3, right: 0,
+      make: rnd => ({ f: [between(rnd, 10, 18, 1), between(rnd, 10, 18, 1)], up: [between(rnd, 0.6, 1.2, 1), -between(rnd, 0.6, 1.2, 1)] }),
+      setup: (h, s) => bench({ shape: s ? 'concaveMirror' : 'convexLens', f: h.f[s], far: true, pos: { obj: 0, opt: 20, scr: 20 + Math.round(h.f[s]) }, height: { opt: h.up[s], scr: -h.up[s] } }),
+      start: s => { s.pos.scr = s.pos.opt + 24; },
+      line: 'level', point: (r, s, n) => ({ x: n + 1, y: Math.abs(r[1] - r[0]) }),
+      range: pts => Object.assign({ x0: 0, x: Math.max(5, pts.length + 1), xl: '#', yl: 'f (cm)' }, span(pts.length ? pts.map(p => p.y) : [15], 1, 0.6)),
+      answers: h => [0, 1].map(s => ({ id: s ? 'fm' : 'fl', value: h.f[s], unit: 'cm', digits: 1, from: L => L[s] && L[s].c }))
+    },
+    lens: {
+      stages: ['one'], need: 5, right: 0,
+      make: rnd => { const f = between(rnd, 10, 16, 1); return { f, label: Math.round(f), up: between(rnd, 0.6, 1.1, 1) }; },
+      setup: h => bench({ f: h.f, pos: { obj: 0, opt: Math.round(2.2 * h.f), scr: Math.round(2.2 * h.f + 2.2 / 1.2 * h.f) }, height: { opt: h.up, scr: -h.up } }),
+      start: (s, h) => { s.pos.opt = 50; s.pos.scr = 50 + Math.round(3 * h.f); },
+      line: uv.line, range: uv.range, point: r => uv.point([r[0], r[1] - r[0]]),
+      answers: h => [{ id: 'f', value: h.f, unit: 'cm', digits: 1, from: L => L[0] && uv.from(L[0]) }],
+      ask: h => ({ a: h.label, b: 2 * h.label }), guess: h => 1 / (1 / h.f - 1 / (2 * h.label))
+    },
+    mirror: {
+      stages: ['one'], need: 5, right: 1,
+      make: rnd => { const f = between(rnd, 10, 16, 1); return { f, label: Math.round(f), up: -between(rnd, 0.6, 1.1, 1) }; },
+      setup: h => bench({ shape: 'concaveMirror', f: h.f, pos: { obj: Math.round(2.4 * h.f), opt: 0, scr: Math.round(2.4 / 1.4 * h.f) }, height: { opt: h.up, scr: -h.up }, move: ['obj', 'scr'] }),
+      start: (s, h) => { s.pos.obj = 50; s.pos.scr = Math.round(3 * h.f); },
+      line: uv.line, range: uv.range, point: uv.point,
+      answers: h => [{ id: 'f', value: h.f, unit: 'cm', digits: 1, from: L => L[0] && uv.from(L[0]) }],
+      ask: h => ({ a: h.label, b: 3 * h.label }), guess: h => 1 / (1 / h.f - 1 / (3 * h.label))
+    },
+    slab: {
+      stages: ['one'], need: 5, right: 0,
+      make: rnd => ({ glass: { nd: between(rnd, 1.48, 1.62, 3), V: 55 }, tilt: between(rnd, 5, 11, 0) * (rnd() < 0.5 ? -1 : 1) }),
+      setup: h => board({ glass: h.glass, tilt: h.tilt, i: 40, arm: 10 }),
+      start: s => { s.i = 30; s.arm = 10; s.at = 'r'; },
+      line: 'slope', point: r => ({ x: Math.sin(r[1] * RAD), y: Math.sin(r[0] * RAD) }),
+      range: () => ({ x0: 0, x: 0.7, y0: 0, y: 1, xl: 'sin r', yl: 'sin i' }),
+      answers: h => [{ id: 'n', value: K.index(h.glass, K.SODIUM), unit: '', digits: 2, from: L => L[0] && L[0].m }]
+    },
+    prism: {
+      stages: ['one'], need: 6, right: 0,
+      make: rnd => ({ glass: { nd: between(rnd, 1.50, 1.62, 3), V: 50 }, tilt: between(rnd, 5, 11, 0) * (rnd() < 0.5 ? -1 : 1) }),
+      setup: h => board({ shape: 'prism', glass: h.glass, tilt: h.tilt, i: 50, arm: 20, at: 'd' }),
+      start: s => { s.i = 40; s.arm = 20; },
+      line: 'level', curve: true, point: r => ({ x: r[0], y: r[1] }),
+      range: pts => Object.assign({ x0: 30, x: 70, xl: 'i (°)', yl: 'D (°)' }, span(pts.length ? pts.map(p => p.y) : [40, 50], 5, 1.5)),
+      answers: h => {
+        const D = K.leastDeviation(60, K.index(h.glass, K.SODIUM));
+        return [{ id: 'Dm', value: D, unit: '°', digits: 1, from: L => L[0] && L[0].c }, { id: 'n', value: K.indexFrom(60, D), unit: '', digits: 2, from: L => L[0] && K.indexFrom(60, L[0].c) }];
+      }
+    }
+  };
+
+  // Is the apparatus lined up? Null when it is, otherwise the key of the first thing to fix.
+  const LEVEL = 0.1, SQUARE = 0.5;
+  function check(s) {
+    if (s.scene === 'board') return Math.abs(s.tilt) <= SQUARE ? null : 'chkTilt';
+    if (Math.abs(s.height.opt) > LEVEL + 1e-9) return s.shape.endsWith('Mirror') ? 'chkMirror' : 'chkLens';
+    return Math.abs(s.height.scr) > LEVEL + 1e-9 ? 'chkScreen' : null;
+  }
+
+  const api = { PRACTICALS, bench, board, check, uv };
+  root.OpticsPracticals = api;
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+})(typeof window !== 'undefined' ? window : globalThis);

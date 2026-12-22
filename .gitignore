@@ -1,5 +1,6 @@
 titration-lab/dist/
 circuit-lab/dist/
+optics-lab/dist/
 offlinelabs-site/public/
 *.zip
 node_modules/

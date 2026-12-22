@@ -65,7 +65,7 @@
   function wake() { if (!asked) { asked = true; last = performance.now(); requestAnimationFrame(tick); } }
   function tick(now) {
     const dt = Math.min(0.1, Math.max(0, (now - last) / 1000)), s = state.set; last = now; clock += dt;
-    if (running()) { s.time = Math.min(end(), s.time + dt * (s.speed || B().speeds[0])); if (s.time >= end()) { s.phase = 'stopped'; renderMotion(); toast(t(s.kind === 'shoot' ? 'toastEndTube' : 'toastLimit')); } }
+    if (running()) { s.time = Math.min(end(), s.time + dt * (s.speed || B().speeds[0])); if (s.time >= end()) { s.phase = 'stopped'; renderMotion(); toast(t(s.kind === 'shoot' && K.bubble(s, s.time) > K.LONG - 0.5 ? 'toastEndTube' : 'toastLimit')); } }
     paint();
     if (running()) requestAnimationFrame(tick); else asked = false;
   }
@@ -366,9 +366,9 @@
     const e = state.exam, p = prac(), N = [], line = lineOf(e.line), best = E.bestLine(e.id, points());
     const rowsOf = f => e.rows.map((o, i) => [i + 1, o]).filter(([, o]) => f(o));
     const rows = p.answers(e.h).map(a => ({ a, got: e.result[a.id], err: (e.result[a.id] / a.value - 1) * 100 }));
-    // Was the clock stopped at the right moment? And was the value written down as the lab showed it?
-    rowsOf(o => o.out != null && o.out !== K.HALF).forEach(([i, o]) => N.push(t('fbHalf', { r: i, a: o.out })));
-    p.inputs.forEach((q, n) => rowsOf(o => Math.abs(o.r[n] - o.truth[n]) > p.read[n]).forEach(([i, o]) => N.push(t('fbWrote', { r: i, a: ltr(o.truth[n].toFixed(1) + ' ' + (q === 'time' ? 'min' : q === 'hours' ? 'h' : 'mm')), b: String(o.r[n]) }))));
+    // Was the clock stopped at the right moment? In a warm dish the next seed follows within half a second, so one seed more or less is fine. And was the value written down as the lab showed it?
+    rowsOf(o => o.out != null && Math.abs(o.out - K.HALF) > 1).forEach(([i, o]) => N.push(t('fbHalf', { r: i, a: o.out })));
+    p.inputs.forEach((q, n) => rowsOf(o => Math.abs(o.r[n] - o.truth[n]) > p.read[n]).forEach(([i, o]) => N.push(t('fbWrote', { r: i, a: ltr(o.truth[n].toFixed(1) + ' ' + (q === 'time' ? 'min' : q === 'hours' ? 'h' : q === 'gas' ? 'mm³' : 'mm')), b: String(o.r[n]) }))));
     rows.forEach(({ a, got }) => {
       const own = a.from(line, e.h), top = a.from(best, e.h), q = t('ans.' + a.id, vars());
       if (own > 0 && top > 0) N.push(t('fbLine', { q, a: ltr(withUnit(own, a)), b: ltr(withUnit(top, a)) }));

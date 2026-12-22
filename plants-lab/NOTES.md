@@ -18,7 +18,7 @@
 ## How a practical is marked
 
 - Good and fair results: 8 and 16% for the water plant and the shoot, 6 and 12% for the seeds in the tube, 12 and 24% for the lowest temperature (about 1 and 2 °C), 5 and 10% for Rf.
-- The feedback names each value written down wrongly, and each dish whose clock was stopped when more or fewer than 10 seeds had sprouted.
+- The feedback names each value written down wrongly, and each dish whose clock was stopped when fewer than 9 or more than 11 seeds had sprouted. One seed more or less is let pass: in a warm dish the next root shows within half a second, faster than a thumb, and it moves the result very little.
 - A leaf square counts when more than half of it is covered. One square more or less is accepted.
 
 ## Where the numbers come from

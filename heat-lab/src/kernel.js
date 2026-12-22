@@ -50,6 +50,8 @@
   const reactEnd = m => m.room + reactHeat(m) / (LIQUID * WATER);
   const settle = (start, end, q, s) => start + (end - start) * (1 - Math.exp(-s / q.warm)) * Math.exp(-q.leak * s);
   const mix = (m, s) => settle(m.room, mixEnd(m), POT, s), react = (m, s) => settle(m.room, reactEnd(m), FOAM, s);
+  // The metal itself: it gives its heat away at the same pace, until it is as warm as the water. Then both cool down together.
+  const metalTemp = (m, s) => m.room + (m.hot - m.room - (m.hot - mixEnd(m)) * (1 - Math.exp(-s / POT.warm))) * Math.exp(-POT.leak * s);
   const topTime = q => q.warm * Math.log(1 + 1 / (q.leak * q.warm));          // when the reading turns
   const extreme = m => (m.kind === 'mix' ? mix(m, topTime(POT)) : react(m, topTime(FOAM)));   // the highest reading, or the lowest
 
@@ -65,7 +67,7 @@
   }
   const fitZero = p => ({ m: p.reduce((a, q) => a + q.x * q.y, 0) / p.reduce((a, q) => a + q.x * q.x, 0), c: 0 });
 
-  const api = { WATER, CUP, SAMPLES, TUBE, METALS, POT, FOAM, CHANGES, LIQUID, cupK, cup, tubeStart, tube, freezeEnd, mixEnd, mol, reactHeat, reactEnd, mix, react, topTime, extreme, temp, potGain, foamGain, fit, fitZero };
+  const api = { WATER, CUP, SAMPLES, TUBE, METALS, POT, FOAM, CHANGES, LIQUID, cupK, cup, tubeStart, tube, freezeEnd, mixEnd, mol, reactHeat, reactEnd, mix, metalTemp, react, topTime, extreme, temp, potGain, foamGain, fit, fitZero };
   root.HeatKernel = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

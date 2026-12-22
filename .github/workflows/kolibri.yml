@@ -1,0 +1,24 @@
+# Uploads all labs to Kolibri Studio, or updates the channel there. Run it by hand: Actions, "Kolibri channel", "Run workflow".
+# Needs the repository secret STUDIO_TOKEN. Nothing is public until you press Publish in Kolibri Studio.
+# Steps: offlinelabs-site/SCHOOL-SERVERS.md
+name: Kolibri channel
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: node offlinelabs-site/build.js
+      - run: pip install ricecooker==0.8.0
+      - run: python offlinelabs-site/tools/kolibri_channel.py --update --deploy
+        env:
+          STUDIO_TOKEN: ${{ secrets.STUDIO_TOKEN }}

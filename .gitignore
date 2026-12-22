@@ -3,6 +3,7 @@ circuit-lab/dist/
 optics-lab/dist/
 microscope-lab/dist/
 pendulum-lab/dist/
+sound-lab/dist/
 offlinelabs-site/public/
 *.zip
 node_modules/

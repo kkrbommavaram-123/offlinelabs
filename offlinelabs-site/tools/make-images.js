@@ -57,6 +57,14 @@ const icon = (r, s) => fs.readFileSync(path.join(__dirname, 'icon.svg'), 'utf8')
   await w.addStyleTag({ content: '.topbar,.shot-flag{visibility:hidden}.watch .btn{opacity:1!important}' });
   await w.waitForTimeout(300);
   await w.locator('.bench-wrapper').screenshot({ path: path.join(src, 'img', 'pendulum.jpg'), type: 'jpeg', quality: 78 });
+  // The resonance tube at its second loud place
+  const u = await b.newPage({ viewport: { width: 1290, height: 1000 }, deviceScaleFactor: 1.5 });
+  await u.goto(pathToFileURL(path.join(root, 'sound-lab', 'dist', 'sound-lab.html')).href);
+  await u.locator('#live input[type=range]').first().evaluate(e => { e.value = 49.9; e.dispatchEvent(new Event('input')); });
+  await u.click('#btnGo');
+  await u.addStyleTag({ content: '.topbar{visibility:hidden}' });
+  await u.waitForTimeout(600);
+  await u.locator('.bench-wrapper').screenshot({ path: path.join(src, 'img', 'sound.jpg'), type: 'jpeg', quality: 78 });
   // Share picture: the top of the home page
   const pub = path.join(__dirname, '..', 'public');
   const h = await b.newPage({ viewport: { width: 1200, height: 630 }, reducedMotion: 'reduce' });

@@ -1,0 +1,84 @@
+/* The four resonance tube practicals: hidden values, set-ups, checks and answers.
+   No DOM and no text: messages are returned as keys of strings.json. */
+(function (root) {
+  const K = root.SoundKernel || require('./kernel.js');
+  const between = (rnd, a, b, d) => Number((a + rnd() * (b - a)).toFixed(d));
+  const pick = (rnd, list) => list[Math.floor(rnd() * list.length)];
+  const LOW = 3, HIGH = 108, NOTES = [80, 1200];   // cm: how far the water can go; Hz: what the loudspeaker can play
+  const FORKS = [256, 288, 320, 341.3, 384, 426.7, 480, 512];   // a school set, from C to C
+  const TUBES = [2, 3, 4, 5, 6];   // cm, inside
+
+  /* The tube and what stands around it. Lengths in cm, t in °C, f in Hz.
+     source  fork or speaker;  unknown: the fork has no number on it
+     level   depth of the water below the mouth of the tube;  shift: how far the zero of the scale is below the mouth
+     marks   the two rings on the tube, as depths, or null;  view: what is drawn inside the tube */
+  const stand = over => Object.assign({ source: 'fork', unknown: false, f: 512, d: 3, t: 25, level: 8, shift: 0, marks: [null, null], view: 'none' }, over);
+  const systemOf = s => K.tube({ d: s.d / 100, t: s.t });
+  const reading = s => s.level - s.shift;
+  // The two loud places, in cm, for the fork and the tube on the stand
+  const loudPlaces = s => { const S = systemOf(s); return [1, 2].map(n => K.place(S, s.f, n) * 100); };
+  // The loud note nearest to the one that is playing: [quarter waves in the tube, Hz]
+  function loudNote(s) {
+    const S = systemOf(s), list = [1, 2, 3, 4, 5, 6].map(n => [2 * n - 1, K.note(S, s.level / 100, n)]);
+    return list.reduce((a, b) => (Math.abs(b[1] - s.f) < Math.abs(a[1] - s.f) ? b : a));
+  }
+
+  const twice = o => ({ x: 1000 / o.f, y: 2 * (o.r[1] - o.r[0]) });   // whole wave against the time of one vibration (ms)
+  const waves = { x0: 0, x: 4.2, y0: 0, y: 160, xl: 'T = 1/f (ms)', yl: 'λ (cm)' };
+
+  /* need: readings asked for;  tol: percent errors for "good" and "fair";  free: what the student may change
+     point(row): its place on the graph, or null for the unknown fork;  from(line, exam): the answer that the line gives */
+  const PRACTICALS = {
+    speed: {
+      need: 5, right: 1, cfg: 'thermo', free: ['fork', 'level'], tol: [3, 6],
+      make: rnd => ({ t: between(rnd, 30, 70, 0) / 2, d: between(rnd, 2.6, 3.6, 1) }),
+      setup: h => stand({ t: h.t, d: h.d }),
+      point: twice, range: () => waves,
+      answers: h => [{ id: 'v', value: K.air(h.t).c, unit: 'm/s', digits: 0, from: L => L.m * 10 }],
+      guess: h => 3 * K.air(h.t).c, unit: 'm'
+    },
+    end: {
+      need: 5, right: 1, cfg: 'zero', free: ['tube', 'level'], tol: [10, 20],
+      make: rnd => ({ t: between(rnd, 18, 32, 0), f: pick(rnd, [426.7, 480, 512]), shift: between(rnd, 0.6, 1.1, 1) * (rnd() < 0.5 ? -1 : 1) }),
+      setup: h => stand({ t: h.t, f: h.f, shift: h.shift, d: 3 }),
+      point: o => ({ x: o.d, y: (o.r[1] - 3 * o.r[0]) / 2 }), range: () => ({ x0: 0, x: 7, y0: 0, y: 2.5, xl: 'd (cm)', yl: 'e (cm)' }),
+      answers: h => {   // from the loudest places themselves, found without any reading error
+        const pts = TUBES.map(d => { const [a, b] = loudPlaces(stand({ t: h.t, f: h.f, d })); return { x: d, y: (b - 3 * a) / 2 }; });
+        return [{ id: 'k', value: K.fit(pts).m, unit: '', digits: 2, from: L => L.m }];
+      },
+      guess: () => 1.8, unit: 'cm'
+    },
+    fork: {
+      need: 5, right: 0, cfg: 'zero', free: ['fork', 'level'], tol: [3, 6], known: [256, 320, 426.7, 512],
+      make: rnd => { let x; do x = between(rnd, 285, 480, 0); while ([320, 426.7].some(f => Math.abs(f - x) < 12)); return { x, t: between(rnd, 18, 32, 0), d: between(rnd, 2.6, 3.6, 1), shift: between(rnd, 0.6, 1.1, 1) * (rnd() < 0.5 ? -1 : 1) }; },
+      setup: h => stand({ t: h.t, d: h.d, shift: h.shift }),
+      point: o => (o.unknown ? null : twice(o)), range: () => waves,
+      answers: h => [{ id: 'f', value: h.x, unit: 'Hz', digits: 0, from: (L, e) => { const o = e.rows.find(q => q.unknown); return o && L.m > 0 ? 1000 * L.m / (twice(o).y - L.c) : null; } }],
+      guess: () => 512 * 68 / 85, unit: 'Hz'
+    },
+    modes: {
+      need: 4, right: 1, cfg: 'level', free: ['note'], tol: [3, 6],
+      make: rnd => ({ t: between(rnd, 18, 32, 0), d: between(rnd, 2.6, 3.6, 1), level: between(rnd, 56, 70, 1) }),
+      setup: h => stand({ source: 'speaker', f: 100, t: h.t, d: h.d, level: h.level }),
+      point: o => ({ x: o.r[0], y: o.r[1] }), range: () => ({ x0: 0, x: 8, y0: 0, y: 1200, xl: 'n', yl: 'f (Hz)' }),
+      answers: h => [{ id: 'v', value: K.air(h.t).c, unit: 'm/s', digits: 0, from: (L, e) => 0.04 * longer(e) * L.m }],
+      guess: () => 420, unit: 'Hz'
+    }
+  };
+  const longer = e => e.read + 0.3 * e.h.d;   // the column as the student read it, with the part above the mouth, in cm
+
+  // Can the graph be drawn? Null when it can, otherwise the key of what is missing. LEAST counts points on the graph.
+  const LEAST = 3;
+  const missing = (p, rows) => (rows.filter(o => p.point(o)).length < LEAST ? 'toastMore' : p.known && !rows.some(o => o.unknown) ? 'toastUnknown' : null);
+  // Is the set-up right? Null when it is, otherwise the key of what to fix. `read` is the value the student typed.
+  function check(p, h, s, read) {
+    if (p.cfg === 'zero') return Math.abs(s.shift) <= 0.1 + 1e-9 ? null : 'chkZero';
+    if (!(read > 0)) return 'chkEmpty';
+    if (p.cfg === 'thermo') return Math.abs(read - h.t) <= 0.5 ? null : 'chkThermo';
+    return Math.abs(read - h.level) <= 0.11 ? null : 'chkLevel';
+  }
+
+  const api = { PRACTICALS, FORKS, TUBES, LOW, HIGH, NOTES, LEAST, stand, systemOf, reading, loudPlaces, loudNote, longer, missing, check };
+  root.SoundPracticals = api;
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+})(typeof window !== 'undefined' ? window : globalThis);

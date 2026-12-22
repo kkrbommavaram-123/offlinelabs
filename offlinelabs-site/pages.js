@@ -1,0 +1,153 @@
+// Page templates. English text is written into the HTML from strings.json, and /i18n.js swaps
+// it for the reader's language. All labs, topics and boards come from catalog.json and tracks/*.json.
+const fs = require('fs');
+const path = require('path');
+const read = f => fs.readFileSync(path.join(__dirname, 'src', f), 'utf8');
+
+module.exports = function pages(strings, { labels }) {
+  const EN = strings.en;
+  const { labs, subjects } = JSON.parse(read('catalog.json'));
+  const chalk = JSON.parse(read('chalk.json'));
+  const tracks = fs.readdirSync(path.join(__dirname, 'src', 'tracks')).filter(f => f.endsWith('.json')).sort()
+    .map(f => JSON.parse(read('tracks/' + f)));
+
+  const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+  const say = key => {
+    if (EN[key] == null) throw new Error('build: no English text for ' + key);
+    return esc(EN[key]);
+  };
+  const lab = id => {
+    if (!labs[id]) throw new Error('build: no lab called ' + id + ' in catalog.json');
+    return labs[id];
+  };
+  const el = (tag, key, attrs = '') => `<${tag}${attrs && ' ' + attrs} data-i18n="${key}">${say(key)}</${tag}>`;
+  const trackUrl = t => `/tracks/${t.id}/`;
+
+  function page({ title, path: url, desc, main, scripts = '', noindex }) {
+    const nav = (href, key) => el('a', key, `href="${href}"${href === url ? ' aria-current="page"' : ''}`);
+    return `<!DOCTYPE html>
+<html lang="en" data-title="${title}">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${say(title)}</title>
+  ${noindex ? '<meta name="robots" content="noindex" />' : `<meta name="description" content="${say(desc)}" />
+  <link rel="canonical" href="https://offlinelabs.org${url}" />
+  <meta property="og:title" content="${say(title)}" />
+  <meta property="og:description" content="${say(desc)}" />
+  <meta property="og:url" content="https://offlinelabs.org${url}" />
+  <meta property="og:image" content="https://offlinelabs.org/img/share.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />`}
+  <meta name="theme-color" content="#ffd772" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" href="/icons/favicon-48.png" sizes="48x48" />
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+  <link rel="stylesheet" href="/site.css" />
+  <script src="/i18n.js"></script>
+</head>
+<body>
+  <header class="top"><div class="wrap">
+    <a class="logo" href="/"><img src="/icons/icon-192.png" alt="" width="44" height="44" /><bdi>Offline Labs</bdi></a>
+    <nav>${nav('/topics/', 'nav.topics')}${tracks.map(t => nav(trackUrl(t), 'track.' + t.id)).join('')}${nav('/about/', 'nav.about')}</nav>
+    <select id="langSelect" data-i18n-label="nav.language" aria-label="${say('nav.language')}"><option>English</option></select>
+  </div></header>
+  <main>
+${main}
+  </main>
+  <footer><div class="wrap">
+    <span><bdi>© 2026 Offline Labs</bdi> · ${el('span', 'footer.free')}</span>
+    <span>${nav('/', 'nav.home')}${nav('/topics/', 'nav.topics')}${nav('/about/', 'nav.about')}</span>
+  </div></footer>
+  ${scripts}<script src="/site.js"></script>
+</body>
+</html>
+`;
+  }
+
+  const head = (title, lead) => `<div class="head"><div class="wrap">${el('h1', title)}${lead ? el('p', lead) : ''}</div></div>`;
+  const download = id => `<a class="btn" href="${lab(id).file}" download data-i18n="btn.download">${say('btn.download')}</a>`;
+  // One topic or practical. Only a lab marked "ready" in catalog.json gets a link.
+  function row(title, labId, text, action, hash = '') {
+    const l = lab(labId);
+    const under = text ? el('p', text) : el('p', 'lab.' + labId);
+    return l.ready
+      ? `<li class="row on"><div>${el('h3', title)}${under}</div><a class="btn main" href="${l.url}${hash}" data-i18n="${action}">${say(action)}</a></li>`
+      : `<li class="row"><div>${el('h3', title)}${under}</div>${el('span', 'status.planned', 'class="state"')}</li>`;
+  }
+  const group = (heading, rows) => `<section class="group">${el('h2', heading)}<ol class="rows">${rows.join('')}</ol></section>`;
+
+  function scene() {
+    let ticks = '', grid = '';
+    for (let i = 0; i <= 50; i++) ticks += `M186 ${(16 + i * 4.9).toFixed(1)}h${i % 10 ? (i % 5 ? 7 : 12) : 18}`;
+    for (let i = 1; i <= 7; i++) grid += `M428 ${(408 - i * 21.14).toFixed(1)}h138`;
+    for (let i = 1; i <= 6; i++) grid += `M${428 + i * 23} 260v148`;
+    return read('scene.svg').replace('@TICKS@', ticks).replace('@GRID@', grid).replace('@LABEL@', say('hero.sceneLabel'))
+      .replace(/<!--.*?-->\s*/g, '');
+  }
+
+  const ready = Object.keys(labs).filter(id => labs[id].ready), planned = Object.keys(labs).filter(id => !labs[id].ready);
+  const steps = keys => `<ol class="steps">${keys.map(k => `<li>${el('span', k)}</li>`).join('')}</ol>`;
+  const nameList = keys => keys.map(k => el('span', k)).join(' · ');
+
+  const home = page({
+    title: 'title.home', path: '/', desc: 'hero.lead',
+    scripts: '<script src="/hero.js"></script>',
+    main: `<section class="hero"><div class="wrap">
+  <div class="say">${el('h1', 'hero.title')}${el('p', 'hero.lead', 'class="lead"')}
+    <div class="btns">${el('a', 'hero.open', 'class="btn main" href="/titration/"')}${download('titration')}
+    ${el('button', 'btn.install', 'class="btn" type="button" data-install hidden')}</div>
+    ${el('p', 'hero.note', 'class="note"')}</div>
+  <div class="scene">${scene()}${el('button', 'hero.again', 'class="btn again" id="again" type="button"')}</div>
+</div></section>
+<section class="band"><div class="wrap">${el('h2', 'labs.title')}
+  ${ready.map(id => `<article class="feature"><img src="/img/${id}.jpg" alt="" width="1000" height="900" loading="lazy" />
+  <div>${el('h3', 'lab.' + id)}${el('p', `lab.${id}.text`)}${el('p', `lab.${id}.facts`, 'class="small"')}<p class="small">${labels(id)}</p>
+  <div class="btns">${el('a', 'btn.openLab', `class="btn main" href="${labs[id].url}"`)}${download(id)}</div></div></article>`).join('')}
+</div></section>
+<section class="band board"><div class="wrap">${el('h2', 'labs.planned')}${el('p', 'labs.plannedText')}
+  <div class="chalks">${planned.map(id => `<article class="chalk"><svg viewBox="0 -8 210 140" aria-hidden="true">${chalk[id].replace(/'/g, '"')}</svg>${el('h3', 'lab.' + id)}${el('p', `lab.${id}.text`)}</article>`).join('')}</div>
+</div></section>
+<section class="band"><div class="wrap">${el('h2', 'paths.title')}
+  <div class="paths">
+    <a class="path" href="/topics/">${el('h3', 'paths.topics')}${el('p', 'paths.topics.text')}<span class="list">${nameList(subjects.map(s => 'subject.' + s.id))}</span></a>
+    ${tracks.map(t => `<a class="path pink" href="${trackUrl(t)}">${el('h3', `track.${t.id}.title`)}${el('p', 'paths.tracks.text')}<span class="list">${el('span', `track.${t.id}.where`)}</span></a>`).join('')}
+  </div>${el('p', 'paths.more')}
+</div></section>
+<section class="band offline"><div class="wrap">${el('h2', 'offline.title')}<div class="two">
+  <div>${el('h3', 'offline.phone')}${steps(['offline.phone1', 'offline.phone2', 'offline.phone3'])}</div>
+  <div>${el('h3', 'offline.class')}${steps(['offline.class1', 'offline.class2', 'offline.class3'])}</div>
+</div></div></section>`
+  });
+
+  const topics = page({
+    title: 'title.topics', path: '/topics/', desc: 'topics.lead',
+    main: head('topics.title', 'topics.lead') + '<div class="band"><div class="wrap">' +
+      subjects.map(s => group('subject.' + s.id, s.topics.map(([id, l]) => row('topic.' + id, l, `topic.${id}.text`, 'btn.openLab')))).join('') +
+      '</div></div>'
+  });
+
+  const track = t => page({
+    title: 'title.track.' + t.id, path: trackUrl(t), desc: `track.${t.id}.lead`,
+    main: head(`track.${t.id}.title`, `track.${t.id}.lead`) + '<div class="band"><div class="wrap">' +
+      t.groups.map(g => group(`track.${t.id}.${g.id}`, g.practicals.map(([id, l, practical]) =>
+        row(`${t.id}.${id}`, l, '', practical ? 'btn.practical' : 'btn.openLab', practical ? '#practical-' + practical : '')))).join('') +
+      el('p', `track.${t.id}.source`, 'class="small"') + '</div></div>'
+  });
+
+  const about = page({
+    title: 'title.about', path: '/about/', desc: 'about.why',
+    main: head('about.title') + `<div class="band"><div class="wrap prose">${el('p', 'about.why')}
+${el('h2', 'about.how')}<ul>${['about.how1', 'about.how2', 'about.how3'].map(k => el('li', k)).join('')}</ul>
+${el('h2', 'about.limits')}${el('p', 'about.limits1')}${el('p', 'about.limits2')}
+${el('h2', 'about.privacy')}${el('p', 'about.privacy1')}</div></div>`
+  });
+
+  const notFound = page({
+    title: 'title.404', path: '/404', noindex: true,
+    main: head('404.title', '404.text') + `<div class="band"><div class="wrap">${el('a', 'nav.home', 'class="btn main" href="/"')}</div></div>`
+  });
+
+  const out = { '/': home, '/topics/': topics, '/about/': about };
+  tracks.forEach(t => { out[trackUrl(t)] = track(t); });
+  return { pages: out, notFound, readyLabs: ready.map(id => labs[id].url) };
+};

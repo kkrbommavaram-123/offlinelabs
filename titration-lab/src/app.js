@@ -133,7 +133,8 @@
     if (!meterOn()) { dom.oledPHVal.textContent = '--.--'; dom.oledPHVal.classList.add('off'); }
     else { dom.oledPHVal.textContent = f2(state.displayPH); dom.oledPHVal.classList.remove('off'); }
     if (exam) { dom.oledVolVal.textContent = t('readScale'); dom.oledVolVal.classList.add('off'); }
-    else { dom.oledVolVal.textContent = f2(reading()) + ' mL'; dom.oledVolVal.classList.remove('off'); }
+    else { dom.oledVolVal.textContent = f2(reading() - state.eye * PARALLAX_ML) + ' mL';  // what this eye level would read
+      dom.oledVolVal.classList.remove('off'); }
     dom.systemBadge.textContent = shortName(p.sys);
     dom.totalVolBadge.textContent = 'V_total = ' + f2(p.Va + state.volumeAdded) + ' mL';
     const ind = K.INDICATORS[p.ind];
@@ -146,7 +147,7 @@
     }
   }
 
-  const SPECIES_COLORS = ['#ef4444', '#f59e0b', '#0284c7', '#8b5cf6'];
+  const SPECIES_COLORS = ['#c4126a', '#a86200', '#0d7f92', '#5b4bb5'];
   function renderSpecies(p) {
     const sp = K.species(p.sys, state.truePH);
     dom.speciesTrack.textContent = '';
@@ -168,7 +169,7 @@
         dom.speciesTrack.appendChild(seg);
         const leg = document.createElement('span');
         const sw = document.createElement('span');
-        sw.className = 'swatch'; sw.style.background = SPECIES_COLORS[i] || '#64748b'; sw.style.marginInlineEnd = '4px';
+        sw.className = 'swatch'; sw.style.background = SPECIES_COLORS[i] || '#64748b';
         const b = document.createElement('strong'); b.textContent = pct.toFixed(1) + '%';
         leg.append(sw, s.name + ': ', b);
         dom.speciesLegend.appendChild(leg);
@@ -189,7 +190,7 @@
   }
   function msgRow(text, span) {
     const tr = document.createElement('tr'); const td = document.createElement('td');
-    td.colSpan = span; td.textContent = text; td.style.textAlign = 'center'; td.style.color = 'var(--text-light)';
+    td.colSpan = span; td.textContent = text; td.style.textAlign = 'center'; td.style.color = 'var(--muted)';
     tr.appendChild(td); return tr;
   }
 
@@ -210,9 +211,9 @@
   }
 
   // ---------- Practical Mode ----------
-  function newUnknown() {
+  function newUnknown(chosen) {
     const ids = Object.keys(EXAM_SYSTEMS);
-    const sys = ids[Math.floor(Math.random() * ids.length)];
+    const sys = EXAM_SYSTEMS[chosen] ? chosen : ids[Math.floor(Math.random() * ids.length)];
     const x = EXAM_SYSTEMS[sys];
     state.exam = {
       systemId: sys,
@@ -254,7 +255,11 @@
     e.step = i;
     renderExam();
     drawPlot();
+    toTop();
   }
+
+  // On a phone the panels stack and change order with each step, so bring the new step into view.
+  function toTop() { if (window.innerWidth <= 1020) window.scrollTo(0, 0); }
 
   function lockPredictions() {
     const r = document.querySelector('input[name=predPH]:checked');
@@ -274,6 +279,8 @@
     e.maxStep = 4;
     e.step = 2;
     startTrial();
+    resizeCanvases();
+    toTop();
   }
 
   function logTrial() {
@@ -320,6 +327,7 @@
   function renderExam() {
     const e = state.exam;
     if (!e) return;
+    document.body.dataset.step = e.step;
     dom.examSystemName.textContent = shortName(e.systemId);
     const sx = K.SYSTEMS[e.systemId];
     dom.examAnalyteVol.textContent = f2(e.analyteVol) + ' mL, ' + e.standardConc.toFixed(3) + ' M ' + K.SUBSTANCES[sx.analyte].formula;
@@ -421,7 +429,7 @@
     grid.className = 'feedback-grid';
     [[t('fbTrue'), e.trueConc.toFixed(4) + ' M'], [t('fbCalc'), r.M.toFixed(4) + ' M'], [t('fbErr'), (a.err >= 0 ? '+' : '') + a.err.toFixed(2) + '%']].forEach(([k, v]) => {
       const d = document.createElement('div');
-      const kk = document.createElement('div'); kk.style.fontSize = '12px'; kk.style.opacity = '0.8'; kk.textContent = k;
+      const kk = document.createElement('div'); kk.style.fontSize = '14px'; kk.textContent = k;
       const vv = document.createElement('strong'); vv.className = 'num'; vv.textContent = v;
       d.append(kk, vv); grid.appendChild(d);
     });
@@ -481,6 +489,7 @@
 
   function setMode(mode) {
     state.mode = mode;
+    document.body.dataset.mode = mode;
     const exam = mode === 'exam';
     dom.tabExplore.classList.toggle('active', !exam);
     dom.tabExam.classList.toggle('active', exam);
@@ -497,267 +506,360 @@
     }
     renderExam();
     updateReadouts();
-    drawPlot();
+    resizeCanvases();
   }
   function startTrialKeepIfLogged() { state.phMeterOn = dom.cfgMeter.checked; startTrial(); }
 
   // ---------- canvases ----------
+  // The bench is drawn in a scene 640 units tall that is scaled to the canvas. Everything that
+  // never moves is painted once into bgCanvas; each frame copies it and draws only the moving parts.
   const benchCtx = dom.benchCanvas.getContext('2d');
   const plotCtx = dom.plotCanvas.getContext('2d');
+  const bgCanvas = document.createElement('canvas');
+  const TAU = Math.PI * 2;
+  const NUM_FONT = '"OL Barlow", "Segoe UI", Roboto, sans-serif';
+  const FL = { neck: 17, base: 62, top: 388, shoulder: 424, bottom: 524 };   // conical flask
+  const BU = { w: 20, top: 24, y0: 42, y50: 318, end: 330, valve: 345, tip: 381 };  // burette
+  const DESK_Y = 556;
+  let sc = null;
+
+  function layout() {
+    const W = dom.benchCanvas.clientWidth, H = dom.benchCanvas.clientHeight;
+    const k = H / 640, w = W / k;
+    const cx = Math.max(118, Math.min(250, w * 0.285));
+    const r = Math.min(150, (w - cx - 62) / 2);
+    sc = { W, H, k, w, cx, r, lx: Math.min(w - r - 18, cx + 90 + r), ly: 18 + r };
+    const place = (el, x, y) => { el.style.left = x * k + 'px'; el.style.top = y * k + 'px'; };
+    place(dom.loupeHit, sc.lx - r, sc.ly - r);
+    dom.loupeHit.style.width = dom.loupeHit.style.height = 2 * r * k + 'px';
+    place(dom.valveHit, cx, BU.valve);
+    place(dom.volChip, sc.lx, sc.ly + r - 8);
+    dom.meterBox.style.bottom = (640 - DESK_Y - 4) * k + 'px';
+    sc.meterX = w - (dom.meterBox.offsetWidth + 14) / k;
+  }
 
   function resizeCanvases() {
+    if (!dom.benchCanvas.clientWidth) return;
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     [dom.benchCanvas, dom.plotCanvas].forEach(c => {
-      const r = c.getBoundingClientRect();
-      c.width = Math.max(1, Math.floor(r.width * dpr));
-      c.height = Math.max(1, Math.floor(r.height * dpr));
-      c.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
+      c.width = Math.max(1, Math.round(c.clientWidth * dpr));
+      c.height = Math.max(1, Math.round(c.clientHeight * dpr));
     });
+    plotCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    layout();
+    bgCanvas.width = dom.benchCanvas.width;
+    bgCanvas.height = dom.benchCanvas.height;
+    benchCtx.setTransform(dpr * sc.k, 0, 0, dpr * sc.k, 0, 0);
+    const bg = bgCanvas.getContext('2d');
+    bg.setTransform(dpr * sc.k, 0, 0, dpr * sc.k, 0, 0);
+    drawRoom(bg);
     drawPlot();
   }
 
-  function drawBench(dt) {
-    const ctx = benchCtx;
-    const W = dom.benchCanvas.clientWidth, H = dom.benchCanvas.clientHeight;
-    ctx.clearRect(0, 0, W, H);
-    const p = P();
-    const exam = state.mode === 'exam';
-    const cx = W * 0.36;
-    const benchY = H - 28;
+  function lin(ctx, x0, y0, x1, y1, stops) {
+    const g = ctx.createLinearGradient(x0, y0, x1, y1);
+    stops.forEach((s, i) => g.addColorStop(i / (stops.length - 1), s));
+    return g;
+  }
+  function box(ctx, x, y, w, h, r, fill) { ctx.fillStyle = fill; ctx.beginPath(); ctx.roundRect(x, y, w, h, r); ctx.fill(); }
+  function line(ctx, pts, color, width) {
+    ctx.strokeStyle = color; ctx.lineWidth = width; ctx.beginPath();
+    pts.forEach((p, i) => { i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]); });
+    ctx.stroke();
+  }
+  function quad(ctx, pts, fill) {
+    ctx.fillStyle = fill; ctx.beginPath();
+    pts.forEach((p, i) => { i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]); });
+    ctx.closePath(); ctx.fill();
+  }
 
-    // Bench and stand
-    ctx.fillStyle = '#cbd5e1'; ctx.fillRect(0, benchY, W, H - benchY);
-    ctx.fillStyle = '#94a3b8'; ctx.fillRect(0, benchY, W, 2);
-    const standX = cx - 80;
-    ctx.fillStyle = '#334155'; ctx.fillRect(standX - 18, benchY - 12, 120, 12);
-    ctx.fillStyle = '#64748b'; ctx.fillRect(standX, 24, 7, benchY - 36);
-    ctx.fillStyle = '#475569'; ctx.fillRect(standX + 5, 110, cx - standX - 16, 8);
-    ctx.fillStyle = '#1e293b'; ctx.beginPath(); ctx.roundRect(cx - 14, 105, 28, 18, 4); ctx.fill();
+  // Wall, desk, stand, stirrer: light comes from a window at the upper left, shadows fall right.
+  function drawRoom(ctx) {
+    const { w, cx } = sc;
+    ctx.fillStyle = lin(ctx, 0, 0, w, 400, ['#fff3cb', '#ffe193']); ctx.fillRect(0, 0, w, 400);
+    // window light, four panes
+    for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) {
+      const x = cx + 20 + i * 128 + j * 52, y = 24 + j * 158 + i * 20;
+      quad(ctx, [[x, y], [x + 116, y + 18], [x + 166, y + 168], [x + 50, y + 150]], 'rgba(255,255,255,.42)');
+    }
+    // painted dado
+    ctx.fillStyle = lin(ctx, 0, 400, w, 560, ['#157383', '#0b5260']); ctx.fillRect(0, 398, w, 160);
+    ctx.fillStyle = '#083f4b'; ctx.fillRect(0, 392, w, 7);
+    ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.fillRect(0, 390, w, 2);
+    // desk
+    ctx.fillStyle = lin(ctx, 0, 536, 0, 578, ['#b26a38', '#c98149']); ctx.fillRect(0, 536, w, 42);
+    ctx.fillStyle = lin(ctx, 0, 578, 0, 640, ['#8a4b25', '#6d3818']); ctx.fillRect(0, 578, w, 62);
+    ctx.fillStyle = 'rgba(255,226,180,.5)'; ctx.fillRect(0, 577, w, 1.6);
+    ctx.strokeStyle = 'rgba(70,30,8,.2)'; ctx.lineWidth = 1.2;
+    for (let i = 0; i < 6; i++) {
+      const y = 588 + i * 9;
+      ctx.beginPath(); ctx.moveTo(0, y);
+      for (let x = 0; x <= w; x += 60) ctx.quadraticCurveTo(x + 30, y + Math.sin(x * 0.02 + i * 2) * 4, x + 60, y + Math.sin(x * 0.013 + i) * 2);
+      ctx.stroke();
+    }
 
-    // White tile under the flask (it is what makes faint pink visible)
-    const stirW = 136, stirH = 34, stirX = cx - stirW / 2, stirY = benchY - stirH;
-    ctx.fillStyle = '#1e293b'; ctx.beginPath(); ctx.roundRect(stirX, stirY + 7, stirW, stirH - 7, [4, 4, 2, 2]); ctx.fill();
-    ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1.5;
-    ctx.beginPath(); ctx.roundRect(stirX + 6, stirY, stirW - 12, 10, 4); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#10b981'; ctx.beginPath(); ctx.arc(stirX + 18, stirY + 21, 3, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#94a3b8'; ctx.beginPath(); ctx.arc(stirX + stirW - 22, stirY + 21, 6, 0, Math.PI * 2); ctx.fill();
+    // retort stand
+    const rx = cx - 78;
+    quad(ctx, [[rx - 34, 562], [rx + 116, 562], [rx + 150, 572], [rx - 10, 572]], 'rgba(60,26,8,.3)');
+    box(ctx, rx - 40, 542, 150, 22, 5, lin(ctx, 0, 542, 0, 564, ['#3f5f69', '#1d3640']));
+    ctx.fillStyle = 'rgba(8,63,75,.13)'; ctx.fillRect(rx + 16, 10, 7, 380);
+    ctx.fillStyle = lin(ctx, rx - 4, 0, rx + 5, 0, ['#7d8f94', '#f3f7f7', '#7a8b90', '#4e6066']); ctx.fillRect(rx - 4, 6, 9, 538);
+    // white card behind the flask, so a faint pink can be seen
+    quad(ctx, [[cx - 80, 402], [cx + 106, 402], [cx + 106, 548], [cx - 80, 548]], 'rgba(4,40,48,.4)');
+    ctx.fillStyle = lin(ctx, cx - 92, 390, cx + 92, 548, ['#ffffff', '#eef3f1']); ctx.fillRect(cx - 92, 394, 184, 152);
+    // stirrer with a white plate
+    quad(ctx, [[cx - 78, 560], [cx + 84, 560], [cx + 122, 572], [cx - 46, 572]], 'rgba(60,26,8,.34)');
+    box(ctx, cx - 80, 530, 160, 32, [4, 4, 8, 8], lin(ctx, 0, 530, 0, 562, ['#38535c', '#17303a']));
+    box(ctx, cx - 74, 523, 148, 9, 4, '#fff'); ctx.fillStyle = '#c9d6d5'; ctx.fillRect(cx - 72, 530, 144, 2);
+    ctx.fillStyle = '#7be0a8'; ctx.beginPath(); ctx.arc(cx - 60, 547, 3.4, 0, TAU); ctx.fill();
+    ctx.fillStyle = '#dfe9e8'; ctx.beginPath(); ctx.arc(cx + 58, 547, 8, 0, TAU); ctx.fill();
+    line(ctx, [[cx + 58, 547], [cx + 62, 541]], '#17303a', 2);
+    // clamp
+    const cy = 124;
+    box(ctx, rx + 4, cy - 4, cx - rx - 12, 8, 2, lin(ctx, 0, cy - 4, 0, cy + 4, ['#c5d0d2', '#64767c']));
+    box(ctx, rx - 12, cy - 13, 25, 26, 4, lin(ctx, rx - 12, 0, rx + 13, 0, ['#4d6a74', '#1d3640']));
+    ctx.fillStyle = '#c99a2e'; ctx.beginPath(); ctx.arc(rx, cy, 5.5, 0, TAU); ctx.fill();
+    line(ctx, [[rx - 4, cy], [rx + 4, cy]], '#6b4d0c', 1.6);
+    // burette glass, empty
+    ctx.fillStyle = 'rgba(8,63,75,.1)'; ctx.fillRect(cx + 12, BU.top + 14, 14, BU.y50 - 14);
+    ctx.fillStyle = 'rgba(255,255,255,.62)'; ctx.fillRect(cx - BU.w / 2, BU.top, BU.w, BU.end - BU.top);
+    const d = meterOn() ? 1 : 0;
+    if (d) {
+      // pH probe cable to the meter, in front of the wall
+      ctx.strokeStyle = '#10282f'; ctx.lineWidth = 3; ctx.beginPath();
+      ctx.moveTo(cx + 22, 356); ctx.bezierCurveTo(cx + 40, 300, cx + 112, 380, cx + 116, 470);
+      ctx.bezierCurveTo(cx + 118, 560, sc.meterX - 30, 556, sc.meterX + 6, 520); ctx.stroke();
+    }
+  }
 
-    // Conical flask
-    const flaskBottomY = stirY, flaskBaseR = 46, flaskNeckR = 16;
-    const flaskNeckTopY = flaskBottomY - 118, flaskShoulderY = flaskBottomY - 82;
-    const totalVol = p.Va + state.volumeAdded;
-    const fillFrac = Math.min(0.88, 0.18 + (totalVol / 90) * 0.65);
-    const liqHeight = fillFrac * 74;
-    const liqY = flaskBottomY - 3 - liqHeight;
-    const tLiq = (flaskBottomY - liqY) / (flaskBottomY - flaskShoulderY);
-    const liqHalfW = flaskBaseR + (flaskNeckR - flaskBaseR) * Math.min(1, tLiq);
-    const rgb = K.indicatorRGB(p.ind, state.truePH, 0.9);
-
-    ctx.save();
+  // Outline of the flask, inset by i units.
+  function flaskPath(ctx, cx, i) {
+    const n = FL.neck - i, b = FL.base - i, y = FL.bottom - i;
     ctx.beginPath();
-    ctx.moveTo(cx - flaskNeckR + 2, flaskNeckTopY);
-    ctx.lineTo(cx - flaskNeckR + 2, flaskShoulderY);
-    ctx.lineTo(cx - flaskBaseR + 2, flaskBottomY - 6);
-    ctx.quadraticCurveTo(cx - flaskBaseR + 2, flaskBottomY - 2, cx - flaskBaseR + 10, flaskBottomY - 2);
-    ctx.lineTo(cx + flaskBaseR - 10, flaskBottomY - 2);
-    ctx.quadraticCurveTo(cx + flaskBaseR - 2, flaskBottomY - 2, cx + flaskBaseR - 2, flaskBottomY - 6);
-    ctx.lineTo(cx + flaskNeckR - 2, flaskShoulderY);
-    ctx.lineTo(cx + flaskNeckR - 2, flaskNeckTopY);
-    ctx.closePath();
-    ctx.clip();
-    ctx.fillStyle = 'rgba(224,242,254,0.55)';
-    ctx.fillRect(cx - flaskBaseR, liqY, flaskBaseR * 2, flaskBottomY - liqY);
-    ctx.fillStyle = 'rgba(' + rgb.join(',') + ',0.82)';
-    ctx.fillRect(cx - flaskBaseR, liqY, flaskBaseR * 2, flaskBottomY - liqY);
-    ctx.fillStyle = 'rgba(255,255,255,0.22)';
-    ctx.beginPath(); ctx.ellipse(cx, liqY, liqHalfW, 3.5, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.moveTo(cx - n, FL.top); ctx.lineTo(cx - n, FL.shoulder - 6);
+    ctx.quadraticCurveTo(cx - n, FL.shoulder, cx - n - 3, FL.shoulder + 7);
+    ctx.lineTo(cx - b + 3, y - 14); ctx.quadraticCurveTo(cx - b - 3, y, cx - b + 13, y);
+    ctx.lineTo(cx + b - 13, y); ctx.quadraticCurveTo(cx + b + 3, y, cx + b - 3, y - 14);
+    ctx.lineTo(cx + n + 3, FL.shoulder + 7);
+    ctx.quadraticCurveTo(cx + n, FL.shoulder, cx + n, FL.shoulder - 6); ctx.lineTo(cx + n, FL.top);
+  }
+  const flaskHalf = h => FL.base + (FL.neck - FL.base) * Math.min(1, h / (FL.bottom - FL.shoulder));
+  // Liquid height for a volume, from the cone's shape. 22 mL is added so that a 10 mL
+  // sample is deep enough to see its colour on a small screen.
+  function liquidHeight(ml) {
+    let need = (ml + 22) / 118 * 172900, h = 0;
+    while (need > 0 && h < 98) { need -= flaskHalf(h) * flaskHalf(h); h++; }
+    return h;
+  }
 
+  function drawBench(dt) {
+    if (!sc) return;
+    const ctx = benchCtx, { cx } = sc;
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(bgCanvas, 0, 0); ctx.restore();
+    const p = P();
+    const R = reading();
+    const h = liquidHeight(p.Va + state.volumeAdded), liqY = FL.bottom - 2 - h, half = flaskHalf(h) - 2;
+    const rgb = K.indicatorRGB(p.ind, state.truePH, 0.9);
+    const col = (m, a) => 'rgba(' + Math.round(rgb[0] * m) + ',' + Math.round(rgb[1] * m) + ',' + Math.round(rgb[2] * m) + ',' + a + ')';
+
+    // coloured light thrown onto the desk
+    ctx.fillStyle = col(1, 0.42); ctx.beginPath(); ctx.ellipse(cx + 96, 567, 34, 5, 0, 0, TAU); ctx.fill();
+
+    // flask back wall and liquid
+    ctx.save();
+    flaskPath(ctx, cx, 2); ctx.clip();
+    ctx.fillStyle = 'rgba(214,236,238,.35)'; ctx.fillRect(cx - 64, FL.top, 128, 140);
+    ctx.fillStyle = lin(ctx, cx - half, 0, cx + half, 0, [col(0.86, 0.95), col(0.97, 0.88), col(0.95, 0.88), col(0.78, 0.95)]);
+    ctx.fillRect(cx - 64, liqY, 128, h + 4);
+
+    if (state.plumes.length > 14) state.plumes.splice(0, state.plumes.length - 14);
     for (let i = state.plumes.length - 1; i >= 0; i--) {
       const pl = state.plumes[i];
       pl.life -= dt; pl.angle += dt * 7.5;
       if (pl.life <= 0) { state.plumes.splice(i, 1); continue; }
-      const ratio = pl.life / pl.maxLife;
-      const px = cx + Math.cos(pl.angle) * (10 * (1 - ratio * 0.5));
-      const py = liqY + 12 + (1 - ratio) * (liqHeight * 0.45);
-      const rad = pl.radius + (1 - ratio) * 18;
+      const q = pl.life / pl.maxLife;
+      const x = cx + Math.cos(pl.angle) * (12 * (1 - q * 0.5)), y = liqY + 10 + (1 - q) * h * 0.5, rad = pl.radius * 1.2 + (1 - q) * 26;
       const c = pl.rgb.join(',');
-      const g = ctx.createRadialGradient(px, py, 1, px, py, rad);
-      g.addColorStop(0, 'rgba(' + c + ',' + (ratio * 0.85).toFixed(3) + ')');
-      g.addColorStop(1, 'rgba(' + c + ',0)');
-      ctx.fillStyle = g;
-      ctx.beginPath(); ctx.arc(px, py, rad, 0, Math.PI * 2); ctx.fill();
+      const g = ctx.createRadialGradient(x, y, 1, x, y, rad);
+      g.addColorStop(0, 'rgba(' + c + ',' + (q * 0.9).toFixed(3) + ')'); g.addColorStop(1, 'rgba(' + c + ',0)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, rad, 0, TAU); ctx.fill();
     }
+    // surface
+    ctx.fillStyle = col(1, 1); ctx.beginPath(); ctx.ellipse(cx, liqY, half, half * 0.11, 0, 0, TAU); ctx.fill();
+    ctx.strokeStyle = 'rgba(20,70,80,.35)'; ctx.lineWidth = 1; ctx.stroke();
     for (let i = state.ripples.length - 1; i >= 0; i--) {
       const rp = state.ripples[i];
-      rp.r += dt * 42; rp.alpha -= dt * 1.4;
+      rp.r += dt * 55; rp.alpha -= dt * 1.4;
       if (rp.alpha <= 0) { state.ripples.splice(i, 1); continue; }
-      ctx.strokeStyle = 'rgba(255,255,255,' + rp.alpha.toFixed(2) + ')'; ctx.lineWidth = 1.2;
-      ctx.beginPath(); ctx.ellipse(cx, liqY, rp.r, rp.r * 0.22, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = 'rgba(20,70,80,' + (rp.alpha * 0.6).toFixed(2) + ')'; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.ellipse(cx, liqY, rp.r, rp.r * 0.12, 0, 0, TAU); ctx.stroke();
     }
     state.stirAngle += dt * 12;
-    const barHalfW = Math.max(3, Math.abs(Math.cos(state.stirAngle)) * 13);
-    ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.roundRect(cx - barHalfW, flaskBottomY - 9, barHalfW * 2, 5.5, 3); ctx.fill(); ctx.stroke();
-    ctx.restore();
-
-    ctx.strokeStyle = '#64748b'; ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(cx - flaskNeckR, flaskNeckTopY);
-    ctx.lineTo(cx - flaskNeckR, flaskShoulderY);
-    ctx.lineTo(cx - flaskBaseR, flaskBottomY - 6);
-    ctx.quadraticCurveTo(cx - flaskBaseR, flaskBottomY, cx - flaskBaseR + 8, flaskBottomY);
-    ctx.lineTo(cx + flaskBaseR - 8, flaskBottomY);
-    ctx.quadraticCurveTo(cx + flaskBaseR, flaskBottomY, cx + flaskBaseR, flaskBottomY - 6);
-    ctx.lineTo(cx + flaskNeckR, flaskShoulderY);
-    ctx.lineTo(cx + flaskNeckR, flaskNeckTopY);
-    ctx.stroke();
-    ctx.beginPath(); ctx.ellipse(cx, flaskNeckTopY, flaskNeckR + 2, 3, 0, 0, Math.PI * 2); ctx.stroke();
-
+    const bar = Math.max(4, Math.abs(Math.cos(state.stirAngle)) * 17);
+    box(ctx, cx - bar, FL.bottom - 11, bar * 2, 7, 3.5, '#fff');
+    ctx.strokeStyle = 'rgba(20,70,80,.45)'; ctx.lineWidth = 1; ctx.stroke();
     if (meterOn()) {
-      ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 3.5;
-      ctx.beginPath(); ctx.moveTo(cx + 8, flaskNeckTopY - 26); ctx.lineTo(cx + 12, flaskBottomY - 18); ctx.stroke();
-      ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.arc(cx + 12, flaskBottomY - 16, 3.2, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.6;
-      ctx.beginPath(); ctx.moveTo(cx + 8, flaskNeckTopY - 26); ctx.quadraticCurveTo(cx + 32, flaskNeckTopY - 48, cx + 62, flaskNeckTopY - 30); ctx.stroke();
+      line(ctx, [[cx + 13, FL.top - 40], [cx + 13, FL.bottom - 26]], 'rgba(40,70,78,.55)', 7);
+      line(ctx, [[cx + 13, FL.top - 40], [cx + 13, FL.bottom - 26]], 'rgba(235,245,245,.9)', 4.4);
+      ctx.fillStyle = '#9fc3c9'; ctx.beginPath(); ctx.arc(cx + 13, FL.bottom - 22, 5, 0, TAU); ctx.fill();
+      ctx.strokeStyle = '#46606a'; ctx.stroke();
+    }
+    ctx.restore();
+    if (meterOn()) {
+      line(ctx, [[cx + 13, FL.top - 14], [cx + 13, FL.top]], '#dfe9e8', 6);
+      ctx.save(); ctx.translate(cx + 13, FL.top - 14); ctx.rotate(0.28); box(ctx, -5.5, -24, 11, 26, 3, '#10282f'); ctx.restore();
     }
 
-    // Burette: 0.00 mL at the top, 50.00 mL at the bottom
-    const burTopY = 24, burBotY = 220, burW = 14, burH = burBotY - burTopY, tipY = burBotY + 38;
-    const scaleY = m => burTopY + 12 + (m / 50) * (burH - 20);
-    const R = reading();
-    const meniscusY = scaleY(R);
-    ctx.fillStyle = 'rgba(186, 230, 253, 0.72)';
-    ctx.fillRect(cx - burW / 2 + 1.5, meniscusY, burW - 3, burBotY - meniscusY);
-    ctx.strokeStyle = '#0284c7'; ctx.lineWidth = 1.5;
-    ctx.beginPath(); ctx.moveTo(cx - burW / 2 + 1.5, meniscusY - 2); ctx.quadraticCurveTo(cx, meniscusY + 3, cx + burW / 2 - 1.5, meniscusY - 2); ctx.stroke();
-    ctx.strokeStyle = '#475569'; ctx.lineWidth = 1.6; ctx.strokeRect(cx - burW / 2, burTopY, burW, burH);
-    ctx.strokeStyle = '#334155'; ctx.lineWidth = 0.8;
-    for (let m = 0; m <= 50; m += 5) {
-      const gy = scaleY(m), tw = m % 10 === 0 ? 6 : 3.5;
-      ctx.beginPath(); ctx.moveTo(cx - burW / 2 + 1, gy); ctx.lineTo(cx - burW / 2 + 1 + tw, gy); ctx.stroke();
-    }
-    ctx.beginPath(); ctx.moveTo(cx - burW / 2, burBotY); ctx.lineTo(cx - 2.5, tipY); ctx.lineTo(cx + 2.5, tipY); ctx.lineTo(cx + burW / 2, burBotY); ctx.stroke();
+    // flask glass: outline, thick base, rim and highlights
+    flaskPath(ctx, cx, 0); ctx.strokeStyle = 'rgba(38,78,88,.85)'; ctx.lineWidth = 2.2; ctx.stroke();
+    ctx.strokeStyle = 'rgba(38,78,88,.35)'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(cx - 48, FL.bottom - 2); ctx.lineTo(cx + 48, FL.bottom - 2); ctx.stroke();
+    ctx.strokeStyle = 'rgba(38,78,88,.85)'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.ellipse(cx, FL.top, FL.neck + 3, 3.6, 0, 0, TAU); ctx.stroke();
+    ctx.lineCap = 'round';
+    line(ctx, [[cx - 19, FL.shoulder + 16], [cx - 46, FL.bottom - 24]], 'rgba(255,255,255,.85)', 4);
+    line(ctx, [[cx - 11, FL.top + 8], [cx - 11, FL.shoulder - 4]], 'rgba(255,255,255,.85)', 3);
+    line(ctx, [[cx + 38, FL.bottom - 40], [cx + 48, FL.bottom - 18]], 'rgba(255,255,255,.5)', 2.4);
+    ctx.lineCap = 'butt';
 
-    const open = state.flowRate > 0 || state.isPouring;
-    state.valveAngle += ((open ? Math.PI / 2 : 0) - state.valveAngle) * Math.min(1, dt * 14);
-    ctx.save();
-    ctx.translate(cx, burBotY + 14);
-    ctx.fillStyle = '#e2e8f0'; ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.2;
-    ctx.fillRect(-10, -4, 20, 8); ctx.strokeRect(-10, -4, 20, 8);
-    ctx.rotate(state.valveAngle);
-    ctx.fillStyle = '#0284c7'; ctx.beginPath(); ctx.roundRect(-14, -3, 28, 6, 3); ctx.fill();
+    // burette: 0.00 mL at the top, 50.00 mL at the bottom
+    const bw = BU.w / 2, yOf = m => BU.y0 + (m / 50) * (BU.y50 - BU.y0), my = yOf(R);
+    ctx.fillStyle = lin(ctx, cx - bw, 0, cx + bw, 0, ['rgba(120,190,205,.75)', 'rgba(205,236,240,.75)', 'rgba(120,186,200,.75)']);
+    ctx.beginPath(); ctx.moveTo(cx - bw, my - 2); ctx.quadraticCurveTo(cx, my + 3.5, cx + bw, my - 2);
+    ctx.lineTo(cx + bw, BU.end); ctx.lineTo(cx + 3, BU.end + 10); ctx.lineTo(cx - 3, BU.end + 10); ctx.lineTo(cx - bw, BU.end); ctx.fill();
+    ctx.strokeStyle = '#10282f';
+    for (let m = 0; m <= 50; m++) {
+      const y = yOf(m), len = m % 10 === 0 ? 13 : m % 5 === 0 ? 9 : 5;
+      ctx.lineWidth = m % 5 === 0 ? 1.1 : 0.6;
+      ctx.beginPath(); ctx.moveTo(cx - bw, y); ctx.lineTo(cx - bw + len, y); ctx.stroke();
+    }
+    ctx.fillStyle = '#10282f'; ctx.font = '600 13px ' + NUM_FONT; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+    for (let m = 0; m <= 50; m += 10) ctx.fillText(String(m), cx - bw - 5, yOf(m));
+    line(ctx, [[cx - bw, BU.top], [cx - bw, BU.end], [cx - 3, BU.end + 10], [cx - 3, BU.tip - 10], [cx - 1.8, BU.tip]], 'rgba(38,78,88,.85)', 1.8);
+    line(ctx, [[cx + bw, BU.top], [cx + bw, BU.end], [cx + 3, BU.end + 10], [cx + 3, BU.tip - 10], [cx + 1.8, BU.tip]], 'rgba(38,78,88,.85)', 1.8);
+    ctx.beginPath(); ctx.ellipse(cx, BU.top, bw + 2, 2.6, 0, 0, TAU); ctx.lineWidth = 1.8; ctx.stroke();
+    line(ctx, [[cx + bw - 4, BU.top + 8], [cx + bw - 4, BU.end - 6]], 'rgba(255,255,255,.9)', 2.4);
+    box(ctx, cx - 17, 115, 9, 18, 3, '#1d3640'); box(ctx, cx + 8, 115, 9, 18, 3, '#1d3640');
+    ctx.fillStyle = 'rgba(29,54,64,.85)'; ctx.fillRect(cx - 14, 120, 28, 3.5);
+
+    // stopcock: across the tube is closed, along the tube is open
+    const open = state.isPouring ? 1 : [0, 0.4, 0.7, 1][state.flowRate];
+    state.valveAngle += (open * Math.PI / 2 - state.valveAngle) * Math.min(1, dt * 14);
+    box(ctx, cx - 13, BU.valve - 7, 26, 14, 4, lin(ctx, 0, BU.valve - 7, 0, BU.valve + 7, ['#ffffff', '#c3d3d3']));
+    ctx.strokeStyle = 'rgba(38,78,88,.7)'; ctx.lineWidth = 1.2; ctx.stroke();
+    ctx.save(); ctx.translate(cx, BU.valve); ctx.rotate(state.valveAngle);
+    box(ctx, -23, -5, 46, 10, 5, '#c4126a'); box(ctx, -20, -3.6, 40, 2.6, 1.3, 'rgba(255,255,255,.45)');
+    ctx.fillStyle = '#7d0a43'; ctx.beginPath(); ctx.arc(0, 0, 4.4, 0, TAU); ctx.fill();
     ctx.restore();
 
-    const fallDist = liqY - tipY;
+    // falling drops
     for (let i = state.drops.length - 1; i >= 0; i--) {
       const d = state.drops[i];
-      d.vy += 420 * dt; d.y += d.vy * dt;
-      if (d.y >= fallDist) { state.drops.splice(i, 1); landDrop(d); continue; }
-      ctx.fillStyle = '#7dd3fc';
-      ctx.beginPath(); ctx.ellipse(cx, tipY + d.y, d.r * 0.85, d.r * 1.25, 0, 0, Math.PI * 2); ctx.fill();
+      d.vy += 700 * dt; d.y += d.vy * dt;
+      if (d.y >= liqY - BU.tip) { state.drops.splice(i, 1); landDrop(d); continue; }
+      const y = BU.tip + d.y, r = d.r * 1.25;
+      ctx.fillStyle = '#5fb3c4'; ctx.beginPath(); ctx.moveTo(cx, y - r * 1.9); ctx.quadraticCurveTo(cx + r * 1.2, y, cx, y + r); ctx.quadraticCurveTo(cx - r * 1.2, y, cx, y - r * 1.9); ctx.fill();
     }
-
-    drawLoupe(ctx, W, cx, burW, meniscusY, R, exam);
+    drawLoupe(ctx, my, R);
   }
 
   // Magnified meniscus with parallax. Eye above the meniscus (eye > 0) makes the meniscus
   // look higher on the scale, so the reading comes out low; eye below makes it high.
   // The wrap-around ring marks show the back of the tube: at true eye level front and back coincide.
-  function drawLoupe(ctx, W, cx, burW, meniscusY, R, exam) {
-    const loupeR = Math.max(48, Math.min(76, W * 0.17));
-    const loupeX = Math.min(W - loupeR - 12, cx + 50 + loupeR);
-    const loupeY = 30 + loupeR;
-    const px = loupeR * 0.95;               // pixels per mL inside the loupe
-    const yOf = m => loupeY + (m - R) * px;
+  function drawLoupe(ctx, meniscusY, R) {
+    const { cx, r, lx, ly } = sc;
+    const px = r * 0.95;               // scene units per mL inside the loupe
+    const yOf = m => ly + (m - R) * px;
     const e = state.eye;
 
-    ctx.strokeStyle = 'rgba(2, 132, 199, 0.45)'; ctx.lineWidth = 1.2; ctx.setLineDash([4, 3]);
-    ctx.beginPath(); ctx.moveTo(cx + burW / 2 + 2, meniscusY); ctx.lineTo(loupeX - loupeR, loupeY); ctx.stroke();
-    ctx.setLineDash([]);
+    // cone from the burette to the lens
+    ctx.strokeStyle = 'rgba(8,63,75,.4)'; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.roundRect(cx - 14, meniscusY - 8, 28, 16, 5); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx + 14, meniscusY - 7); ctx.lineTo(lx - r * 0.72, ly - r * 0.7);
+    ctx.moveTo(cx + 14, meniscusY + 7); ctx.lineTo(lx - r * 0.72, ly + r * 0.7); ctx.stroke();
 
+    ctx.fillStyle = 'rgba(8,63,75,.18)'; ctx.beginPath(); ctx.arc(lx + 7, ly + 9, r + 3, 0, TAU); ctx.fill();
     ctx.save();
-    ctx.beginPath(); ctx.arc(loupeX, loupeY, loupeR, 0, Math.PI * 2);
-    ctx.fillStyle = '#ffffff'; ctx.fill(); ctx.clip();
+    ctx.beginPath(); ctx.arc(lx, ly, r, 0, TAU); ctx.fillStyle = '#fffdf6'; ctx.fill(); ctx.clip();
 
-    const left = loupeX - loupeR * 0.62, right = loupeX + loupeR * 0.3;
-    const mY = loupeY - e * PARALLAX_ML * px;   // where the meniscus bottom appears
-    const curve = loupeR * 0.2;
-    ctx.fillStyle = 'rgba(186, 230, 253, 0.75)';
-    ctx.beginPath();
-    ctx.moveTo(left, mY - curve);
-    ctx.quadraticCurveTo((left + right) / 2, mY + curve, right, mY - curve);
-    ctx.lineTo(right, loupeY + loupeR); ctx.lineTo(left, loupeY + loupeR); ctx.closePath(); ctx.fill();
-    ctx.strokeStyle = '#0369a1'; ctx.lineWidth = 2.2;
-    ctx.beginPath(); ctx.moveTo(left, mY - curve); ctx.quadraticCurveTo((left + right) / 2, mY + curve, right, mY - curve); ctx.stroke();
-    ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.moveTo(left, loupeY - loupeR); ctx.lineTo(left, loupeY + loupeR); ctx.moveTo(right, loupeY - loupeR); ctx.lineTo(right, loupeY + loupeR); ctx.stroke();
+    const left = lx - r * 0.56, right = lx + r * 0.36, mid = (left + right) / 2;
+    const mY = ly - e * PARALLAX_ML * px;   // where the meniscus bottom appears
+    const curve = r * 0.17;
+    const surface = () => { ctx.beginPath(); ctx.moveTo(left, mY - curve); ctx.quadraticCurveTo(mid, mY + curve, right, mY - curve); };
+    ctx.fillStyle = lin(ctx, left, 0, right, 0, ['#8fc9d5', '#d3eef1', '#c3e6eb', '#86c2cf']);
+    surface(); ctx.lineTo(right, ly + r); ctx.lineTo(left, ly + r); ctx.closePath(); ctx.fill();
+    // glass walls
+    ctx.fillStyle = 'rgba(70,120,130,.32)'; ctx.fillRect(left - 9, ly - r, 9, 2 * r); ctx.fillRect(right, ly - r, 9, 2 * r);
+    line(ctx, [[left - 9, ly - r], [left - 9, ly + r]], '#5d7f87', 1.4); line(ctx, [[right + 9, ly - r], [right + 9, ly + r]], '#5d7f87', 1.4);
+    line(ctx, [[right - 12, ly - r], [right - 12, ly + r]], 'rgba(255,255,255,.75)', 6);
 
-    ctx.font = '600 11px ui-monospace, monospace';
-    ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-    const m0 = Math.floor((R - 1.3) * 10), m1 = Math.ceil((R + 1.3) * 10);
-    for (let k = m0; k <= m1; k++) {
+    ctx.font = '600 23px ' + NUM_FONT; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    const k0 = Math.floor((R - 1.4) * 10), k1 = Math.ceil((R + 1.4) * 10);
+    for (let k = k0; k <= k1; k++) {
       if (k < 0 || k > 500) continue;
-      const ml = k / 10, y = yOf(ml);
-      const whole = k % 10 === 0, half = k % 5 === 0 && !whole;
-      if (whole || half) {
+      const y = yOf(k / 10), whole = k % 10 === 0, ring = k % 5 === 0;
+      if (ring) {
         // back half of the ring, seen through the liquid and glass
         const yb = y - e * 2 * PARALLAX_ML * px;
-        ctx.strokeStyle = 'rgba(51,65,85,0.35)'; ctx.lineWidth = 1;
-        ctx.beginPath(); ctx.moveTo(left, yb); ctx.lineTo(right, yb); ctx.stroke();
+        line(ctx, [[left, yb], [right, yb]], 'rgba(16,40,47,.3)', 1.6);
       }
-      ctx.strokeStyle = '#1e293b'; ctx.lineWidth = whole ? 1.6 : 1;
-      ctx.beginPath(); ctx.moveTo(left, y); ctx.lineTo(whole || half ? right : left + (right - left) * 0.35, y); ctx.stroke();
-      if (whole) { ctx.fillStyle = '#0f172a'; ctx.fillText(String(ml), right + 5, y); }
+      line(ctx, [[left, y], [ring ? right : left + (right - left) * 0.36, y]], '#10282f', whole ? 2.4 : 1.4);
+      if (whole) { ctx.fillStyle = '#10282f'; ctx.fillText(String(k / 10), right + 15, y); }
     }
+    ctx.strokeStyle = '#0a6577'; ctx.lineWidth = 3.4; surface(); ctx.stroke();
+    // line of sight from the eye to the meniscus
+    const ex = lx - r - 4, ey = ly - e * r * 0.7;
+    ctx.setLineDash([7, 5]); line(ctx, [[ex + 14, ey], [mid, mY]], Math.abs(e) < 0.03 ? '#c4126a' : 'rgba(196,18,106,.5)', 1.8); ctx.setLineDash([]);
     ctx.restore();
 
-    ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.arc(loupeX, loupeY, loupeR, 0, Math.PI * 2); ctx.stroke();
+    // rim
+    ctx.lineWidth = 9; ctx.strokeStyle = lin(ctx, lx - r, ly - r, lx + r, ly + r, ['#2b6d7b', '#083f4b']);
+    ctx.beginPath(); ctx.arc(lx, ly, r, 0, TAU); ctx.stroke();
+    ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.beginPath(); ctx.arc(lx, ly, r + 1, Math.PI * 1.05, Math.PI * 1.45); ctx.stroke();
 
-    // Eye position marker on the left rim
-    const ey = loupeY - e * loupeR * 0.7;
-    const ex = loupeX - loupeR - 2;
-    ctx.fillStyle = '#0f172a';
-    ctx.beginPath(); ctx.ellipse(ex, ey, 9, 5, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.arc(ex + 1, ey, 2.6, 0, Math.PI * 2); ctx.fill();
-
-    const label = exam ? t('loupeTitle') : iso(f2(R - e * PARALLAX_ML) + ' mL');
-    ctx.font = '700 11px ui-monospace, monospace';
-    const labelW = Math.max(92, ctx.measureText(label).width + 20);
-    ctx.fillStyle = '#0f172a';
-    ctx.beginPath(); ctx.roundRect(loupeX - labelW / 2, loupeY + loupeR - 10, labelW, 20, 10); ctx.fill();
-    ctx.fillStyle = '#38bdf8';
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText(label, loupeX, loupeY + loupeR);
+    // eye
+    ctx.fillStyle = '#fff'; ctx.strokeStyle = '#10282f'; ctx.lineWidth = 2.6;
+    ctx.beginPath(); ctx.moveTo(ex - 19, ey); ctx.quadraticCurveTo(ex, ey - 19, ex + 19, ey); ctx.quadraticCurveTo(ex, ey + 19, ex - 19, ey); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#c4126a'; ctx.beginPath(); ctx.arc(ex + 4, ey, 6.6, 0, TAU); ctx.fill();
+    ctx.fillStyle = '#10282f'; ctx.beginPath(); ctx.arc(ex + 5.5, ey, 3, 0, TAU); ctx.fill();
   }
 
+  // pH against volume, on graph paper like the lab notebook.
   function drawPlot() {
     const ctx = plotCtx;
     const W = dom.plotCanvas.clientWidth, H = dom.plotCanvas.clientHeight;
     if (!W) return;
     ctx.clearRect(0, 0, W, H);
-    const pad = { top: 14, right: 16, bottom: 36, left: 36 };
+    const pad = { top: 10, right: 12, bottom: 46, left: 42 };
     const pw = W - pad.left - pad.right, ph = H - pad.top - pad.bottom;
     const xOf = v => pad.left + (v / 50) * pw;
     const yOf = p => pad.top + (1 - p / 14) * ph;
     const exam = state.mode === 'exam';
     const p = P();
-    ctx.fillStyle = '#ffffff'; ctx.fillRect(pad.left, pad.top, pw, ph);
+    ctx.fillStyle = '#fbfefd'; ctx.fillRect(pad.left, pad.top, pw, ph);
     const ind = K.INDICATORS[p.ind];
     ctx.fillStyle = ind.band + '2e';
     ctx.fillRect(pad.left, yOf(ind.high), pw, yOf(ind.low) - yOf(ind.high));
 
-    ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1;
-    ctx.font = '11px ui-monospace, monospace'; ctx.fillStyle = '#64748b';
+    const grid = (dx, dy, color) => {
+      ctx.strokeStyle = color; ctx.lineWidth = 1; ctx.beginPath();
+      for (let v = 0; v <= 50; v += dx) { const x = Math.round(xOf(v)) + 0.5; ctx.moveTo(x, pad.top); ctx.lineTo(x, pad.top + ph); }
+      for (let v = 0; v <= 14; v += dy) { const y = Math.round(yOf(v)) + 0.5; ctx.moveTo(pad.left, y); ctx.lineTo(pad.left + pw, y); }
+      ctx.stroke();
+    };
+    grid(2, 0.5, 'rgba(13,92,107,.08)'); grid(10, 2, 'rgba(13,92,107,.24)');
+    ctx.font = '600 14px ' + NUM_FONT; ctx.fillStyle = '#46606a';
     ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
-    for (let v = 0; v <= 14; v += 2) { const y = yOf(v); ctx.beginPath(); ctx.moveTo(pad.left, y); ctx.lineTo(pad.left + pw, y); ctx.stroke(); ctx.fillText(String(v), pad.left - 6, y); }
+    for (let v = 0; v <= 14; v += 2) ctx.fillText(String(v), pad.left - 7, yOf(v));
+    ctx.save(); ctx.translate(11, pad.top + ph / 2); ctx.rotate(-Math.PI / 2); ctx.textAlign = 'center'; ctx.fillText('pH', 0, 0); ctx.restore();
     ctx.textAlign = 'center'; ctx.textBaseline = 'top';
-    for (let v = 0; v <= 50; v += 10) { const x = xOf(v); ctx.beginPath(); ctx.moveTo(x, pad.top); ctx.lineTo(x, pad.top + ph); ctx.stroke(); ctx.fillText(String(v), x, pad.top + ph + 5); }
-    ctx.fillStyle = '#475569'; ctx.font = '600 12px sans-serif';
-    ctx.fillText(t(exam ? 'axisTitre' : 'axisVol'), pad.left + pw / 2, H - 16);
+    for (let v = 0; v <= 50; v += 10) ctx.fillText(String(v), xOf(v), pad.top + ph + 6);
+    ctx.font = '600 14px ' + getComputedStyle(document.body).fontFamily;
+    ctx.fillText(t(exam ? 'axisTitre' : 'axisVol'), pad.left + pw / 2, H - 21);
 
+    ctx.lineJoin = 'round';
     if (!exam && state.showIdeal) {
-      ctx.strokeStyle = 'rgba(100,116,139,0.5)'; ctx.lineWidth = 1.6; ctx.setLineDash([5, 4]);
+      ctx.strokeStyle = 'rgba(70,96,106,.65)'; ctx.lineWidth = 1.6; ctx.setLineDash([5, 4]);
       ctx.beginPath();
       for (let v = 0; v <= 50; v += 0.25) { const y = yOf(K.pH(p.sys, p.Ca, p.Va, p.Ct, v)); v === 0 ? ctx.moveTo(xOf(v), y) : ctx.lineTo(xOf(v), y); }
       ctx.stroke(); ctx.setLineDash([]);
@@ -770,13 +872,12 @@
 
     if (state.plotHoverX !== null && !exam) {
       const hv = Math.max(0, Math.min(50, ((state.plotHoverX - pad.left) / pw) * 50));
-      ctx.strokeStyle = 'rgba(15,23,42,0.35)'; ctx.setLineDash([3, 3]);
-      ctx.beginPath(); ctx.moveTo(xOf(hv), pad.top); ctx.lineTo(xOf(hv), pad.top + ph); ctx.stroke(); ctx.setLineDash([]);
+      line(ctx, [[xOf(hv), pad.top], [xOf(hv), pad.top + ph]], 'rgba(16,40,47,.45)', 1);
       let best = null, md = 1.5;
       state.tracePoints.forEach(pt => { const d = Math.abs(pt.v - hv); if (d < md) { md = d; best = pt; } });
       dom.hoverReadout.textContent = best ? 'V: ' + f2(best.v) + ' mL | pH: ' + f2(best.ph) + ' | dpH/dV: ' + f2(best.d) : 'V: ' + f2(hv) + ' mL';
     }
-    ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1; ctx.strokeRect(pad.left, pad.top, pw, ph);
+    line(ctx, [[pad.left, pad.top], [pad.left, pad.top + ph], [pad.left + pw, pad.top + ph]], '#10282f', 1.6);
   }
 
   function drawTrace(ctx, xOf, yOf, pad, ph) {
@@ -784,15 +885,11 @@
     if (!pts.length) return;
     if (state.showDerivative) {
       let maxD = 2; pts.forEach(q => { maxD = Math.max(maxD, Math.abs(q.d)); });
-      ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 1.6; ctx.beginPath();
-      pts.forEach((q, i) => { const y = pad.top + (1 - Math.min(1, Math.abs(q.d) / maxD) * 0.9) * ph; i ? ctx.lineTo(xOf(q.v), y) : ctx.moveTo(xOf(q.v), y); });
-      ctx.stroke();
+      line(ctx, pts.map(q => [xOf(q.v), pad.top + (1 - Math.min(1, Math.abs(q.d) / maxD) * 0.9) * ph]), '#d98500', 2);
     }
-    ctx.strokeStyle = '#0284c7'; ctx.lineWidth = 2.5; ctx.beginPath();
-    pts.forEach((q, i) => { i ? ctx.lineTo(xOf(q.v), yOf(q.ph)) : ctx.moveTo(xOf(q.v), yOf(q.ph)); });
-    ctx.stroke();
-    ctx.fillStyle = '#0284c7'; ctx.beginPath(); ctx.arc(xOf(state.volumeAdded), yOf(state.displayPH), 4.5, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke();
+    line(ctx, pts.map(q => [xOf(q.v), yOf(q.ph)]), '#0d5c6b', 3);
+    ctx.fillStyle = '#c4126a'; ctx.beginPath(); ctx.arc(xOf(state.volumeAdded), yOf(state.displayPH), 6, 0, TAU); ctx.fill();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
   }
 
   // Practical Mode: only what the student recorded, with ΔpH/ΔV bars between neighbours.
@@ -805,18 +902,16 @@
         if (dv > 0) ds.push({ a: pts[i - 1].v, b: pts[i].v, d: Math.abs(pts[i].ph - pts[i - 1].ph) / dv });
       }
       const maxD = Math.max(0.5, ...ds.map(d => d.d));
-      ctx.fillStyle = 'rgba(245,158,11,0.55)';
+      ctx.fillStyle = 'rgba(217,133,0,.5)';
       ds.forEach(d => {
         const h = (d.d / maxD) * ph * 0.9;
         const x0 = xOf(d.a), x1 = Math.max(xOf(d.b), x0 + 2);
         ctx.fillRect(x0, pad.top + ph - h, x1 - x0, h);
       });
-      ctx.strokeStyle = '#0284c7'; ctx.lineWidth = 1.5; ctx.beginPath();
-      pts.forEach((q, i) => { i ? ctx.lineTo(xOf(q.v), yOf(q.ph)) : ctx.moveTo(xOf(q.v), yOf(q.ph)); });
-      ctx.stroke();
+      line(ctx, pts.map(q => [xOf(q.v), yOf(q.ph)]), '#0d5c6b', 2);
     }
-    ctx.fillStyle = '#0284c7';
-    pts.forEach(q => { ctx.beginPath(); ctx.arc(xOf(q.v), yOf(q.ph), 3.5, 0, Math.PI * 2); ctx.fill(); });
+    ctx.fillStyle = '#0d5c6b';
+    pts.forEach(q => { ctx.beginPath(); ctx.arc(xOf(q.v), yOf(q.ph), 4, 0, TAU); ctx.fill(); });
   }
 
   // ---------- loop ----------
@@ -855,7 +950,13 @@
     window.addEventListener('keydown', e => {
       if (e.code === 'Space' && !/^(INPUT|SELECT|BUTTON|TEXTAREA)$/.test(document.activeElement.tagName)) { e.preventDefault(); dispense(DROP_ML); }
     });
-    dom.rngEye.addEventListener('input', e => { state.eye = parseFloat(e.target.value); });
+    const setEye = v => { state.eye = Math.max(-1, Math.min(1, v)); if (Math.abs(state.eye) < 0.03) state.eye = 0; dom.rngEye.value = state.eye; updateReadouts(); };
+    dom.rngEye.addEventListener('input', e => setEye(parseFloat(e.target.value)));
+    // On the drawing: drag the lens to move the eye, tap the stopcock to open or close it.
+    const eyeFromPointer = e => { const b = dom.loupeHit.getBoundingClientRect(); setEye(-(e.clientY - b.top - b.height / 2) / (b.height * 0.35)); };
+    dom.loupeHit.addEventListener('pointerdown', e => { dom.loupeHit.setPointerCapture(e.pointerId); eyeFromPointer(e); });
+    dom.loupeHit.addEventListener('pointermove', e => { if (dom.loupeHit.hasPointerCapture(e.pointerId)) eyeFromPointer(e); });
+    dom.valveHit.addEventListener('click', () => setFlow(state.flowRate ? 0 : 1));
 
     dom.btnRecord.addEventListener('click', onRecord);
     dom.btnReset.addEventListener('click', () => {
@@ -865,7 +966,7 @@
     });
     dom.btnClearLedger.addEventListener('click', () => { state.exploreLedger = []; renderExploreLedger(); });
 
-    dom.chkPhMeter.addEventListener('change', e => { state.phMeterOn = e.target.checked; updateReadouts(); drawPlot(); });
+    dom.chkPhMeter.addEventListener('change', e => { state.phMeterOn = e.target.checked; updateReadouts(); resizeCanvases(); });
     dom.chkNoise.addEventListener('change', e => { state.noiseOn = e.target.checked; recompute(false); });
     dom.chkDerivative.addEventListener('change', e => { state.showDerivative = e.target.checked; drawPlot(); });
     dom.chkIdeal.addEventListener('change', e => { state.showIdeal = e.target.checked; drawPlot(); });
@@ -926,7 +1027,11 @@
       if (state.exam.pred) { const r = document.querySelector('input[name=predPH][value=' + state.exam.pred.ph + ']'); if (r) r.checked = true; dom.predVol.value = state.exam.pred.vol; }
       dom.cfgMeter.checked = state.phMeterOn;
     }
+    // The lab library links straight to one practical, e.g. /titration/#practical-oxalic
+    const link = /^#practical-(\w+)$/.exec(location.hash);
+    if (link && !saved) { state.mode = 'exam'; newUnknown(link[1]); }
     const exam = state.mode === 'exam';
+    document.body.dataset.mode = state.mode;
     ['panelExplore', 'panelExploreLedger', 'panelSpecies', 'wrapIdealCurve', 'wrapDeriv', 'wrapPhMeter', 'btnOneMl'].forEach(id => dom[id].classList.toggle('hidden', exam));
     dom.panelExam.classList.toggle('hidden', !exam);
     dom.tabExplore.classList.toggle('active', !exam);
@@ -935,6 +1040,8 @@
     recompute(true);
     renderExam();
     requestAnimationFrame(animate);
+    // The canvas numerals use the embedded font, which is ready a moment after the first paint.
+    if (document.fonts && document.fonts.load) document.fonts.load('600 14px "OL Barlow"').then(resizeCanvases, () => {});
     const hot = window.claude && window.claude.hot;
     if (hot && hot.snapshot) hot.snapshot(snapshot);
   }

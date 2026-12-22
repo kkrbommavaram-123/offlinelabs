@@ -1,0 +1,40 @@
+// Redraws the icons, the lab picture and the share picture. Needs Playwright; the site build does not.
+// Run after a build whenever the look changes: node offlinelabs-site/tools/make-images.js, then build again.
+const { chromium } = require('playwright');
+const fs = require('fs');
+const path = require('path');
+const { pathToFileURL } = require('url');
+const src = path.join(__dirname, '..', 'src'), root = path.join(__dirname, '..', '..');
+const icon = (r, s) => fs.readFileSync(path.join(__dirname, 'icon.svg'), 'utf8').replace('@R@', r).replace('@S@', s);
+
+(async () => {
+  const b = await chromium.launch();
+  fs.mkdirSync(path.join(src, 'img'), { recursive: true });
+  for (const [name, size, r, s] of [['icon-192', 192, 112, 0.9], ['icon-512', 512, 112, 0.9], ['maskable-512', 512, 0, 0.68], ['apple-touch-icon', 180, 0, 0.82], ['favicon-48', 48, 112, 1]]) {
+    const p = await b.newPage({ viewport: { width: size, height: size } });
+    await p.setContent(`<style>body{margin:0}svg{display:block}</style>${icon(r, s)}`);
+    await p.screenshot({ path: path.join(src, 'icons', name + '.png'), omitBackground: true });
+    await p.close();
+  }
+  // The lab's own bench, half a drop past the end point, without its text labels
+  const p = await b.newPage({ viewport: { width: 1290, height: 1000 }, deviceScaleFactor: 1.5 });
+  await p.goto(pathToFileURL(path.join(root, 'titration-lab', 'dist', 'titration-lab.html')).href);
+  for (let i = 0; i < 20; i++) await p.click('#btnOneMl');
+  await p.click('#btnHalfDrop');
+  await p.addStyleTag({ content: '#volChip,#systemBadge,.topbar{visibility:hidden}' });
+  await p.waitForTimeout(3000);
+  await p.locator('.bench-wrapper').screenshot({ path: path.join(src, 'img', 'titration.jpg'), type: 'jpeg', quality: 78 });
+  // Share picture: the top of the home page
+  const pub = path.join(__dirname, '..', 'public');
+  const h = await b.newPage({ viewport: { width: 1200, height: 630 } });
+  await h.route('http://site/**', r => {
+    let f = path.join(pub, new URL(r.request().url()).pathname);
+    if (f.endsWith('/')) f += 'index.html';
+    return fs.existsSync(f) ? r.fulfill({ path: f }) : r.abort();
+  });
+  await h.goto('http://site/');
+  await h.addStyleTag({ content: '.btns,.note,.again,.top nav,.top select{display:none!important}.hero{--sh:554px!important}' });
+  await h.waitForTimeout(12000);
+  await h.screenshot({ path: path.join(src, 'img', 'share.jpg'), type: 'jpeg', quality: 80 });
+  await b.close();
+})();

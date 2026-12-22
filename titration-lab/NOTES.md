@@ -20,3 +20,5 @@ Built on the uploaded file (kept in `reference/uploaded-original.html`). Build: 
 - Ideal solution (no activity coefficients), 25 °C, no CO2 from air.
 - All translations are machine-quality drafts: each needs a native-speaking chemistry teacher. Layout was checked in Chrome with Noto fonts at phone and desktop width, not on a real phone.
 - Arabic uses Western digits (0-9) and Latin units and symbols (mL, M, pH). The apparatus and graph are not mirrored.
+- The liquid in the flask is drawn as if 22 mL were added, so a 10 mL sample is deep enough to show its colour. The volume used in the chemistry is not changed.
+- The magnetic stirrer replaces swirling by hand. The white card behind the flask stands in for the white tile.

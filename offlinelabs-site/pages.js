@@ -48,7 +48,7 @@ module.exports = function pages(strings, { labels }) {
 <body>
   <header class="top"><div class="wrap">
     <a class="logo" href="/"><img src="/icons/icon-192.png" alt="" width="44" height="44" /><bdi>Offline Labs</bdi></a>
-    <nav>${nav('/young/', 'young.title')}${nav('/topics/', 'nav.topics')}${tracks.map(t => nav(trackUrl(t), 'track.' + t.id)).join('')}${nav('/about/', 'nav.about')}</nav>
+    <nav>${nav('/young/', 'young.title')}${nav('/topics/', 'nav.topics')}${nav('/tracks/', 'paths.tracks')}${nav('/about/', 'nav.about')}</nav>
     <select id="langSelect" data-i18n-label="nav.language" aria-label="${say('nav.language')}"><option>English</option></select>
   </div></header>
   <main>
@@ -69,7 +69,7 @@ ${main}
   // One topic or practical. Only a lab marked "ready" in catalog.json gets a link.
   function row(title, labId, text, action, hash = '') {
     const l = lab(labId);
-    const under = text ? el('p', text) : el('p', 'lab.' + labId);
+    const under = (text ? el('p', text) : el('p', 'lab.' + labId)) + (EN[title + '.note'] ? el('p', title + '.note', 'class="small"') : '');
     return l.ready
       ? `<li class="row on"><div>${el('h3', title)}${under}</div><a class="btn main" href="${l.url}${hash}" data-i18n="${action}">${say(action)}</a></li>`
       : `<li class="row"><div>${el('h3', title)}${under}</div>${el('span', 'status.planned', 'class="state"')}</li>`;
@@ -114,7 +114,7 @@ ${board(planned, 'labs.planned', 'labs.plannedText')}
 <section class="band"><div class="wrap">${el('h2', 'paths.title')}
   <div class="paths">
     <a class="path" href="/topics/">${el('h3', 'paths.topics')}${el('p', 'paths.topics.text')}<span class="list">${nameList(subjects.map(s => 'subject.' + s.id))}</span></a>
-    ${tracks.map(t => `<a class="path pink" href="${trackUrl(t)}">${el('h3', `track.${t.id}.title`)}${el('p', 'paths.tracks.text')}<span class="list">${el('span', `track.${t.id}.where`)}</span></a>`).join('')}
+    <a class="path pink" href="/tracks/">${el('h3', 'paths.tracks')}${el('p', 'paths.tracks.text')}<span class="list">${nameList(tracks.map(t => 'track.' + t.id))}</span></a>
     <a class="path gold" href="/young/">${el('h3', 'young.title')}${el('p', 'paths.young.text')}<span class="list">${nameList(young.map(y => 'lab.' + y.lab))}</span></a>
   </div>${el('p', 'paths.more')}
 </div></section>
@@ -140,12 +140,22 @@ ${young.filter(y => labs[y.lab].ready).map(y => feature(y.lab) + group('young.ac
 </div></section>` + board(young.map(y => y.lab).filter(id => !labs[id].ready), 'young.planned', 'labs.plannedText')
   });
 
+  // A name with a dot is a whole text key, so that boards can share text: "cbse.lens", "subject.physics"
+  const named = (id, prefix) => (id.includes('.') ? id : prefix + id);
   const track = t => page({
     title: 'title.track.' + t.id, path: trackUrl(t), desc: `track.${t.id}.lead`,
     main: head(`track.${t.id}.title`, `track.${t.id}.lead`) + '<div class="band"><div class="wrap">' +
-      t.groups.map(g => group(`track.${t.id}.${g.id}`, g.practicals.map(([id, l, practical]) =>
-        row(`${t.id}.${id}`, l, '', practical && !place(practical) ? 'btn.practical' : 'btn.openLab', practical ? place(practical) || '#practical-' + practical : '')))).join('') +
-      el('p', `track.${t.id}.source`, 'class="small"') + '</div></div>'
+      t.groups.map(g => group(named(g.id, `track.${t.id}.`), g.practicals.map(([id, l, practical]) =>
+        row(named(id, t.id + '.'), l, '', practical && !place(practical) ? 'btn.practical' : 'btn.openLab', practical ? place(practical) || '#practical-' + practical : '')))).join('') +
+      el('p', `track.${t.id}.source`, 'class="small"') + (t.check ? el('p', 'tracks.check', 'class="small"') : '') + '</div></div>'
+  });
+
+  // One tile for each file in tracks/
+  const boards = page({
+    title: 'title.tracks', path: '/tracks/', desc: 'paths.tracks.text',
+    main: head('paths.tracks', 'paths.tracks.text') + `<div class="band"><div class="wrap"><div class="paths all">
+${tracks.map(t => `<a class="path" href="${trackUrl(t)}">${el('h2', 'track.' + t.id)}<span class="list">${el('span', `track.${t.id}.where`)}</span></a>`).join('\n')}
+</div>${el('p', 'paths.more')}</div></div>`
   });
 
   const about = page({
@@ -174,7 +184,7 @@ ${el('h2', 'about.privacy')}${el('p', 'about.privacy1')}</div></div>`
     main: head('404.title', '404.text') + `<div class="band"><div class="wrap">${el('a', 'nav.home', 'class="btn main" href="/"')}</div></div>`
   });
 
-  const out = { '/': home, '/young/': kids, '/topics/': topics, '/about/': about };
+  const out = { '/': home, '/young/': kids, '/topics/': topics, '/tracks/': boards, '/about/': about };
   tracks.forEach(t => { out[trackUrl(t)] = track(t); });
   return { pages: out, notFound, readyLabs: ready.map(id => labs[id].url) };
 };

@@ -24,6 +24,8 @@ const LABS = {
     about: 'Free offline optical bench simulator in ten languages. Slide lenses, mirrors and a screen to find the sharp image, trace rays through a glass slab and a prism, and do five CBSE light practicals.' },
   microscope: { dir: 'microscope-lab', mark: 'µm',
     about: 'Free offline light microscope simulator in ten languages. Focus on ten slides, name the parts, measure cells with an eyepiece scale, and do practicals on stomata, plasmolysis, mitosis and pollen.' },
+  plants: { dir: 'plants-lab', mark: 'O₂',
+    about: 'Free offline plant biology simulator in ten languages. Measure photosynthesis with a lamp and a water plant, water uptake with a potometer, the respiration of germinating seeds, the lowest temperature for germination and the Rf of leaf pigments.' },
   pendulum: { dir: 'pendulum-lab', mark: 'T²',
     about: "Free offline pendulum simulator in ten languages. Measure the bob with vernier callipers, time its swings, find g and the length of a second's pendulum, and try the same swing on the Moon, Mars and Jupiter." },
   sound: { dir: 'sound-lab', mark: 'Hz',

@@ -28,7 +28,7 @@
       make: rnd => { const k = between(rnd, 1.2, 1.8, 2); return { k, cap: Number((k * between(rnd, 5, 8, 2)).toFixed(1)), ask: pick(rnd, [25, 50, 16]) }; },
       setup: h => bench({ d: WAYS[4], k: h.k, cap: h.cap }),
       point: o => ({ x: 1000 / (o.m * o.m), y: o.r[0] }), range: () => ({ x0: 0, x: 16, y0: 0, y: 80, xl: '1000 ÷ d²', yl: 'V (mm³)' }),
-      answers: h => [{ id: 'cap', value: h.cap, unit: 'mm³/min', digits: 1, from: L => L.y / 5 }, { id: 'near', value: Math.sqrt(1000 * h.k / h.cap), unit: 'cm', digits: 1, from: L => Math.sqrt(1000 / L.x) }], guess: () => 16, unit: 'mm³'
+      answers: h => [{ id: 'cap', value: h.cap, unit: 'mm³', digits: 1, from: L => L.y / 5 }, { id: 'near', value: Math.sqrt(1000 * h.k / h.cap), unit: 'cm', digits: 1, from: L => Math.sqrt(1000 / L.x) }], guess: () => 16, unit: 'mm³'
     },
     shoot: {
       kind: 'shoot', inputs: ['time', 'way'], need: 6, right: 1, cfg: 'grid', tol: [8, 16], read: [0.25, 2], run: 'read', line: 'start',

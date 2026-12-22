@@ -11,7 +11,8 @@
   const state = { lang: I18N.saved(STR), mode: 'explore', set: null, exploreSet: null, exam: null, curves: [] };
 
   // ---------- text ----------
-  const t = (key, vars) => I18N.text(STR, state.lang, key, vars).replace(/(\d) (?=(?:mm|cm|m|h|min|mL|kg|g|s|°C)(?![A-Za-z]))/g, '$1\u00a0').replace(/ ÷ /g, '\u00a0÷\u00a0');   // a number stays on one line with its unit, and a short division stays whole
+  const t = (key, vars) => I18N.text(STR, state.lang, key, vars).replace(/(\d) (?=(?:mm|cm|m|h|min|mL|kg|g|s|°C)(?![A-Za-z]))/g, '$1\u00a0').replace(/ ÷ /g, '\u00a0÷\u00a0').replace(/([₀-₉]) − (?=[a-z])/g, '$1\u00a0−\u00a0');   // a number stays on one line with its unit, and a short formula stays whole
+  const big = s => s.charAt(0).toLocaleUpperCase(state.lang) + s.slice(1);   // the first word of an option
   const iso = s => I18N.isolate(s, state.lang);
   const tie = s => String(s).replace(/(\d|g) (?=[°A-Za-z])/g, '$1\u00a0');   // a number stays on one line with its unit
   const ltr = s => (I18N.info(state.lang).dir === 'rtl' && s ? '\u2066' + tie(s) + '\u2069' : tie(s));   // a whole formula, kept left to right inside Arabic
@@ -124,10 +125,10 @@
   // ---------- explore panel ----------
   const COLORS = ['#0d5c6b', '#c4126a', '#b36b00', '#5a3fa0'];
   const colorOf = (v, n) => (v.kind === 'leaf' ? D.PIGMENT[v.spot] : COLORS[n]);
-  const curveName = v => ({
+  const curveName = v => big(({
     light: () => [ltr(v.d + ' cm'), t('soda.' + v.soda), t('colour.' + v.colour)], shoot: () => [t('air.' + v.air), ...(v.grease === 'none' ? [] : [t('propGrease') + ': ' + t('grease.' + v.grease)])],
     seed: () => [t('seeds.' + v.seeds), ltr(v.mass + ' g'), ltr(v.t + ' °C')], sprout: () => [ltr(v.t + ' °C'), ...(v.missing === 'none' ? [] : [t('missing.' + v.missing)])], leaf: () => [t('spot.' + v.spot)]
-  })[v.kind]().join(state.lang === 'ar' ? '، ' : ', ');
+  })[v.kind]().join(state.lang === 'ar' ? '، ' : ', '));
   function renderExplore() {
     const s = state.exploreSet;
     dom.partProps.textContent = '';
@@ -137,13 +138,13 @@
       list.forEach(([v, name]) => q.append(new Option(/^[\d.]/.test(name) ? ltr(name) : name, v))); q.value = now; q.onchange = () => f(q.value);
       dom.partProps.append(el('div', { className: 'field' }, el('label', { className: 'field-label', htmlFor: id, textContent: t(key) }), q));
     };
-    const words = (id, key, pre, list, f) => choose(id, key, list.map(v => [v, t(pre + v)]), s[f], v => change(q => { q[f] = v; })), numbers = (id, key, list, f, unit) => choose(id, key, list.map(v => [v, v + unit]), s[f], v => change(q => { q[f] = Number(v); }));
+    const words = (id, key, pre, list, f) => choose(id, key, list.map(v => [v, big(t(pre + v))]), s[f], v => change(q => { q[f] = v; })), numbers = (id, key, list, f, unit) => choose(id, key, list.map(v => [v, v + unit]), s[f], v => change(q => { q[f] = Number(v); }));
     choose('selKind', 'propKind', Object.keys(E.BENCH).map(v => [v, t('kind.' + v)]), s.kind, v => change(q => { q.kind = v; }));
     if (s.kind === 'light') { numbers('selD', 'propD', E.WAYS, 'd', ' cm'); words('selSoda', 'propSoda', 'soda.', Object.keys(K.SODA), 'soda'); words('selColour', 'propColour', 'colour.', Object.keys(K.COLOUR), 'colour'); }
     if (s.kind === 'shoot') { words('selAir', 'propAir', 'air.', Object.keys(K.AIR), 'air'); words('selGrease', 'propGrease', 'grease.', Object.keys(K.GREASE), 'grease'); }
     if (s.kind === 'seed') { words('selSeeds', 'propSeeds', 'seeds.', Object.keys(K.LIFE), 'seeds'); numbers('selMass', 'propMass', E.MASSES, 'mass', ' g'); numbers('selT', 'propT', [10, 15, 20, 25, 30], 't', ' °C'); }
     if (s.kind === 'sprout') { numbers('selT', 'propT', [5, 10, 15, 20, 25, 30], 't', ' °C'); words('selMissing', 'propMissing', 'missing.', ['none', 'water', 'air', 'light'], 'missing'); }
-    if (s.kind === 'leaf') { choose('selStrip', 'propStrip', Object.keys(K.STRIPS).map(v => [v, t('strip.' + v)]), s.strip, v => change(q => { q.strip = v; if (!K.STRIPS[v].includes(q.spot)) q.spot = K.STRIPS[v][0]; })); choose('selSpot', 'propSpot', K.STRIPS[s.strip].map(v => [v, t('spot.' + v)]), s.spot, v => { state.set.spot = v; renderExplore(); wake(); }); }
+    if (s.kind === 'leaf') { choose('selStrip', 'propStrip', Object.keys(K.STRIPS).map(v => [v, big(t('strip.' + v))]), s.strip, v => change(q => { q.strip = v; if (!K.STRIPS[v].includes(q.spot)) q.spot = K.STRIPS[v][0]; })); choose('selSpot', 'propSpot', K.STRIPS[s.strip].map(v => [v, big(t('spot.' + v))]), s.spot, v => { state.set.spot = v; renderExplore(); wake(); }); }
     dom.readouts.replaceChildren(...READ[s.kind].map(q => el('div', {}, el('span', { textContent: t(q) }), el('output', {})))); if (!exam()) updateReadouts();
     show(dom.btnClearCurves, !exam());
   }

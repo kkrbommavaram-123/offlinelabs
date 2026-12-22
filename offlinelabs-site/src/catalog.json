@@ -12,6 +12,7 @@
     "rates": { "ready": true, "url": "/rates/", "file": "/download/offlinelabs-rates.html" },
     "salt": { "ready": true, "url": "/salt/", "file": "/download/offlinelabs-salt.html" },
     "microscope": { "ready": true, "url": "/microscope/", "file": "/download/offlinelabs-microscope.html" },
+    "plants": { "ready": true, "url": "/plants/", "file": "/download/offlinelabs-plants.html" },
     "kitchen": { "ready": true, "url": "/kitchen/", "file": "/download/offlinelabs-kitchen.html" },
     "balance": { "ready": true, "url": "/balance/", "file": "/download/offlinelabs-balance.html" },
     "sky": { "ready": true, "url": "/sky/", "file": "/download/offlinelabs-sky.html" },
@@ -26,6 +27,6 @@
   "subjects": [
     { "id": "chemistry", "topics": [["acids", "titration"], ["moles", "titration"], ["ions", "salt"], ["gases", "testtube", "#practical-gas"], ["flames", "testtube", "#practical-flame"], ["speed", "rates"], ["chips", "rates", "#try-gas"], ["reactionheat", "heat", "#try-react"], ["oxidation", "redox"], ["tablets", "redox", "#practical-tablet"], ["peroxide", "redox", "#practical-peroxide"]] },
     { "id": "physics", "topics": [["electricity", "circuits"], ["light", "optics"], ["motion", "pendulum"], ["worlds", "pendulum", "#world-moon"], ["energy", "pendulum", "#practical-damping"], ["springs", "fluids"], ["floating", "fluids", "#try-float"], ["thick", "fluids", "#try-ball"], ["surface", "fluids", "#try-tube"], ["gaslaw", "fluids", "#try-gas"], ["waves", "sound"], ["pitch", "sound", "#practical-modes"], ["cooling", "heat"], ["freezing", "heat", "#practical-melt"], ["heatstore", "heat", "#practical-mix"]] },
-    { "id": "biology", "topics": [["cells", "microscope"], ["cellsize", "microscope", "#practical-size"], ["osmosis", "microscope", "#slide-rhoeo"], ["division", "microscope", "#slide-root"], ["leaves", "microscope", "#slide-leaf"], ["food", "testtube", "#practical-food"], ["enzymes", "rates", "#practical-starch"]] }
+    { "id": "biology", "topics": [["cells", "microscope"], ["cellsize", "microscope", "#practical-size"], ["osmosis", "microscope", "#slide-rhoeo"], ["division", "microscope", "#slide-root"], ["leaves", "microscope", "#slide-leaf"], ["photosynthesis", "plants"], ["transpiration", "plants", "#try-shoot"], ["seedbreath", "plants", "#try-seed"], ["sprouting", "plants", "#try-sprout"], ["pigments", "plants", "#try-leaf"], ["food", "testtube", "#practical-food"], ["enzymes", "rates", "#practical-starch"]] }
   ]
 }

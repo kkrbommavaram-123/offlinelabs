@@ -42,6 +42,13 @@ const LOG = {
     await p.click('#btnGo'); await p.waitForTimeout(300); await p.click('#btnGo'); await log(p);
     assert.strictEqual(await p.evaluate(() => { window.dispatchEvent(new Event('pagehide')); return JSON.parse(history.state).work.exam.rows.length; }), 1, 'rates: the reading was not logged');
   },
+  plants: async p => {   // the clock runs, to its end where it must, and the reading goes into the table
+    if (await p.locator('#live .bob-btn').count()) await p.locator('#live .bob-btn').last().click();
+    await p.click('#btnGo'); await p.waitForTimeout(100); await p.evaluate(() => { const s = plants.state.set; s.time = plants.K.limit(s) * (s.kind === 'light' || s.kind === 'seed' ? 1 : 0.3); }); await p.waitForTimeout(200);
+    if (await p.evaluate(() => plants.state.set.phase === 'running')) await p.click('#btnGo');
+    await log(p);
+    assert.strictEqual(await p.evaluate(() => { window.dispatchEvent(new Event('pagehide')); return JSON.parse(history.state).work.exam.rows.length; }), 1, 'plants: the reading was not logged');
+  },
   fluids: async p => {   // a value is chosen, a ball is timed if there is one, and the reading goes into the table
     await p.locator('#live .bob-btn').last().click();
     if (await p.isVisible('#btnGo')) { await p.click('#btnGo'); await p.waitForTimeout(100); await p.click('#btnGo'); await p.waitForTimeout(300); await p.click('#btnGo'); }

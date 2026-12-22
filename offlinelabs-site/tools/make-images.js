@@ -92,6 +92,15 @@ const icon = (r, s) => fs.readFileSync(path.join(__dirname, 'icon.svg'), 'utf8')
     await x.waitForTimeout(300);
     await x.locator('.bench-wrapper').screenshot({ path: path.join(src, 'img', 'rates.jpg'), type: 'jpeg', quality: 78 });
   }
+  // Living plants: the lamp near the water plant
+  {
+    const u = await b.newPage({ viewport: { width: 1290, height: 1000 }, deviceScaleFactor: 1.5 });
+    await u.goto(pathToFileURL(path.join(root, 'plants-lab', 'dist', 'plants-lab.html')).href);
+    await u.click('#btnGo'); await u.evaluate(() => { plants.state.set.time = 280; }); await u.waitForTimeout(400); await u.click('#btnGo');
+    await u.addStyleTag({ content: '.topbar,.toast{visibility:hidden}' });
+    await u.waitForTimeout(300);
+    await u.locator('.bench-wrapper').screenshot({ path: path.join(src, 'img', 'plants.jpg'), type: 'jpeg', quality: 78 });
+  }
   // Springs and fluids: a load on two springs, one below the other
   {
     const f = await b.newPage({ viewport: { width: 1290, height: 1000 }, deviceScaleFactor: 1.5 });

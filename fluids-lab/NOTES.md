@@ -13,7 +13,7 @@
 - **Block.** The upthrust is the weight of the liquid pushed aside, and depends on the volume under the surface, not on the depth. A block lighter than the liquid floats, and the balance shows zero.
 - **Ball.** Stokes' law: weight = upthrust + drag, and drag = 6πηrv. The highest Reynolds number in a practical is below 0.4, so the law holds well. The way needed to reach the steady speed is less than a millimetre and is left out.
 - **Tube.** h = 2T cos θ ÷ (ρ g r). The angle is 0 for water, soapy water, alcohol and the unknown liquid, and 140° for mercury, which goes down.
-- **Gas.** P × V stays the same at one temperature (Boyle). When it is warmed, P grows with the temperature in kelvin.
+- **Gas.** P × V stays the same at one temperature (Boyle). When it is warmed, P grows with the temperature in kelvin. P is the full pressure. Many real gauges show only what is above the pressure of the air, so the page says to add that.
 
 ## How a practical is marked
 

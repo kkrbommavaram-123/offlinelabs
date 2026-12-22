@@ -81,7 +81,7 @@
   function updateReadouts() {
     const s = state.set, w = s.phase === 'ready' ? 0 : s.time, now = tempNow(s), deg = x => x.toFixed(1) + ' °C', fall = Math.max(0, (K.temp(s, w) - K.temp(s, w + 6)) * 10), kJ = x => (x / 1000).toFixed(2) + ' kJ';
     const v = s.kind === 'cup' ? [deg(now), deg(now - s.room), fall.toFixed(1) + ' °C/min'] : s.kind === 'tube' ? [deg(now), Math.round(100 * K.tube(s, w).liquid) + '%', fall.toFixed(1) + ' °C/min']
-      : s.kind === 'mix' ? [deg(now), deg(w ? s.hot - K.potGain(s, now) / (s.mass * K.METALS[s.metal]) : s.hot), kJ(K.potGain(s, now))] : [deg(now), K.mol(s).toFixed(3) + ' mol', kJ(K.foamGain(s, now)).replace('-', '−')];
+      : s.kind === 'mix' ? [deg(now), deg(K.metalTemp(s, w)), kJ(K.potGain(s, now))] : [deg(now), K.mol(s).toFixed(3) + ' mol', kJ(K.foamGain(s, now)).replace('-', '−')];
     dom.readouts.querySelectorAll('output').forEach((o, n) => { if (o.textContent !== v[n]) o.textContent = v[n]; });
   }
 
@@ -360,7 +360,7 @@
     rows.forEach(({ a, got }) => {
       const own = a.from(line, e), top = a.from(best, e), q = t('ans.' + a.id, vars());
       if (own > 0 && top > 0) N.push(t('fbLine', { q, a: ltr(withUnit(own, a)), b: ltr(withUnit(top, a)) }));
-      if (own > 0 && Math.abs(got / own - 1) > 0.03) N.push(t('fbMath', { q, m: ltr(withUnit(own, a)) }));
+      if (own > 0 && Math.abs(got - own) > Math.max(0.03 * own, 0.501 * 10 ** -a.digits)) N.push(t('fbMath', { q, m: ltr(withUnit(own, a)) }));
     });
     N.push(t('fact.' + e.id, vars())); N.push(t(e.pred.pick === p.right ? 'fbPredYes' : 'fbPredNo', { a: '“' + t('q.' + e.id + '.' + p.right) + '”' }));
     const guess = p.guess(e.h), said = x => ltr((x + ' ' + p.unit).trim());

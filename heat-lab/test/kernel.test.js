@@ -37,3 +37,10 @@ test('reactions: 25 mL of 2 mol/L acid warm 50 g by 13.6 °C, and potassium nitr
   const cold = { kind: 'react', change: 'nitrate', n: 0.05, room: 20 }; near(K.reactEnd(cold), 20 - 0.05 * 34900 / 209, 1e-9, 'nitrate'); assert.ok(K.extreme(cold) < 12.2 && K.extreme(cold) >= K.reactEnd(cold));
   near(K.fitZero([{ x: 1, y: 2 }, { x: 2, y: 4.1 }]).m, 2.04, 1e-9, 'line through zero');
 });
+test('hot metal: it only ever cools, and ends as warm as the water', () => {
+  for (const metal of Object.keys(K.METALS)) {
+    const m = { kind: 'mix', metal, mass: 100, water: 100, hot: 100, room: 20 }; let before = K.metalTemp(m, 0); assert.strictEqual(before, 100);
+    for (let s = 5; s <= 600; s += 5) { const now = K.metalTemp(m, s); assert.ok(now < before && now >= K.mix(m, s) - 1e-9, metal + ' ' + s); before = now; }
+    assert.ok(Math.abs(before - K.mix(m, 600)) < 0.01);
+  }
+});

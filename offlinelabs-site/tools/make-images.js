@@ -39,6 +39,14 @@ const icon = (r, s) => fs.readFileSync(path.join(__dirname, 'icon.svg'), 'utf8')
   await o.addStyleTag({ content: '.topbar{visibility:hidden}' });
   await o.waitForTimeout(1500);
   await o.locator('.bench-wrapper').screenshot({ path: path.join(src, 'img', 'optics.jpg'), type: 'jpeg', quality: 78 });
+  // The microscope on dividing cells in an onion root tip
+  const m = await b.newPage({ viewport: { width: 1290, height: 1000 }, deviceScaleFactor: 1.5 });
+  await m.goto(pathToFileURL(path.join(root, 'microscope-lab', 'dist', 'microscope-lab.html')).href + '#slide-root');
+  await m.locator('.lens-btn').nth(2).click();
+  await m.click('#btnFocus');
+  await m.addStyleTag({ content: '.topbar{visibility:hidden}' });
+  await m.waitForTimeout(1500);
+  await m.locator('.bench-wrapper').screenshot({ path: path.join(src, 'img', 'microscope.jpg'), type: 'jpeg', quality: 78 });
   // Share picture: the top of the home page
   const pub = path.join(__dirname, '..', 'public');
   const h = await b.newPage({ viewport: { width: 1200, height: 630 }, reducedMotion: 'reduce' });

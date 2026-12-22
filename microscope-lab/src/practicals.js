@@ -1,0 +1,80 @@
+/* The five practicals: hidden values, slides, counting rules, graphs and answers.
+   No DOM and no text: messages are returned as keys of strings.json. */
+(function (root) {
+  const K = root.ScopeKernel || require('./kernel.js'), S = root.ScopeSlides || require('./slides.js');
+  const between = (rnd, a, b, d) => Number((a + rnd() * (b - a)).toFixed(d)), seed = rnd => 1 + Math.floor(rnd() * 90000);
+  const mean = (list, f) => list.reduce((a, r) => a + f(r), 0) / list.length;
+  const HIGH = 2, MID = 1, AREA = K.fieldArea(K.OBJECTIVES[HIGH]);   // mm² seen with the 40x lens
+  const HOURS = 24;                                                  // one whole cell cycle, as school sheets take it
+  const span = (list, step, pad) => ({ y0: Math.max(0, Math.floor((Math.min(...list) - pad) / step) * step), y: Math.ceil((Math.max(...list) + pad) / step) * step });
+  const level = (yl, empty, step, pad) => pts => Object.assign({ x0: 0, x: Math.max(5, pts.length + 1), xl: '#', yl }, span(pts.length ? pts.map(p => p.y) : empty, step, pad));
+  const sum = (rows, i) => rows.reduce((a, o) => a + o.r[i], 0);
+
+  // Order of the steps that make each slide, and the part of the drawing that each step adds
+  const PREP = {
+    micro: ['ruler', 'none', 'none', 'none'], onion: ['peel', 'stain', 'cover', 'blot'], leaf: ['peel', 'stain', 'drop', 'cover'],
+    rhoeo: ['peel', 'drop', 'wait', 'cover'], root: ['stain', 'cut', 'cover', 'press'], pollen: ['drop', 'dust', 'cover', 'wait']
+  };
+
+  /* kind: 'ruler' (two readings), 'length' (one reading) or 'count' (marks put on the picture).
+     A row is { r: what was written down, truth: what a perfect reader would write }. */
+  const PRACTICALS = {
+    size: {
+      stages: ['micro', 'onion'], need: [3, 5], right: 1, prep: ['micro', 'onion'], obj: MID,
+      kind: s => (s ? 'length' : 'ruler'), scale: true,
+      make: rnd => ({ seed: seed(rnd), cal: between(rnd, 0.93, 1.07, 3), rot: [between(rnd, -0.5, 0.5, 2), between(rnd, 0.35, 1.1, 2) * (rnd() < 0.5 ? -1 : 1)] }),
+      slide: (h, s) => S.slide(s ? 'onion' : 'micro', h.seed, { rot: h.rot[s] }),
+      line: s => (s ? 'level' : 'slope'), point: (r, s, n) => (s ? { x: n + 1, y: r[0] } : { x: r[0], y: r[1] * 10 }),
+      range: (pts, s) => (s ? level('N', [25, 35], 5, 3)(pts) : { x0: 0, x: 100, y0: 0, y: 1200, xl: 'N', yl: 'µm' }),
+      answers: (h, rows) => [
+        { id: 'cal', value: 10 * h.cal, unit: 'µm', digits: 1, from: L => L[0] && L[0].m },
+        { id: 'len', value: rows[1].length ? mean(rows[1], o => o.truth[0]) * 10 * h.cal : 300, unit: 'µm', digits: 0, from: L => L[0] && L[1] && L[0].m * L[1].c }]
+    },
+    stomata: {
+      stages: ['lower', 'upper'], need: [4, 4], right: 1, prep: ['leaf', null], obj: HIGH, kind: () => 'count', classes: ['stoma'], fields: true,
+      make: rnd => ({ seed: seed(rnd), density: [between(rnd, 65, 105, 0), between(rnd, 18, 40, 0)] }),
+      slide: (h, s) => S.slide('leaf', h.seed + s, { density: h.density[s], rot: 0.4 + s }),
+      line: () => 'level', point: (r, s, n) => ({ x: n + 1, y: r[0] }), range: level('N', [4, 14], 2, 1.5),
+      answers: (h, rows) => [0, 1].map(s => ({ id: s ? 'upper' : 'lower', value: rows[s].length ? mean(rows[s], o => o.truth[0]) / AREA : h.density[s], unit: '/mm²', digits: 0, from: L => L[s] && L[s].c / AREA }))
+    },
+    plasmolysis: {
+      stages: ['one'], need: [6], right: 1, prep: ['rhoeo'], obj: HIGH, kind: () => 'count', classes: ['plas', 'full'], least: 10, vary: 'sugar',
+      make: rnd => ({ seed: seed(rnd), sap: between(rnd, 0.24, 0.42, 2) }),
+      slide: (h, s, v) => S.slide('rhoeo', h.seed + Math.round(v.sugar * 10), { sap: h.sap, sugar: v.sugar, rot: 0.3 }),
+      line: () => 'cross', curve: true, point: r => ({ x: r[0], y: 100 * r[1] / (r[1] + r[2]) }), range: () => ({ x0: 0, x: 0.7, y0: 0, y: 100, xl: 'mol/L', yl: '%' }),
+      answers: h => [{ id: 'half', value: h.sap, unit: 'mol/L', digits: 2, from: L => L[0] && L[0].x }, { id: 'psi', value: -K.waterPotential(h.sap), unit: 'MPa', digits: 2, from: L => L[0] && -K.waterPotential(L[0].x) }]
+    },
+    mitosis: {
+      stages: ['one'], need: [2], right: 0, prep: ['root'], obj: HIGH, kind: () => 'count', classes: S.PHASES, least: 25,
+      make: rnd => { const d = between(rnd, 0.2, 0.32, 3), q = [0.48, 0.2, 0.14, 0.18].map(x => x * (0.85 + 0.3 * rnd())), t = q.reduce((a, b) => a + b, 0); return { seed: seed(rnd), mix: [1 - d, ...q.map(x => d * x / t)] }; },
+      slide: h => S.slide('root', h.seed, { mix: h.mix, rot: 0.5 }),
+      line: () => 'bars', point: null,
+      points: rows => { const n = S.PHASES.map((_, i) => sum(rows, i)), all = n.reduce((a, b) => a + b, 0) || 1; return n.map((v, i) => ({ x: i + 1, y: 100 * v / all })); },
+      range: () => ({ x0: 0.4, x: 5.6, y0: 0, y: 100, xl: '', yl: '%' }),
+      answers: (h, rows) => {
+        const all = rows[0].flatMap(o => o.states), n = i => all.filter(q => q === i).length, share = i => (all.length ? n(i) / all.length : h.mix[i]);
+        return [{ id: 'index', value: 100 * (1 - share(0)), unit: '%', digits: 1, from: L => L[0] && 100 - L[0].bars[0] }, { id: 'pro', value: HOURS * share(1), unit: 'h', digits: 1, from: L => L[0] && HOURS * L[0].bars[1] / 100 }];
+      }
+    },
+    pollen: {
+      stages: ['one'], need: [5], right: 2, prep: ['pollen'], obj: MID, kind: () => 'length', scale: true, vary: 't',
+      make: rnd => ({ seed: seed(rnd), rate: between(rnd, 3, 6, 2) }),
+      slide: (h, s, v) => S.slide('pollen', h.seed, { rate: h.rate, t: v.t }),
+      line: () => 'slope', point: r => ({ x: r[0], y: r[1] * 10 }), range: () => ({ x0: 0, x: 120, y0: 0, y: 900, xl: 'min', yl: 'µm' }),
+      answers: (h, rows) => [{ id: 'rate', value: rows[0].length > 1 ? K.fit(rows[0].map(o => ({ x: o.r[0], y: o.truth[1] * 10 }))).m : h.rate, unit: 'µm/min', digits: 1, from: L => L[0] && L[0].m }]
+    }
+  };
+  const points = (p, rows, s) => (p.points ? p.points(rows) : rows.map((o, n) => p.point(o.r, s, n)));
+
+  // The best line a careful student could draw through the points
+  function best(p, s, pts) {
+    const kind = p.line(s);
+    if (kind === 'slope') return K.fit(pts);
+    if (kind === 'level') return { m: 0, c: mean(pts, q => q.y) };
+    if (kind === 'cross') return { x: K.crossing(pts, 50) };
+    return { bars: pts.map(q => q.y) };
+  }
+  const api = { PRACTICALS, PREP, AREA, HOURS, points, best };
+  root.ScopePracticals = api;
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+})(typeof window !== 'undefined' ? window : globalThis);

@@ -74,6 +74,7 @@ ${main}
       ? `<li class="row on"><div>${el('h3', title)}${under}</div><a class="btn main" href="${l.url}${hash}" data-i18n="${action}">${say(action)}</a></li>`
       : `<li class="row"><div>${el('h3', title)}${under}</div>${el('span', 'status.planned', 'class="state"')}</li>`;
   }
+  const place = where => (where[0] === '#' ? where : '');   // "#slide-leaf" opens the lab at that place, "stomata" opens a practical
   const group = (heading, rows) => `<section class="group">${el('h2', heading)}<ol class="rows">${rows.join('')}</ol></section>`;
 
   function scene() {
@@ -122,7 +123,7 @@ ${main}
   const topics = page({
     title: 'title.topics', path: '/topics/', desc: 'topics.lead',
     main: head('topics.title', 'topics.lead') + '<div class="band"><div class="wrap">' +
-      subjects.map(s => group('subject.' + s.id, s.topics.map(([id, l]) => row('topic.' + id, l, `topic.${id}.text`, 'btn.openLab')))).join('') +
+      subjects.map(s => group('subject.' + s.id, s.topics.map(([id, l, hash]) => row('topic.' + id, l, `topic.${id}.text`, 'btn.openLab', hash)))).join('') +
       '</div></div>'
   });
 
@@ -130,7 +131,7 @@ ${main}
     title: 'title.track.' + t.id, path: trackUrl(t), desc: `track.${t.id}.lead`,
     main: head(`track.${t.id}.title`, `track.${t.id}.lead`) + '<div class="band"><div class="wrap">' +
       t.groups.map(g => group(`track.${t.id}.${g.id}`, g.practicals.map(([id, l, practical]) =>
-        row(`${t.id}.${id}`, l, '', practical ? 'btn.practical' : 'btn.openLab', practical ? '#practical-' + practical : '')))).join('') +
+        row(`${t.id}.${id}`, l, '', practical && !place(practical) ? 'btn.practical' : 'btn.openLab', practical ? place(practical) || '#practical-' + practical : '')))).join('') +
       el('p', `track.${t.id}.source`, 'class="small"') + '</div></div>'
   });
 
@@ -140,6 +141,7 @@ ${main}
 ${el('h2', 'about.how')}<ul>${['about.how1', 'about.how2', 'about.how3'].map(k => el('li', k)).join('')}</ul>
 ${el('h2', 'about.circuits')}<ul>${['about.circuits1', 'about.circuits2', 'about.circuits3'].map(k => el('li', k)).join('')}</ul>
 ${el('h2', 'about.optics')}<ul>${['about.optics1', 'about.optics2', 'about.optics3'].map(k => el('li', k)).join('')}</ul>
+${el('h2', 'about.microscope')}<ul>${['about.microscope1', 'about.microscope2', 'about.microscope3'].map(k => el('li', k)).join('')}</ul>
 ${el('h2', 'about.limits')}${el('p', 'about.limits1')}${el('p', 'about.limits2')}
 ${el('h2', 'about.privacy')}${el('p', 'about.privacy1')}</div></div>`
   });

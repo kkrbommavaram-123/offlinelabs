@@ -98,6 +98,13 @@ const icon = (r, s) => fs.readFileSync(path.join(__dirname, 'icon.svg'), 'utf8')
   await s.waitForTimeout(500);
   await s.addStyleTag({ content: '.topbar,.toast,#live{visibility:hidden}.bench-wrapper{position:relative!important;border-radius:0!important}.bench-wrapper *{border-radius:0!important}' });
   await s.locator('.bench-wrapper').screenshot({ path: path.join(src, 'img', 'balance.jpg'), type: 'jpeg', quality: 78 });
+  // The sky lab with the globe in June
+  const y = await b.newPage({ viewport: { width: 1290, height: 1000 }, deviceScaleFactor: 1.5, reducedMotion: 'reduce' });
+  await y.goto(pathToFileURL(path.join(root, 'sky-lab', 'dist', 'sky-lab.html')).href + '#try-tilt');
+  await y.locator('#live input[type=range]').first().evaluate(e => { e.value = 14; e.dispatchEvent(new Event('input')); });
+  await y.waitForTimeout(500);
+  await y.addStyleTag({ content: '.topbar,.toast,#live{visibility:hidden}.bench-wrapper{position:relative!important;border-radius:0!important}.bench-wrapper *{border-radius:0!important}' });
+  await y.locator('.bench-wrapper').screenshot({ path: path.join(src, 'img', 'sky.jpg'), type: 'jpeg', quality: 78 });
   // Share picture: the top of the home page
   const pub = path.join(__dirname, '..', 'public');
   const h = await b.newPage({ viewport: { width: 1200, height: 630 }, reducedMotion: 'reduce' });

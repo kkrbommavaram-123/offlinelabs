@@ -12,8 +12,8 @@ test('the words of the sheet are in every language', () => {
   for (const code in TEXT) assert(TEXT[code].length === WORDS.length && TEXT[code].every(s => s.trim()), code);
 });
 
-test('the eight exam-level labs use the shared sheet', () => {
-  assert.deepEqual(labs, ['circuit', 'microscope', 'optics', 'pendulum', 'redox', 'salt', 'sound', 'titration'].map(x => x + '-lab'));
+test('the exam-level labs use the shared sheet', () => {
+  assert.deepEqual(labs, ['circuit', 'electro', 'fluids', 'heat', 'microscope', 'optics', 'pendulum', 'plants', 'rates', 'redox', 'salt', 'sound', 'testtube', 'titration'].map(x => x + '-lab'));
 });
 
 for (const lab of labs) test(lab + ': apparatus, precautions and five questions in every language', () => {

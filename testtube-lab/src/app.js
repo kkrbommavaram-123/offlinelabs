@@ -12,6 +12,7 @@
 
   // ---------- text ----------
   const t = (key, vars) => I18N.text(STR, state.lang, key, vars);
+  const showSheet = window.OfflineSheet.start({ t: (key, vars) => t(key, vars), data: () => sheetData() });
   function toast(msg) { dom.toast.textContent = msg; dom.toast.classList.add('show'); clearTimeout(toast.timer); toast.timer = setTimeout(() => dom.toast.classList.remove('show'), 3000); }
   function el(tag, props, ...kids) { const e = Object.assign(document.createElement(tag), props); e.append(...kids.filter(k => k != null)); return e; }
   const ltr = x => (I18N.info(state.lang).dir === 'rtl' && x ? '\u2066' + x + '\u2069' : x);   // a whole formula, kept left to right inside Arabic
@@ -414,6 +415,7 @@
     })))));
     else dom.answers.replaceChildren(...Object.keys(e.h).flatMap(u => p.ask.map(a => { const id = 'ans-' + u + a; return el('div', { className: 'field' }, el('label', { className: 'field-label', htmlFor: id, textContent: many ? whose(u) : t('ans.' + a) }), select(id, p.list[a].map(x => [x, a === 'g' ? gasName(x) : ionName(x)]), e.answers[u + a], v => { e.answers[u + a] = v; })); })));
     show(dom.examFeedback, !!e.result); show(dom.afterSubmit, !!e.result); if (e.result) renderFeedback();
+    showSheet(e.result ? e.id : null);
   }
   const whose = u => t({ gas: 'ansGas', food: 'ansFood' }[prac().kind] || 'ansIon', { u });
   function foodLine(x) {   // one sample: what is in it, what was missed or added, and what the notes do not prove
@@ -440,6 +442,18 @@
   function renderFeedback() {
     const v = verdicts(), box = dom.examFeedback; box.className = 'feedback-box ' + v.kind;
     box.replaceChildren(el('p', { textContent: v.head, style: 'font-weight:600;margin-bottom:10px' }), ...v.lines.map(x => el('div', { className: 'verdict' }, el('b', { textContent: x.title }), ...x.out.map(o => el('span', { textContent: o })), x.eq ? el('span', { className: 'num', textContent: x.eq }) : null)), el('ul', {}, ...v.notes.map(n => el('li', { textContent: n }))));
+  }
+  // The finished practical for the printed sheet (shared/sheet.js)
+  function sheetData() {
+    const e = state.exam, p = prac(), many = Object.keys(e.h).length > 1, { marks } = E.mark(Object.assign({}, e, { answers: e.result })), heads = [...dom.examHead.querySelectorAll('th')].map(x => x.textContent);
+    const name = x => (x.part === 'g' ? gasName : ionName), parts = f => list(f.length ? f.map(q => t('n.' + q.test)) : [t('n.nothing')]);
+    return {
+      id: e.id, title: t('p.' + e.id), aim: t('aim.' + e.id), graphs: [],
+      tables: [{ heads, rows: e.rows.map((x, i) => [i + 1, ...(many ? [x.u] : []), didText(x.acts), say(x.say)]) }],
+      calc: p.kind === 'flame' ? [] : [...new Set(marks.map(x => x.part && ltr((x.part === 'g' ? E.GAS_EQUATION : E.EQUATION)[x.truth])).filter(Boolean))],
+      results: marks.map(x => (x.sheet ? [[whose(x.u), parts(x.sheet.filter(q => q.got))], [t('fbTrue'), t('fd.' + x.food) + ': ' + parts(x.sheet.filter(q => q.truth))]]
+        : [[many ? whose(x.u) : t('ans.' + x.part), name(x)(x.got)], [t('fbTrue'), name(x)(x.truth)]]))
+    };
   }
   function labSheet() {
     const e = state.exam, v = verdicts(), out = [t('p.' + e.id), t('aim.' + e.id), ''];

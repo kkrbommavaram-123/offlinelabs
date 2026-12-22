@@ -31,6 +31,7 @@ for (const id in PRACTICALS) {
   [0, 1, 2].forEach(n => used.push('q.' + id + '.' + n));
   used.push('cfg.' + p.cfg, 'lbl.' + p.cfg);
   p.answers(p.make(Math.random)).forEach(a => used.push('ans.' + a.id));
+  used.push(...require('../../shared/sheet.js').keys(id));   // the printable sheet
 }
 for (const kind of Object.keys(BENCH)) ['kind.', 'hint.', 'real.', 'plot.free.', ...(kind === 'cell' ? [] : ['go.'])].forEach(k => used.push(k + kind));
 for (const id in PRACTICALS) if (PRACTICALS[id].list) used.push('do.' + id);

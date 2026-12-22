@@ -12,6 +12,7 @@
 
   // ---------- text ----------
   const t = (key, vars) => I18N.text(STR, state.lang, key, vars).replace(/(\d) (?=(?:mm|cm|min|mL|mol|mV|kg|°C|g|s|V|A|C|L)(?![A-Za-z]))/g, '$1\u00a0').replace(/ ÷ /g, '\u00a0÷\u00a0').replace(/([₀-₉]) − (?=[A-Za-z])/g, '$1\u00a0−\u00a0');   // a number stays on one line with its unit, and a short formula stays whole
+  const showSheet = window.OfflineSheet.start({ t: (key, vars) => t(key, vars), data: () => sheetData() });
   const big = s => s.charAt(0).toLocaleUpperCase(state.lang) + s.slice(1);   // the first word of an option
   const iso = s => I18N.isolate(s, state.lang);
   const tie = s => String(s).replace(/(\d|g) (?=[°A-Za-z])/g, '$1\u00a0');   // a number stays on one line with its unit
@@ -348,6 +349,7 @@
     });
     show(dom.examFeedback, !!e.result); show(dom.afterSubmit, !!e.result);
     if (e.result) renderFeedback();
+    showSheet(e.result ? e.id : null);
   }
 
   // ---------- marking ----------
@@ -391,6 +393,16 @@
     });
     if (ok) box.append(el('div', { textContent: t('fbGood', { n: good }) }));
     box.append(el('ul', {}, ...r.notes.map(n => el('li', { textContent: n }))));
+  }
+  // The finished practical for the printed sheet (shared/sheet.js)
+  function sheetData() {
+    const e = state.exam, T = table(e.id);
+    return {
+      id: e.id, title: t('p.' + e.id), aim: t('aim.' + e.id, vars()),
+      tables: [{ heads: ['#', ...T.heads], rows: e.rows.map((o, i) => [i + 1, ...T.row(o)]) }],
+      graphs: [dom.plotCanvas.toDataURL()], calc: [dom.lineInfo.textContent, dom.calcText.textContent],
+      results: analyse().rows.map(({ a, got, err }) => [[t('ans.' + a.id, vars()), ltr(withUnit(got, a))], [t('fbTrue'), ltr(withUnit(a.value, a))], [t('fbErr'), ltr(err.toFixed(1) + '%')]])
+    };
   }
   function labSheet() {
     const e = state.exam, r = analyse(), T = table(e.id), out = [t('p.' + e.id), t('aim.' + e.id, vars()), '', T.heads.join('\t')];

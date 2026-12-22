@@ -30,6 +30,7 @@ for (const id in PRACTICALS) {
   [0, 1, 2].forEach(n => used.push('q.' + id + '.' + n));
   used.push('cfg.' + p.cfg, 'lbl.' + p.cfg);
   p.answers(p.make(Math.random)).forEach(a => used.push('ans.' + a.id));
+  used.push(...require('../../shared/sheet.js').keys(id));   // the printable sheet
 }
 for (const kind of ['cup', 'tube', 'mix', 'react']) ['kind.', 'go.', 'hint.', 'real.'].forEach(k => used.push(k + kind));
 PURE.forEach(v => used.push('s.' + v)); METALS.forEach(v => used.push('m.' + v));

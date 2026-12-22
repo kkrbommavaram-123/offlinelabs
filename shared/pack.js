@@ -1,5 +1,6 @@
 // Packs the text of a lab so that ten languages fit in one small file. Source text stays in src/strings.json.
-// A language becomes { a: its letters, n: its length, s: the packed text }. English is left readable.
+// A language becomes { a: its letters, n: its length, s: the packed text }. English is left readable,
+// except in a lab with no room to spare: pack(strings, true) packs English and the keys as well, about 12 KB less.
 // Packing: the lines in the order of the English keys, one byte a letter, squeezed by zlib, written in 85 plain characters.
 // Unpacking uses no browser feature newer than typed arrays, so it also works on old phones, and a language is
 // unpacked only when somebody chooses it.
@@ -7,11 +8,12 @@
   let CODES = '';
   for (let i = 35; i < 127 && CODES.length < 85; i++) if (!'<&\\'.includes(String.fromCharCode(i))) CODES += String.fromCharCode(i);
 
-  function pack(strings) {
-    const zlib = require('zlib'), keys = Object.keys(strings.en), out = { en: strings.en, packed: {} };
-    for (const code in strings) {
-      if (code === 'en') continue;
-      const all = keys.map(k => strings[code][k]).join('\n'), count = {};
+  function pack(strings, tight) {
+    const zlib = require('zlib'), keys = Object.keys(strings.en), out = { en: tight ? undefined : strings.en, packed: {} };
+    const texts = Object.assign(tight ? { '': Object.fromEntries(keys.map(k => [k, k])) } : {}, strings);   // the keys are packed under the name ''
+    for (const code in texts) {
+      if (code === 'en' && !tight) continue;
+      const all = keys.map(k => texts[code][k]).join('\n'), count = {};
       if (all.split('\n').length !== keys.length) throw new Error('pack: a line break in ' + code);
       for (const c of all.split('')) if (!/[\ud800-\udfff]/.test(c)) count[c] = (count[c] || 0) + 1;
       const a = Object.keys(count).sort((x, y) => count[y] - count[x]).slice(0, 255);
@@ -102,14 +104,14 @@
   }
 
   function unpack(data) {
-    const keys = Object.keys(data.en), out = { en: data.en };
-    const open = code => {
-      const { a, n, s } = data.packed[code], b = inflate(toBytes(s), n), text = [], table = {};
+    const lines = code => {
+      const { a, n, s } = data.packed[code], b = inflate(toBytes(s), n), text = [];
       for (let i = 0; i < n; i++) text.push(b[i] ? a[b[i] - 1] : String.fromCharCode(b[++i] << 8 | b[++i]));
-      text.join('').split('\n').forEach((line, i) => { table[keys[i]] = line; });
-      return table;
+      return text.join('').split('\n');
     };
-    Object.keys(data.packed).forEach(code => {
+    const keys = data.en ? Object.keys(data.en) : lines(''), out = data.en ? { en: data.en } : {};
+    const open = code => { const table = {}; lines(code).forEach((line, i) => { table[keys[i]] = line; }); return table; };
+    Object.keys(data.packed).filter(code => code).forEach(code => {
       let table;
       Object.defineProperty(out, code, { enumerable: true, get: () => table || (table = open(code)) });
     });

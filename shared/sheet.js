@@ -71,7 +71,7 @@
         part('apparatus', el('p', '', d.apparatus || lab.t('app.' + d.id))),
         graph && d.graphs.length < 2 ? el('div', 'pair', obs, graph) : obs,
         d.graphs.length > 1 ? graph : null,
-        part('calc', ...lines(d.calc)),
+        d.calc.length ? part('calc', ...lines(d.calc)) : null,   // tests on foods and flames have nothing to work out
         part('result', ...d.results.map(line => el('dl', '', ...line.map(([k, v]) => el('div', '', el('dt', '', k), el('dd', '', v)))))),
         part('care', el('ol', '', ...(d.care || lab.t('care.' + d.id)).split('|').map(s => el('li', '', s.trim())))),
         part('viva', el('ol', 'ask', ...ask(d.id).map(([q, a]) => el('li', '', q, answers ? el('p', 'answer', a) : null)))),

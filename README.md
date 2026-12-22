@@ -25,6 +25,9 @@ Free science lab simulators for schools without labs or internet. Live at https:
 - `shared/i18n.js`: the language list, text direction and default language (English), used by the labs and the website. All text is in the `src/strings.json` of each lab and of `offlinelabs-site/`.
 - `shared/noscript.html`: the message shown when a lab file is opened in an app that cannot run scripts, such as Android's built-in HTML viewer. Each lab's build adds it; a new language needs a line here too.
 - `offlinelabs-site/`: the offlinelabs.org website (landing page, about page, offline caching, download file). `node offlinelabs-site/build.js` builds everything into `offlinelabs-site/public/`. Hosting steps: `offlinelabs-site/DEPLOY.md`.
+- `offlinelabs-site/bundle/`: the packages for places without internet, made by the same build from every lab that is `ready`: all labs in one ZIP, a Kiwix file and a Kolibri channel. `offlinelabs-site/SCHOOL-SERVERS.md` tells how to publish them.
+
+The code is under the MIT licence (`LICENSE`). Text, pictures and translations are under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), with credit to Offline Labs.
 
 No dependencies: only Node.js 18 or newer is needed to build.
 

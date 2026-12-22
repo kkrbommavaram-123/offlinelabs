@@ -15,7 +15,8 @@
   }
 
   // Cache the whole site for offline use (only works over https or localhost).
-  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+  // The Kiwix copy has no manifest and no sw.js.
+  if (document.querySelector('link[rel="manifest"]') && 'serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
     window.addEventListener('load', function () { navigator.serviceWorker.register('/sw.js').catch(function () {}); });
   }
 

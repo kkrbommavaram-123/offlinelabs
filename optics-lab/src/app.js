@@ -650,6 +650,26 @@
     again() { newExam(state.exam.id); everything(); toast(t('toastNew')); }
   });
   if (wanted && !opened) setMode('exam', wanted);
+
+  // ---------- Discover: puzzles for ages 9 to 14 (shared/discover.js) ----------
+  function openSet(s) { state.set = state.exploreSet = s; state.close = false; everything(); }
+  // How far the screen is from the sharpest place, as a share of the distance. Null when no picture can form on a screen.
+  const missed = () => { const at = sharpAt(state.set); return at > 0 && at < 2000 ? Math.abs(D.distances(state.set).v - at) / at : null; };
+  const BOARD = '#hint, #knobB, #live > :not(:first-child)';
+  const PUZZLES = [
+    { id: 'big', set: () => openSet(E.bench({ f: 12, pos: { obj: 0, opt: 38, scr: 62 } })), check() {
+      const s = state.set, off = missed(), v = D.distances(s).v;
+      return off == null ? 'd.big.near' : off > 0.04 ? 'd.big.blur' : v / D.distances(s).u < 1.1 ? 'd.big.small' : null;
+    } },
+    { id: 'strong', mix: [9, 14, 21], hide: '#raysToggle', set: f => openSet(E.bench({ far: true, f, pos: { obj: 0, opt: 25, scr: 60 } })), tested: () => missed() < 0.05 },
+    { id: 'straight', hide: BOARD, set: () => openSet(E.board({ i: 50, arm: 0 })), check: () => (state.set.i > 1 ? 'd.straight.bends' : null) },
+    { id: 'rainbow', hide: BOARD, set: () => openSet(E.board({ shape: 'prism', glass: 'flint', i: 8, arm: 0, at: 'd', light: 'white' })), check: () => (plan.spots.length < 7 ? 'd.rainbow.trapped' : null) }
+  ];
+  window.OfflineDiscover.start({
+    name: 'optics', t, safe: true, puzzles: PUZZLES, hide: '#panelParts, #panelPlot, #panelLedger, #readouts, #btnRecord',
+    explore: () => { if (exam()) setMode('explore'); }, pack: () => state.set, open: openSet
+  });
+
   new ResizeObserver(resize).observe(dom.bench);
   new ResizeObserver(() => drawPlot()).observe(dom.panelPlot);
   if (document.fonts && document.fonts.load) document.fonts.load('600 14px "OL Barlow"').then(resize, () => {});

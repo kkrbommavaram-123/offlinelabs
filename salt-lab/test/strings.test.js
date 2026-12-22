@@ -44,5 +44,6 @@ const used = () => {
 test('every key used by the page and the marking exists, and no text is left over', () => {
   const keys = used();
   keys.forEach(k => assert.ok(k in S.en, k + ' has no text'));
-  Object.keys(S.en).forEach(k => assert.ok(keys.has(k), k + ' is never used'));
+  // the texts of Discover, d.*, are checked in shared/test/discover.test.js
+  Object.keys(S.en).filter(k => !k.startsWith('d.')).forEach(k => assert.ok(keys.has(k), k + ' is never used'));
 });

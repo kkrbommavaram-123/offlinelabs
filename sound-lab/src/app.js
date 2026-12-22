@@ -579,6 +579,25 @@
     again() { newExam(state.exam.id); everything(); toast(t('toastNew')); }
   });
   if (wanted && !opened) setMode('exam', wanted);
+
+  // ---------- Discover: puzzles for ages 9 to 14 (shared/discover.js) ----------
+  function openTube(s) { state.set = state.exploreSet = s; state.graph = 'loud'; ring = 0; roomFor = ''; newTrace(s.source === 'speaker' ? 'f' : 'level'); everything(); }
+  // The number of the loud place that the water stands at, or 0
+  const loudPlace = () => [1, 2, 3].find(n => Math.abs(K.place(system(), state.set.f, n) * 100 - state.set.level) <= 0.6) || 0;
+  const PUZZLES = [
+    { id: 'loud', set: () => openTube(E.stand({ level: 4, view: 'air' })), check: () => (loudPlace() ? null : 'd.quiet') },
+    { id: 'second', set: () => openTube(E.stand({ level: 10, view: 'air' })), check: () => ['d.quiet', 'd.second.first', null, 'd.second.third'][loudPlace()] },
+    { id: 'high', mix: [512, 384, 288], set: f => openTube(E.stand({ f, unknown: true, level: 5, view: 'air' })), tested: () => ring > 0 && loudPlace() === 1 },
+    { id: 'lowest', set: () => openTube(E.stand({ source: 'speaker', f: 100, level: 35, view: 'air' })), check() {
+      const s = state.set, off = n => Math.abs(K.note(system(), s.level / 100, n) - s.f);
+      return off(1) <= 5 ? null : [2, 3, 4, 5].some(n => off(n) <= 8) ? 'd.lowest.higher' : 'd.lowest.quiet';
+    } }
+  ];
+  window.OfflineDiscover.start({
+    name: 'sound', t, puzzles: PUZZLES, hide: '#panelParts, #panelLedger, #plotTabs, #readouts, #btnRecord, .bobs',
+    explore: () => { if (exam()) setMode('explore'); }, pack: () => state.set, open: openTube
+  });
+
   new ResizeObserver(resize).observe(dom.bench);
   new ResizeObserver(() => drawPlot()).observe(dom.panelPlot);
   if (document.fonts && document.fonts.load) document.fonts.load('600 14px "OL Barlow"').then(resize, () => {});

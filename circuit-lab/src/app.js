@@ -1038,6 +1038,34 @@
     again() { newExam(state.exam.id); everything(); toast(t('toastNew')); }
   });
   if (wanted && !opened) setMode('exam', wanted);
+
+  // ---------- Discover: puzzles for ages 9 to 14 (shared/discover.js) ----------
+  function openBench(b) {
+    state.bench = state.exploreBench = b; state.chosen = null; state.pending = null;
+    if (state.zoom) toggleZoom();
+    everything();
+  }
+  const twoLamps = wires => ({ parts: { cell: make('cell', 0), key: make('key', 1, { on: true }), L1: make('lamp', 3, { name: 'A' }), L2: make('lamp', 4, { name: 'B' }) }, meters: ['A3', 'V3'], wires });
+  function lampPuzzle(enough) {   // null when solved, otherwise what to say
+    const [a, b] = ['L1', 'L2'].map(id => (state.bench.parts[id] ? glowOf(id) : 0));
+    if (a < 0.1 && b < 0.1) return 'd.dark';
+    return a < 0.1 || b < 0.1 ? 'd.twin.one' : Math.abs(a - b) > 0.06 ? 'd.twin.uneven' : Math.min(a, b) < enough ? 'd.full.dim' : null;
+  }
+  const PUZZLES = [
+    { id: 'twin', set: () => openBench(twoLamps([['cell.+', 'key.a'], ['key.b', 'm0.+'], ['m0.-', 'L1.a'], ['L1.b', 'cell.-'], ['m1.+', 'L1.a'], ['m1.-', 'L1.b']])), check: () => lampPuzzle(0) },
+    { id: 'full', set: () => openBench(twoLamps(PRESETS.lampsSeries().wires)), check: () => lampPuzzle(0.9) },
+    { id: 'oneway', check() { const q = state.bench.parts.D; return !q || q.blown ? 'd.oneway.burnt' : glowOf('D') > 0.3 ? null : 'd.oneway.dark'; },
+      set: () => openBench({ parts: { cell: make('cell', 0), key: make('key', 1, { on: true }), R: make('resistor', 3, { ohm: 100 }), D: make('led', 4) }, meters: ['mA30', 'V3'],
+        wires: [['cell.+', 'key.a'], ['key.b', 'R.a'], ['R.b', 'D.k'], ['D.a', 'm0.+'], ['m0.-', 'cell.-']] }) },
+    { id: 'path', mix: [8, 15, 30], tested: () => result.amps.R > 0.01,
+      set: (ohm, name) => openBench({ parts: { cell: make('cell', 0), key: make('key', 1), R: make('resistor', 4, { ohm, shown: false, name }) }, meters: ['A06', 'V3'],
+        wires: [['cell.+', 'key.a'], ['key.b', 'm0.+'], ['m0.-', 'R.a'], ['R.b', 'cell.-'], ['m1.+', 'R.a'], ['m1.-', 'R.b']] }) }
+  ];
+  window.OfflineDiscover.start({
+    name: 'circuits', t, safe: true, puzzles: PUZZLES, hide: '#panelParts, #panelPlot, #panelLedger, #readouts, #btnRecord',
+    explore: () => { if (exam()) setMode('explore'); }, pack: () => state.bench, open: openBench
+  });
+
   new ResizeObserver(resize).observe(dom.bench);
   new ResizeObserver(() => { drawPlot(); drawGauge(); }).observe(dom.panelPlot);
   if (document.fonts && document.fonts.load) document.fonts.load('600 14px "OL Barlow"').then(resize, () => {});

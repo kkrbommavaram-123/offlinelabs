@@ -104,7 +104,10 @@ fs.writeFileSync(path.join(out, '_headers'), headers);
 
 // Language list + site text in one file, loaded in <head> by every page
 const strings = JSON.parse(fs.readFileSync(path.join(src, 'strings.json'), 'utf8'));
+const labLanguages = Object.fromEntries(ready.map(id => [id, JSON.parse(fs.readFileSync(labPath(id, 'src', 'strings.json'), 'utf8'))]));
 for (const code in strings) for (const id of ready) strings[code][`lab.${id}.facts`] = strings[code][`lab.${id}.facts`].replace('{size}', sizes[id]);
+// One Discover puzzle of each exam-level lab is shown on /young/, in the lab's own words
+for (const code in strings) for (const [id, first] of JSON.parse(fs.readFileSync(path.join(src, 'catalog.json'), 'utf8')).puzzles) strings[code]['puzzle.' + id] = labLanguages[id][code][`d.${first}.task`];
 fs.writeFileSync(path.join(out, 'i18n.js'),
   fs.readFileSync(path.join(here, '..', 'shared', 'i18n.js'), 'utf8') + 'window.SITE_STRINGS = ' + JSON.stringify(strings) + ';\n');
 
@@ -114,7 +117,6 @@ fs.cpSync(path.join(here, '..', 'shared', 'fonts'), path.join(out, 'fonts'), { r
 
 // Pages, from pages.js + catalog.json + tracks/*.json
 const { LANGS } = require('../shared/i18n.js');
-const labLanguages = Object.fromEntries(ready.map(id => [id, JSON.parse(fs.readFileSync(labPath(id, 'src', 'strings.json'), 'utf8'))]));
 const site = require('./pages.js')(strings, {
   labels: id => LANGS.filter(l => labLanguages[id][l.code]).map(l => `<bdi lang="${l.code}">${l.name}</bdi>`).join(' · ')
 });

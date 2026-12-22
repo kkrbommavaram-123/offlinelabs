@@ -54,10 +54,11 @@ These steps were checked on 2026-12-22 against Kiwix's request form and the sour
 2. In Studio, open **Settings**, then **API Tokens**, and copy the token. Treat it like a password: do not send it to anyone or put it in a file.
 3. On GitHub, open the repository's **Settings**, **Secrets and variables**, **Actions**, **New repository secret**. The name is `STUDIO_TOKEN` and the value is the token.
 4. On GitHub, open **Actions**, **Kolibri channel**, **Run workflow**. It makes the channel "Offline Labs", or updates it.
-5. In Studio, open the channel, look through it and press **Publish**. Schools can now import it with the channel token that Studio shows.
-6. To have it listed for everyone: **Share**, then **Submit to community library**. Learning Equality reviews it.
+5. In Studio, open the channel. If it says "Updated resources are ready for review", open that review, look through it and press **Deploy**. Every upload waits there first. The review page shows "0 resources" beside each folder; that is a display fault in Studio, and the total at the bottom is right.
+6. Press **Publish**. Schools can now import the channel with the channel token that Studio shows.
+7. To have it listed for everyone: **Share**, then **Submit to community library**. Learning Equality reviews it.
 
-When labs are added or changed, repeat steps 4 and 5.
+When labs are added or changed, repeat steps 4 to 6.
 
 ## What was checked
 

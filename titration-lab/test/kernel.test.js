@@ -84,6 +84,10 @@ test('volume at a target pH, and which end point an indicator signals', () => {
   near(K.volumeAtPH('strong_acid', 0.1, 25, 0.1, 7, 50), 25, 1e-6, 'pH 7 at equivalence');
   assert.strictEqual(K.signalledEq('carbonate', 0.05, 20, 0.1, 'phenolphthalein').n, 1);
   assert.strictEqual(K.signalledEq('carbonate', 0.05, 20, 0.1, 'methyl_orange').n, 2);
+  // Methyl red changes at 18.4 mL here: a poor choice, but close to the second point (20 mL), not the first (10 mL)
+  assert.strictEqual(K.signalledEq('oxalic', 0.1, 10, 0.1, 'methyl_red').n, 2);
+  assert.strictEqual(K.signalledEq('oxalic', 0.1, 10, 0.1, 'phenolphthalein').n, 2);
+  assert.strictEqual(K.signalledEq('oxalic', 0.1, 10, 0.1, 'methyl_orange').n, 1);
 });
 
 test('a drop of base turns the zone it lands in alkaline only near equivalence', () => {

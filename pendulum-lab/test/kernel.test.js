@@ -50,3 +50,5 @@ test('amplitude is recovered from any moment of the swing', () => {
   const S = free();
   run(S, { th: 0.5, om: 0 }, 3, q => near(K.amplitude(S, q), 0.5, 1e-5, 'amplitude'));
 });
+
+test('the best line through zero', () => assert.deepStrictEqual(K.fitZero([{ x: 1, y: 2 }, { x: 2, y: 4 }]), { m: 2, c: 0 }));

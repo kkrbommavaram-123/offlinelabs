@@ -398,10 +398,14 @@
     const eq = K.signalledEq(sys, Ca, Va, Ct, e.indicatorId);
     const out = { eq, err: (r.M - Ct) / Ct * 100, lines: [] };
     const L = out.lines;
-    if (e.trials.length) {
-      const dRead = e.trials.reduce((s, x) => s + ((x.fin - x.init) - (x.trueFin - x.trueInit)), 0) / e.trials.length;
+    // Judge the two trials that agree. The rough one overshoots on purpose, so it counts only when it is all there is.
+    const pair = concordantPair(e.trials);
+    const used = pair ? [e.trials[pair[0]], e.trials[pair[1]]] : e.trials.length > 1 ? e.trials.slice(1) : e.trials;
+    const mean = f => used.reduce((s, x) => s + f(x), 0) / used.length;
+    if (used.length) {
+      const dRead = mean(x => (x.fin - x.init) - (x.trueFin - x.trueInit));
       L.push(t('fbReading', { d: (dRead >= 0 ? '+' : '') + f2(dRead) }));
-      const dEnd = e.trials.reduce((s, x) => s + ((x.trueFin - x.trueInit) - eq.V), 0) / e.trials.length;
+      const dEnd = mean(x => (x.trueFin - x.trueInit) - K.signalledEq(sys, Ca, Va, Ct, x.ind || e.indicatorId).V);
       L.push(t('fbEndpoint', { d: f2(Math.abs(dEnd)), dir: t(dEnd >= 0 ? 'dirAfter' : 'dirBefore') }));
     }
     const ind = K.INDICATORS[e.indicatorId], vInd = K.volumeAtPH(sys, Ca, Va, Ct, ind.seen || ind.pKIn, 50);
@@ -409,6 +413,9 @@
       : t('fbIndicator', { ind: indName(e.indicatorId), d: f2(Math.abs(vInd - eq.V)), v: f2(eq.V) }));
     // n1M1V1 = n2M2V2 means moles in burette / moles in flask = n1 / n2, which must equal eq.n
     if (Math.abs(r.n1 / r.n2 - eq.n) > 1e-9) L.push(t('fbN', { n: eq.n }));
+    // The mean of three close trials is fair too, so only a V₂ clearly outside them is pointed out.
+    const vMean = mean(x => x.fin - x.init);
+    if (pair && Math.abs(r.Vm - vMean) > 0.1) L.push(t('fbMeanV', { a: f2(r.Vm), b: f2(vMean) }));
     const mOwn = r.n1 * Ca * Va / (r.n2 * r.Vm);
     if (Math.abs(r.M - mOwn) / mOwn > 0.005) L.push(t('fbMath', { v: f2(r.Vm), a: r.n1, b: r.n2, m: mOwn.toFixed(4) }));
     const endV = parseFloat(e.form.inEndV), rise = steepest(plotPoints());

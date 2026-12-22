@@ -18,10 +18,11 @@
       pull: (m - pushed) * g * L                        // weight less buoyancy, times the arm
     };
   }
-  function drag(S, v) {   // Schiller and Naumann's fit for a sphere, good up to a Reynolds number of about 1000
+  // Schiller and Naumann's fit for a sphere, good up to a Reynolds number of about 1000. Faster bobs have a steady drag coefficient of 0.44.
+  function drag(S, v) {
     if (!S.air) return 0;
     const u = Math.abs(v), Re = AIR.rho * u * S.d / AIR.eta;
-    return 3 * Math.PI * AIR.eta * S.d * v * (1 + 0.15 * Math.pow(Re, 0.687));
+    return 3 * Math.PI * AIR.eta * S.d * v * Math.max(1 + 0.15 * Math.pow(Re, 0.687), 0.44 * Re / 24);
   }
   const turning = (S, th, om) => (-S.pull * Math.sin(th) - drag(S, om * S.L) * S.L) / S.I - S.loss * om;
   function step(S, q, h = STEP) {   // one RK4 step; q = { th, om }
@@ -75,8 +76,9 @@
     const m = pts.reduce((s, p) => s + (p.x - X) * (p.y - Y), 0) / pts.reduce((s, p) => s + (p.x - X) ** 2, 0);
     return { m, c: Y - m * X };
   }
+  const fitZero = pts => ({ m: pts.reduce((s, p) => s + p.x * p.y, 0) / pts.reduce((s, p) => s + p.x * p.x, 0), c: 0 });   // the same for y = m x
 
-  const api = { RAD, STEP, WORLDS, BOBS, volume, system, step, energy, amplitude, period, small, halfTime, fit };
+  const api = { RAD, STEP, WORLDS, BOBS, volume, system, step, energy, amplitude, period, small, halfTime, fit, fitZero };
   root.PendulumKernel = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

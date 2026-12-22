@@ -45,8 +45,9 @@
       answers: h => [{ id: 'half', value: h.sap, unit: 'mol/L', digits: 2, from: L => L[0] && L[0].x }, { id: 'psi', value: -K.waterPotential(h.sap), unit: 'MPa', digits: 2, from: L => L[0] && -K.waterPotential(L[0].x) }]
     },
     mitosis: {
-      stages: ['one'], need: [2], right: 0, prep: ['root'], obj: HIGH, kind: () => 'count', classes: S.PHASES, least: 25,
-      make: rnd => { const d = between(rnd, 0.2, 0.32, 3), q = [0.48, 0.2, 0.14, 0.18].map(x => x * (0.85 + 0.3 * rnd())), t = q.reduce((a, b) => a + b, 0); return { seed: seed(rnd), mix: [1 - d, ...q.map(x => d * x / t)] }; },
+      stages: ['one'], need: [3], right: 0, prep: ['root'], obj: HIGH, kind: () => 'count', classes: S.PHASES, least: 25,
+      enough: rows => rows.some(o => o.states.includes(1)),   // the time in prophase needs at least one such cell
+      make: rnd => { const d = between(rnd, 0.11, 0.17, 3), q = [0.48, 0.2, 0.14, 0.18].map(x => x * (0.85 + 0.3 * rnd())), t = q.reduce((a, b) => a + b, 0); return { seed: seed(rnd), mix: [1 - d, ...q.map(x => d * x / t)] }; },
       slide: h => S.slide('root', h.seed, { mix: h.mix, rot: 0.5 }),
       line: () => 'bars', point: null,
       points: rows => { const n = S.PHASES.map((_, i) => sum(rows, i)), all = n.reduce((a, b) => a + b, 0) || 1; return n.map((v, i) => ({ x: i + 1, y: 100 * v / all })); },

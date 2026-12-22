@@ -522,13 +522,13 @@
     if (!board) {
       N.push(t('fbFocus', { n: Math.max(...all.map(o => o.off)).toFixed(1) }));
       const wide = Math.max(...all.map(o => o.stop)), at = e.rows.findIndex(r => r.some(o => o.stop === wide));
-      if (wide > 3) { const { shape, f } = p.setup(e.h, at), q = K.element(shape, f); N.push(t('fbStop', { d: wide, n: ((K.paraxial(q, K.SODIUM, Infinity) - K.sharpest(q, K.SODIUM, Infinity, wide)) * 10).toFixed(1) })); }
+      if (wide > 3) { const { shape, f } = p.setup(e.h, at), q = K.element(shape, f); N.push(t('fbStop', { d: wide, n: ((K.paraxial(q, K.SODIUM, Infinity) - K.edge(q, K.SODIUM, Infinity, wide)) * 10).toFixed(1) })); }
     }
-    const best = p.stages.map((_, s) => { const q = points(s); return p.line === 'slope' ? K.fit(q) : { m: 0, c: e.id === 'prism' ? Math.min(...q.map(w => w.y)) : q.reduce((u, w) => u + w.y, 0) / q.length }; });
+    const best = p.stages.map((_, s) => { const q = points(s); return p.zero ? K.fitZero(q) : p.line === 'slope' ? K.fit(q) : { m: 0, c: e.id === 'prism' ? Math.min(...q.map(w => w.y)) : q.reduce((u, w) => u + w.y, 0) / q.length }; });
     p.answers(e.h).forEach((a, i) => {
       const own = a.from(lines), top = a.from(best);
       if (e.id !== 'prism' && own > 0 && top > 0) N.push(t(p.line === 'slope' ? 'fbLine' : 'fbMean', { s: p.stages.length > 1 ? stageName(e.id, i) : t('p.' + e.id), a: ltr(withUnit(own, a)), b: ltr(withUnit(top, a)) }));
-      if (own > 0 && Math.abs(rows[i].got / own - 1) > 0.015) N.push(t('fbMath', { m: ltr(withUnit(own, a)) }));
+      if (own > 0 && !E.agrees(rows[i].got, p.zero ? [own, a.from([E.fromZero(lines[0], e.lines[0], points(0))])] : [own], 0.015)) N.push(t('fbMath', { m: ltr(withUnit(own, a)) }));
     });
     if (e.id === 'slab') N.push(t('fbParallel', { n: (all.reduce((q, o) => q + Math.abs(o.r[2] - o.r[0]), 0) / all.length).toFixed(1) }));
     if (e.id === 'prism') N.push(t('fbSym', { i: ((60 + rows[0].a.value) / 2).toFixed(1) }));

@@ -3,6 +3,7 @@
 // Run: node offlinelabs-site/build.js && node shared/test/reload.browser.js [lab]      (needs Playwright with Chromium)
 const assert = require('node:assert');
 const fs = require('fs');
+const os = require('os');
 const path = require('path');
 const { pathToFileURL } = require('url');
 const { chromium } = require('playwright');
@@ -126,6 +127,21 @@ const look = p => p.evaluate(() => {
       assert.deepStrictEqual(await look(p), before, `${id}: ${at('logged reading')} changed after a quick reload`);
       await p.close({ runBeforeUnload: false });
     }
+
+    // Inside a frame that forgets localStorage, as Kolibri's does for a guest
+    const frame = path.join(os.tmpdir(), `offlinelabs-frame-${id}.html`);
+    fs.writeFileSync(frame, `<iframe src="${url}" style="width:380px;height:780px"></iframe>`);
+    p = await open(pathToFileURL(frame).href);
+    const inside = () => p.frameLocator('iframe');
+    if (await inside().locator('#kept').count()) await inside().locator('#kept .btn >> nth=1').click();
+    await inside().locator('#tabExam').click();
+    await inside().locator('#st0 input[type=radio]').first().check(); await type(inside(), '#st0 input[type=number]'); await inside().locator('#btnLock').click();
+    await p.waitForTimeout(100);
+    await p.frames()[1].evaluate(() => { history.replaceState(null, ''); localStorage.clear(); });
+    await p.reload();
+    assert.strictEqual(await inside().locator('body').getAttribute('data-step'), '1', `${id}: lost after a reload inside a frame`);
+    await p.close(); fs.rmSync(frame);
+    p = await open(); await p.evaluate(() => { history.replaceState(null, ''); localStorage.clear(); }); await p.close({ runBeforeUnload: false });
 
     // The phone kills the page without warning; the lab is then opened again.
     p = await open(url + '#practical-' + practicals[0]);

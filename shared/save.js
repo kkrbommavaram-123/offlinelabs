@@ -2,6 +2,7 @@
 // Once a second, after every tap, and whenever the page is hidden, the practical is copied to two places:
 //  - this tab's history entry: survives a reload, belongs to this tab only, and works where storage is blocked
 //  - localStorage: survives closing the tab. The next visitor may be another student, so it opens with a notice.
+// In a frame, a third copy goes to the sessionStorage around it, for school servers such as Kolibri.
 // See "Lab" in the README for what a lab has to provide. The site build refuses a lab that does not use it.
 (function (root) {
   const TEXT = {   // notice, carry on, start new
@@ -20,6 +21,10 @@
   const FIELDS = '#panelExam input, #panelExam select, input[type="number"], input[type="radio"]';
   const ticks = e => /radio|checkbox/.test(e.type), nameOf = e => e.id || e.name + '=' + e.value;
   const attempt = f => { try { return f(); } catch (e) { return null; } };   // storage may be blocked, full or damaged
+  // Kolibri shows a lab in a frame, and its own localStorage and sessionStorage forget everything when nobody is signed in.
+  // The frame around the lab has the browser's real one, which lasts as long as the tab.
+  const framed = root.top !== root.self;
+  const tab = framed ? attempt(() => root.parent.sessionStorage) || attempt(() => root.sessionStorage) : null;
 
   // Which copy to open. `mine` is this tab's copy, `kept` the one in localStorage, `link` the practical a link asked for.
   function choose(mine, kept, link) {
@@ -36,7 +41,7 @@
   function start(lab) {
     const KEY = 'offlinelabs.' + lab.name;
     const valid = s => attempt(() => { const d = JSON.parse(s); return d && d.v === lab.v ? d : null; });
-    const kept = valid(attempt(() => localStorage.getItem(KEY)));
+    const kept = valid(attempt(() => localStorage.getItem(KEY))) || (tab && valid(attempt(() => tab.getItem(KEY))));
     // A very quick reload can lose the last copy in the history entry, but it is still the same tab.
     const again = document.wasDiscarded || attempt(() => performance.getEntriesByType('navigation')[0].type === 'reload');
     const mine = valid(attempt(() => history.state)) || (again ? kept : null);
@@ -63,6 +68,7 @@
       const out = JSON.stringify(now);
       attempt(() => history.replaceState(out, ''));
       attempt(() => localStorage.setItem(KEY, out));
+      if (tab) attempt(() => tab.setItem(KEY, out));
     }
     function notice() {
       const [text, go, fresh] = ['p', 'button', 'button'].map(n => document.createElement(n));
@@ -83,8 +89,8 @@
         fill('select');   // and after it, because drawing fills the lists
       } catch (e) {   // a save this version cannot open must not lock the student out: drop it and start clean
         console.error(e);
-        attempt(() => history.replaceState(null, '')); attempt(() => localStorage.removeItem(KEY));
-        if (!attempt(() => history.state) && !attempt(() => localStorage.getItem(KEY))) { location.reload(); return true; }
+        attempt(() => history.replaceState(null, '')); attempt(() => localStorage.removeItem(KEY)); if (tab) attempt(() => tab.removeItem(KEY));
+        if (!attempt(() => history.state) && !attempt(() => localStorage.getItem(KEY)) && !(tab && attempt(() => tab.getItem(KEY)))) { location.reload(); return true; }
         throw e;
       }
       if (!mine) notice();

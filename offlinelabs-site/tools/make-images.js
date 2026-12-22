@@ -65,6 +65,14 @@ const icon = (r, s) => fs.readFileSync(path.join(__dirname, 'icon.svg'), 'utf8')
   await u.addStyleTag({ content: '.topbar{visibility:hidden}' });
   await u.waitForTimeout(600);
   await u.locator('.bench-wrapper').screenshot({ path: path.join(src, 'img', 'sound.jpg'), type: 'jpeg', quality: 78 });
+  // Permanganate one drop past the end point
+  const r = await b.newPage({ viewport: { width: 1290, height: 1000 }, deviceScaleFactor: 1.5 });
+  await r.goto(pathToFileURL(path.join(root, 'redox-lab', 'dist', 'redox-lab.html')).href);
+  for (let i = 0; i < 10; i++) await r.click('#btnOneMl');
+  await r.click('#btnOneDrop');
+  await r.addStyleTag({ content: '#volChip,.topbar{visibility:hidden}' });
+  await r.waitForTimeout(3000);
+  await r.locator('.bench-wrapper').screenshot({ path: path.join(src, 'img', 'redox.jpg'), type: 'jpeg', quality: 78 });
   // Share picture: the top of the home page
   const pub = path.join(__dirname, '..', 'public');
   const h = await b.newPage({ viewport: { width: 1200, height: 630 }, reducedMotion: 'reduce' });

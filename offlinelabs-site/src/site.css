@@ -19,6 +19,7 @@ h1 { font-size: clamp(38px, 5.2vw, 64px); }
 h2 { font-size: clamp(30px, 3.6vw, 44px); }
 h3 { font-size: 23px; line-height: 1.3; }
 p { text-wrap: pretty; }
+h1, h2, h3, .btn, .path { overflow-wrap: break-word; }
 ol { list-style: none; }
 img, svg { display: block; max-width: 100%; }
 .wrap { max-width: 1200px; margin-inline: auto; padding-inline: max(20px, env(safe-area-inset-left)); }
@@ -56,7 +57,7 @@ img, svg { display: block; max-width: 100%; }
 .hero .say { align-self: start; padding-block: clamp(12px, 3vw, 44px) calc(.3 * var(--sh) + 28px); }
 .hero .lead { font-size: clamp(18px, 1.6vw, 21px); max-width: 34em; margin-block: 20px 26px; }
 .hero .note { font-size: 15px; margin-top: 18px; }
-.scene { position: relative; height: var(--sh); aspect-ratio: 620 / 620; }
+.scene { position: relative; direction: ltr; height: var(--sh); aspect-ratio: 620 / 620; }
 .scene svg { width: 100%; height: 100%; overflow: visible; }
 .scene text { font-family: var(--head); font-weight: 600; }
 .again { position: absolute; left: 3%; bottom: 1.6%; min-height: 44px; padding: 4px 16px; font-size: 15px; background: #fff; border-color: #fff; }

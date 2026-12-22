@@ -90,6 +90,7 @@
     .btn-success { background: var(--magenta); border-color: var(--magenta); color: #fff; }
     .btn-success:hover { background: var(--magenta-deep); }
     .btn-small { flex: 0 0 auto; min-height: 44px; font-size: 14px; }
+    .kbd, .field-val { flex: none; }
     .kbd { font: 600 13px var(--num); padding: 1px 7px; border-radius: 6px; background: rgba(255,255,255,.2); }
     @media (hover: none) { .kbd { display: none; } }
     .toggle-bar, .toggles-inline { display: flex; flex-wrap: wrap; gap: 0 20px; }
@@ -189,6 +190,7 @@
       .meter-lcd small { font-size: 13px; }
       .controls-grid .btn { flex-basis: 40%; padding-inline: 8px; }
       .flow-row { grid-template-columns: minmax(0, 1fr); }
+      :lang(ta) .segmented { grid-template-columns: repeat(2, minmax(0, 1fr)); }  /* Tamil words are too long for four in a row */
       .param-grid { grid-template-columns: minmax(0, 1fr); }
       .exam-meta { font-size: 14px; }
       .feedback-grid strong { font-size: 19px; }

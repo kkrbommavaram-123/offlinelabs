@@ -86,7 +86,7 @@
     if (!(read >= 0)) return 'chkEmpty';
     if (p.cfg === 'mix') return Math.abs(read - (K.CROSS.total - h.take)) < 0.01 ? null : 'chkMix';
     if (p.cfg === 'syringe') return Math.abs(read - h.show) <= 0.6 ? null : 'chkSyringe';
-    return Math.abs(read - h.t) <= 0.5 ? null : 'chkThermo';
+    return Math.abs(read - h.t) <= 0.3 ? null : 'chkThermo';
   }
 
   const api = { PRACTICALS, AMOUNTS, BATHS, WARM, SIZES, LIMIT, DROP, LEAST, bench, endOf, due, rate, bestLine, missing, check };

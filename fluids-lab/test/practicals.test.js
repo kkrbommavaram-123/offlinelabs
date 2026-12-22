@@ -20,6 +20,6 @@ test('ball: a late or early thumb of 0.2 s does no great harm', () => {
 });
 test('the set-up checks accept a correct set-up only', () => {
   const at = (id, h, list) => list.map(x => E.check(id, h, x));
-  assert.deepStrictEqual(at('spring', { zero: 11.35 }, [11.35, 11.4, 11.6, NaN]), [null, null, 'chkRuler', 'chkEmpty']); assert.deepStrictEqual(at('float', { weight: 5.3 }, [5.3, 5.5]), [null, 'chkBalance']);
+  assert.deepStrictEqual(at('spring', { zero: 11.35 }, [11.35, 11.4, 11.45, NaN]), [null, null, 'chkRuler', 'chkEmpty']); assert.deepStrictEqual(at('float', { weight: 5.3 }, [5.3, 5.5]), [null, 'chkBalance']);
   assert.deepStrictEqual(at('ball', { size: 3.27 }, [3.27, 3.28, 3.3, 27.3]), [null, null, 'chkGauge', 'chkGauge']); assert.deepStrictEqual(at('tube', { show: 4.65 }, [4.65, 4.9]), [null, 'chkMeniscus']); assert.deepStrictEqual(at('gas', { fill: 5000 }, [100, 102, 110]), [null, null, 'chkDial']);
 });

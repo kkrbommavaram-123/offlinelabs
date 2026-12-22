@@ -16,6 +16,9 @@ function marked(id, h, rows, share = 0.8) {
 test('cool: a reading every 5 minutes gives the time for half', () => each('cool', h => {
   const s = P.cool.setup(h); marked('cool', h, [0, 5, 10, 15, 20, 25, 30, 40].map(t => ({ r: [t, to(K.temp(s, t * 60), 0.5)] })), 1);
 }));
+test('melt: readings for the whole hour, down to the temperature of the room, still give the freezing point', () => each('melt', h => {
+  const s = P.melt.setup(h); [1, 2, 3, 4].forEach(step => { const rows = []; for (let t = 0; t <= 60; t += step) rows.push({ r: [t, to(K.temp(s, t * 60), 0.5)] }); assert.strictEqual(E.missing('melt', rows, h), null); marked('melt', h, rows); });
+}));
 test('melt: a reading every 2 minutes gives the freezing point', () => each('melt', h => {
   const s = P.melt.setup(h), rows = []; for (let t = 0; t <= 40; t += 2) rows.push({ r: [t, to(K.temp(s, t * 60), 0.5)] }); marked('melt', h, rows);
   assert.strictEqual(E.missing('melt', rows.slice(0, 2), h), 'toastMore'); assert.strictEqual(E.missing('melt', rows.filter(o => o.r[1] >= K.SAMPLES[h.sample].melt - 0.4), h), 'toastSolid');
@@ -30,6 +33,6 @@ test('neut: five strengths give the heat for one mole', () => each('neut', h => 
 test('cool: stopping too soon is noticed', () => { const h = { room: 20, water: 300 }, s = P.cool.setup(h); assert.strictEqual(E.missing('cool', [0, 2, 4, 6].map(t => ({ r: [t, K.temp(s, t * 60)] })), h), 'toastLonger'); });
 test('the set-up checks accept a correct set-up only', () => {
   const at = (id, h, list) => list.map(x => E.check(P[id], h, x));
-  assert.deepStrictEqual(at('cool', { room: 21.5 }, [21.5, 22, 23, NaN]), [null, null, 'chkThermo', 'chkEmpty']);
+  assert.deepStrictEqual(at('cool', { room: 21.5 }, [21.5, 21.7, 22, NaN]), [null, null, 'chkThermo', 'chkEmpty']);
   assert.deepStrictEqual(at('mix', { water: 101.4 }, [101.4, 101.5, 201.4]), [null, null, 'chkWeigh']); assert.deepStrictEqual(at('neut', { take: 1.4 }, [0.035, 35, 1.4]), [null, 'chkMoles', 'chkMoles']);
 });

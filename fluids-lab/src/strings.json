@@ -1068,8 +1068,8 @@
   "plot.free.gas": "কয়েকটি আয়তনের পাঠ নথিভুক্ত করুন। তারপর গ্যাস গরম করে আবার করুন।",
   "calc.spring": "k = F ÷ x, আপনার রেখার যে কোনো বিন্দুর জন্য। x মিটারে নিন: 1 cm = 0.01 m।",
   "calc.float": "ঘনত্ব = U ÷ (V × 0.0098), আপনার রেখার যে কোনো বিন্দুর জন্য। U নিন N-এ আর V নিন cm³-এ। এক cm³ জল 0.0098 N দিয়ে উপরে ঠেলে।",
-  "calc.ball": "ঢাল = v ÷ r², আপনার রেখার যে কোনো বিন্দুর জন্য। এই ইস্পাতের গুলিগুলোর জন্য η = {c} ÷ ঢাল, Pa s-এ। সংখ্যাটি আসে স্টোকসের সূত্র ও ঘনত্ব থেকে।",
-  "calc.tube": "ঢাল = h ÷ (1/r) = h × r, আপনার রেখার যে কোনো বিন্দুর জন্য। h নিন cm-এ আর r নিন mm-এ। এই তরলের জন্য T = 49 × ঢাল, mN/m-এ।",
+  "calc.ball": "নতি = v ÷ r², আপনার রেখার যে কোনো বিন্দুর জন্য। এই ইস্পাতের গুলিগুলোর জন্য η = {c} ÷ নতি, Pa s-এ। সংখ্যাটি আসে স্টোকসের সূত্র ও ঘনত্ব থেকে।",
+  "calc.tube": "নতি = h ÷ (1/r) = h × r, আপনার রেখার যে কোনো বিন্দুর জন্য। h নিন cm-এ আর r নিন mm-এ। এই তরলের জন্য T = 49 × নতি, mN/m-এ।",
   "calc.gas": "আপনার রেখার প্রতিটি বিন্দুতে P × V একই। একবার বের করুন, তারপর {v} দিয়ে ভাগ করুন।",
   "ans.k": "দৃঢ়তা k (N/m)",
   "ans.rho": "তরলের ঘনত্ব (g/cm³)",
@@ -2165,7 +2165,7 @@
   "fact.spring": "Mzigo mara mbili huleta urefukaji mara mbili. Hii ni sheria ya Hooke. Hufanya kazi mradi springi haijazidishiwa mzigo. Springi mbili, moja chini ya nyingine, zina nusu ya ugumu, na mbili sambamba zina ugumu mara mbili.",
   "fact.float": "Kani ya kuelea ni sawa na uzito wa kimiminika kilichosogezwa. Hii ni kanuni ya Archimedes. Kitalu kilichozama chote husogeza ujazo uleule katika kina chochote, kwa hiyo kani ya kuelea inabaki ileile.",
   "fact.ball": "Kasi ya gololi huacha kuongezeka baada ya muda mfupi, kwa sababu kimiminika huizuia zaidi na zaidi. Hapo kani ya kuelea na ukinzani wa kimiminika kwa pamoja ni sawa na uzito wake. Katika kimiminika kizito kasi hii isiyobadilika huongezeka kwa r², kwa hiyo nusu kipenyo mara mbili huleta kasi mara nne.",
-  "fact.tube": "Uso huvuta kimiminika juu kando ya kioo hadi uzito wa safu ulingane na mvuto huo. Katika mrija mwembamba kuna kimiminika kidogo cha kuinua, kwa hiyo hupanda juu zaidi. Sabuni hupunguza mvutano wa uso wa maji, na maji ya sabuni hupanda kidogo.",
+  "fact.tube": "Uso huvuta kimiminika juu kando ya kioo hadi uzito wa safu ulingane na mvuto huo. Katika mrija mwembamba kuna kimiminika kidogo cha kuinua, kwa hiyo hupanda juu zaidi. Sabuni hupunguza mvutano wa uso wa maji, kwa hiyo maji ya sabuni hayapandi juu kiasi hicho.",
   "fact.gas": "Chembe zilezile katika nusu ya nafasi hugonga kuta mara mbili zaidi, kwa hiyo kanieneo huwa mara mbili. Hii ni sheria ya Boyle. Hufanya kazi mradi halijoto inabaki ileile.",
   "footNote": "Kila kitu kinakokotolewa kutokana na sheria za vitabu vya kiada. Si vipimo vyote kwenye picha vilivyo katika uwiano sahihi. Hufanya kazi bila intaneti kutoka faili hili moja."
  }

@@ -9,7 +9,7 @@
   document.querySelectorAll('[id]').forEach(e => { dom[e.id] = e; });
 
   const TOP = 1200, FINE = 60, NEAR = 2.4;   // focus travel in µm; how much "look closer" enlarges
-  const state = { lang: I18N.saved(STR), mode: 'explore', slide: 'onion', opts: { density: 90, sap: 0.3, sugar: 0.5, rate: 5, t: 60, mix: [0.72, 0.13, 0.05, 0.04, 0.06] }, bench: null, own: null, exam: null, shots: [], pin: null, swing: 0 };
+  const state = { lang: I18N.saved(STR), mode: 'explore', slide: 'onion', opts: { density: 90, sap: 0.3, sugar: 0.5, rate: 5, t: 60, mix: [0.86, 0.065, 0.03, 0.02, 0.025] }, bench: null, own: null, exam: null, shots: [], pin: null, swing: 0 };
   // One microscope with one slide on it
   const scopeFor = (set, over) => Object.assign({ set, obj: 1, zoom: 1, x: 0, y: 0, z0: 0, coarse: 0, fine: 0, iris: 0.7, lamp: 0.7, scale: false, angle: 0, cal: 1 }, over);
 
@@ -366,15 +366,17 @@
     renderExam(); drawPlot(); changed(); toast(t('toastRow', { n: rows.length }));
   }
   const least = () => Math.min(task().need[state.exam.stage], 3);   // readings needed before the next stage or the graph
+  const more = () => { const p = task(), e = state.exam, rows = e.rows[e.stage]; return Math.max(p.need[e.stage] - rows.length, p.enough && !p.enough(rows) ? 1 : 0); };
+  const tooFew = () => state.exam.rows[state.exam.stage].length < least() || !!(task().enough && more());
   function undo() {
     const e = state.exam;
     e.rows[e.stage].pop(); e.lines[e.stage] = null; e.result = null;
-    if (e.rows[e.stage].length < least()) e.maxStep = Math.min(e.maxStep, 2);   // the graph and the marking need readings
+    if (tooFew()) e.maxStep = Math.min(e.maxStep, 2);   // the graph and the marking need readings
     renderExam(); drawPlot();
   }
   function nextStage() {
     const e = state.exam, p = task();
-    if (e.rows[e.stage].length < least()) { toast(t('toastMore')); return; }
+    if (tooFew()) { toast(e.rows[e.stage].length < least() ? t('toastMore') : t('needMore', { n: more() })); return; }
     if (e.stage + 1 < p.stages.length) { layStage(e.stage + 1); if (p.prep[e.stage]) { e.maxStep = 1; goStep(1); } else goStep(2); }
     else { e.maxStep = 4; goStep(3); }
   }
@@ -440,7 +442,7 @@
       if (Math.min(...d) > 60) return;
       grip = d.indexOf(Math.min(...d)); pulling = true; c.setPointerCapture(ev.pointerId); drawPlot();
     });
-    c.addEventListener('pointermove', ev => { if (!pulling) return; const [x, y] = at(ev), b = plotBox(graph().a); moveLine(b.toX(x), b.toY(y)); });
+    c.addEventListener('pointermove', ev => { if (!pulling) return; const [x, y] = at(ev), g = graph(), b = plotBox(g.a), v = b.toY(y), mark = g.kind === 'bars' && g.pts[grip].y; moveLine(b.toX(x), mark !== false && Math.abs(v - mark) < 1 ? mark : v); });   // small bars are hard to hit with a finger
     ['pointerup', 'pointercancel'].forEach(n => c.addEventListener(n, () => { pulling = false; }));
     c.addEventListener('keydown', ev => {
       const L = activeLine(); if (!L) return;
@@ -495,7 +497,7 @@
     [0, 1].forEach(i => { show(dom['fld' + i], how !== 'count' && i < names.length); dom['lab' + i].textContent = how !== 'count' && names[i] || ''; });
     dom.entry.classList.toggle('one', how !== 'ruler');
     dom.btnUndo.disabled = !rows.length;
-    const left = p.need[s] - rows.length;
+    const left = more();
     dom.needNote.textContent = left <= 0 ? t('needDone') : t('needMore', { n: left }); dom.needNote.className = 'note' + (left <= 0 ? ' ok' : '');
     dom.btnStage.textContent = s + 1 < p.stages.length ? t('btnNextStage', { s: stageName(e.id, s + 1) }) : t('btnNext');
 

@@ -362,6 +362,22 @@
     again() { newExam(state.exam.id); everything(); toast(t('toastNew')); }
   });
   if (wanted && !opened) setMode('exam', wanted);
+
+  // ---------- Discover: puzzles for ages 9 to 14 (shared/discover.js) ----------
+  function openSalt(s) { state.set = state.exploreSet = s; rest(); everything(); }
+  const putSalt = salt => openSalt(Object.assign(fresh(salt), { cat: state.set.cat === 'gas' ? 'gas' : 'dry' }));
+  const ran = test => state.set.test === test, names = (cat, test, tester) => () => ({ a: t('cat.' + cat), b: t('x.' + test), c: tester ? t('w.' + tester) : '' });
+  const PUZZLES = [
+    { id: 'firework', mix: ['BaCl', 'CaCl', 'MgCl'], set: putSalt, tested: () => ran('flame'), vars: names('dry', 'flame') },
+    { id: 'chalk', mix: ['CaCO3', 'CaCl', 'MgSO4'], set: putSalt, tested: () => ran('dilute'), vars: names('gas', 'dilute') },
+    { id: 'plant', mix: ['NH4SO4', 'MgSO4', 'ZnSO4'], set: putSalt, tested: () => ran('warmNaOH'), vars: names('gas', 'warmNaOH', 'litmus') },
+    { id: 'blue', set: () => openSalt(fresh('CoCl')), check: () => (ran('heat') ? null : 'd.blue.pink') }
+  ];
+  window.OfflineDiscover.start({
+    name: 'salt', t, safe: true, puzzles: PUZZLES, hide: '#hint, #panelSalt .field, #nowEq, #nowFits, #panelPlot, #cats > :nth-child(n+3)',
+    explore: () => { if (exam()) setMode('explore'); }, pack: () => state.set, open: openSalt
+  });
+
   new ResizeObserver(resize).observe(dom.bench);
   new ResizeObserver(() => drawPlot()).observe(dom.panelPlot);
   requestAnimationFrame(tick);

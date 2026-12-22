@@ -1,0 +1,10 @@
+{
+  "id": "kuwait",
+  "kind": "country",
+  "check": true,
+  "groups": [
+    { "id": "subject.chemistry", "practicals": [["naoh", "titration"], ["vinegar", "titration"]] },
+    { "id": "subject.physics", "practicals": [["cbse.bobmass", "pendulum", "mass"], ["tracks.moments", "balance", "#try-seesaw"], ["cbse.resonance", "sound", "speed"], ["cbse.ohm", "circuits", "ohm"], ["cbse.series", "circuits", "series"], ["cbse.slab", "optics", "slab"], ["images", "optics"], ["cbse.lens", "optics", "lens"]] },
+    { "id": "subject.biology", "practicals": [["cbse.stomata", "microscope", "#slide-leaf"]] }
+  ]
+}

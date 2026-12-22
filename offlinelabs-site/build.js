@@ -39,7 +39,9 @@ const LABS = {
   balance: { dir: 'balance-lab', mark: 'N',
     about: 'Free offline forces lab for children aged 8 to 14, in ten languages. Balance a seesaw, lift a box with one to four ropes, pull a cart up ramps, find which surface grips best and measure how far a block slides.' },
   sky: { dir: 'sky-lab', mark: '☀︎',
-    about: "Free offline Earth and space lab for children aged 8 to 15, in ten languages. Measure a stick's shadow through the day, follow the noon Sun through the year, tilt the Earth, watch the Moon change and make eclipses." }
+    about: "Free offline Earth and space lab for children aged 8 to 15, in ten languages. Measure a stick's shadow through the day, follow the noon Sun through the year, tilt the Earth, watch the Moon change and make eclipses." },
+  chance: { dir: 'measure-lab', mark: 'x, y',
+    about: 'Free offline measuring, graphs and probability lab for children aged 8 to 15, in ten languages. Read a ruler, a protractor and a thermometer, tile areas and volumes, plot points, fit a line by eye and throw coins and dice 1000 times.' }
 };
 const catalog = JSON.parse(fs.readFileSync(path.join(src, 'catalog.json'), 'utf8')).labs;
 const ready = Object.keys(catalog).filter(id => catalog[id].ready);

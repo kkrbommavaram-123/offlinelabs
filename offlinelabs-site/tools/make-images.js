@@ -119,6 +119,14 @@ const icon = (r, s) => fs.readFileSync(path.join(__dirname, 'icon.svg'), 'utf8')
   await y.waitForTimeout(500);
   await y.addStyleTag({ content: '.topbar,.toast,#live{visibility:hidden}.bench-wrapper{position:relative!important;border-radius:0!important}.bench-wrapper *{border-radius:0!important}' });
   await y.locator('.bench-wrapper').screenshot({ path: path.join(src, 'img', 'sky.jpg'), type: 'jpeg', quality: 78 });
+  // The measuring lab with ten children who toss a coin 1000 times
+  const z = await b.newPage({ viewport: { width: 1290, height: 1000 }, deviceScaleFactor: 1.5, reducedMotion: 'reduce' });
+  await z.goto(pathToFileURL(path.join(root, 'measure-lab', 'dist', 'measure-lab.html')).href + '#try-chance');
+  await z.locator('#live .seg-btn', { hasText: '1000' }).click();
+  await z.click('#live .btn-primary');
+  await z.waitForTimeout(3000);
+  await z.addStyleTag({ content: '.topbar,.toast,#live{visibility:hidden}.bench-wrapper{position:relative!important;border-radius:0!important}.bench-wrapper *{border-radius:0!important}' });
+  await z.locator('.bench-wrapper').screenshot({ path: path.join(src, 'img', 'chance.jpg'), type: 'jpeg', quality: 78 });
   // Share picture: the top of the home page
   const pub = path.join(__dirname, '..', 'public');
   const h = await b.newPage({ viewport: { width: 1200, height: 630 }, reducedMotion: 'reduce' });

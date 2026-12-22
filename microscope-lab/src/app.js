@@ -18,6 +18,14 @@
   const iso = s => I18N.isolate(s, state.lang);
   const ltr = s => (I18N.info(state.lang).dir === 'rtl' && s ? '\u2066' + s + '\u2069' : s);
   const showSheet = window.OfflineSheet.start({ t: (key, vars) => t(key, vars), data: () => sheetData() });
+  const showTest = window.OfflineTest.start({   // a teacher's test (shared/testmode.js)
+    name: 'microscope', practicals: /*@UNKNOWNS@*/, t: (key, vars) => t(key, vars), exam: () => state.exam, data: () => sheetData(), notes: () => analyse().notes,
+    make: (id, rnd) => P[id].make(rnd),
+    begin(id, h) {
+      if (h && h.index) h.mix = [1 - h.index / 100, ...h.mix.slice(1).map(x => x * h.index / 100 / (1 - h.mix[0]))];   // the share of dividing cells that the teacher chose
+      newExam(id, h); everything();
+    }
+  });
   function toast(msg) {
     dom.toast.textContent = msg; dom.toast.classList.add('show');
     clearTimeout(toast.timer); toast.timer = setTimeout(() => dom.toast.classList.remove('show'), 3400);
@@ -272,9 +280,9 @@
   }
 
   // ---------- Practical Mode ----------
-  function newExam(id) {
+  function newExam(id, given) {
     const p = P[id];
-    state.exam = { id, run: Math.random(), h: p.make(Math.random), stage: 0, step: 0, maxStep: 0, pred: null, prep: [], order: [], rows: p.stages.map(() => []), lines: p.stages.map(() => null), lineTab: 0, answers: {}, result: null, vary: { sugar: 0, t: 0 }, cls: 0, marks: [], old: [], used: new Set(), crash: 0, helped: false, focused: false, bad: '' };
+    state.exam = { id, run: Math.random(), h: given || p.make(Math.random), stage: 0, step: 0, maxStep: 0, pred: null, prep: [], order: [], rows: p.stages.map(() => []), lines: p.stages.map(() => null), lineTab: 0, answers: {}, result: null, vary: { sugar: 0, t: 0 }, cls: 0, marks: [], old: [], used: new Set(), crash: 0, helped: false, focused: false, bad: '' };
     document.querySelectorAll('input[name=pred]').forEach(r => { r.checked = false; });
     layStage(0);
   }
@@ -522,6 +530,7 @@
     show(dom.examFeedback, e.result); show(dom.afterSubmit, e.result);
     showSheet(e.result ? e.id : null);
     if (e.result) renderFeedback();
+    showTest();
   }
   function own(L, i) {   // what the student's own graph says, repeated beside the answers
     const how = task().line(i), q = lineOf(L, how);

@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tests for your class</title>
+  <style>
+@STYLE@
+    /* Teacher's page only */
+    .workspace { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); max-width: 1120px; }
+    .lead { grid-column: 1 / -1; font-size: 18px; line-height: 1.5; max-width: 46em; }
+    .lead .btn { flex: none; color: inherit; text-decoration: none; margin-top: 12px; }
+    .wide { grid-column: 1 / -1; }
+    .card-body { display: grid; gap: 14px; }
+    .value-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; direction: ltr; }
+    .value-row .btn { min-width: 48px; font: 600 22px var(--num); padding: 0; }
+    .code-box { background: var(--peacock-deep); color: #fff; border-radius: 16px; padding: 16px 18px 18px; text-align: center; }
+    .code-box output { display: block; font: 600 clamp(38px, 11vw, 60px)/1.2 var(--num); letter-spacing: 3px; direction: ltr; user-select: all; -webkit-user-select: all; }
+    .message { background: var(--tint); border-radius: 12px; padding: 12px 14px; white-space: pre-line; overflow-wrap: anywhere; font-size: 14px; }
+    textarea.input-ctrl { min-height: 76px; resize: vertical; }
+    .picker { position: relative; }
+    .picker input { position: absolute; inset: 0; opacity: 0; width: 100%; cursor: pointer; }
+    .picker:focus-within { outline: 3px solid var(--magenta); outline-offset: 2px; }
+    .told { font-weight: 600; background: var(--warn-soft); color: var(--warn); border-radius: 12px; padding: 12px 14px; }
+    .told:empty { display: none; }
+    .told.good { background: var(--ok-soft); color: var(--ok); }
+    .group h3 { font: 600 17px/1.4 var(--head); margin-top: 6px; }
+    .group td { vertical-align: baseline; }
+    .group td > bdi { display: block; }
+    .group td:nth-child(2) { min-width: 120px; }
+    .group .open { border: 0; background: none; font: inherit; font-weight: 600; color: var(--peacock); text-decoration: underline; text-align: start; cursor: pointer; min-height: 44px; overflow-wrap: anywhere; }
+    .trust { padding-inline-start: 20px; display: grid; gap: 9px; }
+    #one { grid-column: 1 / -1; }
+    #one h3 { font: 600 17px/1.4 var(--head); margin-top: 6px; }
+    #one img { display: block; width: 100%; max-width: 560px; }
+    #one ul { padding-inline-start: 20px; display: grid; gap: 6px; }
+    #one .ledger-table { width: auto; min-width: min(100%, 420px); }
+    @media (max-width: 1020px) { .workspace { padding: 14px 12px; gap: 14px; } }
+    @media (max-width: 760px) { .workspace { grid-template-columns: minmax(0, 1fr); } }
+    @media print {
+      .topbar, .btn-row, .lead, .toast, #cardSet, #cardTrust, .adding, .told { display: none !important; }
+      body, .workspace, .card, .card-body { display: block; background: #fff; padding: 0; margin: 0; box-shadow: none; overflow: visible; }
+      .group .open { color: #000; text-decoration: none; min-height: 0; }
+      .scroll { overflow: visible; }
+      tr, #one img { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">✓</div>
+      <h1 class="brand-title" data-i18n="appTitle">Tests for your class</h1>
+    </div>
+    <div class="topbar-controls"><select id="langSelect" class="lang-select" aria-label="Language"></select></div>
+  </header>
+
+  <main class="workspace">
+    <div class="lead"><p data-i18n="tch.lead"></p><p class="btn-row hidden" id="online"><a class="btn" href="/download/offlinelabs-teachers.html" download data-i18n="tch.download"></a></p></div>
+    <section class="card" id="cardSet">
+      <div class="card-header"><h2 class="card-title" data-i18n="tch.set"></h2></div>
+      <div class="card-body">
+        <div class="field"><label class="field-label" for="selLab" data-i18n="tch.lab"></label><select id="selLab" class="input-ctrl"></select></div>
+        <div class="field"><label class="field-label" for="selPractical" data-i18n="tch.prac"></label><select id="selPractical" class="input-ctrl"></select></div>
+        <div id="values" class="step-panel"></div>
+        <div class="btn-row"><button class="btn" id="btnRandom" data-i18n="tch.random"></button></div>
+        <div class="code-box"><span data-i18n="tch.code"></span><output id="code"></output></div>
+        <p data-i18n="tch.board"></p>
+        <p class="message" id="message"></p>
+        <div class="btn-row"><button class="btn btn-primary" id="btnCopy" data-i18n="tch.copy"></button><button class="btn hidden" id="btnShare" data-i18n="tch.send"></button></div>
+      </div>
+    </section>
+
+    <section class="card" id="cardTrust">
+      <div class="card-header"><h2 class="card-title" data-i18n="tch.trust"></h2></div>
+      <div class="card-body"><ul class="trust"><li data-i18n="tch.trust1"></li><li data-i18n="tch.trust2"></li><li data-i18n="tch.trust3"></li><li data-i18n="tch.trust4"></li></ul></div>
+    </section>
+
+    <section class="card wide" id="cardResults">
+      <div class="card-header"><h2 class="card-title" data-i18n="tch.results"></h2></div>
+      <div class="card-body">
+        <div class="btn-row adding"><span class="btn btn-primary picker"><span data-i18n="tch.add"></span><input type="file" id="files" multiple data-i18n-label="tch.add" /></span></div>
+        <div class="field adding"><label class="field-label" for="pasted" data-i18n="tch.paste"></label><textarea id="pasted" class="input-ctrl" spellcheck="false"></textarea></div>
+        <div class="btn-row adding"><button class="btn" id="btnPaste" data-i18n="tch.addText"></button></div>
+        <p class="told" id="told" role="status"></p>
+        <div id="table"></div>
+        <div class="btn-row" id="actions"></div>
+      </div>
+    </section>
+
+    <section class="card hidden" id="one"></section>
+  </main>
+  <div class="toast" id="toast" role="status"></div>
+
+  <script type="application/json" id="i18n">
+@STRINGS@
+  </script>
+  <script>
+/*@I18N@*/
+  </script>
+  <script>
+/*@PACK@*/
+  </script>
+  <script>
+/*@CODE@*/
+  </script>
+  <script>
+/*@APP@*/
+  </script>
+</body>
+</html>

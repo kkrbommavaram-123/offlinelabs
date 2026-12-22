@@ -37,6 +37,11 @@ const LOG = {
     await p.selectOption('#selObs', { index: 2 }); await p.click('#btnLog');
     assert.strictEqual(await p.evaluate(() => { window.dispatchEvent(new Event('pagehide')); return JSON.parse(history.state).work.exam.rows.length; }), 1, 'testtube: the test was not written down');
   },
+  rates: async p => {   // the clock is started and stopped, and the reading goes into the table
+    if (await p.locator('#live .bob-btn').count()) await p.locator('#live .bob-btn').last().click();
+    await p.click('#btnGo'); await p.waitForTimeout(300); await p.click('#btnGo'); await log(p);
+    assert.strictEqual(await p.evaluate(() => { window.dispatchEvent(new Event('pagehide')); return JSON.parse(history.state).work.exam.rows.length; }), 1, 'rates: the reading was not logged');
+  },
   kitchen: async p => {   // the bench is used, the lab reads the instrument, and the reading goes into the table
     const act = await p.inputValue('#selPractical'), rows = () => p.evaluate(() => { window.dispatchEvent(new Event('pagehide')); return JSON.parse(history.state).work.exam.rows.length; }), before = await rows();
     if (act === 'wire') await p.click('.tile');

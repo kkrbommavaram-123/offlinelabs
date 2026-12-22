@@ -32,6 +32,8 @@ const LABS = {
     about: "Free offline permanganate titration simulator in ten languages. Weigh a standard, warm the flask, stop at the first pink that stays, and do the CBSE Class XII practicals with oxalic acid and Mohr's salt." },
   testtube: { dir: 'testtube-lab', mark: 'Cu²⁺',
     about: 'Free offline test-tube bench in ten languages. Find the ions in an unknown salt with drops, flames and gases, name a gas with litmus, limewater and a splint, and test food for starch, sugar, protein, fat and vitamin C.' },
+  rates: { dir: 'rates-lab', mark: '1/t',
+    about: 'Free offline reaction rate simulator in ten languages. Time a cross that disappears in cloudy sulfur, collect gas from marble chips in a syringe, find an activation energy and the temperature at which an enzyme works fastest.' },
   kitchen: { dir: 'kitchen-lab', mark: 'H₂O',
     about: 'Free offline science lab for children aged 8 to 13, in ten languages. Filter muddy water, separate iron, sand and salt, test what lets electricity through, use litmus and turmeric paper, and heat ice until it boils.' },
   balance: { dir: 'balance-lab', mark: 'N',

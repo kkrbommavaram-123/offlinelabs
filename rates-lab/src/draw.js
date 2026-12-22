@@ -117,7 +117,7 @@
   }
   function thermo(c, g, t) {   // the thermometer in the liquid, close to the end of its red column: a small line is 1 °C
     const [x, y, r] = g.warm;
-    lens(c, x, y, r, null, () => { const px = r / 7, at = v => y - (v - t) * px; c.fillStyle = '#fbfaf3'; c.fillRect(x - r, y - r, 2 * r, 2 * r); box(c, x - 7, y - r, 14, 2 * r, 0, '#e2ebec'); c.fillStyle = PINK; c.fillRect(x - 3, y, 6, r); for (let v = Math.ceil(t - 8); v <= t + 8; v++) { const big = v % 10 === 0, half = v % 5 === 0; line(c, [[x + 9, at(v)], [x + (big ? 24 : half ? 20 : 16), at(v)]], INK, big ? 2 : 1.1); if (half) text(c, String(v), x - 24, at(v), 14, INK); } });
+    lens(c, x, y, r, null, () => { const px = r / 7, at = v => y - (v - t) * px; c.fillStyle = '#fbfaf3'; c.fillRect(x - r, y - r, 2 * r, 2 * r); box(c, x - 7, y - r, 14, 2 * r, 0, '#e2ebec'); c.fillStyle = PINK; c.fillRect(x - 3, y, 6, r); for (let v = Math.ceil(t - 8); v <= t + 8; v++) { const big = v % 10 === 0, half = v % 5 === 0; line(c, [[x + 9, at(v)], [x + (big ? 24 : half ? 20 : 16), at(v)]], INK, big ? 2 : 1.1); if (half) text(c, String(v), x - 20, at(v), 13, INK); } });
   }
 
   /* ---------- pictures for setting up ---------- */

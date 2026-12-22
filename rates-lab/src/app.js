@@ -449,7 +449,7 @@
   // Raise v when the shape of state.exam changes, so that older saved work is not opened. A clock that was running is saved as stopped.
   const still = s => s && Object.assign({}, s, s.phase === 'running' ? { phase: 'stopped' } : null);
   const opened = window.OfflineSave.start({
-    name: 'rates', v: 1, link: wanted, explore: false,
+    name: 'rates', v: 1, link: wanted, explore: !!link && link[1] === 'try',
     pack: () => state.exam && { exam: Object.assign({}, state.exam, { set: still(exam() ? state.set : state.exam.set) }) },
     open(work, on) { if (!P[work.exam.id]) throw new Error('unknown practical'); state.exam = work.exam; if (on) setMode('exam'); else renderExam(); },
     again() { newExam(state.exam.id); everything(); toast(t('toastNew')); }

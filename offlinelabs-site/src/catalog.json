@@ -7,7 +7,7 @@
     "sound": { "ready": true, "url": "/sound/", "file": "/download/offlinelabs-sound.html" },
     "redox": { "ready": true, "url": "/permanganate/", "file": "/download/offlinelabs-permanganate.html" },
     "testtube": { "ready": true, "url": "/test-tubes/", "file": "/download/offlinelabs-test-tubes.html" },
-    "rates": {},
+    "rates": { "ready": true, "url": "/rates/", "file": "/download/offlinelabs-rates.html" },
     "microscope": { "ready": true, "url": "/microscope/", "file": "/download/offlinelabs-microscope.html" },
     "kitchen": { "ready": true, "url": "/kitchen/", "file": "/download/offlinelabs-kitchen.html" },
     "balance": { "ready": true, "url": "/balance/", "file": "/download/offlinelabs-balance.html" },
@@ -21,8 +21,8 @@
     { "lab": "chance" }
   ],
   "subjects": [
-    { "id": "chemistry", "topics": [["acids", "titration"], ["moles", "titration"], ["salts", "testtube", "#practical-salt"], ["gases", "testtube", "#practical-gas"], ["flames", "testtube", "#practical-flame"], ["speed", "rates"], ["oxidation", "redox"], ["tablets", "redox", "#practical-tablet"], ["peroxide", "redox", "#practical-peroxide"]] },
+    { "id": "chemistry", "topics": [["acids", "titration"], ["moles", "titration"], ["salts", "testtube", "#practical-salt"], ["gases", "testtube", "#practical-gas"], ["flames", "testtube", "#practical-flame"], ["speed", "rates"], ["chips", "rates", "#try-gas"], ["oxidation", "redox"], ["tablets", "redox", "#practical-tablet"], ["peroxide", "redox", "#practical-peroxide"]] },
     { "id": "physics", "topics": [["electricity", "circuits"], ["light", "optics"], ["motion", "pendulum"], ["worlds", "pendulum", "#world-moon"], ["energy", "pendulum", "#practical-damping"], ["waves", "sound"], ["pitch", "sound", "#practical-modes"]] },
-    { "id": "biology", "topics": [["cells", "microscope"], ["cellsize", "microscope", "#practical-size"], ["osmosis", "microscope", "#slide-rhoeo"], ["division", "microscope", "#slide-root"], ["leaves", "microscope", "#slide-leaf"], ["food", "testtube", "#practical-food"]] }
+    { "id": "biology", "topics": [["cells", "microscope"], ["cellsize", "microscope", "#practical-size"], ["osmosis", "microscope", "#slide-rhoeo"], ["division", "microscope", "#slide-root"], ["leaves", "microscope", "#slide-leaf"], ["food", "testtube", "#practical-food"], ["enzymes", "rates", "#practical-starch"]] }
   ]
 }

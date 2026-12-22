@@ -24,6 +24,14 @@ const icon = (r, s) => fs.readFileSync(path.join(__dirname, 'icon.svg'), 'utf8')
   await p.addStyleTag({ content: '#volChip,#systemBadge,.topbar{visibility:hidden}' });
   await p.waitForTimeout(3000);
   await p.locator('.bench-wrapper').screenshot({ path: path.join(src, 'img', 'titration.jpg'), type: 'jpeg', quality: 78 });
+  // The circuit bench with a lamp lit
+  const c = await b.newPage({ viewport: { width: 1290, height: 1000 }, deviceScaleFactor: 1.5 });
+  await c.goto(pathToFileURL(path.join(root, 'circuit-lab', 'dist', 'circuit-lab.html')).href);
+  await c.selectOption('#selPreset', 'lampsParallel');
+  await c.click('#live .btn-pour');
+  await c.addStyleTag({ content: '.topbar{visibility:hidden}' });
+  await c.waitForTimeout(1500);
+  await c.locator('.bench-wrapper').screenshot({ path: path.join(src, 'img', 'circuits.jpg'), type: 'jpeg', quality: 78 });
   // Share picture: the top of the home page
   const pub = path.join(__dirname, '..', 'public');
   const h = await b.newPage({ viewport: { width: 1200, height: 630 }, reducedMotion: 'reduce' });

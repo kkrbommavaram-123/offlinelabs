@@ -1,4 +1,5 @@
 titration-lab/dist/
+circuit-lab/dist/
 offlinelabs-site/public/
 *.zip
 node_modules/

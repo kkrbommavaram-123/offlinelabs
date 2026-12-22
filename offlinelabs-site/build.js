@@ -29,7 +29,9 @@ const LABS = {
   sound: { dir: 'sound-lab', mark: 'Hz',
     about: 'Free offline resonance tube simulator in ten languages. Strike a tuning fork, move the water, find the loud places and measure the speed of sound, the end correction and the frequency of an unknown fork.' },
   redox: { dir: 'redox-lab', mark: 'e⁻',
-    about: "Free offline permanganate titration simulator in ten languages. Weigh a standard, warm the flask, stop at the first pink that stays, and do the CBSE Class XII practicals with oxalic acid and Mohr's salt." }
+    about: "Free offline permanganate titration simulator in ten languages. Weigh a standard, warm the flask, stop at the first pink that stays, and do the CBSE Class XII practicals with oxalic acid and Mohr's salt." },
+  kitchen: { dir: 'kitchen-lab', mark: 'H₂O',
+    about: 'Free offline science lab for children aged 8 to 13, in ten languages. Filter muddy water, separate iron, sand and salt, test what lets electricity through, use litmus and turmeric paper, and heat ice until it boils.' }
 };
 const catalog = JSON.parse(fs.readFileSync(path.join(src, 'catalog.json'), 'utf8')).labs;
 const ready = Object.keys(catalog).filter(id => catalog[id].ready);

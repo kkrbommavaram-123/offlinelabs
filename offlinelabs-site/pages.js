@@ -6,7 +6,7 @@ const read = f => fs.readFileSync(path.join(__dirname, 'src', f), 'utf8');
 
 module.exports = function pages(strings, { labels }) {
   const EN = strings.en;
-  const { labs, subjects } = JSON.parse(read('catalog.json'));
+  const { labs, subjects, young } = JSON.parse(read('catalog.json'));
   const chalk = JSON.parse(read('chalk.json'));
   const tracks = fs.readdirSync(path.join(__dirname, 'src', 'tracks')).filter(f => f.endsWith('.json')).sort()
     .map(f => JSON.parse(read('tracks/' + f)));
@@ -48,7 +48,7 @@ module.exports = function pages(strings, { labels }) {
 <body>
   <header class="top"><div class="wrap">
     <a class="logo" href="/"><img src="/icons/icon-192.png" alt="" width="44" height="44" /><bdi>Offline Labs</bdi></a>
-    <nav>${nav('/topics/', 'nav.topics')}${tracks.map(t => nav(trackUrl(t), 'track.' + t.id)).join('')}${nav('/about/', 'nav.about')}</nav>
+    <nav>${nav('/young/', 'young.title')}${nav('/topics/', 'nav.topics')}${tracks.map(t => nav(trackUrl(t), 'track.' + t.id)).join('')}${nav('/about/', 'nav.about')}</nav>
     <select id="langSelect" data-i18n-label="nav.language" aria-label="${say('nav.language')}"><option>English</option></select>
   </div></header>
   <main>
@@ -56,7 +56,7 @@ ${main}
   </main>
   <footer><div class="wrap">
     <span><bdi>© 2026 Offline Labs</bdi> · ${el('span', 'footer.free')}</span>
-    <span>${nav('/', 'nav.home')}${nav('/topics/', 'nav.topics')}${nav('/about/', 'nav.about')}</span>
+    <span>${nav('/', 'nav.home')}${nav('/young/', 'young.title')}${nav('/topics/', 'nav.topics')}${nav('/about/', 'nav.about')}</span>
   </div></footer>
   ${scripts}<script src="/site.js"></script>
 </body>
@@ -86,7 +86,14 @@ ${main}
       .replace(/<!--.*?-->\s*/g, '');
   }
 
-  const ready = Object.keys(labs).filter(id => labs[id].ready), planned = Object.keys(labs).filter(id => !labs[id].ready);
+  const ready = Object.keys(labs).filter(id => labs[id].ready), planned = Object.keys(labs).filter(id => !labs[id].ready && !young.some(y => y.lab === id));
+  // A lab that works, with its picture, and drawings in chalk of the labs that do not work yet
+  const feature = id => `<article class="feature"><img src="/img/${id}.jpg" alt="" width="1000" height="900" loading="lazy" />
+  <div>${el('h3', 'lab.' + id)}${el('p', `lab.${id}.text`)}${el('p', `lab.${id}.facts`, 'class="small"')}<p class="small">${labels(id)}</p>
+  <div class="btns">${el('a', 'btn.openLab', `class="btn main" href="${labs[id].url}"`)}${download(id)}</div></div></article>`;
+  const board = (ids, title, text) => (ids.length ? `<section class="band board"><div class="wrap">${el('h2', title)}${el('p', text)}
+  <div class="chalks">${ids.map(id => `<article class="chalk"><svg viewBox="0 -8 210 140" aria-hidden="true">${chalk[id].replace(/'/g, '"')}</svg>${el('h3', 'lab.' + id)}${el('p', `lab.${id}.text`)}</article>`).join('')}</div>
+</div></section>` : '');
   const steps = keys => `<ol class="steps">${keys.map(k => `<li>${el('span', k)}</li>`).join('')}</ol>`;
   const nameList = keys => keys.map(k => el('span', k)).join(' · ');
 
@@ -101,17 +108,14 @@ ${main}
   <div class="scene">${scene()}${el('button', 'hero.again', 'class="btn again" id="again" type="button"')}</div>
 </div></section>
 <section class="band"><div class="wrap">${el('h2', 'labs.title')}
-  ${ready.map(id => `<article class="feature"><img src="/img/${id}.jpg" alt="" width="1000" height="900" loading="lazy" />
-  <div>${el('h3', 'lab.' + id)}${el('p', `lab.${id}.text`)}${el('p', `lab.${id}.facts`, 'class="small"')}<p class="small">${labels(id)}</p>
-  <div class="btns">${el('a', 'btn.openLab', `class="btn main" href="${labs[id].url}"`)}${download(id)}</div></div></article>`).join('')}
+  ${ready.map(feature).join('')}
 </div></section>
-<section class="band board"><div class="wrap">${el('h2', 'labs.planned')}${el('p', 'labs.plannedText')}
-  <div class="chalks">${planned.map(id => `<article class="chalk"><svg viewBox="0 -8 210 140" aria-hidden="true">${chalk[id].replace(/'/g, '"')}</svg>${el('h3', 'lab.' + id)}${el('p', `lab.${id}.text`)}</article>`).join('')}</div>
-</div></section>
+${board(planned, 'labs.planned', 'labs.plannedText')}
 <section class="band"><div class="wrap">${el('h2', 'paths.title')}
   <div class="paths">
     <a class="path" href="/topics/">${el('h3', 'paths.topics')}${el('p', 'paths.topics.text')}<span class="list">${nameList(subjects.map(s => 'subject.' + s.id))}</span></a>
     ${tracks.map(t => `<a class="path pink" href="${trackUrl(t)}">${el('h3', `track.${t.id}.title`)}${el('p', 'paths.tracks.text')}<span class="list">${el('span', `track.${t.id}.where`)}</span></a>`).join('')}
+    <a class="path gold" href="/young/">${el('h3', 'young.title')}${el('p', 'paths.young.text')}<span class="list">${nameList(young.map(y => 'lab.' + y.lab))}</span></a>
   </div>${el('p', 'paths.more')}
 </div></section>
 <section class="band offline"><div class="wrap">${el('h2', 'offline.title')}<div class="two">
@@ -125,6 +129,15 @@ ${main}
     main: head('topics.title', 'topics.lead') + '<div class="band"><div class="wrap">' +
       subjects.map(s => group('subject.' + s.id, s.topics.map(([id, l, hash]) => row('topic.' + id, l, `topic.${id}.text`, 'btn.openLab', hash)))).join('') +
       '</div></div>'
+  });
+
+  // The benches for children, from "young" in catalog.json. A bench that works lists its activities.
+  const kids = page({
+    title: 'title.young', path: '/young/', desc: 'young.lead',
+    main: head('young.title', 'young.lead') + `<section class="band"><div class="wrap">
+${young.filter(y => labs[y.lab].ready).map(y => feature(y.lab) + group('young.activities', y.activities.map(([id, hash]) => row('young.' + id, y.lab, `young.${id}.text`, 'btn.openLab', hash)))).join('')}
+<div class="prose">${el('h2', 'young.how')}<ul>${['young.how1', 'young.how2', 'young.how3', 'young.how4'].map(k => el('li', k)).join('')}</ul>${el('p', 'young.source', 'class="small"')}</div>
+</div></section>` + board(young.map(y => y.lab).filter(id => !labs[id].ready), 'young.planned', 'labs.plannedText')
   });
 
   const track = t => page({
@@ -145,6 +158,7 @@ ${el('h2', 'about.microscope')}<ul>${['about.microscope1', 'about.microscope2', 
 ${el('h2', 'about.pendulum')}<ul>${['about.pendulum1', 'about.pendulum2', 'about.pendulum3'].map(k => el('li', k)).join('')}</ul>
 ${el('h2', 'about.sound')}<ul>${['about.sound1', 'about.sound2', 'about.sound3'].map(k => el('li', k)).join('')}</ul>
 ${el('h2', 'about.redox')}<ul>${['about.redox1', 'about.redox2', 'about.redox3'].map(k => el('li', k)).join('')}</ul>
+${el('h2', 'about.kitchen')}<ul>${['about.kitchen1', 'about.kitchen2', 'about.kitchen3'].map(k => el('li', k)).join('')}</ul>
 ${el('h2', 'about.limits')}${el('p', 'about.limits1')}${el('p', 'about.limits2')}
 ${el('h2', 'about.privacy')}${el('p', 'about.privacy1')}</div></div>`
   });
@@ -154,7 +168,7 @@ ${el('h2', 'about.privacy')}${el('p', 'about.privacy1')}</div></div>`
     main: head('404.title', '404.text') + `<div class="band"><div class="wrap">${el('a', 'nav.home', 'class="btn main" href="/"')}</div></div>`
   });
 
-  const out = { '/': home, '/topics/': topics, '/about/': about };
+  const out = { '/': home, '/young/': kids, '/topics/': topics, '/about/': about };
   tracks.forEach(t => { out[trackUrl(t)] = track(t); });
   return { pages: out, notFound, readyLabs: ready.map(id => labs[id].url) };
 };

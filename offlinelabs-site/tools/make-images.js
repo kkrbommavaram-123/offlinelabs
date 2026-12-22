@@ -73,6 +73,13 @@ const icon = (r, s) => fs.readFileSync(path.join(__dirname, 'icon.svg'), 'utf8')
   await r.addStyleTag({ content: '#volChip,.topbar{visibility:hidden}' });
   await r.waitForTimeout(3000);
   await r.locator('.bench-wrapper').screenshot({ path: path.join(src, 'img', 'redox.jpg'), type: 'jpeg', quality: 78 });
+  // The kitchen lab with ice melting over the flame
+  const q = await b.newPage({ viewport: { width: 1290, height: 1000 }, deviceScaleFactor: 1.5 });
+  await q.goto(pathToFileURL(path.join(root, 'kitchen-lab', 'dist', 'kitchen-lab.html')).href + '#try-heat');
+  await q.click('#live .btn-primary');
+  await q.waitForTimeout(5000);
+  await q.addStyleTag({ content: '.topbar,.toast,#live{visibility:hidden}.bench-wrapper{position:relative!important;border-radius:0!important}.bench-wrapper *{border-radius:0!important}' });
+  await q.locator('.bench-wrapper').screenshot({ path: path.join(src, 'img', 'kitchen.jpg'), type: 'jpeg', quality: 78 });
   // Share picture: the top of the home page
   const pub = path.join(__dirname, '..', 'public');
   const h = await b.newPage({ viewport: { width: 1200, height: 630 }, reducedMotion: 'reduce' });

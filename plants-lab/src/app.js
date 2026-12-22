@@ -291,7 +291,7 @@
   }
   function lineOf(L) { if (L.length < 2) return { m: L[0].y / L[0].x, c: 0, x: L[0].x, y: L[0].y }; const m = (L[1].y - L[0].y) / (L[1].x - L[0].x); return { m, c: L[0].y - m * L[0].x, x: L[0].x }; }
   function renderLineInfo() {
-    const L = state.exam.line, [p, q] = { light: [1, 1], shoot: [1, 0], seed: [1, 1], sprout: [1, 1], leaf: [0, 1] }[state.exam.id], pair = w => ltr('(' + w.x.toFixed(p) + ', ' + w.y.toFixed(q) + ')');
+    const L = state.exam.line, [p, q] = { light: [1, 1], shoot: [1, 0], seed: [1, 1], sprout: [1, 1], leaf: [0, 1] }[state.exam.id], pair = w => ltr('(' + w.x.toFixed(p) + ',\u00a0' + w.y.toFixed(q) + ')');
     dom.lineInfo.textContent = !L ? '' : L.length > 1 ? t('linePoints', { a: pair(L[0]), b: pair(L[1]) }) : t('lineCorner', { a: pair(L[0]) });
   }
 
@@ -369,7 +369,8 @@
       if (own > 0 && Math.abs(got / own - 1) > 0.03) N.push(t('fbMath', { q, m: ltr(withUnit(own, a)) }));
     });
     N.push(t('fact.' + e.id, vars())); N.push(t(e.pred.pick === p.right ? 'fbPredYes' : 'fbPredNo', { a: '“' + t('q.' + e.id + '.' + p.right) + '”' }));
-    N.push(t('fbGuess', { a: ltr((sig(e.pred.guess, 4) + ' ' + p.unit).trim()), b: ltr((sig(p.guess(e.h), 3) + ' ' + p.unit).trim()) }));
+    const guess = p.guess(e.h), said = x => ltr((x + ' ' + p.unit).trim());
+    N.push(Math.abs(e.pred.guess / guess - 1) <= 0.02 ? t('fbPredYes', { a: said(sig(guess, 3)) }) : t('fbGuess', { a: said(sig(e.pred.guess, 4)), b: said(sig(guess, 3)) }));
     if (e.helped) N.push(t('fbHelped'));
     return { rows, notes: N };
   }

@@ -72,7 +72,7 @@
   }
   // Is the set-up right? Null when it is, otherwise the key of what to fix. `read` is the value the student typed.
   const setupValue = (id, h) => ({ light: () => 1000 / (h.ask * h.ask), shoot: () => h.one, seed: () => K.holds(h.r), sprout: () => h.out, leaf: () => h.show })[id]();
-  const NEAR = { light: h => 0.02 * 1000 / (h.ask * h.ask), shoot: () => 1, seed: h => 0.012 * K.holds(h.r), sprout: () => 0, leaf: () => 1 }, WRONG = { light: 'chkLamp', shoot: 'chkGrid', seed: 'chkBore', sprout: 'chkCount', leaf: 'chkStrip' };
+  const NEAR = { light: h => 0.02 * 1000 / (h.ask * h.ask), shoot: () => 1, seed: h => 0.012 * K.holds(h.r), sprout: () => 0, leaf: () => 0.6 }, WRONG = { light: 'chkLamp', shoot: 'chkGrid', seed: 'chkBore', sprout: 'chkCount', leaf: 'chkStrip' };
   function check(id, h, read) { if (!(read > 0)) return 'chkEmpty'; return Math.abs(read - setupValue(id, h)) <= NEAR[id](h) + 1e-9 ? null : WRONG[id]; }
 
   const api = { PRACTICALS, WAYS, MASSES, WARM, LEAVES, BENCH, LEAST, bench, inLeaf, squares, bestLine, missing, setupValue, check };

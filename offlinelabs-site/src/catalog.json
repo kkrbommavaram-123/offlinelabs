@@ -6,6 +6,7 @@
     "pendulum": { "ready": true, "url": "/pendulum/", "file": "/download/offlinelabs-pendulum.html" },
     "sound": { "ready": true, "url": "/sound/", "file": "/download/offlinelabs-sound.html" },
     "redox": { "ready": true, "url": "/permanganate/", "file": "/download/offlinelabs-permanganate.html" },
+    "salt": { "ready": true, "url": "/salt/", "file": "/download/offlinelabs-salt.html" },
     "rates": {},
     "microscope": { "ready": true, "url": "/microscope/", "file": "/download/offlinelabs-microscope.html" },
     "kitchen": { "ready": true, "url": "/kitchen/", "file": "/download/offlinelabs-kitchen.html" },
@@ -20,7 +21,7 @@
     { "lab": "chance", "activities": [["length", "#try-ruler"], ["corner", "#try-angle"], ["warm", "#try-mix"], ["tiles", "#try-tile"], ["line", "#try-spring"], ["luck", "#try-chance"]] }
   ],
   "subjects": [
-    { "id": "chemistry", "topics": [["acids", "titration"], ["moles", "titration"], ["speed", "rates"], ["oxidation", "redox"], ["tablets", "redox", "#practical-tablet"], ["peroxide", "redox", "#practical-peroxide"]] },
+    { "id": "chemistry", "topics": [["acids", "titration"], ["moles", "titration"], ["speed", "rates"], ["oxidation", "redox"], ["tablets", "redox", "#practical-tablet"], ["peroxide", "redox", "#practical-peroxide"], ["ions", "salt"]] },
     { "id": "physics", "topics": [["electricity", "circuits"], ["light", "optics"], ["motion", "pendulum"], ["worlds", "pendulum", "#world-moon"], ["energy", "pendulum", "#practical-damping"], ["waves", "sound"], ["pitch", "sound", "#practical-modes"]] },
     { "id": "biology", "topics": [["cells", "microscope"], ["cellsize", "microscope", "#practical-size"], ["osmosis", "microscope", "#slide-rhoeo"], ["division", "microscope", "#slide-root"], ["leaves", "microscope", "#slide-leaf"]] }
   ]

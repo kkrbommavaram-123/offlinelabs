@@ -30,6 +30,10 @@ const LOG = {
     await p.click('#btnOneMl'); await log(p);
     assert.strictEqual(await p.evaluate(() => { window.dispatchEvent(new Event('pagehide')); return JSON.parse(history.state).work.exam.rows.length; }), 1, 'redox: the trial was not logged');
   },
+  salt: async p => {   // one test, what it showed and what it means
+    await p.click('[data-cat=gas]'); await p.click('[data-test=dilute]'); await p.selectOption('#selObs', { index: 1 }); await p.selectOption('#selInf', 'no'); await p.click('#btnLog');
+    assert.strictEqual(await p.evaluate(() => { window.dispatchEvent(new Event('pagehide')); return JSON.parse(history.state).work.exam.rows.length; }), 1, 'salt: the test was not logged');
+  },
   kitchen: async p => {   // the bench is used, the lab reads the instrument, and the reading goes into the table
     const act = await p.inputValue('#selPractical'), rows = () => p.evaluate(() => { window.dispatchEvent(new Event('pagehide')); return JSON.parse(history.state).work.exam.rows.length; }), before = await rows();
     if (act === 'wire') await p.click('.tile');

@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Unknown salt</title>
+  <style>
+@STYLE@
+    /* Unknown salt only */
+    .bench-wrapper, .brand-icon, #plotCanvas, input[type="range"], .rack { direction: ltr; }  /* drawings and sliders never mirror */
+    .hint { font-size: 15px; font-weight: 600; margin-bottom: 12px; }
+    .smell { position: absolute; left: 14px; top: 12px; background: var(--peacock-deep); color: #fff; border-radius: 12px; padding: 7px 14px; font-weight: 600; font-size: 15px; max-width: calc(100% - 28px); }
+    #cats { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    #cats .seg-btn { overflow-wrap: anywhere; padding-inline: 3px; }
+    .tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .tiles .btn { justify-content: flex-start; text-align: start; font-size: 14px; padding-inline: 12px; overflow-wrap: anywhere; }
+    .tiles .btn[aria-pressed="true"] { background: var(--peacock); border-color: var(--peacock); color: #fff; }
+    .rack { background: var(--tint); border-radius: 14px; padding: 8px 10px 4px; }
+    .rack svg { display: block; width: 100%; max-height: 96px; }
+    .rack text { font: 600 17px var(--num); fill: var(--ink); }
+    .box { background: var(--tint); border-radius: 14px; padding: 12px; display: grid; gap: 10px; }
+    .box h3 { font: 600 16px/1.35 var(--head); }
+    .box .tiles .btn { min-height: 44px; }
+    .eq { direction: ltr; font: 600 16px/1.6 var(--num); overflow-wrap: anywhere; }
+    [dir="rtl"] .eq { text-align: right; }
+    .eq div + div { margin-top: 2px; }
+    .seen { font-size: 17px; font-weight: 600; line-height: 1.45; }
+    .check-bad { background: var(--warn-soft); color: var(--warn); border-radius: 12px; padding: 12px 14px; font-weight: 600; font-size: 15px; }
+    .check-bad:empty { display: none; }
+    .chart { width: 100%; border-collapse: collapse; table-layout: fixed; direction: ltr; }
+    .chart th, .chart td { border: 1px solid var(--line); padding: 0; text-align: center; height: 28px; font: 600 14px var(--num); }
+    .chart th:first-child, .chart td:first-child { width: 26px; color: var(--muted); }
+    .chart button { width: 100%; height: 92px; border: 0; background: var(--tint); cursor: pointer; font: 600 15px var(--num); writing-mode: vertical-rl; transform: rotate(180deg); display: flex; align-items: center; justify-content: flex-start; padding: 8px 0; }
+    .chart button[aria-pressed="true"] { background: var(--magenta); color: #fff; }
+    .chart td.pick { background: #fbe3ef; }
+    .chart i { display: inline-block; width: 13px; height: 13px; border-radius: 50%; background: var(--peacock); vertical-align: middle; }
+    .marks { display: grid; gap: 4px; margin: 8px 0; padding: 0; list-style: none; color: var(--ink); }
+    .marks li { display: flex; justify-content: space-between; gap: 12px; }
+    .total { font: 600 26px var(--num); }
+    .feedback-box ul.marks { padding: 0; }
+    .marks b { white-space: nowrap; }
+    .marks span { min-width: 0; overflow-wrap: anywhere; }
+    .ledger-table td { overflow-wrap: anywhere; vertical-align: top; }
+    .ledger-table td:nth-child(1) { white-space: nowrap; }
+    @media (max-width: 480px) { #cats { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; } .ledger-table { font-size: 14px; } }
+    @media (max-width: 360px) { .step { font-size: 12px; letter-spacing: -.02em; padding-inline: 0; } .stepper { padding-inline: 4px; } .ledger-table th, .ledger-table td { padding-inline: 4px; } }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">Mⁿ⁺</div>
+      <div>
+        <div class="brand-title" data-i18n="appTitle">Unknown salt</div>
+        <span class="brand-sub" data-i18n="appSubtitle"></span>
+      </div>
+    </div>
+    <div class="topbar-controls">
+      <div class="mode-tabs">
+        <button class="mode-tab active" id="tabExplore" data-mode="explore" data-i18n="modeExplore">Explore Mode</button>
+        <button class="mode-tab" id="tabExam" data-mode="exam" data-i18n="modeExam">Practical Mode</button>
+      </div>
+      <select id="langSelect" class="lang-select" aria-label="Language"></select>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <section class="column bench-col">
+      <div class="card">
+        <h2 class="sr" data-i18n="appTitle"></h2>
+        <div class="bench-wrapper" id="bench">
+          <canvas id="benchRoom" aria-hidden="true"></canvas>
+          <canvas id="benchCanvas" aria-hidden="true"></canvas>
+          <div class="smell hidden" id="smell" role="status"></div>
+        </div>
+        <div class="card-body">
+          <p class="hint" id="hint"></p>
+          <div class="controls-grid" id="tools">
+            <div class="box hidden" id="gasBox">
+              <h3 data-i18n="gasTitle"></h3>
+              <div class="tiles" id="testers"></div>
+            </div>
+            <div class="box hidden" id="entry">
+              <h3 id="entryName"></h3>
+              <div class="field"><label class="field-label" for="selObs" data-i18n="lblObs"></label><select id="selObs" class="input-ctrl"></select></div>
+              <div class="field"><label class="field-label" for="selInf" data-i18n="lblInf"></label><select id="selInf" class="input-ctrl"></select></div>
+              <button class="btn btn-success" id="btnLog" data-i18n="btnLog"></button>
+            </div>
+            <div class="segmented" id="cats"></div>
+            <p class="note" id="catNote"></p>
+            <div class="rack hidden" id="rack"></div>
+            <div class="tiles" id="tests"></div>
+            <div class="btn-row hidden" id="freshRow"><button class="btn" id="btnFresh" data-i18n="btnFresh"></button></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="column side-col">
+      <!-- PRACTICAL MODE -->
+      <div class="card hidden" id="panelExam">
+        <div class="card-header">
+          <h2 class="card-title" id="examTitle"></h2>
+          <button class="btn btn-small" id="btnNew" data-i18n="btnNewUnknown"></button>
+        </div>
+        <nav class="stepper" id="stepper">
+          <button class="step" data-step="0"><b>1</b><span data-i18n="stepPredict"></span></button>
+          <button class="step" data-step="1"><b>2</b><span data-i18n="stepDissolve"></span></button>
+          <button class="step" data-step="2"><b>3</b><span data-i18n="stepTest"></span></button>
+          <button class="step" data-step="3"><b>4</b><span data-i18n="stepCompare"></span></button>
+          <button class="step" data-step="4"><b>5</b><span data-i18n="stepName"></span></button>
+        </nav>
+        <div class="card-body">
+          <div class="step-panel" id="st0">
+            <div class="field">
+              <label class="field-label" for="selPractical" data-i18n="lblPractical"></label>
+              <select id="selPractical" class="input-ctrl"></select>
+            </div>
+            <p class="exam-banner" id="aim"></p>
+            <fieldset class="q" id="predQ"><legend id="predText"></legend>
+              <label class="radio"><input type="radio" name="pred" value="0" /> <span id="pred0"></span></label>
+              <label class="radio"><input type="radio" name="pred" value="1" /> <span id="pred1"></span></label>
+              <label class="radio"><input type="radio" name="pred" value="2" /> <span id="pred2"></span></label>
+            </fieldset>
+            <button class="btn btn-primary" id="btnLock" data-i18n="btnLock"></button>
+          </div>
+          <div class="step-panel hidden" id="st1">
+            <p class="exam-banner" data-i18n="cfgText"></p>
+            <div class="field">
+              <label class="field-label" for="selSolvent" data-i18n="lblSolvent"></label>
+              <select id="selSolvent" class="input-ctrl"></select>
+            </div>
+            <p class="check-bad" id="checkMsg" role="status"></p>
+            <div class="btn-row">
+              <button class="btn btn-primary" id="btnCheck" data-i18n="btnTry"></button>
+              <button class="btn" id="btnAuto" data-i18n="btnDoIt"></button>
+            </div>
+          </div>
+          <div class="step-panel hidden" id="st2">
+            <p class="exam-banner" data-i18n="measText"></p>
+            <p class="exam-banner" data-i18n="measOrder"></p>
+            <table class="ledger-table">
+              <thead><tr><th>#</th><th data-i18n="colTest"></th><th data-i18n="colObs"></th><th data-i18n="colInf"></th></tr></thead>
+              <tbody id="examBody"></tbody>
+            </table>
+            <div class="btn-row"><button class="btn" id="btnUndo" data-i18n="btnUndo"></button></div>
+            <button class="btn btn-primary" id="btnToPlot" data-i18n="btnNext"></button>
+          </div>
+          <div class="step-panel hidden" id="st3">
+            <p class="exam-banner" data-i18n="chartText"></p>
+            <h3 class="card-title" data-i18n="lblAnion"></h3>
+            <table class="chart" id="chartAnion"></table>
+            <h3 class="card-title" data-i18n="lblCation"></h3>
+            <table class="chart" id="chartCation"></table>
+            <p class="note" data-i18n="chartNone"></p>
+            <button class="btn btn-primary" id="btnToCalc" data-i18n="btnNext"></button>
+          </div>
+          <div class="step-panel hidden" id="st4">
+            <p class="exam-banner" data-i18n="nameText"></p>
+            <div class="param-grid">
+              <div class="field"><label class="field-label" for="selAnion" data-i18n="lblAnion"></label><select id="selAnion" class="input-ctrl"></select></div>
+              <div class="field"><label class="field-label" for="selCation" data-i18n="lblCation"></label><select id="selCation" class="input-ctrl"></select></div>
+              <div class="field full"><label class="field-label" for="selFormula" data-i18n="lblFormula"></label><select id="selFormula" class="input-ctrl"></select></div>
+            </div>
+            <button class="btn btn-primary" id="btnSubmit" data-i18n="btnSubmit"></button>
+            <div id="examFeedback" class="hidden" role="status"></div>
+            <div class="btn-row hidden" id="afterSubmit"><button class="btn" id="btnCopy" data-i18n="btnCopy"></button></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- EXPLORE -->
+      <div class="card" id="panelSalt">
+        <div class="card-header"><h2 class="card-title" data-i18n="saltTitle"></h2></div>
+        <div class="card-body step-panel">
+          <div class="field"><label class="field-label" for="selSalt" data-i18n="lblSalt"></label><select id="selSalt" class="input-ctrl"></select></div>
+          <div role="status">
+            <p class="note" id="nowTest"></p>
+            <p class="seen" id="nowObs"></p>
+          </div>
+          <div class="eq" id="nowEq"></div>
+          <p class="note" id="nowFits"></p>
+        </div>
+      </div>
+
+      <div class="card" id="panelPlot">
+        <div class="card-header"><h2 class="card-title" data-i18n="plotTitle"></h2></div>
+        <div class="card-body step-panel">
+          <div class="segmented two" id="plotTabs">
+            <button class="seg-btn" data-graph="sulphide" data-i18n="tabSulphide"></button>
+            <button class="seg-btn" data-graph="hydroxide" data-i18n="tabHydroxide"></button>
+          </div>
+          <div class="field"><label class="field-label" for="rngPh"><span>pH</span><span class="num field-val" id="valPh"></span></label><input type="range" id="rngPh" min="0" max="12" step="0.05" value="0.3" /></div>
+          <canvas id="plotCanvas" role="img" data-i18n-label="plotTitle"></canvas>
+          <p class="seen" id="plotFalls" aria-live="polite"></p>
+          <p class="note" id="plotNote"></p>
+        </div>
+      </div>
+
+      <p class="foot" data-i18n="footNote"></p>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status"></div>
+
+  <script type="application/json" id="i18n">
+@STRINGS@
+  </script>
+  <script>
+/*@I18N@*/
+  </script>
+  <script>
+/*@PACK@*/
+  </script>
+  <script>
+/*@SAVE@*/
+  </script>
+  <script>
+/*@KERNEL@*/
+  </script>
+  <script>
+/*@PRACTICALS@*/
+  </script>
+  <script>
+/*@DRAW@*/
+  </script>
+  <script>
+/*@APP@*/
+  </script>
+</body>
+</html>

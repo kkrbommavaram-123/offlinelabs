@@ -2,8 +2,8 @@
   "id": "cbse",
   "kind": "board",
   "groups": [
-    { "id": "xi", "practicals": [["oxalic", "titration", "oxalic"], ["carbonate", "titration", "carbonate"], ["phchange", "titration"], ["pendulum", "pendulum", "second"], ["bobmass", "pendulum", "mass"], ["damping", "pendulum", "damping"], ["resonance", "sound", "speed"], ["plasmolysis", "microscope", "plasmolysis"], ["stomcount", "microscope", "stomata"]] },
-    { "id": "xii", "practicals": [["permanganate", "redox", "oxalic"], ["mohr", "redox", "mohr"], ["thiosulphate", "rates"], ["resistivity", "circuits", "resistivity"], ["bridge", "circuits", "bridge"], ["diode", "circuits", "diode"], ["lens", "optics", "lens"], ["mirror", "optics", "mirror"], ["prism", "optics", "prism"], ["mitosis", "microscope", "mitosis"], ["pollen", "microscope", "pollen"]] },
+    { "id": "xi", "practicals": [["oxalic", "titration", "oxalic"], ["carbonate", "titration", "carbonate"], ["phchange", "titration"], ["salt", "salt", "any"], ["pendulum", "pendulum", "second"], ["bobmass", "pendulum", "mass"], ["damping", "pendulum", "damping"], ["resonance", "sound", "speed"], ["plasmolysis", "microscope", "plasmolysis"], ["stomcount", "microscope", "stomata"]] },
+    { "id": "xii", "practicals": [["permanganate", "redox", "oxalic"], ["mohr", "redox", "mohr"], ["thiosulphate", "rates"], ["salt", "salt", "any"], ["resistivity", "circuits", "resistivity"], ["bridge", "circuits", "bridge"], ["diode", "circuits", "diode"], ["lens", "optics", "lens"], ["mirror", "optics", "mirror"], ["prism", "optics", "prism"], ["mitosis", "microscope", "mitosis"], ["pollen", "microscope", "pollen"]] },
     { "id": "x", "practicals": [["ohm", "circuits", "ohm"], ["series", "circuits", "series"], ["focal", "optics", "focal"], ["slab", "optics", "slab"], ["stomata", "microscope", "#slide-leaf"], ["fission", "microscope", "#slide-amoeba"], ["budding", "microscope", "#slide-yeast"]] }
   ]
 }

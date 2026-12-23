@@ -3,11 +3,12 @@
   const K = root.FluidKernel || require('./kernel.js');
   const between = (rnd, a, b, d) => Number((a + rnd() * (b - a)).toFixed(d));
   const pick = (rnd, list) => list[Math.floor(rnd() * list.length)];
-  const MASSES = [50, 100, 150, 200, 250, 300], DIPS = [0.25, 0.5, 0.75, 1, 1.6], BORES = [0.2, 0.25, 0.3, 0.4, 0.5], RADII = [1, 1.25, 1.5, 1.75, 2], VOLUMES = [20, 25, 30, 40, 50], BATHS = [5, 20, 35, 50, 65, 80];
+  const MASSES = [50, 100, 150, 200, 250, 300], DIPS = [0.25, 0.5, 0.75, 1, 1.6], BORES = [0.2, 0.25, 0.3, 0.4, 0.5], RADII = [1, 1.25, 1.5, 1.75, 2], VOLUMES = [20, 25, 30, 40, 50], BATHS = [5, 20, 35, 50, 65, 80], SIZES = [10, 15, 20, 30];
 
-  /* What is on the bench. kind: spring, float, ball, tube, gas or warm; the other names are explained in kernel.js.
+  /* What is on the bench. kind: spring, float, ball, tube, gas, warm or density; the other names are explained in kernel.js.
+     paint: the block is painted gold, whatever it is made of.
      time: seconds since the ball was let go. watch: seconds on the stopwatch. on: the stopwatch runs. phase: ready, running, stopped */
-  const bench = over => Object.assign({ kind: 'spring', spring: 'medium', way: 'one', mass: 100, zero: 10, block: 'aluminium', volume: 100, liquid: 'water', dip: 0, thick: 'glycerine', ball: 'steel', r: 1.5, wet: 'water', bore: 0.3, gasV: 50, t: 20, air: 12, bath: 20, time: 0, watch: 0, on: false, phase: 'ready', speed: 1 }, over);
+  const bench = over => Object.assign({ kind: 'spring', spring: 'medium', way: 'one', mass: 100, zero: 10, block: 'aluminium', volume: 100, liquid: 'water', dip: 0, thick: 'glycerine', ball: 'steel', r: 1.5, wet: 'water', bore: 0.3, gasV: 50, t: 20, air: 12, bath: 20, metal: 'iron', size: 20, where: 'pan', paint: false, time: 0, watch: 0, on: false, phase: 'ready', speed: 1 }, over);
   // What the scale on the bench shows
   const reading = s => ({ spring: K.pointer, float: K.balance, ball: K.between, tube: K.climb, gas: K.pressure, warm: K.airLength }[s.kind](s));
 
@@ -70,7 +71,7 @@
   const NEAR = { spring: 0.06, float: 0.05, ball: 0.015, tube: 0.06, gas: 2.5, warm: 0.6 }, FIX = { spring: 'chkRuler', float: 'chkBalance', ball: 'chkGauge', tube: 'chkMeniscus', gas: 'chkDial', warm: 'chkThermo' };
   const check = (id, h, read) => (!(read >= 0) ? 'chkEmpty' : Math.abs(read - setupValue(id, h)) <= NEAR[id] + 1e-9 ? null : FIX[id]);
 
-  const api = { PRACTICALS, MASSES, DIPS, BORES, RADII, VOLUMES, BATHS, LEAST, bench, reading, bestLine, missing, setupValue, check };
+  const api = { PRACTICALS, MASSES, DIPS, BORES, RADII, VOLUMES, BATHS, SIZES, LEAST, bench, reading, bestLine, missing, setupValue, check };
   root.FluidPracticals = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

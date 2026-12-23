@@ -1,4 +1,4 @@
-/* Pictures for springs, liquids and gases: the wall with its garland, six benches, the stopwatch and the scale close up.
+/* Pictures for springs, liquids and gases: the wall with its garland, seven benches, the stopwatch and the scale close up.
    Knows nothing about controls. Sizes are in scene units: 390 x 500 on a phone and 650 x 460 on a wide screen. */
 (function (root) {
   const K = root.FluidKernel || require('./kernel.js'), TAU = Math.PI * 2;
@@ -92,10 +92,24 @@
     c.lineWidth = 2.6; c.beginPath(); c.moveTo(x - w - 5, water - 30); c.lineTo(x - w, water - 23); c.lineTo(x - w, foot - 6); c.quadraticCurveTo(x - w, foot, x - w + 6, foot); c.lineTo(x + w - 6, foot); c.quadraticCurveTo(x + w, foot, x + w, foot - 6); c.lineTo(x + w, water - 26); c.stroke(); return [X + 8, y];
   }
 
+  // The balance and the measuring cylinder. Block, tube and lines are to scale: 100 mL are 260 units high, in a tube of 5.3 cm² inside.
+  const SHINE = { gold: ['#b8860b', '#ffe9a0', '#d9a520'], lead: ['#5d6770', '#a9b3bb', '#6c7780'], copper: ['#9a4a22', '#f3b08c', '#b8622f'], brass: ['#9c8226', '#efe0a0', '#b89b3c'], iron: ['#565f63', '#aeb7ba', '#6c767a'], aluminium: ['#aab6bb', '#f4f7f8', '#bcc7cb'] };
+  function bar(c, s, x, foot) { const h = s.size * 3.3, col = SHINE[s.paint ? 'gold' : s.metal]; box(c, x - 14, foot - h, 28, h, 2.5, lin(c, x - 14, 0, x + 14, 0, col)); c.fillStyle = 'rgba(255,255,255,.35)'; c.fillRect(x - 12, foot - h + 1.5, 24, 2.5); }
+  function densityBench(c, g, s) {
+    const x = g.x, foot = g.desk + 26, px = 2.6, w = 18.5, top = foot - 100 * px - 26, y = foot - K.level(s) * px, X = g === TALL ? 272 : 352, pan = g.desk - 26, inside = s.where === 'water';
+    oval(c, x + 6, foot + 9, 48, 7, 'rgba(0,0,0,.3)'); c.fillStyle = 'rgba(255,255,255,.45)'; c.fillRect(x - w, top, 2 * w, foot - top);
+    c.fillStyle = TINT.water; c.beginPath(); c.moveTo(x - w, y - 4); c.quadraticCurveTo(x, y + 4, x + w, y - 4); c.lineTo(x + w, foot); c.lineTo(x - w, foot); c.fill();
+    if (inside) { bar(c, s, x, foot - 1); c.fillStyle = 'rgba(120,186,204,.22)'; c.fillRect(x - 14, foot - 1 - s.size * 3.3, 28, s.size * 3.3); line(c, [[x, foot - 1 - s.size * 3.3], [x, top - 8], [x + 26, top + 22]], '#5e3416', 1.4); }   // over the water, so that the metal keeps its colour
+    c.strokeStyle = GLASS[2]; c.lineWidth = 2.4; c.beginPath(); c.moveTo(x - w - 6, top - 5); c.lineTo(x - w - 1, top + 3); c.lineTo(x - w - 1, foot); c.lineTo(x + w + 1, foot); c.lineTo(x + w + 1, top); c.stroke(); box(c, x - 34, foot, 68, 8, 3, '#b9d3da');
+    for (let v = 0; v <= 100; v += 2) { const Y = foot - v * px; line(c, [[x + w, Y], [x + w - (v % 10 ? 5 : 10), Y]], INK, v % 10 ? 0.7 : 1.3); if (v % 10 === 0 && v) text(c, String(v), x - w - 15, Y, 12, INK); } text(c, 'mL', x - w - 17, top + 6, 12, INK);
+    oval(c, X + 4, g.desk + 38, 78, 8, 'rgba(0,0,0,.3)'); box(c, X - 64, g.desk - 12, 128, 48, 9, lin(c, 0, g.desk - 12, 0, g.desk + 36, ['#eef5f6', '#8fa6ae'])); box(c, X - 6, pan, 12, 16, 2, '#5c7078'); box(c, X - 46, pan, 92, 6, 3, lin(c, X - 46, 0, X + 46, 0, ['#8fa6ae', '#ffffff', '#8fa6ae'])); box(c, X - 50, g.desk - 4, 100, 31, 5, '#cfdccb'); text(c, K.shown(s).toFixed(1) + ' g', X, g.desk + 12.5, 22, '#16302a');
+    if (!inside) bar(c, s, X, pan); return [x + w, y];
+  }
+
   // ---------- the round view ----------
   function lens(c, x, y, r, to, inside) { if (to) { c.setLineDash([5, 5]); line(c, [[x, y], to], PINK, 1.6); c.setLineDash([]); } disc(c, x + 3, y + 5, r + 7, 'rgba(90,20,50,.2)'); disc(c, x, y, r + 7, lin(c, 0, y - r, 0, y + r, ['#1b7384', '#083f4b'])); c.save(); c.beginPath(); c.arc(x, y, r, 0, TAU); c.clip(); inside(); c.restore(); c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = 1.6; c.beginPath(); c.arc(x, y, r - 1, Math.PI * 1.05, Math.PI * 1.55); c.stroke(); }
   // A scale from top to bottom (dir 1) or bottom to top (dir -1), close to the value v. part: lines to one number, mid: longer line
-  function scale(c, x, y, r, v, px, part, mid, dir, from) { for (let q = Math.ceil((v - r / px) * part - 1e-9); q <= (v + r / px) * part; q++) { if (q < 0) continue; const Y = y + dir * (q / part - v) * px, big = q % part === 0, half = q % mid === 0; line(c, [[from, Y], [from + (big ? 30 : half ? 23 : 15), Y]], INK, big ? 2.2 : 1.2); if (big) text(c, String(q / part), from + 46, Y, 19, INK); } }
+  function scale(c, x, y, r, v, px, part, mid, dir, from, times = 1) { for (let q = Math.ceil((v - r / px) * part - 1e-9); q <= (v + r / px) * part; q++) { if (q < 0) continue; const Y = y + dir * (q / part - v) * px, big = q % part === 0, half = q % mid === 0; line(c, [[from, Y], [from + (big ? 30 : half ? 23 : 15), Y]], INK, big ? 2.2 : 1.2); if (big) text(c, String(q / part * times), from + 46, Y, 19, INK); } }
   function view(c, g, s, to) {
     const [x, y, r] = g.view; lens(c, x, y, r, to, () => {
       c.fillStyle = '#fffaf0'; c.fillRect(x - r, y - r, 2 * r, 2 * r);
@@ -104,6 +118,7 @@
       if (s.kind === 'ball') { const m = s.watch > 0 || s.on ? K.MARKS.top + K.MARKS.gap : K.MARKS.top, px = r / 3, d = s.phase === 'ready' ? -9 : K.ballAt(s, s.time), Y = y + (d - m) * px, R = s.r * px / 10 * 1.6; c.fillStyle = '#eef1e6'; c.fillRect(x - r, y - r, 2 * r, 2 * r); c.fillStyle = TINT[s.eta ? 'glycerine' : s.thick]; c.fillRect(x - r, y - r, 2 * r, 2 * r); line(c, [[x - r, y], [x + r, y]], PINK, 3.4); disc(c, x, Y, R, s.ball === 'glass' ? '#d2f0f6' : '#59666b'); disc(c, x - R * 0.3, Y - R * 0.35, R * 0.3, 'rgba(255,255,255,.85)'); }
       if (s.kind === 'tube') { const h = K.climb(s), px = r / 1.35, w = 10 + s.bore * 44, X = x - 38, bow = s.wet === 'mercury' && !s.T ? -1 : 1, tint = TINT[s.T ? 'unknown' : s.wet]; c.fillStyle = tint; c.beginPath(); c.moveTo(X - w, y - bow * w * 0.8); c.quadraticCurveTo(X, y + bow * w * 0.8, X + w, y - bow * w * 0.8); c.lineTo(X + w, y + r); c.lineTo(X - w, y + r); c.fill(); [-1, 1].forEach(q => line(c, [[X + q * (w + 2), y - r], [X + q * (w + 2), y + r]], GLASS[2], 4)); if (h >= 0) { scale(c, x, y, r, h, px, 10, 5, -1, x + 12); line(c, [[X, y], [x + 12, y]], PINK, 2); text(c, 'cm', x + r * 0.84, y, 15, '#46606a'); } else { box(c, x + 12, y - r, r, 2 * r, 0, '#fffaf0'); text(c, h.toFixed(1).replace('-', '−') + ' cm', x + r * 0.5, y, 18, PINK); line(c, [[X, y], [x + 14, y]], PINK, 2); } }
       if (s.kind === 'warm') { const px = r / 1.35, X = x - 38, w = 22; c.fillStyle = '#d5ebf1'; c.fillRect(x - r, y - r, 2 * r, 2 * r); c.fillStyle = '#fff'; c.fillRect(X - w, y - r, 2 * w, 2 * r); c.fillStyle = '#7a2412'; c.fillRect(X - w, y - 0.75 * px, 2 * w, 0.75 * px); for (let i = 0; i < 7; i++) disc(c, X + SPOT[i].a * (w - 6), y + 10 + SPOT[i].v * (r - 14), 4, PINK); [-1, 1].forEach(q => line(c, [[X + q * (w + 2), y - r], [X + q * (w + 2), y + r]], GLASS[2], 4)); box(c, x + 6, y - r, r, 2 * r, 0, '#ffdf96'); scale(c, x, y, r, K.airLength(s), px, 10, 5, -1, x + 6); line(c, [[X - w, y], [x + 6, y]], PINK, 2); text(c, 'cm', x + r * 0.84, y, 15, '#46606a'); }
+      if (s.kind === 'density') { const px = r * 1.05, X = x - 42, w = 38, v = K.level(s); c.fillStyle = '#eef6f8'; c.fillRect(x - r, y - r, 2 * r, 2 * r); c.fillStyle = TINT.water; c.beginPath(); c.moveTo(X - w, y - 16); c.quadraticCurveTo(X, y + 16, X + w, y - 16); c.lineTo(X + w, y + r); c.lineTo(X - w, y + r); c.fill(); [-1, 1].forEach(q => line(c, [[X + q * (w + 2), y - r], [X + q * (w + 2), y + r]], GLASS[2], 4)); scale(c, x, y, r, v / 10, px, 10, 5, -1, x + 4, 10); line(c, [[X, y], [x + 4, y]], PINK, 2); text(c, 'mL', x + r * 0.55, y + r * 0.62, 16, '#46606a'); }
       if (s.kind === 'gas') { const P = K.pressure(s), a = v => (-225 + v / 300 * 270) * Math.PI / 180; for (let v = 0; v <= 300; v += 5) { const q = a(v), big = v % 50 === 0, mid = v % 25 === 0; line(c, [[x + Math.cos(q) * (r - 5), y + Math.sin(q) * (r - 5)], [x + Math.cos(q) * (r - (big ? 20 : mid ? 16 : 11)), y + Math.sin(q) * (r - (big ? 20 : mid ? 16 : 11))]], INK, big ? 2.2 : 1.1); if (big) text(c, String(v), x + Math.cos(q) * (r - 34), y + Math.sin(q) * (r - 32), 15, INK); } const q = a(Math.min(308, P)); line(c, [[x - Math.cos(q) * 16, y - Math.sin(q) * 16], [x + Math.cos(q) * (r - 14), y + Math.sin(q) * (r - 14)]], PINK, 3); disc(c, x, y, 7, PINK); text(c, 'kPa', x, y + r * 0.45, 16, '#46606a'); }
     });
   }
@@ -123,7 +138,7 @@
   }
   function dial(v) { const a = q => (-225 + q / 300 * 270) * Math.PI / 180, P = (q, r) => (130 + Math.cos(a(q)) * r).toFixed(1) + ' ' + (112 + Math.sin(a(q)) * r).toFixed(1); let s = '<circle cx="130" cy="112" r="106" fill="#fffaf0" stroke="#083f4b" stroke-width="6"/>'; for (let q = 0; q <= 300; q += 5) { const big = q % 50 === 0; s += `<path d="M${P(q, 100)}L${P(q, big ? 82 : q % 25 ? 91 : 86)}"/>`; if (big) { const [x, y] = P(q, 66).split(' '); s += `<text x="${x}" y="${Number(y) + 6}">${q}</text>`; } } return svg(260, 224, s + `<path d="M130 112L${P(v, 92)}" style="stroke:#c4126a;stroke-width:4"/><circle cx="130" cy="112" r="7" fill="#c4126a"/><text class="unit" x="130" y="166">kPa</text>`); }
 
-  const api = { TALL, WIDE, PINK, INK, TEAL, room, watch, watchText, springBench, floatBench, ballBench, tubeBench, gasBench, warmBench, view, ruled, newtons, thermo, gauge, meniscus, dial, line, disc, text };
+  const api = { TALL, WIDE, PINK, INK, TEAL, room, watch, watchText, springBench, floatBench, ballBench, tubeBench, gasBench, warmBench, densityBench, view, ruled, newtons, thermo, gauge, meniscus, dial, line, disc, text };
   root.FluidDraw = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

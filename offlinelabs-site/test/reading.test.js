@@ -162,6 +162,14 @@ test('the tables of the last eight pages agree with the labs', () => {
   for (const [x, klx, cover] of table('shade')) { near(Q.light(x), klx, 0.55); near(Q.cover({ half: 45 }, x), cover, 2.1); assert.strictEqual(cover % 4, 0); }
 });
 
+test('the numbers of the density page agree with the lab', () => {
+  const F = lab('fluids'), { METALS } = F, block = { metal: 'gold', size: 10 };
+  assert.deepStrictEqual(table('density').map(r => r[1]), [F.LIQUIDS.water, METALS.aluminium, METALS.iron, METALS.lead, METALS.gold]);
+  near(F.mass(block), 193, 1e-9); assert.deepStrictEqual([F.level(block), F.level({ ...block, where: 'water' })], [50, 60]);
+  near(196.97 / 26.98, 7, 0.4); near(196.97 / METALS.gold / (26.98 / METALS.aluminium), 1, 0.03);   // atoms of gold and aluminium: 7 times the mass, the same room
+  near(1000 / METALS.gold, 52, 0.5); near(130 / 50, 2.6, 1e-9);
+});
+
 test('formulas and units stay on one line', () => {
   const { tie } = require('../reading.js'), line = s => s.replace(/\u00a0/g, '_');
   assert.strictEqual(line(tie('Now T = 2π√(L ÷ g). L is in metres')), 'Now T_=_2π√(L_÷_g). L is in metres');
@@ -175,6 +183,7 @@ test('formulas and units stay on one line', () => {
   assert.strictEqual(line(tie('CaCO₃ + 2 HCl → CaCl₂ + CO₂ + H₂O. Take')), 'CaCO₃_+_2_HCl →_CaCl₂_+_CO₂_+_H₂O. Take');
   assert.strictEqual(line(tie('h = 2T ÷ (ρ × g × r). For')), 'h_=_2T_÷_(ρ_×_g_×_r). For');
   assert.strictEqual(line(tie('as ΔH = −57 kJ/mol. The')), 'as ΔH_=_−57_kJ/mol. The');
+  assert.strictEqual(line(tie('is 193 ÷ 10 = 19.3 g/cm³. For')), 'is 193_÷_10_=_19.3_g/cm³. For');
   assert.strictEqual(line(tie('so 5 × 0.2 = 1 mmol of iron')), 'so 5_×_0.2_=_1_mmol of iron');
   assert.strictEqual(line(tie('is F = 6π × η × r × v. At 45 klx')), 'is F_=_6π_×_η_×_r_×_v. At 45_klx');
   assert.strictEqual(line(tie('MnO₄⁻ + 8 H⁺ + 5 Fe²⁺ → Mn²⁺ + 4 H₂O + 5 Fe³⁺. The')), 'MnO₄⁻_+_8_H⁺_+_5_Fe²⁺ →_Mn²⁺_+_4_H₂O_+_5_Fe³⁺. The');

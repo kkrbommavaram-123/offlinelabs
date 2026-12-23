@@ -1,5 +1,5 @@
 /* Springs, liquids and gases: a loaded spring, a block lowered into a liquid, a ball that sinks slowly, a liquid that climbs a
-   narrow tube, a gas that is pressed together, and a gas that is heated. Everything follows from textbook laws. No page code and no text.
+   narrow tube, a gas that is pressed together, a gas that is heated, and a block that is weighed and put in water. Everything follows from textbook laws. No page code and no text.
    Masses in g, lengths in cm unless named otherwise, forces in N, pressures in kPa, temperatures in °C. */
 (function (root) {
   const G = 9.8;   // N/kg
@@ -51,6 +51,14 @@
   const ZERO = -273;                                                    // °C, where the line reaches no volume at all
   const airLength = m => m.air * (m.bath - ZERO) / (20 - ZERO);         // cm
 
+  /* ---------- the block on the balance and in the water: density = mass ÷ volume ----------
+     size: volume of the block, cm³. A block that sinks pushes aside its own volume, and 1 mL is 1 cm³.
+     where: pan (on the balance) or water (in the measuring cylinder) */
+  const METALS = { gold: 19.3, lead: 11.3, copper: 8.96, brass: 8.5, iron: BLOCKS.iron, aluminium: BLOCKS.aluminium }, START = 50;   // g/cm³; mL of water in the cylinder
+  const mass = m => METALS[m.metal] * m.size;                           // g
+  const shown = m => (m.where === 'pan' ? mass(m) : 0);                 // what the balance shows, g
+  const level = m => START + (m.where === 'water' ? m.size : 0);        // where the water stands, mL
+
   // The straight line that is closest to the points, by least squares; x: where it crosses zero
   function fitLine(p) {
     const n = p.length, mx = p.reduce((a, q) => a + q.x, 0) / n, my = p.reduce((a, q) => a + q.y, 0) / n;
@@ -60,7 +68,7 @@
   // The straight line through zero that is closest to the points, by least squares
   const fitZero = p => ({ m: p.reduce((a, q) => a + q.x * q.y, 0) / p.reduce((a, q) => a + q.x * q.x, 0), c: 0, x: 0 });
 
-  const api = { G, SPRINGS, LIQUIDS, BLOCKS, THICK, BALLS, WET, MARKS, PULL, springK, load, stretch, pointer, rho, weight, under, upthrustAt, upthrust, balance, eta, fall, ballAt, passTop, between, stokes, reynolds, tension, climb, pressure, ZERO, airLength, fitLine, fitZero };
+  const api = { G, SPRINGS, LIQUIDS, BLOCKS, THICK, BALLS, WET, MARKS, PULL, springK, load, stretch, pointer, rho, weight, under, upthrustAt, upthrust, balance, eta, fall, ballAt, passTop, between, stokes, reynolds, tension, climb, pressure, ZERO, airLength, METALS, START, mass, shown, level, fitLine, fitZero };
   root.FluidKernel = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

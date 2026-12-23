@@ -15,6 +15,7 @@
 - **Tube.** h = 2T cos θ ÷ (ρ g r). The angle is 0 for water, soapy water, alcohol and the unknown liquid, and 140° for mercury, which goes down.
 - **Gas.** P × V stays the same at one temperature (Boyle). When it is warmed, P grows with the temperature in kelvin. P is the full pressure. Many real gauges show only what is above the pressure of the air, so the page says to add that.
 - **Heated gas.** At a steady pressure the volume grows in step with the temperature in kelvin (Charles). Dry air is shut in a narrow tube by a drop that can slide, in a water bath. The length of the air stands for its volume: L = L₂₀ × (t + 273) ÷ 293. The line meets the axis at −273 °C (more exactly −273.15 °C).
+- **Block on the balance and in the water.** Density = mass ÷ volume. The block sinks, so the water rises by its volume, and 1 mL is 1 cm³. This bench is only in Explore Mode and Discover; it has no practical yet.
 
 ## How a practical is marked
 
@@ -26,6 +27,7 @@
 ## Where the numbers come from
 
 - Densities (g/cm³): salt water 1.15 (about 20% salt), alcohol 0.79, cooking oil 0.92, glycerine 1.26, castor oil 0.96; wood 0.6, aluminium 2.7, iron 7.9, steel 7.8, glass 2.5.
+- Densities of the metal blocks (g/cm³): gold 19.3, lead 11.3, copper 8.96, brass 8.5 (real brass 8.4 to 8.7), iron 7.9, aluminium 2.7.
 - Viscosities at 20 °C (Pa s): glycerine 1.4, castor oil 0.99. Syrup is set to 3; real syrups differ widely.
 - Surface tensions (mN/m): water 72, alcohol 22, soapy water about 30, mercury 486.
 - These are textbook values, rounded, entered from general knowledge. The two viscosities were checked in December 2026: tables give 1.41 for pure glycerol (glycerine with a little water is much thinner) and 0.986 for castor oil.
@@ -38,7 +40,9 @@ Class 11 physics (2025-26 document): force constant of a helical spring, surface
 
 - The walls of a real jar slow the ball. In a jar of 4 cm a ball of 2 mm radius is about 20% slower than Stokes' law says, so a real result comes out too thick. The lab says that a wide jar is better.
 - The unknown liquid in the tube has the density of water, so that T = 49 × h × r can be used.
-- The water level in the beaker does not rise when the block goes in.
+- On the upthrust bench the water level in the beaker does not rise when the block goes in. On the density bench it does.
+- The three gold puzzle blocks are solid, and the coat of paint has no mass. Density alone cannot tell gold from tungsten (19.25), so the page says that jewellers use other tests too.
+- The balance weighs without error. The thread takes up no room in the water.
 - The spring has no weight of its own. The first reading is taken with the empty hanger, as at a real bench.
 - The water bath is at its new temperature at once, and the air with it. The page tells students to stir and wait at a real bench.
 - The trapped air is perfectly dry and never leaks, and the glass does not expand. Moist air would give too much expansion.

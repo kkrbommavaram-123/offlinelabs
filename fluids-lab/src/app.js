@@ -1,4 +1,4 @@
-/* Springs and fluids: six benches, their scales, the stopwatch, the graph and Practical Mode.
+/* Springs and fluids: seven benches, their scales, the stopwatch, the graph and Practical Mode.
    Physics comes from FluidKernel, set-ups and marking from FluidPracticals, pictures from FluidDraw.
    All text comes from the JSON block with id "i18n". */
 {
@@ -11,7 +11,7 @@
   const state = { lang: I18N.saved(STR), mode: 'explore', set: null, exploreSet: null, exam: null, ledger: [] };
 
   // ---------- text ----------
-  const t = (key, vars) => I18N.text(STR, state.lang, key, vars).replace(/(\d) (?=(?:mm|cm|m|mL|N|mN|kPa|Pa|kg|g|s)(?![A-Za-z]))/g, '$1\u00a0');   // a number stays on one line with its unit
+  const t = (key, vars) => I18N.text(STR, state.lang, key, vars).replace(/(\d) (?=(?:mm|cm|cm³|m|mL|N|mN|kPa|Pa|kg|g|s)(?![A-Za-z]))/g, '$1\u00a0');   // a number stays on one line with its unit
   const showSheet = window.OfflineSheet.start({ t: (key, vars) => t(key, vars), data: () => sheetData() });
   const showTest = window.OfflineTest.start({   // a teacher's test (shared/testmode.js)
     name: 'fluids', practicals: /*@UNKNOWNS@*/, t: (key, vars) => t(key, vars), exam: () => state.exam, data: () => sheetData(), notes: () => analyse().notes,
@@ -81,10 +81,10 @@
     const to = D[s.kind + 'Bench'](c, g, s, time); D.view(c, g, s, to); if (s.kind === 'ball') D.watch(c, g, s.watch, s.on);
     if (!exam()) updateReadouts();
   }
-  const READ = { spring: ['outLoad', 'outStretch', 'outStiff'], float: ['outWeight', 'outUp', 'outBalance'], ball: ['outRadius', 'outFall', 'outThick'], tube: ['outBore', 'outClimb', 'outTension'], gas: ['outP', 'outV', 'outPV'], warm: ['propTemp', 'outLong', 'outShare'] };
+  const READ = { spring: ['outLoad', 'outStretch', 'outStiff'], float: ['outWeight', 'outUp', 'outBalance'], ball: ['outRadius', 'outFall', 'outThick'], tube: ['outBore', 'outClimb', 'outTension'], gas: ['outP', 'outV', 'outPV'], warm: ['propTemp', 'outLong', 'outShare'], density: ['outMass', 'outVolume', 'outDensity'] };
   function updateReadouts() {
     const s = state.set, N = x => x.toFixed(2) + ' N';
-    const v = { spring: () => [N(K.load(s)), K.stretch(s).toFixed(1) + ' cm', K.springK(s).toFixed(0) + ' N/m'], float: () => [N(K.weight(s)), N(K.upthrust(s)), N(K.balance(s))], ball: () => [s.r + ' mm', K.fall(s).toFixed(2) + ' cm/s', K.eta(s) + ' Pa s'], tube: () => [s.bore + ' mm', K.climb(s).toFixed(2).replace('-', '−') + ' cm', K.tension(s) + ' mN/m'], gas: () => [K.pressure(s).toFixed(0) + ' kPa', s.gasV + ' mL', (K.pressure(s) * s.gasV / 1000).toFixed(2) + ' J'], warm: () => [s.bath + ' °C', K.airLength(s).toFixed(2) + ' cm', (K.airLength(s) / (s.bath - K.ZERO)).toFixed(4) + ' cm/K'] }[s.kind]();
+    const v = { spring: () => [N(K.load(s)), K.stretch(s).toFixed(1) + ' cm', K.springK(s).toFixed(0) + ' N/m'], float: () => [N(K.weight(s)), N(K.upthrust(s)), N(K.balance(s))], ball: () => [s.r + ' mm', K.fall(s).toFixed(2) + ' cm/s', K.eta(s) + ' Pa s'], tube: () => [s.bore + ' mm', K.climb(s).toFixed(2).replace('-', '−') + ' cm', K.tension(s) + ' mN/m'], gas: () => [K.pressure(s).toFixed(0) + ' kPa', s.gasV + ' mL', (K.pressure(s) * s.gasV / 1000).toFixed(2) + ' J'], warm: () => [s.bath + ' °C', K.airLength(s).toFixed(2) + ' cm', (K.airLength(s) / (s.bath - K.ZERO)).toFixed(4) + ' cm/K'], density: () => [K.mass(s).toFixed(1) + ' g', s.size + ' cm³', K.METALS[s.metal].toFixed(1) + ' g/cm³'] }[s.kind]();
     dom.readouts.querySelectorAll('output').forEach((o, n) => { const q = tie(v[n]); if (o.textContent !== q) o.textContent = q; });
   }
 
@@ -136,7 +136,8 @@
   const FREE = {
     spring: { x: s => K.stretch(s), y: s => K.load(s), names: ['x (cm)', 'F (N)'], size: [20, 3] }, float: { x: s => K.under(s) * s.volume, y: s => K.upthrust(s), names: ['V (cm³)', 'U (N)'], size: [110, 1.4] },
     ball: { x: s => s.r * s.r, y: s => K.MARKS.gap / s.watch, names: ['r² (mm²)', 'v (cm/s)'], size: [5, 6] }, tube: { x: s => 1 / s.bore, y: s => K.climb(s), names: ['1/r (1/mm)', 'h (cm)'], size: [6, 8] }, gas: { x: s => 1 / s.gasV, y: s => K.pressure(s), names: ['1/V (1/mL)', 'P (kPa)'], size: [0.06, 300] },
-    warm: { x: s => s.bath, y: s => K.airLength(s), names: ['t (°C)', 'L (cm)'], size: [100, 20], from: -300 }
+    warm: { x: s => s.bath, y: s => K.airLength(s), names: ['t (°C)', 'L (cm)'], size: [100, 20], from: -300 },
+    density: { x: s => s.size, y: s => K.mass(s), names: ['V (cm³)', 'm (g)'], size: [35, 600] }
   };
   function renderExplore() {
     const s = state.exploreSet;
@@ -155,8 +156,9 @@
     if (s.kind === 'tube') { words('selWet', 'propLiquid', 'l.', ['water', 'soap', 'ethanol', 'mercury'], 'wet'); numbers('selBore', 'propBore', E.BORES, 'mm', 'bore'); }
     if (s.kind === 'gas') { numbers('selV', 'propV', [20, 25, 30, 40, 50, 60], 'mL', 'gasV'); numbers('selT', 'propTemp', [0, 20, 40, 60], '°C', 't'); }
     if (s.kind === 'warm') { numbers('selBath', 'propTemp', [0, ...E.BATHS, 95], '°C', 'bath'); numbers('selAir', 'propAir', [9, 12, 15], 'cm', 'air'); }
+    if (s.kind === 'density') { words('selMetal', 'propMetal', 'b.', Object.keys(K.METALS), 'metal'); numbers('selSize', 'propSize', E.SIZES, 'cm³', 'size'); words('selWhere', 'propWhere', 'where.', ['pan', 'water'], 'where'); }
     dom.readouts.replaceChildren(...READ[s.kind].map(q => el('div', {}, el('span', { textContent: t(q) }), el('output', {})))); if (!exam()) updateReadouts();
-    const rows = state.ledger.filter(q => q.kind === s.kind), F = FREE[s.kind], n = { gas: 4, warm: 0 }[s.kind] ?? 2;
+    const rows = state.ledger.filter(q => q.kind === s.kind), F = FREE[s.kind], n = { gas: 4, warm: 0, density: 0 }[s.kind] ?? 2;
     show(dom.panelLedger, !exam()); fillTable(dom.ledgerHead, dom.ledgerBody, F.names.map(ltr), rows.map(q => [q.x.toFixed(n), q.y.toFixed(2).replace('-', '−')]), true);
   }
   function record() {
@@ -473,7 +475,9 @@
     { id: 'push', mix: [1.26, 1, 0.79], hide: '#selBlockBox, #selLiquidBox', set: rho => put({ kind: 'float', rho }), tested: () => state.set.dip >= 1 },
     { id: 'thick', mix: [2.4, 1.2, 0.75], hide: '#panelParts', set: eta => put({ kind: 'ball', r: 2, eta }), tested: () => ran(0.8) },
     { id: 'climb', set: () => put({ kind: 'tube', wet: 'soap', bore: 0.5 }), check: () => (K.climb(state.set) > 7 ? null : state.set.bore > 0.2 ? 'd.climb.wide' : 'd.climb.other') },
-    { id: 'grow', set: () => put({ kind: 'warm' }), check: () => (K.airLength(state.set) > 18 ? null : state.set.air < 15 ? 'd.grow.more' : 'd.grow.cold') }
+    { id: 'grow', set: () => put({ kind: 'warm' }), check: () => (K.airLength(state.set) > 18 ? null : state.set.air < 15 ? 'd.grow.more' : 'd.grow.cold') },
+    // Neither the heaviest block nor the smallest one is gold, so only grams for each cm³ gives it away.
+    { id: 'gold', mix: [{ metal: 'gold', size: 15 }, { metal: 'lead', size: 30 }, { metal: 'brass', size: 10 }], hide: '#selMetalBox, #selSizeBox', set: b => put({ kind: 'density', paint: true, ...b }), tested: () => state.set.where === 'water' }
   ];
   window.OfflineDiscover.start({
     name: 'fluids', t, puzzles: PUZZLES, hide: '#hint, #real, #readouts, #panelPlot, #panelLedger, #btnRecord, #selKindBox',

@@ -15,10 +15,10 @@ const code = lab => { const s = read(lab + '-lab/src/app.js'); return s.slice(s.
 const puzzles = lab => [...code(lab).matchAll(/\{ id: '(\w+)'/g)].map(m => m[1]);
 const syllables = w => { w = w.toLowerCase().replace(/[^a-z]/g, ''); return w.length <= 3 ? 1 : (w.replace(/(?:[^laeiouy]es|[^laeiouytd]ed|[^laeiouy]e)$/, m => m[0]).replace(/^y/, '').match(/[aeiouy]{1,2}/g) || [1]).length; };
 
-test('every exam-level lab has three to five puzzles, with text that is all used', () => {
+test('every exam-level lab has three to six puzzles, with text that is all used', () => {
   for (const lab of LABS) {
     const ids = puzzles(lab), en = strings(lab).en, src = code(lab), used = new Set();
-    assert.ok(ids.length >= 3 && ids.length <= 5, lab + ' has ' + ids.length);
+    assert.ok(ids.length >= 3 && ids.length <= 6, lab + ' has ' + ids.length);
     for (const id of ids) for (const k of ['name', 'task', 'hint', 'why']) { assert.ok(en[`d.${id}.${k}`], `${lab}: d.${id}.${k} has no text`); used.add(`d.${id}.${k}`); }
     for (const m of src.matchAll(/'(d(?:\.\w+)+)'/g)) { assert.ok(en[m[1]], `${lab}: ${m[1]} has no text`); used.add(m[1]); }
     for (const m of src.matchAll(/id: '(\w+)'[^\n]*ask: (\d)/g)) for (let i = 0; i < m[2]; i++) { assert.ok(en[`d.${m[1]}.${i}`]); used.add(`d.${m[1]}.${i}`); }

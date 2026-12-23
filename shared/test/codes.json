@@ -59,5 +59,8 @@
  "testtube salt": { "code": "AZA9PWFV", "values": 177259694 },
  "testtube flame": { "code": "K6WV6TDA", "values": 2364317597 },
  "testtube gas": { "code": "QNBQRS8G", "values": 4114070859 },
- "testtube food": { "code": "MB5TWP44", "values": 4276171091 }
+ "testtube food": { "code": "MB5TWP44", "values": 4276171091 },
+ "quadrat density": { "code": "L68YUZDC", "values": 3966979067 },
+ "quadrat frequency": { "code": "YS8LSVBH", "values": 1997119964 },
+ "quadrat shade": { "code": "N8J8D86Z", "values": 4123817349 }
 }

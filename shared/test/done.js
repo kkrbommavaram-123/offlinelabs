@@ -119,6 +119,17 @@ const DONE = {
     if (e.id === 'sprout') return p.list.map(m => ({ m, r: [Math.round(h.sum / (m - h.base))] }));
     return [30, 50, 70, 90, 110].map(f => ({ r: [f, Math.round(f * h.rf)] }));
   }),
+  quadrat: () => {   // squares that are really in the field, drawn by lot
+    const E = use('quadrat-lab/src/practicals.js'), K = use('quadrat-lab/src/kernel.js'), { PRACTICALS: P } = E;
+    return { list: Object.keys(P), real: true, fill: e => {
+      const p = P[e.id], s = p.setup(e.h), rnd = K.dice(8);
+      const row = i => { if (s.kind === 'line') return { m: K.STATIONS[i], at: [K.STATIONS[i]], r: [Math.round(K.light(K.STATIONS[i])), K.covered(s, K.STATIONS[i])] }; const at = E.lot(s, rnd); s.places.push(at); return { m: null, at, r: e.id === 'density' ? [K.count(s, e.h.who, ...at)] : K.WHO.map(w => (K.count(s, w, ...at) ? 1 : 0)) }; };
+      e.rows = table(10, row).map(o => Object.assign({ truth: o.r }, o)); if (s.kind === 'line') s.x = 18; e.set = s;
+      const pts = E.points(e.id, e.rows, e.h), b = E.bestLine(e.id, pts);
+      e.line = { level: () => [{ x: 6, y: b.c }], bars: () => pts.map(q => ({ x: q.x, y: Math.round(q.y) })), free: () => [20, 70].map(x => ({ x, y: b.c + b.m * x })) }[p.line]();
+      e.result = Object.fromEntries(p.answers(e.h).map(a => [a.id, Number(a.from(b, e.h, e.rows).toFixed(a.digits))])); e.passed = e.finished = true;
+    } };
+  },
   electro: () => graphLab('electro', (e, P, E, K) => {
     const h = e.h, p = P[e.id];
     if (e.id === 'cell') return p.list.map(m => ({ m, r: [Number((K.E0.copper - K.E0[h.left] - 0.0296 * Math.log10(m / h.cr)).toFixed(3))] }));

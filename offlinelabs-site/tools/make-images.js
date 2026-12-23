@@ -111,6 +111,15 @@ const icon = (r, s) => fs.readFileSync(path.join(__dirname, 'icon.svg'), 'utf8')
     await u.waitForTimeout(300);
     await u.locator('.bench-wrapper').screenshot({ path: path.join(src, 'img', 'plants.jpg'), type: 'jpeg', quality: 78 });
   }
+  // The field with a few squares drawn by lot
+  {
+    const q = await b.newPage({ viewport: { width: 1290, height: 1000 }, deviceScaleFactor: 1.5 });
+    await q.goto(pathToFileURL(path.join(root, 'quadrat-lab', 'dist', 'quadrat-lab.html')).href);
+    await q.evaluate(() => { quadrat.state.set.places = [[3, 15], [14, 12], [8, 3], [17, 6], [11, 8]]; }); await q.dispatchEvent('#langSelect', 'change');
+    await q.addStyleTag({ content: '.topbar,.toast{visibility:hidden}' });
+    await q.waitForTimeout(300);
+    await q.locator('.bench-wrapper').screenshot({ path: path.join(src, 'img', 'quadrat.jpg'), type: 'jpeg', quality: 78 });
+  }
   // Springs and fluids: a load on two springs, one below the other
   {
     const f = await b.newPage({ viewport: { width: 1290, height: 1000 }, deviceScaleFactor: 1.5 });

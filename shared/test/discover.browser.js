@@ -126,6 +126,16 @@ const SOLVE = {
     thirst: async p => { await refused(p, () => p.selectOption('#selAir', 'still'), 'still air'); await p.selectOption('#selAir', 'humid'); await p.selectOption('#selGrease', 'lower'); },
     need: async p => { const out = []; for (const q of ['water', 'light', 'air']) { const k = out.length + 1; await p.selectOption('#selMissing', q); await run(p, async () => (await state(p)).seen.length === k); out.push(await read(p, 0)); } return out.indexOf(Math.max(...out)); }
   },
+  quadrat: {
+    rich: async p => {   // taps the map where the yellow plants stand closest
+      const at = async (x, y) => { const b = await p.locator('#benchCanvas').boundingBox(), [mx, my, a, w] = await p.evaluate(() => { const e = document.getElementById('bench'), g = e.clientWidth >= 560 ? QuadratDraw.WIDE : QuadratDraw.TALL; return [...g.map, g.w]; }), k = b.width / w; await p.locator('#benchCanvas').click({ position: { x: (mx + (x + 0.5) / 20 * a) * k, y: (my + a - (y + 0.5) / 20 * a) * k } }); };
+      const list = (n => n.sort((a, b) => b.n - a.n))(await p.evaluate(() => { const s = quadrat.state.set, out = []; for (let x = 0; x < 20; x++) for (let y = 0; y < 20; y++) out.push({ x, y, n: quadrat.K.count(s, 'B', x, y) }); return out; }));
+      await refused(p, async () => {}, 'no frame'); await refused(p, () => at(list[399].x, list[399].y), 'an empty square'); const few = list.find(q => q.n === 7); await refused(p, () => at(few.x, few.y), 'seven plants'); await at(list[0].x, list[0].y);
+    },
+    most: async (p, tested) => { await until('five squares', tested, () => p.click('#btnGo')); await clicks(p, '#btnTen', 2); return read(p, 1); },
+    fair: async p => { await until('five squares', async () => (await state(p)).seen.length === 1, () => p.click('#btnGo')); await p.selectOption('#selWay', 'lot'); await until('five squares by lot', async () => (await state(p)).seen.length === 2, () => p.click('#btnGo')); return 1; },
+    shade: async p => { await refused(p, async () => {}, 'no place'); await refused(p, () => p.click('#live .bob-btn >> nth=0'), 'the dark'); await refused(p, () => p.click('#live .bob-btn >> nth=9'), 'far out in the sun'); let i = 1; await until('half covered', solved(p), () => p.click('#live .bob-btn >> nth=' + i++), 9); }
+  },
   electro: {
     volt: async p => { await refused(p, () => p.selectOption('#selLeft', 'zinc').then(() => p.selectOption('#selRight', 'silver')), 'no salt bridge'); await refused(p, async () => { await p.selectOption('#selBridge', 'on'); await p.selectOption('#selRight', 'copper'); }, 'zinc and copper'); await p.selectOption('#selRight', 'silver'); },
     salt: async (p, tested) => { await run(p, tested); return read(p, 1); },

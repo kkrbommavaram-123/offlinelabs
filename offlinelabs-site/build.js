@@ -30,6 +30,8 @@ const LABS = {
     about: 'Free offline chemistry simulator in ten languages. Measure the voltage of a cell and how it changes with concentration, find a metal by electroplating, split water into hydrogen and oxygen, distil a mixture and grow crystals from a hot solution.' },
   plants: { dir: 'plants-lab', mark: 'O₂',
     about: 'Free offline plant biology simulator in ten languages. Measure photosynthesis with a lamp and a water plant, water uptake with a potometer, the respiration of germinating seeds, the lowest temperature for germination and the Rf of leaf pigments.' },
+  quadrat: { dir: 'quadrat-lab', mark: 'm²',
+    about: 'Free offline quadrat simulator in ten languages. Count plants in squares drawn by lot, find the population density and the percentage frequency as in the CBSE Class XII biology practicals, and follow a transect from shade into sun.' },
   pendulum: { dir: 'pendulum-lab', mark: 'T²',
     about: "Free offline pendulum simulator in ten languages. Measure the bob with vernier callipers, time its swings, find g and the length of a second's pendulum, and try the same swing on the Moon, Mars and Jupiter." },
   sound: { dir: 'sound-lab', mark: 'Hz',

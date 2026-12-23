@@ -8,11 +8,11 @@ const list = JSON.parse(fs.readFileSync(path.join(dir, 'pages.json'), 'utf8'));
 
 // A number stays on one line with its unit, and so does a short formula, e.g. "T = 2π√(L ÷ g)": in Arabic, a formula that is
 // broken over two lines cannot be read. One with more than 24 characters may be broken in front of "=" or "→".
-const NB = '\u00a0', UNIT = '(?:°C|k?Pa|k?g|m?L|k?J|k?Hz|V|A|Ω|N|[ck]?m[²³]?|m/s²?|s|mol(?:/L)?|(?:[A-Z][a-z]?[₀-₉]*)*[₀-₉][A-Za-z₀-₉]*)';
+const NB = '\u00a0', UNIT = '(?:°C|k?Pa|k?g|m?L|k?J(?:/mol)?|k?Hz|V|A|Ω|N|[ckm]?m[²³]?|m/s²?|s|mol(?:/L)?|(?:[A-Z][a-z]?[₀-₉]*)*[₀-₉][A-Za-z₀-₉]*)';
 const UNITS = new RegExp(`(\\d) (?=${UNIT}(?![\\p{L}\\d]))`, 'gu'), SIGN = /^[÷×=+−→]$/, END = /[.,;:?،؟।]+$/;
-const PIECE = new RegExp(`^(?:\\d+/[a-z]|e\\^\\S+|pH|[(√]*(?:[\\d.]*\\d%?|½|[\\d½π√(]*[A-Za-z][²³]?|\\d*(?:[A-Z][a-z]?[₀-₉²³⁺⁻]*)+|e⁻)\\)*)(?:${NB}${UNIT})?$`);
+const PIECE = new RegExp(`^(?:\\d+/[a-z]|e\\^\\S+|pH|[(√]*(?:−?[\\d.]*\\d(?:%|[²³])?|½|π|ΔH|[\\d½π√(]*[A-Za-z][²³]?|\\d*(?:[A-Z][a-z]?[₀-₉²³⁺⁻]*)+|e⁻)\\)*)(?:${NB}${UNIT})?$`);
 function tie(text) {
-  const w = text.replace(UNITS, '$1' + NB).replace(/ (?=[?!:;»])/g, NB).replace(/1 ÷ /g, `1${NB}÷${NB}`).replace(/« /g, '«' + NB).split(' '), out = [];   // French: no "?" alone on a line
+  const w = text.replace(UNITS, '$1' + NB).replace(/ (?=[?!:;»])/g, NB).replace(/1 ÷ /g, `1${NB}÷${NB}`).replace(/« /g, '«' + NB).replace(/ C(?=[ .,:;?!।]|$)/g, NB + 'C').split(' '), out = [];   // French: no "?" alone on a line; "vitamin C" stays whole
   for (let i = 0; i < w.length;) {
     let n = i;   // the last word of the formula that starts here
     while (PIECE.test(w[n]) && SIGN.test(w[n + 1]) && PIECE.test((w[n + 2] || '').replace(END, ''))) n += 2;

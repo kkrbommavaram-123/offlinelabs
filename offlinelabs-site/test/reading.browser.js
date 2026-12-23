@@ -52,6 +52,19 @@ const sheets = pdf => (pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || [
       assert.deepStrictEqual(wide, [], what + ': too wide for a small phone');
       assert.ok((await p.title()).endsWith('Offline Labs') && !(await p.title()).startsWith('title.'), what + ': ' + await p.title());
       if (!id) continue;
+      if (code === 'ar' && where === 'site') assert.deepStrictEqual(await p.evaluate(() => {   // formulas read from left to right inside Arabic
+        const wrong = [], walk = document.createTreeWalker(document.querySelector('main'), NodeFilter.SHOW_TEXT);
+        for (let t; (t = walk.nextNode());) for (const m of t.data.matchAll(/\u2066([^\u2069]*)\u2069/g)) {
+          let last = null;
+          [...m[1]].forEach((c, i) => {
+            const r = document.createRange(); r.setStart(t, m.index + 1 + i); r.setEnd(t, m.index + 2 + i);
+            const b = c.trim() && r.getClientRects()[0];
+            if (b && last && Math.abs(b.top - last.top) < 8 && b.left < last.left - 1) wrong.push(m[1]);
+            if (b) last = b;
+          });
+        }
+        return wrong;
+      }), [], what + ': shown from right to left');
       if (out && where === 'site') await p.screenshot({ path: path.join(out, `${id}-${code}.png`), fullPage: true });
       if (where !== 'ZIP') continue;
       await p.evaluate(() => document.querySelectorAll('details').forEach(d => { d.open = false; }));

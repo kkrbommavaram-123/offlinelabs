@@ -228,7 +228,7 @@
   "q3": "Después de una carga muy pesada, un muelle es más largo que antes. ¿Qué ha pasado?",
   "a3": "La carga superó el límite elástico. El muelle ya no puede volver.",
   "try": "Cuelga cargas de un muelle, y averigua lo rígido que es.",
-  "safe": "Un muelle puede soltarse y darte en un ojo. Ponte gafas de seguridad, y aparta los pies de la carga."
+  "safe": "Un muelle puede soltarse y darte en un ojo. Ponte gafas de protección, y aparta los pies de la carga."
  },
  "fr": {
   "fig": "Le même ressort sans charge, avec une charge et avec deux charges, à côté d’une règle",
@@ -327,6 +327,6 @@
   "q3": "Baada ya mzigo mzito sana, springi ni ndefu kuliko ilivyokuwa. Nini kimetokea?",
   "a3": "Mzigo ulivuka kikomo cha unyumbufu. Springi haiwezi tena kurudi.",
   "try": "Ning’iniza mizigo kwenye springi, na ugundue ni ngumu kiasi gani.",
-  "safe": "Springi inaweza kuchomoka na kugonga jicho lako. Vaa miwani ya usalama, na uweke miguu mbali na mzigo."
+  "safe": "Springi inaweza kuchomoka na kugonga jicho lako. Vaa miwani ya kinga, na uweke miguu mbali na mzigo."
  }
 }

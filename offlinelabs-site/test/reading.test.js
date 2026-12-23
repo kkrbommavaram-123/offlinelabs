@@ -109,6 +109,32 @@ test('the tables of the third ten pages agree with the labs', () => {
   near(57100 * 0.025 / (50 * 4.18), 6.8, 0.05);
 });
 
+test('the tables of the fourth ten pages agree with the labs', () => {
+  const says = (id, key) => read(id + '.json').en[key], rows = id => pages.find(p => p.id === id).table.slice(1).map(r => r.map(c => says(id, c.slice(1))));
+  // Ions and gases: what each test shows in the lab
+  const { TESTS } = lab('salt'), { PROBES, FLAME, GASES } = lab('testtube');
+  assert.deepStrictEqual([TESTS.dilute.show.CO3, TESTS.silver.show.Cl, TESTS.barium.show.SO4, TESTS.warmNaOH.show.NH4, TESTS.naoh.show.Fe], ['bubbles', 'agCl', 'pWhite', 'ammonia', 'pBrown']);
+  const litmus = { 'No change': [], 'Blue turns slightly red': ['blueLitmus', 'faintRed'], 'Blue turns red': ['blueLitmus', 'red'], 'Red turns blue': ['redLitmus', 'blue'] };
+  const stick = { Pop: 'pop', 'Burns brighter': 'brighter', 'Goes out': 'out' };
+  rows('gases').forEach(([name, paper, flame], i) => {
+    const gas = ['H2', 'O2', 'CO2', 'HCl', 'NH3'][i], [which, colour] = litmus[paper]; assert.ok(GASES.includes(gas));
+    for (const p of ['redLitmus', 'blueLitmus']) assert.strictEqual(PROBES[p][gas], p === which ? colour : undefined, name);
+    assert.strictEqual(PROBES.litSplint[gas], stick[flame], name);
+  });
+  assert.deepStrictEqual([PROBES.limewater.CO2, PROBES.limewater.SO2, PROBES.manganatePaper.SO2, PROBES.manganatePaper.CO2], ['milky', 'milky', 'colourless', undefined]);
+  assert.deepStrictEqual([FLAME.Na, FLAME.K, FLAME.Ca, FLAME.Cu], ['yellow', 'lilac', 'orangeRed', 'blueGreen']);
+  near(6.626e-34 * 2.998e8 / 589.3e-9 / 1e-19, 3.4, 0.05); near(Math.sqrt(1.77e-10) * 143.32 * 1000, 2, 0.1);   // a photon of yellow light; AgCl in mg/L
+  for (const [side, n, cm2] of table('chips')) { near((2 / side) ** 3, n, 1e-6); near(6 * side ** 2 * n, cm2, 1e-6); }
+  near(lab('rates').gasEnd({ c: 0.2 }), 60, 0.5);
+  const { BOIL } = lab('electro'); assert.deepStrictEqual(table('distilling').map(r => r[1]), [BOIL.acetone, BOIL.methanol, BOIL.alcohol, 100]);
+  for (const [C, K, mL] of table('gasheat')) { near(C - lab('fluids').ZERO, K, 1e-9); assert.strictEqual(K, mL); }
+  near(313 / 293, 1.07, 0.005); near(lab('electro').molar(20) / 1000, 24, 0.1);
+  for (const [r, cm] of table('surface')) near(lab('fluids').climb({ wet: 'water', bore: r }), cm, 0.05);
+  table('pitch').forEach(([, closed, open], i) => { near((2 * i + 1) * 340 / (4 * 0.5), closed, 1e-9); near((i + 1) * 340 / (2 * 0.5), open, 1e-9); });
+  near(lab('microscope').field({ m: 10 }) / 1000, 1.8, 0.001); assert.strictEqual(lab('microscope').perDivision({ m: 10 }), 10); assert.strictEqual(lab('microscope').perDivision({ m: 40 }), 2.5);
+  const { RF } = lab('plants'); table('pigments').forEach(([, mm, rf], i) => { near(mm / 100, rf, 1e-9); assert.strictEqual(rf, [RF.carotene, RF.xanthophyll, RF.chlorophyllA, RF.chlorophyllB][i]); });
+});
+
 test('formulas and units stay on one line', () => {
   const { tie } = require('../reading.js'), line = s => s.replace(/\u00a0/g, '_');
   assert.strictEqual(line(tie('Now T = 2π√(L ÷ g). L is in metres')), 'Now T_=_2π√(L_÷_g). L is in metres');
@@ -118,5 +144,8 @@ test('formulas and units stay on one line', () => {
   assert.strictEqual(line(tie('« Et la pression ? »')), '«_Et la pression_?_»');
   assert.strictEqual(line(tie('Sugar and vitamin C')), 'Sugar and vitamin_C');
   assert.strictEqual(line(tie('A field 0.45 mm wide has π × 0.225² = 0.159 mm². It is 3.7² ÷ 81.')), 'A field 0.45_mm wide has π_×_0.225²_=_0.159_mm². It is 3.7²_÷_81.');
+  assert.strictEqual(line(tie('so E = h × c ÷ λ. It is 3.4 × 10⁻¹⁹ J, or 8 µm')), 'so E_=_h_×_c_÷_λ. It is 3.4_×_10⁻¹⁹_J, or 8_µm');
+  assert.strictEqual(line(tie('CaCO₃ + 2 HCl → CaCl₂ + CO₂ + H₂O. Take')), 'CaCO₃_+_2_HCl →_CaCl₂_+_CO₂_+_H₂O. Take');
+  assert.strictEqual(line(tie('h = 2T ÷ (ρ × g × r). For')), 'h_=_2T_÷_(ρ_×_g_×_r). For');
   assert.strictEqual(line(tie('as ΔH = −57 kJ/mol. The')), 'as ΔH_=_−57_kJ/mol. The');
 });

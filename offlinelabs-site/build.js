@@ -132,6 +132,8 @@ const TEACHERS = '/teachers/', teachers = {};
 
 // Language list + site text in one file, loaded in <head> by every page
 const strings = JSON.parse(fs.readFileSync(path.join(src, 'strings.json'), 'utf8'));
+const reading = require('./reading.js');
+for (const code in strings) for (const key in strings[code]) if (key.startsWith('topic.')) strings[code][key] = reading.tie(strings[code][key]);   // "−273 °C" on one line
 const readJson = f => JSON.parse(fs.readFileSync(path.join(here, f), 'utf8'));
 const labLanguages = Object.fromEntries(ready.map(id => [id, JSON.parse(fs.readFileSync(labPath(id, 'src', 'strings.json'), 'utf8'))]));
 for (const code in strings) for (const id of ready) strings[code][`lab.${id}.facts`] = strings[code][`lab.${id}.facts`].replace('{size}', sizes[id]);
@@ -158,7 +160,6 @@ fs.cpSync(path.join(here, '..', 'shared', 'fonts'), path.join(out, 'fonts'), { r
 // Pages, from pages.js + catalog.json + tracks/*.json
 const { LANGS } = require('../shared/i18n.js');
 const makePages = require('./pages.js');
-const reading = require('./reading.js');
 const options = {
   labels: id => LANGS.filter(l => labLanguages[id][l.code]).map(l => `<bdi lang="${l.code}">${l.name}</bdi>`).join(' · ')
 };

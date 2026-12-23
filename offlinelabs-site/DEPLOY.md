@@ -58,7 +58,6 @@ Change the files in the repository and push to `main`. Cloudflare rebuilds the s
 
 ## Still open
 
-- A contact address for feedback. There is none on the site yet.
 - Credits: left out on purpose for now.
 
 Sources: [Cloudflare Pages Git integration](https://developers.cloudflare.com/pages/get-started/git-integration/), [Cloudflare Pages custom domains](https://developers.cloudflare.com/pages/platform/custom-domains/), [GoDaddy: change nameservers](https://www.godaddy.com/en/help/edit-my-domain-nameservers-664).

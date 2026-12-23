@@ -22,6 +22,9 @@ module.exports = function pages(strings, { labels, bundle }) {
     return labs[id];
   };
   const el = (tag, key, attrs = '') => `<${tag}${attrs && ' ' + attrs} data-i18n="${key}">${say(key)}</${tag}>`;
+  // Cloudflare can swap an address for a script that needs its server, which would break the page offline. email_off stops it.
+  const EMAIL = 'contact@offlinelabs.org';
+  const mail = `<!--email_off--><a href="mailto:${EMAIL}"><bdi>${EMAIL}</bdi></a><!--/email_off-->`;
   const trackUrl = t => `/tracks/${t.id}/`;
 
   function page({ title, path: url, desc, main, scripts = '', noindex }) {
@@ -55,7 +58,7 @@ ${main}
   </main>
   <footer><div class="wrap">
     <span><bdi>© 2026 Offline Labs</bdi> · ${el('span', 'footer.free')}</span>
-    <span>${nav('/', 'nav.home')}${nav('/young/', 'young.title')}${nav('/topics/', 'nav.topics')}${nav('/teachers/', 'teach.title')}${nav('/about/', 'nav.about')}</span>
+    <span>${nav('/', 'nav.home')}${nav('/young/', 'young.title')}${nav('/topics/', 'nav.topics')}${nav('/teachers/', 'teach.title')}${nav('/about/', 'nav.about')}${mail}</span>
   </div></footer>
   ${scripts}<script src="/site.js"></script>
 </body>
@@ -166,6 +169,7 @@ ${tracks.map(t => `<a class="path" href="${trackUrl(t)}">${el('h2', 'track.' + t
   const about = page({
     title: 'title.about', path: '/about/', desc: 'about.why',
     main: head('about.title') + `<div class="band"><div class="wrap prose">${el('p', 'about.why')}
+${el('h2', 'about.contact', 'id="contact"')}${el('p', 'about.contact1')}<p>${mail}</p>
 ${el('h2', 'about.how')}<ul>${['about.how1', 'about.how2', 'about.how3'].map(k => el('li', k)).join('')}</ul>
 ${el('h2', 'about.circuits')}<ul>${['about.circuits1', 'about.circuits2', 'about.circuits3'].map(k => el('li', k)).join('')}</ul>
 ${el('h2', 'about.optics')}<ul>${['about.optics1', 'about.optics2', 'about.optics3'].map(k => el('li', k)).join('')}</ul>

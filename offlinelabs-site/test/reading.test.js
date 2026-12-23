@@ -87,6 +87,28 @@ test('the tables of the second ten pages agree with the labs', () => {
   assert.strictEqual(time(60), Infinity);
 });
 
+test('the tables of the third ten pages agree with the labs', () => {
+  for (const [h, o] of table('splitwater')) near(h / o, 2, 1e-9);
+  near(1 * 965 / 96485, 0.01, 1e-5); near(0.005 * lab('electro').molar(20), 120, 1);    // 1 A for 965 s, in mL of hydrogen
+  const { solves } = lab('electro');
+  for (const [t, nitrate, salt] of table('crystals')) { near(solves('nitrate', t), nitrate, 0.5); near(solves('sodium', t), salt, 0.5); }
+  for (const [N, cm, k] of table('springs')) { near(N / (cm / 100), k, 1e-9); near(k, lab('fluids').SPRINGS.soft, 1e-9); }
+  const { WORLDS } = lab('pendulum'), T = g => 2 * Math.PI * Math.sqrt(1 / g);
+  table('worlds').forEach(([, g, N], i) => { near(WORLDS[['moon', 'mars', 'earth', 'jupiter'][i]], g, 0.025); near(10 * g, N, 1e-9); });
+  near(T(WORLDS.earth), 2.0, 0.05); near(T(WORLDS.moon), 4.9, 0.05); near(T(WORLDS.jupiter), 1.3, 0.05); near(3.7 ** 2 / 81, 1 / 6, 0.01);
+  for (const [min, tea, above] of table('cooling')) { near(60 / 2 ** (min / 15), above, 1e-9); near(tea - above, 20, 1e-9); }
+  near(Math.log(2) / 15, 0.046, 0.0005);
+  const { AIR, LIFE, BORE } = lab('plants');
+  table('transpiration').forEach(([, v], i) => assert.strictEqual(v, AIR[['dark', 'humid', 'still', 'wind'][i]]));
+  table('seedbreath').forEach(([, v], i) => assert.strictEqual(v, LIFE[['sprouting', 'dry', 'boiled'][i]]));
+  near(Math.PI * 0.5 ** 2 * 60, 47, 0.2); near(14 / (Math.PI * 0.225 ** 2), 88, 0.2);
+  // What the food table says is what the tests in the lab show at full strength
+  const { FOODS, FOOD_TESTS } = lab('testtube'), rich = { rice: ['starch'], lentils: ['starch', 'protein'], milk: ['sugar', 'protein', 'fat'], peanuts: ['protein', 'fat'], orange: ['sugar', 'vitaminC'] };
+  for (const [food, has] of Object.entries(rich)) assert.deepStrictEqual(FOODS[food].map((v, i) => v === 2 && i).filter(i => i !== false), has.map(x => FOOD_TESTS.indexOf(x)), food);
+  const J = 50 * 4.18 * 6.8; near(J, 1421, 0.5); near(1421 / 0.025, 56840, 1e-6);         // 25 mL of each, 1 mol/L
+  near(57100 * 0.025 / (50 * 4.18), 6.8, 0.05);
+});
+
 test('formulas and units stay on one line', () => {
   const { tie } = require('../reading.js'), line = s => s.replace(/\u00a0/g, '_');
   assert.strictEqual(line(tie('Now T = 2π√(L ÷ g). L is in metres')), 'Now T_=_2π√(L_÷_g). L is in metres');
@@ -94,4 +116,7 @@ test('formulas and units stay on one line', () => {
   assert.strictEqual(line(tie('6 CO₂ + 6 H₂O → C₆H₁₂O₆ + 6 O₂. The oxygen')), '6_CO₂_+_6_H₂O →_C₆H₁₂O₆_+_6_O₂. The oxygen');
   assert.strictEqual(line(tie('from + to −, 50 minutes, 5 A, 20 °C')), 'from + to −, 50 minutes, 5_A, 20_°C');
   assert.strictEqual(line(tie('« Et la pression ? »')), '«_Et la pression_?_»');
+  assert.strictEqual(line(tie('Sugar and vitamin C')), 'Sugar and vitamin_C');
+  assert.strictEqual(line(tie('A field 0.45 mm wide has π × 0.225² = 0.159 mm². It is 3.7² ÷ 81.')), 'A field 0.45_mm wide has π_×_0.225²_=_0.159_mm². It is 3.7²_÷_81.');
+  assert.strictEqual(line(tie('as ΔH = −57 kJ/mol. The')), 'as ΔH_=_−57_kJ/mol. The');
 });

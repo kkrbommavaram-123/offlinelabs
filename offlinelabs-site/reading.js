@@ -6,6 +6,22 @@ const path = require('path');
 const dir = path.join(__dirname, 'src', 'read');
 const list = JSON.parse(fs.readFileSync(path.join(dir, 'pages.json'), 'utf8'));
 
+// A number stays on one line with its unit, and so does a short formula, e.g. "T = 2π√(L ÷ g)": in Arabic, a formula that is
+// broken over two lines cannot be read. One with more than 24 characters may be broken in front of "=" or "→".
+const NB = '\u00a0', UNIT = '(?:°C|k?Pa|k?g|m?L|k?J|k?Hz|V|A|Ω|N|[ck]?m[²³]?|m/s²?|s|mol(?:/L)?|(?:[A-Z][a-z]?[₀-₉]*)*[₀-₉][A-Za-z₀-₉]*)';
+const UNITS = new RegExp(`(\\d) (?=${UNIT}(?![\\p{L}\\d]))`, 'gu'), SIGN = /^[÷×=+−→]$/, END = /[.,;:?،؟।]+$/;
+const PIECE = new RegExp(`^(?:\\d+/[a-z]|e\\^\\S+|pH|[(√]*(?:[\\d.]*\\d%?|½|[\\d½π√(]*[A-Za-z][²³]?|\\d*(?:[A-Z][a-z]?[₀-₉²³⁺⁻]*)+|e⁻)\\)*)(?:${NB}${UNIT})?$`);
+function tie(text) {
+  const w = text.replace(UNITS, '$1' + NB).replace(/ (?=[?!:;»])/g, NB).replace(/1 ÷ /g, `1${NB}÷${NB}`).replace(/« /g, '«' + NB).split(' '), out = [];   // French: no "?" alone on a line
+  for (let i = 0; i < w.length;) {
+    let n = i;   // the last word of the formula that starts here
+    while (PIECE.test(w[n]) && SIGN.test(w[n + 1]) && PIECE.test((w[n + 2] || '').replace(END, ''))) n += 2;
+    const all = w.slice(i, n + 1).join(NB); i = n + 1;
+    out.push(all.length <= 24 ? all : all.replace(new RegExp(NB + '(?=[=→])', 'g'), ' '));
+  }
+  return out.join(' ');
+}
+
 // Text of all pages, by language. "short" of the page "light" gets the key r.light.short
 function texts(strings) {
   const out = Object.fromEntries(Object.keys(strings).map(code => [code, {}]));
@@ -16,7 +32,7 @@ function texts(strings) {
       out[code][`title.read.${id}`] = strings[code][`topic.${id}`] + ' · Offline Labs';
       for (const key in own.en) {
         if (!own[code][key]) throw new Error(`build: read/${id}.json has no ${key} in ${code}`);
-        out[code][`r.${id}.${key}`] = own[code][key];
+        out[code][`r.${id}.${key}`] = key === 'rule' ? own[code][key] : tie(own[code][key]);
       }
     }
   }
@@ -60,4 +76,4 @@ const follow = id => list[(list.findIndex(p => p.id === id) + 1) % list.length].
 // Read aloud, block by block, with a voice that is on the device; and all answers open while the page is printed.
 const script = () => `${fs.readFileSync(path.join(__dirname, '..', 'shared', 'voice.js'), 'utf8')}${fs.readFileSync(path.join(__dirname, 'src', 'read', 'aloud.js'), 'utf8')}`;
 
-module.exports = { list, texts, article, follow, script, url: id => `/read/${id}/`, file: id => `/download/offlinelabs-read-${id}.html` };
+module.exports = { list, texts, tie, article, follow, script, url: id => `/read/${id}/`, file: id => `/download/offlinelabs-read-${id}.html` };

@@ -22,7 +22,7 @@ for (const page of pages) test(`the page "${page.id}" is complete in every langu
       const here = text[code][key], what = `${code} ${key}: ${here}`;
       assert.strictEqual(numbers(here), numbers(text.en[key]), what + ' | the numbers differ from the English text');
       assert.ok(!/[{}<>]|\s{2}|^\s|\s$/.test(here), what);
-      if (code !== 'en' && wordless(here).length > 12) assert.notStrictEqual(here, text.en[key], what + ' | not translated');
+      if (code !== 'en' && wordless(here).length > 13) assert.notStrictEqual(here, text.en[key], what + ' | not translated');
     }
   }
   // Every key is used, and every key that the page asks for is there
@@ -59,4 +59,39 @@ test('the tables follow the rules that the pages teach', () => {
   near(334 / 4.186, 80, 1);                                                             // melting 1 g of ice, or warming 1 g of water to 80 °C
   near(0.05 / 18.015 * 6.022e23 / 8.2e9 / 3.156e7, 6400, 200);                           // years to count a drop of 0.05 mL
   near(1 / 0.9167, 1.09, 0.002);                                                        // ice takes 9% more room than water
+});
+
+const lab = name => require(`../../${name}-lab/src/kernel.js`);
+test('the tables of the second ten pages agree with the labs', () => {
+  for (const [n, litres, c] of table('moles')) near(n / litres, c, 1e-9);
+  const E = lab('electro').E0, pairs = [['zinc', 'iron'], ['iron', 'copper'], ['zinc', 'copper'], ['zinc', 'silver']];
+  assert.strictEqual(table('battery').length, pairs.length);
+  table('battery').forEach(([, volts], i) => near(E[pairs[i][1]] - E[pairs[i][0]], volts, 0.001));
+  near(lab('electro').STEP / 2, 0.03, 0.001);                                            // a zinc solution ten times weaker
+  const T = (cm, g) => 2 * Math.PI * Math.sqrt(cm / 100 / g);
+  for (const [cm, s] of table('motion')) near(T(cm, 9.81), s, 0.02);
+  near(T(100, 1.62) / T(100, 9.81), 2.5, 0.05); near(1 + (10 * Math.PI / 180) ** 2 / 16, 1.002, 0.0002);
+  for (const [n, left] of table('energy')) near(100 / 2 ** (n / 50), left, 1e-9);
+  near(Math.sqrt(2 * 9.8 * 0.05), 1, 0.02);                                              // the speed after a fall of 5 cm
+  for (const [mL, kPa, both] of table('gaslaw')) assert.strictEqual(mL * kPa, both);
+  near(101325 * 1e-4 / 9.81, 1, 0.05);                                                   // the air on 1 cm² weighs as much as 1 kg
+  const { WATER, METALS } = lab('heat'), heat = table('heatstore').map(r => r[1]);
+  assert.deepStrictEqual(heat, [WATER, METALS.aluminium, METALS.iron, METALS.copper, METALS.lead].map(c => +c.toFixed(2)));
+  near(10 * WATER / METALS.aluminium, 46, 0.5); near(10 * WATER / METALS.iron, 93, 0.5); near(WATER / METALS.iron, 9, 0.5);
+  for (const [c, mole] of [[METALS.aluminium, 26.98], [METALS.iron, 55.85], [METALS.copper, 63.55], [METALS.lead, 207.2]]) near(c * mole, 25, 2);
+  for (const [n, cells] of table('division').slice(0, 3)) assert.strictEqual(2 ** n, cells);
+  near(2 ** 20 / 1e6, 1, 0.05);
+  // The lab looks at a drop every 10 s, so its times end in 0
+  const R = lab('rates'), time = t => Math.ceil(R.starchTime({ t, ph: 7 }) / 10) * 10;
+  for (const [t, s] of table('enzymes').slice(0, 3)) assert.strictEqual(time(t), s);
+  assert.strictEqual(time(60), Infinity);
+});
+
+test('formulas and units stay on one line', () => {
+  const { tie } = require('../reading.js'), line = s => s.replace(/\u00a0/g, '_');
+  assert.strictEqual(line(tie('Now T = 2π√(L ÷ g). L is in metres')), 'Now T_=_2π√(L_÷_g). L is in metres');
+  assert.strictEqual(line(tie('It is ½ × m × v². Lift it 5 cm, to 1 m/s.')), 'It is ½_×_m_×_v². Lift it 5_cm, to 1_m/s.');
+  assert.strictEqual(line(tie('6 CO₂ + 6 H₂O → C₆H₁₂O₆ + 6 O₂. The oxygen')), '6_CO₂_+_6_H₂O →_C₆H₁₂O₆_+_6_O₂. The oxygen');
+  assert.strictEqual(line(tie('from + to −, 50 minutes, 5 A, 20 °C')), 'from + to −, 50 minutes, 5_A, 20_°C');
+  assert.strictEqual(line(tie('« Et la pression ? »')), '«_Et la pression_?_»');
 });

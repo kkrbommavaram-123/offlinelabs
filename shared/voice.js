@@ -3,12 +3,14 @@
 (function (root) {
   const synth = root.speechSynthesis;
   const voiceFor = lang => (synth ? synth.getVoices().find(v => v.localService && v.lang.toLowerCase().split(/[-_]/)[0] === lang) : null);
-  function say(text, lang) {
+  // `done` runs when the text has been read, or cannot be read
+  function say(text, lang, done) {
     const voice = voiceFor(lang);
     if (!voice) return;
     synth.cancel();
     const u = new SpeechSynthesisUtterance(text.replace(/[\u2066\u2069]/g, ''));
     u.voice = voice; u.lang = voice.lang; u.rate = 0.9;
+    if (done) u.onend = u.onerror = done;
     synth.speak(u);
   }
   // `f` runs when the list of voices arrives, which on some phones is a moment after the page opens

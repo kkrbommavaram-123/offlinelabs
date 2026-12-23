@@ -26,3 +26,4 @@ jobs:
       - run: node shared/test/discover.browser.js
       - run: node shared/test/testmode.browser.js
       - run: node offlinelabs-site/test/lesson.browser.js
+      - run: node offlinelabs-site/test/reading.browser.js

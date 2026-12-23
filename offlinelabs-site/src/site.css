@@ -44,6 +44,8 @@ img, svg { display: block; max-width: 100%; }
 .top nav a { color: var(--ink); text-decoration: none; font-weight: 600; font-size: 16px; padding: 10px 12px; min-height: 44px; border-radius: 10px; }
 .top nav a:hover { background: rgba(255,255,255,.45); }
 .top nav a[aria-current] { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 7px; text-decoration-color: var(--magenta); }
+@media (min-width: 561px) and (max-width: 1480px) { .top .wrap { column-gap: 14px; } .top nav a { font-size: 15px; padding-inline: 7px; } }
+@media (min-width: 561px) and (max-width: 1060px) { .top nav { order: 3; flex: 1 1 100%; margin-inline: -7px; } }
 .top select { font: 600 16px var(--sans); color: var(--ink); min-height: 46px; padding-inline: 12px; border: 2px solid var(--ink); border-radius: 12px; background: transparent; cursor: pointer; max-width: 150px; }
 
 /* Hero: the wall, dado and desk run the full width behind the drawing, at the drawing's own scale */
@@ -166,6 +168,38 @@ footer a { color: #fff; display: inline-block; padding: 10px 8px; }
 .lesson .steps li span { padding-top: 8px; }
 .lesson section > p { margin-top: 14px; }
 .msg .tip { white-space: pre-line; overflow-wrap: anywhere; }
+/* The reading section: one topic on one page */
+.path.teak { background: var(--teak-dark); }
+.row .btns { justify-content: flex-end; }
+.read { max-width: 780px; margin-inline: auto; padding: clamp(26px, 4vw, 48px) 20px clamp(48px, 7vw, 92px); font-size: 18px; }
+.read h2 { font-size: clamp(27px, 3.2vw, 34px); line-height: 1.3; margin-block: 40px 10px; }
+.read p { margin-block: 10px; }
+.read .short { background: var(--wall-light); border-radius: 20px; padding: 20px 24px; font-size: 20px; line-height: 1.5; margin-top: 0; }
+.read .rule { font: 600 clamp(22px, 3.4vw, 30px)/1.35 var(--head); text-align: center; background: var(--cream); border-radius: 18px; padding: 16px; margin-block: 16px; }
+.read figure { margin-block: 26px 6px; }
+.read figure svg { width: 100%; height: auto; direction: ltr; font-family: var(--head); }
+.keys { display: grid; gap: 12px; margin-top: 16px; font-size: 17px; }
+.keys li { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 12px; }
+.keys i { font: 600 18px/32px "OL Barlow", sans-serif; height: 32px; border-radius: 50%; background: var(--magenta); color: #fff; text-align: center; }
+.keys b { display: block; line-height: 1.45; padding-top: 3px; } .keys p { margin: 0; }
+.read table { width: 100%; border-collapse: collapse; margin-block: 16px; }
+.read th { font-size: 15px; line-height: 1.35; color: var(--muted); text-align: start; vertical-align: bottom; padding-block: 8px; padding-inline-end: 12px; }
+.read td { border-top: 1px solid var(--line); padding-block: 10px; padding-inline-end: 12px; }
+@media (max-width: 480px) { .read table { table-layout: fixed; font-size: 16.5px; } .read th { font-size: 14px; } .read th, .read td { padding-inline-end: 8px; overflow-wrap: break-word; hyphens: auto; } }
+.read .myth { border: 3px solid var(--magenta); border-radius: 20px; padding: 18px 24px; margin-top: 40px; }
+.read .myth h2 { margin: 0 0 6px; }
+.read details { border-top: 1px solid var(--line); }
+.read .check details:last-child { border-bottom: 1px solid var(--line); }
+.read summary { cursor: pointer; font-weight: 600; padding-block: 13px; }
+.read .deep { background: var(--cream); border: 0; border-radius: 20px; padding: 6px 24px; margin-top: 32px; }
+.read .deep summary { font: 600 24px/1.35 var(--head); } .read .deep .rule { background: #fff; }
+.read .try { background: var(--peacock); color: #fff; border-radius: 24px; padding: 24px 28px; margin-top: 44px; }
+.read .try h2 { margin: 0 0 6px; } .read .try .btns { margin-top: 18px; }
+.read .try .btn:not(.main) { border-color: #fff; color: #fff; } .read .try .btn:not(.main):hover { background: rgba(255,255,255,.16); }
+.read .warn { background: #fff0f6; border-radius: 18px; padding: 14px 24px; margin-top: 20px; } .read .warn p { margin-block: 4px; }
+.after { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 24px; margin-top: 36px; }
+.after a { padding-block: 10px; } .keep { margin-top: 14px; } .head .btns:not(:has(.btn:not([hidden]))) { display: none; }
+.now { background: #fff3b0; color: var(--ink); box-shadow: 0 0 0 6px #fff3b0; border-radius: 4px; }
 [hidden] { display: none !important; }
 @page { margin: 11mm; }
 @media print {
@@ -187,4 +221,15 @@ footer a { color: #fff; display: inline-block; padding: 10px 8px; }
   .steps li::before { font-size: 13px; line-height: 18px; height: 20px; border: 1px solid var(--ink); background: none; color: var(--ink); }
   .lesson .steps li span { padding-top: 0; }
   .tip { padding: 6px 9px; border: 1px solid var(--ink); border-radius: 6px; background: none; break-inside: avoid; }
+  .read { max-width: none; padding: 5px 0 0; font-size: 13px; line-height: 1.3; }
+  .read h2, .read .deep summary { font-size: 15px; line-height: 1.2; margin-block: 7px 1px; break-after: avoid; }
+  .read p { margin-block: 2px; } .read .short { font-size: 13.3px; line-height: 1.3; padding: 4px 9px; border: 1px solid var(--ink); border-radius: 8px; }
+  .read .rule { font-size: 14.5px; line-height: 1.25; padding: 2px; margin-block: 3px; border: 1px solid var(--ink); border-radius: 8px; }
+  .read figure { display: grid; grid-template-columns: 70mm minmax(0, 1fr); gap: 5mm; align-items: center; margin-block: 5px 0; break-inside: avoid; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .keys { margin: 0; gap: 3px; font-size: 13px; } .keys li { grid-template-columns: 18px minmax(0, 1fr); gap: 7px; } .keys i { font-size: 12px; line-height: 18px; height: 18px; } .keys b { padding: 0; line-height: 1.3; } .read .keys p { margin: 0; }
+  .read table { margin-block: 2px; width: auto; min-width: 60%; } .read th { font-size: 12px; } .read th, .read td { padding-block: 1px; padding-inline-end: 24px; line-height: 1.25; }
+  .read .myth, .read .deep, .read .warn { border: 1px solid var(--ink); border-radius: 8px; padding: 3px 9px; margin-top: 5px; background: none; break-inside: avoid; }
+  .read .myth h2, .read .deep summary { margin: 0; padding: 0; } .read .myth p { display: inline; } .read .myth p + p { margin-inline-start: 6px; }
+  .read details { break-inside: avoid; } .read .check h2 { margin-bottom: 2px; } .read summary { padding-block: 1px; list-style: none; } .read .check details p { margin-block: 0 2px; } .read .warn h3 { font-size: 13px; display: inline; } .read .warn p { display: inline; margin-inline-start: 6px; }
+  .read .try, .after, .keep, .check > .small { display: none; }
 }

@@ -105,6 +105,11 @@ const LABS = {
     flame: Object.assign({ n: 60 }, tubes('ABCD', 'ansIon', ['Li', 'Na', 'K', 'Ca', 'Ba', 'Cu'], 'i.')),
     gas: Object.assign({ n: 61 }, tubes('ABC', 'ansGas', ['NH3', 'CO2', 'Cl2', 'H2', 'O2', 'SO2', 'HCl'], 'gs.')),
     food: Object.assign({ n: 62 }, tubes('ABC', 'ansFood', ['potato', 'rice', 'lentils', 'glucose', 'sucrose', 'milk', 'eggWhite', 'peanuts', 'orange', 'oil'], 'fd.'))
+  } },
+  quadrat: { dir: 'quadrat-lab', practicals: {
+    density: { n: 63, set: [range('d', 'ans.dens', '/m²', 6, 14, 0.5), { at: 'who', label: 'propWho', list: ['A', 'B', 'C', 'D'], text: 'who.' }] },
+    frequency: { n: 64, set: [{ at: 'group', label: 'pattern.groups', list: ['A', 'B', 'C', 'D'], text: 'who.' }] },
+    shade: { n: 65, set: [range('half', 'ans.half', 'klx', 36, 52, 1)] }
   } }
 };
 // What one lab needs to open a code: the same list without the words for the teacher

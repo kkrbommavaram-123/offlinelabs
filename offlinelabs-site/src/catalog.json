@@ -14,6 +14,7 @@
     "salt": { "ready": true, "url": "/salt/", "file": "/download/offlinelabs-salt.html" },
     "microscope": { "ready": true, "url": "/microscope/", "file": "/download/offlinelabs-microscope.html" },
     "plants": { "ready": true, "url": "/plants/", "file": "/download/offlinelabs-plants.html" },
+    "quadrat": { "ready": true, "url": "/quadrats/", "file": "/download/offlinelabs-quadrats.html" },
     "kitchen": { "ready": true, "url": "/kitchen/", "file": "/download/offlinelabs-kitchen.html" },
     "balance": { "ready": true, "url": "/balance/", "file": "/download/offlinelabs-balance.html" },
     "sky": { "ready": true, "url": "/sky/", "file": "/download/offlinelabs-sky.html" },
@@ -25,10 +26,10 @@
     { "lab": "sky", "activities": [["shadow", "#try-shadow"], ["season", "#try-season"], ["lean", "#try-tilt"], ["moon", "#try-moon"], ["eclipse", "#try-eclipse"]] },
     { "lab": "chance", "activities": [["length", "#try-ruler"], ["corner", "#try-angle"], ["warm", "#try-mix"], ["tiles", "#try-tile"], ["line", "#try-spring"], ["luck", "#try-chance"]] }
   ],
-  "puzzles": [["circuits", "twin"], ["optics", "big"], ["microscope", "animal"], ["pendulum", "moon"], ["sound", "loud"], ["titration", "green"], ["redox", "stay"], ["salt", "firework"], ["testtube", "gold"], ["rates", "hide"], ["heat", "cold"], ["fluids", "climb"], ["plants", "need"], ["electro", "salt"]],
+  "puzzles": [["circuits", "twin"], ["optics", "big"], ["microscope", "animal"], ["pendulum", "moon"], ["sound", "loud"], ["titration", "green"], ["redox", "stay"], ["salt", "firework"], ["testtube", "gold"], ["rates", "hide"], ["heat", "cold"], ["fluids", "climb"], ["plants", "need"], ["quadrat", "most"], ["electro", "salt"]],
   "subjects": [
     { "id": "chemistry", "topics": [["acids", "titration"], ["moles", "titration"], ["ions", "salt"], ["gases", "testtube", "#practical-gas"], ["flames", "testtube", "#practical-flame"], ["speed", "rates"], ["chips", "rates", "#try-gas"], ["reactionheat", "heat", "#try-react"], ["battery", "electro"], ["plating", "electro", "#try-plate"], ["splitwater", "electro", "#try-water"], ["distilling", "electro", "#try-distil"], ["crystals", "electro", "#try-crystal"], ["oxidation", "redox"], ["tablets", "redox", "#practical-tablet"], ["peroxide", "redox", "#practical-peroxide"]] },
     { "id": "physics", "topics": [["electricity", "circuits"], ["light", "optics"], ["motion", "pendulum"], ["worlds", "pendulum", "#world-moon"], ["energy", "pendulum", "#practical-damping"], ["springs", "fluids"], ["floating", "fluids", "#try-float"], ["thick", "fluids", "#try-ball"], ["surface", "fluids", "#try-tube"], ["gaslaw", "fluids", "#try-gas"], ["waves", "sound"], ["pitch", "sound", "#practical-modes"], ["cooling", "heat"], ["freezing", "heat", "#practical-melt"], ["heatstore", "heat", "#practical-mix"]] },
-    { "id": "biology", "topics": [["cells", "microscope"], ["cellsize", "microscope", "#practical-size"], ["osmosis", "microscope", "#slide-rhoeo"], ["division", "microscope", "#slide-root"], ["leaves", "microscope", "#slide-leaf"], ["photosynthesis", "plants"], ["transpiration", "plants", "#try-shoot"], ["seedbreath", "plants", "#try-seed"], ["sprouting", "plants", "#try-sprout"], ["pigments", "plants", "#try-leaf"], ["food", "testtube", "#practical-food"], ["enzymes", "rates", "#practical-starch"]] }
+    { "id": "biology", "topics": [["cells", "microscope"], ["cellsize", "microscope", "#practical-size"], ["osmosis", "microscope", "#slide-rhoeo"], ["division", "microscope", "#slide-root"], ["leaves", "microscope", "#slide-leaf"], ["photosynthesis", "plants"], ["transpiration", "plants", "#try-shoot"], ["seedbreath", "plants", "#try-seed"], ["sprouting", "plants", "#try-sprout"], ["pigments", "plants", "#try-leaf"], ["fieldcount", "quadrat"], ["spread", "quadrat", "#practical-frequency"], ["shade", "quadrat", "#try-line"], ["food", "testtube", "#practical-food"], ["enzymes", "rates", "#practical-starch"]] }
   ]
 }

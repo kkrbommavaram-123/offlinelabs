@@ -135,6 +135,33 @@ test('the tables of the fourth ten pages agree with the labs', () => {
   const { RF } = lab('plants'); table('pigments').forEach(([, mm, rf], i) => { near(mm / 100, rf, 1e-9); assert.strictEqual(rf, [RF.carotene, RF.xanthophyll, RF.chlorophyllA, RF.chlorophyllB][i]); });
 });
 
+test('the tables of the last eight pages agree with the labs', () => {
+  const says = (id, key) => read(id + '.json').en[key], cells = id => pages.find(p => p.id === id).table.slice(1);
+  // One tablet of 60 mg: 21.5 mL of permanganate, 0.005 mol/L, for 25 mL out of 250 mL with five tablets
+  const steps = table('tablets').map(r => r[1]);
+  near(21.5 * 0.005, steps[0], 1e-9); near(steps[0] * 5, steps[1], 1e-9); near(steps[1] * 10, steps[2], 1e-9); near(steps[2] * 55.85, steps[3], 0.5); near(steps[3] / 5, steps[4], 1e-9);
+  // Peroxide: 10 mL made up to 250 mL, 25 mL of it, and 2 permanganate for 5 peroxide
+  for (const [g, mL] of table('peroxide')) near(g / 100 * 10 / 34.015 * 1000 / 10 * 2 / 5 / 0.02, mL, 0.06);
+  near(3 / 100 / 34.015 / 2 * 22414, 10, 0.2);                                            // "10 volume": mL of oxygen from 1 mL
+  const E = lab('electro'); cells('plating').forEach(([, e, g], i) => { const metal = ['silver', 'copper', 'zinc'][i]; assert.strictEqual(+e, E.IONS[metal]); near(E.plated({ metal, amps: 2 }, 600), parseFloat(g), 0.005); });
+  near(2 * 600 / 96500 * 107.9, 1.34, 0.005);
+  const F = lab('fluids'), ball = (r, thick = 'glycerine') => F.fall({ ball: 'steel', thick, r }), viscous = table('thick').map(r => r[1]);
+  assert.deepStrictEqual([says('thick', 'c2'), says('thick', 'c3')], ['Castor oil', 'Glycerine']);
+  near(F.THICK.castor.eta * 1000, viscous[1], 15); near(F.THICK.glycerine.eta * 1000, viscous[2], 15); near(ball(1), 1, 0.05); near(ball(2) / ball(1), 4, 1e-9);
+  const P = lab('plants'); for (const [t, h] of table('sprouting')) near(P.halfTime({ t }) / 3600, h, 1e-9);
+  near(P.halfTime({ t: 40 }) / 3600, 20, 1e-9); assert.strictEqual(P.halfTime({ t: 10 }), Infinity);
+  // Ten plants on 1 m², scattered by chance: how far n squares are from the whole field, 19 times out of 20
+  const Q = lab('quadrat'), plants = mean => ({ seed: 11, plants: { A: [mean, 'even'], B: [1, 'even'], C: [1, 'even'], D: [1, 'even'] } });
+  for (const [n, range] of cells('fieldcount')) { const [low, high] = range.split('–').map(Number), d = Q.chanceDensity(plants(10), 'A', +n) * Q.AREA; near((low + high) / 2, 4000, 1e-9); near((high - low) / 2, d, 60); }
+  assert.strictEqual(Q.whole(plants(10), 'A').total, 4000);
+  near(Math.exp(-1) * 100, 37, 0.5); near(Math.exp(-2) * 100, 14, 0.5); near(Q.whole(plants(1), 'A').frequency, 63, 4); near(Q.whole(plants(2), 'A').frequency, 86, 4);
+  // The two fields in the drawing: 25 plants each, in 16 and in 6 of 25 squares
+  const svg = fs.readFileSync(path.join(dir, 'spread.svg'), 'utf8'), uses = n => (svg.match(new RegExp(`href="#f${n}-spread"`, 'g')) || []).length;
+  assert.deepStrictEqual([uses(1), uses(2), (svg.match(/#a9cf78/g) || []).length], [25, 25, 16 + 6]);
+  assert.deepStrictEqual(table('spread')[1].slice(1), [16 / 25 * 100, 6 / 25 * 100]);
+  for (const [x, klx, cover] of table('shade')) { near(Q.light(x), klx, 0.55); near(Q.cover({ half: 45 }, x), cover, 2.1); assert.strictEqual(cover % 4, 0); }
+});
+
 test('formulas and units stay on one line', () => {
   const { tie } = require('../reading.js'), line = s => s.replace(/\u00a0/g, '_');
   assert.strictEqual(line(tie('Now T = 2π√(L ÷ g). L is in metres')), 'Now T_=_2π√(L_÷_g). L is in metres');
@@ -148,4 +175,7 @@ test('formulas and units stay on one line', () => {
   assert.strictEqual(line(tie('CaCO₃ + 2 HCl → CaCl₂ + CO₂ + H₂O. Take')), 'CaCO₃_+_2_HCl →_CaCl₂_+_CO₂_+_H₂O. Take');
   assert.strictEqual(line(tie('h = 2T ÷ (ρ × g × r). For')), 'h_=_2T_÷_(ρ_×_g_×_r). For');
   assert.strictEqual(line(tie('as ΔH = −57 kJ/mol. The')), 'as ΔH_=_−57_kJ/mol. The');
+  assert.strictEqual(line(tie('so 5 × 0.2 = 1 mmol of iron')), 'so 5_×_0.2_=_1_mmol of iron');
+  assert.strictEqual(line(tie('is F = 6π × η × r × v. At 45 klx')), 'is F_=_6π_×_η_×_r_×_v. At 45_klx');
+  assert.strictEqual(line(tie('MnO₄⁻ + 8 H⁺ + 5 Fe²⁺ → Mn²⁺ + 4 H₂O + 5 Fe³⁺. The')), 'MnO₄⁻_+_8_H⁺_+_5_Fe²⁺ →_Mn²⁺_+_4_H₂O_+_5_Fe³⁺. The');
 });

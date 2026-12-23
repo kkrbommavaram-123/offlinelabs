@@ -235,7 +235,7 @@
   "q3": "¿Por qué se pudren muchas semillas cuando están muy hondo bajo el agua?",
   "a3": "Les llega muy poco oxígeno. No consiguen energía suficiente para crecer.",
   "try": "Observa la gota de color, y averigua cuánto oxígeno usan las semillas.",
-  "safe": "La cal sodada quema la piel y los ojos. No la toques, y ponte gafas de seguridad."
+  "safe": "La cal sodada quema la piel y los ojos. No la toques, y ponte gafas de protección."
  },
  "fr": {
   "fig": "Des graines vivantes dans un tube fermé consomment du dioxygène, et une goutte colorée avance vers elles",
@@ -309,13 +309,13 @@
   "fig": "Mbegu hai ndani ya mrija uliofungwa hutumia oksijeni, na tone la rangi husogea kuzielekea",
   "short": "Kila seli hai huhitaji nishati. Huipata kwenye chakula, mara nyingi kwa msaada wa oksijeni. Hii huitwa upumuaji wa seli. Mbegu pia hufanya hivyo, muda mrefu kabla ya kuwa na majani.",
   "k1": "Mbegu hai",
-  "k1t": "Hutumia oksijeni na kutoa kaboni dioksidi.",
+  "k1t": "Hutumia oksijeni na kutoa dioksidi ya kaboni.",
   "k2": "Chokaa cha soda",
-  "k2t": "Hufyonza kaboni dioksidi. Kwa hiyo gesi hupungua kwa kiasi cha oksijeni iliyotumika.",
+  "k2t": "Hufyonza dioksidi ya kaboni. Kwa hiyo gesi hupungua kwa kiasi cha oksijeni iliyotumika.",
   "k3": "Tone la rangi",
   "k3t": "Husogea kuelekea kwenye mbegu na kuonyesha gesi kiasi gani imepungua.",
   "h1": "Moto wa polepole sana",
-  "rule": "sukari + oksijeni → kaboni dioksidi + maji",
+  "rule": "sukari + oksijeni → dioksidi ya kaboni + maji",
   "p1": "Moto hutoa vitu hivihivi, lakini huachia nishati yote mara moja ikiwa joto. Seli hufanya hivyo kwa hatua nyingi ndogo. Kwa hiyo inaweza kutumia sehemu kubwa ya nishati kukua, kusogea na kujirekebisha.",
   "h2": "Zimelala, zimeamka au zimekufa",
   "t1": "Mbegu",
@@ -329,14 +329,14 @@
   "myth": "“Upumuaji wa seli ni kuvuta na kutoa pumzi tu.”",
   "fact": "Kuvuta na kutoa pumzi huingiza hewa kwenye mapafu na kuitoa. Upumuaji wa seli hutokea ndani ya kila seli. Mbegu haina mapafu, lakini seli zake hupumua.",
   "d1": "C₆H₁₂O₆ + 6 O₂ → 6 CO₂ + 6 H₂O. Moli moja ya glukosi hutoa takriban 2800 kJ. Seli huhifadhi sehemu ya nishati hii kwenye dutu inayoitwa ATP.",
-  "d2": "Gawanya kaboni dioksidi iliyotolewa kwa oksijeni iliyotumika. Kwa sukari unapata 6 ÷ 6 = 1, na kwa mafuta takriban 0.7 tu. Kwa hiyo namba hii hukuambia mbegu inaishi kwa nini.",
+  "d2": "Gawanya dioksidi ya kaboni iliyotolewa kwa oksijeni iliyotumika. Kwa sukari unapata 6 ÷ 6 = 1, na kwa mafuta takriban 0.7 tu. Kwa hiyo namba hii hukuambia mbegu inaishi kwa nini.",
   "q1": "Tone linasogea, ingawa mbegu zote kwenye mrija zilichemshwa. Sababu inaweza kuwa nini?",
   "a1": "Labda mrija umepoa. Hapo gesi huchukua nafasi ndogo zaidi, na tone husogea pia.",
   "q2": "Kwa nini unga wa mkate uliokandwa kwa hamira huumuka?",
-  "a2": "Seli za hamira hula sukari na kutoa kaboni dioksidi. Mapovu husukuma unga juu.",
+  "a2": "Seli za hamira hula sukari na kutoa dioksidi ya kaboni. Mapovu husukuma unga juu.",
   "q3": "Kwa nini mbegu nyingi huoza zikikaa ndani sana ya maji?",
   "a3": "Oksijeni kidogo mno huzifikia. Haziwezi kupata nishati ya kutosha kukua.",
   "try": "Tazama tone la rangi, na utafute mbegu zinatumia oksijeni kiasi gani.",
-  "safe": "Chokaa cha soda huunguza ngozi na macho. Usikiguse, na uvae miwani ya usalama."
+  "safe": "Chokaa cha soda huunguza ngozi na macho. Usikiguse, na uvae miwani ya kinga."
  }
 }

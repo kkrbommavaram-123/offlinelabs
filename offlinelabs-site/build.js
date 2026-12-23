@@ -158,6 +158,7 @@ fs.cpSync(path.join(here, '..', 'shared', 'fonts'), path.join(out, 'fonts'), { r
 // Pages, from pages.js + catalog.json + tracks/*.json
 const { LANGS } = require('../shared/i18n.js');
 const makePages = require('./pages.js');
+const reading = require('./reading.js');
 const options = {
   labels: id => LANGS.filter(l => labLanguages[id][l.code]).map(l => `<bdi lang="${l.code}">${l.name}</bdi>`).join(' · ')
 };
@@ -176,9 +177,10 @@ for (const code in strings) for (const key of ['offline.all1', 'offline.kiwix2']
 writeI18n();
 for (const [file, name] of [['offlinelabs-all-labs.zip', 'offlinelabs-all-labs.zip'], ['offlinelabs.zim', `offlinelabs.org_mul_all_${packages.month}.zim`]])
   headers += `/download/${file}\n  Content-Disposition: attachment; filename="${name}"\n  Cache-Control: public, max-age=0, must-revalidate, no-transform\n`;
-fs.writeFileSync(path.join(out, '_headers'), headers);
-
 const site = makePages(strings, options);
+for (const { id } of reading.list) { fs.writeFileSync(path.join(out, reading.file(id)), site.readFile(id, 'alone')); headers += saveAs(reading.file(id)); }
+fs.writeFileSync(path.join(out, '_headers'), headers);
+fs.rmSync(path.join(out, 'read'), { recursive: true });   // build inputs, not served
 for (const url in site.pages) {
   fs.mkdirSync(path.join(out, url), { recursive: true });
   fs.writeFileSync(path.join(out, url, 'index.html'), site.pages[url]);

@@ -1,13 +1,14 @@
 // Packages for places without internet, made from the same labs and pages as the site:
 //   public/download/offlinelabs-all-labs.zip   every lab file and a start page, for USB sticks and memory cards
 //   public/download/offlinelabs.zim            the whole library for Kiwix (see SCHOOL-SERVERS.md)
-//   kolibri/                                   one ZIP per lab and channel.json, for tools/kolibri_channel.py
+//   kolibri/                                   one ZIP per lab and per reading page, and channel.json, for tools/kolibri_channel.py
 // Every lab marked "ready" in catalog.json is included, with nothing to add here.
 const fs = require('fs');
 const path = require('path');
 const zip = require('./zip.js');
 const zim = require('./zim.js');
 const licence = require('./licence.json');
+const reading = require('../reading.js');
 const { LANGS } = require('../../shared/i18n.js');
 
 const ISO3 = { en: 'eng', hi: 'hin', te: 'tel', ta: 'tam', bn: 'ben', ar: 'ara', es: 'spa', fr: 'fra', pt: 'por', sw: 'swa' };
@@ -39,6 +40,7 @@ function build({ here, strings, catalog, labs, teachers, site, siteFiles }) {
   const pendulum = path.basename(labs.pendulum.file);
   files['OfflineLabs/FIRST-LESSON.html'] = site.lessonFile({ lab: pendulum, file: '', test: path.basename(teachers.file) });
   for (const id of ids) files['OfflineLabs/' + path.basename(labs[id].file)] = fs.readFileSync(path.join(here, 'public', labs[id].file));
+  for (const { id } of reading.list) files['OfflineLabs/' + path.basename(reading.file(id))] = site.readFile(id, 'zip', lab => path.basename(labs[lab].file));
   files['OfflineLabs/' + path.basename(teachers.file)] = fs.readFileSync(path.join(here, 'public', teachers.file));
   files['OfflineLabs/LICENSE.txt'] = legal;
   const all = zip(files);
@@ -76,9 +78,12 @@ function build({ here, strings, catalog, labs, teachers, site, siteFiles }) {
   const channel = {
     title: 'Offline Labs', description: ABOUT + '.', licence, icon: 'channel.png',
     folders: [...catalog.subjects.map(s => ({ id: s.id, title: EN['subject.' + s.id] })), { id: 'science', title: 'Science' }, { id: 'young', title: EN['young.title'] }],
-    labs: ids.map(id => ({ id, folder: folder(id), title: EN['lab.' + id], file: id + '.zip', picture: id + '.jpg',
-      description: `${EN[`lab.${id}.text`]} (${LANGS.map(l => l.name).join(', ')})` }))
+    labs: [...reading.list.map(({ id, subject, lab }) => ({ id: 'read-' + id, folder: subject, title: `${EN['nav.read']}: ${EN['topic.' + id]}`, file: `read-${id}.zip`, picture: lab + '.jpg',
+      description: `${EN[`topic.${id}.text`]} (${LANGS.map(l => l.name).join(', ')})` })),
+    ...ids.map(id => ({ id, folder: folder(id), title: EN['lab.' + id], file: id + '.zip', picture: id + '.jpg',
+      description: `${EN[`lab.${id}.text`]} (${LANGS.map(l => l.name).join(', ')})` }))]
   };
+  for (const { id } of reading.list) fs.writeFileSync(path.join(kolibri, `read-${id}.zip`), zip({ 'index.html': site.readFile(id, 'kolibri') }));
   for (const id of ids) {
     fs.writeFileSync(path.join(kolibri, id + '.zip'), zip({ 'index.html': labs[id].html }));
     fs.copyFileSync(path.join(here, 'src', 'img', id + '.jpg'), path.join(kolibri, id + '.jpg'));

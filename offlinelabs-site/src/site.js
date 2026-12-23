@@ -20,6 +20,29 @@
     window.addEventListener('load', function () { navigator.serviceWorker.register('/sw.js').catch(function () {}); });
   }
 
+  // Printing, and messages to copy or send (the first lesson for teachers)
+  function message(id) { return document.getElementById(id).textContent.replace(/[\u2066\u2069]/g, ''); }
+  function told(ok) {
+    var said = document.querySelectorAll('#copied span');
+    said[0].hidden = !ok; said[1].hidden = ok;
+  }
+  function copyByHand(text) {
+    var area = document.createElement('textarea'), ok = false;
+    area.value = text; document.body.appendChild(area); area.select();
+    try { ok = document.execCommand('copy'); } catch (e) { /* the reader is told to copy it by hand */ }
+    area.remove(); told(ok);
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-print], [data-copy], [data-share]');
+    if (!b) return;
+    if (b.hasAttribute('data-print')) { window.print(); return; }
+    if (b.hasAttribute('data-share')) { navigator.share({ text: message(b.getAttribute('data-share')) }).catch(function () {}); return; }
+    var text = message(b.getAttribute('data-copy'));
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { told(true); }, function () { copyByHand(text); });
+    else copyByHand(text);
+  });
+  if (navigator.share) document.querySelectorAll('[data-share]').forEach(function (b) { b.hidden = false; });
+
   // "Install app" button, shown only where the browser offers it (Chrome on Android, desktop Chrome/Edge).
   var deferred = null;
   window.addEventListener('beforeinstallprompt', function (e) {

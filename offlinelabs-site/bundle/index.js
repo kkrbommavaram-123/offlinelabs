@@ -35,7 +35,9 @@ function build({ here, strings, catalog, labs, teachers, site, siteFiles }) {
     '\n\nBarlow typeface:\n\n' + fs.readFileSync(path.join(here, '..', 'shared', 'fonts', 'OFL.txt'), 'utf8');
 
   // 1. One ZIP. Each lab in it is the same standalone file as on the site.
-  const files = { 'OfflineLabs/START-HERE.html': site.start(id => path.basename(labs[id].file), path.basename(teachers.file)) };
+  const files = { 'OfflineLabs/START-HERE.html': site.start(id => path.basename(labs[id].file), path.basename(teachers.file), 'FIRST-LESSON.html') };
+  const pendulum = path.basename(labs.pendulum.file);
+  files['OfflineLabs/FIRST-LESSON.html'] = site.lessonFile({ lab: pendulum, file: '', test: path.basename(teachers.file) });
   for (const id of ids) files['OfflineLabs/' + path.basename(labs[id].file)] = fs.readFileSync(path.join(here, 'public', labs[id].file));
   files['OfflineLabs/' + path.basename(teachers.file)] = fs.readFileSync(path.join(here, 'public', teachers.file));
   files['OfflineLabs/LICENSE.txt'] = legal;

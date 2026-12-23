@@ -109,7 +109,7 @@
   const CONTROLS = {
     filter(b) {
       const out = [...rows('filter')];
-      if (!b.ran) out.push(button('btn-primary', t('btnPour'), () => { b.ran = true; b.level = 0; animate('pour', 2.4); renderControls(); }));
+      if (!b.ran) out.push(button('btn-primary', t('btnPour'), () => { b.ran = true; b.level = 0; animate('pour', 3.6); renderControls(); }));
       else out.push(group(t('tubeWater'), slider(t('tubeWater'), { min: 0, max: K.TUBE, step: 1, value: b.level, set: v => { b.level = v; wake(); } })));
       return out;
     },

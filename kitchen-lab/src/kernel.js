@@ -151,7 +151,25 @@
   }
   const stage = (s, Tb) => (s.ice > 0 ? (s.T < 0 ? 'ice' : 'melting') : s.T < Tb - 1e-9 ? 'water' : 'boiling');
 
-  const api = { TUBE, FILTERS, cloudiness, seeDepth, crossLeft, mixture, act, weigh, SOLUBLE, THINGS, circuit, LIQUIDS, pH, kind, paperNow, paperRGB, FLAMES, boilsAt, pot, warm, stage, ICE, WATER, MELT, BOIL };
+  /* A jar that is tipped to the left, seen from the side: w wide and H deep inside, filled h deep when it stands.
+     The water keeps its amount and its surface stays level. Points are from the middle of the bottom, with y down. */
+  function spillAngle(h, w, H) {   // the angle at which the water just reaches the lip
+    return h >= H / 2 ? Math.atan2(2 * (H - h), w) : Math.atan2(H * H, 2 * w * h);
+  }
+  const area = pts => Math.abs(pts.reduce((sum, [x, y], i) => { const [X, Y] = pts[(i + 1) % pts.length]; return sum + x * Y - X * y; }, 0)) / 2;
+  function lying(h, w, H, angle) {   // the outline of the water
+    const s = Math.sin(angle), c = Math.cos(angle), jar = [[-w / 2, 0], [w / 2, 0], [w / 2, -H], [-w / 2, -H]].map(([x, y]) => [x * c + y * s, y * c - x * s]);
+    const below = top => jar.flatMap((a, i) => {
+      const b = jar[(i + 1) % 4], out = a[1] >= top ? [a] : [];
+      if ((a[1] >= top) !== (b[1] >= top)) { const f = (top - a[1]) / (b[1] - a[1]); out.push([a[0] + f * (b[0] - a[0]), top]); }
+      return out;
+    });
+    let high = Math.min(...jar.map(q => q[1])), low = Math.max(...jar.map(q => q[1]));
+    for (let i = 0; i < 40; i++) { const mid = (high + low) / 2; if (area(below(mid)) > w * h) high = mid; else low = mid; }
+    return below(high);
+  }
+
+  const api = { spillAngle, lying, TUBE, FILTERS, cloudiness, seeDepth, crossLeft, mixture, act, weigh, SOLUBLE, THINGS, circuit, LIQUIDS, pH, kind, paperNow, paperRGB, FLAMES, boilsAt, pot, warm, stage, ICE, WATER, MELT, BOIL };
   root.KitchenKernel = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

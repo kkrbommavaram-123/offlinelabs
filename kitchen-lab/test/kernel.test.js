@@ -75,3 +75,20 @@ test('ice melts at 0 °C, and the energy is all accounted for', () => {
 test('water boils at a lower temperature on a mountain', () => {
   near(K.boilsAt(0), 100, 0.05, 'sea'); near(K.boilsAt(1500), 95, 0.3, '1500 m'); near(K.boilsAt(4000), 86.7, 0.5, '4000 m');
 });
+
+test('a tipped jar keeps its water, and the water leaves only over the lip', () => {
+  const w = 61, H = 81.5, area = pts => Math.abs(pts.reduce((sum, [x, y], i) => { const [X, Y] = pts[(i + 1) % pts.length]; return sum + x * Y - X * y; }, 0)) / 2;
+  const lip = a => -H * Math.cos(a) + w / 2 * Math.sin(a), top = pts => Math.min(...pts.map(q => q[1]));   // y points down
+  for (const h of [3.5, 10, 25, 40.75, 44, 66]) {
+    const spill = K.spillAngle(h, w, H);
+    assert.ok(spill > 0 && spill < Math.PI / 2);
+    for (const f of [0, 0.3, 0.7, 1]) {
+      const water = K.lying(h, w, H, spill * f);
+      near(area(water), w * h, 0.01, 'the amount of water');
+      if (f < 1) assert.ok(top(water) > lip(spill * f) + 0.1, 'below the lip before it pours');
+      else near(top(water), lip(spill), 0.01, 'at the lip when it pours');
+      assert.ok(water.filter(q => Math.abs(q[1] - top(water)) < 1e-6).length >= 2, 'a level surface');
+    }
+  }
+  assert.ok(K.spillAngle(10, w, H) > K.spillAngle(40, w, H), 'an emptier jar must be tipped further');
+});

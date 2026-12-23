@@ -63,9 +63,9 @@
 
   // ---------- glass, flame, lenses and dials ----------
   // A glass with its foot at y. `full` is the height of the water.
-  function glass(c, x, y, w, h, full, color, back) {
+  function glass(c, x, y, w, h, full, color, back, line) {   // back: no outline; line: only the outline
     const l = x - w / 2;
-    c.fillStyle = 'rgba(225,246,248,.30)'; c.beginPath(); c.roundRect(l, y - h, w, h, [2, 2, 9, 9]); c.fill();
+    if (!line) { c.fillStyle = 'rgba(225,246,248,.30)'; c.beginPath(); c.roundRect(l, y - h, w, h, [2, 2, 9, 9]); c.fill(); }
     if (full > 0.5) { c.fillStyle = color; c.beginPath(); c.roundRect(l + 2.5, y - 2.5 - full, w - 5, full, [0, 0, 7, 7]); c.fill(); oval(c, x, y - 2.5 - full, w / 2 - 2.5, 3.4, color); oval(c, x, y - 2.5 - full, w / 2 - 2.5, 3.4, 'rgba(255,255,255,.28)'); }
     if (back) return;
     c.strokeStyle = 'rgba(45,90,100,.85)'; c.lineWidth = 2.2; c.beginPath(); c.moveTo(l - 3, y - h); c.quadraticCurveTo(l, y - h, l, y - h + 5); c.lineTo(l, y - 9); c.quadraticCurveTo(l, y, l + 9, y); c.lineTo(l + w - 9, y); c.quadraticCurveTo(l + w, y, l + w, y - 9); c.lineTo(l + w, y - h + 4); c.quadraticCurveTo(l + w, y - h, l + w + 4, y - h); c.stroke();
@@ -109,16 +109,38 @@
     c.fillStyle = 'rgba(225,246,248,.28)'; c.beginPath(); c.moveTo(x - w / 2, y); c.lineTo(x + w / 2, y); c.lineTo(x + 6, y + H); c.lineTo(x + 5, y + H + 26); c.lineTo(x - 5, y + H + 22); c.lineTo(x - 6, y + H); c.closePath(); c.fill(); c.strokeStyle = 'rgba(45,90,100,.85)'; c.lineWidth = 2.2; c.stroke(); oval(c, x, y, w / 2, 4.5, 'rgba(255,255,255,.35)');
   }
   function clamp(c, x, y, w, D) { const X = x - w / 2 - 14; box(c, X - 3, y - 40, 6, D - y + 40, 3, lin(c, X - 3, 0, X + 3, 0, STEEL)); box(c, X - 20, D - 4, 64, 10, 4, '#26343a'); box(c, X, y + 8, w * 0.36, 6, 3, lin(c, 0, y + 8, 0, y + 14, STEEL)); box(c, X - 7, y + 3, 14, 16, 4, '#c4126a'); }
+  const JAR = { w: 66, h: 84, in: 61, deep: 81.5 };   // the glass, and the room for water inside it
+  function jar(c, x, y, b, { raw, flow, up, back, end }) {   // the jar of muddy water over a funnel whose mouth is at (x, y)
+    const soft = q => q * q * (3 - 2 * q), start = 22 + 22 * b.cups, h = start * (1 - 0.92 * flow), spill = K.spillAngle(h, JAR.in, JAR.deep);
+    const angle = spill * soft(up) * (1 - soft(back)), sin = Math.sin(angle), cos = Math.cos(angle), turn = ([X, Y]) => [X * cos + Y * sin, Y * cos - X * sin];
+    // while it pours, the lip stays over the funnel and is high enough for the jar to clear the rim
+    const lip = turn([-JAR.in / 2, -JAR.deep - 2.5]), held = soft(up) * (1 - soft(back)), over = [x - 19 - lip[0], y - 12 - JAR.h * cos - lip[1]], ox = (x - 4) * (1 - held) + over[0] * held, oy = (y - 26) * (1 - held) + over[1] * held;
+    const water = K.lying(h, JAR.in, JAR.deep, angle).map(([X, Y]) => [X - 2.5 * sin, Y - 2.5 * cos]), inside = [[-1, 0], [1, 0], [1, -1], [-1, -1]].map(([i, j]) => turn([i * JAR.in / 2, j * JAR.deep - 2.5]));
+    c.save(); c.translate(ox, oy);
+    c.save(); c.rotate(-angle); c.fillStyle = 'rgba(225,246,248,.30)'; c.beginPath(); c.roundRect(-JAR.w / 2, -JAR.h, JAR.w, JAR.h, [2, 2, 9, 9]); c.fill(); c.beginPath(); c.roundRect(-JAR.in / 2, -JAR.h, JAR.in, JAR.deep, [0, 0, 7, 7]); c.restore();
+    c.save(); c.clip(); poly(c, water, rgb(raw));
+    const top = Math.min(...water.map(q => q[1])), edge = water.filter(q => q[1] < top + 0.01).map(q => q[0]), l = Math.min(...edge), r = Math.max(...edge);
+    c.beginPath(); water.forEach(q => c.lineTo(q[0], q[1])); c.closePath(); c.clip();
+    const d = dice(5), lie = angle / (Math.PI / 2); for (let i = 0; i < 12 * b.mud; i++) { const u = d(), v = d() * (1 - u); disc(c, ...turn([-28 + u * (55 - 49 * lie), -4.5 - v * (6 + 54 * lie)]), 1.5, '#5d3a18'); }
+    c.restore();
+    c.save(); poly(c, inside, 'rgba(0,0,0,0)'); c.clip(); oval(c, (l + r) / 2, top, (r - l) / 2, Math.min(3.4, (r - l) / 8), rgb(mix(raw, [255, 255, 255], 0.28))); c.restore();
+    c.rotate(-angle); glass(c, 0, 0, JAR.w, JAR.h, 0, '', false, true); c.restore();
+    if (flow > 0 && flow < 1) {   // over the lip, then down into the funnel
+      const X = ox + lip[0], Y = oy + lip[1], out = turn([-5.5, 0]), low = Y + (end - Y) * Math.min(1, flow * 14);
+      c.strokeStyle = rgb(raw); c.lineWidth = 5 * Math.min(1, (1 - flow) * 8 + 0.3); c.lineJoin = 'round'; c.beginPath(); c.moveTo(X + 2, Y + 1); c.quadraticCurveTo(X + out[0] - 3, Y + out[1] - 2, X + out[0] - 4, Math.min(low, Y + out[1] + 12)); c.lineTo(X + out[0] - 4, low); c.stroke();
+    }
+  }
   function filter(c, g, b, v, say) {
     const L = g.filter, D = g.top, [x, y] = L.funnel, raw = waterRGB(K.cloudiness({ filter: 'none', mud: b.mud, cups: b.cups }, b.soil)), ntu = E.ntu(b), clean = waterRGB(ntu), p = v.p == null ? (b.ran ? 1 : 0) : v.p;
-    clamp(c, x, y, 104, D); shade(c, x, D + 4, 50); glass(c, x, D + 4, 92, 96, (24 + 20 * b.cups) * Math.min(1, p * 1.15) * (b.level > 0 ? Math.max(0.25, 1 - b.level / 90) : 1), rgb(clean, 0.93));
-    if (p > 0 && p < 1) { box(c, x - 2, y + 78, 4, D - y - 100, 2, rgb(clean)); c.fillStyle = rgb(raw, 0.9); c.beginPath(); c.moveTo(x - 38 * (1 - p), y + 9 + 32 * p); c.lineTo(x + 38 * (1 - p), y + 9 + 32 * p); c.lineTo(x + 4, y + 52); c.lineTo(x - 4, y + 52); c.fill(); }
+    // The jar is tipped until the water reaches its lip, tipped further as it empties, then put back. The water in the funnel and below it follows.
+    const part = (from, to) => Math.max(0, Math.min(1, (p - from) / (to - from))), flow = part(0.22, 0.74), through = part(0.3, 1), full = Math.min(1, flow * 5) * (1 - part(0.6, 0.98));
+    const pool = y + 9 + 42 * (1 - full), half = 48 - (pool - y) * 0.7, got = (24 + 20 * b.cups) * through * (b.level > 0 ? Math.max(0.25, 1 - b.level / 90) : 1);
+    clamp(c, x, y, 104, D); shade(c, x, D + 4, 50); glass(c, x, D + 4, 92, 96, got, rgb(clean, 0.93));
+    if (through > 0 && p < 1) box(c, x - 2, y + 78, 4, D - got - y - 76, 2, rgb(clean));
+    if (full > 0) poly(c, [[x - half, pool], [x + half, pool], [x + 4, y + 62], [x - 4, y + 62]], rgb(raw, 0.9));
     if (p >= 1 && b.filter !== 'none') { oval(c, x, y + 26, 22, 4.5, 'rgba(110,68,28,.85)'); }
     funnel(c, x, y, b.filter, 104);
-    // the jar of muddy water, tipped while it pours
-    c.save(); const tip = p > 0 && p < 1 ? Math.min(1, p * 5, (1 - p) * 5) : 0, jx = x - 4, jy = y - 26; c.translate(jx + 44 * tip, jy - 26 * tip); c.rotate(-tip * 1.15);
-    const left = p >= 1 ? 0.08 : 1 - 0.92 * p; glass(c, 0, 0, 66, 84, (22 + 22 * b.cups) * left, rgb(raw)); if (left > 0.2) { const d = dice(5); for (let i = 0; i < 12 * b.mud; i++) disc(c, (d() - 0.5) * 54, -5 - d() * 5, 1.5, '#5d3a18'); } c.restore();
-    if (tip > 0.6) { c.strokeStyle = rgb(raw); c.lineWidth = 5; c.beginPath(); c.moveTo(jx + 2, jy - 6); c.quadraticCurveTo(jx + 2, y - 8, x, y + 14); c.stroke(); }
+    jar(c, x, y, b, { raw, flow, up: part(0, 0.22), back: part(0.74, 1), end: b.filter === 'none' ? Math.min(pool + 2, y + 36) : y + 14 });
     // the cloudiness tube
     const [tx, foot] = L.tube, H = 60 * L.cm, W = 34, lv = b.level * L.cm;
     shade(c, tx, D + 4, 38); box(c, tx - 30, foot + 2, 60, D - foot + 4, 5, lin(c, tx - 30, 0, tx + 30, 0, ['#0d5c6b', '#2f8ea0', '#083f4b'])); box(c, tx + W / 2 + 3, foot - H - 8, 27, H + 10, 3, lin(c, tx + 20, 0, tx + 48, 0, ['#fff9e4', '#ffeebc']));

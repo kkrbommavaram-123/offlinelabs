@@ -27,6 +27,7 @@ It follows the NCERT Curiosity books: Class 6 chapters 8 (states of water) and 9
 - Flames give 90, 150 or 240 W to the water. The water is taken as well stirred, so the ice stays at exactly 0 °C until it is gone; without stirring a real thermometer drifts up earlier. Readings are 2 minutes apart.
 - The kitchen of each investigation is at a hidden height, so the boiling point is not always 100 °C.
 - How children read: English sentences are at most 16 words and about a Grade 3 to 4 level by the Flesch-Kincaid formula. That formula is only a rough guide, and no child has tried the lab.
+- The jar that is poured is drawn from the side: its tilt follows from the water left in it, so the water always leaves over the lip (`spillAngle` and `lying` in the kernel). The flat side view is not the exact volume of a round jar.
 
 ## Left out
 

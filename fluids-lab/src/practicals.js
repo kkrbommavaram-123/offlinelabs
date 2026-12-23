@@ -1,18 +1,19 @@
-/* The five practicals: hidden values, set-ups, checks and answers. No page code and no text: messages are returned as keys of strings.json. */
+/* The six practicals: hidden values, set-ups, checks and answers. No page code and no text: messages are returned as keys of strings.json. */
 (function (root) {
   const K = root.FluidKernel || require('./kernel.js');
   const between = (rnd, a, b, d) => Number((a + rnd() * (b - a)).toFixed(d));
   const pick = (rnd, list) => list[Math.floor(rnd() * list.length)];
-  const MASSES = [50, 100, 150, 200, 250, 300], DIPS = [0.25, 0.5, 0.75, 1, 1.6], BORES = [0.2, 0.25, 0.3, 0.4, 0.5], RADII = [1, 1.25, 1.5, 1.75, 2], VOLUMES = [20, 25, 30, 40, 50];
+  const MASSES = [50, 100, 150, 200, 250, 300], DIPS = [0.25, 0.5, 0.75, 1, 1.6], BORES = [0.2, 0.25, 0.3, 0.4, 0.5], RADII = [1, 1.25, 1.5, 1.75, 2], VOLUMES = [20, 25, 30, 40, 50], BATHS = [5, 20, 35, 50, 65, 80];
 
-  /* What is on the bench. kind: spring, float, ball, tube or gas; the other names are explained in kernel.js.
+  /* What is on the bench. kind: spring, float, ball, tube, gas or warm; the other names are explained in kernel.js.
      time: seconds since the ball was let go. watch: seconds on the stopwatch. on: the stopwatch runs. phase: ready, running, stopped */
-  const bench = over => Object.assign({ kind: 'spring', spring: 'medium', way: 'one', mass: 100, zero: 10, block: 'aluminium', volume: 100, liquid: 'water', dip: 0, thick: 'glycerine', ball: 'steel', r: 1.5, wet: 'water', bore: 0.3, gasV: 50, t: 20, time: 0, watch: 0, on: false, phase: 'ready', speed: 1 }, over);
+  const bench = over => Object.assign({ kind: 'spring', spring: 'medium', way: 'one', mass: 100, zero: 10, block: 'aluminium', volume: 100, liquid: 'water', dip: 0, thick: 'glycerine', ball: 'steel', r: 1.5, wet: 'water', bore: 0.3, gasV: 50, t: 20, air: 12, bath: 20, time: 0, watch: 0, on: false, phase: 'ready', speed: 1 }, over);
   // What the scale on the bench shows
-  const reading = s => ({ spring: K.pointer, float: K.balance, ball: K.between, tube: K.climb, gas: K.pressure }[s.kind](s));
+  const reading = s => ({ spring: K.pointer, float: K.balance, ball: K.between, tube: K.climb, gas: K.pressure, warm: K.airLength }[s.kind](s));
 
   /* field: what the student changes from row to row, and list: the values. need: readings asked for. tol: percent errors for "good" and "fair".
-     point(row, h): its place on the graph. Every line here goes through zero. from(line, h): the answer that the line gives.
+     point(row, h): its place on the graph. Every line here goes through zero, except where line is 'axis':
+     there it is free, and its lower end slides along the axis. from(line, h): the answer that the line gives.
      read: how far a reading may be from the scale before the lab speaks up */
   const PRACTICALS = {
     spring: {
@@ -49,19 +50,27 @@
       setup: h => bench({ kind: 'gas', fill: h.fill, gasV: 50 }),
       point: o => ({ x: 1 / o.x, y: o.r[0] }), range: () => ({ x0: 0, x: 0.06, y0: 0, y: 300, xl: '1/V (1/mL)', yl: 'P (kPa)' }),
       answers: h => [{ id: 'P', value: h.fill / h.ask, unit: 'kPa', digits: 0, from: (L, h) => L.m / h.ask }], guess: () => 400, unit: 'kPa'
+    },
+    // The points lie close together and the line is drawn far beyond them, so a steady hand misses by a few percent.
+    warm: {
+      kind: 'warm', field: 'bath', list: BATHS, need: 5, right: 1, cfg: 'thermo', tol: [6, 12], read: 0.12, line: 'axis',
+      make: rnd => ({ air: between(rnd, 12, 15.5, 1), ask: pick(rnd, [12, 28, 42, 58, 72]), show: between(rnd, 18, 62, 0) }),
+      setup: h => bench({ kind: 'warm', air: h.air, bath: 20 }),
+      point: o => ({ x: o.x, y: o.r[0] }), range: () => ({ x0: -300, x: 100, y0: 0, y: 20, xl: 't (°C)', yl: 'L (cm)' }),
+      answers: h => [{ id: 'zero', value: -K.ZERO, unit: '°C', digits: 0, from: L => L.c / L.m }, { id: 'long', value: K.airLength({ air: h.air, bath: h.ask }), unit: 'cm', digits: 1, from: (L, h) => L.c + L.m * h.ask }], guess: () => 80, unit: 'mL'
     }
   };
   function round(list, steps) { const top = Math.max(0, ...list); return steps.find(v => v >= top) || 10 * Math.ceil(top / 10); }
-  const bestLine = (id, pts) => K.fitZero(pts);
+  const bestLine = (id, pts) => (PRACTICALS[id].line ? K.fitLine : K.fitZero)(pts);
 
   // Can the graph be drawn? Null when it can, otherwise the key of what is missing.
   const LEAST = 3, missing = (id, rows) => (rows.length < LEAST ? 'toastMore' : null);
   // Is the set-up right? Null when it is, otherwise the key of what to fix. `read` is the value the student typed.
-  const setupValue = (id, h) => ({ spring: h.zero, float: h.weight, ball: h.size, tube: h.show, gas: h.fill / 50 }[id]);
-  const NEAR = { spring: 0.06, float: 0.05, ball: 0.015, tube: 0.06, gas: 2.5 }, FIX = { spring: 'chkRuler', float: 'chkBalance', ball: 'chkGauge', tube: 'chkMeniscus', gas: 'chkDial' };
+  const setupValue = (id, h) => ({ spring: h.zero, float: h.weight, ball: h.size, tube: h.show, gas: h.fill / 50, warm: h.show }[id]);
+  const NEAR = { spring: 0.06, float: 0.05, ball: 0.015, tube: 0.06, gas: 2.5, warm: 0.6 }, FIX = { spring: 'chkRuler', float: 'chkBalance', ball: 'chkGauge', tube: 'chkMeniscus', gas: 'chkDial', warm: 'chkThermo' };
   const check = (id, h, read) => (!(read >= 0) ? 'chkEmpty' : Math.abs(read - setupValue(id, h)) <= NEAR[id] + 1e-9 ? null : FIX[id]);
 
-  const api = { PRACTICALS, MASSES, DIPS, BORES, RADII, VOLUMES, LEAST, bench, reading, bestLine, missing, setupValue, check };
+  const api = { PRACTICALS, MASSES, DIPS, BORES, RADII, VOLUMES, BATHS, LEAST, bench, reading, bestLine, missing, setupValue, check };
   root.FluidPracticals = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -1,4 +1,4 @@
-/* Springs and fluids: five benches, their scales, the stopwatch, the graph and Practical Mode.
+/* Springs and fluids: six benches, their scales, the stopwatch, the graph and Practical Mode.
    Physics comes from FluidKernel, set-ups and marking from FluidPracticals, pictures from FluidDraw.
    All text comes from the JSON block with id "i18n". */
 {
@@ -27,6 +27,7 @@
   function el(tag, props, ...kids) { const e = Object.assign(document.createElement(tag), props); e.append(...kids.filter(k => k != null)); return e; }
   const sig = (x, n = 3) => String(Number(Number(x).toPrecision(n)));
   const clamp = (x, a, b) => Math.max(a, Math.min(b, x)), tenth = x => Math.round(x * 10) / 10;
+  const minus = s => String(s).replace('-', '−');
   const show = (e, on) => e.classList.toggle('hidden', !on);
 
   // ---------- what is allowed now ----------
@@ -71,7 +72,7 @@
       if (s.watch > LONGEST || (!s.on && K.ballAt(s, s.time) >= K.MARKS.foot)) { s.on = false; s.phase = 'stopped'; renderMotion(); }
     }
     paint();
-    if (running() || (s.kind === 'gas' && !calm && clock < lively)) requestAnimationFrame(tick); else asked = false;
+    if (running() || (['gas', 'warm'].includes(s.kind) && !calm && clock < lively)) requestAnimationFrame(tick); else asked = false;
   }
   function paint() {
     const s = state.set, g = scene, c = ctx, time = calm ? 0 : clock;
@@ -80,16 +81,16 @@
     const to = D[s.kind + 'Bench'](c, g, s, time); D.view(c, g, s, to); if (s.kind === 'ball') D.watch(c, g, s.watch, s.on);
     if (!exam()) updateReadouts();
   }
-  const READ = { spring: ['outLoad', 'outStretch', 'outStiff'], float: ['outWeight', 'outUp', 'outBalance'], ball: ['outRadius', 'outFall', 'outThick'], tube: ['outBore', 'outClimb', 'outTension'], gas: ['outP', 'outV', 'outPV'] };
+  const READ = { spring: ['outLoad', 'outStretch', 'outStiff'], float: ['outWeight', 'outUp', 'outBalance'], ball: ['outRadius', 'outFall', 'outThick'], tube: ['outBore', 'outClimb', 'outTension'], gas: ['outP', 'outV', 'outPV'], warm: ['propTemp', 'outLong', 'outShare'] };
   function updateReadouts() {
     const s = state.set, N = x => x.toFixed(2) + ' N';
-    const v = { spring: () => [N(K.load(s)), K.stretch(s).toFixed(1) + ' cm', K.springK(s).toFixed(0) + ' N/m'], float: () => [N(K.weight(s)), N(K.upthrust(s)), N(K.balance(s))], ball: () => [s.r + ' mm', K.fall(s).toFixed(2) + ' cm/s', K.eta(s) + ' Pa s'], tube: () => [s.bore + ' mm', K.climb(s).toFixed(2).replace('-', '−') + ' cm', K.tension(s) + ' mN/m'], gas: () => [K.pressure(s).toFixed(0) + ' kPa', s.gasV + ' mL', (K.pressure(s) * s.gasV / 1000).toFixed(2) + ' J'] }[s.kind]();
+    const v = { spring: () => [N(K.load(s)), K.stretch(s).toFixed(1) + ' cm', K.springK(s).toFixed(0) + ' N/m'], float: () => [N(K.weight(s)), N(K.upthrust(s)), N(K.balance(s))], ball: () => [s.r + ' mm', K.fall(s).toFixed(2) + ' cm/s', K.eta(s) + ' Pa s'], tube: () => [s.bore + ' mm', K.climb(s).toFixed(2).replace('-', '−') + ' cm', K.tension(s) + ' mN/m'], gas: () => [K.pressure(s).toFixed(0) + ' kPa', s.gasV + ' mL', (K.pressure(s) * s.gasV / 1000).toFixed(2) + ' J'], warm: () => [s.bath + ' °C', K.airLength(s).toFixed(2) + ' cm', (K.airLength(s) / (s.bath - K.ZERO)).toFixed(4) + ' cm/K'] }[s.kind]();
     dom.readouts.querySelectorAll('output').forEach((o, n) => { const q = tie(v[n]); if (o.textContent !== q) o.textContent = q; });
   }
 
   // ---------- controls under the bench ----------
   const seg = (list, now, f, cls = '') => el('div', { className: 'segmented ' + cls }, ...list.map(([v, name]) => { const b = el('button', { className: 'seg-btn' + (v === now ? ' active' : ''), textContent: name, onclick: () => f(v) }); b.setAttribute('aria-pressed', v === now); return b; }));
-  const label = (id, v) => ({ spring: [v, 'g'], float: [Math.round(Math.min(1, v) * 120) + (v > 1 ? ' ↓' : ''), 'cm³'], ball: [v, 'mm'], tube: [v, 'mm'], gas: [v, 'mL'] }[id]);
+  const label = (id, v) => ({ spring: [v, 'g'], float: [Math.round(Math.min(1, v) * 120) + (v > 1 ? ' ↓' : ''), 'cm³'], ball: [v, 'mm'], tube: [v, 'mm'], gas: [v, 'mL'], warm: [v, '°C'] }[id]);
   const choice = (big, small, on, f) => { const x = el('button', { className: 'bob-btn' + (on ? ' active' : ''), onclick: f }, el('b', { className: 'num', textContent: big }), small); x.setAttribute('aria-pressed', on); return x; };
   function renderControls() {
     const s = state.set, live = dom.live, id = exam() && state.exam.id; live.textContent = '';
@@ -114,7 +115,8 @@
     float: { about: 'V (cm³)', name: o => label('float', o.x)[0], read: 'colBalance', short: 'F (N)', more: ['U (N)'], work: q => [q.y.toFixed(2)] },
     ball: { about: 'r (mm)', read: 'colTime', short: 't (s)', more: ['r² (mm²)', 'v (cm/s)'], work: q => [q.x.toFixed(2), q.y.toFixed(2)] },
     tube: { about: 'r (mm)', read: 'colHeight', short: 'h (cm)', more: ['1/r (1/mm)'], work: q => [q.x.toFixed(2)] },
-    gas: { about: 'V (mL)', read: 'colPressure', short: 'P (kPa)', more: ['1/V (1/mL)'], work: q => [q.x.toFixed(4)] }
+    gas: { about: 'V (mL)', read: 'colPressure', short: 'P (kPa)', more: ['1/V (1/mL)'], work: q => [q.x.toFixed(4)] },
+    warm: { about: 't (°C)', read: 'colLong', short: 'L (cm)', more: [], work: () => [] }
   };
   function table(id) {
     const T = TABLE[id], p = P[id];
@@ -133,7 +135,8 @@
   // The graph of free work: what goes along, what goes up, and the names of both
   const FREE = {
     spring: { x: s => K.stretch(s), y: s => K.load(s), names: ['x (cm)', 'F (N)'], size: [20, 3] }, float: { x: s => K.under(s) * s.volume, y: s => K.upthrust(s), names: ['V (cm³)', 'U (N)'], size: [110, 1.4] },
-    ball: { x: s => s.r * s.r, y: s => K.MARKS.gap / s.watch, names: ['r² (mm²)', 'v (cm/s)'], size: [5, 6] }, tube: { x: s => 1 / s.bore, y: s => K.climb(s), names: ['1/r (1/mm)', 'h (cm)'], size: [6, 8] }, gas: { x: s => 1 / s.gasV, y: s => K.pressure(s), names: ['1/V (1/mL)', 'P (kPa)'], size: [0.06, 300] }
+    ball: { x: s => s.r * s.r, y: s => K.MARKS.gap / s.watch, names: ['r² (mm²)', 'v (cm/s)'], size: [5, 6] }, tube: { x: s => 1 / s.bore, y: s => K.climb(s), names: ['1/r (1/mm)', 'h (cm)'], size: [6, 8] }, gas: { x: s => 1 / s.gasV, y: s => K.pressure(s), names: ['1/V (1/mL)', 'P (kPa)'], size: [0.06, 300] },
+    warm: { x: s => s.bath, y: s => K.airLength(s), names: ['t (°C)', 'L (cm)'], size: [100, 20], from: -300 }
   };
   function renderExplore() {
     const s = state.exploreSet;
@@ -151,8 +154,9 @@
     if (s.kind === 'ball') { words('selThick', 'propLiquid', 'l.', ['glycerine', 'syrup', 'castor'], 'thick'); words('selBall', 'propBall', 'o.', ['steel', 'glass'], 'ball'); numbers('selR', 'propR', E.RADII, 'mm', 'r'); }
     if (s.kind === 'tube') { words('selWet', 'propLiquid', 'l.', ['water', 'soap', 'ethanol', 'mercury'], 'wet'); numbers('selBore', 'propBore', E.BORES, 'mm', 'bore'); }
     if (s.kind === 'gas') { numbers('selV', 'propV', [20, 25, 30, 40, 50, 60], 'mL', 'gasV'); numbers('selT', 'propTemp', [0, 20, 40, 60], '°C', 't'); }
+    if (s.kind === 'warm') { numbers('selBath', 'propTemp', [0, ...E.BATHS, 95], '°C', 'bath'); numbers('selAir', 'propAir', [9, 12, 15], 'cm', 'air'); }
     dom.readouts.replaceChildren(...READ[s.kind].map(q => el('div', {}, el('span', { textContent: t(q) }), el('output', {})))); if (!exam()) updateReadouts();
-    const rows = state.ledger.filter(q => q.kind === s.kind), F = FREE[s.kind], n = s.kind === 'gas' ? 4 : 2;
+    const rows = state.ledger.filter(q => q.kind === s.kind), F = FREE[s.kind], n = { gas: 4, warm: 0 }[s.kind] ?? 2;
     show(dom.panelLedger, !exam()); fillTable(dom.ledgerHead, dom.ledgerBody, F.names.map(ltr), rows.map(q => [q.x.toFixed(n), q.y.toFixed(2).replace('-', '−')]), true);
   }
   function record() {
@@ -220,10 +224,10 @@
   function graph() {
     if (exam()) { const p = prac(); return { pts: points(), a: p.range(state.exam.rows, state.exam.h) }; }
     const F = FREE[kind()], pts = state.ledger.filter(q => q.kind === kind()), up = Math.max(F.size[1], ...pts.map(q => q.y * 1.1)), low = pts.some(q => q.y < 0) ? -4 : 0;
-    return { pts, a: { x0: 0, x: Math.max(F.size[0], ...pts.map(q => q.x * 1.1)), y0: low, y: up, xl: F.names[0], yl: F.names[1] } };
+    return { pts, a: { x0: F.from || 0, x: Math.max(F.size[0], ...pts.map(q => q.x * 1.1)), y0: low, y: up, xl: F.names[0], yl: F.names[1] } };
   }
   function startLine() {
-    const a = graph().a; return [{ x: 0, y: 0 }, { x: a.x * 0.6, y: a.y * 0.6 }];
+    const a = graph().a; return prac().line === 'axis' ? [{ x: a.x0 / 2, y: 0 }, { x: a.x * 0.6, y: a.y * 0.6 }] : [{ x: 0, y: 0 }, { x: a.x * 0.6, y: a.y * 0.6 }];
   }
   function plotBox(a) {
     const W = dom.plotCanvas.clientWidth, H = dom.plotCanvas.clientHeight, pad = { l: 52, r: 14, t: 12, b: 46 }, w = W - pad.l - pad.r, h = H - pad.t - pad.b;
@@ -243,10 +247,11 @@
     const grid = (dx, dy, color) => { c.strokeStyle = color; c.lineWidth = 1; c.beginPath(); each(a.x0, a.x, dx, v => { const x = Math.round(b.X(v)) + 0.5; c.moveTo(x, pad.t); c.lineTo(x, foot); }); each(a.y0, a.y, dy, v => { const y = Math.round(b.Y(v)) + 0.5; c.moveTo(pad.l, y); c.lineTo(right, y); }); c.stroke(); };
     grid(sx / 5, sy / 5, 'rgba(13,92,107,.09)');
     grid(sx, sy, 'rgba(13,92,107,.26)');
-    each(a.x0, a.x, sx, v => D.text(c, sig(v, 6), b.X(v), foot + 14, 13, '#46606a')); each(a.y0, a.y, sy, v => D.text(c, sig(v), pad.l - 6, b.Y(v), 13, '#46606a', 'right'));
+    each(a.x0, a.x, sx, v => D.text(c, minus(sig(v, 6)), b.X(v), foot + 14, 13, '#46606a')); each(a.y0, a.y, sy, v => D.text(c, sig(v), pad.l - 6, b.Y(v), 13, '#46606a', 'right'));
     D.text(c, a.xl, right, H - 14, 14, '#10282f', 'right');
     c.save(); c.translate(11, pad.t + b.h / 2); c.rotate(-Math.PI / 2); D.text(c, a.yl, 0, 0, 14, '#10282f'); c.restore();
     D.line(c, [[pad.l, pad.t], [pad.l, foot], [right, foot]], '#10282f', 1.6);
+    if (a.x0 < 0) { c.setLineDash([4, 4]); D.line(c, [[b.X(0), pad.t], [b.X(0), foot]], '#46606a', 1.2); c.setLineDash([]); }   // 0 °C
     c.save(); c.beginPath(); c.rect(pad.l - 7, pad.t - 7, b.w + 14, b.h + 14); c.clip();
     pts.forEach(q => { D.disc(c, b.X(q.x), b.Y(q.y), 5.6, '#fff'); D.disc(c, b.X(q.x), b.Y(q.y), 4.2, TEAL); });
     if (!exam()) dom.plotLegend.textContent = t('plot.free.' + kind());
@@ -262,11 +267,12 @@
   }
   let lineEnd = 0, lineDrag = false;
   const activeLine = () => exam() && state.exam.step === 3 && state.exam.line;
-  const fixed = n => n === 0;   // every line in this lab leaves from zero
+  const slides = n => n === 0 && prac().line === 'axis';   // this end stays on the axis, where the length is zero
+  const fixed = n => n === 0 && !slides(n);                 // every other line in this lab leaves from zero
   function moveLine(x, y) {
     const L = activeLine(), a = graph().a, q = L[lineEnd] || L[0], o = L[1 - lineEnd];
     const nx = clamp(x, a.x0, a.x); if (o && Math.abs(nx - o.x) < (a.x - a.x0) * 0.02) return; q.x = nx;
-    q.y = clamp(y, a.y0, a.y);
+    q.y = slides(lineEnd) ? a.y0 : clamp(y, a.y0, a.y);
     renderLineInfo(); drawPlot();
   }
   function bindPlot() {
@@ -290,7 +296,7 @@
   }
   function lineOf(L) { const m = L.length > 1 ? (L[1].y - L[0].y) / (L[1].x - L[0].x) : 0; return { m, c: L[0].y - m * L[0].x, x: L[0].x }; }
   function renderLineInfo() {
-    const L = state.exam.line, [p, q] = { spring: [1, 2], float: [1, 2], ball: [2, 2], tube: [2, 2], gas: [4, 0] }[state.exam.id], pair = w => ltr('(' + w.x.toFixed(p) + ',\u00a0' + w.y.toFixed(q) + ')');
+    const L = state.exam.line, [p, q] = { spring: [1, 2], float: [1, 2], ball: [2, 2], tube: [2, 2], gas: [4, 0], warm: [0, 1] }[state.exam.id], pair = w => ltr('(' + minus(w.x.toFixed(p)) + ',\u00a0' + w.y.toFixed(q) + ')');
     dom.lineInfo.textContent = L ? t('linePoints', { a: pair(L[0]), b: pair(L[1]) }) : '';
   }
 
@@ -318,7 +324,7 @@
     document.querySelectorAll('#predQ input, #inGuess, #btnLock').forEach(x => { x.disabled = !!e.pred; });
 
     // 2 Configure
-    dom.schematic.innerHTML = { spring: D.ruled, float: D.newtons, ball: D.gauge, tube: D.meniscus, gas: D.dial }[e.id](E.setupValue(e.id, e.h));
+    dom.schematic.innerHTML = { spring: D.ruled, float: D.newtons, ball: D.gauge, tube: D.meniscus, gas: D.dial, warm: D.thermo }[e.id](E.setupValue(e.id, e.h));
     dom.cfgText.textContent = t('cfg.' + e.id); dom.btnAuto.textContent = t('btnReadIt');
     dom.labCheck.textContent = t('lbl.' + e.id); dom.inCheck.disabled = e.passed;
     renderCheck();
@@ -348,7 +354,7 @@
   }
 
   // ---------- marking ----------
-  const vars = () => { const h = state.exam.h; return { v: ltr((h.ask || 0) + ' mL'), z: ltr((h.zero || h.weight || 0) + (h.zero ? ' cm' : ' N')), c: K.stokes({ ball: 'steel', thick: 'glycerine' }).toFixed(2) }; };
+  const vars = () => { const h = state.exam.h; return { v: ltr((h.ask || 0) + (state.exam.id === 'warm' ? ' °C' : ' mL')), z: ltr((h.zero || h.weight || 0) + (h.zero ? ' cm' : ' N')), c: K.stokes({ ball: 'steel', thick: 'glycerine' }).toFixed(2) }; };
   function submit() {
     const e = state.exam, list = prac().answers(e.h);
     if (list.some(a => !(parseFloat(e.answers[a.id]) > 0))) { toast(t('toastAnswers')); return; }
@@ -357,7 +363,7 @@
   }
   const withUnit = (x, a) => tie(x.toFixed(a.digits) + (a.unit ? ' ' + a.unit : ''));
   function analyse() {
-    const e = state.exam, p = prac(), N = [], line = lineOf(e.line), best = E.bestLine(e.id, points()), unit = { spring: 'cm', float: 'N', ball: 's', tube: 'cm', gas: 'kPa' }[e.id], val = x => ltr(x.toFixed(e.id === 'gas' ? 0 : 2) + ' ' + unit);
+    const e = state.exam, p = prac(), N = [], line = lineOf(e.line), best = E.bestLine(e.id, points()), unit = { spring: 'cm', float: 'N', ball: 's', tube: 'cm', gas: 'kPa', warm: 'cm' }[e.id], val = x => ltr(x.toFixed(e.id === 'gas' ? 0 : 2) + ' ' + unit);
     const rowsOf = f => e.rows.map((o, i) => [i + 1, o]).filter(([, o]) => f(o));
     const rows = p.answers(e.h).map(a => ({ a, got: e.result[a.id], err: (e.result[a.id] / a.value - 1) * 100 }));
     rowsOf(o => o.due && Math.abs(o.truth - o.due) > Math.max(0.35, 0.05 * o.due)).forEach(([i, o]) => N.push(t('fbBall', { r: i, a: val(o.truth), b: val(o.due) })));   // was the watch started and stopped at the marks?
@@ -380,6 +386,7 @@
     r.rows.forEach(({ a, got, err }) => {
       const g = el('div', { className: 'feedback-grid' });
       [[t('fbTrue'), withUnit(a.value, a)], [t('fbCalc'), withUnit(got, a)], [t('fbErr'), (err >= 0 ? '+' : '−') + Math.abs(err).toFixed(1) + '%']].forEach(([n, v]) => g.append(el('div', {}, el('div', { textContent: n }), el('strong', { className: 'num', textContent: v }))));
+      if (r.rows.length > 1) box.append(el('div', { className: 'which', textContent: t('ans.' + a.id, vars()) }));
       box.append(g);
     });
     if (worst <= good) box.append(el('div', { textContent: t('fbGood', { n: good }) }));
@@ -458,14 +465,15 @@
   if (wanted && !opened) setMode('exam', wanted);
 
   // ---------- Discover: puzzles for ages 9 to 14, on the same bench ----------
-  function openBench(s) { state.set = state.exploreSet = still(s); renderControls(); renderExplore(); drawPlot(); wake(); }
+  function openBench(s) { state.set = state.exploreSet = E.bench(still(s)); renderControls(); renderExplore(); drawPlot(); wake(); }
   const put = over => openBench(E.bench(over));
   const ran = share => state.set.phase === 'stopped' && K.ballAt(state.set, state.set.time) > share * K.MARKS.foot;   // the ball has sunk that far
   const PUZZLES = [
     { id: 'low', hide: '#selMassBox', set: () => put({ kind: 'spring' }), check: () => (K.stretch(state.set) > 9 ? null : state.set.spring === 'soft' ? 'd.low.way' : 'd.low.stiff') },
     { id: 'push', mix: [1.26, 1, 0.79], hide: '#selBlockBox, #selLiquidBox', set: rho => put({ kind: 'float', rho }), tested: () => state.set.dip >= 1 },
     { id: 'thick', mix: [2.4, 1.2, 0.75], hide: '#panelParts', set: eta => put({ kind: 'ball', r: 2, eta }), tested: () => ran(0.8) },
-    { id: 'climb', set: () => put({ kind: 'tube', wet: 'soap', bore: 0.5 }), check: () => (K.climb(state.set) > 7 ? null : state.set.bore > 0.2 ? 'd.climb.wide' : 'd.climb.other') }
+    { id: 'climb', set: () => put({ kind: 'tube', wet: 'soap', bore: 0.5 }), check: () => (K.climb(state.set) > 7 ? null : state.set.bore > 0.2 ? 'd.climb.wide' : 'd.climb.other') },
+    { id: 'grow', set: () => put({ kind: 'warm' }), check: () => (K.airLength(state.set) > 18 ? null : state.set.air < 15 ? 'd.grow.more' : 'd.grow.cold') }
   ];
   window.OfflineDiscover.start({
     name: 'fluids', t, puzzles: PUZZLES, hide: '#hint, #real, #readouts, #panelPlot, #panelLedger, #btnRecord, #selKindBox',

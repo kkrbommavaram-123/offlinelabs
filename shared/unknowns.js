@@ -81,7 +81,8 @@ const LABS = {
     float: { n: 43, set: [{ at: 'rho', label: 'ans.rho', unit: 'g/cm³', list: [0.79, 0.92, 1, 1.15, 1.26] }] },
     ball: { n: 44, set: [range('eta', 'ans.eta', 'Pa s', 0.95, 1.6, 0.01)] },
     tube: { n: 45, set: [range('T', 'ans.T', 'mN/m', 38, 73, 1)] },
-    gas: { n: 46, set: [range('fill', 'P × V', 'kPa mL', 4300, 5400, 20), { at: 'ask', label: 'propV', unit: 'mL', list: [22, 28, 35, 45] }] }
+    gas: { n: 46, set: [range('fill', 'P × V', 'kPa mL', 4300, 5400, 20), { at: 'ask', label: 'propV', unit: 'mL', list: [22, 28, 35, 45] }] },
+    warm: { n: 66, set: [range('air', 'propAir', 'cm', 12, 15.5, 0.1), { at: 'ask', label: 'propTemp', unit: '°C', list: [12, 28, 42, 58, 72] }] }
   } },
   plants: { dir: 'plants-lab', practicals: {
     light: { n: 47, set: [range('cap', 'ans.cap', 'mm³', 7, 13, 0.1)] },

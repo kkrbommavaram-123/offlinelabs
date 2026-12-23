@@ -28,3 +28,7 @@ test('narrow tube: water climbs 4.9 cm at 0.3 mm, mercury goes down', () => {
 test('gas: pressure times volume stays the same; warmer gas presses harder', () => {
   const m = { gasV: 50, t: 20 }; near(K.pressure(m), 100, 1e-9, 'start'); for (const v of [20, 25, 40]) near(K.pressure({ ...m, gasV: v }) * v, 5000, 1e-9, 'P V'); near(K.pressure({ ...m, t: 60 }) / K.pressure(m), 333 / 293, 1e-9, 'warm');
 });
+test('heated gas: 12 cm of air at 20 °C are 12.82 cm at 40 °C; twice the kelvin, twice the length; the line meets zero at -273 °C', () => {
+  const at = (bath, air = 12) => K.airLength({ air, bath }); near(at(20), 12, 1e-9, '20 °C'); near(at(40), 12 * 313 / 293, 1e-9, '40 °C'); near(at(2 * 293 - 273), 24, 1e-9, 'twice the kelvin'); assert.strictEqual(at(-273), 0);
+  for (const air of [9, 12, 15]) { const L = K.fitLine([5, 35, 80].map(x => ({ x, y: at(x, air) }))); near(L.x, -273, 1e-9, 'zero for ' + air); near(L.m * 100 + L.c, at(100, air), 1e-9, 'beyond the points'); }
+});

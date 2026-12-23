@@ -76,7 +76,8 @@ const sheets = pdf => (pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || [
       await p.goto(home + href);
       const place = href.split('#')[1] || '';
       if (place.startsWith('discover-')) assert.ok(await p.isVisible('#panelDiscover'), href + ': no puzzle');
-      if (place.startsWith('practical-')) assert.strictEqual(await p.inputValue('#selPractical'), place.slice(10), href);
+      if (href.startsWith('/titration/#practical-')) assert.ok((await p.innerText('body')).includes({ oxalic: 'H₂C₂O₄ + NaOH', carbonate: 'Na₂CO₃ + HCl' }[place.slice(10)]), href);   // no menu there
+      else if (place.startsWith('practical-')) assert.strictEqual(await p.inputValue('#selPractical'), place.slice(10), href);
       await p.goto(`${home}/read/${id}/`);
     }
   }

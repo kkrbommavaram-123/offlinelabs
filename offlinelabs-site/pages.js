@@ -99,6 +99,30 @@ ${main}
   const steps = keys => `<ol class="steps">${keys.map(k => `<li>${el('span', k)}</li>`).join('')}</ol>`;
   const nameList = keys => keys.map(k => el('span', k)).join(' · ');
 
+  // The starter page for teachers: a lesson plan that prints on one page, and messages to forward. links are the lab, its file and the test page.
+  const LESSON = '/first-lesson/';
+  function lesson({ lab: open, file, test }) {
+    const items = (keys, tag = 'ol') => `<${tag}${tag === 'ol' ? ' class="steps"' : ''}>${keys.map(k => `<li>${el('span', k)}</li>`).join('')}</${tag}>`;
+    const message = (id, title, text) => `<div class="msg">${el('h3', title)}${el('p', text, `class="tip" id="${id}"`)}
+  <div class="btns">${el('button', 'first.copy', `class="btn" type="button" data-copy="${id}"`)}${el('button', 'first.send', `class="btn" type="button" data-share="${id}" hidden`)}</div></div>`;
+    return `<div class="head"><div class="wrap">${el('h1', 'first.title')}${el('p', 'first.lead')}
+  <div class="btns">${el('button', 'first.print', 'class="btn main" type="button" data-print')}${el('a', 'first.open', `class="btn" href="${open}#practical-mass"`)}${file ? el('a', 'btn.download', `class="btn" href="${file}" download`) : ''}${el('a', 'teach.title', `class="btn" href="${test}"`)}</div></div></div>
+<div class="band"><div class="wrap lesson">
+<section>${el('h2', 'first.before')}${items(['first.b1', 'first.b2', 'first.b3'])}</section>
+<section>${el('h2', 'first.lesson')}${items(['first.l1', 'first.l2', 'first.l3', 'first.l4', 'first.l5'])}${el('p', 'first.answer', 'class="tip"')}${items(['first.real', 'first.young'], 'ul')}</section>
+<section>${el('h2', 'first.share')}${items(['first.s1', 'first.s2', 'offline.whatsapp', 'first.s3'], 'ul')}</section>
+<section>${el('h2', 'first.test')}${items(['first.t1', 'first.t2', 'first.t3', 'first.t4'])}${el('p', 'first.t5', 'class="tip"')}</section>
+<section>${el('h2', 'first.tell')}${el('p', 'first.tell1')}<p>${mail}</p></section>
+<section class="messages">${el('h2', 'first.messages')}<div class="two">
+  ${message('toTeacher', 'first.toTeacher', 'first.teacherText')}
+  ${message('toClass', 'first.toClass', 'first.classText')}
+</div><p role="status" id="copied" class="small"><span data-i18n="first.copied" hidden></span><span data-i18n="first.copyFail" hidden></span></p></section>
+</div></div>`;
+  }
+  const first = page({ title: 'title.first', path: LESSON, desc: 'first.lead', main: lesson({ lab: lab('pendulum').url, file: bundle ? '' : lab('pendulum').file, test: '/teachers/' }) });
+  const teachCards = (say, lessonUrl, testUrl) => `<div class="paths teachers"><a class="path teach gold" href="${lessonUrl}">${say('h2', 'first.card')}${say('p', 'first.card.text')}</a>
+  <a class="path teach" href="${testUrl}">${say('h2', 'teach.title')}${say('p', 'teach.text')}</a></div>`;
+
   const allLabs = '<a class="btn" href="/download/offlinelabs-all-labs.zip" download data-i18n="btn.downloadAll">' + say('btn.downloadAll') + '</a>';
   const home = page({
     title: 'title.home', path: '/', desc: 'hero.lead',
@@ -110,7 +134,7 @@ ${main}
     ${el('p', 'hero.note', 'class="note"')}</div>
   <div class="scene">${scene()}${el('button', 'hero.again', 'class="btn again" id="again" type="button"')}</div>
 </div></section>
-<section class="band"><div class="wrap"><a class="path teach" href="/teachers/">${el('h2', 'teach.title')}${el('p', 'teach.text')}</a>
+<section class="band"><div class="wrap">${teachCards(el, LESSON, '/teachers/')}
   ${el('h2', 'labs.title')}
   ${bundle ? '' : `<p class="all">${el('span', 'offline.all1')} ${allLabs}</p>`}
   ${ready.map(feature).join('')}
@@ -199,26 +223,19 @@ ${el('h2', 'about.privacy')}${el('p', 'about.privacy1')}${el('p', 'about.privacy
     main: head('404.title', '404.text') + `<div class="band"><div class="wrap">${el('a', 'nav.home', 'class="btn main" href="/"')}</div></div>`
   });
 
-  const out = { '/': home, '/young/': kids, '/topics/': topics, '/tracks/': boards, '/about/': about };
+  const out = { '/': home, [LESSON]: first, '/young/': kids, '/topics/': topics, '/tracks/': boards, '/about/': about };
   tracks.forEach(t => { out[trackUrl(t)] = track(t); });
-  // The start page of the ZIP: one file that needs nothing beside it except the labs it links to.
-  const start = (fileOf, teachersFile) => {
-    const inSubject = s => ready.filter(id => !young.some(y => y.lab === id) && s === (subjects.find(x => x.topics.some(t => t[1] === id)) || subjects[0]).id);
-    const kidsLabs = ready.filter(id => young.some(y => y.lab === id)), keys = new Set(['nav.language']);
-    const text = (tag, key, attrs) => { keys.add(key); return el(tag, key, attrs); };
-    const rows = ids => `<ol class="rows">${ids.map(id => `<li class="row on"><div>${text('h3', 'lab.' + id)}${text('p', `lab.${id}.text`)}</div>${text('a', 'btn.openLab', `class="btn main" href="${fileOf(id)}"`)}</li>`).join('')}</ol>`;
-    const section = (heading, ids) => (ids.length ? `<section class="group">${text('h2', heading)}${rows(ids)}</section>` : '');
-    const main = `<div class="head"><div class="wrap">${text('h1', 'start.title')}${text('p', 'start.lead')}</div></div>
-<div class="band"><div class="wrap"><a class="path teach" href="${teachersFile}">${text('h2', 'teach.title')}${text('p', 'teach.text')}</a>${subjects.map(s => section('subject.' + s.id, inSubject(s.id))).join('')}${section('young.title', kidsLabs)}</div></div>`;
-    keys.add('title.home');
+  // A page of the ZIP: one file that needs nothing beside it except the files it links to. keys: the texts it uses.
+  function single(title, main, keys) {
+    keys.add('nav.language').add(title);
     const own = Object.fromEntries(Object.keys(strings).map(code => [code, Object.fromEntries([...keys].map(k => [k, strings[code][k]]))]));
     const css = read('site.css').replace(/@font-face \{.*\}\n/g, '');
     return `<!DOCTYPE html>
-<html lang="en" data-title="title.home">
+<html lang="en" data-title="${title}">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>${say('title.home')}</title>
+  <title>${say(title)}</title>
   <style>${css}</style>
 </head>
 <body>
@@ -230,6 +247,22 @@ ${read('site.js')}</script>
 </body>
 </html>
 `;
+  }
+  // The first lesson as a file of the ZIP
+  const lessonFile = links => {
+    const main = lesson(links);
+    return single('title.first', main, new Set([...main.matchAll(/data-i18n="([^"]+)"/g)].map(m => m[1])));
   };
-  return { pages: out, start, notFound, readyLabs: ready.map(id => labs[id].url) };
+  // The start page of the ZIP
+  const start = (fileOf, teachersFile, firstFile) => {
+    const inSubject = s => ready.filter(id => !young.some(y => y.lab === id) && s === (subjects.find(x => x.topics.some(t => t[1] === id)) || subjects[0]).id);
+    const kidsLabs = ready.filter(id => young.some(y => y.lab === id)), keys = new Set();
+    const text = (tag, key, attrs) => { keys.add(key); return el(tag, key, attrs); };
+    const rows = ids => `<ol class="rows">${ids.map(id => `<li class="row on"><div>${text('h3', 'lab.' + id)}${text('p', `lab.${id}.text`)}</div>${text('a', 'btn.openLab', `class="btn main" href="${fileOf(id)}"`)}</li>`).join('')}</ol>`;
+    const section = (heading, ids) => (ids.length ? `<section class="group">${text('h2', heading)}${rows(ids)}</section>` : '');
+    const main = `<div class="head"><div class="wrap">${text('h1', 'start.title')}${text('p', 'start.lead')}</div></div>
+<div class="band"><div class="wrap">${teachCards(text, firstFile, teachersFile)}${subjects.map(s => section('subject.' + s.id, inSubject(s.id))).join('')}${section('young.title', kidsLabs)}</div></div>`;
+    return single('title.home', main, keys);
+  };
+  return { pages: out, start, lessonFile, notFound, readyLabs: ready.map(id => labs[id].url) };
 };

@@ -127,15 +127,27 @@ const TEACHERS = '/teachers/', teachers = {};
   fs.writeFileSync(path.join(out, file), inject(html, [['</head>', top + '</head>'], home('https://offlinelabs.org/')]));
   headers += saveAs(file);
   const save = /<a class="btn" href="\/download\/[^>]*><\/a>/.exec(html)[0];   // nothing to download inside the Kiwix file
-  Object.assign(teachers, { html: inject(html, [['</head>', top + '</head>'], [save, '']]), mark: '✓', home: icon, url: TEACHERS, file });
+  Object.assign(teachers, { html: inject(html, [['</head>', top + '</head>'], [save, ''], ['href="/first-lesson/"', 'href="../first-lesson/index.html"']]), mark: '✓', home: icon, url: TEACHERS, file });
 }
 
 // Language list + site text in one file, loaded in <head> by every page
 const strings = JSON.parse(fs.readFileSync(path.join(src, 'strings.json'), 'utf8'));
+const readJson = f => JSON.parse(fs.readFileSync(path.join(here, f), 'utf8'));
 const labLanguages = Object.fromEntries(ready.map(id => [id, JSON.parse(fs.readFileSync(labPath(id, 'src', 'strings.json'), 'utf8'))]));
 for (const code in strings) for (const id of ready) strings[code][`lab.${id}.facts`] = strings[code][`lab.${id}.facts`].replace('{size}', sizes[id]);
 // One Discover puzzle of each exam-level lab is shown on /young/, in the lab's own words
 for (const code in strings) for (const [id, first] of fullCatalog.puzzles) strings[code]['puzzle.' + id] = labLanguages[id][code][`d.${first}.task`];
+// The first lesson names the buttons that teachers and students will see, so it takes their words from the lab and the test pages
+const testWords = readJson('../shared/testmode.json'), teacherWords = readJson('../teacher-page/src/strings.json'), discoverWords = readJson('../shared/discover.json');
+for (const code in strings) {
+  const lab = labLanguages.pendulum[code], test = testWords[code];
+  const names = { exam: lab.modeExam, practical: lab['p.mass'], lock: lab.btnLock, read: lab.btnReadIt, start: lab.watchStart, pendulum: lab.appTitle, puzzle: lab['d.heavy.name'],
+    discover: discoverWords[code]['dis.tab'], code: test['tst.have'], file: test['tst.file'], copy: test['tst.copy'], add: teacherWords[code]['tch.add'], size: sizes.pendulum };
+  for (const key in strings[code]) if (key.startsWith('first.')) strings[code][key] = strings[code][key].replace(/\{(\w+)\}/g, (_, name) => {
+    if (names[name] == null) throw new Error(`build: no words for {${name}} in ${code} ${key}`);
+    return names[name];
+  });
+}
 const writeI18n = () => fs.writeFileSync(path.join(out, 'i18n.js'),
   fs.readFileSync(path.join(here, '..', 'shared', 'i18n.js'), 'utf8') + 'window.SITE_STRINGS = ' + JSON.stringify(strings) + ';\n');
 

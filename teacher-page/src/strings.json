@@ -44,7 +44,8 @@
   "tch.trust2": "The answer is hidden from students, but it is not locked. A student who can program could find it in the code or change a results file. Use this for class tests, not for marks that decide a student’s future.",
   "tch.trust3": "A student can leave a test and begin again. The table shows when the work began and how many minutes it took, by the clock of the student’s device.",
   "tch.trust4": "The results stay on this device until you delete them. Nothing is sent to Offline Labs. If students send files by WhatsApp or another app, the rules of that app apply.",
-  "tch.download": "Download the file"
+  "tch.download": "Download the file",
+  "tch.first": "New here? A ready first lesson"
  },
  "hi": {
   "appTitle": "आपकी कक्षा के लिए टेस्ट",
@@ -91,7 +92,8 @@
   "tch.trust2": "उत्तर विद्यार्थियों से छिपा है, पर उस पर ताला नहीं है। प्रोग्रामिंग जानने वाला विद्यार्थी उसे कोड से निकाल सकता है या परिणाम की फ़ाइल बदल सकता है। इसे कक्षा के टेस्ट के लिए इस्तेमाल करें, उन अंकों के लिए नहीं जिनसे विद्यार्थी का भविष्य तय होता है।",
   "tch.trust3": "विद्यार्थी टेस्ट छोड़कर फिर से शुरू कर सकता है। तालिका दिखाती है कि काम कब शुरू हुआ और कितने मिनट लगे, विद्यार्थी के डिवाइस की घड़ी के अनुसार।",
   "tch.trust4": "परिणाम इसी डिवाइस पर रहते हैं, जब तक आप उन्हें न मिटाएँ। Offline Labs को कुछ नहीं भेजा जाता। विद्यार्थी WhatsApp या किसी और ऐप से फ़ाइल भेजें तो उस ऐप के नियम लागू होते हैं।",
-  "tch.download": "फ़ाइल डाउनलोड करें"
+  "tch.download": "फ़ाइल डाउनलोड करें",
+  "tch.first": "यहाँ नए हैं? तैयार पहला पाठ"
  },
  "te": {
   "appTitle": "మీ తరగతికి పరీక్షలు",
@@ -138,7 +140,8 @@
   "tch.trust2": "జవాబు విద్యార్థులకు కనిపించదు, కానీ దానికి తాళం లేదు. ప్రోగ్రామింగ్ తెలిసిన విద్యార్థి దాన్ని కోడ్ నుండి కనుక్కోగలరు లేదా ఫలితాల ఫైల్‌ను మార్చగలరు. దీన్ని తరగతి పరీక్షలకు వాడండి, విద్యార్థి భవిష్యత్తును నిర్ణయించే మార్కులకు కాదు.",
   "tch.trust3": "విద్యార్థి పరీక్షను వదిలి మళ్లీ మొదలుపెట్టవచ్చు. పని ఎప్పుడు మొదలైంది, ఎన్ని నిమిషాలు పట్టింది అనేది పట్టికలో కనిపిస్తుంది. ఇది విద్యార్థి పరికరంలోని గడియారం ప్రకారం.",
   "tch.trust4": "మీరు తొలగించే వరకు ఫలితాలు ఈ పరికరంలోనే ఉంటాయి. Offline Labsకు ఏదీ పంపబడదు. విద్యార్థులు WhatsApp లేదా వేరే యాప్ ద్వారా ఫైళ్లు పంపితే ఆ యాప్ నియమాలు వర్తిస్తాయి.",
-  "tch.download": "ఫైల్ డౌన్‌లోడ్ చేయండి"
+  "tch.download": "ఫైల్ డౌన్‌లోడ్ చేయండి",
+  "tch.first": "ఇక్కడ కొత్తా? సిద్ధమైన మొదటి పాఠం"
  },
  "ta": {
   "appTitle": "உங்கள் வகுப்புக்கான தேர்வுகள்",
@@ -185,7 +188,8 @@
   "tch.trust2": "விடை மாணவர்களுக்குத் தெரியாது; ஆனால் அது பூட்டப்படவில்லை. நிரல் எழுதத் தெரிந்த மாணவர் அதைக் குறியீட்டிலிருந்து கண்டுபிடிக்கவோ முடிவுக் கோப்பை மாற்றவோ முடியும். இதை வகுப்புத் தேர்வுகளுக்குப் பயன்படுத்தவும்; மாணவரின் எதிர்காலத்தை முடிவு செய்யும் மதிப்பெண்களுக்கு வேண்டாம்.",
   "tch.trust3": "மாணவர் தேர்விலிருந்து வெளியேறி மீண்டும் தொடங்க முடியும். வேலை எப்போது தொடங்கியது, எத்தனை நிமிடங்கள் ஆனது என்பதை அட்டவணை காட்டும். இது மாணவரின் சாதனத்திலுள்ள கடிகாரத்தின்படி.",
   "tch.trust4": "நீங்கள் நீக்கும் வரை முடிவுகள் இந்தச் சாதனத்திலேயே இருக்கும். Offline Labs-க்கு எதுவும் அனுப்பப்படாது. மாணவர்கள் WhatsApp அல்லது வேறு செயலி வழியாகக் கோப்புகளை அனுப்பினால் அந்தச் செயலியின் விதிகள் பொருந்தும்.",
-  "tch.download": "கோப்பைப் பதிவிறக்கு"
+  "tch.download": "கோப்பைப் பதிவிறக்கு",
+  "tch.first": "இங்கே புதியவரா? தயார் முதல் பாடம்"
  },
  "bn": {
   "appTitle": "আপনার ক্লাসের জন্য টেস্ট",
@@ -232,7 +236,8 @@
   "tch.trust2": "উত্তরটি শিক্ষার্থীদের কাছে লুকানো, কিন্তু তালাবদ্ধ নয়। প্রোগ্রামিং জানা শিক্ষার্থী কোড থেকে উত্তর বের করতে বা ফলাফলের ফাইল বদলাতে পারে। এটি ক্লাস টেস্টের জন্য ব্যবহার করুন, শিক্ষার্থীর ভবিষ্যৎ ঠিক করে এমন নম্বরের জন্য নয়।",
   "tch.trust3": "শিক্ষার্থী টেস্ট ছেড়ে আবার শুরু করতে পারে। কাজ কখন শুরু হয়েছে আর কত মিনিট লেগেছে, তা টেবিলে দেখা যায়, শিক্ষার্থীর ডিভাইসের ঘড়ি অনুযায়ী।",
   "tch.trust4": "আপনি না মোছা পর্যন্ত ফলাফল এই ডিভাইসেই থাকে। Offline Labs-এর কাছে কিছুই পাঠানো হয় না। শিক্ষার্থীরা WhatsApp বা অন্য অ্যাপে ফাইল পাঠালে সেই অ্যাপের নিয়ম প্রযোজ্য।",
-  "tch.download": "ফাইল ডাউনলোড করুন"
+  "tch.download": "ফাইল ডাউনলোড করুন",
+  "tch.first": "এখানে নতুন? তৈরি প্রথম পাঠ"
  },
  "ar": {
   "appTitle": "اختبارات لصفك",
@@ -279,7 +284,8 @@
   "tch.trust2": "الإجابة مخفية عن الطلاب لكنها ليست مقفلة. يمكن لطالب يجيد البرمجة أن يستخرجها من الرمز أو أن يغيّر ملف النتائج. استخدم هذا للاختبارات الصفية، لا للدرجات التي تقرر مستقبل الطالب.",
   "tch.trust3": "يمكن للطالب أن يغادر الاختبار ويبدأ من جديد. يعرض الجدول متى بدأ العمل وكم دقيقة استغرق، بحسب ساعة جهاز الطالب.",
   "tch.trust4": "تبقى النتائج على هذا الجهاز حتى تحذفها. لا يُرسل أي شيء إلى Offline Labs. وإذا أرسل الطلاب الملفات عبر WhatsApp أو تطبيق آخر، فتنطبق قواعد ذلك التطبيق.",
-  "tch.download": "نزّل الملف"
+  "tch.download": "نزّل الملف",
+  "tch.first": "جديد هنا؟ درس أول جاهز"
  },
  "es": {
   "appTitle": "Exámenes para tu clase",
@@ -326,7 +332,8 @@
   "tch.trust2": "La respuesta está oculta para los estudiantes, pero no está bajo llave. Quien sepa programar podría encontrarla en el código o cambiar un archivo de resultados. Úsalo para exámenes de clase, no para notas que deciden el futuro de un estudiante.",
   "tch.trust3": "Un estudiante puede salir del examen y empezar de nuevo. La tabla muestra cuándo empezó el trabajo y cuántos minutos duró, según el reloj de su dispositivo.",
   "tch.trust4": "Los resultados se quedan en este dispositivo hasta que los borres. No se envía nada a Offline Labs. Si los estudiantes envían archivos por WhatsApp u otra aplicación, se aplican las reglas de esa aplicación.",
-  "tch.download": "Descargar el archivo"
+  "tch.download": "Descargar el archivo",
+  "tch.first": "¿Es tu primera vez? Una clase preparada"
  },
  "fr": {
   "appTitle": "Contrôles pour votre classe",
@@ -373,7 +380,8 @@
   "tch.trust2": "La réponse est cachée aux élèves, mais elle n’est pas verrouillée. Un élève qui sait programmer pourrait la trouver dans le code ou modifier un fichier de résultats. Servez-vous-en pour des contrôles en classe, pas pour des notes qui décident de l’avenir d’un élève.",
   "tch.trust3": "Un élève peut quitter un contrôle et recommencer. Le tableau montre quand le travail a commencé et combien de minutes il a pris, selon l’horloge de l’appareil de l’élève.",
   "tch.trust4": "Les résultats restent sur cet appareil jusqu’à ce que vous les effaciez. Rien n’est envoyé à Offline Labs. Si les élèves envoient des fichiers par WhatsApp ou une autre application, les règles de cette application s’appliquent.",
-  "tch.download": "Télécharger le fichier"
+  "tch.download": "Télécharger le fichier",
+  "tch.first": "Première visite ? Un cours tout prêt"
  },
  "pt": {
   "appTitle": "Provas para sua turma",
@@ -420,7 +428,8 @@
   "tch.trust2": "A resposta fica escondida dos alunos, mas não está trancada. Um aluno que sabe programar poderia encontrá-la no código ou alterar um arquivo de resultados. Use isto para provas de classe, não para notas que decidem o futuro de um aluno.",
   "tch.trust3": "Um aluno pode sair da prova e começar de novo. A tabela mostra quando o trabalho começou e quantos minutos levou, pelo relógio do aparelho do aluno.",
   "tch.trust4": "Os resultados ficam neste aparelho até você apagá-los. Nada é enviado à Offline Labs. Se os alunos mandarem arquivos pelo WhatsApp ou por outro aplicativo, valem as regras desse aplicativo.",
-  "tch.download": "Baixar o arquivo"
+  "tch.download": "Baixar o arquivo",
+  "tch.first": "Primeira vez aqui? Uma aula pronta"
  },
  "sw": {
   "appTitle": "Mitihani ya darasa lako",
@@ -467,6 +476,7 @@
   "tch.trust2": "Jibu limefichwa kwa wanafunzi, lakini halijafungwa kwa kufuli. Mwanafunzi anayejua kuandika programu anaweza kulipata kwenye msimbo au kubadilisha faili ya matokeo. Tumia hii kwa mitihani ya darasani, si kwa alama zinazoamua mustakabali wa mwanafunzi.",
   "tch.trust3": "Mwanafunzi anaweza kuondoka kwenye mtihani na kuanza tena. Jedwali linaonyesha kazi ilianza lini na ilichukua dakika ngapi, kwa saa ya kifaa cha mwanafunzi.",
   "tch.trust4": "Matokeo hubaki kwenye kifaa hiki hadi uyafute. Hakuna kinachotumwa kwa Offline Labs. Wanafunzi wakituma faili kwa WhatsApp au programu nyingine, kanuni za programu hiyo hutumika.",
-  "tch.download": "Pakua faili"
+  "tch.download": "Pakua faili",
+  "tch.first": "Mgeni hapa? Somo la kwanza lililo tayari"
  }
 }

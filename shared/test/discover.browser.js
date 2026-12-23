@@ -106,7 +106,8 @@ const SOLVE = {
     low: async p => { await refused(p, () => p.selectOption('#selWay', 'series'), 'two medium springs'); await refused(p, async () => { await p.selectOption('#selWay', 'parallel'); await p.selectOption('#selSpring', 'soft'); }, 'springs side by side'); await p.selectOption('#selWay', 'series'); },
     push: async (p, tested) => { await p.selectOption('#selDip', '0.5'); await p.waitForTimeout(400); assert.ok(!await tested(), 'half a block is not a test'); await p.selectOption('#selDip', '1'); await until('the block under', tested, () => p.waitForTimeout(100)); return -await read(p, 2); },
     thick: async (p, tested) => { const from = Date.now(); await run(p, tested); return Date.now() - from; },
-    climb: async p => { await refused(p, () => p.selectOption('#selBore', '0.2'), 'soapy water'); await refused(p, async () => { await p.selectOption('#selWet', 'water'); await p.selectOption('#selBore', '0.25'); }, 'a wider tube'); await p.selectOption('#selBore', '0.2'); }
+    climb: async p => { await refused(p, () => p.selectOption('#selBore', '0.2'), 'soapy water'); await refused(p, async () => { await p.selectOption('#selWet', 'water'); await p.selectOption('#selBore', '0.25'); }, 'a wider tube'); await p.selectOption('#selBore', '0.2'); },
+    grow: async p => { await refused(p, () => p.selectOption('#selBath', '95'), 'too little air'); await refused(p, async () => { await p.selectOption('#selAir', '15'); await p.selectOption('#selBath', '65'); }, 'water not hot enough'); await p.selectOption('#selBath', '80'); }
   },
   heat: {
     warm: async p => { await refused(p, async () => { await p.selectOption('#selWater', '300'); await p.selectOption('#selLid', 'on'); }, 'no waiting'); await run(p, solved(p)); },

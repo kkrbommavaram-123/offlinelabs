@@ -76,11 +76,11 @@
     ctx.clearRect(0, 0, g.w, g.h); D.draw(ctx, g, state.set);
     if (!exam()) updateReadouts();
   }
-  const READ = { depth: ['outDeep', 'outPush', 'outLevels'], utube: ['outOther', 'outWater'], hare: ['outWater', 'outOther', 'outThin'], holes: ['outJet', 'outLand'], pipe: ['outWide', 'outNarrow', 'outFall'], balls: ['outFall', 'outGap'] };
+  const READ = { depth: ['outDeep', 'outPush', 'outLevels'], utube: ['outOther', 'outWater'], hare: ['outWater', 'outOther', 'outThin'], holes: ['outJet', 'outLand'], pipe: ['outWide', 'outNarrow', 'outFall'], balls: ['outGap'] };
   function updateReadouts() {
     const s = state.set, cm = v => v.toFixed(1) + ' cm', pa = v => v.toFixed(0) + ' Pa', fast = v => v.toFixed(2) + ' m/s', on = s.phase !== 'rest', list = {
       depth: () => { const q = K.arms(s); return [cm(K.under(s)), pa(K.push(s.rho, K.under(s))), cm(q.b - q.a)]; }, utube: () => { const q = K.columns(s); return [cm(q.L - q.A), cm(q.W - q.A)]; }, hare: () => { const q = K.climb(s); return [cm(q.one), cm(q.two), pa(q.thin)]; },
-      holes: () => [on ? fast(K.jet(s)) : '–', on ? cm(K.lands(s)) : '–'], pipe: () => { const q = K.levels(s); return [fast(q.v1), fast(q.v2), pa((q.H1 - q.H2) * K.PA)]; }, balls: () => [(K.blow(s.v)).toFixed(1) + ' Pa', cm(K.gap(s))]
+      holes: () => [on ? fast(K.jet(s)) : '–', on ? cm(K.lands(s)) : '–'], pipe: () => { const q = K.levels(s); return [fast(q.v1), fast(q.v2), pa((q.H1 - q.H2) * K.PA)]; }, balls: () => [cm(K.gap(s))]
     }[s.kind]();
     dom.readouts.querySelectorAll('output').forEach((o, n) => { const q = tie(list[n] ?? ''); if (o.textContent !== q) o.textContent = q; });
   }

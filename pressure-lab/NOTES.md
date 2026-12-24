@@ -16,7 +16,7 @@ g = 9.8 N/kg and water is 1000 kg/m³, so 1 cm of water gives 98 Pa.
 - **Hare's apparatus**: the shut-in air (a bottle of 500 mL and two tubes of 0.3 cm²) follows Boyle's law. It grows by the pull of the syringe and shrinks by the liquid that has climbed in.
 - **Can with holes**: v = √(2 g d), and the water lands 2 √(d × height of the hole) from the can. The can is kept full.
 - **Pipe**: v = flow ÷ area, and the level over each part is lower than in the tank by v² ÷ 2g. The tap is behind the pipe, so the levels are close to the tank level when little water runs.
-- **Two balls**: the pull is 0.3 × ½ρv² on the face of the ball. The 0.3 is a guess. Many books explain this only by "fast air has a low pressure". The bending of the stream round the balls is part of the real reason, so the lab says only what can be measured: the pressure beside the stream is lower than in the still air outside.
+- **Two balls**: the pull is 0.3 × ½ρv² on the face of the ball. The 0.3 is a guess. Many books explain this only by "fast air has a low pressure". The bending of the stream round the balls is part of the real reason, so the lab says only what can be measured: the pressure beside the stream is lower than in the still air outside. It gives no number for this pressure, because ½ρv² would be wrong for air blown into the open, and it says on the bench and at the foot of the page that the strength of the pull is a guess.
 
 Left out: friction, surface tension, the stiffness of the rubber skin and the small fall of the level in Hare's beakers. The lab says that friction is left out. The pictures are not all to scale.
 

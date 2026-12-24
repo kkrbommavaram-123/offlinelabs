@@ -86,3 +86,10 @@ test('a halogen pushes out only the halogens below it', () => {
   says(q('Cl', 'Cl', true), 'top.pale'); says(q('Cl', 'Br', true), 'top.orange'); says(q('Cl', 'I', true), 'top.purple'); says(q('Br', 'Cl', true), 'top.orange'); says(q('I', 'Br', true), 'top.purple');
   assert.strictEqual(K.equation(q('Cl', 'I')), 'Cl₂ + 2I⁻ → 2Cl⁻ + I₂');
 });
+
+test('litmus: a neutral liquid changes neither paper, and only an acid or an alkali changes one of them', () => {
+  const at = (id, p) => K.indicator(id, p), red = at('litmusRed', 1), blue = at('litmusBlue', 14);
+  assert.strictEqual(at('litmusRed', 7), red); assert.strictEqual(at('litmusBlue', 7), blue);
+  for (const p of [1, 2.9, 5.6]) assert.strictEqual(at('litmusRed', p), red); for (const p of [8.3, 9.8, 13]) assert.strictEqual(at('litmusBlue', p), blue);
+  assert.notStrictEqual(at('litmusBlue', 2.9), blue); assert.notStrictEqual(at('litmusRed', 8.3), red);
+});

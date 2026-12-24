@@ -106,17 +106,27 @@
     });
     return out;
   }
-  // Slips that lead to a wrong answer, found in the notes. Each is told once.
+  /* all: every answer is right and proved, and every note is right;  notes: so are the answers, but a note is wrong;
+     some: right, but not all proved;  not: an answer is wrong */
+  function grade(exam, marks) { return !marks.every(m => m.right) ? 'not' : !marks.every(m => m.proved) ? 'some' : exam.rows.every(r => r.ok) ? 'all' : 'notes'; }
+  // Slips that lead to a wrong answer, found in the notes and in the answers. Each is told once.
   function slips(exam) {
-    const { id, h, rows } = exam, out = new Set();
+    const { id, h, rows } = exam, out = new Set(), marks = mark(exam), wrong = marks.filter(m => m.got && !m.right), read = wrong.filter(m => m.proved);   // read: the notes had it, so they were read wrongly
+    const swapped = (a, b) => read.some(m => (m.got === a && m.truth === b) || (m.got === b && m.truth === a)), open = u => marks.some(m => m.id === u && !(m.right && m.proved));
+    if (id === 'order' && marks.every((m, i) => m.got === marks[marks.length - 1 - i].truth)) out.add('slip.upside');
+    if (id === 'acid' && swapped('metal', 'carbonate')) out.add('slip.gas');
+    if (id === 'ph' && (swapped('acid', 'alkali') || read.some(m => m.id === 'low'))) out.add('slip.scale');
+    if (id === 'rust' && read.length) out.add('slip.rust');
+    if (id === 'halogen' && read.length) out.add('slip.colours');
+    if (id === 'halogen' && rows.some(r => r.ok && r.w.water === 'Br' && /orange$/.test(r.say) && open(r.w.salt))) out.add('slip.bromine');
     if (id === 'order') { if (rows.some(r => r.w.metal === r.w.salt)) out.add('slip.own'); if (rows.some(r => h[r.w.metal] === 'Mg' && h[r.w.salt] === 'Al')) out.add('slip.odd'); }
-    if (id === 'acid' && rows.some(r => r.say === 'sign.clear' && r.ok && K.SOLIDS[h[r.w.solid]].sort === 'metal') && !rows.some(r => r.say === 'sign.pop')) out.add('slip.clear');
+    if (id === 'acid' && rows.some(r => r.say === 'sign.clear' && r.ok && K.SOLIDS[h[r.w.solid]].sort === 'metal' && open(r.w.solid)) && !rows.some(r => r.say === 'sign.pop')) out.add('slip.clear');
     if (id === 'halogen' && rows.some(r => r.w.water === 'I')) out.add('slip.iodine');
     if (id === 'rust' && !rows.some(r => r.w.nail === 'wet')) out.add('slip.control');
     return [...out];
   }
 
-  const api = { PRACTICALS, SOLIDS, letters, ranking, relations, best, truthOf, row, same, mark, slips };
+  const api = { PRACTICALS, SOLIDS, letters, ranking, relations, best, truthOf, row, same, mark, grade, slips };
   root.MetalPracticals = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

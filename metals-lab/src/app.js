@@ -207,14 +207,14 @@
   function verdicts() {
     const e = state.exam, x = Object.assign({}, e, { answers: e.result }), marks = E.mark(x), help = m => (m.help ? t('helpWith', { h: t(m.help.k, m.help.k === 'help.rust' ? { a: t('nail.' + m.help.a), b: t('nail.' + m.help.b) } : m.help) }) : null);
     const lines = marks.map(m => {
-      const out = m.right ? [t(m.proved ? 'fbProved' : 'fbLucky')] : [t('fbWrong', { b: ANSWER[e.id](m.got) }), m.proved ? t('fbCheck') : null]; if (!m.proved) out.push(help(m));
+      const out = m.right ? [t(m.proved ? 'fbProved' : 'fbLucky')] : [t('fbWrong', { b: ANSWER[e.id](m.got) }), m.proved ? t('fbCheck') : null]; if (!m.proved) out.push(help(m)); if (e.id === 'types' && !m.right) out.push(cap(t('ty.' + m.truth)) + ': ' + low(t('tyWhy.' + m.truth)));
       const was = HIDDEN[e.id] && HIDDEN[e.id](m.id, m.truth); return { title: ASK[e.id](m.id) + (/\?$|؟$/.test(ASK[e.id](m.id)) ? ' ' : ': ') + cap(ANSWER[e.id](m.truth)) + (was ? ' (' + low(was) + ')' : ''), out: out.filter(Boolean), eq: equationOf(e.id, e.h, m.id) };
     });
-    const notes = []; e.rows.forEach((r, i) => { if (!r.ok) notes.push(t('fbRow', { r: i + 1, a: say(r.say), b: say(r.truth) })); });
+    const notes = []; e.rows.forEach((r, i) => { if (!r.ok) notes.push(t(e.id === 'ph' ? 'fbColour' : 'fbRow', { r: i + 1, a: say(r.say), b: say(r.truth) })); });
     E.slips(x).forEach(k => notes.push(t(k))); notes.push(t('fact.' + e.id)); notes.push(t(e.pred.pick === prac().right ? 'fbPredYes' : 'fbPredNo', { a: t('q.' + e.id + '.' + prac().right) }));
     if (e.told) notes.push(t('fbTold')); if (e.helped) notes.push(t('fbHelped'));
-    const right = marks.every(m => m.right), all = right && marks.every(m => m.proved);
-    return { kind: all ? 'pass' : right ? 'warn' : 'fail', head: t(all ? 'fbAll' : right ? 'fbSome' : 'fbNot'), lines, notes };
+    const [kind, head] = { all: ['pass', 'fbAll'], notes: ['warn', 'fbNotes'], some: ['warn', 'fbSome'], not: ['fail', 'fbNot'] }[E.grade(x, marks)];
+    return { kind, head: t(head), lines, notes };
   }
   function renderFeedback() {
     const v = verdicts(), box = dom.examFeedback; box.className = 'feedback-box ' + v.kind;

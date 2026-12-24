@@ -84,3 +84,28 @@ test('a pH one step away on the chart is close enough, two steps are not', () =>
   for (const [say, ok] of [['ph.1', false], ['ph.2', true], ['ph.3', true], ['ph.4', false]]) assert.strictEqual(E.row('ph', x.h, { sample: 'A' }, say).ok, ok, say);
   assert.strictEqual(E.truthOf({ kind: 'ph', sample: 'soap' }), 'ph.10'); assert.strictEqual(E.mark(x).find(m => m.id === 'low').truth, 'A');
 });
+
+// ---------- found by the verify check: what a careless student reads ----------
+const ended = (id, h, plan, answers, says = {}) => { const x = { id, h, rows: [], answers }; plan.forEach((w, i) => x.rows.push(E.row(id, h, w, says[i] || E.truthOf(P[id].bench(h, w))))); return x; };
+const METALS4 = { A: 'Ag', B: 'Fe', C: 'Cu', D: 'Mg' }, PAIRS3 = [{ metal: 'D', salt: 'B' }, { metal: 'B', salt: 'C' }, { metal: 'C', salt: 'A' }], RIGHT4 = { 1: 'D', 2: 'B', 3: 'C', 4: 'A' };
+test('a wrong note is never praised, even when every answer is right and proved', () => {
+  const clean = ended('order', METALS4, PAIRS3, RIGHT4), one = ended('order', METALS4, [...PAIRS3, { metal: 'D', salt: 'A' }], RIGHT4, { 3: 'none' });
+  assert.strictEqual(E.grade(clean, E.mark(clean)), 'all'); assert.ok(E.mark(one).every(m => m.right && m.proved)); assert.strictEqual(E.grade(one, E.mark(one)), 'notes');
+  const few = ended('order', METALS4, PAIRS3.slice(1), RIGHT4), bad = ended('order', METALS4, PAIRS3, { 1: 'B', 2: 'D', 3: 'C', 4: 'A' });
+  assert.strictEqual(E.grade(few, E.mark(few)), 'some'); assert.strictEqual(E.grade(bad, E.mark(bad)), 'not');
+});
+test('the feedback names the real mistake, and names none when all is right', () => {
+  const slips = (...x) => E.slips(ended(...x));
+  assert.deepStrictEqual(slips('order', METALS4, PAIRS3, { 1: 'A', 2: 'C', 3: 'B', 4: 'D' }), ['slip.upside']); assert.deepStrictEqual(slips('order', METALS4, PAIRS3, RIGHT4), []);
+  const S = { P: 'Zn', Q: 'MgO', R: 'CuCO3' }, gas = ['P', 'Q', 'R'].map(solid => ({ solid, tool: 'litSplint' }));
+  assert.deepStrictEqual(slips('acid', S, gas, { P: 'carbonate', Q: 'oxide', R: 'metal' }), ['slip.gas']); assert.deepStrictEqual(slips('acid', S, gas, { P: 'metal', Q: 'oxide', R: 'carbonate' }), []);
+  // Bubbles and clear limewater are enough for a metal, so nobody is told to do more
+  assert.deepStrictEqual(slips('acid', S, [{ solid: 'P', tool: 'none' }, { solid: 'P', tool: 'limewater' }], { P: 'metal' }, { 0: 'fizz' }), []); assert.deepStrictEqual(slips('acid', S, [{ solid: 'P', tool: 'limewater' }], { P: 'oxide' }), ['slip.clear']);
+  const L = { A: 'hcl', B: 'water', C: 'soap', D: 'vinegar' }, dip = ['A', 'B', 'C', 'D'].map(sample => ({ sample }));
+  assert.deepStrictEqual(slips('ph', L, dip, { A: 'alkali', B: 'neutral', C: 'acid', D: 'alkali', low: 'C' }), ['slip.scale']); assert.deepStrictEqual(slips('ph', L, dip, { A: 'acid', B: 'neutral', C: 'alkali', D: 'acid', low: 'A' }), []);
+  const nails = ['wet', 'dry', 'boiled', 'salt', 'grease', 'zinc'].map(nail => ({ nail })), truth = { air: 'yes', water: 'yes', salt: 'faster', coat: 'stops' };
+  assert.deepStrictEqual(slips('rust', { seed: 1 }, nails, Object.assign({}, truth, { air: 'no' })), ['slip.rust']); assert.deepStrictEqual(slips('rust', { seed: 1 }, nails, truth), []);
+  const B = { P: 'Cl', Q: 'I', R: 'Br' }, shake = water => ['P', 'Q', 'R'].map(salt => ({ salt, water, hexane: 'yes' }));
+  assert.deepStrictEqual(slips('halogen', B, shake('Cl'), { P: 'Cl', Q: 'Br', R: 'I' }), ['slip.colours']); assert.deepStrictEqual(slips('halogen', B, shake('Cl'), B), []);
+  assert.deepStrictEqual(slips('halogen', B, shake('Br'), { P: 'Br', Q: 'I', R: 'Br' }), ['slip.bromine']);
+});

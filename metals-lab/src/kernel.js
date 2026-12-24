@@ -64,7 +64,7 @@
      Universal indicator: the usual school chart. Red cabbage: the chart of the Royal Horticultural Society. The others: their usual ranges. */
   const INDICATORS = {
     universal: { paper: true, stops: [[1, '#d8232a'], [2, '#e23a26'], [3, '#ee6a22'], [4, '#f6931e'], [5, '#fbb91c'], [6, '#f4dc26'], [7, '#58b947'], [8, '#1f9d78'], [9, '#1b86b0'], [10, '#2263b4'], [11, '#3d4bab'], [12, '#55389b'], [13, '#5f2a88'], [14, '#5a1d76']] },
-    litmusRed: { paper: true, stops: [[5, '#e0567a'], [8, '#4a63c9']] }, litmusBlue: { paper: true, stops: [[5, '#dc4a6e'], [8, '#5b74d6']] },
+    litmusRed: { paper: true, stops: [[7, '#e0567a'], [8.3, '#4a63c9']] }, litmusBlue: { paper: true, stops: [[4.5, '#dc4a6e'], [7, '#5b74d6']] },   // a neutral liquid changes neither paper
     phenolphthalein: { stops: [[8.2, '#eef5f6'], [10, '#e0218a']] }, methylOrange: { stops: [[3.1, '#e5383b'], [4.4, '#f7c62f']] }, thymolphthalein: { stops: [[9.3, '#eef5f6'], [10.5, '#2456c4']] },
     cabbage: { stops: [[1, '#d92546'], [2, '#e14a80'], [4, '#b4559f'], [6, '#7d4a9e'], [8, '#4b52a6'], [10, '#2b7fb0'], [12, '#3f9d5a'], [14, '#d6c832']] }
   };

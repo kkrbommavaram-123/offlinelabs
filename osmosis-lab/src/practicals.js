@@ -50,7 +50,7 @@
         if (q === 'gain') return both(top, 0) ? null : { k: 'help.top' }; if (q === 'moved') return PQR.some(u => (both(u, 0) && h[u]) || (both(u, 0.5) && h[u] !== 0.5)) ? null : { k: 'help.any' };
         if (both(q, 0.5)) return null; const open = PQR.find(u => !both(u, 0)); return open ? { k: 'help.bag', u: both(q, 0) ? open : q } : null;
       },
-      slips(h, rows) { const top = PQR.find(u => h[u] === 1), a = last(rows, { bag: top, out: 0 }, 0), b = last(rows, { bag: top, out: 0 }, 1); return [['gain', b - a, 'slip.grams', 0.03], ['gain', percent(b, 2 * b - a), 'slip.end', 0.04], ['gain', 100 * b / a, 'slip.whole', 0.5]]; }
+      slips(h, rows) { const top = PQR.find(u => h[u] === 1), a = last(rows, { bag: top, out: 0 }, 0), b = last(rows, { bag: top, out: 0 }, 1); return [['gain', b - a, 'slip.grams', 0.03], ['gain', percent(b, 2 * b - a), 'slip.end', 0.06], ['gain', 100 * b / a, 'slip.whole', 0.5]]; }
     },
     pores: {
       kind: 'pores', right: 0, cfg: 1, need: 6, fields: [['bag', PQR], ['test', ['iodine', 'benedict']]], make: rnd => under('PQR', shuffle(rnd, Object.keys(K.FILLS))),
@@ -73,7 +73,7 @@
         if (q === 'cells') return has(1) ? null : { k: 'help.strip', c: 1 };
         const open = C.find((c, i) => !has(c) && (c < h.iso ? C[i + 1] > h.iso - 1e-9 : C[i - 1] < h.iso)); return open == null ? null : { k: 'help.strip', c: open };   // the two solutions on both sides of the answer
       },
-      slips(h, rows) { const v = last(rows, { c: 0 }); return [['gain', v - h.m0, 'slip.grams', 0.03], ['gain', percent(v, 2 * v - h.m0), 'slip.end', 0.04], ['gain', 100 * v / h.m0, 'slip.whole', 0.5]]; }
+      slips(h, rows) { const v = last(rows, { c: 0 }); return [['gain', v - h.m0, 'slip.grams', 0.03], ['gain', percent(v, 2 * v - h.m0), 'slip.end', 0.06], ['gain', 100 * v / h.m0, 'slip.whole', 0.5]]; }
     },
     cup: {
       kind: 'cup', right: 0, cfg: 2, need: 6, know: ['dead'], fields: [['cup', PQR]], make: rnd => Object.assign(under('PQR', shuffle(rnd, ['sugar', 'water', 'boiled'])), { rise: between(rnd, 4, 9, 0.5), pin: between(rnd, 12, 16, 0.5) }),
@@ -81,7 +81,7 @@
       ask: h => [...PQR.map(u => [u, ['sugar', 'water', 'boiled'], h[u]]), ['rise', 'mm', h.rise, 1, abs(1.3)], ['dead', ['membranes', 'noSugar', 'thick'], 'membranes']],
       own(h, rows) { const u = PQR.find(x => h[x] === 'sugar'); return { rise: last(rows, { cup: u }, 1) - last(rows, { cup: u }, 0) }; },
       proof(q, h, rows) { const u = q === 'rise' ? PQR.find(x => h[x] === 'sugar') : q === 'dead' ? PQR.find(x => h[x] === 'boiled') : q, n = [0, 1].find(k => !good(rows, { cup: u }, k).length); return n == null ? null : { k: 'help.cup' + n, u }; },
-      slips(h, rows) { const u = PQR.find(x => h[x] === 'sugar'); return [['rise', last(rows, { cup: u }, 1), 'slip.level', 0.3]]; }
+      slips(h, rows) { const u = PQR.find(x => h[x] === 'sugar'); return [['rise', last(rows, { cup: u }, 1), 'slip.level', 0.3], ['rise', PRACTICALS.cup.own(h, rows).rise / 10, 'slip.cm', 0.06]]; }
     },
     stem: {
       kind: 'stem', right: 2, cfg: 1, need: 6, fields: [['twig', ABC], ['look', ['section', 'leaves', 'bark']]], make: rnd => under('ABC', shuffle(rnd, K.TWIGS)),
@@ -124,6 +124,7 @@
     p.slips(h, rows, p.own(h, rows)).forEach(([q, v, k, tol]) => { if (wrong(q) && near(Number(answers[q]), v, tol)) out.add(k); });
     marks.forEach(m => { if (m.num && !m.right && m.truth && near(Number(m.got), -m.truth, Math.abs(m.truth) * 0.06)) out.add('slip.minus'); });
     marks.forEach(m => { if (!m.num && !m.right && REASON[id][m.id]) out.add(REASON[id][m.id]); });
+    if (id === 'strip' && wrong('zero')) out.add('slip.zero');
     if (id === 'speed' && ['temp', 'acid', 'side'].some(f => !pair(rows, f)) && rows.length > 1) out.add('slip.unfair');
     return [...out];
   }

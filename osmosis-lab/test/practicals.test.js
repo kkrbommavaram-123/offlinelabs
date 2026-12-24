@@ -40,6 +40,17 @@ test('potato: the answer is proved by the two solutions on both sides of it', ()
   if (id !== 'strip' || h.iso === 0.4) return; const rows = notes(id, h), a = answers(id, h, rows), zero = l => judge(id, h, l, a).marks.find(m => m.id === 'zero').proved, low = E.C.filter(c => c < h.iso).pop(), high = E.C.find(c => c > h.iso);
   assert.ok(zero(rows.filter(r => r.w.c === low || r.w.c === high))); assert.ok(!zero(rows.filter(r => r.w.c !== high))); assert.ok(!zero(rows.filter(r => r.w.c !== low)));
 }));
+test('a slip is named as the student writes it, with the digits that the lab asks for', () => each((id, h) => {
+  const rows = notes(id, h), a = answers(id, h, rows), own = P[id].own(h, rows), digits = Object.fromEntries(P[id].ask(h).map(([q, , , d]) => [q, d]));
+  for (const [q, v, key] of P[id].slips(h, rows, own)) if (key === 'slip.end') assert.ok(judge(id, h, rows, { ...a, [q]: v.toFixed(digits[q]) }).slips.includes(key), id + ' ' + v);
+  if (id === 'cup') for (const d of [1, 2]) assert.ok(judge(id, h, rows, { ...a, rise: (own.rise / 10).toFixed(d) }).slips.includes('slip.cm'));
+  if (id === 'strip') assert.ok(judge(id, h, rows, { ...a, zero: '0.5' }).slips.includes('slip.zero'));
+}, 200));
+test('cubes: the question speaks only of the two that are not clear yet', () => {
+  const S = JSON.parse(require('node:fs').readFileSync(require('node:path').join(__dirname, '../src/strings.json'), 'utf8'));
+  for (const code in S) for (const k of ['q.size', 'ask.size.even']) assert.ok(/10 mm/.test(S[code][k]) && /20 mm/.test(S[code][k]) && !/(^|\D)5 mm/.test(S[code][k]), code + k);
+  for (const temp of [15, 20, 25, 30]) for (const acid of [0.05, 0.1, 0.2]) for (const side of [10, 20]) assert.ok(K.pink({ side, temp, acid }, K.SOAK) > 3);
+});
 test('the answers are the ones in the books', () => each((id, h) => {
   const a = Object.fromEntries(P[id].ask(h).map(([q, , truth]) => [q, truth]));
   if (id === 'size') { assert.strictEqual(a.ratio, 3); assert.ok(a.dist > 1.2 && a.dist < 3); assert.ok(a.half > 60 && a.half < 96); } if (id === 'speed') assert.strictEqual(a.times, 4);

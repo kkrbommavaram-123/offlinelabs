@@ -17,7 +17,14 @@ for (const id in STEP) test(id + ': careful readings give the answer', () => {
   }
 });
 test('needles stay on their scales in every practical', () => {
-  for (let n = 1; n <= 200; n++) for (const id of ['length', 'cell', 'galv', 'convert']) { const p = P[id], h = p.make(seeded(n * 7919)); p.list.forEach(x => K.meters(Object.assign(p.setup(h), { [p.field]: x })).forEach(m => assert.ok(m.value >= m.min - 1e-9 && m.value <= m.max * 1.06, `${id} ${JSON.stringify(h)} ${x}: ${m.value} ${m.unit}`))); }
+  for (let n = 1; n <= 200; n++) for (const id of ['length', 'cell', 'galv', 'convert']) { const p = P[id], h = p.make(seeded(n * 7919)); p.list.forEach(x => K.meters(Object.assign(p.setup(h), { [p.field]: x })).forEach(m => assert.ok(m.value >= m.min - 1e-9 && m.value <= m.max + 1e-9, `${id} ${JSON.stringify(h)} ${x}: ${m.value} ${m.unit}`))); }
+});
+test('needles stay on their scales while the benches are explored', () => {
+  const on = over => K.meters(E.bench(over)).forEach(m => assert.ok(m.value >= m.min - 1e-9 && m.value <= m.max + 1e-9, JSON.stringify(over)));
+  for (const wire in K.WIRES) for (const rheo of [2, 4, 9]) for (const at of [0, 50, 100]) on({ wire, rheo, at });
+  for (const cell in K.CELLS) for (const load of [0, 3, 5, 10, 20]) on({ kind: 'cell', cell, load });
+  for (const high of E.HIGH) on({ kind: 'galv', high });
+  for (const push of E.PUSH) { on({ kind: 'convert', push }); on({ kind: 'convert', way: 'amps', top: 30, push }); }
 });
 test('the set-up checks accept a correct set-up only', () => {
   const at = (id, h, list) => list.map(x => E.check(id, h, x));
@@ -28,4 +35,23 @@ test('the set-up checks accept a correct set-up only', () => {
 test('parts: four different parts, and each sign belongs to one of them', () => {
   for (let n = 1; n <= 100; n++) { const h = P.parts.make(seeded(n * 7919)); assert.deepStrictEqual(h.order.slice().sort(), E.KINDS.slice().sort()); E.TUBES.forEach((b, i) => assert.strictEqual(E.choose(P.parts.setup(h), h, b).part, h.order[i])); }
   assert.strictEqual(new Set(Object.values(E.SIGN)).size, 4);
+});
+// One whole practical: the readings and the answers of a student, and how they are marked
+function play(id, n, read = r => r, answer = v => v) {
+  const p = P[id], h = p.make(seeded(n * 7919)); if (id === 'convert') h.add = Math.round(K.seriesFor(h) / 10) * 10;
+  const rows = p.list.map(x => { const s = Object.assign(p.setup(h), { [p.field]: x }); if (id === 'bridge') s.box = E.BOXES.find(b => K.bridgeAt({ ...s, box: b }) < 65); const truth = p.truth(s); return { x, box: s.box, truth, r: read(truth.slice()) }; });
+  const line = E.bestLine(id, E.points(id, rows, h)), v = answer(p.answers(h).map(a => Number(a.from(line, h, rows).toFixed(a.digits))), h, rows, line), result = {};
+  p.answers(h).forEach((a, i) => { result[a.id] = v[i]; });
+  return { mark: E.mark(id, h, rows, line, result), named: E.misread(id, rows).length + E.slips(id, h, rows, line, result).length > 0 };
+}
+const always = (what, id, read, answer, mark, named) => { for (let n = 1; n <= 100; n++) assert.deepStrictEqual(play(id, n, read, answer), { mark, named }, `${id}, ${what}, ${n}`); };
+test('marking: careful work is good and has nothing to correct', () => { for (const id in STEP) always('careful', id, undefined, undefined, 'pass', false); });
+test('marking: right answers from wrong readings or sums are not good work', () => {
+  for (let n = 1; n <= 100; n++) { const r = play('cell', n, ([a, v]) => [v, a]); assert.ok(r.mark !== 'pass' && r.named, 'columns swapped ' + n); }
+  always('R₀ taken at 10 °C', 'thermo', undefined, (v, h, rows, L) => [L.c + 10 * L.m, v[1], v[2]], 'warn', true);
+});
+test('marking: the label of the galvanometer is not a measurement', () => { for (let n = 1; n <= 100; n++) assert.strictEqual(play('convert', n, undefined, (v, h) => [h.top, v[1]]).mark, 'warn'); });
+test('marking: a rounded answer is not called a mistake in the sums', () => {
+  always('one decimal', 'light', undefined, v => [v[0], Number(v[1].toFixed(1))], 'pass', false);
+  always('read between the rows by eye', 'thermo', undefined, v => [v[0], v[1], v[2] + 1], 'pass', false);
 });

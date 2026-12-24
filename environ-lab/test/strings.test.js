@@ -17,7 +17,7 @@ add('pick', 'noRows', 'helpWith', 'ask.dec1', 'open', 'diff', 'through', 'kept',
 const KINDS = ['air', 'wind', 'soil', 'water'];
 ['kind.', 'hint.', 'real.'].forEach(x => list(x, KINDS)); list('f.', ['t', 'rh', 'from', 'force', 'type', 'what', 'place', 'sample']);
 list('from.', K.FROM); list('force.', ['calm', 'breeze', 'strong']); list('type.', K.SOILS); list('place.', K.WATERS); list('test.', ['dry', 'wet', 'wind', 'light', 'water', 'roll', 'jar', 'oven', 'ph']); list('say.', K.says()); list('read.', [...Object.keys(K.NEAR), 'roll']);
-list('why.', ['air.dry', 'air.damp', 'air.full', 'wind.calm', ...K.FROM.map(x => 'wind.' + x), ...['water', 'roll', 'jar'].flatMap(x => K.SOILS.map(s => x + '.' + s)), 'oven', ...K.WATERS.map(x => 'water.' + x)]);
+list('why.', ['air.dry', 'air.full', 'wind.calm', ...K.FROM.map(x => 'wind.' + x), ...['water', 'roll', 'jar'].flatMap(x => K.SOILS.map(s => x + '.' + s)), 'oven', ...K.WATERS.map(x => 'water.' + x)]);
 for (const id in P) {
   ['p.', 'aim.', 'q.', 'cfg.', 'meas.', 'calc.', 'fact.'].forEach(x => add(x + id)); [0, 1, 2].forEach(i => add(`q.${id}.${i}`, `cfg.${id}.${i}`)); add(`cfg.${id}.no`); if (P[id].table) add('graph.' + id); list('help.', P[id].fields[1][1]);
   P[id].ask(P[id].make(Math.random)).forEach(([q, a]) => { const u = /^[PQR]$/.test(q); add(`ask.${id}.${u ? 'u' : q}`); if (typeof a === 'string') add(`how.${id}.${q.startsWith('hum') ? 'hum' : q}`); else { add(u ? 'slip.type' : `slip.${id}.${q}`); if (!u && q !== 'crops') a.filter(v => !/^[PQR]$/.test(v)).forEach(v => add('a.' + v)); } }); add(...require('../../shared/sheet.js').keys(id));

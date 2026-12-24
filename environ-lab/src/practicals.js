@@ -21,7 +21,7 @@
     air: {
       kind: 'air', right: 0, cfg: 1, need: 8, know: ['cold'], table: true, fields: [['place', PQ], ['what', ['dry', 'wet', 'wind', 'light']]],
       // field: the open place. The other one lies under trees
-      make(rnd) { const spot = (t, d, turns, lux) => { const dry = between(rnd, ...t); return { dry, wet: dry - between(rnd, ...d), turns: between(rnd, ...turns), light: lux[2] * between(rnd, lux[0], lux[1]) }; }; return { field: pick(rnd, PQ), open: spot([29, 34], [6, 9], [45, 90], [50, 95, 1000]), trees: spot([23, 27], [1, 3], [4, 14], [12, 60, 100]) }; },
+      make(rnd) { const top = between(rnd, 29, 34), spot = (dry, d, turns, lux) => { return { dry, wet: dry - between(rnd, ...d), turns: between(rnd, ...turns), light: lux[2] * between(rnd, lux[0], lux[1]) }; }; return { field: pick(rnd, PQ), open: spot(top, [6, 9], [45, 90], [50, 95, 1000]), trees: spot(top - between(rnd, 3, 7), [1, 3], [4, 14], [12, 60, 100]) }; },
       bench: (h, w) => Object.assign({ kind: 'air', what: w.what, name: w.place }, site(h, w.place)),
       ask: h => [...PQ.map(u => { const s = site(h, u); return ['hum' + u, '%', K.table(s.dry, s.dry - s.wet), 0, abs(2)]; }), ['speed', 'm/s', K.speed(h.open.turns), 1, abs(0.06)], ['lux', 'lux', h.open.light, 0, abs(1500)], ['trees', PQ, h.field === 'P' ? 'Q' : 'P'], ['leaf', PQ, h.field], ['cold', ['takes', 'shade', 'cloth'], 'takes']],
       own(h, rows) { const v = (place, what) => last(rows, { place, what }), hum = u => Math.round(K.humidity(v(u, 'dry'), v(u, 'wet'))); return { humP: hum('P'), humQ: hum('Q'), speed: K.speed(Math.max(v('P', 'wind'), v('Q', 'wind'))), lux: Math.max(...PQ.map(u => v(u, 'light') * K.range(site(h, u).light))) }; },
@@ -34,7 +34,7 @@
     soil: {
       kind: 'soil', right: 2, cfg: 0, need: 12, know: ['crops', 'why'], fields: [['sample', PQR], ['what', ['water', 'roll', 'oven', 'ph']]],
       // drain: mL that ran through 50 mL of soil;  mass: g left of 20 g after drying
-      make: rnd => Object.assign(under('PQR', shuffle(rnd, K.SOILS)), { drain: { sand: between(rnd, 36, 40), loam: between(rnd, 22, 28), clay: between(rnd, 11, 16) }, mass: { sand: between(rnd, 19, 19.4, 0.1), loam: between(rnd, 16, 17, 0.1), clay: between(rnd, 13.6, 15, 0.1) }, ph: under('PQR', shuffle(rnd, [5, 7, 8])) }),
+      make: rnd => Object.assign(under('PQR', shuffle(rnd, K.SOILS)), { drain: { sand: between(rnd, 39, 42), loam: between(rnd, 29, 33), clay: between(rnd, 21, 23) }, mass: { sand: between(rnd, 19, 19.4, 0.1), loam: between(rnd, 16, 17, 0.1), clay: between(rnd, 13.6, 15, 0.1) }, ph: under('PQR', shuffle(rnd, [5, 7, 8])) }),
       bench: (h, w) => ({ kind: 'soil', what: w.what, name: w.sample, type: h[w.sample], drain: h.drain[h[w.sample]], mass: h.mass[h[w.sample]], ph: h.ph[w.sample] }),
       ask: h => [...PQR.map(u => [u, K.SOILS, h[u]]), ['kept', 'mL', K.POUR - h.drain.clay, 0, abs(1)], ['content', '%', percent(h.mass.clay), 1, abs(0.3)], ['acid', PQR, PQR.find(u => h.ph[u] === 5)], ['crops', K.SOILS, 'loam'], ['why', ['small', 'dark', 'air'], 'small']],
       own(h, rows) { const all = what => PQR.map(sample => last(rows, { sample, what })); return { kept: K.POUR - Math.min(...all('water')), content: percent(Math.min(...all('oven'))) }; },

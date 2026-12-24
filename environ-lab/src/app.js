@@ -9,7 +9,7 @@
   /* What stands on a bench: kind; w: the choices, for each kind; n: 1 once it can be read; q: how far the waiting has gone; busy: it is going on.
      In Practical Mode the exam holds w, n, q and busy itself, and there is nothing to wait for. */
   const WS = { air: { t: 30, rh: 50 }, wind: { from: 'east', force: 'breeze' }, soil: { type: 'sand', what: 'water' }, water: { place: 'pond' } };
-  const DRAIN = { sand: 38, loam: 25, clay: 13 }, MASS = { sand: 19.2, loam: 16.5, clay: 14.2 };   // Explore Mode
+  const DRAIN = { sand: 40, loam: 31, clay: 22 }, MASS = { sand: 19.2, loam: 16.5, clay: 14.2 };   // Explore Mode
   const still = f => f.kind === 'air' || f.kind === 'wind' || f.kind === 'soil' && (f.w.soil.what === 'roll' || f.w.soil.what === 'oven');   // these are there at once
   const settle = f => { f.q = 0; f.busy = false; f.n = still(f) ? 1 : 0; return f; }, fresh = kind => settle({ kind, w: JSON.parse(JSON.stringify(WS)) });
   const state = { lang: I18N.saved(STR), mode: 'explore', free: fresh('air'), exam: null };
@@ -71,7 +71,7 @@
   }
   function choose(f, v) { const c = cur(), x = w(); if (c.busy || x[f] === v) return; x[f] = v; if (!exam()) settle(c); everything(); }
   // The reason in words, for Explore Mode
-  const why = b => (!b.n ? null : t('why.' + { air: () => 'air.' + (b.rh === 100 ? 'full' : b.rh === 70 ? 'damp' : 'dry'), wind: () => 'wind.' + (b.force === 'calm' ? 'calm' : b.from), soil: () => b.what + (b.what === 'oven' ? '' : '.' + b.type), water: () => 'water.' + b.place }[b.kind]()));
+  const why = b => (!b.n ? null : t('why.' + { air: () => 'air.' + (b.rh === 100 ? 'full' : 'dry'), wind: () => 'wind.' + (b.force === 'calm' ? 'calm' : b.from), soil: () => b.what + (b.what === 'oven' ? '' : '.' + b.type), water: () => 'water.' + b.place }[b.kind]()));
 
   // ---------- panels ----------
   function chips(f, values, now) {
@@ -95,7 +95,7 @@
     dom.hint.textContent = t(exam() ? (i === 'roll' ? 'hintLook' : 'hintRead') : c.busy ? 'hintWait' : 'hint.' + k); dom.real.textContent = t('real.' + k);
     // Explore Mode says what there is to see, and why. In Practical Mode the student reads the instruments.
     const ready = !c.busy && c.n, reason = !exam() && ready ? why(b) : null, now = !reason ? null : k === 'air' ? [[t('test.dry'), unit(b.dry.toFixed(1), '°C')], [t('test.wet'), unit(b.wet.toFixed(1), '°C')], [t('diff'), unit((b.dry - b.wet).toFixed(1), '°C')]] : k === 'soil' && b.what === 'water' ? [[t('through'), unit(b.drain, 'mL')], [t('kept'), unit(K.POUR - b.drain, 'mL')]] : k === 'soil' && b.what === 'oven' ? [[t('lost'), unit((K.FRESH - b.mass).toFixed(1), 'g')]] : k === 'water' ? [[t('vanish'), unit(K.SEE[b.place], 'cm')]] : null;
-    const told = exam() && open() && state.exam.told ? [[t('read.' + i), amount(K.reading(b), i)]] : now || [], sum = reason && k === 'soil' && b.what === 'oven' ? (K.FRESH - b.mass).toFixed(1) + ' ÷ ' + K.FRESH + ' × 100 = ' + (100 * (K.FRESH - b.mass) / K.FRESH).toFixed(0) + ' %' : null;
+    const told = exam() && open() && state.exam.told ? [[t('read.' + i), amount(K.reading(b), i)]] : now || [], sum = reason && k === 'soil' && b.what === 'oven' ? (K.FRESH - b.mass).toFixed(1) + ' ÷ ' + K.FRESH + ' × 100 = ' + (100 * (K.FRESH - b.mass) / K.FRESH).toFixed(1) + ' %' : null;
     dom.seen.replaceChildren(...(told.length ? [el('ul', {}, ...told.map(([a, n]) => el('li', { textContent: a + ': ' + n })))] : []), ...(sum ? [el('span', { className: 'num', textContent: ltr(sum) })] : []), ...(reason ? [el('p', { textContent: reason })] : []));
     wake();
   }

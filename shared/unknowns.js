@@ -1,6 +1,6 @@
 // Test mode: what a teacher can set in each practical. Used only in Node, by the builds of the labs and of the teacher's page.
 // Rules, because codes that teachers have already written down must keep working:
-//  - `n` is part of every code. Never change or reuse one; a new practical takes the next free number (at most 127).
+//  - `n` is part of every code. Never change or reuse one; a new practical takes the next free number (at most 255) from the range of its subject: see CLAUDE.md.
 //  - Never change `from`, `to`, `step` or `list` of a practical that is live. Give it a new `n` instead.
 // name: key of the practical's name, when it is not p.<id>
 // set: the values the teacher chooses. An empty list means that the code alone decides the hidden values.
@@ -150,6 +150,14 @@ const LABS = {
     halogen: Object.assign({ n: 85 }, bottles('PQR', 'ansBottle', ['Cl', 'Br', 'I'], 'k.')),
     bases: Object.assign({ n: 86 }, { differ: true, set: [...'PQR'].map(u => ({ at: u, label: 'ansBottle', unit: u, list: ['hcl', 'naoh', 'nacl'], say: (w, v) => w[{ hcl: 'acid.hcl', naoh: 'sm.naoh', nacl: 'b.nacl' }[v]] })) }),
     heating: Object.assign({ n: 87 }, bottles('ABCD', 'f.stuff', ['wax', 'iodine', 'znO', 'vitriol', 'manganate', 'malachite'], 'u.'))
+  } },
+  weigh: { dir: 'weigh-lab', practicals: {
+    mass: { n: 107, set: [range('salt', 'Na₂CO₃', 'g', 0.5, 1, 0.05)] },
+    air: { n: 108, set: [range('air', 'read.vol', '', 60, 80, 1)] },
+    crystal: { n: 109, set: [{ at: 'salt', label: 'f.salt', list: ['vitriol', 'epsom', 'barium'], text: 'salt.' }, range('mass', 'f.salt', 'g', 2.5, 4.5, 0.05)] },
+    oxide: { n: 110, set: [range('mass', 'metal.Mg', 'g', 0.72, 1.32, 0.02)] },
+    swap: { n: 111, set: [{ at: 'metal', label: 'f.metal', list: ['Zn', 'Fe'], text: 'metal.' }, { at: 'c', label: 'CuSO₄', unit: 'mol/L', list: [0.4, 0.5] }] },
+    fuel: { n: 112, set: [{ at: 'fuel', label: 'f.fuel', list: ['methanol', 'ethanol', 'propanol', 'butanol'], text: 'fuel.' }, { at: 'water', label: 'liquid.water', unit: 'g', list: [100, 150, 200] }] }
   } },
   organic: { dir: 'organic-lab', practicals: {
     acid: Object.assign({ n: 100 }, bottles('ABCD', 'ansSample', ['ethanoicAcid', 'hcl', 'ethanol', 'water', 'naoh', 'oil'], 'x.')),

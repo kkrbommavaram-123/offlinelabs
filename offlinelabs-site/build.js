@@ -47,6 +47,8 @@ const LABS = {
     about: 'Free offline quadrat simulator in ten languages. Count plants in squares drawn by lot, find the population density and the percentage frequency as in the CBSE Class XII biology practicals, and follow a transect from shade into sun.' },
   pendulum: { dir: 'pendulum-lab', mark: 'T²',
     about: "Free offline pendulum simulator in ten languages. Measure the bob with vernier callipers, time its swings, find g and the length of a second's pendulum, and try the same swing on the Moon, Mars and Jupiter." },
+  callipers: { dir: 'callipers-lab', mark: 'mm',
+    about: 'Free offline simulator of vernier callipers, a screw gauge and a spherometer in ten languages. Read both scales, find the zero error, measure a cylinder, a beaker, a wire, an irregular sheet and a curved glass, and estimate the size of an oil molecule.' },
   sound: { dir: 'sound-lab', mark: 'Hz',
     about: 'Free offline resonance tube simulator in ten languages. Strike a tuning fork, move the water, find the loud places and measure the speed of sound, the end correction and the frequency of an unknown fork.' },
   fluids: { dir: 'fluids-lab', mark: 'N/m',

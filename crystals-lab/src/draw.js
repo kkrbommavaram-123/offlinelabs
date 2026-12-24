@@ -149,7 +149,7 @@
     if (s.step === 'stir') {
       const X = g.left - 4, y = heat(c, X, D, time, on && q < 1), left = K.truths(s).has('powder.left'), share = Math.min(1, s.powder / 4); card(c, g.right - 66, g.rim - 14, 132, D - g.rim + 8);
       beaker(c, X, y, 122, 126, () => { const L = fluid(WATER, [BLUE, 0.45 + 0.4 * share], on ? p : 0); c.fillStyle = rgba(L[0], L[1]); c.fillRect(X - 61, y - 86, 122, 86); if (on) { const n = left ? 200 - 110 * p : 200 * (1 - step(q, 0.1, 0.8)); grains(c, X, y - 2, 54, left ? 10 + 60 * (1 - p) : 70 * (1 - p) + 6, n, BLACK, 1.7); if (left) { c.fillStyle = rgba(BLACK, 0.85 * p); c.fillRect(X - 61, y - 5, 122, 6); } } });
-      if (on && q < 1) { const a = Math.sin(time * 5) * 9; line(c, [[X + 30 + a, y - 170], [X + a * 0.5, y - 10]], 'rgba(190,220,230,.95)', 5); } label(c, 'H₂SO₄', X, y - 46, 100); label(c, s.c.toFixed(2) + ' mol/L', X, g.rim + 6, 130);
+      if (on && q < 1) { const a = Math.sin(time * 5) * 9; line(c, [[X + 30 + a, y - 170], [X + a * 0.5, y - 10]], 'rgba(190,220,230,.95)', 5); } if (s.phase !== 'done') label(c, 'H₂SO₄', X, y - 46, 100); label(c, s.c.toFixed(2) + ' mol/L', X, g.rim + 6, 130);
       balance(c, g.right, D, s.powder.toFixed(1), y0 => { if (!on || q < 0.1) grains(c, g.right, y0, 40, 20 * share + 8, 60 + 120 * share, BLACK, 1.8); }); label(c, 'CuO', g.right, g.rim + 6, 90); return;
     }
     if (s.step === 'heat') {

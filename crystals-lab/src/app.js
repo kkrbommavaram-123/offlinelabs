@@ -21,7 +21,7 @@
 
   // ---------- text ----------
   const PART = /[A-Z][A-Za-z₀-₉()\[\]]*[₀-₉²³⁺⁻](?:[A-Za-z₀-₉()\[\]·²³⁺⁻]*[A-Za-z₀-₉)⁺⁻])?/g;   // a formula inside a sentence keeps its direction in Arabic
-  const t = (key, vars) => (rtl() ? I18N.text(STR, state.lang, key, vars).replace(PART, x => '\u2066' + x + '\u2069') : I18N.text(STR, state.lang, key, vars)).replace(/(\d) (?=(?:mL|°C|g|%|mol\/L|g\/mol)(?![A-Za-z]))/g, '$1\u00a0');
+  const t = (key, vars) => (rtl() ? I18N.text(STR, state.lang, key, vars).replace(PART, x => '\u2066' + x + '\u2069').replace(/((?:\d+ )?)°\u2066C\u2069/g, '\u2066$1°C\u2069') : I18N.text(STR, state.lang, key, vars)).replace(/(\d) (?=(?:mL|°C|g|%|mol\/L|g\/mol)(?![A-Za-z]))/g, '$1\u00a0');
   const showSheet = window.OfflineSheet.start({ t: (key, vars) => t(key, vars), data: () => sheetData() });
   const showTest = window.OfflineTest.start({   // a teacher's test (shared/testmode.js)
     name: 'crystals', practicals: /*@UNKNOWNS@*/, t: (key, vars) => t(key, vars), exam: () => state.exam, data: () => sheetData(), notes: () => { const v = verdicts(); return v.lines.map(x => x.title + '. ' + x.out.join(' ')).concat(v.notes); },
@@ -40,7 +40,7 @@
   function freeFields(k, x) { const h = k === 'clean' ? { what: x.sample + '-74' } : k === 'double' ? { salt: x.salt } : {}; return [...(FIRST[k] ? [FIRST[k]] : []), ...P[k].fields(h, x).map(([f, v]) => [f, f === 'tube' ? ['crude', 'clean', ...K.SUBSTANCES] : v])]; }
   const fields = () => (exam() ? prac().fields(state.exam.h, w()) : freeFields(kind(), w())), own = () => Object.fromEntries(fields().map(([f]) => [f, w()[f]]));
   const matter = v => t('s.' + (v === 'vitriol' ? 'copperSulfate' : v)), grams = v => ltr(Number(v).toFixed(1) + '\u00a0g'), degrees = v => ltr(K.MELT[v][0] + '\u00a0°C');
-  const name = (f, v) => (letter(v) ? () => t('ansTube', { u: v }) : { target: () => matter(v), sample: () => matter(v), salt: () => matter(v), tube: () => (K.MELT[v] ? t('tube.mix', { s: matter(v) }) : t('tube.' + v)), powder: () => grams(v), second: () => grams(v), volume: () => ltr(v + '\u00a0mL'), n: () => String(v) }[f] || (() => t(f + '.' + v)))();
+  const name = (f, v) => (letter(v) ? () => t('ansTube', { u: v }) : { target: () => matter(v), sample: () => matter(v), salt: () => matter(v), tube: () => (K.MELT[v] ? t('tube.mix', { s: low(matter(v)) }) : t('tube.' + v)), powder: () => grams(v), second: () => grams(v), volume: () => ltr(v + '\u00a0mL'), n: () => String(v) }[f] || (() => t(f + '.' + v)))();
   // The two lines on a chip: a number or a letter, and a name in words
   const chip = (f, v) => (letter(v) ? [v, ''] : /^(?:powder|second|volume|n)$/.test(f) ? [name(f, v), ''] : K.MELT[v] && kind() === 'melt' ? [degrees(v), f === 'tube' ? name(f, v) : matter(v)] : ['', name(f, v)]);
   // What a row of the notebook is about, in words

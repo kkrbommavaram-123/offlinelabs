@@ -320,6 +320,15 @@ const DONE = {
       e.result = answers(p.answers(e.h)); e.passed = e.finished = true;
     } };
   },
+  photo: () => {
+    const E = use('photo-lab/src/practicals.js'), { PRACTICALS: P } = E;
+    return { list: Object.keys(P), real: true, fill: e => {   // every value of the list, read as a student reads it from the meters
+      const p = P[e.id], h = e.h;
+      e.rows = p.list.map(x => { const s = p.setup(h); E.choose(e.id, s, x, h); E.finish(s); if (e.id === 'stop') s.V = E.reads(s)[0]; return E.row(e.id, s, x); });
+      const b = E.best(e.id, e.rows, h), a = E.axes(e.id, e.rows, h), on = q => { const x = a.x0 + (a.x - a.x0) * q; return { x, y: b.c + b.m * x }; };
+      e.line = p.rings ? (p.rings === 1 ? [on(0.7)] : [on(0.35), on(0.8)]) : null; e.result = answers(p.answers(h)); e.passed = e.finished = true;
+    } };
+  },
   motion: () => {
     const E = use('motion-lab/src/practicals.js'), { PRACTICALS: P } = E;
     return { list: Object.keys(P), real: true, fill: e => {   // the watch is stopped at the right moment, and the readings are rounded as a student reads them

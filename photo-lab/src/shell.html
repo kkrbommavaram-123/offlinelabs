@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Photoelectric effect</title>
+  <style>
+@STYLE@
+    /* Photoelectric effect only */
+    .brand-icon { direction: ltr; unicode-bidi: isolate; }
+    .bench-wrapper, #plotCanvas { direction: ltr; }  /* drawings never mirror */
+    .bench-wrapper { background: #3f2014; }
+    #benchCanvas, #benchRoom { height: auto; aspect-ratio: 390 / 500; }
+    .wide #benchCanvas, .wide #benchRoom { aspect-ratio: 650 / 460; }
+    #benchRoom { height: 100%; }
+    .btn-row .btn { flex: 1; } #motion .btn { min-height: 58px; }
+    .bench-wrapper :focus-visible { outline-color: var(--marigold); }
+    .hint { font-size: 15px; font-weight: 600; min-height: 1.5em; }
+    .bobs.few { max-width: 320px; } .live { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    .bobs { display: grid; grid-template-columns: repeat(auto-fit, minmax(46px, 1fr)); gap: 6px; }
+    .bob-btn { border: 1.5px solid var(--line-strong); background: #fff; border-radius: 12px; padding: 7px 2px; min-height: 62px; cursor: pointer; font-size: 13px; line-height: 1.25; font-weight: 600; overflow-wrap: anywhere; }
+    .bob-btn b { display: block; font: 600 15px var(--num); color: var(--peacock); }
+    .bob-btn.active { border-color: var(--magenta); box-shadow: inset 0 0 0 1.5px var(--magenta); }
+    .readouts { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 10px; background: var(--tint); border-radius: 14px; padding: 10px 14px; }
+    .readouts span { display: block; font-size: 13px; line-height: 1.3; color: var(--muted); }
+    .readouts output { display: block; font: 600 20px/1.3 var(--num); font-variant-numeric: tabular-nums; color: var(--peacock); direction: ltr; }
+    [dir="rtl"] .readouts output { text-align: right; }
+    .entry-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: end; }
+    .schematic { background: var(--tint); border-radius: 14px; padding: 10px; direction: ltr; overflow: hidden; }
+    .schematic svg { display: block; width: 100%; max-height: 330px; }
+    .schematic path { fill: none; stroke: #10282f; stroke-width: 1.2; } .schematic .bold { stroke-width: 2; }
+    .schematic text { font: 600 16px var(--num); fill: #10282f; text-anchor: middle; } .schematic .unit { fill: #46606a; }
+    .slide { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px 8px; direction: ltr; }
+    .slide .range { grid-column: 1 / -1; } .slide .btn { padding-inline: 0; font-size: 17px; font-family: var(--num); } .range { width: 100%; height: 44px; accent-color: var(--magenta); }
+    .answers { display: grid; gap: 14px; }
+    .tell { font-weight: 600; font-size: 15px; background: var(--tint); border-radius: 12px; padding: 9px 14px; }
+    .check-bad { background: var(--warn-soft); color: var(--warn); border-radius: 12px; padding: 12px 14px; font-weight: 600; font-size: 15px; }
+    .check-bad:empty { display: none; }
+    .which { font-weight: 600; font-size: 14px; margin-top: 8px; }
+    .feedback-grid { align-items: end; grid-template-columns: repeat(3, minmax(min-content, auto)); gap: 10px 8px; } .feedback-grid strong { white-space: nowrap; }
+    .ledger-table th:not(:first-child), .ledger-table td:not(:first-child) { padding-inline: 5px; }
+    body[data-step="3"] #plotCanvas { touch-action: none; cursor: grab; }
+    .live > div > .flow-label { display: block; margin-bottom: 5px; }
+    @media (max-width: 480px) {
+      .entry-row { grid-template-columns: minmax(0, 1fr); }
+      .feedback-grid strong { font-size: 17px; }
+      .ledger-table { font-size: 14px; } .ledger-table th { font-size: 12px; } .ledger-table th, .ledger-table td { padding-inline: 2px; } .ledger-table th:not(:first-child), .ledger-table td:not(:first-child) { padding-inline: 3px; }
+      .readouts { padding-inline: 10px; gap: 6px; } .readouts output { font-size: 17px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">hf</div>
+      <div>
+        <div class="brand-title" data-i18n="appTitle">Photoelectric effect</div>
+        <span class="brand-sub" data-i18n="appSubtitle"></span>
+      </div>
+    </div>
+    <div class="topbar-controls">
+      <div class="mode-tabs">
+        <button class="mode-tab active" id="tabExplore" data-mode="explore" data-i18n="modeExplore">Explore Mode</button>
+        <button class="mode-tab" id="tabExam" data-mode="exam" data-i18n="modeExam">Practical Mode</button>
+      </div>
+      <select id="langSelect" class="lang-select" aria-label="Language"></select>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <section class="column bench-col">
+      <div class="card">
+        <h2 class="sr" data-i18n="appTitle"></h2>
+        <div class="bench-wrapper" id="bench">
+          <canvas id="benchRoom" aria-hidden="true"></canvas>
+          <canvas id="benchCanvas" aria-hidden="true"></canvas>
+        </div>
+        <div class="card-body">
+          <div class="controls-grid">
+            <p class="tell" id="tell" aria-live="polite"></p>
+            <p class="hint" id="hint"></p>
+            <div class="btn-row" id="motion">
+              <button class="btn btn-primary" id="btnGo"></button>
+              <button class="btn hidden" id="btnPause"></button>
+            </div>
+            <div class="live" id="live"></div>
+            <div class="entry-row hidden" id="entry">
+              <div class="field"><label class="field-label" for="in0" id="lab0"></label><input type="number" id="in0" class="input-ctrl" step="any" min="0" inputmode="decimal" /></div>
+              <button class="btn btn-success" id="btnLog" data-i18n="btnLog"></button>
+            </div>
+            <div class="hidden" id="sawBox">
+              <span class="field-label" data-i18n="sawAsk"></span>
+              <div class="btn-row"><button class="btn btn-success" id="btnFalls" data-i18n="saw.falls"></button><button class="btn btn-success" id="btnStays" data-i18n="saw.stays"></button></div>
+            </div>
+            <div class="readouts" id="readouts"></div>
+            <button class="btn btn-success" id="btnRecord" data-i18n="btnRecord"></button>
+            <p class="note" id="real"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="column side-col">
+      <!-- PRACTICAL MODE -->
+      <div class="card hidden" id="panelExam">
+        <div class="card-header">
+          <h2 class="card-title" id="examTitle"></h2>
+          <button class="btn btn-small" id="btnNew" data-i18n="btnNewUnknown"></button>
+        </div>
+        <nav class="stepper" id="stepper">
+          <button class="step" data-step="0"><b>1</b><span data-i18n="stepPredict"></span></button>
+          <button class="step" data-step="1"><b>2</b><span data-i18n="stepConfig"></span></button>
+          <button class="step" data-step="2"><b>3</b><span data-i18n="stepMeasure"></span></button>
+          <button class="step" data-step="3"><b>4</b><span data-i18n="stepPlot"></span></button>
+          <button class="step" data-step="4"><b>5</b><span data-i18n="stepCalc"></span></button>
+        </nav>
+        <div class="card-body">
+          <div class="step-panel" id="st0">
+            <div class="field">
+              <label class="field-label" for="selPractical" data-i18n="lblPractical"></label>
+              <select id="selPractical" class="input-ctrl"></select>
+            </div>
+            <p class="exam-banner" id="aim"></p>
+            <fieldset class="q" id="predQ"><legend id="predText"></legend>
+              <label class="radio"><input type="radio" name="pred" value="0" /> <span id="pred0"></span></label>
+              <label class="radio"><input type="radio" name="pred" value="1" /> <span id="pred1"></span></label>
+              <label class="radio"><input type="radio" name="pred" value="2" /> <span id="pred2"></span></label>
+            </fieldset>
+            <div class="field" id="guessField">
+              <label class="field-label" for="inGuess" id="guessText"></label>
+              <input type="number" id="inGuess" class="input-ctrl" step="any" min="0" inputmode="decimal" />
+            </div>
+            <button class="btn btn-primary" id="btnLock" data-i18n="btnLock"></button>
+          </div>
+          <div class="step-panel hidden" id="st1">
+            <div class="schematic" id="schematic"></div>
+            <p class="exam-banner" id="cfgText"></p>
+            <div class="field">
+              <label class="field-label" for="inCheck" id="labCheck"></label>
+              <input type="number" id="inCheck" class="input-ctrl" step="any" min="0" inputmode="decimal" />
+            </div>
+            <p class="check-bad" id="checkMsg" role="status"></p>
+            <div class="btn-row">
+              <button class="btn btn-primary" id="btnCheck" data-i18n="btnCheck"></button>
+              <button class="btn" id="btnAuto"></button>
+            </div>
+          </div>
+          <div class="step-panel hidden" id="st2">
+            <p class="exam-banner" id="measText"></p>
+            <div class="scroll">
+              <table class="ledger-table">
+                <thead id="examHead"></thead>
+                <tbody id="examBody"></tbody>
+              </table>
+            </div>
+            <div class="btn-row">
+              <button class="btn" id="btnUndo" data-i18n="btnUndo"></button>
+            </div>
+            <p class="note" id="needNote"></p>
+            <button class="btn btn-primary" id="btnToPlot" data-i18n="btnNext"></button>
+          </div>
+          <div class="step-panel hidden" id="st3">
+            <p class="exam-banner" id="plotText"></p>
+            <p class="formula" id="lineInfo"></p>
+            <button class="btn btn-primary" id="btnToCalc" data-i18n="btnNext"></button>
+          </div>
+          <div class="step-panel hidden" id="st4">
+            <p class="formula" id="calcText"></p>
+            <div class="answers" id="answers"></div>
+            <button class="btn btn-primary" id="btnSubmit" data-i18n="btnSubmit"></button>
+            <div id="examFeedback" class="hidden" role="status"></div>
+            <div class="btn-row hidden" id="afterSubmit"><button class="btn" id="btnCopy" data-i18n="btnCopy"></button></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- EXPLORE: set-ups and values -->
+      <div class="card" id="panelParts">
+        <div class="card-header"><h2 class="card-title" data-i18n="partsTitle"></h2></div>
+        <div class="card-body step-panel">
+          <div class="step-panel" id="partProps"></div>
+        </div>
+      </div>
+
+      <div class="card" id="panelPlot">
+        <div class="card-header"><h2 class="card-title" data-i18n="plotTitle"></h2></div>
+        <div class="card-body">
+          <canvas id="plotCanvas" tabindex="-1" role="img" data-i18n-label="plotTitle"></canvas>
+          <div class="plot-legend" id="plotLegend"></div>
+        </div>
+      </div>
+
+      <div class="card" id="panelLedger">
+        <div class="card-header">
+          <h2 class="card-title" data-i18n="ledgerTitle"></h2>
+          <button class="btn btn-small" id="btnClear" data-i18n="btnClear"></button>
+        </div>
+        <div class="card-body ledger-scroll">
+          <table class="ledger-table">
+            <thead id="ledgerHead"></thead>
+            <tbody id="ledgerBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <p class="foot" data-i18n="footNote"></p>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status"></div>
+
+  <script type="application/json" id="i18n">
+@STRINGS@
+  </script>
+  <script>
+/*@I18N@*/
+  </script>
+  <script>
+/*@PACK@*/
+  </script>
+  <script>
+/*@SAVE@*/
+/*@SHEET@*/
+/*@DISCOVER@*/
+/*@TEST@*/
+  </script>
+  <script type="application/json" id="code">@CODE@</script>
+  <script>
+{ const s = document.createElement('script'); s.textContent = window.OfflinePack.expand(JSON.parse(document.getElementById('code').textContent)); document.head.append(s); }   // the four files of this lab, packed to save room
+  </script>
+</body>
+</html>

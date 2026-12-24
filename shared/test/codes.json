@@ -142,5 +142,12 @@
  "respire shade": { "code": "W3DUMG4V", "values": 3496868805 },
  "respire seeds": { "code": "5EVDLEAX", "values": 2326596807 },
  "respire heat": { "code": "WM27LDE5", "values": 2908527544 },
- "respire yeast": { "code": "GUM9N7LX", "values": 2119009759 }
+ "respire yeast": { "code": "GUM9N7LX", "values": 2119009759 },
+ "catalyst iodide": { "code": "TC4R723W", "values": 2735481751 },
+ "catalyst iodate": { "code": "ET75CB7A", "values": 2917901705 },
+ "catalyst powder": { "code": "LPRVU9L3", "values": 2670474612 },
+ "catalyst loss": { "code": "WU4TKTH3", "values": 972699549 },
+ "catalyst tissue": { "code": "GUZBPGXX", "values": 521303059 },
+ "catalyst discs": { "code": "GBL3PRB4", "values": 3965892506 },
+ "catalyst wash": { "code": "GQRXSPUP", "values": 3830241846 }
 }

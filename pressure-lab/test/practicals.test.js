@@ -58,6 +58,17 @@ test('one misread value: a line that rightly passes it by is not blamed, and the
     }));
   }
 });
+test('a line whose answer is far from the true one and from that of all the readings is refused, also when it is near the others with one left out', () => {
+  let seen = 0;
+  for (const id of IDS) for (let n = 1; n <= 100; n++) {
+    const h = made(id, n), rows = work(id, h, () => 0.5), k = n % rows.length; rows[k].r[P[id].unit.length - 1] += n % 2 ? 4 : -4;   // one misread value
+    const top = E.axes(id, rows, h).y, far = Math.max(...E.points(id, rows, h).map(q => q.x)), whole = E.best(id, rows, h), a = P[id].answers(h)[0], fair = P[id].tol[1] / 100;
+    for (const o of rows) { const b = E.best(id, rows.filter(q => q !== o), h); for (const d of [1, -1]) {   // 7.5% off the best line through the others
+      const L = { m: b.m + d * 0.075 * top / far, c: 0 }, got = a.from(L, h); if ([a.value, a.from(whole, h)].every(v => Math.abs(got / v - 1) > fair)) { seen++; assert.ok(E.away(id, rows, h, [{ x: far, y: L.m * far }]), id); }
+    } }
+  }
+  assert.ok(seen > 100, String(seen));
+});
 test('two readings in each other’s place are named as such', () => {
   for (const [id, i, j] of [['depth', 0, 1], ['utube', 1, 2], ['utube', 0, 1], ['hare', 0, 1], ['pipe', 1, 2]]) for (let n = 1; n <= 100; n++) {
     let k = 0; const { m } = marked(id, n, r => { if (k++ !== 4) return r; const q = r.slice(); [q[i], q[j]] = [q[j], q[i]]; return q; }); assert.deepStrictEqual([m.swap, m.wrote], [[[4, i, j]], []], id); assert.notStrictEqual(m.level, 'good', id);

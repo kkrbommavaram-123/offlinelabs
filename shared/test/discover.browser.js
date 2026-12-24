@@ -98,6 +98,12 @@ const SOLVE = {
     noacid: async (p, tested) => { await p.click('#btnOneMl'); await p.waitForTimeout(1500); await until('some purple', tested, () => p.waitForTimeout(100)); return (await bench(p)).f.mn4; },
     oldest: async (p, tested) => { await until('pink', tested, async () => { await p.click('#btnOneMl'); await p.waitForTimeout(400); }); return -(await bench(p)).added; }
   },
+  problems: {
+    blue: async p => { await refused(p, async () => {}, 'a blue flask'); await until('no blue', solved(p), () => p.click('#btnOneDrop'), 60); },
+    hands: async (p, tested) => { await until('pink', tested, async () => { await p.click('#btnOneMl'); await p.waitForTimeout(350); }); return (await bench(p)).added; },
+    wet: async (p, tested) => { await until('orange', tested, async () => { await p.click('#btnOneMl'); await p.waitForTimeout(350); }); return -(await bench(p)).added; },
+    violet: async p => { await refused(p, () => p.click('#btnOneMl'), 'a green flask'); await until('violet', solved(p), () => p.click('#btnOneDrop'), 300); }
+  },
   salt: {
     firework: async p => { await p.click('[data-test=flame]'); return seen(p, /green/i); },
     chalk: async p => { await p.click('[data-cat=gas]'); await p.click('[data-test=dilute]'); return seen(p, /fizz|bubble|effervescence/i); },

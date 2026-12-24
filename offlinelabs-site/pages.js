@@ -215,6 +215,7 @@ ${el('h2', 'about.magnets')}<ul>${['about.magnets1', 'about.magnets2', 'about.ma
 ${el('h2', 'about.electro')}<ul>${['about.electro1', 'about.electro2', 'about.electro3'].map(k => el('li', k)).join('')}</ul>
 ${el('h2', 'about.heat')}<ul>${['about.heat1', 'about.heat2', 'about.heat3'].map(k => el('li', k)).join('')}</ul>
 ${el('h2', 'about.redox')}<ul>${['about.redox1', 'about.redox2', 'about.redox3'].map(k => el('li', k)).join('')}</ul>
+${el('h2', 'about.problems')}<ul>${['about.problems1', 'about.problems2', 'about.problems3'].map(k => el('li', k)).join('')}</ul>
 ${el('h2', 'about.testtube')}<ul>${['about.testtube1', 'about.testtube2', 'about.testtube3', 'about.testtube4'].map(k => el('li', k)).join('')}</ul>
 ${el('h2', 'about.metals')}<ul>${['about.metals1', 'about.metals2', 'about.metals3'].map(k => el('li', k)).join('')}</ul>
 ${el('h2', 'about.weigh')}<ul>${['about.weigh1', 'about.weigh2', 'about.weigh3'].map(k => el('li', k)).join('')}</ul>

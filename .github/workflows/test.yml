@@ -1,4 +1,5 @@
 # Runs all tests on each pull request, and reloads every lab in a real browser to check that no practical is lost.
+# The browser tests run side by side, each on its own machine, because one after the other they take half an hour.
 name: Tests
 on:
   pull_request:
@@ -19,11 +20,28 @@ jobs:
       - run: node offlinelabs-site/build.js
       - run: sudo apt-get update && sudo apt-get install -y zim-tools
       - run: zimcheck -A offlinelabs-site/public/download/offlinelabs.zim && unzip -tq offlinelabs-site/public/download/offlinelabs-all-labs.zip
+  browser:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false   # one failure must not hide the results of the others
+      matrix:
+        include:
+          - { name: reload, run: node shared/test/reload.browser.js }
+          - { name: sheets, run: node shared/test/sheet.browser.js }
+          # If the puzzles get slow again, cut them into more parts: 1/4, 2/4, 3/4, 4/4. Every part must be listed.
+          - { name: puzzles 1/3, run: node shared/test/discover.browser.js 1/3 }
+          - { name: puzzles 2/3, run: node shared/test/discover.browser.js 2/3 }
+          - { name: puzzles 3/3, run: node shared/test/discover.browser.js 3/3 }
+          - { name: teacher tests, run: node shared/test/testmode.browser.js }
+          - { name: lesson and reading, run: node offlinelabs-site/test/lesson.browser.js && node offlinelabs-site/test/reading.browser.js }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node offlinelabs-site/build.js
       - run: npm install --no-save --no-package-lock playwright@1.63.0
       - run: npx playwright install --with-deps chromium
-      - run: node shared/test/reload.browser.js
-      - run: node shared/test/sheet.browser.js
-      - run: node shared/test/discover.browser.js
-      - run: node shared/test/testmode.browser.js
-      - run: node offlinelabs-site/test/lesson.browser.js
-      - run: node offlinelabs-site/test/reading.browser.js
+      - run: ${{ matrix.run }}

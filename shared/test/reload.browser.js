@@ -157,6 +157,15 @@ const LOG = {
     await p.fill('#in0', await p.evaluate(() => String(forces.E.reading(forces.state.set).toFixed(1)))); await p.click('#btnLog');
     assert.strictEqual(await p.evaluate(() => { window.dispatchEvent(new Event('pagehide')); return JSON.parse(history.state).work.exam.rows.length; }), 1, 'forces: the reading was not logged');
   },
+  transfer: async p => {   // a run goes to its end, a cube is read twice, a can is cooled until it mists over, and the reading goes into the table
+    if (await p.locator('#live .bob-btn').count()) await p.locator('#live .bob-btn').first().click();
+    if (await p.isVisible('#btnGo')) {
+      await p.click('#btnGo'); if (await p.evaluate(() => transfer.state.set.kind === 'dew')) { await p.evaluate(() => { const s = transfer.state.set; s.T = transfer.K.dewOf(s); }); await p.waitForFunction(() => transfer.state.set.mist); await p.click('#btnGo'); }
+      else await p.waitForFunction(() => transfer.state.set.phase === 'stopped');
+    }
+    const r = await p.evaluate(() => transfer.E.truth(transfer.state.exam.id, transfer.state.set).map(v => v.toFixed(2))); await p.fill('#in0', r[0]); if (r[1]) await p.fill('#in1', r[1]); await p.click('#btnLog');
+    assert.strictEqual(await p.evaluate(() => { window.dispatchEvent(new Event('pagehide')); return JSON.parse(history.state).work.exam.rows.length; }), 1, 'transfer: the reading was not logged');
+  },
   meters: async p => {   // a value is chosen, a hidden part is tried both ways round, and the reading goes into the table
     await p.locator('#live .bob-btn').first().click();
     if (await p.isVisible('#selObs')) { await p.waitForTimeout(150); await p.click('#btnSwap'); await p.waitForTimeout(150); await p.selectOption('#selObs', { index: 1 }); await p.click('#btnLog'); } else await log(p);

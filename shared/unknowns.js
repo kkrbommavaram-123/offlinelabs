@@ -196,6 +196,15 @@ const LABS = {
     heat: Object.assign({ n: 223 }, bottles('PQR', 'f.flask', ['alive', 'boiled', 'mould'], 'type.')),
     yeast: { n: 224, set: [range('best', 'ask.yeast.best', '°C', 35, 42, 1)] }
   } },
+  growth: { dir: 'growth-lab', practicals: {
+    tip: { n: 225, set: [range('a', 'read.angle', '', 30, 54, 1)] },
+    down: Object.assign({ n: 226 }, bottles('PQR', 'f.dish', ['still', 'turn', 'cut'], 'type.')),
+    zones: { n: 227, set: [{ at: 'peak', label: 'ask.zones.peak', list: [3, 4, 5] }, range('total', 'ask.zones.total', 'mm', 12, 22, 1)] },
+    crawl: { n: 228, set: [] },
+    touch: { n: 229, set: [range('v', 'ask.touch.speed', 'mm/s', 20, 30, 1)] },
+    side: { n: 230, set: [range('r', 'ask.side.rate', 'mm/d', 3.5, 5.5, 0.5)] },
+    warm: { n: 231, set: [range('f', 'ask.warm.times', '', 1.6, 2.4, 0.1)] }
+  } },
   crystals: { dir: 'crystals-lab', practicals: {
     way: { n: 136, set: [] },
     excess: { n: 137, set: [{ at: 'c', label: 'H₂SO₄', unit: 'mol/L', list: [0.4, 0.55, 0.7, 0.8] }, range('y', 'ans.yield', '%', 60, 88, 1)] },

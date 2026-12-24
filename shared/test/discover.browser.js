@@ -182,11 +182,11 @@ const SOLVE = {
     bright: async p => { await refused(p, () => test(p), 'a warm beaker'); await p.click('#live [data-v="15"]'); await refused(p, () => test(p), 'a cool beaker'); await p.click('#live [data-v="3"]'); await test(p); }
   },
   mixtures: {
-    ghost: async p => { await run(p); return (await p.innerText('#seen')).includes('bright path') ? 1 : 0; },
-    ink: async p => { await run(p); return p.evaluate(() => (mixtures.state.free.w.dyes.ink === 3 ? 1 : 0)); },
-    frost: async p => { await refused(p, async () => {}, 'nothing done'); await refused(p, () => run(p), 'a separating funnel'); await p.click('#live [data-v=sublime]'); await run(p); },
-    friends: async p => { await refused(p, () => run(p), 'nothing added'); await p.click('#live [data-v=sugar]'); await refused(p, () => run(p), 'sugar'); await p.click('#live [data-v=eggYolk]'); await run(p); },
-    mud: async p => { await refused(p, () => run(p), 'no alum'); await p.click('#live [data-v="60"]'); await refused(p, () => run(p), 'too much alum'); await p.click('#live [data-v="30"]'); await run(p); }
+    ghost: async p => { await mix(p); return (await p.innerText('#seen')).includes('bright path') ? 1 : 0; },
+    ink: async p => { await mix(p); return p.evaluate(() => (mixtures.state.free.w.dyes.ink === 3 ? 1 : 0)); },
+    frost: async p => { await refused(p, async () => {}, 'nothing done'); await refused(p, () => mix(p), 'a separating funnel'); await p.click('#live [data-v=sublime]'); await mix(p); },
+    friends: async p => { await refused(p, () => mix(p), 'nothing added'); await p.click('#live [data-v=sugar]'); await refused(p, () => mix(p), 'sugar'); await p.click('#live [data-v=eggYolk]'); await mix(p); },
+    mud: async p => { await refused(p, () => mix(p), 'no alum'); await p.click('#live [data-v="60"]'); await refused(p, () => mix(p), 'too much alum'); await p.click('#live [data-v="30"]'); await mix(p); }
   },
   testtube: {
     gold: async p => { await refused(p, async () => { await p.click('.bottle.naoh'); await clicks(p, '#btnDrop', 3); await p.waitForTimeout(500); }, 'a white solid'); await p.click('#btnPuzzleAgain'); await p.click('.bottle.ki'); await clicks(p, '#btnDrop', 3); await p.waitForTimeout(500); },
@@ -197,7 +197,7 @@ const SOLVE = {
 };
 async function react(p) { await p.click('#btnGo'); await p.waitForFunction(() => metals.state.free.phase === 'done', null, { timeout: 9000 }); }
 async function test(p) { await p.click('#btnGo'); await p.waitForFunction(() => organic.state.free.phase === 'done', null, { timeout: 9000 }); }
-async function run(p) { await p.click('#btnGo'); await p.waitForFunction(() => mixtures.state.free.phase === 'done', null, { timeout: 9000 }); }
+async function mix(p) { await p.click('#btnGo'); await p.waitForFunction(() => mixtures.state.free.phase === 'done', null, { timeout: 9000 }); }
 async function seen(p, words) { await p.waitForTimeout(3500); const s = await p.innerText('#panelSalt'); return words.test(s) ? 1 : 0; }
 async function loudest(p, from, to) {
   for (let at = from; at <= to; at += 0.5) { await range(p, 0, at); await p.click('#btnPuzzle'); if (await p.locator('.told.good').count()) return; }

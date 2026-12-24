@@ -105,7 +105,7 @@ const DONE = {
     const paper = (h, spray) => ['front', 'low', 'high', ...h.mix.split('+')].map(read => Object.assign({}, spray, { read }));
     const TESTS = {
       tell: h => E.letters(h).flatMap(sample => K.TESTS.map(test => ({ sample, test }))), split: () => K.MIXTURES.map(mixture => ({ mixture, method: K.BEST[mixture][0] })), dyes: h => paper(h), ions: h => paper(h, { spray: 'ammonia' }),
-      sol: () => ['iron', 'starch'].flatMap(what => ['boil', 'cold'].map(water => ({ what, water, look: 'beam' }))).concat(['P', 'Q'].map(what => ({ what, look: 'drops' }))),
+      sol: () => ['iron', 'starch'].flatMap(what => ['boil', 'cold'].map(water => ({ what, water, look: what === 'iron' ? 'beam' : 'see' }))).concat(['P', 'Q'].map(what => ({ what, look: 'drops' }))),
       dialysis: h => [h.need - 1, h.need].map(n => ({ trough: 'fresh', n, test: 'silver' })).concat({ trough: 'same', n: h.need, test: 'silver' }, { trough: 'fresh', n: h.need, test: 'colour' }),
       emulsion: h => ['nothing', ...E.letters(h)].map(agent => ({ agent, oil: 'mustard' })),
       water: h => [-10, 0, 10].map(d => ({ dose: h.best + d, step: 'stand', test: 'ntu' })).concat(['sand', 'carbon'].map(step => ({ dose: h.best, step, test: 'smell' })), ['carbon', 'chlorine'].map(step => ({ dose: h.best, step, test: 'germs' })))

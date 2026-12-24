@@ -94,5 +94,13 @@
  "organic soap": { "code": "ZF7PBJB2", "values": 1440953859 },
  "organic dye": { "code": "P8RK7FNG", "values": 2540839344 },
  "metals bases": { "code": "CG4Q2J5W", "values": 2322537731 },
- "metals heating": { "code": "4SBQE85F", "values": 2424750142 }
+ "metals heating": { "code": "4SBQE85F", "values": 2424750142 },
+ "mixtures tell": { "code": "T7RBN7TD", "values": 1026000090 },
+ "mixtures split": { "code": "HQF7ZQ3U", "values": 3312464927 },
+ "mixtures dyes": { "code": "ULDWWBS9", "values": 3238554351 },
+ "mixtures ions": { "code": "SWWNW2QK", "values": 50725944 },
+ "mixtures sol": { "code": "KXGUD44C", "values": 4212882318 },
+ "mixtures dialysis": { "code": "2A58EK7F", "values": 1552444575 },
+ "mixtures emulsion": { "code": "9T4MF76F", "values": 1702386391 },
+ "mixtures water": { "code": "N95ZRH68", "values": 2803019482 }
 }

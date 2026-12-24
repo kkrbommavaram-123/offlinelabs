@@ -39,6 +39,16 @@ test('a right answer from the readings is only fair while the ring is not moved,
     }
   }
 });
+test('a line near every point is still refused when its own answer is not even fair, and a line 2% off never is', () => {
+  let seen = 0;
+  for (const id of IDS) for (let n = 1; n <= 100; n++) {
+    const h = made(id, n), rows = work(id, h, () => 0.5), L = E.best(id, rows, h), top = E.axes(id, rows, h).y, far = Math.max(...E.points(id, rows, h).map(q => q.x)), right = answer(id, h, [{ x: 1, y: L.m }]), at = d => E.mark(id, h, rows, [{ x: far, y: L.m * far + d * top }], right);
+    for (const d of [0.019, -0.019]) assert.deepStrictEqual([at(d).off, at(d).level], [false, 'good'], id);
+    for (const d of [0.09, -0.09]) assert.ok(at(d).off, id);
+    for (const d of [0.07, -0.07]) if (P[id].answers(h).some(a => Math.abs(a.from({ m: L.m + d * top / far, c: 0 }, h) / a.value - 1) > 1.4 * P[id].tol[1] / 100)) { seen++; assert.ok(at(d).off, id); assert.strictEqual(at(d).level, 'fair', id); }
+  }
+  assert.ok(seen > 100, String(seen));
+});
 test('one misread value: a line that rightly passes it by is not blamed, and the reading is named', () => {
   for (const id of IDS) for (let n = 1; n <= 100; n++) {
     const h = made(id, n), all = work(id, h, () => 0.5), rings = lineOf(id, all, h, () => 0.5);

@@ -77,11 +77,17 @@
   // Where the ring starts: so far from every possible answer that a line nobody has moved is never marked as good. a: the axes
   const start = (id, a) => [{ x: a.x * 0.75, y: a.y * 0.1 }];
 
-  // Does the student's line lie away from the points? It may be at most this part of the height of the graph from the best one, at the last point.
-  // One reading may be a slip that the student rightly passed by, so a line close to the best one through the others is close enough
-  const NEAR = 0.08, LEAST = 3;   // LEAST: the readings that the graph needs
+  /* Does the student's line lie away from the points? It may be at most 8% of the height of the graph from the best one, at the last point.
+     The answer that the line gives must also be at least "fair", beside the best line's answer or the true one.
+     A line within 2% of that height is always close enough (FINE): a finger on a small phone hardly lays it better.
+     One reading may be a slip that the student rightly passed by, so a line close to the best one through the others is close enough. */
+  const FINE = 0.02, CLOSE = 0.08, LEAST = 3;   // LEAST: the readings that the graph needs
   function away(id, rows, h, rings) {
-    const m = drawn(id, rings).m, top = axes(id, rows, h).y, off = list => !(Math.abs(m - best(id, list, h).m) * Math.max(...points(id, list, h).map(q => q.x)) <= NEAR * top);
+    const p = PRACTICALS[id], L = drawn(id, rings), top = axes(id, rows, h).y, last = Math.max(...points(id, rows, h).map(q => q.x));
+    const off = list => {
+      const b = best(id, list, h), far = p.answers(h).some(q => [q.value, q.from(b, h)].every(v => !(Math.abs(q.from(L, h) / v - 1) <= p.tol[1] / 100)));
+      return !(Math.abs(L.m - b.m) * last <= (far ? FINE : CLOSE) * top);
+    };
     return off(rows) && !(rows.length > LEAST && rows.some(o => !off(rows.filter(q => q !== o))));
   }
 

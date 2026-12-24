@@ -116,7 +116,7 @@
   // In words, for everybody who cannot see the needle or the leaf well
   function renderTell() {
     const s = state.set, map = exam() && state.exam.id === 'map', on = open() && (map || ['coil', 'scope', 'force'].includes(s.kind)); show(dom.tell, on); if (!on) return;
-    const key = map ? (K.home(s) ? 'isHome' : K.back(s) && Math.abs(K.off(s)) < 20 ? 'isBack' : Math.abs(K.off(s)) <= 3 ? 'isOn' : 'isBeside') : s.kind === 'coil' ? (!s.I ? 'isDead' : s.way === 'down' ? 'isRightN' : 'isLeftN') : s.kind === 'force' ? (!s.I ? 'isDead' : K.push(s) > 0 ? 'isHeavy' : 'isLight') : K.leaf(s) > 4 ? 'isOut' : 'isShut';
+    const key = map ? (K.home(s) ? 'isHome' : K.back(s) && Math.abs(K.off(s)) < 20 ? 'isBack' : Math.abs(K.off(s)) <= K.LIES ? 'isOn' : 'isBeside') : s.kind === 'coil' ? (!s.I ? 'isDead' : s.way === 'down' ? 'isRightN' : 'isLeftN') : s.kind === 'force' ? (!s.I ? 'isDead' : K.push(s) > 0 ? 'isHeavy' : 'isLight') : K.leaf(s) > 4 ? 'isOut' : 'isShut';
     const words = t(key); if (dom.tell.textContent !== words) dom.tell.textContent = words; dom.tell.classList.toggle('ok', key === 'isOn' || key === 'isHome');
   }
   function renderMotion() {
@@ -220,7 +220,7 @@
     const e = state.exam, s = state.set, p = prac(), no = E.unready(s); if (no) { toast(t(no)); return; }
     let o;
     if (e.id === 'map') {
-      const why = K.home(s) ? 'toastHome' : Math.abs(K.off(s)) > 25 ? 'toastBeside' : K.back(s) ? 'toastBack' : null; if (why) { toast(t(why)); return; }
+      const why = K.home(s) ? 'toastHome' : Math.abs(K.off(s)) > K.LIES ? 'toastBeside' : K.back(s) ? 'toastBack' : null; if (why) { toast(t(why)); return; }
       const off = K.off(s), dot = K.next(s); s.dots.push(dot); o = { x: e.rows.length + 2, r: [off], truth: [0], p: dot };
     } else if (e.id === 'charge') {
       if (!dom.selObs.value) { toast(t('toastSaw')); return; }

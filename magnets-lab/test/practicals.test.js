@@ -14,7 +14,7 @@ function dotted(h, slip = () => 0) {
   return rows;
 }
 const noted = (h, list = E.BALLS.flatMap(b => E.KNOWN.map(k => [b, k]))) => list.map(([x, known]) => { const truth = E.truth('charge', { ...P.charge.setup(h), ball: h[x], name: x, Q: K.SIGN[known] * h.leaf / K.OPEN }); return { x, known, r: truth.slice(), truth }; });
-const work = (id, h, n = 1) => (id === 'map' ? dotted(h, i => 3 * Math.sin(i * 7 + n)) : id === 'charge' ? noted(h) : P[id].list.map(x => { const s = Object.assign(P[id].setup(h), { [P[id].field]: x }); s.time = K.limit(s) || 0; const truth = E.truth(id, s); return { x, truth, r: truth.map(v => Number((Math.round(v / STEP[id]) * STEP[id]).toFixed(3))) }; }));
+const work = (id, h, n = 1) => (id === 'map' ? dotted(h, i => 2 * Math.sin(i * 7 + n)) : id === 'charge' ? noted(h) : P[id].list.map(x => { const s = Object.assign(P[id].setup(h), { [P[id].field]: x }); s.time = K.limit(s) || 0; const truth = E.truth(id, s); return { x, truth, r: truth.map(v => Number((Math.round(v / STEP[id]) * STEP[id]).toFixed(3))) }; }));
 
 for (const id in P) test(id + ': careful readings give the answer', () => {
   for (let n = 1; n <= 200; n++) {
@@ -68,3 +68,6 @@ test('charge: a wrong ball is poor, a wrong note is named, and an answer that no
   }
 });
 test('charge: among the four balls there is always one of each kind', () => { for (let n = 1; n <= 200; n++) assert.strictEqual(new Set(E.BALLS.map(b => made('charge', n)[b])).size, 3); });
+test('any dots that the bench takes can give good work, and it refuses the first dot when the compass has not been turned', () => {
+  for (let n = 1; n <= 200; n++) { const roll = seeded(n * 31 + 5), h = made('map', n), rows = dotted(h, () => (2 * roll() - 1) * 0.6 * K.LIES), y = E.best('map', rows, h).y; assert.ok(rows.every(o => Math.abs(o.r[0]) <= K.LIES), 'a dot that the bench takes'); assert.strictEqual(E.mark('map', h, rows, [{ x: 0, y }], { high: Number(y.toFixed(1)), north: h.north }).level, 'good', JSON.stringify(h)); assert.ok(Math.abs(K.off(P.map.setup(h))) > K.LIES, 'the first dot'); }
+});

@@ -35,3 +35,6 @@ test('electroscope: like charge opens the leaf, unlike charge and no charge clos
   const m = { Q: 0, rod: 'polythene', rubbed: true, near: true }; assert.ok(K.leaf(m) > 15, 'influence'); K.finger(m); near(K.leaf(m), 0, 1e-9, 'the finger lets the leaf fall'); m.near = false; assert.ok(m.Q > 0 && K.leaf(m) > 15, 'charged the other way round'); K.finger(m); assert.strictEqual(m.Q, 0);
   K.roll(m); assert.ok(m.Q < 0, 'the charge of the rod'); m.rod = 'copper'; K.roll(m); assert.strictEqual(m.Q, 0);
 });
+test('a line from halfway between two like poles stops in the middle, where there is no field', () => {
+  for (const y of [-6, 4]) { const p = K.trace({ set: 'repel', north: 'A' }, 0, y, 12, 10), end = p.reduce((a, q) => (Math.abs(q[1]) < Math.abs(a[1]) ? q : a)); near(Math.hypot(...end), 0, 0.15, 'the middle'); assert.ok(p.every(q => Math.abs(q[0]) < 0.15), 'no corner'); }
+});

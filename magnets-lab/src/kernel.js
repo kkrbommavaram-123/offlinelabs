@@ -15,9 +15,9 @@
   function field(m, x, y) { let u = 0, v = 0; poles(m).forEach(([p, q]) => { const dx = x - p, r = Math.max(0.3, Math.hypot(dx, y)) ** 3; u += POLE * q * dx / r; v += POLE * q * y / r; }); return [u, v]; }
   const strength = (m, x, y) => Math.hypot(...field(m, x, y)), points = (m, x, y) => { const [u, v] = field(m, x, y); return Math.atan2(v, u) / RAD; };   // the way the north end of a needle points: 0 to the right, 90 up
   const onBar = (m, x, y) => bars(m).some(b => Math.abs(x - b.x) < b.half && Math.abs(y) < THICK);
-  // The field line through a place, as far as a magnet or the edge of the paper. w and h: half the paper
+  // The field line through a place, as far as a magnet, the edge of the paper or the place between two like poles where there is no field. w and h: half the paper
   function trace(m, x, y, w, h) {
-    const run = way => { const p = []; let a = x, b = y; for (let i = 0; i < 900; i++) { let q = points(m, a, b) * RAD; const c = a + way * 0.05 * Math.cos(q), d = b + way * 0.05 * Math.sin(q); q = points(m, c, d) * RAD; a += way * 0.1 * Math.cos(q); b += way * 0.1 * Math.sin(q); if (Math.abs(a) > w || Math.abs(b) > h || onBar(m, a, b)) break; p.push([a, b]); } return p; };
+    const run = way => { const p = []; let a = x, b = y, was = null; for (let i = 0; i < 900; i++) { let q = points(m, a, b) * RAD; const c = a + way * 0.05 * Math.cos(q), d = b + way * 0.05 * Math.sin(q); q = points(m, c, d) * RAD; if (was !== null && Math.cos(q - was) < 0.5) break; was = q; a += way * 0.1 * Math.cos(q); b += way * 0.1 * Math.sin(q); if (Math.abs(a) > w || Math.abs(b) > h || onBar(m, a, b)) break; p.push([a, b]); } return p; };
     return onBar(m, x, y) ? [] : [...run(-1).reverse(), [x, y], ...run(1)];
   }
   /* One field line drawn from dot to dot. high: cm from the middle of the magnet to the highest place of the line.
@@ -29,6 +29,7 @@
   }
   // The compass touches the last dot, turned round it by `turn`. middle: its pivot; off: how far the needle misses the dot; next: the dot at the far end of the needle
   const middle = m => { const [x, y] = m.dots[m.dots.length - 1]; return [x + NEEDLE / 2 * Math.cos(m.turn * RAD), y + NEEDLE / 2 * Math.sin(m.turn * RAD)]; };
+  const LIES = 3;   // degrees: closer than this, the needle lies on the dot. The bench takes no other dot
   const off = m => bend(points(m, ...middle(m)) - m.turn);
   const next = m => { const [x, y] = middle(m), a = (m.turn + off(m)) * RAD; return [x + NEEDLE / 2 * Math.cos(a), y + NEEDLE / 2 * Math.sin(a)]; };
   const back = m => { const n = m.dots.length; if (n < 2) return next(m)[0] < m.dots[0][0]; const [p, q] = [m.dots[n - 2], next(m)]; return Math.hypot(p[0] - q[0], p[1] - q[1]) < NEEDLE; };   // would the line go back on itself?
@@ -69,7 +70,7 @@
   /* ---------- an electroscope ----------
      Q: its charge, below 0 for too many electrons. near: a body is held close to the cap. A charged body drives charge of the same kind down to the leaf.
      A body without charge draws a part of the charge up to the cap, whatever its sign. The leaf shows only how much charge is there. */
-  const RODS = { polythene: -1, glass: 1, acrylic: 1, copper: 0 }, SIGN = { pos: 1, neg: -1, none: 0 }, NEAR = 0.35, DRAWN = 0.3, OPEN = 60, ROLL = 0.6;
+  const RODS = { polythene: -1, glass: 1, acetate: 1, copper: 0 }, SIGN = { pos: 1, neg: -1, none: 0 }, NEAR = 0.35, DRAWN = 0.3, OPEN = 60, ROLL = 0.6;
   const body = m => (m.ball ? SIGN[m.ball] : m.rubbed ? RODS[m.rod] : 0), below = (m, q = m.Q) => (!m.near ? q : body(m) ? q + NEAR * body(m) : q * (1 - DRAWN));
   const leaf = m => Math.min(75, OPEN * Math.abs(below(m)));
   const finger = m => { m.Q = m.near && body(m) ? -NEAR * body(m) : 0; };   // charge flows through the hand until the leaf hangs down
@@ -78,7 +79,7 @@
   const limit = m => ({ pull: PULL, push: 2 * FAR / (100 * m.v) })[m.kind], pace = m => (m.kind === 'push' ? SLOW : 1);
   const fitZero = p => p.reduce((a, q) => a + q.x * q.y, 0) / p.reduce((a, q) => a + q.x * q.x, 0);   // the slope of the line through zero closest to the points
 
-  const api = { RAD, clamp, bend, THICK, NEEDLE, INSIDE, HALF, SETS, bars, poles, field, strength, points, onBar, trace, firstDot, middle, off, next, back, home, settle, WIRES, around, needle, swing, COIL, mid, end, coilField, TURNS, pull, pulled, loose, G, push, EACH, FAR, TUBE, place, emfAt, emf, peak, IN, reactance, impede, current, RODS, SIGN, NEAR, OPEN, body, below, leaf, finger, roll, limit, pace, fitZero };
+  const api = { RAD, clamp, bend, THICK, NEEDLE, INSIDE, HALF, SETS, bars, poles, field, strength, points, onBar, trace, firstDot, middle, LIES, off, next, back, home, settle, WIRES, around, needle, swing, COIL, mid, end, coilField, TURNS, pull, pulled, loose, G, push, EACH, FAR, TUBE, place, emfAt, emf, peak, IN, reactance, impede, current, RODS, SIGN, NEAR, OPEN, body, below, leaf, finger, roll, limit, pace, fitZero };
   root.MagnetKernel = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

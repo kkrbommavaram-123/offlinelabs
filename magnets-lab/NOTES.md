@@ -21,7 +21,7 @@
 ## How a practical is marked
 
 - Five practicals give straight lines through zero (two lines for the inductor). The field line is a ring at the top of a smooth line through the dots. The electroscope has no graph.
-- The student's drawing is compared with the best one for the readings, and the arithmetic with the student's own drawing. The feedback names each value written down wrongly and each dot where the needle did not lie on the last dot (more than 8° off).
+- The student's drawing is compared with the best one for the readings, and the arithmetic with the student's own drawing. The feedback names each value written down wrongly and each dot where the needle did not lie on the last dot (more than 3° off). The bench refuses such a dot, so that can only happen in work that was changed by hand.
 - Good and fair results: 8 and 16% for the field line, 6 and 12% for the wire and the moving magnet, 5 and 10% for the electromagnet and the force, 7 and 14% for the inductor.
 - A result is "good" only when no reading was written down wrongly and the arithmetic follows from the student's drawing or from the best one (to 3% and the rounding). Otherwise it is "fair" at most.
 - Electroscope: a ball is proved positive or negative only by a leaf that rises, and proved to be without charge only by a leaf that falls with both charges. Right names without that proof are "fair". At least one ball of each kind is always there.
@@ -31,8 +31,8 @@
 
 - Horizontal field of the Earth: zero at the magnetic poles (NOAA NCEI, geomagnetism questions). The greatest value was worked out from the World Magnetic Model for 2025: 41.9 µT, near Thailand. The practical uses 25 to 42 µT.
 - The poles of a bar magnet lie a little inside its ends: about 5/6 of its length apart (ora.it.com). Here 8.4 of 10 cm.
-- Signs of rubbed rods: glass with silk and acrylic with wool positive (UC Santa Barbara, lecture demonstration 56.06), polythene negative (schoolphysics.co.uk, with a duster).
-- The leaf rises for the same charge and falls for the opposite one (LibreTexts, Tatum, 1.4). It also falls for a body without charge (one page only: ngondophysics.blogspot.com).
+- Signs of rubbed rods: glass with silk and acetate positive, polythene with a duster negative (schoolphysics.co.uk; miniphysics.com names wool for acetate and polythene). Acrylic was left out because sources differ on its sign with wool.
+- The leaf rises for the same charge and falls for the opposite one (LibreTexts, Tatum, 1.4). It also falls for a body without charge (ngondophysics.blogspot.com; digitalteachers.co.ug, electrostatics for Uganda: the leaf collapses for the opposite charge "or a neutral conductor").
 - The iron core, how it stops growing stronger, and where electromagnets are used: Wikipedia, "Electromagnet".
 - The inductor activity of CBSE Class 12, with direct and alternating current, with and without the core: infinitylearn.com.
 - The pull grows with the square of the current because it grows with B² and B grows with I. This was worked out, not read in a source.
@@ -41,9 +41,9 @@
 ## In the exam lists
 
 - CBSE Class 12 physics: "Measure the resistance and impedance of an inductor with or without iron core". The guided practical has the core. Without the core, and with half of it, it is free work.
-- WAEC, KCSE and Cambridge IGCSE: see `offlinelabs-site/src/tracks/`. In IGCSE 0625 (syllabus for 2023 to 2025) all these experiments are in the Core.
+- WAEC, KCSE and Cambridge IGCSE: see `offlinelabs-site/src/tracks/`. In IGCSE 0625 (syllabus for 2026 to 2028, version 2, read in a copy on a school's site) all these experiments are in the Core.
 - Only free work in Explore Mode: the field of a long coil, two magnets, charging by rubbing, and the inductor without its core.
-- Checked in December 2026. Official document: Cambridge IGCSE 0625. CBSE, KCSE and WAEC only from copies on other sites.
+- Checked in December 2026. Official document: Cambridge IGCSE 0625, as a copy. CBSE, KCSE and WAEC only from copies on other sites.
 
 ## Simplified
 

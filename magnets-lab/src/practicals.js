@@ -19,7 +19,7 @@
      An answer with a list is chosen, not measured. */
   const PRACTICALS = {
     map: {
-      kind: 'paper', need: 5, right: 0, cfg: 'rule', graph: 'map', tol: [8, 16], read: 8,
+      kind: 'paper', need: 5, right: 0, cfg: 'rule', graph: 'map', tol: [8, 16], read: K.LIES,
       make: rnd => ({ high: between(rnd, 3.5, 5.5, 1), north: one(rnd, ['A', 'B']) }),
       setup: h => bench({ plain: true, north: h.north, dots: [K.firstDot(h.high)], turn: 90 }),
       truth: s => [K.off(s)], range: () => ({ x0: -8, x: 8, y0: 0, y: 8, xl: 'x (cm)', yl: 'y (cm)' }),

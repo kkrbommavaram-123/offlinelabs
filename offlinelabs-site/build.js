@@ -53,6 +53,8 @@ const LABS = {
     about: 'Free offline test-tube bench in ten languages. Find the ions in an unknown salt with drops, flames and gases, name a gas with litmus, limewater and a splint, and test food for starch, sugar, protein, fat and vitamin C.' },
   metals: { dir: 'metals-lab', mark: 'Fe²⁺',
     about: 'Free offline simulator of metals and reactions in ten languages. Put metals in order of reactivity, test solids with dilute acid, tell an acid from an alkali, find the pH of samples, see what makes iron rust, sort four types of reaction and name salts with halogens.' },
+  weigh: { dir: 'weigh-lab', mark: 'Δm',
+    about: 'Free offline simulator of mass and heat in reactions, in ten languages. Check the law of conservation of mass, find the oxygen in air, the water in crystals and the formula of magnesium oxide, and measure the heat of a displacement and of a burning fuel.' },
   organic: { dir: 'organic-lab', mark: '–OH',
     about: 'Free offline organic chemistry simulator in ten languages. Name carbon compounds with bromine water, Tollens\' reagent, Fehling\'s solution and other tests, find nitrogen, sulfur and halogens, and make soap and an azo dye.' },
   rates: { dir: 'rates-lab', mark: '1/t',

@@ -197,6 +197,16 @@ const LABS = {
     heat: Object.assign({ n: 223 }, bottles('PQR', 'f.flask', ['alive', 'boiled', 'mould'], 'type.')),
     yeast: { n: 224, set: [range('best', 'ask.yeast.best', '°C', 35, 42, 1)] }
   } },
+  slides: { dir: 'slides-lab', practicals: {
+    tissue: Object.assign({ n: 241 }, bottles('PQR', 'f.slide', ['par', 'col', 'scl'], 'type.')),
+    muscle: Object.assign({ n: 242 }, bottles('PQR', 'f.slide', ['str', 'smo', 'car'], 'type.')),
+    section: Object.assign({ n: 243 }, bottles('PQRS', 'f.slide', ['droot', 'mroot', 'dstem', 'mstem'], 'type.')),
+    leaf: { n: 244, set: [{ at: 'P', label: 'f.slide', unit: 'P', list: ['dleaf', 'mleaf'], text: 'type.' }, { at: 'up', label: 'ask.leaf.up', list: ['A', 'B'], say: (w, v) => v }] },
+    multiply: Object.assign({ n: 245 }, bottles('PQRS', 'f.slide', ['hydra', 'paramecium', 'spirogyra', 'mould'], 'type.')),
+    meiosis: { n: 246, set: [{ at: 'n', label: 'ask.meiosis.pairs', list: [6, 7, 8] }] },
+    newlife: Object.assign({ n: 247 }, bottles('PQRS', 'f.slide', ['testis', 'ovary', 'blast', 'stigma'], 'type.')),
+    germs: Object.assign({ n: 248 }, bottles('PQRS', 'f.slide', ['entamoeba', 'malaria', 'ascaris', 'ringworm'], 'type.'))
+  } },
   body: { dir: 'body-lab', practicals: {
     pulse: { n: 232, set: [{ at: 'rest', label: 'when.rest', list: [16, 17, 18, 19, 20], say: (w, v) => 4 * v + ' /min' }, range('back', 'ask.pulse.back', 'min', 4, 6, 1)] },
     air: { n: 233, set: [{ at: 'out', label: 'ask.air.out', list: ['P', 'Q'], say: (w, v) => v }, { at: 'm', label: 'ask.air.milky', list: [6, 8, 10] }] },

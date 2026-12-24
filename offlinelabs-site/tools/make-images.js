@@ -226,6 +226,15 @@ const icon = (r, s) => fs.readFileSync(path.join(__dirname, 'icon.svg'), 'utf8')
   await z.waitForTimeout(3000);
   await z.addStyleTag({ content: '.topbar,.toast,#live{visibility:hidden}.bench-wrapper{position:relative!important;border-radius:0!important}.bench-wrapper *{border-radius:0!important}' });
   await z.locator('.bench-wrapper').screenshot({ path: path.join(src, 'img', 'chance.jpg'), type: 'jpeg', quality: 78 });
+  // Weigh and heat: ethanol burns under a can of water
+  {
+    const x = await b.newPage({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 2 });
+    await x.goto(pathToFileURL(path.join(root, 'weigh-lab', 'dist', 'weigh-lab.html')).href + '#try-burner');
+    await x.click('#btnGo'); await x.waitForFunction(() => weigh.state.free.q > 0.52);
+    await x.addStyleTag({ content: '.topbar,.toast{visibility:hidden}' });
+    await x.locator('#bench').screenshot({ path: path.join(src, 'img', 'weigh.jpg'), type: 'jpeg', quality: 78 });
+  }
+
   // Share picture: the top of the home page
   const pub = path.join(__dirname, '..', 'public');
   const h = await b.newPage({ viewport: { width: 1200, height: 630 }, reducedMotion: 'reduce' });

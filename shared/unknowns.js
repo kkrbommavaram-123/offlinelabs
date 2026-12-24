@@ -146,6 +146,14 @@ const LABS = {
     bases: Object.assign({ n: 86 }, { differ: true, set: [...'PQR'].map(u => ({ at: u, label: 'ansBottle', unit: u, list: ['hcl', 'naoh', 'nacl'], say: (w, v) => w[{ hcl: 'acid.hcl', naoh: 'sm.naoh', nacl: 'b.nacl' }[v]] })) }),
     heating: Object.assign({ n: 87 }, bottles('ABCD', 'f.stuff', ['wax', 'iodine', 'znO', 'vitriol', 'manganate', 'malachite'], 'u.'))
   } },
+  weigh: { dir: 'weigh-lab', practicals: {
+    mass: { n: 107, set: [range('salt', 'Na₂CO₃', 'g', 0.5, 1, 0.05)] },
+    air: { n: 108, set: [range('air', 'read.vol', '', 60, 80, 1)] },
+    crystal: { n: 109, set: [{ at: 'salt', label: 'f.salt', list: ['vitriol', 'epsom', 'barium'], text: 'salt.' }, range('mass', 'f.salt', 'g', 2.5, 4.5, 0.05)] },
+    oxide: { n: 110, set: [range('mass', 'metal.Mg', 'g', 0.72, 1.32, 0.02)] },
+    swap: { n: 111, set: [{ at: 'metal', label: 'f.metal', list: ['Zn', 'Fe'], text: 'metal.' }, { at: 'c', label: 'CuSO₄', unit: 'mol/L', list: [0.4, 0.5] }] },
+    fuel: { n: 112, set: [{ at: 'fuel', label: 'f.fuel', list: ['methanol', 'ethanol', 'propanol', 'butanol'], text: 'fuel.' }, { at: 'water', label: 'liquid.water', unit: 'g', list: [100, 150, 200] }] }
+  } },
   // The numbers 86 to 89 and 96 to 99 are left to labs that are being built at the same time.
   organic: { dir: 'organic-lab', practicals: {
     acid: Object.assign({ n: 100 }, bottles('ABCD', 'ansSample', ['ethanoicAcid', 'hcl', 'ethanol', 'water', 'naoh', 'oil'], 'x.')),

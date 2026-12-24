@@ -246,6 +246,7 @@ const still = b => JSON.stringify(b, (k, v) => (['th', 'om', 't', 'time', 'from'
     const p = await context.newPage(); p.on('pageerror', e => errors.push(e.message));
     await p.goto(url + '#explore');
     if (await p.getAttribute('body', 'data-mode') !== 'explore') await p.click('#tabExplore');
+    await p.waitForTimeout(400);   // some labs write their first readings only when the first picture is drawn
     const before = await p.locator('main').innerText();
     await p.click('#tabDiscover');
     const ids = await p.$$eval('[data-puzzle]', x => x.map(e => e.dataset.puzzle));

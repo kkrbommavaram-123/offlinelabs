@@ -112,7 +112,6 @@
   "calc.air": "Difference = dry bulb − wet bulb|Find the humidity in the table: the row of the dry bulb, the column of the difference.|Wind speed = turns × 2 m ÷ 30 s|Light = pointer × the number on the meter",
   "calc.soil": "Water that stayed in the soil = 50 mL − water in the cylinder|Water in the fresh soil in % = (20 g − mass after drying) ÷ 20 g × 100|A pH below 7 is acid.",
   "graph.air": "Humidity of the air in %. On the left: dry bulb. At the top: difference between dry bulb and wet bulb.",
-  "ask.dec1": "one decimal",
   "ask.air.humP": "Humidity at place P",
   "ask.air.humQ": "Humidity at place Q",
   "ask.air.speed": "Wind speed at the windier place",
@@ -272,7 +271,8 @@
   "chkRead": "Read the instrument for me",
   "hintRead": "Read the instrument and write the number down.",
   "colDid": "What you did",
-  "fbFollows": "Your working is right, but it starts from a number that was wrong."
+  "fbFollows": "Your working is right, but it starts from a number that was wrong.",
+  "ask.dec1": "at least 1 decimal"
  },
  "hi": {
   "appTitle": "पर्यावरण को मापना",
@@ -387,7 +387,6 @@
   "calc.air": "अंतर = सूखा बल्ब − गीला बल्ब|तालिका में आर्द्रता ढूँढ़िए: सूखे बल्ब की पंक्ति, अंतर का स्तंभ।|पवन की चाल = चक्कर × 2 m ÷ 30 s|प्रकाश = सुई की संख्या × मापी पर लिखी संख्या",
   "calc.soil": "मिट्टी में रुका पानी = 50 mL − सिलिंडर का पानी|ताज़ी मिट्टी में पानी, % में = (20 g − सुखाने के बाद द्रव्यमान) ÷ 20 g × 100|7 से कम pH अम्लीय है।",
   "graph.air": "हवा की आर्द्रता % में। बाईं ओर: सूखा बल्ब। ऊपर: सूखे और गीले बल्ब का अंतर।",
-  "ask.dec1": "एक दशमलव",
   "ask.air.humP": "जगह P पर आर्द्रता",
   "ask.air.humQ": "जगह Q पर आर्द्रता",
   "ask.air.speed": "ज़्यादा पवन वाली जगह पर पवन की चाल",
@@ -547,7 +546,8 @@
   "chkRead": "मेरे लिए उपकरण पढ़ें",
   "hintRead": "यंत्र पढ़िए और संख्या लिखिए।",
   "colDid": "आपने क्या किया",
-  "fbFollows": "आपका हिसाब सही है, पर वह एक गलत संख्या से शुरू होता है।"
+  "fbFollows": "आपका हिसाब सही है, पर वह एक गलत संख्या से शुरू होता है।",
+  "ask.dec1": "दशमलव के बाद कम से कम 1 अंक"
  },
  "te": {
   "appTitle": "పర్యావరణాన్ని కొలవడం",
@@ -662,7 +662,6 @@
   "calc.air": "తేడా = పొడి బల్బు − తడి బల్బు|పట్టికలో తేమను వెతకండి: పొడి బల్బు వరుస, తేడా నిలువు వరుస.|గాలి వేగం = చుట్లు × 2 m ÷ 30 s|కాంతి = ముల్లు × మాపకంపై రాసిన సంఖ్య",
   "calc.soil": "మట్టిలో ఉండిపోయిన నీరు = 50 mL − సిలిండర్‌లో నీరు|తాజా మట్టిలో నీరు, % = (20 g − ఆరాక ద్రవ్యరాశి) ÷ 20 g × 100|7 కంటే తక్కువ pH అంటే ఆమ్లం.",
   "graph.air": "గాలిలో తేమ, % లో. ఎడమ వైపు: పొడి బల్బు. పైన: పొడి బల్బు, తడి బల్బు మధ్య తేడా.",
-  "ask.dec1": "ఒక దశాంశం",
   "ask.air.humP": "P చోటులో తేమ",
   "ask.air.humQ": "Q చోటులో తేమ",
   "ask.air.speed": "గాలి ఎక్కువ ఉన్న చోటులో గాలి వేగం",
@@ -822,7 +821,8 @@
   "chkRead": "నా కోసం పరికరాన్ని చదవండి",
   "hintRead": "పరికరాన్ని చదివి సంఖ్య రాయండి.",
   "colDid": "మీరు చేసినది",
-  "fbFollows": "మీ లెక్క విధానం సరైనదే, కానీ అది తప్పు సంఖ్యతో మొదలవుతుంది."
+  "fbFollows": "మీ లెక్క విధానం సరైనదే, కానీ అది తప్పు సంఖ్యతో మొదలవుతుంది.",
+  "ask.dec1": "కనీసం 1 దశాంశం"
  },
  "ta": {
   "appTitle": "சுற்றுச்சூழலை அளத்தல்",
@@ -937,7 +937,6 @@
   "calc.air": "வேறுபாடு = உலர் குமிழ் − ஈரக் குமிழ்|அட்டவணையில் ஈரப்பதத்தைக் கண்டுபிடியுங்கள்: உலர் குமிழின் வரிசை, வேறுபாட்டின் நெடுவரிசை.|காற்றின் வேகம் = சுற்றுகள் × 2 m ÷ 30 s|ஒளி = முள் × மானியில் எழுதியுள்ள எண்",
   "calc.soil": "மண்ணில் தங்கிய நீர் = 50 mL − உருளையில் உள்ள நீர்|புதிய மண்ணில் நீர், % = (20 g − உலர்த்திய பின் நிறை) ÷ 20 g × 100|7-ஐவிடக் குறைந்த pH அமிலத்தன்மை கொண்டது.",
   "graph.air": "காற்றின் ஈரப்பதம், % அளவில். இடது பக்கம்: உலர் குமிழ். மேலே: உலர் குமிழுக்கும் ஈரக் குமிழுக்கும் உள்ள வேறுபாடு.",
-  "ask.dec1": "ஒரு தசம இடம்",
   "ask.air.humP": "P இடத்தில் ஈரப்பதம்",
   "ask.air.humQ": "Q இடத்தில் ஈரப்பதம்",
   "ask.air.speed": "காற்று அதிகமான இடத்தில் காற்றின் வேகம்",
@@ -1097,7 +1096,8 @@
   "chkRead": "எனக்காகக் கருவியைப் படிக்கவும்",
   "hintRead": "கருவியைப் படித்து எண்ணை எழுதுங்கள்.",
   "colDid": "நீங்கள் செய்தது",
-  "fbFollows": "உங்கள் கணக்கு முறை சரி, ஆனால் அது ஒரு தவறான எண்ணிலிருந்து தொடங்குகிறது."
+  "fbFollows": "உங்கள் கணக்கு முறை சரி, ஆனால் அது ஒரு தவறான எண்ணிலிருந்து தொடங்குகிறது.",
+  "ask.dec1": "குறைந்தது 1 தசம இடம்"
  },
  "bn": {
   "appTitle": "পরিবেশ মাপা",
@@ -1212,7 +1212,6 @@
   "calc.air": "পার্থক্য = শুষ্ক বাল্ব − সিক্ত বাল্ব|সারণিতে আর্দ্রতা খুঁজুন: শুষ্ক বাল্বের সারি, পার্থক্যের স্তম্ভ।|বায়ুর বেগ = পাক × 2 m ÷ 30 s|আলো = কাঁটার সংখ্যা × মাপকের গায়ে লেখা সংখ্যা",
   "calc.soil": "মাটিতে থেকে যাওয়া জল = 50 mL − সিলিন্ডারের জল|টাটকা মাটিতে জল, % = (20 g − শুকোনোর পরে ভর) ÷ 20 g × 100|7-এর কম pH আম্লিক।",
   "graph.air": "বাতাসের আর্দ্রতা, % এককে। বাঁ দিকে: শুষ্ক বাল্ব। উপরে: শুষ্ক ও সিক্ত বাল্বের পার্থক্য।",
-  "ask.dec1": "এক দশমিক স্থান",
   "ask.air.humP": "P জায়গায় আর্দ্রতা",
   "ask.air.humQ": "Q জায়গায় আর্দ্রতা",
   "ask.air.speed": "বেশি বায়ুর জায়গায় বায়ুর বেগ",
@@ -1372,7 +1371,8 @@
   "chkRead": "আমার হয়ে যন্ত্রের পাঠ নিন",
   "hintRead": "যন্ত্র পড়ুন আর সংখ্যাটি লিখুন।",
   "colDid": "কী করলেন",
-  "fbFollows": "আপনার হিসাবের পদ্ধতি ঠিক, কিন্তু তা একটি ভুল সংখ্যা থেকে শুরু হয়েছে।"
+  "fbFollows": "আপনার হিসাবের পদ্ধতি ঠিক, কিন্তু তা একটি ভুল সংখ্যা থেকে শুরু হয়েছে।",
+  "ask.dec1": "দশমিকের পরে অন্তত 1 অঙ্ক"
  },
  "ar": {
   "appTitle": "قياس البيئة",
@@ -1487,7 +1487,6 @@
   "calc.air": "الفرق = ميزان الحرارة الجاف − ميزان الحرارة الرطب|ابحث عن الرطوبة في الجدول: صف ميزان الحرارة الجاف وعمود الفرق.|سرعة الرياح = الدورات × 2 m ÷ 30 s|الضوء = المؤشر × العدد المكتوب على المقياس",
   "calc.soil": "الماء الذي بقي في التربة = 50 mL − الماء في المخبار|الماء في التربة الطازجة بالنسبة المئوية % = (20 g − الكتلة بعد التجفيف) ÷ 20 g × 100|الرقم pH الأقل من 7 حمضي.",
   "graph.air": "رطوبة الهواء بالنسبة المئوية %. في اليسار: ميزان الحرارة الجاف. في الأعلى: الفرق بين ميزان الحرارة الجاف وميزان الحرارة الرطب.",
-  "ask.dec1": "منزلة عشرية واحدة",
   "ask.air.humP": "الرطوبة في المكان P",
   "ask.air.humQ": "الرطوبة في المكان Q",
   "ask.air.speed": "سرعة الرياح في المكان الأكثر رياحًا",
@@ -1647,7 +1646,8 @@
   "chkRead": "اقرأ الأداة بدلًا مني",
   "hintRead": "اقرأ الأداة واكتب الرقم.",
   "colDid": "ما فعلته",
-  "fbFollows": "طريقة حسابك صحيحة، لكنها تبدأ من عدد خاطئ."
+  "fbFollows": "طريقة حسابك صحيحة، لكنها تبدأ من عدد خاطئ.",
+  "ask.dec1": "منازل عشرية: 1 على الأقل"
  },
  "es": {
   "appTitle": "Medir el medio ambiente",
@@ -1762,7 +1762,6 @@
   "calc.air": "Diferencia = bulbo seco − bulbo húmedo|Busca la humedad en la tabla: la fila del bulbo seco, la columna de la diferencia.|Velocidad del viento = vueltas × 2 m ÷ 30 s|Luz = aguja × el número del luxómetro",
   "calc.soil": "Agua que se quedó en el suelo = 50 mL − agua en la probeta|Agua en el suelo fresco en % = (20 g − masa después de secar) ÷ 20 g × 100|Un pH menor que 7 es ácido.",
   "graph.air": "Humedad del aire en %. A la izquierda: bulbo seco. Arriba: diferencia entre el bulbo seco y el bulbo húmedo.",
-  "ask.dec1": "un decimal",
   "ask.air.humP": "Humedad en el lugar P",
   "ask.air.humQ": "Humedad en el lugar Q",
   "ask.air.speed": "Velocidad del viento en el lugar con más viento",
@@ -1922,7 +1921,8 @@
   "chkRead": "Leer el instrumento por mí",
   "hintRead": "Lee el instrumento y anota el número.",
   "colDid": "Lo que hiciste",
-  "fbFollows": "Tu cálculo está bien hecho, pero parte de un número equivocado."
+  "fbFollows": "Tu cálculo está bien hecho, pero parte de un número equivocado.",
+  "ask.dec1": "al menos 1 decimal"
  },
  "fr": {
   "appTitle": "Mesurer l’environnement",
@@ -2037,7 +2037,6 @@
   "calc.air": "Différence = thermomètre sec − thermomètre humide|Cherchez l’humidité dans le tableau : la ligne du thermomètre sec, la colonne de la différence.|Vitesse du vent = tours × 2 m ÷ 30 s|Lumière = aiguille × le nombre du luxmètre",
   "calc.soil": "Eau restée dans le sol = 50 mL − eau dans l’éprouvette|Eau dans le sol frais en % = (20 g − masse après séchage) ÷ 20 g × 100|Un pH inférieur à 7 est acide.",
   "graph.air": "Humidité de l’air en %. À gauche : thermomètre sec. En haut : différence entre le thermomètre sec et le thermomètre humide.",
-  "ask.dec1": "une décimale",
   "ask.air.humP": "Humidité au lieu P",
   "ask.air.humQ": "Humidité au lieu Q",
   "ask.air.speed": "Vitesse du vent au lieu le plus venté",
@@ -2197,7 +2196,8 @@
   "chkRead": "Lire l’instrument pour moi",
   "hintRead": "Lisez l’instrument et notez le nombre.",
   "colDid": "Ce que vous avez fait",
-  "fbFollows": "Votre calcul est bon, mais il part d’un nombre faux."
+  "fbFollows": "Votre calcul est bon, mais il part d’un nombre faux.",
+  "ask.dec1": "au moins 1 décimale"
  },
  "pt": {
   "appTitle": "Medir o meio ambiente",
@@ -2312,7 +2312,6 @@
   "calc.air": "Diferença = bulbo seco − bulbo úmido|Procure a umidade na tabela: a linha do bulbo seco, a coluna da diferença.|Velocidade do vento = voltas × 2 m ÷ 30 s|Luz = ponteiro × o número do luxímetro",
   "calc.soil": "Água que ficou no solo = 50 mL − água na proveta|Água no solo fresco em % = (20 g − massa depois de secar) ÷ 20 g × 100|Um pH menor que 7 é ácido.",
   "graph.air": "Umidade do ar em %. À esquerda: bulbo seco. Em cima: diferença entre o bulbo seco e o bulbo úmido.",
-  "ask.dec1": "uma casa decimal",
   "ask.air.humP": "Umidade no lugar P",
   "ask.air.humQ": "Umidade no lugar Q",
   "ask.air.speed": "Velocidade do vento no lugar com mais vento",
@@ -2472,7 +2471,8 @@
   "chkRead": "Ler o instrumento para mim",
   "hintRead": "Leia o instrumento e anote o número.",
   "colDid": "O que você fez",
-  "fbFollows": "O seu cálculo está certo, mas parte de um número errado."
+  "fbFollows": "O seu cálculo está certo, mas parte de um número errado.",
+  "ask.dec1": "pelo menos 1 casa decimal"
  },
  "sw": {
   "appTitle": "Kupima mazingira",
@@ -2587,7 +2587,6 @@
   "calc.air": "Tofauti = balbu kavu − balbu yenye unyevu|Tafuta unyevu kwenye jedwali: safu mlalo ya balbu kavu, safu wima ya tofauti.|Kasi ya upepo = mizunguko × 2 m ÷ 30 s|Mwanga = mshale × namba iliyo kwenye kipima mwanga",
   "calc.soil": "Maji yaliyobaki kwenye udongo = 50 mL − maji kwenye silinda|Maji kwenye udongo mbichi kwa % = (20 g − masi baada ya kukausha) ÷ 20 g × 100|pH chini ya 7 ni asidi.",
   "graph.air": "Unyevu wa hewa kwa %. Kushoto: balbu kavu. Juu: tofauti kati ya balbu kavu na balbu yenye unyevu.",
-  "ask.dec1": "desimali moja",
   "ask.air.humP": "Unyevu mahali P",
   "ask.air.humQ": "Unyevu mahali Q",
   "ask.air.speed": "Kasi ya upepo mahali penye upepo zaidi",
@@ -2747,6 +2746,7 @@
   "chkRead": "Nisomee kifaa",
   "hintRead": "Soma kifaa na uandike namba.",
   "colDid": "Ulichofanya",
-  "fbFollows": "Njia yako ya kukokotoa ni sahihi, lakini inaanza na namba isiyo sahihi."
+  "fbFollows": "Njia yako ya kukokotoa ni sahihi, lakini inaanza na namba isiyo sahihi.",
+  "ask.dec1": "angalau desimali 1"
  }
 }

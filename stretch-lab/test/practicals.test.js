@@ -47,7 +47,7 @@ test('a line that is tilted too far is not good, even with the right answer, and
     const { h, rows } = marked(id, n), a = E.axes(id, rows, h), H = a.y - a.y0, xs = E.points(id, rows, h).map(q => q.x), B = E.best(id, rows, h), [q] = P[id].answers(h), right = { [q.id]: Number(q.value.toFixed(q.digits)) };
     const lo = P[id].rings === 1 ? 0 : Math.min(...xs), hi = Math.max(...xs), at = d => { const y = x => B.c + B.m * x, up = { x: hi, y: y(hi) + d * H }; return P[id].rings === 1 ? [up] : [{ x: lo, y: y(lo) - d * H }, up]; };
     for (const d of [0.07, -0.07]) { const own = q.from(E.drawn(id, at(d)), h), out = [q.value, q.from(B, h)].every(v => !(Math.abs(own / v - 1) * 100 <= P[id].tol[1] * 1.1)); if (out) assert.deepStrictEqual([E.mark(id, h, rows, at(d), right).off, E.mark(id, h, rows, at(d), right).level], [true, 'fair'], `${id} ${d}`); }
-    for (const d of [0.008, -0.008]) assert.strictEqual(E.mark(id, h, rows, at(d), right).off, false, `${id} ${d}`);
+    for (const d of [0.0195, -0.0195]) assert.strictEqual(E.mark(id, h, rows, at(d), right).off, false, `${id} ${d}`);
   }
 });
 test('when only the rounding costs the good mark, the feedback says so', () => {

@@ -18,7 +18,7 @@ test('the words of the sheet are in every language', () => {
 });
 
 test('the exam-level labs use the shared sheet', () => {
-  assert.deepEqual(labs, ['catalyst', 'circuit', 'crystals', 'density', 'electro', 'equilibrium', 'fluids', 'forces', 'growth', 'heat', 'metals', 'meters', 'microscope', 'mixtures', 'optics', 'organic', 'osmosis', 'pendulum', 'plants', 'problems', 'quadrat', 'rates', 'redox', 'respire', 'salt', 'sound', 'testtube', 'titration', 'weigh'].map(x => x + '-lab'));
+  assert.deepEqual(labs, ['body', 'catalyst', 'circuit', 'crystals', 'density', 'electro', 'equilibrium', 'fluids', 'forces', 'growth', 'heat', 'metals', 'meters', 'microscope', 'mixtures', 'optics', 'organic', 'osmosis', 'pendulum', 'plants', 'problems', 'quadrat', 'rates', 'redox', 'respire', 'salt', 'sound', 'testtube', 'titration', 'weigh'].map(x => x + '-lab'));
 });
 
 for (const lab of labs) test(lab + ': apparatus, precautions and five questions in every language', () => {

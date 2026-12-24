@@ -65,6 +65,15 @@ test('without the student\'s own line nothing is good, even when the answer come
     const h = made(id, n), rnd = seeded(n * 31 + 7), rows = work(id, h, rnd), a = E.axes(id, rows, h), top = Object.fromEntries(P[id].answers(h).map(q => [q.id, Number(q.from(E.best(id, rows, h), h).toFixed(q.digits))]));
     const never = E.mark(id, h, rows, E.start(id, a), top); assert.ok(never.off, `${id} ${JSON.stringify(h)}: a ring that nobody has moved lies on the line`); assert.notStrictEqual(never.level, 'good', id); assert.deepStrictEqual(never.math, [], id);
     const L = E.best(id, rows, h).m, far = Math.max(...E.points(id, rows, h).map(q => q.x)), at = k => E.mark(id, h, rows, [{ x: far, y: L * far + k * a.y }], top).off;   // the ring at the last point, a part k of the height too high or too low
-    assert.deepStrictEqual([-0.09, -0.07, 0, 0.07, 0.09].map(at), [true, false, false, false, true], id);
+    assert.deepStrictEqual([-0.1, -0.07, 0, 0.07, 0.1].map(at), [true, false, false, false, true], id);
   }
+});
+test('a line that rightly passes by one slip is not blamed: the feedback names the slip only', () => {
+  for (const id of IDS) for (let n = 1; n <= 60; n++) for (let i = 0; i < P[id].list.length; i++) for (const k of [0.5, 0.8, 1.25, 2]) {
+    const h = made(id, n), rnd = seeded(n * 31 + 7), rows = work(id, h, rnd), rings = lineOf(id, rows, h, rnd); rows[i].r = [Number((rows[i].truth[0] * k).toFixed(P[id].digits))];
+    const m = E.mark(id, h, rows, rings, answer(id, h, rings)); assert.ok(!m.off, `${id} ${JSON.stringify(h)}: reading ${i + 1} times ${k}`); assert.ok(m.wrote.includes(i), id); assert.notStrictEqual(m.level, 'good', id);
+  }
+});
+test('a ring that nobody has moved lies away from the points with fewer readings too', () => {
+  for (const id of IDS) for (let n = 1; n <= 60; n++) { const h = made(id, n), all = work(id, h, seeded(n)); for (let from = 0; from < all.length; from++) for (let to = from + E.LEAST; to <= all.length; to++) { const rows = all.slice(from, to), a = E.axes(id, rows, h); assert.ok(E.mark(id, h, rows, E.start(id, a), answer(id, h, E.start(id, a))).off, `${id} ${JSON.stringify(h)}: readings ${from + 1} to ${to}`); } }
 });

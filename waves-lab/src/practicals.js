@@ -105,7 +105,11 @@
   // Where the ring starts: so far from every possible answer that a line nobody has moved is never marked as good. a: the axes
   const start = (id, a) => [{ x: a.x * 0.75, y: a.y * 0.1 }];
   const CLOSE = 0.08;   // how far the student's line may be from the best one at the last point, as a part of the height of the graph
-  function away(id, h, rows, rings) { const far = Math.max(...points(id, rows, h).map(q => q.x)); return !(Math.abs(drawn(id, rings).m - best(id, rows, h).m) * far <= CLOSE * axes(id, rows, h).y); }
+  /* Does the student's line lie away from the points? One reading may be a slip that the student rightly passed by, so a line close to the best one through the others is close enough. */
+  function away(id, h, rows, rings) {
+    const far = Math.max(...points(id, rows, h).map(q => q.x)), high = CLOSE * axes(id, rows, h).y, off = list => !(Math.abs(drawn(id, rings).m - best(id, list, h).m) * far <= high);
+    return off(rows) && !(rows.length > LEAST && rows.some(o => !off(rows.filter(q => q !== o))));
+  }
 
   /* The mark. wrote: the rows with a reading that is not what the lab showed. count: rows with a wrong number of trips, claps or loops, with that number.
      late: rows where the watch was stopped at the wrong moment, or where the wire did not swing most. math: the answers that follow neither from the student's line

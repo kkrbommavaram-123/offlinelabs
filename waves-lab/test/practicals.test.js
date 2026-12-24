@@ -38,6 +38,13 @@ test('a line near every point is seen too when its answer is not even fair, and 
   }
   assert.ok(seen > 100, String(seen));
 });
+test('no reading may be left out to make a leaning line right, when none of them is a slip', () => {
+  let seen = 0; for (const id of IDS) for (let n = 1; n <= 150; n++) for (const [d, e] of [[0.055, -0.055], [-0.055, 0.055], [0.07, -0.07], [-0.07, 0.07], [0.078, 0], [0, 0.078], [0, -0.078]]) {
+    const h = made(id, n), rows = work(id, h, seeded(n + 77)), a = E.axes(id, rows, h), b = E.best(id, rows, h), xs = E.points(id, rows, h).map(q => q.x), x0 = Math.min(...xs), x1 = Math.max(...xs), at = (x, up) => ({ x, y: b.m * x + up * a.y }), rings = [at(x1, e)], L = E.drawn(id, rings);
+    if (P[id].answers(h).some(q => [q.value, q.from(b, h)].every(v => !(Math.abs(q.from(L, h) / v - 1) <= 1.05 * P[id].tol[1] / 100)))) { seen++; assert.ok(E.away(id, h, rows, rings), `${id} ${JSON.stringify(h)}, ${d}, ${e}`); }
+  }
+  assert.ok(seen > 500, String(seen));
+});
 test('one trip or clap too few or too many is named with its number, and is never good', () => {
   for (const id of TIMED) for (const by of [-1, 1]) for (let n = 1; n <= 100; n++) { const N = v => (id === 'pulse' ? v : E.CLAPS), { m, rows } = marked(id, n, { stop: (t, i) => t * (N(P[id].list[i]) + by) / N(P[id].list[i]) }); assert.notStrictEqual(m.level, 'good', id); const clear = rows.map((o, i) => [i, N(o.x) + by]).filter(([i]) => rows[i].due / N(rows[i].x) > 0.42); clear.forEach(c => assert.deepStrictEqual(m.count.find(k => k[0] === c[0]), c, id)); assert.ok(clear.length >= 3 && m.count.every(([i, k]) => k === N(rows[i].x) + by) && !m.late.length); }   // an echo from close by is back in 0.3 s, no more than the hand is late
 });

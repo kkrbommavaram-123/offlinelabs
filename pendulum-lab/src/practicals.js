@@ -106,14 +106,15 @@
      as far off as a fair answer.
      The answer that the line gives must also be at least "fair", beside the best line's answer or the true one.
      A line within 2% of that height is always close enough (FINE): a finger on a small phone hardly lays it better.
-     One reading may be a slip that the student rightly passed by, so a line close to the best one through the others is close enough. */
+     One reading may be a slip that the student rightly passed by, so a line close to the best one through the others is close enough. Its answer still counts beside the true one
+     or the one through all the readings: no point is left out to make a wrong line right. */
   const FINE = 0.02, CLOSE = 0.08, LEAST = 3;
   function away(id, rows, h, rings) {
     const p = PRACTICALS[id], L = drawn(rings), all = points(id, rows, h.d), a = p.range(all);
     if (p.curve) return !(Math.abs(L.c / bestLine(id, all).c - 1) <= p.tol[1] / 100);
-    const off = list => {
+    const whole = bestLine(id, all), off = list => {
       const pts = points(id, list, h.d), b = bestLine(id, pts), xs = pts.map(q => q.x), ys = pts.map(q => q.y);
-      const far = p.answers(h, list).some(q => [q.value, q.from(b, pts)].every(v => !(Math.abs(q.from(L, pts) / v - 1) <= p.tol[1] / 100)));
+      const far = p.answers(h, list).some(q => [q.value, q.from(whole, all)].every(v => !(Math.abs(q.from(L, pts) / v - 1) <= p.tol[1] / 100)));
       if (p.line === 'level') return far || !((L.c >= Math.min(...ys) && L.c <= Math.max(...ys)) || Math.abs(L.c - b.c) <= CLOSE * (a.y - a.y0));
       const gaps = [Math.min(...xs), Math.max(...xs)].map(x => Math.abs(L.c + L.m * x - b.c - b.m * x));
       return !(Math.max(...gaps) <= (far ? FINE : CLOSE) * (a.y - a.y0));

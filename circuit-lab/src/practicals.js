@@ -128,15 +128,16 @@
      and the last point. The steep line of the diode is compared sideways, at most 8% of the width.
      The answer that the line gives must also be at least "fair", beside the best line's answer or the true one.
      A line within 2% of that height is always close enough (FINE): a finger on a small phone hardly lays it better.
-     One reading may be a slip that the student rightly passed by, so a line close to the best one through the others is close enough. */
+     One reading may be a slip that the student rightly passed by, so a line close to the best one through the others is close enough. Its answer still counts beside the true one
+     or the one through all the readings: no point is left out to make a wrong line right. */
   const FINE = 0.02, CLOSE = 0.08;
   function away(id, readings, h, rings, s) {
     if (!rings) return false;
-    const p = PRACTICALS[id], L = drawn(rings), a = axes(id, readings), rows = readings[s], q = p.answers(h)[s] || p.answers(h)[0], fair = (p.tol || TOL)[1] / 100;
+    const p = PRACTICALS[id], L = drawn(rings), a = axes(id, readings), rows = readings[s], q = p.answers(h)[s] || p.answers(h)[0], fair = (p.tol || TOL)[1] / 100, whole = bestLine(id, rows, s);
     const says = l => (q.table ? l.m : q.from(Array(s).concat(l), (h.diameter || []).map(d => d * 1000)));   // the bridge: both slopes are X
     const off = list => {
       const b = bestLine(id, list, s), side = id === 'diode', at = (l, v) => (side ? (v - l.c) / l.m : l.c + l.m * v), ends = b.pts.map(q => (side ? q.y : q.x));
-      const far = [q.value, says(b)].every(v => !(Math.abs(says(L) / v - 1) <= fair));
+      const far = [q.value, says(whole)].every(v => !(Math.abs(says(L) / v - 1) <= fair));
       const gaps = [Math.min(...ends), Math.max(...ends)].map(v => Math.abs(at(L, v) - at(b, v)));
       return !(Math.max(...gaps) <= (far ? FINE : CLOSE) * (side ? a.x : a.y));
     };

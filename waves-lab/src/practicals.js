@@ -106,10 +106,11 @@
   const start = (id, a) => [{ x: a.x * 0.75, y: a.y * 0.1 }];
   // How far the student's line may be from the best one at the last point, as a part of the height of the graph. FINE: also when its answer is not even fair, because a finger hardly lays it better
   const CLOSE = 0.08, FINE = 0.02;
-  /* Does the student's line lie away from the points? The answer from it must also be at least fair, beside the true one or the one from the best line. One reading may be a slip that the student rightly passed by, so a line close to the best one through the others is close enough. */
+  /* Does the student's line lie away from the points? The answer from it must also be at least fair, beside the true one or the one from the best line. One reading may be a slip that the student rightly passed by, so a line close to the best one through the others is close enough. Its answer still counts beside the true one
+     or the one through all the readings: no point is left out to make a wrong line right. */
   function away(id, h, rows, rings) {
-    const last = Math.max(...points(id, rows, h).map(q => q.x)), high = axes(id, rows, h).y, L = drawn(id, rings), p = PRACTICALS[id], off = list => {
-      const b = best(id, list, h), far = p.answers(h).some(q => [q.value, q.from(b, h)].every(v => !(Math.abs(q.from(L, h) / v - 1) <= p.tol[1] / 100)));
+    const last = Math.max(...points(id, rows, h).map(q => q.x)), high = axes(id, rows, h).y, L = drawn(id, rings), p = PRACTICALS[id], whole = best(id, rows, h), far = p.answers(h).some(q => [q.value, q.from(whole, h)].every(v => !(Math.abs(q.from(L, h) / v - 1) <= p.tol[1] / 100))), off = list => {
+      const b = best(id, list, h);
       return !(Math.abs(L.m - b.m) * last <= (far ? FINE : CLOSE) * high);
     };
     return off(rows) && !(rows.length > LEAST && rows.some(o => !off(rows.filter(q => q !== o))));

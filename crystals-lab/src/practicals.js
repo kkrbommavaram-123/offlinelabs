@@ -12,7 +12,7 @@
   /* right: the right prediction.  cfg: the right choice in the set-up.  need: rows before the end can be reached.
      fields(h, w): what can be chosen, which may hang on what is chosen already.
      ask(h): the questions at the end, as [id, list of answers, right answer]. Without a list the student types a number: the third entry is the
-     right value, the fourth how far off it may be, and the fifth a result of wrong work that lies so near that it is refused by name. */
+     right value, the fourth how far off it may be, and the fifth the results of wrong work that may lie so near that they are refused by name. */
   const PRACTICALS = {
     way: {
       right: 1, cfg: 0, need: 6, says: ['left', 'dissolves', 'stops', 'flask', 'exact', 'falls'], make: () => ({}),
@@ -36,7 +36,7 @@
     clean: {
       right: 0, cfg: 1, need: 6, says: ['hot.clear', 'hot.left', 'paper.dirt', 'paper.both', 'liquor', 'empty'], make: rnd => { const s = pick(rnd, K.SAMPLES); return { what: pick(rnd, K.PURES.filter(x => x.startsWith(s))) }; },
       fields: (h, w) => [['step', ['hot', 'paper', 'crystals', 'weigh']], ['volume', K.IMPURE[what(h).sample].volumes], ...(/crystals|weigh/.test(w.step) ? [['cool', ['ice', 'room']]] : [])], bench: (h, w) => Object.assign({ kind: 'clean', step: w.step, volume: w.volume, cool: w.cool || 'ice' }, what(h)),
-      ask(h) { const x = what(h), v = K.volumeFor(x.sample, x.pure); return [['volume', texts(K.IMPURE[x.sample].volumes), String(v)], ['dirt', PLACES, 'paper'], ['tint', PLACES, 'liquid'], ['share', null, share(h), 2, share(h, 'room')]]; }
+      ask(h) { const x = what(h), v = K.volumeFor(x.sample, x.pure); return [['volume', texts(K.IMPURE[x.sample].volumes), String(v)], ['dirt', PLACES, 'paper'], ['tint', PLACES, 'liquid'], ['share', null, share(h), 2, [share(h, 'room'), ...K.IMPURE[x.sample].volumes.filter(y => y !== v).map(y => share(h, 'ice', y)).filter(y => Math.abs(y - share(h)) > 1.05)]]]; }
     },
     melt: {
       right: 2, cfg: 0, need: 5, says: [], make: rnd => { const a = rnd() < 0.5; return { X: pick(rnd, K.SUBSTANCES), A: a ? 'crude' : 'clean', B: a ? 'clean' : 'crude', imp: some(rnd, 6, 10, 1) }; },
@@ -57,13 +57,20 @@
   };
   for (const id in PRACTICALS) PRACTICALS[id].kind = id;
   const purest = h => (h.A === 'clean' ? 'A' : 'B');
-  // The balance at the smallest volume that dissolves everything, in ice water or in a cool room, as a percentage of the impure sample
-  function share(h, cool = 'ice') { const x = what(h); return K.value({ kind: 'clean', step: 'weigh', sample: x.sample, pure: x.pure, volume: K.volumeFor(x.sample, x.pure), cool }) / K.IMPURE[x.sample].total * 100; }
+  // The balance as a percentage of the impure sample. Without more words: at the smallest volume that dissolves everything, in ice water
+  function share(h, cool = 'ice', volume) { const x = what(h); return K.value({ kind: 'clean', step: 'weigh', sample: x.sample, pure: x.pure, volume: volume || K.volumeFor(x.sample, x.pure), cool }) / K.IMPURE[x.sample].total * 100; }
 
   const truthOf = b => (K.unit(b) ? K.value(b) : [...K.truths(b)][0]);
   function row(id, h, w, say) {   // say: a key, or the number that was read
     const p = PRACTICALS[id], b = p.bench(h, w), own = Object.fromEntries(p.fields(h, w).map(([f]) => [f, w[f]])), unit = K.unit(b), truth = truthOf(b);
     return unit ? { w: own, say: 'num', v: say, unit, ok: Math.abs(say - truth) <= K.near(b), truth } : { w: own, say, ok: K.truths(b).has(say), truth };
+  }
+
+  /* A practical that was saved before a number of the lab was corrected (alum, December 2026): rows that the bench no longer shows are taken out,
+     and the student does these tests again. Everything else stays. */
+  function current(exam) {
+    const p = PRACTICALS[exam.id], rows = exam.rows.filter(r => truthOf(p.bench(exam.h, r.w)) === r.truth); if (rows.length === exam.rows.length) return exam;
+    return Object.assign({}, exam, { rows, result: null, step: Math.min(exam.step, 2), maxStep: Math.min(exam.maxStep, 2) });
   }
 
   // ---------- what the notes prove ----------
@@ -74,7 +81,7 @@
   function mark(exam) {
     const { id, h, rows, answers } = exam, p = PRACTICALS[id], good = rows.filter(r => r.ok);
     const saw = (w, says) => good.some(r => Object.keys(w).every(k => r.w[k] === w[k]) && (!says || says.includes(r.say))), before = (list, v) => list[list.indexOf(v) - 1];
-    return p.ask(h).map(([q, list, truth, far, not]) => {
+    return p.ask(h).map(([q, list, truth, far, not = []]) => {
       let proved = false, help = { k: 'help.' + id + '.' + q };
       if (id === 'way') { proved = saw({ target: q, method: truth }); help = { k: 'help.way', s: q, w: truth }; }
       if (id === 'excess') {
@@ -102,7 +109,7 @@
         if (q === 'acid') proved = saw({ acid: 'with' }) && saw({ acid: 'without' }); if (q === 'speed') proved = saw({ speed: 'slow' }) && saw({ speed: 'fast' }); if (q === 'yield') { proved = good.some(r => r.w.step === 'weigh' && r.w.second >= b); help.b = b; }
       }
       if (id === 'oxalate') { if (q === 'liquid') proved = saw({ liquid: 'water' }) && saw({ liquid: 'oxalate' }); if (q === 'place') proved = saw({ place: 'dark' }) && saw({ place: 'light' }); if (q === 'yield') proved = saw({ step: 'weigh' }); }
-      const got = answers[q], right = list ? got === truth : Math.abs(number(got) - truth) <= far + 1e-9 && !(Math.abs(number(got) - not) <= 0.3);
+      const got = answers[q], right = list ? got === truth : Math.abs(number(got) - truth) <= far + 1e-9 && !not.some(x => Math.abs(number(got) - x) <= 0.3);
       return { id: q, truth, got, right, proved, help: proved ? null : help };
     });
   }
@@ -143,7 +150,7 @@
     if (rows.some(r => !r.ok && r.unit === 'mL' && Math.abs(r.v + r.truth - 2 * Math.floor(r.truth) - 1) < 0.11)) out.add('slip.down'); return [...out];
   }
 
-  const api = { PRACTICALS, same, what, tubes, purest, share, full, truthOf, row, suspects, mark, grade, slips, number };
+  const api = { PRACTICALS, same, what, tubes, purest, share, full, truthOf, row, current, suspects, mark, grade, slips, number };
   root.CrystalsPracticals = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

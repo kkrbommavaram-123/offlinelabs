@@ -281,7 +281,7 @@
   // Raise v when the shape of state.exam changes, so that older saved work is not opened.
   const opened = window.OfflineSave.start({
     name: 'crystals', v: 1, link: wanted, explore: !!link && link[1] === 'try', pack: () => state.exam && { exam: still(state.exam) },
-    open(work, on) { if (!P[work.exam.id]) throw new Error('unknown practical'); state.exam = work.exam; if (on) setMode('exam'); else renderExam(); },
+    open(work, on) { if (!P[work.exam.id]) throw new Error('unknown practical'); state.exam = E.current(work.exam); if (on) setMode('exam'); else renderExam(); },
     again() { newExam(state.exam.id); everything(); toast(t('toastNew')); }
   });
   if (wanted && !opened) setMode('exam', wanted);

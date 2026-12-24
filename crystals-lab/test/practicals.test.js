@@ -97,10 +97,17 @@ test('crystals weighed at room temperature are never the right share, and are to
   for (const what of K.PURES) {
     const h = { what }, x = begin('clean', h), T = K.IMPURE[E.what(h).sample].total, volume = K.volumeFor(E.what(h).sample, E.what(h).pure), g = cool => K.value(P.clean.bench(h, { step: 'weigh', volume, cool }));
     const s = (g('room') / T * 100).toFixed(1); assert.ok(!marks(x, { share: s }).share.right, what); assert.deepStrictEqual(slip(x, { share: s }), ['slip.room'], what);
+    const few = (K.value(P.clean.bench(h, { step: 'weigh', volume: K.IMPURE[E.what(h).sample].volumes[K.IMPURE[E.what(h).sample].volumes.indexOf(volume) - 1], cool: 'ice' })) / T * 100).toFixed(1); assert.ok(!marks(x, { share: few }).share.right, what + ' too little water');
     // The next larger volume. For benzoic acid it takes less than 0.05 g away, which the balance and the notes allow; there the question about the volume finds it.
     const V = K.IMPURE[E.what(h).sample].volumes, more = (K.value(P.clean.bench(h, { step: 'weigh', volume: V[V.indexOf(volume) + 1], cool: 'ice' })) / T * 100).toFixed(1); if (!what.startsWith('benzoic')) { assert.ok(!marks(x, { share: more }).share.right, what); assert.deepStrictEqual(slip(x, { share: more }), ['slip.other'], what); }
-    for (const off of [-0.05, 0, 0.05]) assert.ok(marks(x, { share: ((g('ice') + off) / T * 100).toFixed(1) }).share.right, what + off);   // every mass that the notes accept
+    for (const off of [-0.05, 0, 0.05]) for (const digits of [0, 1]) assert.ok(marks(x, { share: ((g('ice') + off) / T * 100).toFixed(digits) }).share.right, what + off);   // every mass that the notes accept
   }
+});
+
+test('a practical that was saved with the old alum value loses only the rows that are no longer true', () => {
+  const h = { what: 'alum-75' }, x = Object.assign(begin('clean', h), { step: 3, maxStep: 3, result: { share: '69' } }); note(x, { step: 'hot', volume: 20 }); note(x, { step: 'weigh', volume: 20, cool: 'ice' }); assert.strictEqual(E.current(x), x);
+  const old = Object.assign({}, x, { rows: [x.rows[0], Object.assign({}, x.rows[1], { v: 13.87, truth: 13.87 })] }), now = E.current(old); assert.deepStrictEqual(now.rows, [x.rows[0]]); assert.deepStrictEqual([now.step, now.maxStep, now.result, now.h], [2, 2, null, h]);
+  for (const id in P) { const y = begin(id, P[id].make(seeded(77))); all(P[id], y.h).forEach(w => note(y, w)); const z = JSON.parse(JSON.stringify(y)); assert.strictEqual(E.current(z), z, id); }   // nothing else is touched
 });
 
 test('alum: forgetting that one gives two; oxalate: forgetting the water', () => {

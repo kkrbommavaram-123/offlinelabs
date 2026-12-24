@@ -110,7 +110,7 @@ test('a line near every point, but tilted so far that its answer is not even fai
   let seen = 0; for (const id of GRAPHS) for (let n = 1; n <= 200; n++) for (const d of [0.07, -0.07, 0.019, -0.019]) {
     const { h, rows } = marked(id, n), a = E.axes(id, rows, h), b = E.best(id, rows, h), xs = E.points(id, rows, h).map(q => q.x), x = Math.min(...xs), w = Math.max(...xs), up = d * (a.y - a.y0), one = P[id].rings === 1;
     const L = one ? { m: b.m + up / w, c: 0 } : { m: b.m + 2 * up / (w - x), c: b.c - up * (w + x) / (w - x) }, rings = (one ? [w] : [x, w]).map(v => ({ x: v, y: L.c + L.m * v })), m = E.mark(id, h, rows, rings, answer(id, h, b));
-    if (Math.abs(d) < 0.02) assert.strictEqual(m.off, false, `${id} ${n} ${d}`); else if (P[id].answers(h).some((q, i) => [q.value, q.from(b)].every(v => !(Math.abs(q.from(L) / v - 1) <= 1.4 * P[id].tol[i][1] / 100)))) { seen++; assert.ok(m.off && m.level !== 'good', `${id} ${n} ${d}`); }
+    if (Math.abs(d) < 0.02) assert.strictEqual(m.off, false, `${id} ${n} ${d}`); else if (P[id].answers(h).some((q, i) => [q.value, q.from(b)].every(v => !(Math.abs(q.from(L) / v - 1) <= P[id].tol[i][1] / 100)))) { seen++; assert.ok(m.off && m.level !== 'good', `${id} ${n} ${d}`); }
   }
   assert.ok(seen > 100, String(seen));
 });

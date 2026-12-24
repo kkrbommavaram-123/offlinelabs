@@ -92,7 +92,7 @@
       loops: () => [fast(), (K.fits(s, 1)).toFixed(1) + ' cm', K.note(s, 1).toFixed(1) + ' Hz'], ripple: () => [cm(K.wave(s.h, s.f)), K.ripple(s.h, s.f).toFixed(1) + ' cm/s'], bounce: () => [s.i + '°', done ? s.i + '°' : '–'],
       shallow: () => [K.wave(s.h, s.f), K.wave(s.h2, s.f)].map((w, n) => cm(w) + ', ' + (w * s.f).toFixed(1) + ' cm/s'), gap: () => [cm(K.wave(s.h, s.f)), K.quiet(s) == null ? t('none') : K.quiet(s).toFixed(0) + '°'], echo: () => [K.away(s).toFixed(0) + ' m', K.echo(s).toFixed(3) + ' s']
     }[s.kind]();
-    dom.readouts.querySelectorAll('output').forEach((o, n) => { const q = tie(list[n] ?? ''); if (o.textContent !== q) o.textContent = q; });
+    dom.readouts.querySelectorAll('output').forEach((o, n) => { const q = tie(list[n] == null ? '' : list[n]); if (o.textContent !== q) o.textContent = q; });
   }
 
   // ---------- controls under the bench ----------
@@ -107,7 +107,7 @@
   }
   function renderControls() {
     const s = state.set, id = exam() && state.exam.id, held = dom.live.contains(document.activeElement) && document.activeElement.id; dom.live.textContent = '';
-    const at = id && (state.exam.at ?? prac().list[0]), values = (which, p, now, f) => row('do.' + which, p.list.map(v => { const [big, small] = label(which, v); return choice(String(big), small, now === v, () => change(f(v))); }));
+    const at = id && (state.exam.at == null ? prac().list[0] : state.exam.at), values = (which, p, now, f) => row('do.' + which, p.list.map(v => { const [big, small] = label(which, v); return choice(String(big), small, now === v, () => change(f(v))); }));
     if (open() && id) values(id, prac(), at, v => q => { state.exam.at = v; E.choose(id, q, v); });
     if (!exam()) { const p = { wire: 'length', bounce: 'bounce', shallow: 'shallow', ripple: 'ripple' }[s.kind]; if (p) values(p, P[p], s[P[p].field], v => q => { q[P[p].field] = v; }); }
     if (open() && s.kind === 'loops') slider('inTurn', t('turn'), 5, 120, 0.1, 1, () => s.f, v => { s.f = v; });
@@ -232,7 +232,7 @@
   }
   function logRow() {
     const e = state.exam, s = state.set, no = E.unready(s); if (no) { toast(t(no)); return; }
-    const r = [parseFloat(dom.in0.value)], x = e.at ?? prac().list[0];
+    const r = [parseFloat(dom.in0.value)], x = e.at == null ? prac().list[0] : e.at;
     if (!r.every(v => v > 0)) { toast(t('toastNeed')); return; }
     if (e.rows.some(q => q.x === x)) { toast(t('toastSame')); return; }
     dom.in0.value = ''; e.rows.push(E.row(e.id, s, x, r)); if (E.timed(s.kind)) E.reset(s); e.line = null; e.result = null; setLimit();

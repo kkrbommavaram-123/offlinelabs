@@ -95,7 +95,7 @@
       shot: () => (done ? [(K.range(s) / 100).toFixed(2) + ' m', ((s.v * Math.sin(s.ang * K.RAD)) ** 2 / 19.6).toFixed(2) + ' m', K.flight(s).toFixed(2) + ' s'] : ['–', '–', '–']), double: () => (done ? [Math.min(K.rises(s), 100 * Math.sin(s.right * K.RAD)).toFixed(1) + ' cm', part(K.share(s))] : ['–', '–']),
       drop: () => [v(), part(now.x / s.h), part(1 - now.x / s.h)], spring: () => [T(), each()], tube: () => [T(), K.sinks(s).toFixed(1) + ' cm'], whirl: () => (s.cut == null ? [T(), (s.load * 0.0098).toFixed(2) + ' N'] : ['–', '–']), rule: () => [T(), each()]
     }[s.kind]();
-    dom.readouts.querySelectorAll('output').forEach((o, n) => { const q = tie(list[n] ?? ''); if (o.textContent !== q) o.textContent = q; });
+    dom.readouts.querySelectorAll('output').forEach((o, n) => { const q = tie(list[n] == null ? '' : list[n]); if (o.textContent !== q) o.textContent = q; });
   }
 
   // ---------- controls under the bench ----------

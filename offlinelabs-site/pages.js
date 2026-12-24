@@ -223,6 +223,7 @@ ${el('h2', 'about.organic')}<ul>${['about.organic1', 'about.organic2', 'about.or
 ${el('h2', 'about.mixtures')}<ul>${['about.mixtures1', 'about.mixtures2', 'about.mixtures3'].map(k => el('li', k)).join('')}</ul>
 ${el('h2', 'about.crystals')}<ul>${['about.crystals1', 'about.crystals2', 'about.crystals3'].map(k => el('li', k)).join('')}</ul>
 ${el('h2', 'about.rates')}<ul>${['about.rates1', 'about.rates2', 'about.rates3'].map(k => el('li', k)).join('')}</ul>
+${el('h2', 'about.catalyst')}<ul>${['about.catalyst1', 'about.catalyst2', 'about.catalyst3'].map(k => el('li', k)).join('')}</ul>
 ${el('h2', 'about.salt')}<ul>${['about.salt1', 'about.salt2', 'about.salt3'].map(k => el('li', k)).join('')}</ul>
 ${el('h2', 'about.kitchen')}<ul>${['about.kitchen1', 'about.kitchen2', 'about.kitchen3'].map(k => el('li', k)).join('')}</ul>
 ${el('h2', 'about.balance')}<ul>${['about.balance1', 'about.balance2', 'about.balance3'].map(k => el('li', k)).join('')}</ul>

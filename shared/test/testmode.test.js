@@ -13,7 +13,7 @@ const holes = s => (s.match(/\{\w+\}/g) || []).sort().join();
 test('every practical has its own number and its values fit in a code', () => {
   assert.strictEqual(new Set(all.map(x => x.p.n)).size, all.length);
   for (const { lab, id, p } of all) {
-    assert.ok(p.n > 0 && p.n < 128, lab + ' ' + id);
+    assert.ok(Number.isInteger(p.n) && p.n > 0 && p.n < C.MANY, lab + ' ' + id);
     assert.ok(p.set.reduce((n, f) => n * C.count(f), 1) <= C.MOST, `${lab} ${id}: too many values`);
     for (const f of p.set) if (!f.list) assert.ok(Math.abs(C.valueAt(f, C.count(f) - 1) - f.to) < 1e-9, `${lab} ${id}: the steps do not end at ${f.to}`);
   }
@@ -36,6 +36,14 @@ test('a code comes back as it was made, however it is typed', () => {
     assert.match(code, /^[2-9A-HJ-NP-Z]{8}$/);
     const d = C.decode(' ' + C.pretty(code).toLowerCase().replace('-', ' – ').replace(/l/g, '1'));
     assert.strictEqual(d.n, p.n); assert.deepStrictEqual(d.picks(p.set), picks);
+  }
+});
+
+test('numbers from 128 on have codes of their own', () => {
+  const set = [{ at: 'x', list: [1, 2, 3, 4, 5] }], seen = new Set();
+  for (let n = 1; n < C.MANY; n++) for (let rest = 0; rest < 1024; rest += 5) {
+    const code = C.encode({ n, set }, [rest % 5], rest), d = C.decode(code);
+    assert.strictEqual(d.n, n); assert.deepStrictEqual(d.picks(set), [rest % 5]); assert.ok(!seen.has(code)); seen.add(code);
   }
 });
 

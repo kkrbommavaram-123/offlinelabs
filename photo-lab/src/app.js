@@ -96,7 +96,7 @@
   function renderControls() {
     const s = state.set, id = exam() && state.exam.id, held = dom.live.contains(document.activeElement) && document.activeElement.id; dom.live.textContent = '';
     if (open() && id) {
-      const e = state.exam, at = e.at ?? prac().list[0], put = v => { e.at = v; E.choose(id, s, v, e.h); paused = false; renderControls(); wake(); };
+      const e = state.exam, at = e.at == null ? prac().list[0] : e.at, put = v => { e.at = v; E.choose(id, s, v, e.h); paused = false; renderControls(); wake(); };
       if (id === 'leaf') { row(t('do.plate'), E.PLATES.map(p => choice(p, '', at[0] === p, () => put(p + at.slice(1)))), true); light('do.lamp', K.LAMPS, v => put(at[0] + v)); }
       else if (id === 'stop') light('do.colour', K.LINES, put); else row(t('do.d'), prac().list.map(v => choice(String(v), 'cm', at === v, () => put(v))));
     }
@@ -202,7 +202,7 @@
   }
   function logRow(saw) {
     const e = state.exam, s = state.set, no = E.unready(s, e.id === 'stop'); if (no) { toast(t(no)); return; }
-    const r = e.id === 'leaf' ? [saw] : [parseFloat(dom.in0.value)], x = e.at ?? prac().list[0];
+    const r = e.id === 'leaf' ? [saw] : [parseFloat(dom.in0.value)], x = e.at == null ? prac().list[0] : e.at;
     if (!(r[0] >= 0)) { toast(t('toastNeed')); return; }
     if (e.rows.some(q => q.x === x)) { toast(t('toastSame')); return; }
     dom.in0.value = ''; e.rows.push(E.row(e.id, s, x, r)); e.line = null; e.result = null; setLimit();

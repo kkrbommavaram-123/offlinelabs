@@ -1,5 +1,5 @@
 // Builds dist/metals-lab.html: one self-contained file. Code stays readable; only indentation and comment lines are removed.
-// The text of every language, English too, and the chemistry, marking and drawing code are packed (shared/pack.js), because this lab would pass the 300 KB limit.
+// The text of every language, English too, and the code of this lab are packed (shared/pack.js), because it would pass the 300 KB limit.
 // Run: node build.js
 const fs = require('fs');
 const path = require('path');
@@ -19,8 +19,7 @@ const html = flat(r('src/shell.html')
   .replace('/*@SHEET@*/', () => r('../shared/sheet.js'))
   .replace('/*@DISCOVER@*/', () => r('../shared/discover.js'))
   .replace('/*@TEST@*/', () => r('../shared/testcode.js') + r('../shared/testmode.js'))
-  .replace('@CODE@', () => JSON.stringify(['kernel', 'practicals', 'draw'].map(f => squeeze(flat(r(`src/${f}.js`))))).replace(/</g, '\\u003c'))
-  .replace('/*@APP@*/', () => r('src/app.js').replace('/*@UNKNOWNS@*/', () => unknownsOf('metals'))));
+  .replace('@CODE@', () => JSON.stringify(squeeze(flat(['kernel', 'practicals', 'draw', 'app'].map(f => r(`src/${f}.js`)).join('\n').replace('/*@UNKNOWNS@*/', () => unknownsOf('metals'))))).replace(/</g, '\\u003c')));
 fs.mkdirSync(path.join(__dirname, 'dist'), { recursive: true });
 fs.writeFileSync(path.join(__dirname, 'dist/metals-lab.html'), html);
 if (Buffer.byteLength(html) > 300 * 1000) throw new Error('metals-lab.html is over 300 KB');

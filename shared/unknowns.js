@@ -115,7 +115,18 @@ const LABS = {
     frequency: { n: 64, set: [{ at: 'group', label: 'pattern.groups', list: ['A', 'B', 'C', 'D'], text: 'who.' }] },
     shade: { n: 65, set: [range('half', 'ans.half', 'klx', 36, 52, 1)] }
   } },
-  // The numbers 66 to 79 are left to labs that were being built at the same time.
+  meters: { dir: 'meters-lab', practicals: {
+    length: { n: 68, set: [range('ohm', 'ans.ohm', 'Ω', 4, 8, 0.1)] },
+    cell: { n: 69, set: [range('emf', 'ans.emf', 'V', 1.4, 1.6, 0.01), range('r', 'ans.r', 'Ω', 0.7, 1.6, 0.1)] },
+    potent: { n: 70, set: [range('emf', 'ans.two', 'V', 1.2, 1.55, 0.01)] },
+    bridge: { n: 71, set: [range('R1', 'R₁', 'Ω', 3, 5, 0.1), range('R2', 'R₂', 'Ω', 6, 9, 0.1)] },
+    galv: { n: 72, set: [range('G', 'ans.G', 'Ω', 60, 110, 1), range('k', 'ans.fom', 'µA', 22, 28, 0.5)] },
+    convert: { n: 73, set: [{ at: 'top', label: 'outTop', unit: 'V', list: [1.5, 3, 6, 15] }] },
+    thermo: { n: 74, set: [range('R0', 'ans.R0', 'Ω', 80, 120, 1), range('cup', 'ans.cup', '°C', 22, 68, 1)] },
+    light: { n: 75, set: [range('n', 'ans.n', '', 1.2, 1.7, 0.05)] },
+    parts: { n: 76, set: [{ at: 'ohm', label: 'ans.value', unit: 'Ω', list: [220, 330, 470, 680, 1000, 1500, 2200, 3300, 4700, 6800] }] }
+  } },
+  // 77 to 79 are free.
   metals: { dir: 'metals-lab', practicals: {
     order: Object.assign({ n: 80 }, bottles('ABCD', 'ansMetal', ['Mg', 'Al', 'Zn', 'Fe', 'Cu', 'Ag'], 'm.')),
     acid: Object.assign({ n: 81 }, bottles('PQR', 'ansSolid', ['Mg', 'Zn', 'Fe', 'MgO', 'ZnO', 'CuO', 'MgCO3', 'CuCO3', 'Na2CO3'], 'x.')),

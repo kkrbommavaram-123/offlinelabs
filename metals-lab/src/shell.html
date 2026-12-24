@@ -172,10 +172,7 @@
   </script>
   <script type="application/json" id="code">@CODE@</script>
   <script>
-JSON.parse(document.getElementById('code').textContent).forEach(x => { const s = document.createElement('script'); s.textContent = window.OfflinePack.expand(x); document.head.append(s); });   // kernel.js, practicals.js and draw.js, packed to save room
-  </script>
-  <script>
-/*@APP@*/
+{ const s = document.createElement('script'); s.textContent = window.OfflinePack.expand(JSON.parse(document.getElementById('code').textContent)); document.head.append(s); }   // the four files of this lab, packed to save room
   </script>
 </body>
 </html>

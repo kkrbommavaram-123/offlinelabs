@@ -4,7 +4,7 @@
 
 - `src/kernel.js`: what happens when two things meet on one of the seven benches, as keys, colours and equations. No page code and no text.
 - `src/practicals.js`: the six practicals, their hidden values, what a student can write down, and the marking.
-- `src/draw.js`: the seven benches. It is packed in the built file, like the kernel, the practicals and all text, to stay under 300 KB.
+- `src/draw.js`: the seven benches. The build packs the code and all text (`shared/pack.js`) to stay under 300 KB.
 - `src/app.js`: the controls, the notebook, Practical Mode and the Discover puzzles.
 
 ## The rules behind the benches

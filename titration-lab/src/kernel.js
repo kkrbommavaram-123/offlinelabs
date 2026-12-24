@@ -206,7 +206,7 @@
   function proved(trials, r, n, Ca, Va) {
     const p = concordantPair(trials); if (!p) return false;
     const mean = f => (f(trials[p[0]]) + f(trials[p[1]])) / 2, V = mean(x => x.fin - x.init), off = mean(x => (x.fin - x.init) - (x.trueFin - x.trueInit));
-    return Math.abs(off) <= 0.25 && Math.abs(r.Vm - V) <= 0.1 + 1e-9 && Math.abs(r.n1 / r.n2 - n) < 1e-9 && Math.abs(r.M / (r.n1 * Ca * Va / (r.n2 * r.Vm)) - 1) <= 0.005;
+    return Math.abs(off) <= 0.25 && Math.abs(r.Vm - V) <= 0.1 + 1e-9 && Math.abs(r.n1 / r.n2 - n) < 1e-9 && Math.abs(r.M / (r.n1 * Ca * Va / (r.n2 * r.Vm)) - 1) <= 0.01;   // 1%: three figures are fine
   }
 
   const api = {

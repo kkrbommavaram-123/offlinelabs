@@ -198,7 +198,7 @@ const LABS = {
     jar: Object.assign({ n: 235 }, bottles('PQR', 'f.jar', ['tight', 'hole', 'blocked'], 'type.')),
     urine: { n: 236, set: [] },
     ruler: { n: 237, set: [] },
-    eye: { n: 238, set: [range('f', 'ask.eye.times', '', 3.3, 3.9, 0.1)] },
+    eye: { n: 238, set: [range('f', 'ask.eye.times', '', 4.3, 4.9, 0.1)] },
     skin: { n: 239, set: [] },
     knee: Object.assign({ n: 240 }, bottles('PQRS', 'f.spot', ['thigh', 'cap', 'below', 'shin'], 'spot.'))
   } },

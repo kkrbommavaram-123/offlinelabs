@@ -9,7 +9,7 @@
   /* What stands on a bench: kind; w: the choices, for each kind; n: 1 once the waiting is over; q: how far the waiting has gone; busy: it is going on.
      In Practical Mode the exam holds w, n, q and busy itself. */
   const WS = { pulse: { when: 'rest' }, breath: { when: 'rest', what: 'count' }, air: { flask: 'Q', breaths: 8 }, jar: { type: 'tight', push: 'down', part: 'balloons' }, urine: { holds: 'healthy', test: 'urea' }, ruler: { how: 'calm', try: 1 }, eye: { eye: 'right', gap: 8 }, skin: { place: 'finger', gap: 4 }, knee: { spot: 'below', leg: 'loose' } };
-  const SIZE = { pulse: { rest: 18, top: 35, back: 5 }, breath: { c: { rest: 7, walk: 11, run: 17 }, d: { rest: 0.5, walk: 1, run: 1.9 } }, air: { out: 'Q', m: 8 }, urine: { shade: 'orange', salts: true }, ruler: { list: { calm: [15.5, 14, 17, 13.5, 15], busy: [22, 25, 23.5, 24, 21.5] } }, eye: { f: 3.6 }, skin: { edge: { finger: 3, palm: 10, arm: 35 } } };   // Explore Mode
+  const SIZE = { pulse: { rest: 18, top: 35, back: 5 }, breath: { c: { rest: 7, walk: 11, run: 17 }, d: { rest: 0.5, walk: 1, run: 1.9 } }, air: { out: 'Q', m: 8 }, urine: { shade: 'orange' }, ruler: { list: { calm: [15.5, 14, 17, 13.5, 15], busy: [22, 25, 23.5, 24, 21.5] } }, eye: { f: 4.5 }, skin: { edge: { finger: 3, palm: 10, arm: 35 } } };   // Explore Mode
   const fresh = kind => ({ kind, w: JSON.parse(JSON.stringify(WS)), n: 0, q: 0, busy: false });
   const state = { lang: I18N.saved(STR), mode: 'explore', free: fresh('pulse'), exam: null };
   const exam = () => state.mode === 'exam', prac = () => P[state.exam.id], cur = () => (exam() ? state.exam : state.free), kind = () => (exam() ? prac().kind : state.free.kind), w = () => (exam() ? state.exam.w : state.free.w[state.free.kind]);
@@ -47,7 +47,7 @@
   const LEN = { pulse: 7, breath: 6, air: 6, jar: 2.5, urine: 5, ruler: 1.6, eye: 5, skin: 2, knee: 2.4 };   // seconds for the waiting
   const CLOCK = { pulse: q => [Math.round(15 * q), 's'], breath: q => [Math.round(30 * q), 's'], air: q => [Math.min(w().breaths, 1 + Math.floor(w().breaths * q)), '/', w().breaths] };   // the time that it stands for, or the breaths
   function bench(n = cur().n) {   // everything the picture and the science need to know
-    const c = cur(), k = kind(), x = w(), h = exam() && state.exam.h, b = h ? prac().bench(h, x, n) : Object.assign({ kind: k, n }, SIZE[k], x, k === 'urine' ? { what: x.holds } : {});
+    const c = cur(), k = kind(), x = w(), h = exam() && state.exam.h, b = h ? prac().bench(h, x, n) : Object.assign({ kind: k, n }, SIZE[k], x, k === 'urine' ? { what: x.holds, salts: x.holds === 'healthy' } : {});
     if (h) Object.assign(b, { name: x.jar || x.tube || '' }, k === 'knee' ? { tags: Object.fromEntries(Object.keys(h).map(u => [h[u], u])) } : {});
     return Object.assign(b, { q: c.q, busy: c.busy, secret: !!h });
   }
@@ -203,7 +203,7 @@
   function verdicts() {
     const e = state.exam, x = Object.assign({}, e, { answers: e.result }), marks = E.mark(x);
     const lines = marks.map(m => {
-      const out = m.right ? [t(!m.proved ? 'fbLucky' : m.know ? 'fbRight' : 'fbProved')] : [t(m.num ? 'fbWrote' : 'fbWrong', { b: showGot(m) }), m.own ? t('fbFollows') : m.proved && !m.num && !m.know ? t('fbCheck') : null]; if (!m.proved) out.push(helpText(m.help));
+      const out = m.right ? [t(!m.proved ? 'fbLucky' : m.know ? 'fbRight' : 'fbProved')] : [t(m.num ? 'fbWrote' : 'fbWrong', { b: showGot(m) }), m.own ? t('fbFollows') : m.gap ? t('fbGap') : m.proved && !m.num && !m.know ? t('fbCheck') : null]; if (!m.proved) out.push(helpText(m.help));
       return { title: label(m.id) + (/[?؟]$/.test(label(m.id)) ? ' ' : ': ') + showAnswer(m), out: out.filter(Boolean) };
     });
     const notes = []; e.rows.forEach((r, n) => { const i = instOf(e, r.w); if (!r.ok) notes.push(t(i === 'look' ? 'fbSaw' : 'fbRow', { r: n + 1, a: i === 'look' ? low(typed(r.read, i)) : typed(r.read, i), b: i === 'look' ? low(amount(r.truth, i)) : amount(r.truth, i) })); });

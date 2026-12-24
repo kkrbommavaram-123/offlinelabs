@@ -90,7 +90,7 @@
       slips: (h, rows, o) => [['time', o.mean / 490, 'slip.root', 0.006]]
     },
     eye: {
-      kind: 'eye', right: 0, cfg: 0, need: 5, know: ['nerve', 'both'], graph: { wide: 12, step: 2, big: 2, tick: 10, x: 'cm', y: 'cm' }, fields: [['eye', ['right', 'left']], ['gap', CARDS]], make: rnd => ({ f: between(rnd, 3.3, 3.9, 0.1) }),
+      kind: 'eye', right: 0, cfg: 0, need: 5, know: ['nerve', 'both'], graph: { wide: 12, step: 2, big: 2, tick: 10, x: 'cm', y: 'cm' }, fields: [['eye', ['right', 'left']], ['gap', CARDS]], make: rnd => ({ f: between(rnd, 4.3, 4.9, 0.1) }),
       bench: (h, w, n) => ({ kind: 'eye', eye: w.eye, gap: w.gap, f: h.f, n }),
       ask: h => [['times', '', h.f, 1, abs(0.12)], ['mm', 'mm', MM / h.f, 1, abs(0.21)], ['nerve', ['nerve', 'lens', 'pupil'], 'nerve'], ['both', ['other', 'moves', 'tiny'], 'other']],
       own(h, rows) { const far = rows.reduce((a, r) => (a && a.w.gap >= r.w.gap ? a : r), null), f = far ? far.read / far.w.gap : NaN; return { times: f, mm: MM / f }; },
@@ -124,12 +124,12 @@
   function row(id, h, w, n, read) { const b = PRACTICALS[id].bench(h, w, n), truth = K.reading(b); return { w: Object.assign({}, w), n, read, truth, ok: truth != null && K.near(K.inst(b), read, truth) }; }
 
   /* exam: { id, h, rows, answers }. Returns one mark for each question: { id, num, unit, digits, truth, got, right, proved, help, know, own }.
-     own: the number is wrong, but it follows from what the student wrote down. */
+     own: the number is wrong, but it follows from what the student wrote down, and a reading in the notes was wrong.  gap: it follows from right readings, but one in between is missing. */
   function mark(exam) {
-    const { id, h, rows, answers } = exam, p = PRACTICALS[id], own = p.own(h, rows);
+    const { id, h, rows, answers } = exam, p = PRACTICALS[id], own = p.own(h, rows), clean = p.own(h, rows.filter(r => r.ok));
     return p.ask(h).map(([q, a, truth, digits, tol]) => {
-      const num = typeof a === 'string', got = answers[q], right = num ? near(Number(got), truth, tol()) : got === truth, help = p.proof(q, h, rows);
-      return { id: q, num, unit: num ? a : '', digits: num ? digits : 0, truth, got, right, proved: !help, help, know: !!p.know && p.know.includes(q), own: num && !right && near(Number(got), own[q], Math.min(tol(), 0.3)) };
+      const num = typeof a === 'string', got = answers[q], right = num ? near(Number(got), truth, tol()) : got === truth, help = p.proof(q, h, rows), follows = num && !right && near(Number(got), own[q], Math.min(tol(), 0.3));
+      return { id: q, num, unit: num ? a : '', digits: num ? digits : 0, truth, got, right, proved: !help, help, know: !!p.know && p.know.includes(q), own: follows && !near(clean[q], own[q], 1e-6), gap: follows && near(clean[q], own[q], 1e-6) };
     });
   }
   const grade = (exam, marks) => (!marks.every(m => m.right) ? 'not' : !marks.every(m => m.proved) ? 'some' : exam.rows.every(r => r.ok) ? 'all' : 'notes');
@@ -139,7 +139,7 @@
     p.slips(h, rows, p.own(h, rows)).forEach(([q, v, k, tol]) => { if (wrong(q) && !named.has(q) && near(Number(answers[q]), v, tol)) { out.add(k); named.add(q); } });
     marks.forEach(m => { if (!m.num && !m.right) out.add('slip.' + id + (/^[PQRS]$/.test(m.id) ? '' : '.' + m.id)); });
     // Any other wrong number that does not follow from the notes: say how it is worked out
-    marks.forEach(m => { if (m.num && !m.right && !m.own && !named.has(m.id)) out.add('how.' + (id === 'skin' ? id : id + '.' + m.id)); });
+    marks.forEach(m => { if (m.num && !m.right && !m.own && !m.gap && !named.has(m.id)) out.add('how.' + (id === 'skin' ? id : id + '.' + m.id)); });
     return [...out];
   }
 

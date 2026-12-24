@@ -40,7 +40,7 @@ test('skin: the smallest distance counts only when the next smaller one was trie
   assert.ok(proved('palm', [8, 10])); assert.ok(!proved('palm', [6, 10, 12])); assert.ok(!proved('arm', [35, 40]));
 });
 test('no single number is right for every set-up', () => {
-  const span = { pulse: ['rest', [16, 18, 20].map(rest => ({ rest, top: 35, back: 5 }))], breath: ['calm1', [0.4, 0.5, 0.6].map(d => ({ c: { rest: 8, run: 16 }, d: { rest: d, run: 2 } })).filter((_, i) => i !== 1)], ruler: ['mean', [12, 14, 17].map(m => ({ list: { calm: [m, m, m, m, m] } }))], eye: ['mm', [3.3, 3.6, 3.9].filter((_, i) => i !== 1).map(f => ({ f }))] };
+  const span = { pulse: ['rest', [16, 18, 20].map(rest => ({ rest, top: 35, back: 5 }))], breath: ['calm1', [0.4, 0.5, 0.6].map(d => ({ c: { rest: 8, run: 16 }, d: { rest: d, run: 2 } })).filter((_, i) => i !== 1)], ruler: ['mean', [12, 14, 17].map(m => ({ list: { calm: [m, m, m, m, m] } }))], eye: ['mm', [4.3, 4.6, 4.9].filter((_, i) => i !== 1).map(f => ({ f }))] };
   for (const [id, [q, hs]] of Object.entries(span)) { const t = hs.map(h => { const [, , truth, , tol] = P[id].ask(h).find(x => x[0] === q); return [truth, tol()]; }); for (let i = 1; i < t.length; i++) assert.ok(Math.abs(t[i][0] - t[i - 1][0]) > t[i][1] + t[i - 1][1], id); }
 });
 test('wrong working never gives a right number, and always gets a reason', () => each((id, h) => {
@@ -58,6 +58,14 @@ test('wrong working never gives a right number, and always gets a reason', () =>
 test('the answers are the ones in the books', () => each((id, h) => {
   const a = Object.fromEntries(P[id].ask(h).map(([q, , truth]) => [q, truth])), is = (...l) => l.forEach(([q, v]) => assert.strictEqual(a[q], v, q));
   ({ pulse: () => { is(['why', 'muscles'], ['short', 'falls']); assert.ok(a.after > 1.5 * a.rest); }, air: () => is(['gas', 'co2'], ['fresh', 'little']), breath: () => { is(['change', 'both'], ['calm', 'repay']); assert.ok(a.calm1 >= 4.5 && a.calm1 <= 10 && a.run1 > 4 * a.calm1); }, jar: () => is(['sheet', 'muscle'], ['air', 'lower']), urine: () => is(['acid', 'salts']),
-    ruler: () => { is(['busy', 'longer'], ['many', 'chance'], ['brain', 'brain']); assert.ok(a.time > 0.15 && a.time < 0.2); assert.ok(Math.max(...h.list.calm, ...h.list.busy) <= 30 && Math.min(...h.list.busy) > Math.min(...h.list.calm)); }, eye: () => { is(['nerve', 'nerve'], ['both', 'other']); assert.ok(a.mm > 4.3 && a.mm < 5.2); }, skin: () => { is(['why', 'sensors']); assert.ok(a.finger < a.palm && a.palm < a.arm); },
+    ruler: () => { is(['busy', 'longer'], ['many', 'chance'], ['brain', 'brain']); assert.ok(a.time > 0.15 && a.time < 0.2); assert.ok(Math.max(...h.list.calm, ...h.list.busy) <= 30 && Math.min(...h.list.busy) > Math.min(...h.list.calm)); }, eye: () => { is(['nerve', 'nerve'], ['both', 'other']); assert.ok(a.mm > 3.4 && a.mm < 4); }, skin: () => { is(['why', 'sensors']); assert.ok(a.finger < a.palm && a.palm < a.arm); },
     knee: () => { is(['leg', 'loose'], ['cord', 'spine'], ['nerve', 'sensory'], ['good', 'stand']); assert.strictEqual(h[a.spot], 'below'); } })[id]();
 }));
+test('a student who skipped a step hears that a test is missing, not that a reading was wrong', () => {
+  const play = (id, h, keep, a) => { const rows = notes(id, h).filter(r => keep(r.w)), ans = Object.assign(Object.fromEntries(P[id].ask(h).map(([q, l, truth]) => [q, truth])), a), x = { id, h, rows, answers: ans }; return [E.mark(x), E.slips(x), rows]; };
+  let [m, s] = play('air', { out: 'Q', m: 10 }, w => [2, 4, 12].includes(w.breaths), { milky: 12 }), k = m.find(x => x.id === 'milky'); assert.deepStrictEqual([k.right, k.own, k.gap, k.proved], [false, false, true, false]); assert.ok(!s.some(x => x.startsWith('how.')), s);
+  [m] = play('pulse', { rest: 18, top: 35, back: 5 }, w => ![4, 5].includes(w.when), { back: 6 }); k = m.find(x => x.id === 'back'); assert.deepStrictEqual([k.right, k.own, k.gap], [false, false, true]);
+  // With a wrong reading in the notes it is the reading that is to blame
+  const h = { out: 'Q', m: 10 }, rows = notes('air', h).map(r => (r.w.flask === 'Q' && r.w.breaths === 8 ? E.row('air', h, r.w, 1, 'milky') : r)), x = { id: 'air', h, rows, answers: Object.assign(Object.fromEntries(P.air.ask(h).map(([q, l, truth]) => [q, truth])), { milky: 8 }) };
+  k = E.mark(x).find(y => y.id === 'milky'); assert.deepStrictEqual([k.right, k.own, k.gap], [false, true, false]);
+});

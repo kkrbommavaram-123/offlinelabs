@@ -860,7 +860,7 @@
   "fbTold": "उपकरण आपके लिए प्रयोगशाला ने पढ़े।",
   "fbRow": "पंक्ति {r}: आपने {a} लिखा। उपकरण ने {b} दिखाया।",
   "fbSaw": "पंक्ति {r}: आपने लिखा “{a}”। जो दिख रहा था: {b}।",
-  "d.safe": "असली प्रयोगशाला में चश्मा पहनें और शिक्षक के साथ काम करें। घर पर रसायनों को कभी न चखें और न मिलाएँ।",
+  "d.safe": "असली प्रयोगशाला में सुरक्षा चश्मा पहनें और शिक्षक के साथ काम करें। घर पर रसायनों को कभी न चखें और न मिलाएँ।",
   "footNote": "यह अभ्यास है, अनुमति नहीं। असली प्रयोगशाला में इन परीक्षणों के लिए शिक्षक, सुरक्षा चश्मा और दस्ताने ज़रूरी हैं।"
  },
  "te": {
@@ -2989,7 +2989,7 @@
   "toastAnswers": "Elige primero una respuesta para cada uno.",
   "toastCopied": "Hoja copiada.",
   "toastCopyFailed": "No se pudo copiar aquí. Selecciona los resultados y cópialos a mano.",
-  "toastAuto": "Elegido por ti. Mira por qué y luego comprueba el montaje.",
+  "toastAuto": "Elegido en tu lugar. Mira por qué y luego comprueba el montaje.",
   "toastSame": "Eso ya lo has anotado.",
   "toastWait": "Espera a que pase el tiempo.",
   "toastDo": "Primero empieza y luego lee.",
@@ -3853,7 +3853,7 @@
   "toastAnswers": "Escolha primeiro uma resposta para cada um.",
   "toastCopied": "Ficha copiada.",
   "toastCopyFailed": "Não foi possível copiar aqui. Selecione os resultados e copie à mão.",
-  "toastAuto": "Escolhido por você. Veja o motivo e depois confira a montagem.",
+  "toastAuto": "Escolhido no seu lugar. Veja o motivo e depois confira a montagem.",
   "toastSame": "Você já anotou isso.",
   "toastWait": "Espere o tempo passar.",
   "toastDo": "Comece primeiro, depois leia.",

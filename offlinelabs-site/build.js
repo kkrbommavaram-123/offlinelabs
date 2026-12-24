@@ -50,7 +50,7 @@ const LABS = {
   testtube: { dir: 'testtube-lab', mark: 'Cu²⁺',
     about: 'Free offline test-tube bench in ten languages. Find the ions in an unknown salt with drops, flames and gases, name a gas with litmus, limewater and a splint, and test food for starch, sugar, protein, fat and vitamin C.' },
   metals: { dir: 'metals-lab', mark: 'Fe²⁺',
-    about: 'Free offline simulator of metals and reactions in ten languages. Put metals in order of reactivity, test solids with dilute acid, find the pH of samples, see what makes iron rust, sort four types of reaction and name salts with halogens.' },
+    about: 'Free offline simulator of metals and reactions in ten languages. Put metals in order of reactivity, test solids with dilute acid, tell an acid from an alkali, find the pH of samples, see what makes iron rust, sort four types of reaction and name salts with halogens.' },
   organic: { dir: 'organic-lab', mark: '–OH',
     about: 'Free offline organic chemistry simulator in ten languages. Name carbon compounds with bromine water, Tollens\' reagent, Fehling\'s solution and other tests, find nitrogen, sulfur and halogens, and make soap and an azo dye.' },
   mixtures: { dir: 'mixtures-lab', mark: 'Rf',

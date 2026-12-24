@@ -95,7 +95,7 @@ const DONE = {
     const E = use('metals-lab/src/practicals.js'), { PRACTICALS: P } = E;
     return { list: Object.keys(P), last: 3, fill: e => {
       const p = P[e.id], u = E.letters(e.h), line = e.id === 'order' && E.ranking(e.h);
-      const tests = { order: () => line.slice(1).map((b, i) => ({ metal: line[i], salt: b })).concat(u.map(a => ({ metal: a, salt: 'H' }))), acid: () => u.flatMap(solid => ['litSplint', 'limewater'].map(tool => ({ solid, tool }))), ph: () => u.map(sample => ({ sample })),
+      const tests = { heating: () => u.flatMap(stuff => ['hot', 'cold', 'scale'].map(check => ({ stuff, check }))), bases: () => u.flatMap(bottle => [['litmusRed', 'none'], ['litmusBlue', 'none'], ['zinc', 'litSplint'], ['carbonate', 'limewater']].map(([test, tool]) => ({ bottle, test, tool }))), order: () => line.slice(1).map((b, i) => ({ metal: line[i], salt: b })).concat(u.map(a => ({ metal: a, salt: 'H' }))), acid: () => u.flatMap(solid => ['litSplint', 'limewater'].map(tool => ({ solid, tool }))), ph: () => u.map(sample => ({ sample })),
         rust: () => p.fields(e.h)[0][1].map(nail => ({ nail })), types: () => u.map(r => ({ r })), halogen: () => u.flatMap(salt => [{ salt, water: 'Cl', hexane: 'no' }, { salt, water: 'Cl', hexane: 'yes' }]) }[e.id]();
       e.rows = tests.map(w => E.row(e.id, e.h, w, E.truthOf(p.bench(e.h, w)))); e.passed = true; e.result = Object.fromEntries(p.ask(e.h).map(([q, , truth]) => [q, truth]));
     } };

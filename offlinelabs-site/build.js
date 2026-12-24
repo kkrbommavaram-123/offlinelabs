@@ -39,6 +39,8 @@ const LABS = {
     about: 'Free offline simulator of photosynthesis and respiration in ten languages. Test variegated leaves for starch, find the best temperature for Elodea and for yeast, read hydrogencarbonate indicator, and show that germinating seeds give off carbon dioxide and heat.' },
   quadrat: { dir: 'quadrat-lab', mark: 'm²',
     about: 'Free offline quadrat simulator in ten languages. Count plants in squares drawn by lot, find the population density and the percentage frequency as in the CBSE Class XII biology practicals, and follow a transect from shade into sun.' },
+  traits: { dir: 'traits-lab', mark: '3 : 1',
+    about: 'Free offline genetics simulator in ten languages. Cross pea plants and snapdragons and count the seeds for the 3 : 1 and 9 : 3 : 3 : 1 ratios, do a test cross, draw a pedigree chart and find out how a trait is inherited, plot the heights of a class and compare continuous and discontinuous variation.' },
   pendulum: { dir: 'pendulum-lab', mark: 'T²',
     about: "Free offline pendulum simulator in ten languages. Measure the bob with vernier callipers, time its swings, find g and the length of a second's pendulum, and try the same swing on the Moon, Mars and Jupiter." },
   sound: { dir: 'sound-lab', mark: 'Hz',

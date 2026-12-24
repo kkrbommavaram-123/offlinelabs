@@ -143,5 +143,10 @@
  "catalyst loss": { "code": "WU4TKTH3", "values": 972699549 },
  "catalyst tissue": { "code": "GUZBPGXX", "values": 521303059 },
  "catalyst discs": { "code": "GBL3PRB4", "values": 3965892506 },
- "catalyst wash": { "code": "GQRXSPUP", "values": 3830241846 }
+ "catalyst wash": { "code": "GQRXSPUP", "values": 3830241846 },
+ "traits peas": { "code": "HJ3XVN4B", "values": 2574445069 },
+ "traits two": { "code": "8UJJGXS8", "values": 2654785714 },
+ "traits family": { "code": "M4WU5LAL", "values": 1171760843 },
+ "traits heights": { "code": "EZ2P5T59", "values": 3312464927 },
+ "traits kinds": { "code": "KE2A96FQ", "values": 3312464927 }
 }

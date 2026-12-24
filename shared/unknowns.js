@@ -191,6 +191,13 @@ const LABS = {
     heat: Object.assign({ n: 223 }, bottles('PQR', 'f.flask', ['alive', 'boiled', 'mould'], 'type.')),
     yeast: { n: 224, set: [range('best', 'ask.yeast.best', '°C', 35, 42, 1)] }
   } },
+  traits: { dir: 'traits-lab', practicals: {
+    peas: { n: 249, set: [{ at: 'P', label: 'ask.peas.P', list: ['YY', 'Yy'], say: (w, v) => v }, { at: 'Q', label: 'ask.peas.Q', list: ['YY', 'Yy'], say: (w, v) => v }] },
+    two: { n: 250, set: [{ at: 'first', label: 'f.from', list: ['same', 'other'], text: 'first.' }] },
+    family: { n: 251, set: [{ at: 'way', label: 'ask.family.way', list: ['dominant', 'recessive', 'xlinked'], text: 'a.' }] },
+    heights: { n: 252, set: [] },
+    kinds: { n: 253, set: [] }
+  } },
   crystals: { dir: 'crystals-lab', practicals: {
     way: { n: 136, set: [] },
     excess: { n: 137, set: [{ at: 'c', label: 'H₂SO₄', unit: 'mol/L', list: [0.4, 0.55, 0.7, 0.8] }, range('y', 'ans.yield', '%', 60, 88, 1)] },

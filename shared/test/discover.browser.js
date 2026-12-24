@@ -29,6 +29,9 @@ const tapAround = async (p, what) => {   // taps the picture here and there unti
 };
 const read = async (p, n) => parseFloat((await p.locator('#readouts output').nth(n).textContent()).replace('−', '-'));   // hidden from the child, who reads the same from the picture
 const slide = (p, v) => p.locator('#inPos').evaluate((e, v) => { e.value = v; e.dispatchEvent(new Event('input')); }, v);   // the mass on the metre rule
+// A lab without a speed button: its page gets a clock that runs so many times faster. The lab still goes through every step, at most 0.1 s in each picture.
+const HURRY = { photo: 5 };
+const hurry = n => { const now = performance.now.bind(performance), next = window.requestAnimationFrame.bind(window); performance.now = () => now() * n; window.requestAnimationFrame = f => next(t => f(t * n)); };
 const fast = p => p.click('#live .seg-btn >> nth=2');   // the highest speed of the clock
 const run = async (p, tested, wait = 300) => { await fast(p); await p.click('#btnGo'); await until('the end of the run', tested, () => p.waitForTimeout(100), wait); };
 const film = p => p.click('#live .film .bob-btn >> nth=2'), rests = p => p.waitForFunction(() => motion.state.set.phase === 'done');   // the motion lab: its highest speed, and the end of the run
@@ -111,6 +114,12 @@ const SOLVE = {
     chalk: async p => { await p.click('[data-cat=gas]'); await p.click('[data-test=dilute]'); return seen(p, /fizz|bubble|effervescence/i); },
     plant: async p => { await p.click('[data-cat=gas]'); await p.click('[data-test=warmNaOH]'); return seen(p, /^smell of ammonia/im); },
     blue: async p => { await refused(p, () => p.click('[data-test=flame]'), 'the flame test'); await p.click('[data-test=heat]'); }
+  },
+  photo: {
+    fall: async p => { const shine = async () => { await p.click('#btnGo'); await p.waitForFunction(() => photo.state.set.phase === 'done', null, { timeout: 15000 }); }, lamp = n => p.locator('#live .bob-btn').nth(n).click(); await refused(p, async () => {}, 'a lamp that is off'); await refused(p, shine, 'white light'); await refused(p, async () => { await lamp(1); await shine(); }, 'a weak ultraviolet lamp'); await lamp(4); await shine(); },
+    two: async p => { const shine = async () => { await p.click('#btnGo'); await p.waitForFunction(() => photo.state.set.phase === 'done', null, { timeout: 15000 }); }, press = n => p.locator('#live .bob-btn').nth(n).click(); await refused(p, shine, 'both faults'); await refused(p, async () => { await press(5); await shine(); }, 'the glass'); await press(7); await shine(); },
+    easy: async (p, tested) => { await p.click('#btnGo'); await p.waitForFunction(() => photo.state.set.phase === 'done', null, { timeout: 15000 }); assert.ok(!await tested(), 'white light is not a test'); let n = 0; for (const i of [1, 2, 3, 4]) { await p.locator('#live .bob-btn').nth(i).click(); await p.click('#btnGo'); await p.waitForFunction(() => photo.state.set.phase === 'done', null, { timeout: 15000 }); n += await p.evaluate(() => photo.K.falls(photo.state.set)); } return n; },
+    just: async p => { await refused(p, async () => {}, 'no voltage'); await refused(p, () => range(p, 0, 2), 'too much voltage'); await refused(p, () => range(p, 0, 0.9), 'too little voltage'); await range(p, 0, 0.97); }
   },
   density: {
     top: async p => { await range(p, 0, 40); return -(await p.evaluate(() => density.K.mass(density.state.set))); },
@@ -405,6 +414,7 @@ const still = b => JSON.stringify(b, (k, v) => (['th', 'om', 't', 'time', 'from'
   for (const id of chosen) {
     const url = pathToFileURL(path.join(site, 'public', labs[id].file)).href;
     const context = await browser.newContext({ viewport: { width: 390, height: 844 } }), errors = []; context.setDefaultTimeout(8000);
+    if (HURRY[id]) await context.addInitScript(hurry, HURRY[id]);
     const p = await context.newPage(); p.on('pageerror', e => errors.push(e.message));
     await p.goto(url + '#explore');
     if (await p.getAttribute('body', 'data-mode') !== 'explore') await p.click('#tabExplore');

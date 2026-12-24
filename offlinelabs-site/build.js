@@ -69,6 +69,8 @@ const LABS = {
     about: "Free offline simulator of stretching and bending in ten languages. Hang loads on a long wire, turn the micrometer screw and find Young's modulus, bend a loaded metre rule, use it to weigh a stone, and see how its sag grows with the distance between its supports." },
   forces: { dir: 'forces-lab', mark: 'N·m',
     about: 'Free offline simulator of forces and moments in ten languages. Balance a metre rule, find a centre of gravity with a plumb line, use the parallelogram of forces, measure a coefficient of friction, hold a roller on a slope and weigh with a beam balance.' },
+  photo: { dir: 'photo-lab', mark: 'hf',
+    about: 'Free offline photoelectric effect simulator in ten languages. Shine ultraviolet lamps on a charged electroscope, stop electrons with a voltage, find the threshold frequency and the Planck constant, and see how the current grows with the brightness.' },
   magnets: { dir: 'magnets-lab', mark: 'N S',
     about: 'Free offline simulator of magnets and electromagnetism in ten languages. Draw field lines with a compass, measure the pull of an electromagnet and the force on a wire, push a magnet through a coil, compare direct and alternating current in an inductor and test charges with an electroscope.' },
   transfer: { dir: 'transfer-lab', mark: 'W',

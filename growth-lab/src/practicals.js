@@ -102,12 +102,12 @@
   function row(id, h, w, n, read) { const b = PRACTICALS[id].bench(h, w, n), truth = K.reading(b); return { w: Object.assign({}, w), n, read, truth, ok: truth != null && K.near(K.INST[b.kind], read, truth) }; }
 
   /* exam: { id, h, rows, answers }. Returns one mark for each question: { id, num, unit, digits, truth, got, right, proved, help, know, own }.
-     own: the number is wrong, but it follows from what the student wrote down. */
+     own: the number is wrong, but it follows from what the student wrote down, and a reading in the notes was wrong.  gap: it follows from right readings, but a test is missing.  close: every test is there and right, and the answer is only a little off. */
   function mark(exam) {
-    const { id, h, rows, answers } = exam, p = PRACTICALS[id], own = p.own(h, rows);
+    const { id, h, rows, answers } = exam, p = PRACTICALS[id], own = p.own(h, rows), clean = p.own(h, rows.filter(r => r.ok));
     return p.ask(h).map(([q, a, truth, digits, tol, farther]) => {
-      const num = typeof a === 'string', got = answers[q], help = p.proof(q, h, rows), follows = num && near(Number(got), own[q], Math.min(tol(), 0.3)), right = num ? near(Number(got), truth, tol()) || (!!farther && !help && follows && near(own[q], truth, farther)) : got === truth;
-      return { id: q, num, unit: num ? a : '', digits: num ? digits : 0, truth, got, right, proved: !help, help, know: !!p.know && p.know.includes(q), own: follows && !right };
+      const num = typeof a === 'string', got = answers[q], help = p.proof(q, h, rows), follows = num && near(Number(got), own[q], Math.min(tol(), 0.3)), right = num ? near(Number(got), truth, tol()) || (!!farther && !help && follows && near(own[q], truth, farther)) : got === truth, same = near(clean[q], own[q], 1e-6);
+      return { id: q, num, unit: num ? a : '', digits: num ? digits : 0, truth, got, right, proved: !help, help, know: !!p.know && p.know.includes(q), own: follows && !right && !same, gap: follows && !right && same && !!help, close: follows && !right && same && !help };
     });
   }
   const grade = (exam, marks) => (!marks.every(m => m.right) ? 'not' : !marks.every(m => m.proved) ? 'some' : exam.rows.every(r => r.ok) ? 'all' : 'notes');
@@ -118,11 +118,11 @@
   };
   // Mistakes behind a wrong answer. Each is told once.
   function slips(exam) {
-    const { id, h, rows, answers } = exam, p = PRACTICALS[id], out = new Set(), named = new Set(), marks = mark(exam), wrong = q => marks.some(m => m.id === q && !m.right);
-    p.slips(h, rows, p.own(h, rows)).forEach(([q, v, k, tol]) => { if (wrong(q) && !named.has(q) && near(Number(answers[q]), v, tol)) { out.add(k); named.add(q); } });
+    const { id, h, rows, answers } = exam, p = PRACTICALS[id], out = new Set(), named = new Set(), marks = mark(exam), open = q => marks.some(m => m.id === q && !m.right && !m.own && !m.gap);   // wrong, and the notes do not explain it
+    p.slips(h, rows, p.own(h, rows)).forEach(([q, v, k, tol]) => { if (open(q) && !named.has(q) && near(Number(answers[q]), v, tol)) { out.add(k); named.add(q); } });
     marks.forEach(m => { if (!m.num && !m.right && REASON[id][m.id]) out.add(REASON[id][m.id]); });
     // Any other wrong number that does not follow from the notes: say how it is worked out
-    marks.forEach(m => { if (m.num && !m.right && !m.own && !named.has(m.id)) out.add('how.' + id + '.' + m.id); });
+    marks.forEach(m => { if (m.num && !m.right && !m.own && !m.gap && !named.has(m.id)) out.add('how.' + id + '.' + m.id); });
     return [...out];
   }
 

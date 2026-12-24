@@ -42,6 +42,12 @@ const LOG = {
     await p.selectOption('#selObs', { index: 2 }); await p.click('#btnLog');
     assert.strictEqual(await p.evaluate(() => { window.dispatchEvent(new Event('pagehide')); return JSON.parse(history.state).work.exam.rows.length; }), 1, 'testtube: the test was not written down');
   },
+  callipers: async p => {   // the part of the callipers that fits, moved until it touches, and both scales
+    if (await p.locator('#live .words button').count()) await p.locator('#live .words button').nth(1).click();
+    const id = await p.evaluate(() => callipers.state.exam.id); if (await p.isVisible('#btnGo')) { await p.click('#btnGo'); await p.waitForFunction(() => callipers.state.set.phase === 'done'); }
+    const r = await p.evaluate(() => callipers.E.reads(callipers.state.set)); await p.fill('#in0', String(r[0])); if (r.length > 1) await p.fill('#in1', String(r[1])); await p.click('#btnLog');
+    assert.strictEqual(await p.evaluate(() => { window.dispatchEvent(new Event('pagehide')); return JSON.parse(history.state).work.exam.rows.length; }), 1, 'callipers ' + id + ': the reading was not logged');
+  },
   metals: async p => {   // one test, and what was seen
     await p.click('#btnGo'); await p.waitForFunction(() => metals.state.exam.phase === 'done', null, { timeout: 9000 });
     await p.selectOption('#selObs', { index: 2 }); await p.click('#btnLog');
@@ -155,6 +161,15 @@ const LOG = {
     if (id === 'charge') await p.selectOption('#selObs', { index: 1 });
     else if (id !== 'map') { const r = await p.evaluate(() => magnets.E.truth(magnets.state.exam.id, magnets.state.set).map(v => v.toFixed(2))); await p.fill('#in0', r[0]); if (r[1]) await p.fill('#in1', r[1]); }
     await p.click('#btnLog'); assert.strictEqual(await rows(), 1, 'magnets: the row was not logged');
+  },
+  transfer: async p => {   // a run goes to its end, a cube is read twice, a can is cooled until it mists over, and the reading goes into the table
+    if (await p.locator('#live .bob-btn').count()) await p.locator('#live .bob-btn').first().click();
+    if (await p.isVisible('#btnGo')) {
+      await p.click('#btnGo'); if (await p.evaluate(() => transfer.state.set.kind === 'dew')) { await p.evaluate(() => { const s = transfer.state.set; s.T = transfer.K.dewOf(s); }); await p.waitForFunction(() => transfer.state.set.mist); await p.click('#btnGo'); }
+      else await p.waitForFunction(() => transfer.state.set.phase === 'stopped');
+    }
+    const r = await p.evaluate(() => transfer.E.truth(transfer.state.exam.id, transfer.state.set).map(v => v.toFixed(2))); await p.fill('#in0', r[0]); if (r[1]) await p.fill('#in1', r[1]); await p.click('#btnLog');
+    assert.strictEqual(await p.evaluate(() => { window.dispatchEvent(new Event('pagehide')); return JSON.parse(history.state).work.exam.rows.length; }), 1, 'transfer: the reading was not logged');
   },
   meters: async p => {   // a value is chosen, a hidden part is tried both ways round, and the reading goes into the table
     await p.locator('#live .bob-btn').first().click();

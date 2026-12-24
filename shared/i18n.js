@@ -29,7 +29,7 @@
   // In right-to-left text, "0.05 mL" or "HCl + NaOH" would otherwise be shown in the wrong order.
   // Each run of numbers, units and formulas is wrapped in invisible "left-to-right" marks.
   // Greek letters and signs such as Ω, µ and ° belong to the run, and so does a bracket whose partner is inside it.
-  const LTR_RUN = /(?:[+±−-](?=[\d½])|[(√]*[A-Za-z\u0370-\u03FFµΩ\d½])(?:[^\u0590-\u08FF\uFB50-\uFEFC\u2066-\u2069«»\n]*[A-Za-z\u0370-\u03FFµΩ°′\d½₀-₉ₐ⁰-⁹¹²³⁺⁻%×)])?/g;
+  const LTR_RUN = /(?:[+±−-](?=[\d½])|[(√]*°?[A-Za-z\u0370-\u03FFµΩ\d½])(?:[^\u0590-\u08FF\uFB50-\uFEFC\u2066-\u2069«»\n]*[A-Za-z\u0370-\u03FFµΩ°′\d½₀-₉ₐ⁰-⁹¹²³⁺⁻%×)])?/g;
   function wrapRun(run) {
     let a = 0, b = run.length, depth = 0;
     // Brackets around the whole run belong to the sentence, not to the run.

@@ -1,0 +1,65 @@
+// A careful student must reach the marked value from what the lab shows, for any hidden values.
+const test = require('node:test');
+const assert = require('node:assert');
+const K = require('../src/kernel.js');
+const E = require('../src/practicals.js');
+const P = E.PRACTICALS;
+const seeded = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
+const STEP = id => (id === 'face' ? 0.05 : 0.1);   // how finely a careful student reads each scale
+// The bench as it is when the student reads it. The can is stopped a moment after the mist has changed.
+const worked = (id, h, x) => { const s = Object.assign(P[id].setup(h), P[id].field ? { [P[id].field]: x } : { T: h.dew + (x === 'came' ? -0.45 : 0.45), turn: x }); if (id !== 'dew') { s.time = K.limit(s) || 0; s.phase = 'stopped'; } return s; };
+const work = (id, h, list = P[id].list) => list.map(x => { const truth = E.truth(id, worked(id, h, x)); return { x, truth, r: truth.map(v => Number((Math.round(v / STEP(id)) * STEP(id)).toFixed(2))) }; });
+for (const id in P) test(id + ': careful readings give the answer', () => {
+  for (let n = 1; n <= 200; n++) {
+    const p = P[id], h = p.make(seeded(n * 7919)), rows = work(id, h), a = p.range(rows, h);
+    assert.strictEqual(E.missing(id, rows), null); assert.ok(rows.length >= p.need); assert.strictEqual(E.check(id, h, E.setupValue(id, h)), null); p.list.forEach(x => assert.strictEqual(E.unready(worked(id, h, x)), null));
+    if (p.point) E.points(id, rows, h).forEach(q => assert.ok(q.x >= a.x0 && q.x <= a.x && q.y >= 0 && q.y <= a.y, `${id}: off the graph ${q.x}, ${q.y}`));
+    p.answers(h).forEach(w => { const got = w.from(E.best(id, rows, h), h, rows); assert.ok(Math.abs(got / w.value - 1) <= 0.8 * p.tol[0] / 100, `${id} ${JSON.stringify(h)}: ${got} is not ${w.value}`); });
+  }
+});
+test('every reading fits on its scale, and every hidden value keeps the ice melting and the can above its coldest', () => {
+  for (const c of [1.9, 4.2]) for (const I of [2, 3]) assert.ok(E.truth('elec', worked('elec', { c, I, room: 27 }, 10))[0] < 100);
+  for (const warm of [36, 46]) for (const x of E.ICES) assert.ok(E.truth('ice', worked('ice', { warm }, x))[0] > 5);
+  for (const part of [0.25, 0.85]) for (const room of [20, 26]) for (const hot of E.HOTS) worked('face', { part, room, zero: 0.9 }, hot) && E.truth('face', worked('face', { part, room, zero: 0.9 }, hot)).forEach(v => assert.ok(v > 0 && v < 10, String(v)));
+  for (const far of [0.9, 1.1]) for (const x of E.RODS) assert.ok(E.truth('rods', worked('rods', { kX: 330, far, start: 3 }, x))[0] < 31); assert.ok(10 - 2 > K.COLDEST && 20 + 2 < 24);
+});
+test('a reading counts only when the bench has been worked', () => {
+  const at = o => E.unready(E.bench(o)); assert.strictEqual(at({}), 'toastRun'); assert.strictEqual(at({ kind: 'ice', phase: 'running', time: 3 }), 'toastRun'); assert.strictEqual(at({ kind: 'dew' }), 'toastMist'); assert.strictEqual(at({ kind: 'dew', phase: 'running', turn: 'came' }), 'toastStop');
+  assert.strictEqual(at({ kind: 'dew', phase: 'paused', turn: 'came' }), null); assert.strictEqual(at({ kind: 'cans' }), 'toastRun'); assert.strictEqual(at({ kind: 'cans', phase: 'paused', time: 90 }), null); assert.strictEqual(at({ kind: 'face' }), null);
+});
+test('the graph opens only with enough readings: both kinds of mist, or three with rod X', () => {
+  const rows = l => l.map(x => ({ x, r: [1] })); assert.strictEqual(E.missing('dew', rows(['came', 'came', 'came'])), 'toastBoth'); assert.strictEqual(E.missing('dew', rows(['came', 'went'])), null); assert.strictEqual(E.missing('rods', rows(['copper', 'iron', 'brass'])), 'toastRodX'); assert.strictEqual(E.missing('rods', rows(['copper', 'iron', 'X'])), null); assert.strictEqual(E.missing('ice', rows([10, 20])), 'toastMore');
+});
+test('the set-up checks accept a correct set-up only', () => {
+  const at = (id, h, list) => list.map(x => E.check(id, h, x)); assert.deepStrictEqual(at('elec', { I: 2.35 }, [2.3, 2.35, 2.4, 2.5, NaN]), [null, null, null, 'chkScale', 'chkEmpty']); assert.deepStrictEqual(at('ice', { warm: 41.3 }, [41.2, 41.4, 40.8]), [null, null, 'chkThermo']); assert.deepStrictEqual(at('rods', { start: 1.4 }, [1.4, 1.8]), [null, 'chkScale']);
+});
+
+// ---------- marking ----------
+// One student: careful readings, a ring on the best line, answers worked out from it. The other arguments spoil one part of the work.
+function marked(id, n, { spoil = r => r, bench, ring, answer = v => v } = {}) {
+  const p = P[id], h = p.make(seeded(n * 7919)), rows = work(id, h).map((o, i) => ({ ...o, ...(bench ? bench(o, i, h) : {}) })).map((o, i) => ({ ...o, r: spoil(o.r, i) })), a = p.range(rows, h), b = E.best(id, rows, h);
+  const own = ring ? ring(a, b) : p.graph === 'curve' ? [b] : [{ x: 0, y: 0 }, { x: a.x * 0.7, y: b.m * a.x * 0.7 }], line = E.drawn(id, own);
+  return E.mark(id, h, rows, own, Object.fromEntries(p.answers(h).map(q => [q.id, Number(answer(q.from(line, h, rows), q, line, rows, h).toFixed(q.digits))])));
+}
+const each = f => { for (const id in P) for (let n = 1; n <= 200; n++) f(id, n); };
+test('marking: careful work is good, and nothing in it is called wrong', () => each((id, n) => assert.deepStrictEqual((({ level, wrote, late, math }) => ({ level, wrote, late, math }))(marked(id, n)), { level: 'good', wrote: [], late: [], math: [] }, id + n)));
+test('marking: a ring that nobody has moved is never good, whatever was typed as the answer', () => each((id, n) => { assert.notStrictEqual(marked(id, n, { ring: a => E.start(id, a) }).level, 'good', id + n); }));
+test('marking: one reading that is a number off is named, and the work is not good', () => each((id, n) => { const m = marked(id, n, { spoil: (r, i) => (i === 2 ? [r[0] + 1, ...r.slice(1)] : r) }); assert.deepStrictEqual(m.wrote, [[2, 0]], id + n); assert.notStrictEqual(m.level, 'good', id + n); }));
+test('marking: a can that was stopped far too late is named', () => { for (let n = 1; n <= 50; n++) { const m = marked('dew', n, { bench: (o, i) => (i === 1 ? { truth: [o.truth[0] + 2], r: [o.r[0] + 2] } : {}) }); assert.deepStrictEqual([m.late, m.wrote], [[1], []]); assert.notStrictEqual(m.level, 'good'); } });
+test('marking: only mist that comes, without mist that goes, gives a lower dew point, so both are asked for', () => assert.strictEqual(E.missing('dew', [{ x: 'came', r: [12] }, { x: 'came', r: [12] }, { x: 'came', r: [12] }]), 'toastBoth'));
+test('marking: a line drawn 2 pixels off on a small phone is still good work', () => { for (let n = 1; n <= 60; n++) for (const e of [2, -2]) for (const id in P) { const m = marked(id, n, { ring: (a, b) => { const px = (a.y - a.y0) / 230; return P[id].graph === 'curve' ? [{ x: b.x + e * (a.x - a.x0) / 280, y: b.y }] : [{ x: 0, y: 0 }, { x: a.x * 0.7, y: b.m * a.x * 0.7 + e * px }]; } }); assert.strictEqual(m.level, 'good', id + n); } });
+test('marking: typical mistakes in the arithmetic are never good', () => {
+  for (let n = 1; n <= 200; n++) {
+    for (const id of ['elec', 'joule', 'ice', 'steam', 'face']) assert.notStrictEqual(marked(id, n, { answer: v => (id === 'face' ? 1e4 : 1) / v }).level, 'good', id + ' upside down ' + n);
+    assert.notStrictEqual(marked('dew', n, { answer: (v, q, L, rows, h) => (q.id === 'rh' ? 100 * L.x / h.room : v) }).level, 'good', 'temperatures in place of pressures ' + n);
+    assert.notStrictEqual(marked('rods', n, { answer: (v, q, L, rows, h) => L.m * rows.find(o => o.x === 'X').r[0] ** 2 }).level, 'good', 'ruler mark not taken away ' + n);
+  }
+});
+test('marking: known values that were only looked up do not pass', () => { for (const id of ['ice', 'steam']) for (let n = 1; n <= 60; n++) assert.notStrictEqual(marked(id, n, { spoil: r => r.map(v => v + (id === 'ice' ? 3 : -3)), ring: a => E.start(id, a), answer: (v, q) => (id === 'ice' ? 334 : 2257) }).level, 'good', id + n); });
+test('free work: whatever the student heats, the thermometer still has a scale to read', () => {
+  for (const sample in K.SAMPLES) for (const mass of E.masses(sample)) for (const I of E.AMPS) for (const min of E.MINUTES) {
+    const t = K.heated(E.bench({ sample, mass, I, min, time: 60 * min }));
+    assert.ok(t <= 100, `${mass} g of ${sample} with ${I} A for ${min} min: ${t.toFixed(0)} °C`);
+  }
+  for (const sample in K.SAMPLES) assert.ok(E.masses(sample).includes(1000), sample + ' cannot be compared with the others');
+});

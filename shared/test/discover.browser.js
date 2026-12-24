@@ -141,6 +141,16 @@ const SOLVE = {
     },
     light: async p => { await refused(p, async () => {}, 'heavier magnets'); await refused(p, () => p.selectOption('#selWay', 'down'), 'too little'); await p.selectOption('#selMags', '80'); await p.selectOption('#selAmps', '5'); }
   },
+  transfer: {
+    rod: async (p, tested) => { await p.click('#btnGo'); await until('the end of the melting', tested, () => p.waitForTimeout(200)); return p.evaluate(() => transfer.K.wax(transfer.state.set)); },
+    can: async (p, tested) => { await p.click('#btnGo'); await until('five minutes', tested, () => p.waitForTimeout(100)); await p.click('#btnGo'); return -await p.evaluate(() => { const s = transfer.state.set; return (transfer.K.sunned(s) - s.room) / s.time; }); },
+    round: async p => { await refused(p, async () => { await p.click('#btnGo'); await p.waitForTimeout(1500); }, 'heat on the same side'); await refused(p, () => p.selectOption('#selAt', 'top'), 'heat at the top'); await refused(p, () => p.selectOption('#selAt', 'right'), 'no waiting'); await p.click('#btnGo'); await until('half a turn', () => p.evaluate(() => transfer.K.turns(transfer.state.set) < -0.6), () => p.waitForTimeout(200)); },
+    alarm: async p => {
+      const heat = async () => { await p.click('#btnGo'); await until('a strip at rest', () => p.evaluate(() => transfer.state.set.phase === 'stopped'), () => p.waitForTimeout(100)); };
+      await refused(p, heat, 'one metal'); await refused(p, async () => { await p.selectOption('#selPair', 'alIron'); await p.selectOption('#selTemp', '80'); await heat(); }, 'aluminium and iron'); await refused(p, async () => { await p.selectOption('#selPair', 'brassInvar'); await p.selectOption('#selTemp', '110'); await heat(); }, 'too hot'); await refused(p, () => p.selectOption('#selTemp', '80'), 'no waiting'); await heat();
+    },
+    dip: async p => { await p.click('#btnGo'); await until('one minute', async () => (await state(p)).seen.length === 1, () => p.waitForTimeout(200)); return 2; }
+  },
   heat: {
     warm: async p => { await refused(p, async () => { await p.selectOption('#selWater', '300'); await p.selectOption('#selLid', 'on'); }, 'no waiting'); await run(p, solved(p)); },
     metal: async (p, tested) => { await run(p, tested); return read(p, 0); },
@@ -185,6 +195,13 @@ const SOLVE = {
     salt: async (p, tested) => { await run(p, tested); return read(p, 1); },
     polish: async (p, tested) => { await run(p, tested); return read(p, 0); },
     silver: async p => { await refused(p, async () => { await p.selectOption('#selMetal', 'silver'); await p.selectOption('#selAmps', '2'); }, 'no waiting'); await run(p, solved(p)); }
+  },
+  callipers: {
+    exact: async p => { const to = v => p.locator('#inOpen').evaluate((e, v) => { e.value = v; e.dispatchEvent(new Event('input')); }, v); await refused(p, async () => {}, 'jaws that are far off'); await refused(p, () => to(2.31), 'the wrong line of the vernier'); await to(2.37); },
+    thick: async (p, tested) => { await p.click('#btnGo'); await until('the ratchet', tested, () => p.waitForTimeout(100)); return p.evaluate(() => callipers.E.shown(callipers.state.set)); },
+    bulge: async (p, tested) => { await p.click('#btnGo'); await until('the tip on the glass', tested, () => p.waitForTimeout(100)); return p.evaluate(() => callipers.E.shown(callipers.state.set)); },
+    cheat: async p => { await p.click('#btnGo'); await p.waitForFunction(() => callipers.state.set.phase === 'done'); return 0; },
+    giant: async p => { const fall = async () => { await p.click('#btnGo'); await p.waitForFunction(() => callipers.state.set.phase === 'done'); }; await refused(p, async () => {}, 'no patch'); await refused(p, fall, 'a small drop'); await p.selectOption('#selDrop', '0.5'); await refused(p, fall, 'a drop that is still too small'); await p.selectOption('#selDrop', '0.6'); await fall(); }
   },
   metals: {
     copper: async p => { await refused(p, async () => {}, 'no strip'); await refused(p, () => react(p), 'silver'); await p.click('#live .chip:has-text("Iron")'); await react(p); },

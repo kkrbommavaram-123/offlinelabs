@@ -100,6 +100,16 @@ const icon = (r, s) => fs.readFileSync(path.join(__dirname, 'icon.svg'), 'utf8')
     await x.waitForTimeout(300);
     await x.locator('.bench-wrapper').screenshot({ path: path.join(src, 'img', 'metals.jpg'), type: 'jpeg', quality: 78 });
   }
+  // Organic tests: a silver mirror from ethanal
+  {
+    const x = await b.newPage({ viewport: { width: 1290, height: 1000 }, deviceScaleFactor: 1.5 });
+    await x.goto(pathToFileURL(path.join(root, 'organic-lab', 'dist', 'organic-lab.html')).href + '#try-groups');
+    await x.evaluate(() => Object.assign(organic.state.free.w.groups, { sample: 'ethanal', test: 'tollens' })); await x.dispatchEvent('#langSelect', 'change');
+    await x.click('#btnGo'); await x.waitForFunction(() => organic.state.free.phase === 'done');
+    await x.addStyleTag({ content: '.topbar,.toast{visibility:hidden}' });
+    await x.waitForTimeout(600);
+    await x.locator('.bench-wrapper').screenshot({ path: path.join(src, 'img', 'organic.jpg'), type: 'jpeg', quality: 78 });
+  }
   // The rate lab with the cross half gone
   {
     const x = await b.newPage({ viewport: { width: 1290, height: 1000 }, deviceScaleFactor: 1.5 });

@@ -201,6 +201,26 @@ const LABS = {
     newlife: Object.assign({ n: 247 }, bottles('PQRS', 'f.slide', ['testis', 'ovary', 'blast', 'stigma'], 'type.')),
     germs: Object.assign({ n: 248 }, bottles('PQRS', 'f.slide', ['entamoeba', 'malaria', 'ascaris', 'ringworm'], 'type.'))
   } },
+  body: { dir: 'body-lab', practicals: {
+    pulse: { n: 232, set: [{ at: 'rest', label: 'when.rest', list: [16, 17, 18, 19, 20], say: (w, v) => 4 * v + ' /min' }, range('back', 'ask.pulse.back', 'min', 4, 6, 1)] },
+    air: { n: 233, set: [{ at: 'out', label: 'ask.air.out', list: ['P', 'Q'], say: (w, v) => v }, { at: 'm', label: 'ask.air.milky', list: [6, 8, 10] }] },
+    breath: { n: 234, set: [] },
+    jar: Object.assign({ n: 235 }, bottles('PQR', 'f.jar', ['tight', 'hole', 'blocked'], 'type.')),
+    urine: { n: 236, set: [] },
+    ruler: { n: 237, set: [] },
+    eye: { n: 238, set: [range('f', 'ask.eye.times', '', 4.3, 4.9, 0.1)] },
+    skin: { n: 239, set: [] },
+    knee: Object.assign({ n: 240 }, bottles('PQRS', 'f.spot', ['thigh', 'cap', 'below', 'shin'], 'spot.'))
+  } },
+  growth: { dir: 'growth-lab', practicals: {
+    tip: { n: 225, set: [range('a', 'read.angle', '', 30, 54, 1)] },
+    down: Object.assign({ n: 226 }, bottles('PQR', 'f.dish', ['still', 'turn', 'cut'], 'type.')),
+    zones: { n: 227, set: [{ at: 'peak', label: 'ask.zones.peak', list: [3, 4, 5] }, range('total', 'ask.zones.total', 'mm', 12, 22, 1)] },
+    crawl: { n: 228, set: [] },
+    touch: { n: 229, set: [range('v', 'ask.touch.speed', 'mm/s', 20, 30, 1)] },
+    side: { n: 230, set: [range('r', 'ask.side.rate', 'mm/d', 3.5, 5.5, 0.5)] },
+    warm: { n: 231, set: [range('f', 'ask.warm.times', '', 1.6, 2.4, 0.1)] }
+  } },
   crystals: { dir: 'crystals-lab', practicals: {
     way: { n: 136, set: [] },
     excess: { n: 137, set: [{ at: 'c', label: 'H₂SO₄', unit: 'mol/L', list: [0.4, 0.55, 0.7, 0.8] }, range('y', 'ans.yield', '%', 60, 88, 1)] },
@@ -228,6 +248,13 @@ const LABS = {
     tissue: { n: 155, set: [{ at: 'boiled', label: 'ask.tissue.boiled', list: ['liver', 'muscle', 'potato', 'leaf'], text: 'tissue.' }] },
     discs: { n: 156, set: [{ at: 'x', label: 'ask.discs.x', list: [3, 5, 7, 9, 11], say: (w, v) => w.count.replace('{n}', v) }] },
     wash: { n: 157, set: [{ at: 'bio', label: 'f.box', list: ['A', 'B'], say: (w, v) => w.box.replace('{u}', v) }, range('best', 'ask.wash.best', '°C', 40, 60, 10)] }
+  } },
+  equilibrium: { dir: 'equilibrium-lab', practicals: {
+    iron: Object.assign({ n: 158 }, bottles('ABCD', 'f.add', ['iron', 'thio', 'alkali', 'water'], 'type.')),
+    cobalt: { n: 159, set: [{ at: 'acid', label: 'ask.cobalt.acid', list: ['A', 'B'], say: (w, v) => w.bottle.replace('{u}', v) }, range('x', 'ask.cobalt.x', '°C', 14, 44, 1)] },
+    common: Object.assign({ n: 160 }, bottles('PQR', 'f.solid', ['ethanoate', 'ammonium', 'salt'], 'type.')),
+    ester: { n: 161, set: [range('k', 'ask.ester.k', '', 2.4, 5, 0.1)] },
+    reverse: { n: 162, set: [] }
   } }
 };
 // What one lab needs to open a code: the same list without the words for the teacher

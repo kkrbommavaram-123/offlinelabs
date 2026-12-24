@@ -95,7 +95,7 @@
         return [{ id: 'fe', value: all * h.pc / 100, unit: 'mol/L', digits: 4, tol: [1.5, 4], from }, { id: 'left', value: h.pc, unit: '%', digits: 1, tol: [1.5, 4], from: v => from(v) / all * 100 }];
       },
       slips: v => [['fe', 0.015 * v[0] / V, 'slipSix'], ['fe', 0.015 * v[0] / V / 6, 'slipSix'], ['fe', 5 * 0.015 * v[0] / V, 'slipSix']],
-      guess: () => 7 / M.vitriol / FLASK * V / (6 * 0.015)
+      guess: () => 0.101 * V / (6 * 0.015)   // the question gives the concentration, rounded
     }
   };
 

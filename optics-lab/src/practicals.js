@@ -89,7 +89,41 @@
   }
   const agrees = (got, list, share) => { const own = list.filter(v => v > 0); return got >= Math.min(...own) * (1 - share) && got <= Math.max(...own) * (1 + share); };
 
-  const api = { PRACTICALS, bench, board, check, uv, fromZero, agrees };
+  // ---------- the student's own line ----------
+  // What the student's rings say, in the form that from() takes
+  function drawn(L) { const m = L.length > 1 ? (L[1].y - L[0].y) / (L[1].x - L[0].x) : 0; return { m, c: L[0].y - m * L[0].x }; }
+  const points = (id, rows, s) => rows.map((o, n) => PRACTICALS[id].point(o.r, s, n));
+  // The best line through the readings of one stage. For the prism it touches the lowest point of the curve.
+  function bestLine(id, rows, s) {
+    const p = PRACTICALS[id], q = points(id, rows, s), mean = q.reduce((a, w) => a + w.y, 0) / q.length;
+    return p.zero ? K.fitZero(q) : (p.line === 'slope' && K.fit(q)) || { m: 0, c: p.curve ? Math.min(...q.map(w => w.y)) : mean };
+  }
+  /* Where the rings start: so far from every possible answer that a line nobody has moved is never taken for one that was laid. */
+  function start(id, rows, h, s) {
+    const a = PRACTICALS[id].range(points(id, rows, s)), at = (x, y) => ({ x: a.x0 + (a.x - a.x0) * x, y: a.y0 + (a.y - a.y0) * y });
+    return { focal: [at(0.5, 0.96)], prism: [at(0.5, 0)], slab: [at(0.2, 0.9), at(0.8, 0.1)] }[id] || [at(0.2, 0.1), at(0.8, 0.9)];
+  }
+  /* Does the student's line for one stage lie away from the readings? A sloping line may be at most 8% of the height of the graph from the best one, at the first and
+     the last point. A level line may lie anywhere between the lowest and the highest point, or 8% from their mean. The line under the curve of the prism may be 1° off.
+     The answer that the line gives must also be at least "fair", beside the best line's answer or the true one.
+     A line within 2% of that height is always close enough (FINE): a finger on a small phone hardly lays it better.
+     One reading may be a slip that the student rightly passed by, so a line close to the best one through the others is close enough. Its answer still counts beside the true one
+     or the one through all the readings: no point is left out to make a wrong line right. */
+  const FINE = 0.02, CLOSE = 0.08, LEAST = 3;
+  function away(id, rows, h, rings, s) {
+    const p = PRACTICALS[id], L = drawn(rings), a = p.range(points(id, rows, s)), whole = bestLine(id, rows, s);
+    const off = list => {
+      const pts = points(id, list, s), b = bestLine(id, list, s), xs = pts.map(q => q.x), ys = pts.map(q => q.y);
+      if (p.curve) return !(Math.abs(L.c - b.c) <= 1);
+      const q = p.answers(h)[s], says = l => q.from(Array(s).concat(l)), far = [q.value, says(whole)].every(v => !(Math.abs(says(L) / v - 1) <= 0.1));
+      if (p.line === 'level') return far || !((L.c >= Math.min(...ys) && L.c <= Math.max(...ys)) || Math.abs(L.c - b.c) <= CLOSE * (a.y - a.y0));
+      const gaps = [Math.min(...xs), Math.max(...xs)].map(x => Math.abs(L.c + L.m * x - b.c - b.m * x));
+      return !(Math.max(...gaps) <= (far ? FINE : CLOSE) * (a.y - a.y0));
+    };
+    return off(rows) && !(rows.length > LEAST && rows.some(o => !off(rows.filter(q => q !== o))));
+  }
+
+  const api = { PRACTICALS, drawn, bestLine, start, away, LEAST, bench, board, check, uv, fromZero, agrees };
   root.OpticsPracticals = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -90,18 +90,35 @@
      a: the axes of the graph */
   const start = (id, a) => (PRACTICALS[id].graph === 'map' ? [{ x: 0, y: 1.5 }] : [{ x: a.x * 0.75, y: a.y * 0.1 }, { x: a.x * 0.95, y: a.y * 0.25 }].slice(0, PRACTICALS[id].lines || 1));
 
+  /* Which of the student's rings lie away from the readings? None when the drawing is close enough. A line may be at most 8% of the height of the graph from the best one, at the first and
+     the last point, and so may the ring on top of the field line. The answer from the drawing must also be at least fair, beside the true one or the one
+     from the best line. A drawing within 2% of the height is always close enough: a finger hardly lays it better. */
+  const CLOSE = 0.08, FINE = 0.02;
+  function away(id, h, rows, rings) {
+    const p = PRACTICALS[id], a = p.range(rows, h), L = drawn(id, rings), b = best(id, rows, h);
+    const gap = (m, w, line) => { const xs = points(id, rows, h, line).map(q => q.x); return Math.max(...[Math.min(...xs), Math.max(...xs)].map(x => Math.abs((m - w) * x))); };
+    const gaps = p.graph === 'map' ? [Math.abs(L.y - b.y)] : [gap(L.m, b.m, 0), ...(p.lines ? [gap(L.m2, b.m2, 1)] : [])];
+    const far = l => p.answers(h).some(q => q.from && [q.value, q.from(b, h)].every(v => !(Math.abs(q.from(l, h) / v - 1) <= p.tol[1] / 100)));
+    // With two lines, each is tried beside the best other one, then both together
+    const each = p.lines ? [far({ ...b, m: L.m }), far({ ...b, m2: L.m2 })] : [far(L)], both = !each.includes(true) && far(L);
+    return gaps.flatMap((g, i) => (g <= (each[i] || both ? FINE : CLOSE) * (a.y - a.y0) ? [] : [i]));
+  }
+
   /* The mark. result: the answers by id. wrote: the readings that are not what the scale showed, as [row, column]. math: the answers that
      follow neither from the student's drawing nor from the best one. wrong: the answers that were chosen wrongly. bare: the balls that are named
-     rightly, but that no row proves. A right answer is "good" only when all four lists are empty. */
+     rightly, but that no row proves. off: the rings that do not lie close to the readings. A right answer is "good" only when all five
+     lists are empty. */
   function mark(id, h, rows, rings, result) {
     const p = PRACTICALS[id], list = p.answers(h), wrong = list.filter(a => a.list && result[a.id] !== a.value).map(a => a.id), num = list.filter(a => !a.list), errors = list.map(a => (a.list ? null : (result[a.id] / a.value - 1) * 100)), worst = Math.max(0, ...errors.map(Math.abs));
     if (id === 'charge') {
       const wrote = rows.flatMap((o, i) => (o.r[0] === o.truth[0] ? [] : [[i, 0]])), bare = list.filter(a => a.value === result[a.id] && !proved(rows, a.id, a.value)).map(a => a.id);
-      return { errors, wrote, math: [], wrong, bare, level: wrong.length ? 'poor' : wrote.length || bare.length ? 'fair' : 'good' };
+      return { errors, wrote, math: [], wrong, bare, off: [], level: wrong.length ? 'poor' : wrote.length || bare.length ? 'fair' : 'good' };
     }
     const from = [drawn(id, rings), best(id, rows, h)], wrote = rows.flatMap((o, i) => o.r.map((v, n) => [i, n])).filter(([i, n]) => Math.abs(id === 'map' ? rows[i].r[n] : rows[i].r[n] - rows[i].truth[n]) > p.read);
     const close = (a, v) => v > 0 && Math.abs(result[a.id] - v) <= 0.03 * v + 0.5 * 10 ** -a.digits, math = num.filter(a => !from.some(L => close(a, a.from(L, h))) && !(a.own && close(a, a.own(result, h)))).map(a => a.id);
-    return { errors, wrote, math, wrong, bare: [], level: wrong.length || worst > p.tol[1] ? 'poor' : worst > p.tol[0] || wrote.length || math.length ? 'fair' : 'good' };
+    // A line that rightly passes a misread point by is no mistake: the point is named, and the line may fit the other readings.
+    const rest = p.point ? rows.filter((o, i) => !wrote.some(w => w[0] === i)) : [], still = rest.length ? away(id, h, rest, rings) : null, off = away(id, h, rows, rings).filter(i => !still || still.includes(i));
+    return { errors, wrote, math, wrong, bare: [], off, level: wrong.length || worst > p.tol[1] ? 'poor' : worst > p.tol[0] || wrote.length || math.length || off.length ? 'fair' : 'good' };
   }
   // Only a leaf that rises proves a charge. A leaf that falls for both charges of the electroscope proves that there is none.
   function proved(rows, ball, value) { const saw = known => rows.filter(o => o.x === ball && o.known === known && o.r[0] === o.truth[0]).map(o => o.r[0]); return value === 'none' ? saw('pos').includes('falls') && saw('neg').includes('falls') : saw(value).includes('rises'); }
@@ -120,7 +137,7 @@
   const NEAR = { rule: 0.11, newton: 0.11, volt: 0.0051, hertz: 0.6, angle: 1.1 };
   const check = (id, h, read) => (!(read >= 0) ? 'chkEmpty' : Math.abs(read - setupValue(id, h)) <= NEAR[PRACTICALS[id].cfg] + 1e-9 ? null : 'chkScale');
 
-  const api = { PRACTICALS, AMPS, PULLS, SPEEDS, VOLTS, BALLS, SAYS, CHARGES, KNOWN, LEAST, bench, shown, truth, saw, points, dots, top, best, drawn, start, mark, proved, missing, unready, setupValue, check };
+  const api = { PRACTICALS, AMPS, PULLS, SPEEDS, VOLTS, BALLS, SAYS, CHARGES, KNOWN, LEAST, bench, shown, truth, saw, points, dots, top, best, drawn, start, away, mark, proved, missing, unready, setupValue, check };
   root.MagnetPracticals = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

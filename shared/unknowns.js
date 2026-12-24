@@ -89,6 +89,12 @@ const LABS = {
     warm: { n: 66, set: [range('air', 'propAir', 'cm', 12, 15.5, 0.1), { at: 'ask', label: 'propTemp', unit: '°C', list: [12, 28, 42, 58, 72] }] },
     density: { n: 67, set: [{ at: 'metal', label: 'propMetal', list: ['lead', 'copper', 'brass', 'iron', 'aluminium'], text: 'b.' }] }
   } },
+  pressure: { dir: 'pressure-lab', practicals: {
+    depth: { n: 205, set: [range('rho', 'ans.rho', '', 800, 1250, 5)] },
+    utube: { n: 206, set: [range('rd', 'ans.rd', '', 0.78, 0.94, 0.01)] },
+    hare: { n: 207, set: [range('rd', 'ans.rd', '', 1.05, 1.3, 0.01)] },
+    pipe: { n: 208, set: [range('thin', 'lbl.pipe', '', 7, 9, 0.1)] }
+  } },
   plants: { dir: 'plants-lab', practicals: {
     light: { n: 47, set: [range('cap', 'ans.cap', 'mm³', 7, 13, 0.1)] },
     // damp air, still air, wind: the amount of water decides which
@@ -117,6 +123,34 @@ const LABS = {
     frequency: { n: 64, set: [{ at: 'group', label: 'pattern.groups', list: ['A', 'B', 'C', 'D'], text: 'who.' }] },
     shade: { n: 65, set: [range('half', 'ans.half', 'klx', 36, 52, 1)] }
   } },
+  photo: { dir: 'photo-lab', practicals: {   // the range of physics ends at 211, so these take numbers that were left free below 128
+    leaf: Object.assign({ n: 122 }, bottles('PQR', 'ans.plate', ['magnesium', 'zinc', 'copper', 'gold'], 'mat.')),
+    stop: { n: 123, set: [range('f0', 'ans.f0', '', 3.4, 4.7, 0.05)] },
+    bright: { n: 124, set: [range('D', 'ans.D', '', 22, 58, 1)] }
+  } },
+  density: { dir: 'density-lab', practicals: {   // the range of physics is full, so these take numbers that were left free below 128
+    liquid: { n: 89, set: [range('rho', 'ans.rho', '', 0.79, 1.26, 0.01)] },
+    solid: { n: 113, set: [range('rho', 'ans.dens', '', 0.5, 2.9, 0.05)] },
+    bars: { n: 121, set: [range('k', 'ans.k', '', 0.5, 0.8, 0.01)] }
+  } },
+  waves: { dir: 'waves-lab', practicals: {
+    pulse: { n: 189, set: [range('L', 'lbl.pulse', '', 250, 400, 1)] },
+    length: { n: 190, set: [range('mu', 'ans.mu', '', 0.6, 1, 0.01)] },
+    tension: { n: 191, set: [range('mu', 'ans.mu', '', 0.6, 1, 0.01)] },
+    mains: { n: 192, set: [range('hz', 'ans.hz', '', 47, 53, 0.1)] },
+    loops: { n: 193, set: [range('mu', 'ans.mu', '', 1, 2.4, 0.01)] },
+    ripple: { n: 194, set: [range('mag', 'lbl.ripple', '', 13, 20, 0.1)] },
+    bounce: { n: 195, set: [range('zero', 'lbl.bounce', '', 84, 96, 1)] },
+    shallow: { n: 196, set: [range('h2', 'propShallow', 'mm', 1.5, 3.5, 0.1)] },
+    gap: { n: 197, set: [range('f', 'do.ripple', 'Hz', 13, 17, 1)] },
+    echo: { n: 198, set: [range('ten', 'lbl.echo', '', 600, 800, 1)] }
+  } },
+  stretch: { dir: 'stretch-lab', practicals: {
+    wire: { n: 209, set: [range('Y', 'ans.Y', '', 100, 210, 5)] },
+    end: { n: 210, set: [range('stone', 'ans.stone', '', 120, 290, 5)] },
+    middle: { n: 211, set: [range('Y', 'ans.E', '', 9, 14, 0.1)] },
+    span: { n: 88, set: [range('far', 'ans.far', '', 60, 88, 1)] }   // the range of physics ends at 211, so this one takes a number that was left free below 128
+  } },
   forces: { dir: 'forces-lab', practicals: {
     lever: { n: 90, set: [range('X', 'ans.X', 'g', 70, 145, 1)] },
     card: { n: 91, set: [] },
@@ -124,6 +158,29 @@ const LABS = {
     block: { n: 93, set: [range('mu', 'ans.mu', '', 0.25, 0.55, 0.01), range('block', 'lbl.block', 'N', 1.5, 3, 0.1)] },
     slope: { n: 94, set: [range('W', 'ans.W', 'N', 3.5, 6.5, 0.1)] },
     beam: { n: 95, set: [range('box', 'ans.box', 'g', 18, 32, 0.5), range('one', 'ans.one', 'g', 4.5, 8, 0.1)] }
+  } },
+  motion: { dir: 'motion-lab', practicals: {
+    ramp: { n: 179, set: [range('slope', 'propSlope', '°', 1.4, 2.6, 0.02)] },
+    ticker: { n: 180, set: [range('a', 'ans.a', '', 0.5, 1.2, 0.02)] },
+    trolley: { n: 181, set: [range('M', 'ans.M', '', 0.6, 1.1, 0.01)] },
+    shot: { n: 182, set: [range('v', 'ans.v', '', 3.2, 4.6, 0.02)] },
+    double: { n: 183, set: [range('keep', 'ans.keep', '', 78, 92, 1)] },
+    drop: { n: 184, set: [range('d', 'lbl.drop', '', 1.8, 3, 0.02)] },
+    spring: { n: 185, set: [range('k', 'ans.k', '', 14, 28, 0.1)] },
+    tube: { n: 186, set: [range('rho', 'ans.rho', '', 0.8, 1.25, 0.01)] },
+    whirl: { n: 187, set: [range('bung', 'ans.bung', '', 16, 28, 0.1)] },
+    rule: { n: 188, set: [range('w', 'lbl.rule', '', 0.5, 0.8, 0.01)] }
+  } },
+  mirrors: { dir: 'mirrors-lab', practicals: {
+    plane: { n: 170, set: [range('d', 'propD', 'cm', 3.5, 7.5, 0.1)] },
+    half: { n: 171, set: [range('n', 'ans.n', '', 1.45, 1.62, 0.01)] },
+    depth: { n: 172, set: [range('n', 'ans.n', '', 1.48, 1.66, 0.01)] },
+    convex: { n: 173, set: [range('f', 'ans.fm', '', 10, 16, 0.1)] },
+    concave: { n: 174, set: [range('f', 'ans.fl', '', 16, 24, 0.1)] },
+    liquid: { n: 175, set: [range('n', 'ans.n', '', 1.33, 1.48, 0.01)] },
+    pool: { n: 176, set: [range('n', 'ans.n', '', 1.33, 1.48, 0.01)] },
+    pair: { n: 177, set: [range('f', 'ans.fx', '', 15, 28, 0.1), { at: 'pick', label: 'propLens', unit: 'cm', list: [10, 15, 20, 30, -60] }] },
+    slit: { n: 178, set: [range('nm', 'ans.nm', '', 510, 670, 1)] }
   } },
   callipers: { dir: 'callipers-lab', practicals: {
     rod: { n: 199, set: [range('D', 'ans.D', '', 1.8, 3.2, 0.01)] },
@@ -196,6 +253,10 @@ const LABS = {
     cup: Object.assign({ n: 217 }, bottles('PQR', 'f.cup', ['sugar', 'water', 'boiled'], 'type.')),
     stem: Object.assign({ n: 218 }, bottles('ABC', 'f.twig', ['whole', 'ring', 'wood'], 'twig.'))
   } },
+  environ: { dir: 'environ-lab', practicals: {
+    air: { n: 254, set: [{ at: 'field', label: 'open', list: ['P', 'Q'], say: (w, v) => v }] },
+    soil: Object.assign({ n: 255 }, bottles('PQR', 'f.sample', ['sand', 'loam', 'clay'], 'type.'))
+  } },
   mixtures: { dir: 'mixtures-lab', practicals: {
     tell: Object.assign({ n: 128 }, bottles('ABCD', 'ansSample', ['salt', 'sugar', 'alum', 'starch', 'milk', 'eggWhite', 'soil', 'chalk', 'sand'], 'x.')),
     split: { n: 129, set: [] },
@@ -213,6 +274,13 @@ const LABS = {
     seeds: Object.assign({ n: 222 }, bottles('PQR', 'f.flask', ['live', 'bare', 'dead'], 'type.')),
     heat: Object.assign({ n: 223 }, bottles('PQR', 'f.flask', ['alive', 'boiled', 'mould'], 'type.')),
     yeast: { n: 224, set: [range('best', 'ask.yeast.best', '°C', 35, 42, 1)] }
+  } },
+  traits: { dir: 'traits-lab', practicals: {
+    peas: { n: 249, set: [{ at: 'P', label: 'ask.peas.P', list: ['YY', 'Yy'], say: (w, v) => v }, { at: 'Q', label: 'ask.peas.Q', list: ['YY', 'Yy'], say: (w, v) => v }] },
+    two: { n: 250, set: [{ at: 'first', label: 'f.from', list: ['same', 'other'], text: 'first.' }] },
+    family: { n: 251, set: [{ at: 'way', label: 'ask.family.way', list: ['dominant', 'recessive', 'xlinked'], text: 'a.' }] },
+    heights: { n: 252, set: [] },
+    kinds: { n: 253, set: [] }
   } },
   slides: { dir: 'slides-lab', practicals: {
     tissue: Object.assign({ n: 241 }, bottles('PQR', 'f.slide', ['par', 'col', 'scl'], 'type.')),

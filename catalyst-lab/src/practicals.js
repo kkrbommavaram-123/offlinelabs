@@ -27,7 +27,7 @@
       bench: (h, w) => ({ kind: 'blue', v: w.v === 'X' ? K.BLUE.most : w.v, c: w.v === 'X' ? h.c : K.BLUE.stock, t: h.t }),
       ask: h => [['c', 'mol/L', h.c, 3, part(0.1)], ['twice', ['double', 'equal', 'half'], 'double'], ['job', ['eats', 'dyes', 'heats'], 'eats']],
       own: (h, rows) => { const m = slope(points('iodide', rows)); return { c: K.BLUE.stock * per(last(rows, { v: 'X' })) / m / K.BLUE.most }; },
-      proof(q, h, rows) { if (q === 'job') return null; const n = VOL.filter(v => has(rows, { v })); if (q === 'twice') return pair(n) ? null : { k: 'help.pair' }; return !has(rows, { v: 'X' }) ? { k: 'help.x' } : n.length < 3 ? { k: 'help.three' } : null; },
+      proof(q, h, rows) { if (q === 'job') return null; const n = VOL.filter(v => has(rows, { v })); if (q === 'twice') return enough(n) ? null : { k: 'help.pair', a: 10, b: 20 }; return !has(rows, { v: 'X' }) ? { k: 'help.x' } : n.length < 3 ? { k: 'help.three' } : null; },
       slips(h, rows, o) { const v = o.c * K.BLUE.most / K.BLUE.stock; return [['c', K.BLUE.stock * K.BLUE.most / v, 'slip.upside', 0.03], ['c', v, 'slip.volume', 0.04 * v], ['c', K.BLUE.stock * v / K.BLUE.total, 'slip.fifty', 0.0012]]; }
     },
     iodate: {
@@ -35,7 +35,7 @@
       bench: (h, w) => ({ kind: 'flash', v: w.v, f: h.f }),
       ask: h => [['v', 'mL', K.FLASH * h.f / h.want, 1, part(0.1)], ['halfas', ['doubled', 'halved', 'level'], 'doubled'], ['sudden', ['gone', 'late', 'warm'], 'gone']],
       own: (h, rows) => ({ v: per(h.want) / slope(points('iodate', rows)) }),
-      proof(q, h, rows) { if (q === 'sudden') return null; const n = IODATE.filter(v => has(rows, { v })); if (q === 'halfas') return pair(n) ? null : { k: 'help.pair' }; return n.length < 3 ? { k: 'help.three' } : null; },
+      proof(q, h, rows) { if (q === 'sudden') return null; const n = IODATE.filter(v => has(rows, { v })); if (q === 'halfas') return enough(n) ? null : { k: 'help.pair', a: 10, b: 20 }; return n.length < 3 ? { k: 'help.three' } : null; },
       slips: (h, rows, o) => [['v', per(h.want), 'slip.height', 0.5], ['v', h.want, 'slip.time', 0.5]]
     },
     powder: {
@@ -75,7 +75,7 @@
       bench: (h, w) => ({ kind: 'discs', a: h.a, n0: w.n === 'X' ? h.x : w.n }),
       ask: h => [['x', '', h.x, 0, abs(0.4)], ['per', 'cm³', h.a, 1, part(0.1)], ['twice', ['twofold', 'samegas', 'halfgas'], 'twofold'], ['limit', ['short', 'spent', 'block'], 'short']],
       own(h, rows) { const a = slope(points('discs', rows)); return { per: a, x: Math.round(last(rows, { n: 'X' }) / a) }; },
-      proof(q, h, rows) { if (q === 'limit') return null; const n = DISCS.filter(v => has(rows, { n: v })); if (q === 'twice') return pair(n) ? null : { k: 'help.pair' }; return q === 'x' && !has(rows, { n: 'X' }) ? { k: 'help.x' } : n.length < 3 ? { k: 'help.three' } : null; },
+      proof(q, h, rows) { if (q === 'limit') return null; const n = DISCS.filter(v => has(rows, { n: v })); if (q === 'twice') return enough(n) ? null : { k: 'help.pair', a: 4, b: 8 }; return q === 'x' && !has(rows, { n: 'X' }) ? { k: 'help.x' } : n.length < 3 ? { k: 'help.three' } : null; },
       slips: (h, rows, o) => [['x', last(rows, { n: 'X' }), 'slip.count', 0.3], ['per', 1 / o.per, 'slip.disc', 0.06]]
     },
     wash: {
@@ -90,8 +90,8 @@
       slips: h => [['best', 80, 'slip.hottest', 0.5]]
     }
   };
-  // Two amounts, one twice the other
-  const pair = list => list.some(v => list.includes(2 * v));
+  // Two amounts, one twice the other, or three points on a line through zero, show what happens with twice as much
+  const enough = list => list.length > 2 || list.some(v => list.includes(2 * v));
   // The fresh tissue with the most catalase in each gram
   const top = h => K.TISSUES.filter(u => u !== h.boiled).reduce((a, u) => (h[u] > h[a] ? u : a));
   // The points of the graph: [x, y], from small to large

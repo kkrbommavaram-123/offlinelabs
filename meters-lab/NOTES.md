@@ -29,7 +29,7 @@ They were chosen from the CBSE Class 12 physics list 2026-27, Cambridge IGCSE, W
 
 - Parts have typical values that we chose; nothing was measured on real parts. They are constants in `src/kernel.js` and `src/practicals.js`.
 - The label of the galvanometer in "voltmeter" gives a figure of merit that is a few per cent wrong on purpose, so that calibration has a point.
-- The bands for good and fair work are our choice. Work is only called good when at most one reading is wrong and the answers follow from the student's own line or table (`mark` in `src/practicals.js`).
+- The bands for good and fair work are our choice. Work is only called good when at most one reading is wrong and the answers follow from the student's own line or table (`mark` in `src/practicals.js`). The line itself must also lie close to the readings: at most 8% of the height of the graph from the best one at the first and the last point, with an answer that is at least "fair". A line within 2% of that height is always close enough, because a finger on a small phone hardly lays it better. In the bridge practical, whose answers come from the table, the slope must be within 10% of 1. `start()` puts the rings far from every possible answer. When the line passes one reading by, its answer is still compared with the true one or the one through all the readings, so no point can be left out to make a wrong line right.
 - Half deflection accepts G = S, and the shunt accepts I₀G ÷ I. Both are common approximations, at most about 3.5% away from the exact values.
 - The cup temperature may be estimated between two rows, so the nearest row is accepted when it lies within 6%.
 - The knob of the supply stops at 0.9 of the wanted range, so that no needle leaves its scale.

@@ -28,9 +28,11 @@ test('catalase: boiling stops it, and the gas is oxygen', () => {
   const b = { kind: 'foam', per: 70, g: 0.5, see: 'foam', n: 1 }; assert.strictEqual(K.reading(b), 35); assert.strictEqual(K.reading({ ...b, boiled: true }), 0); assert.strictEqual(K.reading({ ...b, see: 'splint' }), 'flares'); assert.strictEqual(K.reading({ ...b, see: 'splint', boiled: true }), 'glows');
   assert.strictEqual(K.reading({ kind: 'discs', a: 2, n0: 6, n: 1 }), 12); assert.strictEqual(K.reading({ kind: 'discs', a: 2, n0: 6, boiled: true, n: 1 }), 0);
 });
-test('washing: the enzyme has a best temperature, soap alone has none', () => {
+test('washing: the enzyme has a best temperature, soap alone is best at 50 °C; no powder has no mass', () => {
   for (const best of [40, 50, 60]) { const s = t => K.shade({ t, bio: true, best }), list = [20, 30, 40, 50, 60, 70, 80]; assert.strictEqual(list.reduce((a, t) => (s(t) < s(a) ? t : a)), best); near(s(best + 30 > 80 ? 80 : best + 30), K.shade({ t: best + 30 > 80 ? 80 : best + 30 }), 0.05, "destroyed by heat"); }
-  for (let t = 20; t < 80; t += 10) assert.ok(K.shade({ t }) > K.shade({ t: t + 10 }));
+  // Warm water helps the soap a little. Above 50 °C it cooks the egg, so hotter is no better.
+  for (let t = 20; t < 80; t += 10) assert.ok(t < 50 ? K.shade({ t }) > K.shade({ t: t + 10 }) : K.shade({ t }) < K.shade({ t: t + 10 }), t);
+  assert.strictEqual(K.shown({ kind: 'gas', see: 'mass', k: 0, empty: true, n: 1 }), 0); assert.strictEqual(K.shown({ kind: 'gas', see: 'mass', k: 0, n: 1 }), 0.5);   // no powder, nothing to weigh
 });
 test('every instrument starts where it should', () => {
   for (const b of [{ kind: 'gas', see: 'hour', top: 80, k: 0.03 }, { kind: 'foam', see: 'foam', per: 10, g: 5 }, { kind: 'discs', a: 2, n0: 6 }]) assert.strictEqual(K.shown({ ...b, n: 0 }, 0), 0); assert.strictEqual(K.shown({ kind: 'wash', t: 50, bio: true, best: 50, n: 0 }, 0), 10);

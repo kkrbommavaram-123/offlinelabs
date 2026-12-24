@@ -46,6 +46,14 @@ const icon = (r, s) => fs.readFileSync(path.join(__dirname, 'icon.svg'), 'utf8')
   await o.addStyleTag({ content: '.topbar{visibility:hidden}' });
   await o.waitForTimeout(1500);
   await o.locator('.bench-wrapper').screenshot({ path: path.join(src, 'img', 'optics.jpg'), type: 'jpeg', quality: 78 });
+  // Mirrors, blocks and lenses: a ray that leaves a half-round block, and the part of it that is reflected
+  {
+    const q = await b.newPage({ viewport: { width: 1290, height: 1000 }, deviceScaleFactor: 1.5 });
+    await q.goto(pathToFileURL(path.join(root, 'mirrors-lab', 'dist', 'mirrors-lab.html')).href + '#try-half');
+    await q.addStyleTag({ content: '.topbar,.toast{visibility:hidden}' });
+    await q.waitForTimeout(500);
+    await q.locator('.bench-wrapper').screenshot({ path: path.join(src, 'img', 'mirrors.jpg'), type: 'jpeg', quality: 78 });
+  }
   // The microscope on dividing cells in an onion root tip
   const m = await b.newPage({ viewport: { width: 1290, height: 1000 }, deviceScaleFactor: 1.5 });
   await m.goto(pathToFileURL(path.join(root, 'microscope-lab', 'dist', 'microscope-lab.html')).href + '#slide-root');
@@ -64,6 +72,17 @@ const icon = (r, s) => fs.readFileSync(path.join(__dirname, 'icon.svg'), 'utf8')
   await w.addStyleTag({ content: '.topbar,.shot-flag{visibility:hidden}.watch .btn{opacity:1!important}' });
   await w.waitForTimeout(300);
   await w.locator('.bench-wrapper').screenshot({ path: path.join(src, 'img', 'pendulum.jpg'), type: 'jpeg', quality: 78 });
+  // Motion and oscillation: a ball on its way down the slope, with its place at every half second
+  {
+    const q = await b.newPage({ viewport: { width: 1290, height: 1000 }, deviceScaleFactor: 1.5 });
+    await q.goto(pathToFileURL(path.join(root, 'motion-lab', 'dist', 'motion-lab.html')).href + '#try-ramp');
+    await q.addStyleTag({ content: '.topbar,.toast{visibility:hidden}' });
+    await q.click('#btnGo');
+    await q.waitForTimeout(3000);
+    await q.click('#btnPause');
+    await q.waitForTimeout(300);
+    await q.locator('.bench-wrapper').screenshot({ path: path.join(src, 'img', 'motion.jpg'), type: 'jpeg', quality: 78 });
+  }
   // Vernier callipers closed on a glass marble
   {
     const q = await b.newPage({ viewport: { width: 1290, height: 1000 }, deviceScaleFactor: 1.5 });
@@ -224,6 +243,24 @@ const icon = (r, s) => fs.readFileSync(path.join(__dirname, 'icon.svg'), 'utf8')
     await q.waitForTimeout(300);
     await q.locator('.bench-wrapper').screenshot({ path: path.join(src, 'img', 'quadrat.jpg'), type: 'jpeg', quality: 78 });
   }
+  // Measuring the environment: the dry and the wet thermometer
+  {
+    const v = await b.newPage({ viewport: { width: 1290, height: 1000 }, deviceScaleFactor: 1.5 });
+    await v.goto(pathToFileURL(path.join(root, 'environ-lab', 'dist', 'environ-lab.html')).href);
+    await v.evaluate(() => { const f = environ.state.free; f.kind = 'air'; f.n = 1; }); await v.dispatchEvent('#langSelect', 'change');
+    await v.addStyleTag({ content: '.topbar,.toast{visibility:hidden}' });
+    await v.waitForTimeout(300);
+    await v.locator('.bench-wrapper').screenshot({ path: path.join(src, 'img', 'environ.jpg'), type: 'jpeg', quality: 78 });
+  }
+  // Variation and inheritance: two pink snapdragons and their children
+  {
+    const g = await b.newPage({ viewport: { width: 1290, height: 1000 }, deviceScaleFactor: 1.5 });
+    await g.goto(pathToFileURL(path.join(root, 'traits-lab', 'dist', 'traits-lab.html')).href);
+    await g.evaluate(() => { const f = traits.state.free; Object.assign(f.w.cross, { trait: 'flower', a: 'RW', b: 'RW' }); f.seed = 77; f.n = 1; }); await g.dispatchEvent('#langSelect', 'change');
+    await g.addStyleTag({ content: '.topbar,.toast{visibility:hidden}' });
+    await g.waitForTimeout(300);
+    await g.locator('.bench-wrapper').screenshot({ path: path.join(src, 'img', 'traits.jpg'), type: 'jpeg', quality: 78 });
+  }
   // Springs and fluids: a load on two springs, one below the other
   {
     const f = await b.newPage({ viewport: { width: 1290, height: 1000 }, deviceScaleFactor: 1.5 });
@@ -232,6 +269,46 @@ const icon = (r, s) => fs.readFileSync(path.join(__dirname, 'icon.svg'), 'utf8')
     await f.addStyleTag({ content: '.topbar,.toast{visibility:hidden}' });
     await f.waitForTimeout(300);
     await f.locator('.bench-wrapper').screenshot({ path: path.join(src, 'img', 'fluids.jpg'), type: 'jpeg', quality: 78 });
+  }
+  // Photoelectric effect: an ultraviolet lamp on a zinc plate, and the leaf on its way down
+  {
+    const q = await b.newPage({ viewport: { width: 1290, height: 1000 }, deviceScaleFactor: 1.5 });
+    await q.goto(pathToFileURL(path.join(root, 'photo-lab', 'dist', 'photo-lab.html')).href + '#try-leaf');
+    await q.addStyleTag({ content: '.topbar,.toast{visibility:hidden}' });
+    await q.locator('#live .bob-btn').nth(4).click();
+    await q.click('#btnGo');
+    await q.waitForFunction(() => window.photo.state.set.q < 0.75);
+    await q.locator('.bench-wrapper').screenshot({ path: path.join(src, 'img', 'photo.jpg'), type: 'jpeg', quality: 78 });
+  }
+  // Density: a measuring cylinder with 65 mL of cooking oil on the balance
+  {
+    const q = await b.newPage({ viewport: { width: 1290, height: 1000 }, deviceScaleFactor: 1.5 });
+    await q.goto(pathToFileURL(path.join(root, 'density-lab', 'dist', 'density-lab.html')).href + '#try-liquid');
+    await q.addStyleTag({ content: '.topbar,.toast{visibility:hidden}' });
+    await q.selectOption('#selMat', 'oil');
+    await q.locator('#in-V').evaluate(e => { e.value = 65; e.dispatchEvent(new Event('input')); });
+    await q.waitForTimeout(300);
+    await q.locator('.bench-wrapper').screenshot({ path: path.join(src, 'img', 'density.jpg'), type: 'jpeg', quality: 78 });
+  }
+  // Stretching and bending: a metre rule on two knife edges, with a load in the middle
+  {
+    const q = await b.newPage({ viewport: { width: 1290, height: 1000 }, deviceScaleFactor: 1.5 });
+    await q.goto(pathToFileURL(path.join(root, 'stretch-lab', 'dist', 'stretch-lab.html')).href + '#try-middle');
+    await q.addStyleTag({ content: '.topbar,.toast{visibility:hidden}' });
+    await q.locator('#inSet').evaluate(e => { e.value = 600; e.dispatchEvent(new Event('input')); });
+    await q.click('#btnGo');
+    await q.waitForFunction(() => stretch.state.set.phase === 'done');
+    await q.locator('.bench-wrapper').screenshot({ path: path.join(src, 'img', 'stretch.jpg'), type: 'jpeg', quality: 78 });
+  }
+  // Liquid pressure: water runs through a pipe with a narrow part
+  {
+    const q = await b.newPage({ viewport: { width: 1290, height: 1000 }, deviceScaleFactor: 1.5 });
+    await q.goto(pathToFileURL(path.join(root, 'pressure-lab', 'dist', 'pressure-lab.html')).href + '#try-pipe');
+    await q.evaluate(() => { pressure.state.set.to = 90; pressure.state.set.look = 2; });
+    await q.addStyleTag({ content: '.topbar,.toast{visibility:hidden}' });
+    await q.click('#btnGo');
+    await q.waitForFunction(() => pressure.state.set.t > 4);
+    await q.locator('.bench-wrapper').screenshot({ path: path.join(src, 'img', 'pressure.jpg'), type: 'jpeg', quality: 78 });
   }
   // Forces: a metre rule with 200 g on the left, level with 100 g twice as far from the pivot
   {
@@ -361,6 +438,15 @@ const icon = (r, s) => fs.readFileSync(path.join(__dirname, 'icon.svg'), 'utf8')
     await x.locator('#bench').screenshot({ path: path.join(src, 'img', 'growth.jpg'), type: 'jpeg', quality: 78 });
   }
 
+  // Strings and waves: ripples turning at the edge of the shallow part
+  {
+    const q = await b.newPage({ viewport: { width: 1290, height: 1000 }, deviceScaleFactor: 1.5 });
+    await q.goto(pathToFileURL(path.join(root, 'waves-lab', 'dist', 'waves-lab.html')).href + '#try-shallow');
+    await q.addStyleTag({ content: '.topbar,.toast{visibility:hidden}' });
+    await q.click('#btnGo');
+    await q.waitForTimeout(3000);
+    await q.locator('.bench-wrapper').screenshot({ path: path.join(src, 'img', 'waves.jpg'), type: 'jpeg', quality: 78 });
+  }
   // Share picture: the top of the home page
   const pub = path.join(__dirname, '..', 'public');
   const h = await b.newPage({ viewport: { width: 1200, height: 630 }, reducedMotion: 'reduce' });

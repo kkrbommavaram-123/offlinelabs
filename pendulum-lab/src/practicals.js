@@ -89,7 +89,40 @@
   }
   const agrees = (got, list, share) => { const own = list.filter(v => v > 0); return got >= Math.min(...own) * (1 - share) && got <= Math.max(...own) * (1 + share); };
 
-  const api = { PRACTICALS, fromZero, agrees, LOW, HIGH, stand, lengthOf, systemOf, massOf, watchOf, check, crossing };
+  // ---------- the student's own line ----------
+  // What the student's rings say, in the form that from() takes
+  function drawn(L) { const m = L.length > 1 ? (L[1].y - L[0].y) / (L[1].x - L[0].x) : 0; return { m, c: L[0].y - m * L[0].x }; }
+  /* The points on the graph, and the best line through them. d: the diameter that the student read, which start() and away() find
+     in h.d. The line of the damping practical is at half of the first A². */
+  function points(id, rows, d) { const p = PRACTICALS[id], q = rows.map(o => p.point(o.r, d, p.swings)); return p.curve ? q.sort((a, b) => a.x - b.x) : q; }
+  const bestLine = (id, pts) => (PRACTICALS[id].line === 'slope' ? K.fitZero(pts) : { m: 0, c: PRACTICALS[id].curve ? pts[0].y / 2 : pts.reduce((s, q) => s + q.y, 0) / pts.length });
+  /* Where the rings start: so far from every possible answer that a line nobody has moved is never taken for one that was laid. */
+  function start(id, rows, h) {
+    const p = PRACTICALS[id], a = p.range(points(id, rows, h.d)), at = (x, y) => ({ x: a.x0 + (a.x - a.x0) * x, y: a.y0 + (a.y - a.y0) * y });
+    return p.line === 'level' ? [at(0.5, 0.96)] : [at(0.2, 0.9), at(0.8, 0.1)];
+  }
+  /* Does the student's line lie away from the readings? A sloping line may be at most 8% of the height of the graph from the best one, at the first and
+     the last point. A level line may lie anywhere between the lowest and the highest point, or 8% from their mean. The line at half of the first A² may be
+     as far off as a fair answer.
+     The answer that the line gives must also be at least "fair", beside the best line's answer or the true one.
+     A line within 2% of that height is always close enough (FINE): a finger on a small phone hardly lays it better.
+     One reading may be a slip that the student rightly passed by, so a line close to the best one through the others is close enough. Its answer still counts beside the true one
+     or the one through all the readings: no point is left out to make a wrong line right. */
+  const FINE = 0.02, CLOSE = 0.08, LEAST = 3;
+  function away(id, rows, h, rings) {
+    const p = PRACTICALS[id], L = drawn(rings), all = points(id, rows, h.d), a = p.range(all);
+    if (p.curve) return !(Math.abs(L.c / bestLine(id, all).c - 1) <= p.tol[1] / 100);
+    const whole = bestLine(id, all), off = list => {
+      const pts = points(id, list, h.d), b = bestLine(id, pts), xs = pts.map(q => q.x), ys = pts.map(q => q.y);
+      const far = p.answers(h, list).some(q => [q.value, q.from(whole, all)].every(v => !(Math.abs(q.from(L, pts) / v - 1) <= p.tol[1] / 100)));
+      if (p.line === 'level') return far || !((L.c >= Math.min(...ys) && L.c <= Math.max(...ys)) || Math.abs(L.c - b.c) <= CLOSE * (a.y - a.y0));
+      const gaps = [Math.min(...xs), Math.max(...xs)].map(x => Math.abs(L.c + L.m * x - b.c - b.m * x));
+      return !(Math.max(...gaps) <= (far ? FINE : CLOSE) * (a.y - a.y0));
+    };
+    return off(rows) && !(rows.length > LEAST && rows.some(o => !off(rows.filter(q => q !== o))));
+  }
+
+  const api = { PRACTICALS, LEAST, points, bestLine, drawn, start, away, fromZero, agrees, LOW, HIGH, stand, lengthOf, systemOf, massOf, watchOf, check, crossing };
   root.PendulumPracticals = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

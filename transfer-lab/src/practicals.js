@@ -82,16 +82,34 @@
      a: the axes of the graph */
   const start = (id, a) => (PRACTICALS[id].graph === 'curve' ? [{ x: 3, y: a.y * 0.9 }] : [{ x: 0, y: 0 }, { x: a.x * 0.75, y: a.y * 0.12 }]);
 
+  /* Does the student's drawing lie away from the readings? A line may be at most 8% of the height of the graph from the best one, at the first and the last point.
+     The answer that the drawing gives must also be at least "fair", beside the best drawing's answer or the true one. For the ring on the curve that is all.
+     A line within 2% of that height is always close enough (FINE): a finger on a small phone hardly lays it better.
+     One reading may be a slip that the student rightly passed by, so a line close to the best one through the others is close enough. Its answer still counts beside the true one
+     or the one through all the readings: no point is left out to make a wrong line right. */
+  const FINE = 0.02, CLOSE = 0.08;
+  function away(id, h, rows, rings) {
+    const p = PRACTICALS[id], a = p.range(rows, h), L = drawn(id, rings), whole = best(id, rows, h);
+    const off = list => {
+      const b = best(id, list, h), far = p.answers(h).some(q => [q.value, q.from(whole, h, rows)].every(v => !(Math.abs(q.from(L, h, rows) / v - 1) <= p.tol[1] / 100)));
+      if (p.graph === 'curve') return far;
+      const xs = points(id, list, h).map(q => q.x), gaps = [Math.min(...xs), Math.max(...xs)].map(x => Math.abs((L.m - b.m) * x));
+      return !(Math.max(...gaps) <= (far ? FINE : CLOSE) * (a.y - a.y0));
+    };
+    return off(rows) && !(p.graph !== 'curve' && rows.length > LEAST && rows.some(o => !off(rows.filter(q => q !== o))));
+  }
   /* The mark. result: the answers by id. wrote: the readings that are not what the scale showed, as [row, column]. late: the rows of the can
      that was stopped too long after the mist changed. math: the answers that follow neither from the student's drawing nor from the best one.
-     A right answer is "good" only when all three lists are empty. */
+     off: the student's drawing does not lie close to the readings.
+     A right answer is "good" only when all three lists are empty and the drawing lies close. */
   const LATE = 0.9, edge = (o, h) => h.dew + (o.x === 'came' ? -K.EDGE : K.EDGE);
   function mark(id, h, rows, rings, result) {
     const p = PRACTICALS[id], from = [drawn(id, rings), best(id, rows, h)], errors = p.answers(h).map(a => (result[a.id] / a.value - 1) * 100), worst = Math.max(...errors.map(Math.abs));
     const wrote = rows.flatMap((o, i) => o.r.map((v, n) => [i, n])).filter(([i, n]) => Math.abs(rows[i].r[n] - rows[i].truth[n]) > p.read), late = id === 'dew' ? rows.map((o, i) => i).filter(i => Math.abs(rows[i].truth[0] - edge(rows[i], h)) > LATE) : [];
     const follows = (a, L) => { const v = a.from(L, h, rows); return v > 0 && Math.abs(result[a.id] - v) <= 0.03 * v + 0.5 * 10 ** -a.digits; };
     const math = p.answers(h).filter(a => !from.some(L => follows(a, L))).map(a => a.id);
-    return { errors, wrote, late, math, level: worst > p.tol[1] ? 'poor' : worst > p.tol[0] || wrote.length || late.length || math.length ? 'fair' : 'good' };
+    const off = away(id, h, rows, rings);
+    return { errors, wrote, late, math, off, level: worst > p.tol[1] ? 'poor' : worst > p.tol[0] || wrote.length || late.length || math.length || off ? 'fair' : 'good' };
   }
 
   // Can the graph be drawn? Null when it can, otherwise the key of what is missing.
@@ -108,7 +126,7 @@
   const NEAR = { amps: 0.06, thermo: 0.21, rule: 0.11, volt: 0.06 }, FIX = { amps: 'chkScale', thermo: 'chkThermo', rule: 'chkScale', volt: 'chkScale' };
   const check = (id, h, read) => { const f = PRACTICALS[id].cfg; return !(read >= 0) ? 'chkEmpty' : Math.abs(read - setupValue(id, h)) <= NEAR[f] + 1e-9 ? null : FIX[f]; };
 
-  const api = { PRACTICALS, MINUTES, AMPS, ICES, STEAMS, RODS, HOTS, VOLTS, LEAST, bench, masses, shown, truth, points, best, drawn, start, mark, missing, unready, setupValue, check };
+  const api = { PRACTICALS, MINUTES, AMPS, ICES, STEAMS, RODS, HOTS, VOLTS, LEAST, bench, masses, shown, truth, points, best, drawn, start, away, mark, missing, unready, setupValue, check };
   root.TransferPracticals = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

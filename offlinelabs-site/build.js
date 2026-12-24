@@ -27,6 +27,8 @@ const LABS = {
     about: 'Free offline electricity simulator in ten languages. Find the e.m.f. and internal resistance of a cell, use a potentiometer, a metre bridge and a multimeter, turn a galvanometer into a voltmeter and test a thermistor and an LDR, as in the CBSE Class XII physics practicals.' },
   optics: { dir: 'optics-lab', mark: 'λ',
     about: 'Free offline optical bench simulator in ten languages. Slide lenses, mirrors and a screen to find the sharp image, trace rays through a glass slab and a prism, and do five CBSE light practicals.' },
+  mirrors: { dir: 'mirrors-lab', mark: '∠ r',
+    about: 'Free offline simulator of mirrors, glass blocks and lenses in ten languages. Find the image behind a plane mirror, a critical angle, a real and an apparent depth, the focal length of a convex mirror and a concave lens, the refractive index of a liquid, and the wavelength of a laser at a thin slit.' },
   microscope: { dir: 'microscope-lab', mark: 'µm',
     about: 'Free offline light microscope simulator in ten languages. Focus on ten slides, name the parts, measure cells with an eyepiece scale, and do practicals on stomata, plasmolysis, mitosis and pollen.' },
   slides: { dir: 'slides-lab', mark: '400×',
@@ -45,16 +47,32 @@ const LABS = {
     about: 'Free offline simulator of plant and animal responses in ten languages. Investigate phototropism, gravitropism with a clinostat, the region of growth in a root, taxis in a choice chamber, the nastic movement of Mimosa pudica, apical dominance and auxin, and transpiration at different temperatures.' },
   quadrat: { dir: 'quadrat-lab', mark: 'm²',
     about: 'Free offline quadrat simulator in ten languages. Count plants in squares drawn by lot, find the population density and the percentage frequency as in the CBSE Class XII biology practicals, and follow a transect from shade into sun.' },
+  motion: { dir: 'motion-lab', mark: 'v / t',
+    about: "Free offline simulator of motion and oscillation in ten languages. Draw distance-time and speed-time graphs, read a ticker tape, test Newton's second law, fire a spring gun, and time a loaded spring, a floating test tube, a bung on a string and a rule that rocks on a pipe." },
+  environ: { dir: 'environ-lab', mark: '%',
+    about: 'Free offline simulator for ecology fieldwork in ten languages. Read a wet and dry bulb hygrometer, a cup anemometer and a light meter in two places, compare how much water sand, loam and clay hold, test the pH of soil, and lower a Secchi disc into three waters.' },
+  traits: { dir: 'traits-lab', mark: '3 : 1',
+    about: 'Free offline genetics simulator in ten languages. Cross pea plants and snapdragons and count the seeds for the 3 : 1 and 9 : 3 : 3 : 1 ratios, do a test cross, draw a pedigree chart and find out how a trait is inherited, plot the heights of a class and compare continuous and discontinuous variation.' },
   pendulum: { dir: 'pendulum-lab', mark: 'T²',
     about: "Free offline pendulum simulator in ten languages. Measure the bob with vernier callipers, time its swings, find g and the length of a second's pendulum, and try the same swing on the Moon, Mars and Jupiter." },
   callipers: { dir: 'callipers-lab', mark: 'mm',
     about: 'Free offline simulator of vernier callipers, a screw gauge and a spherometer in ten languages. Read both scales, find the zero error, measure a cylinder, a beaker, a wire, an irregular sheet and a curved glass, and estimate the size of an oil molecule.' },
   sound: { dir: 'sound-lab', mark: 'Hz',
     about: 'Free offline resonance tube simulator in ten languages. Strike a tuning fork, move the water, find the loud places and measure the speed of sound, the end correction and the frequency of an unknown fork.' },
+  waves: { dir: 'waves-lab', mark: 'f × λ',
+    about: 'Free offline simulator of strings and waves in ten languages. Time a pulse on a slinky, tune a sonometer, find the frequency of the AC mains, make standing waves on a string, reflect, bend and spread ripples in a tank, and find the speed of sound from an echo.' },
+  pressure: { dir: 'pressure-lab', mark: 'ρgh',
+    about: "Free offline simulator of liquid pressure and Bernoulli's effect in ten languages. Lower a funnel into a liquid, find a relative density with a U-tube and with Hare's apparatus, watch water jets from a can, and see the pressure fall where water runs fast through a narrow pipe." },
   fluids: { dir: 'fluids-lab', mark: 'N/m',
     about: 'Free offline simulator of springs, liquids and gases in ten languages. Find a spring constant, the density of a liquid from its upthrust, a viscosity with falling balls, a surface tension by capillary rise and the pressure of a gas with Boyle\'s law.' },
+  density: { dir: 'density-lab', mark: 'm/V',
+    about: 'Free offline simulator of density and error bars in ten languages. Weigh a liquid in a measuring cylinder, measure a block with a ruler, drop a ball five times from each height, and draw a graph with error bars and its steepest and shallowest lines.' },
+  stretch: { dir: 'stretch-lab', mark: 'Δl',
+    about: "Free offline simulator of stretching and bending in ten languages. Hang loads on a long wire, turn the micrometer screw and find Young's modulus, bend a loaded metre rule, use it to weigh a stone, and see how its sag grows with the distance between its supports." },
   forces: { dir: 'forces-lab', mark: 'N·m',
     about: 'Free offline simulator of forces and moments in ten languages. Balance a metre rule, find a centre of gravity with a plumb line, use the parallelogram of forces, measure a coefficient of friction, hold a roller on a slope and weigh with a beam balance.' },
+  photo: { dir: 'photo-lab', mark: 'hf',
+    about: 'Free offline photoelectric effect simulator in ten languages. Shine ultraviolet lamps on a charged electroscope, stop electrons with a voltage, find the threshold frequency and the Planck constant, and see how the current grows with the brightness.' },
   magnets: { dir: 'magnets-lab', mark: 'N S',
     about: 'Free offline simulator of magnets and electromagnetism in ten languages. Draw field lines with a compass, measure the pull of an electromagnet and the force on a wire, push a magnet through a coil, compare direct and alternating current in an inductor and test charges with an electroscope.' },
   transfer: { dir: 'transfer-lab', mark: 'W',
@@ -120,13 +138,14 @@ const HOME_LINKS = '  <link rel="manifest" href="/manifest.webmanifest" />\n' +
   '  <link rel="icon" href="/icons/favicon-48.png" sizes="48x48" />\n' +
   '  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />\n</head>';
 const WORKER = '  <script>if (\'serviceWorker\' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register(\'/sw.js\').catch(function () {});</script>\n</body>';
-// The host drops ".html" from addresses, so the saved file name is set here. The star covers both forms.
+// The host drops ".html" from addresses, so the saved file name is set here. One rule names every page: ":splat" is what the star stands for.
+// Not one rule for each file: Cloudflare allows 100 in all, and "offlinelabs-heat*" would also name "offlinelabs-heat-transfer".
 // no-transform keeps the host from adding its analytics script to a file that must work without internet.
-const saveAs = file => `${file.replace(/\.html$/, '')}*\n  Content-Disposition: attachment; filename="${path.basename(file)}"\n` +
+const saveAs = (address, name, clear = '') => `/download/${address}\n${clear}  Content-Disposition: attachment; filename="${name}"\n` +
   '  Cache-Control: public, max-age=0, must-revalidate, no-transform\n';
 
 const sizes = {}, bundled = {};
-let headers = fs.readFileSync(path.join(src, '_headers'), 'utf8');
+let headers = fs.readFileSync(path.join(src, '_headers'), 'utf8') + saveAs('offlinelabs-*', 'offlinelabs-:splat.html');
 for (const id of ready) {
   const { dir, mark, about } = LABS[id], { url, file } = catalog[id];
   const lab = fs.readFileSync(labPath(id, 'dist', dir + '.html'), 'utf8');
@@ -154,7 +173,6 @@ for (const id of ready) {
   fs.writeFileSync(path.join(out, file), dl);
   bundled[id] = { html: inject(lab, [['</head>', headCommon + '</head>']]), mark, home: brandFind, url, file };
   sizes[id] = Math.ceil(Buffer.byteLength(dl) / 1024 / 5) * 5;
-  headers += saveAs(file);
   console.log(id, 'page', (Buffer.byteLength(web) / 1024).toFixed(1), 'KB; download', (Buffer.byteLength(dl) / 1024).toFixed(1), 'KB');
 }
 
@@ -168,7 +186,6 @@ const TEACHERS = '/teachers/', teachers = {};
   fs.mkdirSync(path.join(out, TEACHERS), { recursive: true });
   fs.writeFileSync(path.join(out, TEACHERS, 'index.html'), inject(html, [['</head>', top + `  <link rel="canonical" href="https://offlinelabs.org${TEACHERS}" />\n` + HOME_LINKS], home('/'), ['</body>', WORKER]]));
   fs.writeFileSync(path.join(out, file), inject(html, [['</head>', top + '</head>'], home('https://offlinelabs.org/')]));
-  headers += saveAs(file);
   const save = /<a class="btn" href="\/download\/[^>]*><\/a>/.exec(html)[0];   // nothing to download inside the Kiwix file
   Object.assign(teachers, { html: inject(html, [['</head>', top + '</head>'], [save, ''], ['href="/first-lesson/"', 'href="../first-lesson/index.html"']]), mark: '✓', home: icon, url: TEACHERS, file });
 }
@@ -219,13 +236,12 @@ console.log('all labs ZIP', MB(packages.zip), 'MB; Kiwix', MB(packages.zim), 'MB
 for (const code in strings) for (const key of ['offline.all1', 'offline.kiwix2'])
   strings[code][key] = strings[code][key].replace('{count}', ready.length).replace('{zip}', MB(packages.zip)).replace('{zim}', MB(packages.zim));
 writeI18n();
-for (const [file, name] of [['offlinelabs-all-labs.zip', 'offlinelabs-all-labs.zip'], ['offlinelabs.zim', `offlinelabs.org_mul_all_${packages.month}.zim`]])
-  headers += `/download/${file}\n  Content-Disposition: attachment; filename="${name}"\n  Cache-Control: public, max-age=0, must-revalidate, no-transform\n`;
+// "!" takes away what the rule for the pages has set for the ZIP file
+headers += saveAs('offlinelabs-all-labs.zip', 'offlinelabs-all-labs.zip', '  ! Content-Disposition\n  ! Cache-Control\n') + saveAs('offlinelabs.zim', `offlinelabs.org_mul_all_${packages.month}.zim`);
 const site = makePages(strings, options);
-for (const { id } of reading.list) { fs.writeFileSync(path.join(out, reading.file(id)), site.readFile(id, 'alone')); }
-headers += saveAs(reading.file('*')).replace('**', '*').replace('read-*.html', 'read-:splat.html');   // one rule for all pages: ":splat" is what "*" stands for
-const rules = headers.match(/^\/.*/gm).length;
-if (rules > 100) throw new Error(`build: ${rules} rules in _headers. Cloudflare allows 100 and refuses to publish the site with more.`);
+for (const { id } of reading.list) fs.writeFileSync(path.join(out, reading.file(id)), site.readFile(id, 'alone'));
+for (const file of fs.readdirSync(path.join(out, 'download')))
+  if (!/^offlinelabs-.+\.html$|^offlinelabs-all-labs\.zip$|^offlinelabs\.zim$/.test(file)) throw new Error(`build: no rule in _headers names the download ${file}`);
 fs.writeFileSync(path.join(out, '_headers'), headers);
 fs.rmSync(path.join(out, 'read'), { recursive: true });   // build inputs, not served
 for (const url in site.pages) {

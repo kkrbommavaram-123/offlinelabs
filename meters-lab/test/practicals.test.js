@@ -55,3 +55,10 @@ test('marking: a rounded answer is not called a mistake in the sums', () => {
   always('one decimal', 'light', undefined, v => [v[0], Number(v[1].toFixed(1))], 'pass', false);
   always('read between the rows by eye', 'thermo', undefined, v => [v[0], v[1], v[2] + 1], 'pass', false);
 });
+test('a right answer is not good while the line has not been moved', () => {
+  for (const id in STEP) for (let n = 1; n <= 60; n++) {
+    const p = P[id], h = p.make(seeded(n * 7919)); if (id === 'convert') h.add = K.seriesFor(h);
+    const rows = p.list.map(x => { const s = Object.assign(p.setup(h), { [p.field]: x }); if (id === 'bridge') s.box = E.BOXES.find(b => K.bridgeAt({ ...s, box: b }) < 65); const truth = p.truth(s); return { x, box: s.box, truth, r: truth.slice() }; });
+    const right = Object.fromEntries(p.answers(h).map(a => [a.id, Number(a.value.toFixed(a.digits))])); assert.strictEqual(E.mark(id, h, rows, E.drawn(E.start(id, rows, h)), right), 'warn', id + n);
+  }
+});

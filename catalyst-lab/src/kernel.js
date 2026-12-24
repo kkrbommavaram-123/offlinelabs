@@ -38,18 +38,19 @@
   const SPLINT = ['flares', 'glows', 'dies'], splint = b => (foam(b) > 0 ? 'flares' : 'glows');
 
   /* ---------- washing ----------
-     The shade of an egg stain after 20 minutes, from 0 (clean) to 10 (as before). Soap works a little better when it is warm.
+     The shade of an egg stain after 20 minutes, from 0 (clean) to 10 (as before). Soap works a little better when it is warm,
+     but above 50 °C hot water cooks the egg, and it sticks.
      The enzyme gets faster with every degree, until it loses its shape. bell is 1 at the best temperature. It is steeper than for most enzymes
      (three times for 10 °C), so that shades read by eye settle the question. */
   const K10 = Math.log(3) / 10, FAIL = 0.35, R = K10 / (FAIL - K10), bell = (t, best) => Math.exp(K10 * (t - best)) * (1 + R) / (1 + R * Math.exp(FAIL * (t - best)));
-  const soap = t => 0.08 + 0.008 * (t - 20), shade = b => 10 * Math.exp(-soap(b.t) - (b.bio ? 1.6 * bell(b.t, b.best) : 0));
+  const soap = t => 0.08 + 0.008 * (Math.min(t, 50) - 20) - 0.004 * Math.max(0, t - 50), shade = b => 10 * Math.exp(-soap(b.t) - (b.bio ? 1.6 * bell(b.t, b.best) : 0));
 
   // ---------- instruments ----------
   const inst = b => ({ blue: 'time', flash: 'time', gas: b.see === 'mass' ? 'mass' : 'gas', scale: 'mass', foam: b.see === 'splint' ? 'look' : 'foam', discs: 'gas', wash: 'shade' })[b.kind];
   const NEAR = { time: 0.6, gas: 1, mass: 0.005, foam: 2, shade: 1.2 };   // how far a reading may be off
   function shown(b, q = 0) {   // what the instrument shows, q of the way through the waiting
     const k = b.n ? 1 : q; if (b.kind === 'blue' || b.kind === 'flash') return b.time;
-    if (b.kind === 'gas') return b.see === 'mass' ? GRAMS : oxygen(b, SECONDS[b.see] * k); if (b.kind === 'scale') return grams(b, b.n ? b.t : b.from + (b.t - b.from) * k);
+    if (b.kind === 'gas') return b.see === 'mass' ? (b.empty ? 0 : GRAMS) : oxygen(b, SECONDS[b.see] * k); if (b.kind === 'scale') return grams(b, b.n ? b.t : b.from + (b.t - b.from) * k);
     if (b.kind === 'foam') return b.see === 'splint' ? (b.n ? splint(b) : null) : foam(b) * (1 - Math.exp(-3 * k)) / (1 - Math.exp(-3)); if (b.kind === 'discs') return discs(b) * k;
     return 10 + (shade(b) - 10) * k;
   }

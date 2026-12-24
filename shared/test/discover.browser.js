@@ -29,11 +29,17 @@ const tapAround = async (p, what) => {   // taps the picture here and there unti
 };
 const read = async (p, n) => parseFloat((await p.locator('#readouts output').nth(n).textContent()).replace('−', '-'));   // hidden from the child, who reads the same from the picture
 const slide = (p, v) => p.locator('#inPos').evaluate((e, v) => { e.value = v; e.dispatchEvent(new Event('input')); }, v);   // the mass on the metre rule
+// A lab without a speed button: its page gets a clock that runs so many times faster. The lab still goes through every step, at most 0.1 s in each picture.
+const HURRY = { photo: 5 };
+const hurry = n => { const now = performance.now.bind(performance), next = window.requestAnimationFrame.bind(window); performance.now = () => now() * n; window.requestAnimationFrame = f => next(t => f(t * n)); };
 const fast = p => p.click('#live .seg-btn >> nth=2');   // the highest speed of the clock
 const run = async (p, tested, wait = 300) => { await fast(p); await p.click('#btnGo'); await until('the end of the run', tested, () => p.waitForTimeout(100), wait); };
+const film = p => p.click('#live .film .bob-btn >> nth=2'), rests = p => p.waitForFunction(() => motion.state.set.phase === 'done');   // the motion lab: its highest speed, and the end of the run
 const solved = p => async () => { await p.click('#btnPuzzle'); return p.locator('.told.good').count(); };
 const swing = async p => { await p.click('#live .seg-btn >> nth=2'); await p.click('#btnGo'); };
 
+const loaded = p => p.waitForFunction(() => stretch.state.set.phase === 'done');   // the load of the stretching lab hangs still
+const hang = async p => { await p.click('#btnGo'); await loaded(p); };
 // do: what a child does. For a mystery it is done with each of A, B and C, and gives a number; the answer is the largest.
 const SOLVE = {
   titration: {
@@ -109,6 +115,18 @@ const SOLVE = {
     plant: async p => { await p.click('[data-cat=gas]'); await p.click('[data-test=warmNaOH]'); return seen(p, /^smell of ammonia/im); },
     blue: async p => { await refused(p, () => p.click('[data-test=flame]'), 'the flame test'); await p.click('[data-test=heat]'); }
   },
+  photo: {
+    fall: async p => { const shine = async () => { await p.click('#btnGo'); await p.waitForFunction(() => photo.state.set.phase === 'done', null, { timeout: 15000 }); }, lamp = n => p.locator('#live .bob-btn').nth(n).click(); await refused(p, async () => {}, 'a lamp that is off'); await refused(p, shine, 'white light'); await refused(p, async () => { await lamp(1); await shine(); }, 'a weak ultraviolet lamp'); await lamp(4); await shine(); },
+    two: async p => { const shine = async () => { await p.click('#btnGo'); await p.waitForFunction(() => photo.state.set.phase === 'done', null, { timeout: 15000 }); }, press = n => p.locator('#live .bob-btn').nth(n).click(); await refused(p, shine, 'both faults'); await refused(p, async () => { await press(5); await shine(); }, 'the glass'); await press(7); await shine(); },
+    easy: async (p, tested) => { await p.click('#btnGo'); await p.waitForFunction(() => photo.state.set.phase === 'done', null, { timeout: 15000 }); assert.ok(!await tested(), 'white light is not a test'); let n = 0; for (const i of [1, 2, 3, 4]) { await p.locator('#live .bob-btn').nth(i).click(); await p.click('#btnGo'); await p.waitForFunction(() => photo.state.set.phase === 'done', null, { timeout: 15000 }); n += await p.evaluate(() => photo.K.falls(photo.state.set)); } return n; },
+    just: async p => { await refused(p, async () => {}, 'no voltage'); await refused(p, () => range(p, 0, 2), 'too much voltage'); await refused(p, () => range(p, 0, 0.9), 'too little voltage'); await range(p, 0, 0.97); }
+  },
+  density: {
+    top: async p => { await range(p, 0, 40); return -(await p.evaluate(() => density.K.mass(density.state.set))); },
+    same: async p => { await refused(p, async () => {}, 'water'); await refused(p, () => p.selectOption('#selMat', 'oil'), 'as many millilitres'); await refused(p, () => range(p, 0, 54), 'too much oil'); await range(p, 0, 50); },
+    twice: async p => { await refused(p, async () => {}, 'the same block'); await refused(p, async () => { await range(p, 0, 4.2); await range(p, 1, 4.3); }, 'two new sides'); await range(p, 0, 3); await refused(p, () => range(p, 1, 5), 'a side that is too short'); await range(p, 1, 6); },
+    bounce: async (p, tested) => { await p.click('#btnGo'); await until('the last bounce', tested, () => p.waitForTimeout(200), 80); return p.evaluate(() => density.K.mean(density.state.set.tops)); }
+  },
   fluids: {
     low: async p => { await refused(p, () => p.selectOption('#selWay', 'series'), 'two medium springs'); await refused(p, async () => { await p.selectOption('#selWay', 'parallel'); await p.selectOption('#selSpring', 'soft'); }, 'springs side by side'); await p.selectOption('#selWay', 'series'); },
     push: async (p, tested) => { await p.selectOption('#selDip', '0.5'); await p.waitForTimeout(400); assert.ok(!await tested(), 'half a block is not a test'); await p.selectOption('#selDip', '1'); await until('the block under', tested, () => p.waitForTimeout(100)); return -await read(p, 2); },
@@ -121,12 +139,59 @@ const SOLVE = {
       await p.selectOption('#selWhere', 'water'); await until('the block in the water', tested, () => p.waitForTimeout(100)); return grams / ((await see())[1] - from);
     }
   },
+  waves: {
+    jump: async p => {
+      const to = n => p.locator('#inPos').evaluate((e, n) => { e.value = waves.K.fits(waves.state.set, n); e.dispatchEvent(new Event('input')); }, n);
+      await refused(p, async () => {}, 'no fork'); await p.click('#btnGo'); await refused(p, async () => {}, 'a wire that is too short'); await p.locator('#inPos').evaluate(e => { e.value = 95; e.dispatchEvent(new Event('input')); }); await refused(p, async () => {}, 'a wire that is too long'); await to(1);
+    },
+    three: async p => {
+      const to = n => p.locator('#inTurn').evaluate((e, n) => { e.value = waves.K.note(waves.state.set, n); e.dispatchEvent(new Event('input')); }, n);
+      await refused(p, async () => {}, 'no vibrator'); await p.click('#btnGo'); await refused(p, () => to(2), 'two loops'); await refused(p, () => to(4), 'four loops'); await to(3);
+    },
+    flat: async (p, tested) => { await p.click('#btnGo'); await until('waves that stand still', tested, () => p.waitForTimeout(100)); return -await p.evaluate(() => waves.K.wave(waves.state.set.h, waves.state.set.f)); },
+    spread: async p => { const go = async v => { if (v) await p.selectOption('#selGap', v); if (await p.evaluate(() => waves.state.set.phase === 'rest')) await p.click('#btnGo'); await p.waitForFunction(() => waves.state.set.phase === 'done'); }; await refused(p, () => go(), 'a wide gap'); await refused(p, () => go('3'), 'a gap that is still too wide'); await go('2'); },
+    quick: async p => { await refused(p, async () => {}, 'no flick'); await refused(p, () => p.click('#btnGo'), 'a short spring'); await p.selectOption('#selLong', '400'); await p.click('#btnGo'); }
+  },
+  stretch: {
+    edge: async p => { await refused(p, async () => {}, 'no load'); await refused(p, () => hang(p), 'a rule that lies flat'); await p.selectOption('#selLie', 'edge'); await loaded(p); },
+    tough: async (p, tested) => { await p.click('#btnGo'); await until('the load at rest', tested, () => p.waitForTimeout(100)); return p.evaluate(() => -stretch.K.sag(stretch.state.set)); },
+    eight: async p => { await refused(p, () => hang(p), 'the long rule'); await refused(p, async () => { await p.selectOption('#selLen', '30'); await loaded(p); }, 'a rule that is too short'); await p.selectOption('#selLen', '35'); await loaded(p); },
+    bubble: async p => { assert.ok(await p.evaluate(() => stretch.K.level(stretch.state.set)), 'the level must be straight without a load, so that the screw moves by just the stretch'); await refused(p, async () => {}, 'no load'); await refused(p, () => hang(p), 'a bubble at the end'); await p.locator('#inScrew').evaluate(e => { e.value = stretch.K.needs(stretch.state.set); e.dispatchEvent(new Event('input')); }); },
+    far: async p => { await refused(p, () => hang(p), 'a steel wire'); await refused(p, async () => { await p.selectOption('#selMetal', 'aluminium'); await p.selectOption('#selLen', '3'); await loaded(p); }, 'a wire that is too thick'); await p.selectOption('#selThick', '0.6'); await loaded(p); }
+  },
+  pressure: {
+    far: async p => { const open = async d => { await p.locator('#live .bob-btn').nth(d / 5 - 1).click(); if (await p.evaluate(() => pressure.state.set.phase === 'rest')) await p.click('#btnGo'); await p.waitForFunction(() => pressure.state.set.phase === 'done'); }; await refused(p, async () => {}, 'no hole'); await refused(p, () => open(5), 'the top hole'); await refused(p, () => open(25), 'the lowest hole'); await open(15); },
+    heavy: async (p, tested) => { await p.click('#btnGo'); await until('the funnel at rest', tested, () => p.waitForTimeout(100)); return p.evaluate(() => { const q = pressure.K.arms(pressure.state.set); return q.b - q.a; }); },
+    even: async p => { const all = async () => { await p.locator('#inSet').evaluate(e => { e.value = 30; e.dispatchEvent(new Event('input')); }); if (await p.evaluate(() => pressure.state.set.phase === 'rest')) await p.click('#btnGo'); await p.waitForFunction(() => pressure.state.set.phase === 'done'); }; await refused(p, async () => {}, 'no liquid'); await refused(p, all, 'cooking oil'); await p.selectOption('#selLiquid', 'paraffin'); await all(); },
+    spray: async p => { const run = async () => { await p.locator('#inSet').evaluate(e => { e.value = 100; e.dispatchEvent(new Event('input')); }); if (await p.evaluate(() => pressure.state.set.phase === 'rest')) await p.click('#btnGo'); await p.waitForFunction(() => pressure.state.set.phase === 'done'); }; await refused(p, run, 'a pipe that is hardly narrow'); await refused(p, async () => { await p.selectOption('#selThin', '8'); await run(); }, 'a pipe that is still too wide'); await p.selectOption('#selThin', '7'); await run(); },
+    kiss: async p => { const blow = async v => { await p.locator('#inSet').evaluate((e, v) => { e.value = v; e.dispatchEvent(new Event('input')); }, v); if (await p.evaluate(() => pressure.state.set.phase === 'rest')) await p.click('#btnGo'); await p.waitForFunction(() => pressure.state.set.phase === 'done'); }; await refused(p, async () => {}, 'no air'); await refused(p, () => blow(2), 'a weak stream'); await blow(6); }
+  },
   forces: {
     lift: async p => { await refused(p, async () => {}, 'a mass too near the pivot'); await refused(p, () => slide(p, 95), 'a mass too far out'); await slide(p, 90); },
     heavy: async (p, tested) => { let at = 60; await until('a level rule', tested, async () => { await slide(p, at += 2); await p.waitForTimeout(350); }); return at; },
     slip: async (p, tested) => { await p.click('#btnGo'); await until('the slip', tested, () => p.waitForTimeout(100)); return -await read(p, 1); },
     steep: async p => { await refused(p, async () => {}, 'a steep slope'); await refused(p, () => p.selectOption('#selAngle', '10'), 'a slope that is too gentle'); await p.selectOption('#selAngle', '20'); },
     middle: async p => { for (const n of [2, 3]) { await p.selectOption('#selHole', String(n)); await until('the card at rest', async () => (await state(p)).seen.length === n, () => p.waitForTimeout(100)); } return 2; }
+  },
+  motion: {
+    race: async (p, tested) => { await film(p); await p.click('#btnGo'); await until('the end of the slope', tested, () => p.waitForTimeout(100)); return -await p.evaluate(() => motion.state.set.watch.sum); },
+    steady: async (p, tested) => { await film(p); await p.click('#btnGo'); await until('the end of the tape', tested, () => p.waitForTimeout(100)); return -await p.evaluate(() => { const { K, state } = motion; return Math.abs(K.strip(state.set, 1) - K.strip(state.set, K.HOOK)); }); },
+    coin: async p => {
+      const pull = async v => { await p.locator('#inPull').evaluate((e, v) => { e.value = v; e.dispatchEvent(new Event('input')); }, v); await film(p); await p.click('#btnGo'); await rests(p); };
+      await refused(p, async () => {}, 'no pull'); await refused(p, () => pull(2), 'a slow pull'); await refused(p, () => pull(4), 'a pull that drags the coin along'); await pull(15);
+    },
+    far: async p => {
+      const fire = async v => { await p.locator('#inTurn').evaluate((e, v) => { e.value = v; e.dispatchEvent(new Event('input')); }, v); await film(p); await p.click('#btnGo'); await rests(p); };
+      await refused(p, () => fire(20), 'a flat shot'); await refused(p, () => fire(70), 'a steep shot'); await fire(44);
+    },
+    long: async p => { const roll = async () => { await film(p); await p.click('#btnGo'); await rests(p); }; await refused(p, roll, 'a steep board'); await p.selectOption('#selRight', '5'); await roll(); }
+  },
+  mirrors: {
+    gem: async (p, tested) => { await p.locator('.slide .btn').last().click(); await p.locator('.slide .btn').last().click(); await until('the lamp turned', tested, () => p.waitForTimeout(50)); return p.evaluate(() => mirrors.state.set.n); },
+    trap: async p => { await refused(p, async () => {}, 'light that gets out'); for (let i = 0; i < 7; i++) await p.locator('.slide .btn').last().click(); },
+    corner: async p => { await refused(p, async () => {}, 'too narrow'); await refused(p, () => p.locator('#inX').evaluate(e => { e.value = 9; e.dispatchEvent(new Event('input')); }), 'too wide'); await p.locator('#inX').evaluate(e => { e.value = 5; e.dispatchEvent(new Event('input')); }); },
+    short: async p => { await refused(p, async () => {}, 'a lens that spreads'); await refused(p, () => p.selectOption('#selLens1', '20'), 'a weak pair'); await p.selectOption('#selLens0', '10'); },
+    wide: async p => { await refused(p, async () => {}, 'a wide slit'); await refused(p, () => p.selectOption('#selSlit', '0.05'), 'a screen that is too near'); await p.selectOption('#selFar', '2'); }
   },
   magnets: {
     same: async (p, tested) => { await p.click('#btnGo'); await until('the ball near the cap', tested, () => p.waitForTimeout(100)); return p.evaluate(() => magnets.K.leaf(magnets.state.set)); },
@@ -228,6 +293,18 @@ const SOLVE = {
     alive: async p => { await live(p); return parseFloat(/([\d.]+)\s*°C/.exec(await p.innerText('#seen'))[1]); },
     night: async p => { await p.click('.row-d .chip:has-text("foil")'); await live(p); return 0; }
   },
+  environ: {
+    equal: async p => { await refused(p, async () => {}, 'dry air'); await refused(p, () => p.click('.row-rh .chip:has-text("70")'), '70 %'); await p.click('.row-rh .chip:has-text("100")'); },
+    leaves: async p => { await p.click('.row-from .chip:has-text("north")'); await p.click('.row-force .chip:has-text("Strong")'); return 1; },
+    castle: async p => { for (const x of ['Clay', 'Loam', 'Sand']) { await p.click(`.row-type .chip:has-text("${x}")`); await seep(p); } return 0; },
+    deep: async p => { for (const x of ['river', 'pond', 'lake']) { await p.click(`.row-place .chip:has-text("${x}")`); await seep(p); } return 2; }
+  },
+  traits: {
+    hidden: async p => { const gene = (row, i) => p.locator(`.row-${row} .chip`).nth(i).click(); await refused(p, async () => {}, 'no cross'); await refused(p, () => sow(p), 'two pure plants'); await gene('b', 2); await refused(p, () => sow(p), 'a green parent'); await gene('b', 1); await refused(p, () => sow(p), 'one parent without y'); await gene('a', 1); await sow(p); },
+    pink: async p => { const gene = (row, i) => p.locator(`.row-${row} .chip`).nth(i).click(); await refused(p, async () => {}, 'no cross'); await refused(p, () => sow(p), 'two pink plants'); await gene('a', 0); await refused(p, () => sow(p), 'red and pink'); await gene('b', 2); await sow(p); },
+    gaps: async p => { for (const x of ['Blood', 'Hand', 'tongue']) { await p.click(`.row-feature .chip:has-text("${x}")`); await p.waitForTimeout(400); } return 1; },
+    carrier: async p => { await p.click('.row-view .chip:has-text("genes")'); return 1; }
+  },
   slides: {
     shell: async p => { await refused(p, async () => {}, 'thin walls'); await refused(p, () => p.click('.chip[data-v="col"]'), 'thick corners'); await p.click('.chip[data-v="scl"]'); },
     egg: async p => { await refused(p, async () => {}, 'no tap'); await refused(p, () => tapOn(p, 'antrum', 700), 'the space with liquid'); await tapOn(p, 'eggcell', 500); },
@@ -309,6 +386,8 @@ const SOLVE = {
 };
 async function weigh(p, times = 1) { for (let i = 0; i < times; i++) { await p.click('#btnGo'); await p.waitForFunction(() => !weigh.state.free.busy, null, { timeout: 9000 }); } }
 async function soak(p) { await p.click('#btnGo'); await p.waitForFunction(() => !osmosis.state.free.busy, null, { timeout: 9000 }); await p.waitForTimeout(400); }
+async function seep(p) { await p.click('#btnGo'); await p.waitForFunction(() => !environ.state.free.busy, null, { timeout: 9000 }); await p.waitForTimeout(400); }
+async function sow(p) { await p.click('#btnGo'); await p.waitForFunction(() => !traits.state.free.busy, null, { timeout: 9000 }); await p.waitForTimeout(200); }
 // Prepared slides: bring a part under the middle of the eyepiece and tap it
 async function tapOn(p, part, width) { await p.evaluate(([part, width]) => slides.look(...slides.place(part), width), [part, width]); const b = await p.locator('#viewHit').boundingBox(); await p.mouse.click(b.x + b.width / 2, b.y + b.height / 2); }
 async function beat(p) { await p.click('#btnGo'); await p.waitForFunction(() => !body.state.free.busy, null, { timeout: 9000 }); await p.waitForTimeout(400); }
@@ -342,6 +421,7 @@ const still = b => JSON.stringify(b, (k, v) => (['th', 'om', 't', 'time', 'from'
   for (const id of chosen) {
     const url = pathToFileURL(path.join(site, 'public', labs[id].file)).href;
     const context = await browser.newContext({ viewport: { width: 390, height: 844 } }), errors = []; context.setDefaultTimeout(8000);
+    if (HURRY[id]) await context.addInitScript(hurry, HURRY[id]);
     const p = await context.newPage(); p.on('pageerror', e => errors.push(e.message));
     await p.goto(url + '#explore');
     if (await p.getAttribute('body', 'data-mode') !== 'explore') await p.click('#tabExplore');

@@ -44,6 +44,13 @@ function marked(id, n, { spoil = r => r, bench, ring, answer = v => v } = {}) {
 const each = f => { for (const id in P) for (let n = 1; n <= 200; n++) f(id, n); };
 test('marking: careful work is good, and nothing in it is called wrong', () => each((id, n) => assert.deepStrictEqual((({ level, wrote, late, math }) => ({ level, wrote, late, math }))(marked(id, n)), { level: 'good', wrote: [], late: [], math: [] }, id + n)));
 test('marking: a ring that nobody has moved is never good, whatever was typed as the answer', () => each((id, n) => { assert.notStrictEqual(marked(id, n, { ring: a => E.start(id, a) }).level, 'good', id + n); }));
+test('marking: a right answer that was worked out without the graph is not good while the ring has not been moved', () => each((id, n) => {
+  const p = P[id], h = p.make(seeded(n * 7919)), rows = work(id, h), m = E.mark(id, h, rows, E.start(id, p.range(rows, h)), Object.fromEntries(p.answers(h).map(q => [q.id, Number(q.from(E.best(id, rows, h), h, rows).toFixed(q.digits))])));
+  assert.deepStrictEqual([m.off, m.level], [true, 'fair'], id + n);
+}));
+test('marking: a line near every point is not good when it is tilted so far that its answer is not even fair', () => {
+  const h = { warm: 40 }, rows = work('ice', h), b = E.best('ice', rows, h), at = k => E.mark('ice', h, rows, [{ x: 0, y: 0 }, { x: 0.04, y: k * b.m * 0.04 }], { fus: 334 }); assert.deepStrictEqual([at(1.05).level, at(1.12).level], ['good', 'fair']);
+});
 test('marking: one reading that is a number off is named, and the work is not good', () => each((id, n) => { const m = marked(id, n, { spoil: (r, i) => (i === 2 ? [r[0] + 1, ...r.slice(1)] : r) }); assert.deepStrictEqual(m.wrote, [[2, 0]], id + n); assert.notStrictEqual(m.level, 'good', id + n); }));
 test('marking: a can that was stopped far too late is named', () => { for (let n = 1; n <= 50; n++) { const m = marked('dew', n, { bench: (o, i) => (i === 1 ? { truth: [o.truth[0] + 2], r: [o.r[0] + 2] } : {}) }); assert.deepStrictEqual([m.late, m.wrote], [[1], []]); assert.notStrictEqual(m.level, 'good'); } });
 test('marking: only mist that comes, without mist that goes, gives a lower dew point, so both are asked for', () => assert.strictEqual(E.missing('dew', [{ x: 'came', r: [12] }, { x: 'came', r: [12] }, { x: 'came', r: [12] }]), 'toastBoth'));

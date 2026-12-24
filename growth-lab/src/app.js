@@ -81,7 +81,7 @@
   // The reason in words, for Explore Mode
   function why(b) {
     if (!b.n) return null; if (b.kind === 'bend') return t('why.bend.' + (b.light === 'turn' ? 'turn' : b.seed)); if (b.kind === 'dish') return t('why.dish.' + (b.type === 'turn' ? 'turn' : (b.type === 'cut' ? 'cut' : '') + b.part));
-    if (b.kind === 'root') return t('why.root.' + (Math.abs(b.gap - b.peak) < 2 ? 'zone' : b.gap < b.peak ? 'tip' : 'old')); if (b.kind === 'chamber') return t('why.chamber.' + b.who); if (b.kind === 'mimosa') return t('why.mimosa');
+    if (b.kind === 'root') return t('why.root.' + (Math.abs(b.gap - b.peak) < 2 ? 'zone' : b.gap < b.peak ? 'tip' : K.gap(b) > 1 ? 'less' : 'old')); if (b.kind === 'chamber') return t('why.chamber.' + b.who); if (b.kind === 'mimosa') return t('why.mimosa');
     if (b.kind === 'pea') return t('why.pea.' + (b.day ? b.plant : 'start')); return t('why.shoot.' + (b.t < 20 ? 'cold' : 'warm'));
   }
 
@@ -188,9 +188,9 @@
     dom.calcText.replaceChildren(...t('calc.' + e.id).split('|').map(x => el('span', { className: 'calc-line', textContent: flow(x.trim()) }))); drawGraph();
     if (dom.answers.dataset.run !== String(e.run) + state.lang) {   // the boxes stay while the student types
       dom.answers.dataset.run = String(e.run) + state.lang;
-      dom.answers.replaceChildren(...ask.map(([q, a]) => {
+      dom.answers.replaceChildren(...ask.map(([q, a, , digits]) => {
         const id = 'ans-' + q, num = typeof a === 'string', x = num ? el('input', { className: 'input-ctrl', id, type: 'number', step: 'any' }) : el('select', { className: 'input-ctrl', id }, new Option(t('pick'), ''), ...a.map(v => new Option(choice(q, v), v)));
-        x.oninput = () => { e.answers[q] = x.value; }; return el('div', { className: 'field' }, el('label', { className: 'field-label', htmlFor: id, textContent: label(q) + (num && a ? ' (' + ltr(a) + ')' : '') }), x);
+        x.oninput = () => { e.answers[q] = x.value; }; return el('div', { className: 'field' }, el('label', { className: 'field-label', htmlFor: id, textContent: label(q) + (num && a ? ' (' + ltr(a) + ')' : '') + (num && digits ? ' (' + t('ask.dec') + ')' : '') }), x);
       }));
     }
     ask.forEach(([q]) => { const x = document.getElementById('ans-' + q); if (x !== document.activeElement) x.value = e.answers[q] == null ? '' : e.answers[q]; });

@@ -19,7 +19,7 @@ const KINDS = Object.keys(K.INST);
 ['kind.', 'hint.', 'real.', 'go.', 'at.'].forEach(x => list(x, KINDS)); ['dish', 'pea'].forEach(x => used.delete('at.' + x)); add('day', 'run', 'gap');   // what is seen has no time, and the pea plant has its day
 list('f.', ['seed', 'light', 'type', 'part', 'dish', 'gap', 'who', 'run', 'from', 'mm', 'plant', 'day', 't']); list('seed.', K.PLANTS); list('light.', ['side', 'turn']); list('type.', K.TYPES); list('part.', ['root', 'shoot']); list('who.', ['lice', 'maggot', 'same']); list('from.', ['above', 'below']); list('plant.', ['whole', 'cut', 'paste']);
 list('read.', Object.values(K.INST)); list('say.', K.SAYS.dish); list('graph.', Object.keys(P).filter(id => P[id].graph));
-list('why.', [...K.PLANTS.map(x => 'bend.' + x), 'bend.turn', 'dish.root', 'dish.shoot', 'dish.turn', 'dish.cutroot', 'dish.cutshoot', 'root.tip', 'root.zone', 'root.old', 'chamber.lice', 'chamber.maggot', 'chamber.same', 'pea.start', 'pea.whole', 'pea.cut', 'pea.paste', 'shoot.cold', 'shoot.warm']);
+list('why.', [...K.PLANTS.map(x => 'bend.' + x), 'bend.turn', 'dish.root', 'dish.shoot', 'dish.turn', 'dish.cutroot', 'dish.cutshoot', 'root.tip', 'root.zone', 'root.less', 'root.old', 'chamber.lice', 'chamber.maggot', 'chamber.same', 'pea.start', 'pea.whole', 'pea.cut', 'pea.paste', 'shoot.cold', 'shoot.warm']);
 list('help.', ['whole', 'cap', 'collar', 'turn', 'lice', 'maggot', 'same', 'above', 'below']); ['help.', 'why.', 'why.bend.', 'why.dish.', 'why.root.', 'why.chamber.', 'why.pea.', 'why.shoot.', 'ask.'].forEach(x => used.delete(x));
 for (const id in P) {
   ['p.', 'aim.', 'q.', 'cfg.', 'meas.', 'calc.', 'fact.'].forEach(x => add(x + id)); [0, 1, 2].forEach(i => add(`q.${id}.${i}`, `cfg.${id}.${i}`)); add(`cfg.${id}.no`);

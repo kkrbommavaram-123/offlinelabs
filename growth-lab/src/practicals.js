@@ -46,7 +46,7 @@
     zones: {
       kind: 'root', right: 1, cfg: 2, need: 8, know: ['cells'], fields: [['gap', GAPS]], make: rnd => ({ peak: pick(rnd, [3, 4, 5]), total: between(rnd, 12, 22, 1) }),
       bench: (h, w, n) => ({ kind: 'root', gap: w.gap, peak: h.peak, total: h.total, n }),
-      ask: h => [['peak', '', h.peak, 0, abs(0)], ['total', 'mm', h.total, 1, abs(0.9), 2], ['old', ['stays', 'grows', 'shrinks'], 'stays'], ['cells', ['stretch', 'wide', 'die'], 'stretch']],
+      ask: h => [['peak', '', h.peak, 0, abs(0)], ['total', 'mm', h.total, 1, abs(0.9), K.GAPS * K.NEAR.gap], ['old', ['stays', 'grows', 'shrinks'], 'stays'], ['cells', ['stretch', 'wide', 'die'], 'stretch']],
       own(h, rows) { const g = GAPS.map(gap => last(rows, { gap })), top = g.reduce((a, x, i) => (x > g[a] || !Number.isFinite(g[a]) ? i : a), 0); return { peak: Number.isFinite(g[top]) ? top + 1 : NaN, total: sum(g) - K.GAPS }; },
       proof(q, h, rows) { if (q === 'cells') return null; const w = lacks(rows, (q === 'old' ? [8] : GAPS).map(gap => ({ gap }))); return w ? { k: 'help.gap', n: w.gap } : null; },
       slips: h => [['peak', K.GAPS + 1 - h.peak, 'slip.count', 0]]

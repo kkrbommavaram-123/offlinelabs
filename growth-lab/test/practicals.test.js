@@ -32,9 +32,9 @@ test('dishes: a root that bends and a shoot that stays level need one look each,
   if (id !== 'down') return; const all = notes(id, h), a = answers(id, h, all), one = (type, part) => { const u = 'PQR'.split('').find(x => h[x] === type); return judge(id, h, all.filter(r => r.w.dish === u && (!part || r.w.part === part)), a).marks.find(m => m.id === u).proved; };
   assert.deepStrictEqual([one('still', 'root'), one('still', 'shoot'), one('turn', 'shoot'), one('turn', 'root'), one('cut', 'root'), one('cut', 'shoot'), one('cut')], [true, false, true, false, false, false, true]);
 }, 6));
-test('root: a sum of eight readings may be a little farther off when every reading is right', () => {
+test('root: a sum of eight accepted readings is accepted too, but only the sum that the notes give', () => {
   const h = { peak: 4, total: 17 }, all = notes('zones', h), off = n => all.map((r, i) => E.row('zones', h, r.w, 1, r.read + (i < n ? 0.5 : 0))), total = rows => { const v = judge('zones', h, rows, { ...answers('zones', h, all), total: String(P.zones.own(h, rows).total) }); return [v.marks.find(m => m.id === 'total').right, v.grade]; };
-  assert.deepStrictEqual(total(off(4)), [true, 'all']); assert.deepStrictEqual(total(off(5)), [false, 'not']);
+  for (const n of [4, 8]) assert.deepStrictEqual(total(off(n)), [true, 'all']);
   const v = judge('zones', h, all, { ...answers('zones', h, all), total: '19' }); assert.strictEqual(v.grade, 'not');   // not what the notes say
 });
 test('no single number is right for every set-up', () => {

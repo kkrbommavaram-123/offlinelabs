@@ -162,8 +162,8 @@
   function logRow() {
     const e = state.exam, k = dom.selObs.value;
     if (e.phase === 'running') { toast(t('toastWait')); return; } if (e.phase === 'ready') { toast(t('toastDo')); return; } if (!k) { toast(t('toastSee')); return; }
-    if (e.rows.some(r => E.same(r.w, e.w) && r.say === k)) { toast(t('toastSame')); return; }
-    e.rows.push(E.row(e.id, e.h, e.w, k)); e.obs = ''; e.result = null; setLimit(); everything(); toast(t('toastRow', { n: e.rows.length }));
+    const row = E.row(e.id, e.h, e.w, k); if (e.rows.some(r => E.same(r.w, row.w) && r.say === k)) { toast(t('toastSame')); return; }
+    e.rows.push(row); e.obs = ''; e.result = null; setLimit(); everything(); toast(t('toastRow', { n: e.rows.length }));
   }
   function undo() { const e = state.exam; e.rows.pop(); e.result = null; setLimit(); everything(); }
   function submit() { const e = state.exam; if (prac().ask(e.h).some(([q]) => !e.answers[q])) { toast(t('toastAnswers')); return; } e.result = Object.assign({}, e.answers); renderExam(); }

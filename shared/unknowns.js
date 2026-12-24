@@ -227,6 +227,13 @@ const LABS = {
     tissue: { n: 155, set: [{ at: 'boiled', label: 'ask.tissue.boiled', list: ['liver', 'muscle', 'potato', 'leaf'], text: 'tissue.' }] },
     discs: { n: 156, set: [{ at: 'x', label: 'ask.discs.x', list: [3, 5, 7, 9, 11], say: (w, v) => w.count.replace('{n}', v) }] },
     wash: { n: 157, set: [{ at: 'bio', label: 'f.box', list: ['A', 'B'], say: (w, v) => w.box.replace('{u}', v) }, range('best', 'ask.wash.best', '°C', 40, 60, 10)] }
+  } },
+  equilibrium: { dir: 'equilibrium-lab', practicals: {
+    iron: Object.assign({ n: 158 }, bottles('ABCD', 'f.add', ['iron', 'thio', 'alkali', 'water'], 'type.')),
+    cobalt: { n: 159, set: [{ at: 'acid', label: 'ask.cobalt.acid', list: ['A', 'B'], say: (w, v) => w.bottle.replace('{u}', v) }, range('x', 'ask.cobalt.x', '°C', 14, 44, 1)] },
+    common: Object.assign({ n: 160 }, bottles('PQR', 'f.solid', ['ethanoate', 'ammonium', 'salt'], 'type.')),
+    ester: { n: 161, set: [range('k', 'ask.ester.k', '', 2.4, 5, 0.1)] },
+    reverse: { n: 162, set: [] }
   } }
 };
 // What one lab needs to open a code: the same list without the words for the teacher

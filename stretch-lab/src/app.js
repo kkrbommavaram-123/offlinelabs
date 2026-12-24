@@ -321,7 +321,7 @@
     // 4 Plot, 5 Calculate
     dom.plotText.textContent = t('plot.' + e.id, vars()); renderLineInfo();
     dom.plotCanvas.tabIndex = e.step === 3 ? 0 : -1;
-    dom.calcText.textContent = t('calc.' + e.id, vars());
+    dom.calcText.textContent = t('calc.' + e.id, vars()) + ' ' + t('needDigits');
     dom.answers.textContent = '';
     p.answers(e.h).forEach(a => {
       const id = 'ans-' + a.id, inp = el('input', { type: 'number', id, className: 'input-ctrl', step: 'any', min: 0, inputMode: 'decimal' });
@@ -352,8 +352,10 @@
     rows.forEach(({ a }) => {
       const own = a.from(line, e.h), top = a.from(best, e.h), q = titled(a);
       if (own > 0 && top > 0) N.push(t('fbLine', { q, a: ltr(withUnit(own, a)), b: ltr(withUnit(top, a)) })); else N.push(t('fbSlope'));
+      if (own > 0 && mark.off) N.push(t('fbLineOff'));
       if (own > 0 && mark.math.includes(a.id)) N.push(t('fbMath', { q, m: ltr(withUnit(own, a)) }));
     });
+    if (mark.round) N.push(t('fbRound'));
     N.push(t('fact.' + e.id, vars())); N.push(t(e.pred.pick === p.right ? 'fbPredYes' : 'fbPredNo', { a: '“' + t('q.' + e.id + '.' + p.right) + '”' }));
     const guess = p.guess(e.h), said = x => ltr((x + ' ' + p.said).trim());
     N.push(Math.abs(e.pred.guess / guess - 1) <= 0.02 ? t('fbPredYes', { a: said(sig(guess, 3)) }) : t('fbGuess', { a: said(sig(e.pred.guess, 4)), b: said(sig(guess, 3)) }));
@@ -453,7 +455,7 @@
     { id: 'edge', hide: '#readouts, ' + but('#selLieBox'), set: () => openBench({ kind: 'middle', to: 500 }), check: () => { const s = state.set; return wait() || (s.M < 500 ? 'd.edge.light' : K.sag(s) < 0.2 ? null : 'd.edge.not'); } },
     { id: 'tough', mix: ['steel', 'aluminium', 'wood'], hide: '#readouts, #panelParts', set: v => openBench({ kind: 'end', to: 100, ...K.RULE[v], mat: 'secret' }), tested: () => state.set.phase === 'done' && state.set.M >= 100 },
     { id: 'eight', hide: but('#selLenBox'), set: () => openBench({ kind: 'end', to: 200 }), check: () => { const s = state.set; return wait() || (s.M !== 200 ? 'd.eight.load' : s.L === 35 ? null : s.L > 35 ? 'd.eight.far' : 'd.eight.low'); } },
-    { id: 'bubble', hide: '#readouts, #panelParts, #tell', set: () => openBench({ kind: 'wire', to: 2, m: 0.4 }), check: () => wait() || (state.set.M < 2 ? 'd.bubble.light' : K.level(state.set) ? null : 'd.bubble.not') },
+    { id: 'bubble', hide: '#readouts, #panelParts, #tell', set: () => openBench({ kind: 'wire', to: 2, m: 1 }), check: () => wait() || (state.set.M < 2 ? 'd.bubble.light' : K.level(state.set) ? null : 'd.bubble.not') },
     { id: 'far', hide: '#screwBox, #tell', set: () => openBench({ kind: 'wire', to: 2, d: 0.8 }), check: () => { const s = state.set; return wait() || (s.M !== 2 ? 'd.far.load' : s.L === 3 && s.d === 0.6 && s.metal === 'aluminium' ? null : 'd.far.not'); } }
   ];
   window.OfflineDiscover.start({

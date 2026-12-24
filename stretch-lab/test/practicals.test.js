@@ -33,6 +33,14 @@ test('every reading fits on its scale, and the rule never bends by more than an 
   for (const id of IDS) for (let n = 1; n <= 300; n++) { const h = made(id, n); work(id, h, () => 0.5).forEach(o => { o.truth.forEach(v => assert.ok(v >= 1 && v < (id === 'wire' ? 9 : 15.5), `${id}: ${v}`)); if (id !== 'wire') { const q = P[id].setup(h); E.choose(id, q, o.x); E.finish(q); assert.ok(K.sag(q) < q.L / 8, `${id} ${K.sag(q)}`); } }); }
 });
 test('rings that nobody has moved are never good or fair', () => { for (const id of IDS) for (let n = 1; n <= 300; n++) { const h = made(id, n), rows = work(id, h, seeded(n + 5)), rings = E.start(id, E.axes(id, rows, h)), a = P[id].answers(h)[0], own = a.from(E.drawn(id, rings), h); if (own > 0) assert.strictEqual(E.mark(id, h, rows, rings, { [a.id]: own }).level, 'poor', id); else assert.ok(Number.isNaN(own), id); } });
+test('a line that nobody has laid is not good, even with the answer that the points give', () => {
+  for (const id of IDS) for (let n = 1; n <= 300; n++) { const { h, rows } = marked(id, n), a = P[id].answers(h)[0], rings = E.start(id, E.axes(id, rows, h)), m = E.mark(id, h, rows, rings, { [a.id]: Number(a.from(E.best(id, rows, h), h).toFixed(a.digits)) }); assert.deepStrictEqual([m.off, m.level], [true, 'fair'], id); }
+});
+test('when only the rounding costs the good mark, the feedback says so', () => {
+  let seen = 0;
+  for (const id of IDS) for (let n = 1; n <= 300; n++) { const { h, rows, rings, m } = marked(id, n), [[key, v]] = Object.entries(answer(id, h, rings)); assert.deepStrictEqual([m.off, m.round], [false, false], id); const q = E.mark(id, h, rows, rings, { [key]: Number(v.toPrecision(2)) }); assert.strictEqual(q.round, q.level !== 'good', id); seen += q.round; assert.strictEqual(E.mark(id, h, rows, rings, { [key]: Number(v.toPrecision(3)) }).level, 'good', id); }
+  assert.ok(seen > 20, 'only ' + seen);
+});
 test('the two pins of one distance in each other’s place are named as such', () => { for (let n = 1; n <= 100; n++) { let k = 0; const { m } = marked('span', n, r => (k++ === 4 ? [r[1], r[0]] : r)); assert.deepStrictEqual([m.swap, m.wrote], [[[4, 0, 1]], []]); assert.notStrictEqual(m.level, 'good'); } });
 test('typical mistakes are never good, and the feedback names them', () => {
   const slips = {   // what is written down instead of the right reading, and how many places are then wrong

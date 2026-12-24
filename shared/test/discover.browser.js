@@ -127,7 +127,7 @@ const SOLVE = {
     edge: async p => { await refused(p, async () => {}, 'no load'); await refused(p, () => hang(p), 'a rule that lies flat'); await p.selectOption('#selLie', 'edge'); await rests(p); },
     tough: async (p, tested) => { await p.click('#btnGo'); await until('the load at rest', tested, () => p.waitForTimeout(100)); return p.evaluate(() => -stretch.K.sag(stretch.state.set)); },
     eight: async p => { await refused(p, () => hang(p), 'the long rule'); await refused(p, async () => { await p.selectOption('#selLen', '30'); await rests(p); }, 'a rule that is too short'); await p.selectOption('#selLen', '35'); await rests(p); },
-    bubble: async p => { await refused(p, async () => {}, 'no load'); await refused(p, () => hang(p), 'a bubble at the end'); await p.locator('#inScrew').evaluate(e => { e.value = stretch.K.needs(stretch.state.set); e.dispatchEvent(new Event('input')); }); },
+    bubble: async p => { assert.ok(await p.evaluate(() => stretch.K.level(stretch.state.set)), 'the level must be straight without a load, so that the screw moves by just the stretch'); await refused(p, async () => {}, 'no load'); await refused(p, () => hang(p), 'a bubble at the end'); await p.locator('#inScrew').evaluate(e => { e.value = stretch.K.needs(stretch.state.set); e.dispatchEvent(new Event('input')); }); },
     far: async p => { await refused(p, () => hang(p), 'a steel wire'); await refused(p, async () => { await p.selectOption('#selMetal', 'aluminium'); await p.selectOption('#selLen', '3'); await rests(p); }, 'a wire that is too thick'); await p.selectOption('#selThick', '0.6'); await rests(p); }
   },
   forces: {

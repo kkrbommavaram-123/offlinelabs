@@ -35,6 +35,8 @@ const film = p => p.click('#live .film .bob-btn >> nth=2'), rests = p => p.waitF
 const solved = p => async () => { await p.click('#btnPuzzle'); return p.locator('.told.good').count(); };
 const swing = async p => { await p.click('#live .seg-btn >> nth=2'); await p.click('#btnGo'); };
 
+const loaded = p => p.waitForFunction(() => stretch.state.set.phase === 'done');   // the load of the stretching lab hangs still
+const hang = async p => { await p.click('#btnGo'); await loaded(p); };
 // do: what a child does. For a mystery it is done with each of A, B and C, and gives a number; the answer is the largest.
 const SOLVE = {
   titration: {
@@ -134,6 +136,13 @@ const SOLVE = {
     flat: async (p, tested) => { await p.click('#btnGo'); await until('waves that stand still', tested, () => p.waitForTimeout(100)); return -await p.evaluate(() => waves.K.wave(waves.state.set.h, waves.state.set.f)); },
     spread: async p => { const go = async v => { if (v) await p.selectOption('#selGap', v); if (await p.evaluate(() => waves.state.set.phase === 'rest')) await p.click('#btnGo'); await p.waitForFunction(() => waves.state.set.phase === 'done'); }; await refused(p, () => go(), 'a wide gap'); await refused(p, () => go('3'), 'a gap that is still too wide'); await go('2'); },
     quick: async p => { await refused(p, async () => {}, 'no flick'); await refused(p, () => p.click('#btnGo'), 'a short spring'); await p.selectOption('#selLong', '400'); await p.click('#btnGo'); }
+  },
+  stretch: {
+    edge: async p => { await refused(p, async () => {}, 'no load'); await refused(p, () => hang(p), 'a rule that lies flat'); await p.selectOption('#selLie', 'edge'); await loaded(p); },
+    tough: async (p, tested) => { await p.click('#btnGo'); await until('the load at rest', tested, () => p.waitForTimeout(100)); return p.evaluate(() => -stretch.K.sag(stretch.state.set)); },
+    eight: async p => { await refused(p, () => hang(p), 'the long rule'); await refused(p, async () => { await p.selectOption('#selLen', '30'); await loaded(p); }, 'a rule that is too short'); await p.selectOption('#selLen', '35'); await loaded(p); },
+    bubble: async p => { assert.ok(await p.evaluate(() => stretch.K.level(stretch.state.set)), 'the level must be straight without a load, so that the screw moves by just the stretch'); await refused(p, async () => {}, 'no load'); await refused(p, () => hang(p), 'a bubble at the end'); await p.locator('#inScrew').evaluate(e => { e.value = stretch.K.needs(stretch.state.set); e.dispatchEvent(new Event('input')); }); },
+    far: async p => { await refused(p, () => hang(p), 'a steel wire'); await refused(p, async () => { await p.selectOption('#selMetal', 'aluminium'); await p.selectOption('#selLen', '3'); await loaded(p); }, 'a wire that is too thick'); await p.selectOption('#selThick', '0.6'); await loaded(p); }
   },
   forces: {
     lift: async p => { await refused(p, async () => {}, 'a mass too near the pivot'); await refused(p, () => slide(p, 95), 'a mass too far out'); await slide(p, 90); },

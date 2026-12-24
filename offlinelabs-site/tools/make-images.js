@@ -270,6 +270,16 @@ const icon = (r, s) => fs.readFileSync(path.join(__dirname, 'icon.svg'), 'utf8')
     await f.waitForTimeout(300);
     await f.locator('.bench-wrapper').screenshot({ path: path.join(src, 'img', 'fluids.jpg'), type: 'jpeg', quality: 78 });
   }
+  // Stretching and bending: a metre rule on two knife edges, with a load in the middle
+  {
+    const q = await b.newPage({ viewport: { width: 1290, height: 1000 }, deviceScaleFactor: 1.5 });
+    await q.goto(pathToFileURL(path.join(root, 'stretch-lab', 'dist', 'stretch-lab.html')).href + '#try-middle');
+    await q.addStyleTag({ content: '.topbar,.toast{visibility:hidden}' });
+    await q.locator('#inSet').evaluate(e => { e.value = 600; e.dispatchEvent(new Event('input')); });
+    await q.click('#btnGo');
+    await q.waitForFunction(() => stretch.state.set.phase === 'done');
+    await q.locator('.bench-wrapper').screenshot({ path: path.join(src, 'img', 'stretch.jpg'), type: 'jpeg', quality: 78 });
+  }
   // Forces: a metre rule with 200 g on the left, level with 100 g twice as far from the pivot
   {
     const m = await b.newPage({ viewport: { width: 1290, height: 1000 }, deviceScaleFactor: 1.5 });

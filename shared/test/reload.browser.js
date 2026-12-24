@@ -153,6 +153,12 @@ const LOG = {
     if (await p.evaluate(() => waves.state.set.phase === 'go')) await p.click('#btnGo');   // switched off, so that the clock stands still
     assert.strictEqual(await p.evaluate(() => { window.dispatchEvent(new Event('pagehide')); return JSON.parse(history.state).work.exam.rows.length; }), 1, 'waves ' + id + ': the reading was not logged');
   },
+  stretch: async p => {   // a load is chosen, it hangs still, the bubble is brought to the middle, and all scales go into the table
+    await p.locator('#live .bob-btn').last().click(); await p.click('#btnGo'); await p.waitForFunction(() => stretch.state.set.phase === 'done');
+    if (await p.isVisible('#inScrew')) await p.locator('#inScrew').evaluate(e => { e.value = stretch.K.needs(stretch.state.set); e.dispatchEvent(new Event('input')); });
+    const all = await p.evaluate(() => stretch.E.reads(stretch.state.set).map((v, i) => v.toFixed(stretch.E.PRACTICALS[stretch.state.exam.id].digits[i]))); for (let i = 0; i < all.length; i++) await p.fill('#in' + i, all[i]); await p.click('#btnLog');
+    assert.strictEqual(await p.evaluate(() => { window.dispatchEvent(new Event('pagehide')); return JSON.parse(history.state).work.exam.rows.length; }), 1, 'stretch: the reading was not logged');
+  },
   forces: async p => {   // a value is chosen, the bench is worked until its scale can be read, and the reading goes into the table
     await p.locator('#live .bob-btn').first().click();
     const kind = await p.evaluate(() => forces.state.set.kind);

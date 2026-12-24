@@ -104,10 +104,14 @@
   const drawn = (id, L) => ({ m: L[0].y / L[0].x, c: 0 });                  // the line from zero through the student's ring
   // Where the ring starts: so far from every possible answer that a line nobody has moved is never marked as good. a: the axes
   const start = (id, a) => [{ x: a.x * 0.75, y: a.y * 0.1 }];
-  const CLOSE = 0.08;   // how far the student's line may be from the best one at the last point, as a part of the height of the graph
-  /* Does the student's line lie away from the points? One reading may be a slip that the student rightly passed by, so a line close to the best one through the others is close enough. */
+  // How far the student's line may be from the best one at the last point, as a part of the height of the graph. FINE: also when its answer is not even fair, because a finger hardly lays it better
+  const CLOSE = 0.08, FINE = 0.02;
+  /* Does the student's line lie away from the points? The answer from it must also be at least fair, beside the true one or the one from the best line. One reading may be a slip that the student rightly passed by, so a line close to the best one through the others is close enough. */
   function away(id, h, rows, rings) {
-    const far = Math.max(...points(id, rows, h).map(q => q.x)), high = CLOSE * axes(id, rows, h).y, off = list => !(Math.abs(drawn(id, rings).m - best(id, list, h).m) * far <= high);
+    const last = Math.max(...points(id, rows, h).map(q => q.x)), high = axes(id, rows, h).y, L = drawn(id, rings), p = PRACTICALS[id], off = list => {
+      const b = best(id, list, h), far = p.answers(h).some(q => [q.value, q.from(b, h)].every(v => !(Math.abs(q.from(L, h) / v - 1) <= p.tol[1] / 100)));
+      return !(Math.abs(L.m - b.m) * last <= (far ? FINE : CLOSE) * high);
+    };
     return off(rows) && !(rows.length > LEAST && rows.some(o => !off(rows.filter(q => q !== o))));
   }
 
@@ -139,7 +143,7 @@
   const NEAR = { rule: 0.11, fine: 0.011, tape: 1.1, gram: 1.1, deg: 1.1 };
   const check = (id, h, read) => (!(read >= 0) ? 'chkEmpty' : Math.abs(read - setupValue(id, h)) <= NEAR[PRACTICALS[id].cfg] + 1e-9 ? null : 'chkScale');
 
-  const api = { PRACTICALS, KINDS, LEAST, CLAPS, FORK, WEAK, STRONG, bench, reset, watchOf, timed, tuned, want, due, real, reads, choose, row, points, axes, best, drawn, start, mark, missing, unready, setupValue, check };
+  const api = { PRACTICALS, KINDS, LEAST, CLAPS, FORK, WEAK, STRONG, bench, reset, watchOf, timed, tuned, want, due, real, reads, choose, row, points, axes, best, drawn, start, away, mark, missing, unready, setupValue, check };
   root.WavesPracticals = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

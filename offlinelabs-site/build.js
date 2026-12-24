@@ -45,6 +45,8 @@ const LABS = {
     about: 'Free offline simulator of plant and animal responses in ten languages. Investigate phototropism, gravitropism with a clinostat, the region of growth in a root, taxis in a choice chamber, the nastic movement of Mimosa pudica, apical dominance and auxin, and transpiration at different temperatures.' },
   quadrat: { dir: 'quadrat-lab', mark: 'm²',
     about: 'Free offline quadrat simulator in ten languages. Count plants in squares drawn by lot, find the population density and the percentage frequency as in the CBSE Class XII biology practicals, and follow a transect from shade into sun.' },
+  environ: { dir: 'environ-lab', mark: '%',
+    about: 'Free offline simulator for ecology fieldwork in ten languages. Read a wet and dry bulb hygrometer, a cup anemometer and a light meter in two places, compare how much water sand, loam and clay hold, test the pH of soil, and lower a Secchi disc into three waters.' },
   traits: { dir: 'traits-lab', mark: '3 : 1',
     about: 'Free offline genetics simulator in ten languages. Cross pea plants and snapdragons and count the seeds for the 3 : 1 and 9 : 3 : 3 : 1 ratios, do a test cross, draw a pedigree chart and find out how a trait is inherited, plot the heights of a class and compare continuous and discontinuous variation.' },
   pendulum: { dir: 'pendulum-lab', mark: 'T²',

@@ -71,6 +71,8 @@ const LABS = {
     about: 'Free offline iodine clock, catalyst and enzyme simulator in ten languages. Time iodide with hydrogen peroxide and iodate with sulfite, find a catalyst, follow marble and acid by loss of mass, and test liver, potato and washing powder for enzymes.' },
   equilibrium: { dir: 'equilibrium-lab', mark: '⇌',
     about: 'Free offline chemical equilibrium simulator in ten languages. Shift the iron thiocyanate and cobalt chloride equilibria, see the common-ion effect on pH, find an equilibrium constant by titration, and test which changes can be undone.' },
+  hardwater: { dir: 'hardwater-lab', mark: 'Ca²⁺',
+    about: 'Free offline hard water simulator in ten languages. Shake soap and detergent with soft and hard water, find the ions that make scum, measure hardness by titration with soap solution, and compare boiling, washing soda, ion exchange and distilling.' },
   salt: { dir: 'salt-lab', mark: 'Mⁿ⁺',
     about: 'Free offline salt analysis simulator in ten languages. Test 53 salts with acids, flames, borax beads and the six group reagents, and find the anion and the cation of an unknown salt as in the CBSE Class XI and XII practicals.' },
   kitchen: { dir: 'kitchen-lab', mark: 'H₂O',

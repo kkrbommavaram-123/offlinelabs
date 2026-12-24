@@ -19,7 +19,7 @@
   // What the student writes down, in this order. For the ball it is worked out from the five tops.
   const reads = s => (s.kind === 'liquid' ? [s.V, K.mass(s)] : s.kind === 'solid' ? [s.l, s.b, s.h, K.mass(s)] : [K.mean(s.tops), K.half(s.tops)]);
 
-  /* list: what the student changes from row to row. need: readings asked for. tol: percent errors for "good" and "fair" of each answer. hand: how far a careful hand may be off besides, because the rings are moved by hand. sum: room for slopes that were rounded. cfg: the scale that is read in the set-up.
+  /* list: what the student changes from row to row. need: readings asked for. tol: percent errors for "good" and "fair" of each answer. hand: how far a careful hand may be off besides, because the rings are moved by hand. sum: room for slopes that were rounded. near: how far an answer may be from what the lines give, in place of 3%. one: it may be rounded to a single digit, as an uncertainty often is. cfg: the scale that is read in the set-up.
      read: how far each reading may be from the truth before the lab speaks up. digits: of each reading. names: their signs. point(o): the place of a row on the graph, with d for its bar.
      rings: 1 for a line through zero, 2 for a line with any start, 'bars' for two lines through zero that still pass through every bar */
   const HEIGHTS = [40, 60, 80, 100, 120], ACROSS = 6, HIGH = 8, SCALES = [5, 10, 20, 50];   // the paper is 6 large squares wide and 8 high
@@ -45,7 +45,7 @@
       make: rnd => { const noise = scatter(rnd), first = Array.from({ length: K.DROPS }, () => between(rnd, -4, 4, 0)), side = rnd() < 0.5 ? -1 : 1, inside = rnd() < 0.5; first[0] = -4; first[3] = between(rnd, 1, 4, 0); return { k: between(rnd, 0.5, 0.8, 2), noise, first: first.map(v => 38 + v), far: side * (inside ? 0.3 : 2.6) }; },
       setup: h => bench({ kind: 'ball', k: h.k, mat: 'secret', H: HEIGHTS[0], noise: h.noise[0] }),
       point: o => ({ x: o.x, y: o.r[0], d: o.r[1] }), range: (rows, pts, by) => ({ x: 120, y: HIGH * by, sx: 20, sy: by, xl: 'H (cm)', yl: 'h (cm)' }),
-      answers: (h, rows) => { const T = K.limits(whole(h)), own = rows && rows.length ? K.limits(rows.map(o => ({ x: o.x, y: o.truth[0], d: o.truth[1] }))) : T; return [{ id: 'k', value: h.k, unit: '', digits: 2, from: L => (L.steep + L.flat) / 2 }, { id: 'dk', value: (own.steep - own.flat) / 2, unit: '', digits: 3, hand: 0.006, sum: 0.001, from: L => (L.steep - L.flat) / 2, best: true }, { id: 'fits', value: Math.abs(claim(h) - (own.steep + own.flat) / 2) <= (own.steep - own.flat) / 2 ? 'yes' : 'no', list: ['yes', 'no'] }]; },
+      answers: (h, rows) => { const T = K.limits(whole(h)), own = rows && rows.length ? K.limits(rows.map(o => ({ x: o.x, y: o.truth[0], d: o.truth[1] }))) : T; return [{ id: 'k', value: h.k, unit: '', digits: 2, near: 0.011, from: L => (L.steep + L.flat) / 2 }, { id: 'dk', value: (own.steep - own.flat) / 2, unit: '', digits: 3, hand: 0.006, sum: 0.001, one: true, from: L => (L.steep - L.flat) / 2, best: true }, { id: 'fits', value: Math.abs(claim(h) - (own.steep + own.flat) / 2) <= (own.steep - own.flat) / 2 ? 'yes' : 'no', list: ['yes', 'no'] }]; },
       guess: () => 3, said: 'cm'
     }
   };
@@ -80,11 +80,14 @@
   // The bars that a line misses. slack: as much as a careful hand may be beside them
   const misses = (rows, m, slack) => points('bars', rows).filter(q => Math.abs(m * q.x - q.y) > q.d + slack).map(q => q.x);
 
-  // Is x the value v, rounded to two digits?
-  const short = (x, v) => { const u = 10 ** (Math.floor(Math.log10(v)) - 1); return Math.abs(x / u - Math.round(x / u)) < 1e-6 && Math.abs(x - v) <= 0.55 * u; };
+  // Is x the value v, rounded to two digits, or to n digits?
+  const short = (x, v, n = 2) => { const u = 10 ** (Math.floor(Math.log10(v)) - n + 1); return Math.abs(x / u - Math.round(x / u)) < 1e-6 && Math.abs(x - v) <= 0.55 * u; };
+
+  const rounded = (q, x, v) => short(x, v) || (!!q.one && short(x, v, 1));
 
   /* The mark. swap: the rows in which two readings stand in each other's place. wrote: the other readings that are not what the lab showed, as [row, place].
      wide: the rows with the whole spread in place of half of it. math: the answers that follow neither from the student's line nor from the best one. choice: the answer from a list is wrong.
+     single: the slope of one line was given as k. bias: how far the lengths are off on average, when they are all off to one side.
      missed: the bars that each of the two lines misses, as [which line, height]. "Good" needs all lists to be empty. */
   function mark(id, h, rows, rings, result, a) {
     const p = PRACTICALS[id], list = p.answers(h, rows), plain = list.filter(q => !q.list), errors = list.map(q => (q.list ? null : (result[q.id] / q.value - 1) * 100));
@@ -93,16 +96,18 @@
       const bad = o.r.map((_, i) => i).filter(i => off(o, i)), pair = id !== 'solid' && bad.length === 2 && !off(o, bad[0], bad[1]) && !off(o, bad[1], bad[0]);
       if (pair) swap.push([n, ...bad]); else bad.forEach(i => (id === 'bars' && i === 1 && Math.abs(o.r[1] - 2 * o.truth[1]) <= p.read[1] ? wide.push(n) : wrote.push([n, i])));
     });
-    const own = drawn(id, rings), from = [own, best(id, rows)], math = plain.filter(q => !from.some(L => { const v = q.from(L); return v > 0 && (Math.abs(result[q.id] - v) <= 0.03 * v + 0.5 * 10 ** -q.digits + (q.sum || 0) || short(result[q.id], v)); })).map(q => q.id);
-    const missed = []; let choice = false;
+    const own = drawn(id, rings), from = [own, best(id, rows)], math = plain.filter(q => !from.some(L => { const v = q.from(L); return v > 0 && (Math.abs(result[q.id] - v) <= (q.near || 0.03 * v + 0.5 * 10 ** -q.digits + (q.sum || 0)) || rounded(q, result[q.id], v)); })).map(q => q.id);
+    const missed = []; let choice = false, single = false, bias = 0;
+    if (id === 'solid') { const all = rows.flatMap(o => [0, 1, 2].filter(i => !off(o, i)).map(i => o.r[i] - o.truth[i])), mean = all.reduce((s, v) => s + v, 0) / (all.length || 1); if (Math.abs(mean) >= 0.06) bias = mean; }
     if (id === 'bars') {
-      const slack = 0.012 * (a ? a.y : 160); [own.steep, own.flat].forEach((m, i) => misses(rows, m, slack).forEach(x => missed.push([i, x])));
+      if (math.includes('k') && [own.steep, own.flat].some(m => Math.abs(result.k - m) <= 0.0055)) { single = true; math.splice(math.indexOf('k'), 1); }
+      const slack = 0.006 * (a ? a.y : 160); [own.steep, own.flat].forEach((m, i) => misses(rows, m, slack).forEach(x => missed.push([i, x])));
       const c = claim(h), k = result.k, d = result.dk, right = list[2].value, mine = k > 0 && d > 0 ? Math.abs(c - k) <= d + 1e-9 ? 'yes' : 'no' : right; choice = result.fits !== right && result.fits !== mine;
     }
     // An answer rounded to two digits counts as the number that it was rounded from: 1.3 for 1.26 is not 3% wrong
-    const exact = list.map((q, i) => { if (q.list) return null; const v = from.map(L => q.from(L)).find(x => x > 0 && short(result[q.id], x)); return v ? Math.min(Math.abs(errors[i]), Math.abs(v / q.value - 1) * 100) : errors[i]; });
-    const within = n => exact.every((e, i) => e == null || Math.abs(e) <= p.tol[i][n] + 100 * (n + 1) * (list[i].hand || 0) / list[i].value), clean = !swap.length && !wrote.length && !wide.length && !math.length && !missed.length && !choice;
-    return { errors, swap, wrote, wide, math, missed, choice, level: !within(1) ? 'poor' : !within(0) || !clean ? 'fair' : 'good' };
+    const exact = list.map((q, i) => { if (q.list) return null; const v = from.map(L => q.from(L)).find(x => x > 0 && rounded(q, result[q.id], x)); return v ? Math.min(Math.abs(errors[i]), Math.abs(v / q.value - 1) * 100) : errors[i]; });
+    const within = n => exact.every((e, i) => e == null || Math.abs(e) <= p.tol[i][n] + 100 * (n + 1) * (list[i].hand || 0) / list[i].value), clean = !swap.length && !wrote.length && !wide.length && !math.length && !missed.length && !choice && !single;
+    return { errors, swap, wrote, wide, math, missed, choice, single, bias, level: !within(1) ? 'poor' : !within(0) || !clean ? 'fair' : 'good' };
   }
 
   // Can the graph be opened? Null when it can, otherwise the key of what is missing

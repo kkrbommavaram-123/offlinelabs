@@ -84,3 +84,17 @@ test('the ball: five drops, in one step or in many, and a new height begins agai
   const s = E.bench({ kind: 'ball' }); E.begin(s, seeded(5)); const tops = s.tops.slice(); for (let i = 0; i < 2000 && s.phase === 'go'; i++) E.step(s, 1 / 60); assert.deepStrictEqual([s.phase, s.n, s.tops], ['done', 5, tops]);
   const h = made('bars', 4), q = P.bars.setup(h); E.finish(q); const first = q.tops.slice(); E.finish(q); assert.deepStrictEqual(q.tops, first, 'the same drops when they are repeated'); E.choose('bars', q, 80, h); assert.deepStrictEqual([q.phase, q.n, q.tops, q.H], ['rest', 0, [], 80]);
 });
+test('bars: the uncertainty may be rounded to one digit, as many schools ask', () => { for (let n = 1; n <= 500; n++) { const { h, rows, rings, result } = marked('bars', n), dk = Number(result.dk.toFixed(2)), a = axesOf('bars', rows), fits = Math.abs(E.claim(h) - result.k) <= dk + 1e-9 ? 'yes' : 'no', m = E.mark('bars', h, rows, rings, { ...result, dk, fits }, a); assert.deepStrictEqual(CLEAN(m), GOOD, `${n} ${result.dk}`); } });
+test('bars: the slope of one line given as k is named and never good', () => {
+  for (let n = 1; n <= 500; n++) { const { h, rows, rings, result } = marked('bars', n), L = E.drawn('bars', rings); for (const one of [L.steep, L.flat]) for (const d of [2, 3]) { if (Math.abs(one - (L.steep + L.flat) / 2) < 0.018) continue; const m = E.mark('bars', h, rows, rings, { ...result, k: Number(one.toFixed(d)) }, axesOf('bars', rows)); assert.ok(m.single, `${n} ${one}`); assert.ok(!m.math.includes('k')); assert.notStrictEqual(m.level, 'good'); } }
+});
+test('bars: a line that misses a bar by more than 1 cm is always named', () => {
+  for (let n = 1; n <= 300; n++) { const { h, rows } = marked('bars', n), a = axesOf('bars', rows), o = rows[4], rings = [o.r[0] + o.r[1], o.r[0] - o.r[1]].map(y => ({ x: 120, y })), far = E.misses(rows, rings[0].y / 120, 1).concat(E.misses(rows, rings[1].y / 120, 1)), m = E.mark('bars', h, rows, rings, answer('bars', h, rows, rings), a); far.forEach(x => assert.ok(m.missed.some(q => q[1] === x), `${n} H ${x}`)); }
+});
+test('solid: lengths that are all 0.1 cm too long or too short are explained, and careful ones are not', () => {
+  for (let n = 1; n <= 300; n++) { assert.strictEqual(marked('solid', n).m.bias, 0, String(n)); for (const d of [0.1, -0.1]) { const m = marked('solid', n, (r, x, h, o) => [0, 1, 2].map(i => o.truth[i] + d).concat(r[3])).m; assert.ok(Math.sign(m.bias) === Math.sign(d) && Math.abs(Math.abs(m.bias) - 0.1) < 0.01); assert.deepStrictEqual(m.wrote, []); } }
+});
+test('the best bouncer has the highest mean in nearly every try, at any height of the slider', () => {
+  const app = require('fs').readFileSync(require('path').join(__dirname, '../src/app.js'), 'utf8'), low = Number(/'do\.bars', (\d+),/.exec(app)[1]), mix = JSON.parse(/id: 'bounce', mix: (\[[^\]]*\])/.exec(app)[1]), rnd = seeded(77); let ok = 0;
+  for (let n = 0; n < 4000; n++) { const m = mix.map(k => K.mean(K.tops(k, low, E.chance(rnd)))); ok += m[0] > m[1] && m[0] > m[2]; } assert.ok(ok / 4000 > 0.97, String(ok / 4000));
+});

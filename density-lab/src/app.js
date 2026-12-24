@@ -85,7 +85,7 @@
   const choice = (big, small, on, f) => { const x = el('button', { className: 'bob-btn' + (on ? ' active' : ''), onclick: f }, el('b', { className: 'num', textContent: big }), small); x.setAttribute('aria-pressed', on); return x; };
   const row = (words, list) => dom.live.append(el('div', {}, el('span', { className: 'flow-label', textContent: words }), el('div', { className: 'bobs' }, ...list)));
   // Explore Mode: what can be slid on each bench: [field, name, lowest, highest, small step, large step]
-  const SLIDES = { liquid: [['V', 'do.pour', 0, 100, 0.5, 5]], solid: [['l', 'do.l', 1, 7, 0.1, 1], ['b', 'do.b', 1, 7, 0.1, 1], ['h', 'do.h', 1, 5, 0.1, 1]], ball: [['H', 'do.bars', 20, 120, 5, 20]] };
+  const SLIDES = { liquid: [['V', 'do.pour', 0, 100, 0.5, 5]], solid: [['l', 'do.l', 1, 7, 0.1, 1], ['b', 'do.b', 1, 7, 0.1, 1], ['h', 'do.h', 1, 5, 0.1, 1]], ball: [['H', 'do.bars', 40, 120, 5, 20]] };
   // A slider with a large and a small step to each side. The lab is drawn again without making the slider new, so that it can be dragged.
   function slider(id, words, low, high, by, big, get, set) {
     const i = el('input', { type: 'range', id, className: 'range', min: low, max: high, step: by, value: get() }), put = v => { set(K.clamp(Number((Math.round(v / by) * by).toFixed(3)), low, high)); i.value = get(); renderMotion(); wake(); };
@@ -352,8 +352,10 @@
     rows.filter(q => !q.a.list).forEach(({ a }) => {
       const own = a.from(line), top = a.from(best), q = bars ? ltr(a.id === 'k' ? 'k' : 'Δk') : titled(a);
       if (top > 0 && (bars || own > 0)) N.push(t(bars ? 'fbLines' : 'fbLine', { q, a: ltr(withUnit(own, a)), b: ltr(withUnit(top, a)) })); else if (!N.includes(t(bars ? 'fbNoLine' : 'fbSlope'))) N.push(t(bars ? 'fbNoLine' : 'fbSlope'));
+      if (a.id === 'k' && mark.single) N.push(t('fbOne', { a: ltr(String(e.result.k)), b: ltr(withUnit(own, a)) }));
       if (own > 0 && mark.math.includes(a.id)) N.push(t('fbMath', { q, m: ltr(withUnit(own, a)) }));
     });
+    if (mark.bias) N.push(t('fbBias', { a: ltr(Math.max(0.1, Math.abs(mark.bias)).toFixed(1) + ' cm') }));
     if (mark.choice) N.push(t('fbFits', vars()));
     N.push(t('fact.' + e.id, vars())); N.push(t(e.pred.pick === p.right ? 'fbPredYes' : 'fbPredNo', { a: '“' + t('q.' + e.id + '.' + p.right) + '”' }));
     const guess = p.guess(e.h), said = x => ltr((x + ' ' + p.said).trim());
@@ -454,7 +456,7 @@
     { id: 'top', mix: [0.79, 1, 1.15], hide: '#readouts, #panelParts', set: rho => openBench({ kind: 'liquid', rho, mat: 'secret', empty: 80, V: 0 }), tested: () => state.set.V >= 20 },
     { id: 'same', hide: '#readouts', set: () => openBench({ kind: 'liquid', empty: 80, V: 46 }), check: () => { const s = state.set, m = K.mass(s) - s.empty; return s.mat !== 'oil' ? 'd.same.oil' : near(m, 46) ? null : m < 46 ? 'd.same.less' : 'd.same.more'; } },
     { id: 'twice', hide: '#readouts, #panelParts', set: () => openBench({ kind: 'solid', ...TWICE }), check: () => { const s = state.set, n = Object.keys(TWICE).filter(q => s[q] !== TWICE[q]).length, m = K.mass(s), aim = 97.2; return !n ? 'd.twice.none' : n > 1 ? 'd.twice.one' : near(m, aim) ? null : m < aim ? 'd.twice.less' : 'd.twice.more'; } },
-    { id: 'bounce', mix: [0.62, 0.57, 0.52], hide: '#readouts, #panelParts', set: k => openBench({ kind: 'ball', k, mat: 'secret' }), tested: () => state.set.phase === 'done' }
+    { id: 'bounce', mix: [0.7, 0.6, 0.5], hide: '#readouts, #panelParts', set: k => openBench({ kind: 'ball', k, mat: 'secret' }), tested: () => state.set.phase === 'done' }
   ];
   window.OfflineDiscover.start({
     name: 'density', t, puzzles: PUZZLES, hide: '#hint, #real, #panelPlot, #panelLedger, #btnRecord, #selKindBox',

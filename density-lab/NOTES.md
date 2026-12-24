@@ -28,8 +28,8 @@ Left out: the drag of the air on the ball, the change of k with the speed, and t
 ## How a practical is marked
 
 - All three have five steps: predict, read one scale (or work out one Δh), take readings, draw the graph, work out the answer.
-- Good and fair: 3 and 6% for `liquid`, 4 and 8% for `solid`, 5 and 10% for k, 20 and 40% for Δk. A result is "good" only when the readings and the arithmetic are right too. An answer rounded to two digits is right.
-- Named mistakes: V and m in each other's place, a number written down wrongly, the whole spread in place of half of it, a line that misses a bar, a scale on which the bars do not fit or use less than half of the paper, an answer that does not follow from the lines, and a wrong comparison with the label.
+- Good and fair: 3 and 6% for `liquid`, 4 and 8% for `solid`, 5 and 10% for k, 20 and 40% for Δk. A result is "good" only when the readings and the arithmetic are right too. An answer rounded to two digits is right, and Δk may be rounded to one digit.
+- Named mistakes: V and m in each other's place, a number written down wrongly, the whole spread in place of half of it, a line that misses a bar by more than 0.6% of the height of the paper (0.5 to 1 cm), the slope of one line given as k, lengths that are all off to the same side, a scale on which the bars do not fit or use less than half of the paper, an answer that does not follow from the lines, and a wrong comparison with the label.
 - Rings that were never moved are never "good".
 - Hidden values: the liquid 0.79 to 1.26 g/cm³, the block 0.5 to 2.9 g/cm³, the ball 0.50 to 0.80. The lab names neither the liquid nor the material.
 - Test numbers: 89, 113 and 121, numbers that were left free below 128, because the range for physics (170 to 211) is used up.
@@ -37,7 +37,7 @@ Left out: the drag of the air on the ball, the change of k with the speed, and t
 ## Where the numbers and facts come from
 
 - The mass of the empty cylinder, then more and more liquid; a ruler for a regular solid: WJEC, "Determination of the density of liquids and solids".
-- Choice of scales and error bars that go from the lowest to the highest value: CBSE Class 11 physics activity, "To plot a graph for a given set of data, with proper choice of scales and error bars".
+- Choice of scales and error bars that go from the lowest to the highest value: CBSE Class 11 physics activity, "To plot a graph for a given set of data, with proper choice of scales and error bars". There the bars come from the accuracy of a single reading. This lab uses half of the spread of five readings; the oral question about error bars explains both. A teacher should compare this with the manual of the school.
 - Steepest and shallowest line within the bars, half of the difference as the uncertainty: savemyexams.com, on uncertainties and graphs for A level physics.
 - A new tennis ball of the usual types 2 and 3 falls from 254 cm and must come back to between 135 and 147 cm: ITF, Rules of Tennis 2026, Appendix I (the range) and Wikipedia, "Tennis ball" (the height). The fast type 1 has 138 to 151 cm.
 - Densities: ajdesigner.com, "Density of common materials" (ethanol 0.789, olive oil 0.915, glass 2.5, aluminium 2.7, iron 7.87, pine 0.5, oak 0.75); engineeringtoolbox.com (ethanol 0.789 at 20 °C, glycerol 1.26); hypertextbook.com (cooking oils 0.91 to 0.93). Acrylic 1.18: Wikipedia, "Poly(methyl methacrylate)". Salt water of 1.15 is about 20% salt.

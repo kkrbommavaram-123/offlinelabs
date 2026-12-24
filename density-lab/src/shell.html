@@ -38,7 +38,7 @@
     .check-bad { background: var(--warn-soft); color: var(--warn); border-radius: 12px; padding: 12px 14px; font-weight: 600; font-size: 15px; }
     .check-bad:empty { display: none; }
     .which { font-weight: 600; font-size: 14px; margin-top: 8px; }
-    .feedback-grid { align-items: end; overflow-wrap: anywhere; grid-template-columns: repeat(3, auto); } .feedback-grid strong { white-space: nowrap; }
+    .feedback-grid { align-items: end; grid-template-columns: repeat(3, minmax(min-content, auto)); gap: 10px 8px; } .feedback-grid strong.num { white-space: nowrap; }
     .ledger-table th:not(:first-child), .ledger-table td:not(:first-child) { padding-inline: 5px; }
     body[data-step="3"] #plotCanvas { touch-action: none; cursor: grab; }
     .live > div > .flow-label { display: block; margin-bottom: 5px; }

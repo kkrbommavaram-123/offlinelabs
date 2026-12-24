@@ -13,7 +13,7 @@ const used = new Set([...src('shell.html').matchAll(/data-i18n(?:-label)?="([^"]
 const add = (...k) => k.forEach(x => used.add(x)), list = (pre, a) => a.forEach(x => add(pre + x));
 for (const [, k] of (app + rules).matchAll(/'((?:toast|fb|btn|hint|chk|conc|slip|meter|col|plot)[A-Z]\w*|end\.\w+|n[A-Z]\w+)'/g)) add(k);
 for (const [, k] of app.matchAll(/\bt\('([\w.]+)'(?=[,)])/g)) add(k);
-list('s.', Object.keys(K.JOBS)); list('acid.', Object.keys(K.ACIDS)); list('o.ind.', K.INDICATORS); add('f.temp');
+list('s.', Object.keys(K.JOBS)); list('acid.', Object.keys(K.ACIDS)); list('o.ind.', K.INDICATORS); add('f.temp', 'exactAt', 'exactFar');
 for (const id in P) {
   ['p.', 'aim.', 'q.', 'g.', 'cfg.', 'meas.', 'calc.', 'fact.', 'q.'].forEach(x => add(x + id)); [0, 1, 2].forEach(i => add(`q.${id}.${i}`)); add(...require('../../shared/sheet.js').keys(id));
   P[id].choose.forEach(c => { add('ch.' + c.id); c.list.forEach(v => add(`o.${c.id}.${v}`)); });

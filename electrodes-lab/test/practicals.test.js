@@ -27,6 +27,10 @@ test('the help leads to a full proof', () => each((id, h) => {
 test('a wrong note is never praised', () => each((id, h) => {
   const rows = notes(id, h), a = answers(id, h, rows); rows.forEach((r, i) => { const list = K.LOOKS[K.inst(E.run(id, h, r.w))], bad = rows.slice(); bad[i] = E.row(id, h, r.w, list ? list.find(v => v !== r.truth) : r.read + 7); assert.ok(!bad[i].ok); assert.notStrictEqual(judge(id, h, bad, a).grade, 'all'); });
 }, 10));
+test('the copper that settles is proved by any pair of electrodes, and the alkali by any bottle of salty water', () => {
+  only('copper', h => { for (const pair of K.PAIRS) { const rows = notes('copper', h).filter(r => r.w.pair === pair), v = judge('copper', h, rows, { gain: P.copper.own(h, rows).gain.toFixed(2) }).marks.find(m => m.id === 'gain'); assert.ok(v.right && v.proved, pair); } }, 20);
+  only('gases', h => { for (const u of ['X', 'Y']) { const v = judge('gases', h, notes('gases', h).filter(r => r.w.liquid === u && r.w.check === 'paper'), {}).marks.find(m => m.id === 'left'); assert.strictEqual(v.proved, E.inside(h, u) === 'brine'); } }, 40);
+});
 test('a reading that is taken again replaces the bad one', () => only('copper', h => {
   const rows = notes('copper', h), a = answers('copper', h, rows), bad = E.row('copper', h, { pair: 'raw', check: 'gain' }, 10); assert.strictEqual(judge('copper', h, [bad, ...rows], a).grade, 'all'); assert.notStrictEqual(judge('copper', h, [...rows, bad], a).grade, 'all');
 }, 10));

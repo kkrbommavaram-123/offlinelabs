@@ -17,8 +17,8 @@
   // A salt can be named when a good reading with it differs from the liquid alone, in the right liquid. Common salt has to fail in both liquids.
   const plain = (rows, liquid) => good(rows, { liquid }).some(r => r.w.g === 0), dosed = (rows, liquid, solid) => good(rows, { liquid, solid }).some(r => r.w.g > 0);
   const own2 = { ethanoate: 'acid', ammonium: 'base' };
-  // Two sealed tubes of one flask that were opened on different days and show the same: nothing changes any more
-  const settled = (h, rows, flask) => good(rows, { flask }).filter(r => r.w.day >= 7).length >= 2;
+  // Two sealed tubes of one flask that were opened on different days and show the same: nothing changes any more. This may be so before day 7.
+  const settled = (h, rows, flask) => { const end = run('ester', h, { flask, day: Infinity }), l = good(rows, { flask }).filter(r => r.w.day > 0 && (r.w.day >= 7 || Math.abs(r.truth - K.reading(end)) <= K.NEAR.titre)); return l.length > 1; };
   const latest = (rows, flask) => DAYS.slice().reverse().map(day => last(rows, { flask, day })).find(Number.isFinite), blankOf = rows => { const v = DAYS.map(day => last(rows, { flask: 'blank', day })).filter(Number.isFinite); return v.length ? v.reduce((a, x) => a + x, 0) / v.length : NaN; };
   // The bath X on the student's own curve
   function cross(p, level) { for (let i = 1; i < p.length; i++) if ((p[i - 1][1] - level) * (p[i][1] - level) <= 0 && p[i][1] !== p[i - 1][1]) return p[i - 1][0] + (level - p[i - 1][1]) / (p[i][1] - p[i - 1][1]) * (p[i][0] - p[i - 1][0]); return NaN; }
@@ -49,7 +49,8 @@
       proof(q, h, rows) {
         if (q === 'acid') return WARM.some(t => has(rows, { add: 'none', t }) && AB.some(u => has(rows, { add: u, t }) && Math.abs(good(rows, { add: u, t })[0].truth - good(rows, { add: 'none', t })[0].truth) >= 2)) ? null : { k: 'help.bottles' };
         const n = WARM.filter(t => has(rows, { add: 'none', t })); if (q !== 'x') return n.length > 1 && n[n.length - 1] - n[0] >= 20 ? null : { k: 'help.warm' };
-        if (!has(rows, { add: 'none', t: 'X' })) return { k: 'help.bath' }; const low = WARM.filter(t => t <= h.x).pop(), high = WARM.find(t => t > h.x), open = [low, high].find(t => !n.includes(t)); return open == null ? null : { k: 'help.near', t: open };
+        if (!has(rows, { add: 'none', t: 'X' })) return { k: 'help.bath' }; const low = WARM.filter(t => t <= h.x).pop(), high = WARM.find(t => t > h.x), open = [low, high].find(t => !n.includes(t)); if (open == null) return null;
+        const p = points('cobalt', good(rows, {})), x = cross(p, level('cobalt', h, rows)); return n.some(t => t <= h.x) && n.some(t => t > h.x) && near(x, h.x, 8) ? null : { k: 'help.near', t: open };   // baths further away will do when the line between them still leads to X
       },
       slips: (h, rows) => [['x', last(rows, { add: 'none', t: 'X' }), 'slip.shade', 0.6]]
     },

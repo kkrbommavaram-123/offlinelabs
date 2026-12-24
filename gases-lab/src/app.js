@@ -156,7 +156,7 @@
   function logRow() {
     const e = state.exam, look = !!looks(now()), v = (look ? dom.selRead : dom.inRead).value.trim();
     if (e.busy) { toast(t('toastWait')); return; } if (!e.n) { toast(t('toastDo')); return; } if (v === '' || (!look && !Number.isFinite(Number(v)))) { toast(t(look ? 'toastSee' : 'toastRead')); return; }
-    const row = E.row(e.id, e.h, e.w, look ? v : Number(v)); if (e.rows.some(r => E.same([r.w, r.read], [row.w, row.read]))) { toast(t('toastSame')); return; }
+    const row = E.row(e.id, e.h, e.w, look ? v : Number(v)); if (E.kept(e.rows).some(r => E.same([r.w, r.read], [row.w, row.read]))) { toast(t('toastSame')); return; }
     e.rows.push(row); dom.inRead.value = ''; dom.selRead.value = ''; e.result = null; setLimit(); everything(); toast(t('toastRow', { n: e.rows.length }));
   }
   function undo() { const e = state.exam; e.rows.pop(); e.result = null; setLimit(); everything(); }
@@ -209,7 +209,7 @@
   function verdicts() {
     const e = state.exam, x = Object.assign({}, e, { answers: e.result }), marks = E.mark(x), kept = E.kept(e.rows);
     const lines = marks.map(m => {
-      const out = m.right ? [t(!m.proved ? 'fbLucky' : m.know ? 'fbRight' : 'fbProved')] : [t(m.num ? 'fbWrote' : 'fbWrong', { b: showGot(m) }), m.own ? t('fbFollows') : m.proved && !m.num && !m.know ? t('fbCheck') : null]; if (!m.proved) out.push(helpText(m.help));
+      const out = m.right ? [t(!m.proved ? 'fbLucky' : m.know ? 'fbRight' : 'fbProved')] : [t(m.num ? 'fbWrote' : 'fbWrong', { b: showGot(m) }), m.own ? t(m.own === 'first' ? 'fbChain' : 'fbFollows') : m.proved && !m.num && !m.know ? t('fbCheck') : null]; if (!m.proved) out.push(helpText(m.help));
       return { title: label(m.id) + (/[?؟]$/.test(label(m.id)) ? ' ' : ': ') + showAnswer(m), out: out.filter(Boolean) };
     });
     const notes = []; e.rows.forEach((r, n) => {

@@ -87,7 +87,7 @@
   /* exam: { id, h, rows, answers }. Returns one mark for each question: { id, truth, got, right, proved, help }.
      help names a test that would have settled it: { k, ... } with what the sentence needs. */
   function mark(exam) {
-    const { id, h, rows, answers } = exam, p = PRACTICALS[id], good = rows.filter(r => r.ok);
+    const { id, h, rows, answers } = exam, p = PRACTICALS[id], good = rows.filter(r => r.ok && !(id === 'tell' && h[r.w.sample] === 'sand' && r.say === 'clear'));   // clear liquid over sand is seen rightly, but it proves nothing
     const saw = (w, says) => good.some(r => Object.keys(w).every(k => r.w[k] === w[k]) && (!says || says.includes(r.say)));
     return p.ask(h).map(([q, list, truth, far]) => {
       let proved = false, help = null;
@@ -130,13 +130,14 @@
     if (PRACTICALS[id].kind in K.PAPER) {
       const x = h.mix.split('+'), rf = K.PAPER[id].rf, spots = wrong.filter(m => m.id !== 'rf');
       if (spots.length === 2 && spots.every(m => m.got !== m.truth && x.includes(m.got))) out.add('slip.swap'); else if (swapped('brilliant', 'indigo') || swapped('allura', 'erythrosine')) out.add('slip.colour'); else if (spots.length) out.add('slip.match');
-      wrong.filter(m => m.id === 'rf').forEach(m => { const v = number(m.got), near = a => Math.abs(v - a) <= 0.04 * Math.max(1, a); if (near(1 / rf[x[1]]) || v > 1.04) out.add('slip.turned'); else if (near(rf[x[0]])) out.add('slip.lower'); });
+      wrong.filter(m => m.id === 'rf').forEach(m => { const v = number(m.got), near = a => Math.abs(v - a) <= 0.04 * Math.max(1, a); if (v > 4) out.add('slip.distance'); else if (near(1 / rf[x[1]]) || v > 1.04) out.add('slip.turned'); else if (near(rf[x[0]])) out.add('slip.lower'); });
     }
-    if (id === 'sol') wrong.forEach(m => out.add(h[m.id] ? 'slip.phobic' : 'slip.cold'));
+    if (id === 'sol') wrong.forEach(m => { if (h[m.id]) out.add('slip.phobic'); else if (exam.rows.some(r => r.w.what === m.id && r.w.water === 'cold')) out.add('slip.cold'); });
     if (id === 'dialysis') wrong.forEach(m => out.add(m.id === 'time' ? (Number(m.got) < Number(m.truth) ? 'slip.early' : 'slip.late') : m.id === 'change' ? 'slip.same' : 'slip.bag'));
     if (id === 'emulsion') wrong.forEach(m => {
       if (m.id !== 'times') { out.add('slip.agent'); return; } const v = number(m.got), a = bestTime(h), b = a / m.truth, near = x => Math.abs(v - x) <= 0.08 * x;
-      const like = [['slip.upside', 1 / m.truth], ['slip.minus', a - b], ['slip.divide', a]].filter(([, x]) => near(x)).sort((x, y) => Math.abs(v - x[1]) - Math.abs(v - y[1]))[0]; if (like) out.add(like[0]);
+      const used = Object.keys(K.OILS).filter(oil => exam.rows.some(r => r.w.oil === oil)), mixed = used.flatMap(p => used.filter(q => q !== p).map(q => ['slip.oils', m.truth * K.OILS[p] / K.OILS[q]]));   // one time from each of two oils
+      const like = [['slip.upside', 1 / m.truth], ['slip.minus', a - b], ['slip.divide', a], ...mixed].filter(([, x]) => near(x)).sort((x, y) => Math.abs(v / x[1] - 1) - Math.abs(v / y[1] - 1))[0]; if (like) out.add(like[0]);
     });
     if (id === 'water') wrong.forEach(m => out.add(m.id === 'dose' ? (Number(m.got) > Number(m.truth) ? 'slip.more' : 'slip.less') : m.id === 'smell' ? 'slip.smell' : 'slip.germs'));
     return [...out];

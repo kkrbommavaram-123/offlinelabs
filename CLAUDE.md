@@ -19,6 +19,7 @@ node shared/test/reload.browser.js quadrat
 node shared/test/sheet.browser.js quadrat
 node shared/test/discover.browser.js quadrat
 node shared/test/testmode.browser.js quadrat
+node shared/test/finish.browser.js crystals           # plays every practical to the end, nine chemistry labs only
 ```
 
 ## Rules that must not break

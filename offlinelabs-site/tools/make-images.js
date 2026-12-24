@@ -292,6 +292,14 @@ const icon = (r, s) => fs.readFileSync(path.join(__dirname, 'icon.svg'), 'utf8')
     await x.addStyleTag({ content: '.topbar,.toast{visibility:hidden}' });
     await x.locator('#bench').screenshot({ path: path.join(src, 'img', 'respire.jpg'), type: 'jpeg', quality: 78 });
   }
+  // Growth and movement: a seedling that has bent towards the lamp
+  {
+    const x = await b.newPage({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 2 });
+    await x.goto(pathToFileURL(path.join(root, 'growth-lab', 'dist', 'growth-lab.html')).href + '#try-bend');
+    await x.click('#btnGo'); await x.waitForFunction(() => growth.state.free.n === 1);
+    await x.addStyleTag({ content: '.topbar,.toast{visibility:hidden}' });
+    await x.locator('#bench').screenshot({ path: path.join(src, 'img', 'growth.jpg'), type: 'jpeg', quality: 78 });
+  }
 
   // Share picture: the top of the home page
   const pub = path.join(__dirname, '..', 'public');

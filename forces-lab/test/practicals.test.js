@@ -49,11 +49,20 @@ function marked(id, n, { spoil = r => r, rings, answer = v => v } = {}) {
   const p = P[id], h = p.make(seeded(n * 7919)), truth = list => list.map(x => ({ x, truth: E.reading(Object.assign(p.setup(h), { [p.field]: x })) }));
   const rows = truth(p.list).map((o, i) => ({ ...o, r: [Number(spoil(Math.round(o.truth / STEP[id]) * STEP[id], i).toFixed(2))] })), a = p.range(rows, h), b = E.best(id, rows, h), on = x => ({ x, y: b.c + b.m * x });
   const own = rings ? rings(a, rows) : { card: () => [b], arms: () => rows.map(o => E.arms(o).far) }[p.graph]?.() || [on(0), on(4)], line = E.drawn(id, own);
-  return E.mark(id, h, rows, own, Object.fromEntries(p.answers(h).map(q => [q.id, Number(answer(q.from(line, h), q, line).toFixed(q.digits))])));
+  return E.mark(id, h, rows, own, Object.fromEntries(p.answers(h).map(q => [q.id, Number(answer(q.from(line, h), q, line, rows).toFixed(q.digits))])));
 }
+// Rings that nobody has moved, and answers worked out from the readings without the drawing
+const untouched = (id, n, rings) => { const p = P[id], h = p.make(seeded(n * 7919)); return marked(id, n, { rings, answer: (v, q, L, rows) => q.from(E.best(id, rows, h), h) }); };
 const each = f => { for (const id in P) for (let n = 1; n <= 60; n++) f(id, n); };
 test('marking: careful work is good, and nothing in it is called wrong', () => each((id, n) => assert.deepStrictEqual((({ level, wrote, math }) => ({ level, wrote, math }))(marked(id, n)), { level: 'good', wrote: [], math: [] }, id + n)));
 test('marking: rings that nobody has moved are never good', () => each((id, n) => assert.notStrictEqual(marked(id, n, { rings: (a, rows) => E.start(id, a, rows.length) }).level, 'good', id + n)));
+test('marking: a right answer without a drawing is not good, and the drawing is named', () => each((id, n) => { const m = untouched(id, n, (a, rows) => E.start(id, a, rows.length)); assert.deepStrictEqual([m.level, m.math, m.off], ['fair', [], true], id + n); }));
+test('marking: three readings are enough to see that nobody has moved the rings', () => {
+  for (const id in P) for (let n = 1; n <= 60; n++) for (let from = 0; from + 3 <= P[id].list.length; from++) {
+    const h = P[id].make(seeded(n * 7919)), rows = work(id, h, P[id].list.slice(from, from + 3)); assert.ok(E.away(id, h, rows, E.start(id, P[id].range(rows, h), 3)), id + n + ' from ' + from);
+  }
+});
+test('knot: one ring of five that nobody has moved is seen', () => { for (let n = 1; n <= 60; n++) for (let i = 0; i < 5; i++) { const m = untouched('knot', n, (a, rows) => rows.map((o, k) => (k === i ? E.start('knot', a, 5)[k] : E.arms(o).far))); assert.deepStrictEqual([m.level, m.off], ['fair', true], n + ' ring ' + i); } });
 test('marking: one reading that is a number off is named, and the work is not good', () => each((id, n) => { const m = marked(id, n, { spoil: (v, i) => (i === 2 ? v + (id === 'knot' ? 10 : 1) : v) }); assert.deepStrictEqual(m.wrote, [2], id + n); assert.notStrictEqual(m.level, 'good', id + n); }));
 test('marking: wrong arithmetic is named and is not good, even when it lands near the true value', () => {
   const h = { X: 103, cog: 50 }, rows = E.ARMS.map(x => { const p = Number(K.needs({ load: 103, arm: x, eff: 100, cog: 50 }).toFixed(1)); return { x, truth: p, r: [p] }; }), rings = [{ x: 0, y: 0 }, { x: 20, y: 20.6 }];
@@ -62,6 +71,10 @@ test('marking: wrong arithmetic is named and is not good, even when it lands nea
 test('marking: an answer worked out from the readings is right, also when the ring stands a little off', () => {
   const h = { mu: 0.4, block: 2 }, rows = E.PUT.map(x => ({ x, truth: 0.4 * (2 + x), r: [0.4 * (2 + x)] })), m = E.mark('block', h, rows, [{ x: 0, y: 0 }, { x: 5, y: 2.15 }], { mu: 0.4 });
   assert.deepStrictEqual([m.level, m.math], ['good', []]);
+});
+test('marking: a line near every point is not good when it is tilted so far that its answer is not even fair', () => {
+  const h = { mu: 0.4, block: 2 }, rows = E.PUT.map(x => ({ x, truth: 0.4 * (2 + x), r: [0.4 * (2 + x)] })), at = m => E.mark('block', h, rows, [{ x: 0, y: 0 }, { x: 5, y: 5 * m }], { mu: 0.4 }).level;
+  assert.deepStrictEqual([at(0.44), at(0.455)], ['good', 'fair']);
 });
 test('marking: a line drawn 2 pixels off on a small phone is still good work', () => {
   for (let n = 1; n <= 60; n++) for (const [s, e] of [[2, -2], [-2, 2]]) for (const id of ['lever', 'block', 'slope', 'beam']) {

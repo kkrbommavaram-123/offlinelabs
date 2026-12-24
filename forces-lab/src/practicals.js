@@ -91,14 +91,32 @@
     if (g === 'arms') return Array.from({ length: count }, () => ({ x: -1, y: 1.5 }));
     return g === 'up' ? [{ x: 0, y: a.y * 0.9 }, { x: a.x * 0.75, y: a.y * 0.9 }] : [{ x: 0, y: 0 }, { x: a.x * 0.75, y: a.y * 0.15 }];
   }
+  const FINE = 0.02, CLOSE = 0.08;   // how far the student's drawing may be from the best one, as a part of the height of the graph
+  /* Does the student's drawing lie away from the readings? A line is compared at the first and the last point, and each ring with its own right place.
+     The answer that the drawing gives must also be at least "fair", beside the best drawing's answer or the true one.
+     A line within 2% of that height is always close enough (FINE): a finger on a small phone hardly lays it better.
+     One reading may be a slip that the student rightly passed by, so a line close to the best one through the others is close enough. Its answer still counts beside the true one
+     or the one through all the readings: no point is left out to make a wrong line right. */
+  function away(id, h, rows, rings) {
+    const p = PRACTICALS[id], a = p.range(rows, h), L = drawn(id, rings), whole = best(id, rows, h), apart = (q, w) => Math.hypot(q.x - w.x, q.y - w.y);
+    const off = list => {
+      const b = best(id, list, h), xs = p.point && list.map(o => p.point(o, h).x);
+      const far = p.answers(h).some(q => [q.value, q.from(whole, h)].every(v => !(Math.abs(q.from(L, h) / v - 1) <= p.tol[1] / 100)));
+      const gaps = p.graph === 'card' ? [apart(rings[0], b)] : p.graph === 'arms' ? rows.map((o, i) => apart(rings[i], arms(o).far)) : [Math.min(...xs), Math.max(...xs)].map(x => Math.abs(L.c + L.m * x - b.c - b.m * x));
+      return !(Math.max(...gaps) <= (far ? FINE : CLOSE) * (a.y - a.y0));
+    };
+    return off(rows) && !(p.point && rows.length > LEAST && rows.some(o => !off(rows.filter(q => q !== o))));
+  }
   /* The mark. result: the answers by id. wrote: the rows whose reading is not what the scale showed. math: the answers that follow
-     neither from the student's drawing nor from the best one. A right answer is "good" only when both lists are empty. */
+     neither from the student's drawing nor from the best one. off: the student's drawing does not lie close to the readings.
+     A right answer is "good" only when both lists are empty and the drawing lies close. */
   function mark(id, h, rows, rings, result) {
     const p = PRACTICALS[id], from = [drawn(id, rings), best(id, rows, h)], errors = p.answers(h).map(a => (result[a.id] / a.value - 1) * 100), worst = Math.max(...errors.map(Math.abs));
     const wrote = rows.map((o, i) => i).filter(i => Math.abs(rows[i].r[0] - rows[i].truth) > p.read);
     const follows = (a, L) => { const v = a.from(L, h); return v > 0 && Math.abs(result[a.id] - v) <= 0.03 * v + 0.5 * 10 ** -a.digits; };
     const math = p.answers(h).filter(a => !from.some(L => follows(a, L))).map(a => a.id);
-    return { errors, wrote, math, level: worst > p.tol[1] ? 'poor' : worst > p.tol[0] || wrote.length || math.length ? 'fair' : 'good' };
+    const off = away(id, h, rows, rings);
+    return { errors, wrote, math, off, level: worst > p.tol[1] ? 'poor' : worst > p.tol[0] || wrote.length || math.length || off ? 'fair' : 'good' };
   }
 
   // Can the graph be drawn? Null when it can, otherwise the key of what is missing.
@@ -110,7 +128,7 @@
   const NEAR = { lever: 0.11, card: 0.11, knot: 1.1, block: 0.06, slope: 1.1, beam: 0.3 }, FIX = { lever: 'chkRule', card: 'chkRule', knot: 'chkAngle', block: 'chkBalance', slope: 'chkAngle', beam: 'chkPointer' };
   const check = (id, h, read) => (!(read >= 0) ? 'chkEmpty' : Math.abs(read - setupValue(id, h)) <= NEAR[id] + 1e-9 ? null : FIX[id]);
 
-  const api = { PRACTICALS, ARMS, HOLES, PAIRS, PUT, ANGLES, COUNTS, LEAST, none, bench, setPair, reading, arms, best, drawn, start, mark, missing, unready, setupValue, check };
+  const api = { PRACTICALS, ARMS, HOLES, PAIRS, PUT, ANGLES, COUNTS, LEAST, none, bench, setPair, reading, arms, best, drawn, start, away, mark, missing, unready, setupValue, check };
   root.ForcePracticals = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

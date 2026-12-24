@@ -13,7 +13,7 @@ const used = new Set([...src('shell.html').matchAll(/data-i18n(?:-label)?="([^"]
 const add = (...k) => k.forEach(x => used.add(x)), list = (pre, a) => a.forEach(x => add(pre + x));
 for (const [, k] of app.matchAll(/'((?:toast|fb|btn|hint|need|chk|did|col|help|ans|ask|why|o|tyWhy)(?:[A-Z]\w*|\.\w+(?:\.\w+)?))'/g)) add(k);
 for (const [, k] of rules.matchAll(/'((?:help|slip)\.\w+)'/g)) add(k);
-add('pick', 'noRows', 'appTitle', 'helpWith', 'pred'); used.delete('pred');
+used.delete('ask.dec'); add('ask.dec1', 'pick', 'noRows', 'appTitle', 'helpWith', 'pred'); used.delete('pred');
 const KINDS = ['leaf', 'warm', 'tube', 'flask', 'thermos', 'yeast'];
 ['kind.', 'hint.', 'real.', 'go.', 'at.'].forEach(x => list(x, KINDS)); ['leaf', 'tube', 'flask', 'thermos'].forEach(x => used.delete('at.' + x)); add('foil', 'day');   // only a number is told with its time
 list('f.', ['light', 'air', 'part', 't', 'what', 'd', 'type', 'test', 'food', 'flask', 'thermos', 'day']); list('light.', ['on', 'off']); list('air.', ['air', 'none']); list('part.', ['green', 'white']); list('what.', ['plant', 'snail', 'none']); list('type.', [...K.SEEDS, ...K.FLASKS]); list('test.', ['level', 'lime']); list('food.', ['sugar', 'none']);

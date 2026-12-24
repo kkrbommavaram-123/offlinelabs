@@ -93,6 +93,28 @@ test('yields: a fraction upside down, grams, the wrong molar mass and the wrong 
   many('double', 100, h => check('double', h, { step: 'weigh', second: K.fits(h) }, K.fullDouble(h), g => [['limit', g / (K.fits(h) / K.DOUBLE[h.salt].b * K.DOUBLE[h.salt].c) * 100]])); many('oxalate', 100, h => check('oxalate', h, { step: 'weigh' }, K.fullOxalate(h), g => [['moles', g / h.m * 100]]));
 });
 
+test('crystals weighed at room temperature are never the right share, and are told by name', () => {
+  for (const what of K.PURES) {
+    const h = { what }, x = begin('clean', h), T = K.IMPURE[E.what(h).sample].total, volume = K.volumeFor(E.what(h).sample, E.what(h).pure), g = cool => K.value(P.clean.bench(h, { step: 'weigh', volume, cool }));
+    const s = (g('room') / T * 100).toFixed(1); assert.ok(!marks(x, { share: s }).share.right, what); assert.deepStrictEqual(slip(x, { share: s }), ['slip.room'], what);
+    const few = (K.value(P.clean.bench(h, { step: 'weigh', volume: K.IMPURE[E.what(h).sample].volumes[K.IMPURE[E.what(h).sample].volumes.indexOf(volume) - 1], cool: 'ice' })) / T * 100).toFixed(1); assert.ok(!marks(x, { share: few }).share.right, what + ' too little water');
+    // The next larger volume. For benzoic acid it takes less than 0.05 g away, which the balance and the notes allow; there the question about the volume finds it.
+    const V = K.IMPURE[E.what(h).sample].volumes, more = (K.value(P.clean.bench(h, { step: 'weigh', volume: V[V.indexOf(volume) + 1], cool: 'ice' })) / T * 100).toFixed(1); if (!what.startsWith('benzoic')) { assert.ok(!marks(x, { share: more }).share.right, what); assert.deepStrictEqual(slip(x, { share: more }), ['slip.other'], what); }
+    for (const off of [-0.05, 0, 0.05]) for (const digits of [0, 1]) assert.ok(marks(x, { share: ((g('ice') + off) / T * 100).toFixed(digits) }).share.right, what + off);   // every mass that the notes accept
+  }
+});
+
+test('a practical that was saved with the old alum value loses only the rows that are no longer true', () => {
+  const h = { what: 'alum-75' }, x = Object.assign(begin('clean', h), { step: 3, maxStep: 3, result: { share: '69' } }); note(x, { step: 'hot', volume: 20 }); note(x, { step: 'weigh', volume: 20, cool: 'ice' }); assert.strictEqual(E.current(x), x);
+  const old = Object.assign({}, x, { rows: [x.rows[0], Object.assign({}, x.rows[1], { v: 13.87, truth: 13.87 })] }), now = E.current(old); assert.deepStrictEqual(now.rows, [x.rows[0]]); assert.deepStrictEqual([now.step, now.maxStep, now.result, now.h], [2, 2, null, h]);
+  for (const id in P) { const y = begin(id, P[id].make(seeded(77))); all(P[id], y.h).forEach(w => note(y, w)); const z = JSON.parse(JSON.stringify(y)); assert.strictEqual(E.current(z), z, id); }   // nothing else is touched
+});
+
+test('alum: forgetting that one gives two; oxalate: forgetting the water', () => {
+  for (let size = 0; size < 4; size++) for (let y = 60; y <= 88; y++) { const h = { salt: 'alum', size, y }, s = (K.value(P.double.bench(h, { step: 'weigh', second: K.fits(h) })) / (K.firstOf(h) / 174.3 * 474.4) * 100).toFixed(1); assert.ok(!marks(begin('double', h), { yield: s }).yield.right); assert.deepStrictEqual(slip(begin('double', h), { yield: s }), ['slip.two'], JSON.stringify(h)); }
+  for (const m of [3, 3.7, 4.5]) for (let y = 60; y <= 88; y++) { const h = { m, y }, s = (K.value(P.oxalate.bench(h, { step: 'weigh' })) / (m / 162.2 * 437.2) * 100).toFixed(1); assert.ok(!marks(begin('oxalate', h), { yield: s }).yield.right); assert.deepStrictEqual(slip(begin('oxalate', h), { yield: s }), ['slip.ferric'], JSON.stringify(h)); }
+});
+
 test('the other results of the clean sample are told by name', () => { for (const what of K.PURES) { const h = { what }, x = E.what(h), v = K.volumeFor(x.sample, x.pure), T = K.IMPURE[x.sample].total, room = K.value({ kind: 'clean', step: 'weigh', sample: x.sample, pure: x.pure, volume: v, cool: 'room' }) / T * 100; if (E.share(h) - room > 2.6) assert.ok(slip(begin('clean', h), { share: room.toFixed(1) }).some(k => /room|other/.test(k)), what); } });
 
 test('instruments: the burette within a line, the thermometer within a degree and a half, the balance as it shows', () => {
@@ -102,4 +124,26 @@ test('instruments: the burette within a line, the thermometer within a degree an
   const h = { c: 0.7, y: 70 }, g = K.value(P.excess.bench(h, { step: 'weigh', powder: 3 })); assert.ok(at('excess', h, { step: 'weigh', powder: 3 }, Number(g.toFixed(1)))); assert.ok(!at('excess', h, { step: 'weigh', powder: 3 }, g + 0.2));
 });
 
+test('a reading that counts as right in the notes is also a right melting point', () => {
+  for (const X of K.SUBSTANCES) for (const read of ['start', 'end']) for (const off of [-1.5, -1, -0.5, 0, 0.5, 1, 1.5]) {
+    const h = { X, A: 'crude', B: 'clean', imp: 8 }, w = { tube: 'B', rate: 'slow', read }, x = begin('melt', h), v = K.value(P.melt.bench(h, w)) + off; note(x, w, v); x.answers.mp = String(v);
+    assert.ok(x.rows[0].ok && E.mark(x).find(m => m.id === 'mp').right, X + ' ' + v); assert.deepStrictEqual(E.slips(x), []);
+  }
+  // Fast heating and the impure tube still give a wrong answer
+  for (const X of K.SUBSTANCES) for (const imp of [6, 8, 10]) for (const [tube, rate, read] of [['B', 'fast', 'start'], ['B', 'fast', 'end'], ['A', 'slow', 'start'], ['A', 'slow', 'end']]) {
+    const h = { X, A: 'crude', B: 'clean', imp }, x = begin('melt', h), v = K.value(P.melt.bench(h, { tube, rate, read })); x.answers.mp = String(v); assert.ok(!E.mark(x).find(m => m.id === 'mp').right, [X, imp, tube, rate, read, v].join(' '));
+  }
+});
+
 test('numbers may be typed in many ways', () => { for (const [s, v] of [['0.52', 0.52], ['0,52', 0.52], ['.52', 0.52], ['٠٫٥٢', 0.52], [' 23.4 mL', 23.4], ['122 °C', 122], ['75 %', 75], ['6.55 g', 6.55]]) assert.strictEqual(E.number(s), v, s); for (const s of ['', '-1', 'x', '1/2']) assert.ok(!(E.number(s) >= 0), s); });
+
+// The page once called E.same, which was missing here: every notebook stopped at the second row, and no practical could be finished.
+test('the page uses only functions and values that exist', () => {
+  for (const file of ['app', 'draw']) {
+    const code = require('fs').readFileSync(require('path').join(__dirname, '../src', file + '.js'), 'utf8');
+    for (const [letter, api] of [['K', K], ['E', E]]) {
+      if (!code.includes(letter + ' = window.') && !code.includes(letter + ' = root.')) continue;
+      const used = [...new Set([...code.matchAll(new RegExp(`(?<![\\w.$])${letter}\\.([A-Za-z_]\\w*)`, 'g'))].map(m => m[1]))]; assert.ok(used.length > 5, file + ' ' + letter); assert.deepStrictEqual(used.filter(name => !(name in api)), [], file + '.js ' + letter);
+    }
+  }
+});

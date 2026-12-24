@@ -73,6 +73,33 @@
     return Object.assign({ x: 0 }, K.fit(pts));
   }
 
+  // ---------- the student's own line ----------
+  // What the student's rings say, in the form that from() takes
+  function drawn(id, L) { if (L.length < 2) return { m: 0, c: L[0].y, x: L[0].x }; const m = (L[1].y - L[0].y) / (L[1].x - L[0].x); return { m, c: L[0].y - m * L[0].x, x: L[0].x }; }
+  /* Where the rings start: so far from every possible answer that a line nobody has moved is never taken for one that was laid. */
+  function start(id, rows, h) {
+    const a = PRACTICALS[id].range(rows, h), at = (x, y) => ({ x: a.x0 + (a.x - a.x0) * x, y: a.y0 + (a.y - a.y0) * y }), w = PRACTICALS[id].line;
+    return w === 'top' ? [at(0.25, 0.8)] : w === 'start' ? [{ x: 0, y: 0 }, at(0.75, 0.08)] : [at(0.15, 0.9), at(0.8, 0.9)];
+  }
+  /* Does the student's line lie away from the readings? A sloping line may be at most 8% of the height of the graph from the best one, at the first and
+     the last point. The upright line, and the line that leaves zero with the curve, may be as far off as a fair answer.
+     The answer that the line gives must also be at least "fair", beside the best line's answer or the true one.
+     A line within 2% of that height is always close enough (FINE): a finger on a small phone hardly lays it better.
+     One reading may be a slip that the student rightly passed by, so a line close to the best one through the others is close enough. Its answer still counts beside the true one
+     or the one through all the readings: no point is left out to make a wrong line right. */
+  const FINE = 0.02, CLOSE = 0.08;
+  function away(id, rows, h, rings) {
+    const p = PRACTICALS[id], L = drawn(id, rings), a = p.range(rows, h), whole = bestLine(id, rows.map(o => p.point(o, h)));
+    const off = list => {
+      const pts = list.map(o => p.point(o, h)), b = bestLine(id, pts), xs = pts.map(q => q.x);
+      const far = p.answers(h).some(q => [q.value, q.from(whole, { h, rows })].every(v => !(Math.abs(q.from(L, { h, rows: list }) / v - 1) <= p.tol[1] / 100)));
+      if (p.line !== 'free') return far;
+      const gaps = [Math.min(...xs), Math.max(...xs)].map(x => Math.abs(L.c + L.m * x - b.c - b.m * x));
+      return !(Math.max(...gaps) <= (far ? FINE : CLOSE) * (a.y - a.y0));
+    };
+    return off(rows) && !(rows.length > LEAST && rows.some(o => !off(rows.filter(q => q !== o))));
+  }
+
   // Can the graph be drawn? Null when it can, otherwise the key of what is missing.
   const LEAST = 3;
   function missing(id, rows) {
@@ -89,7 +116,7 @@
     return Math.abs(read - h.t) <= 0.3 ? null : 'chkThermo';
   }
 
-  const api = { PRACTICALS, AMOUNTS, BATHS, WARM, SIZES, LIMIT, DROP, LEAST, bench, endOf, due, rate, bestLine, missing, check };
+  const api = { PRACTICALS, AMOUNTS, BATHS, WARM, SIZES, LIMIT, DROP, LEAST, bench, endOf, due, rate, bestLine, drawn, start, away, missing, check };
   root.RatePracticals = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

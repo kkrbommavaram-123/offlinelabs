@@ -62,6 +62,31 @@
   function points(id, rows, h) { return id === 'frequency' ? K.WHO.map((s, i) => ({ x: i + 1, y: rows.length ? 100 * K.mean(rows.map(o => o.r[i])) : 0 })) : rows.map(o => PRACTICALS[id].point(o, h, rows)); }
   const bestLine = (id, pts) => (id === 'density' ? { m: 0, c: pts[pts.length - 1].y } : id === 'shade' ? K.fit(pts) : { bars: pts });
 
+  const drawn = rings => { const m = rings.length > 1 ? (rings[1].y - rings[0].y) / (rings[1].x - rings[0].x) : 0; return { m, c: rings[0].y - m * rings[0].x }; };
+  /* Where the rings start: so far from every possible answer that a line nobody has moved is never taken for one that was laid. */
+  function start(id, rows, h) {
+    const a = PRACTICALS[id].range(rows), at = (x, y) => ({ x: a.x0 + (a.x - a.x0) * x, y: a.y0 + (a.y - a.y0) * y }), w = PRACTICALS[id].line;
+    return w === 'level' ? [at(0.6, bestLine(id, points(id, rows, h)).c > a.y / 2 ? 0.15 : 0.9)] : w === 'bars' ? K.WHO.map((s, i) => ({ x: i + 1, y: 10 })) : [at(0.2, 0.15), at(0.7, 0.55)];
+  }
+  /* Does the student's drawing lie away from the readings? The level line belongs at the last mean, at most 6% or 0.5 off, and each bar at most 4 points from
+     its height. The sloping line may be at most 8% of the height of the graph from the best one, at the first and the last point, and the answer that it gives
+     must be at least "fair", beside the best line's answer or the true one, unless the line is within 2% (FINE): a finger hardly lays it better. There one reading may be a slip that the student rightly passed by, so a line
+     close to the best one through the others is close enough. Its answer still counts beside the true one
+     or the one through all the readings: no point is left out to make a wrong line right. */
+  const FINE = 0.02, CLOSE = 0.08, levelOff = (y, best) => Math.abs(y - best) > Math.max(0.5, best * 0.06), barOff = (y, want) => Math.abs(y - want) > 4;
+  function away(id, rows, h, rings) {
+    const p = PRACTICALS[id], pts = points(id, rows, h), best = bestLine(id, pts);
+    if (p.line === 'level') return levelOff(rings[0].y, best.c);
+    if (p.line === 'bars') return rings.some((q, i) => barOff(q.y, pts[i].y));
+    const L = drawn(rings), a = p.range(rows), [q] = p.answers(h);
+    const off = list => {
+      const b = bestLine(id, list), xs = list.map(o => o.x), far = [q.value, q.from(best)].every(v => !(Math.abs(q.from(L) / v - 1) <= p.tol[1] / 100));
+      const gaps = [Math.min(...xs), Math.max(...xs)].map(x => Math.abs(L.c + L.m * x - b.c - b.m * x));
+      return !(Math.max(...gaps) <= (far ? FINE : CLOSE) * (a.y - a.y0));
+    };
+    return off(pts) && !(pts.length > p.least && pts.some(o => !off(pts.filter(w => w !== o))));
+  }
+
   // Can the graph be drawn? Null when it can, otherwise the key of what is missing.
   function missing(id, rows) {
     if (rows.length < PRACTICALS[id].least) return id === 'shade' ? 'toastFive' : 'toastFiveQ';
@@ -73,7 +98,7 @@
   const WRONG = { density: 'chkEdge', frequency: 'chkBoxes', shade: 'chkGrid' };
   function check(id, h, read) { if (!(read > 0)) return 'chkEmpty'; return Math.abs(read - setupValue(id, h)) < 0.05 ? null : WRONG[id]; }
 
-  const api = { PRACTICALS, SIZES, WAYS, KINDS, MEANS, bench, lot, trial, points, bestLine, missing, setupValue, check };
+  const api = { PRACTICALS, SIZES, WAYS, KINDS, MEANS, bench, lot, trial, points, bestLine, start, levelOff, barOff, away, missing, setupValue, check };
   root.QuadratPracticals = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

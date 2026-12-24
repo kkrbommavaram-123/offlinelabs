@@ -55,13 +55,21 @@
   const mean = rows => { const p = pair(rows); return p && (titre(rows[p[0]]) + titre(rows[p[1]])) / 2; };
   const missing = rows => (rows.length < LEAST ? 'toastThree' : pair(rows) ? null : 'concNo');
 
+  // ---------- the student's own line ----------
+  // The graph shows 2 mL around the trials that agree. foot: the titre at its lower edge
+  const foot = mid => Math.max(0, Math.round(mid * 2) / 2 - 1);
+  // The line starts 0.4 to 0.9 mL below the trials that agree, so a line that nobody has moved is never taken for one that was laid.
+  const start = rows => foot(mean(rows)) + 0.35;
+  // Does the student's line lie away from the two trials that agree? It may be 8% of the height of the graph from their mean.
+  const away = (rows, y) => !(Math.abs(y - mean(rows)) <= 0.08 * 2);
+
   // Is the set-up right? Null when it is, otherwise the key of what to fix.
   function check(p, acid, g) {
     if (p.weigh && Math.abs(g / needed(p.sample) - 1) > 0.03) return 'chkMass';
     return { sulphuric: null, hydrochloric: 'chkChloride', nitric: 'chkNitric', none: 'chkNone' }[acid];
   }
 
-  const api = { PRACTICALS, KMNO4, FLASK, TARGET, AGREE, needed, strength, titre, pair, mean, missing, check };
+  const api = { PRACTICALS, KMNO4, FLASK, TARGET, AGREE, needed, strength, titre, pair, mean, missing, foot, start, away, check };
   root.RedoxPracticals = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

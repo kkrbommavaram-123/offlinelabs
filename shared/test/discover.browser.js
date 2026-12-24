@@ -1,6 +1,6 @@
 // Solves every Discover puzzle of every exam-level lab in a real browser, with the same buttons a child uses.
 // Checks that wrong and untested answers are refused, that a reload loses nothing, and that Explore and Practical Mode are left as they were.
-// Run: node offlinelabs-site/build.js && node shared/test/discover.browser.js [lab]      (needs Playwright with Chromium)
+// Run: node offlinelabs-site/build.js && node shared/test/discover.browser.js [lab, or a part of the labs such as 2/3]      (needs Playwright with Chromium)
 const assert = require('node:assert');
 const fs = require('fs');
 const path = require('path');
@@ -260,10 +260,12 @@ const look = p => p.evaluate(() => { const s = q => [...document.querySelectorAl
 const still = b => JSON.stringify(b, (k, v) => (['th', 'om', 't', 'time', 'from', 'sum', 'start', 'f'].includes(k) && typeof v !== 'string' ? undefined : v));   // without what goes on moving
 
 (async () => {
-  const browser = await chromium.launch(), only = process.argv[2];
+  const browser = await chromium.launch(), only = process.argv[2], part = /^(\d+)\/(\d+)$/.exec(only);
+  // Part 2/3 is every third lab, from the second one on. GitHub runs the parts side by side (.github/workflows/test.yml).
+  const chosen = Object.keys(SOLVE).filter((id, i) => part ? i % part[2] === part[1] - 1 : !only || only === id);
+  assert.ok(chosen.length, `no lab for "${only}"`);
   let count = 0;
-  for (const id in SOLVE) {
-    if (only && only !== id) continue;
+  for (const id of chosen) {
     const url = pathToFileURL(path.join(site, 'public', labs[id].file)).href;
     const context = await browser.newContext({ viewport: { width: 390, height: 844 } }), errors = []; context.setDefaultTimeout(8000);
     const p = await context.newPage(); p.on('pageerror', e => errors.push(e.message));

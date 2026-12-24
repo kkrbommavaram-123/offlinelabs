@@ -261,6 +261,11 @@ const LABS = {
     ions: { n: 164, set: ['X', 'Y'].map(u => ({ at: u, label: 'f.salt', unit: u, list: ['hard', 'soft'], text: 'a.' })) },
     measure: { n: 165, set: [{ at: 'x', label: 'ask.measure.x', unit: 'mg/L', list: require('../hardwater-lab/src/practicals.js').XS }] },
     soften: Object.assign({ n: 166 }, bottles('ABC', 'f.water', ['temp', 'perm', 'both'], 'type.'))
+  } },
+  electrodes: { dir: 'electrodes-lab', practicals: {
+    melt: Object.assign({ n: 167 }, bottles('PQR', 'f.stuff', ['leadBromide', 'zincChloride', 'leadIodide', 'tin', 'wax'], 'stuff.')),
+    gases: { n: 168, set: [{ at: 'XY', label: 'f.liquid', unit: 'X + Y', list: require('../electrodes-lab/src/practicals.js').TWO, say: (w, v) => v.split('-').map(k => w['liquid.' + k]).join(' + ') }, { at: 'Z', label: 'f.liquid', unit: 'Z', list: ['copperSulfate', 'copperChloride'], text: 'liquid.' }] },
+    copper: { n: 169, set: [range('amps', 'f.amps', 'A', 1.2, 1.8, 0.05), range('pure', 'ask.copper.pure', '%', 80, 95, 1)] }
   } }
 };
 // What one lab needs to open a code: the same list without the words for the teacher

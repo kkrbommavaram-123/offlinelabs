@@ -28,6 +28,7 @@ const tapAround = async (p, what) => {   // taps the picture here and there unti
   assert.fail(what + ' could not be found by tapping');
 };
 const read = async (p, n) => parseFloat((await p.locator('#readouts output').nth(n).textContent()).replace('−', '-'));   // hidden from the child, who reads the same from the picture
+const slide = (p, v) => p.locator('#inPos').evaluate((e, v) => { e.value = v; e.dispatchEvent(new Event('input')); }, v);   // the mass on the metre rule
 const fast = p => p.click('#live .seg-btn >> nth=2');   // the highest speed of the clock
 const run = async (p, tested, wait = 300) => { await fast(p); await p.click('#btnGo'); await until('the end of the run', tested, () => p.waitForTimeout(100), wait); };
 const solved = p => async () => { await p.click('#btnPuzzle'); return p.locator('.told.good').count(); };
@@ -113,6 +114,13 @@ const SOLVE = {
       await p.waitForTimeout(400); assert.ok(!await tested(), 'weighing alone is not a test');
       await p.selectOption('#selWhere', 'water'); await until('the block in the water', tested, () => p.waitForTimeout(100)); return grams / ((await see())[1] - from);
     }
+  },
+  forces: {
+    lift: async p => { await refused(p, async () => {}, 'a mass too near the pivot'); await refused(p, () => slide(p, 95), 'a mass too far out'); await slide(p, 90); },
+    heavy: async (p, tested) => { let at = 60; await until('a level rule', tested, async () => { await slide(p, at += 2); await p.waitForTimeout(350); }); return at; },
+    slip: async (p, tested) => { await p.click('#btnGo'); await until('the slip', tested, () => p.waitForTimeout(100)); return -await read(p, 1); },
+    steep: async p => { await refused(p, async () => {}, 'a steep slope'); await refused(p, () => p.selectOption('#selAngle', '10'), 'a slope that is too gentle'); await p.selectOption('#selAngle', '20'); },
+    middle: async p => { for (const n of [2, 3]) { await p.selectOption('#selHole', String(n)); await until('the card at rest', async () => (await state(p)).seen.length === n, () => p.waitForTimeout(100)); } return 2; }
   },
   heat: {
     warm: async p => { await refused(p, async () => { await p.selectOption('#selWater', '300'); await p.selectOption('#selLid', 'on'); }, 'no waiting'); await run(p, solved(p)); },

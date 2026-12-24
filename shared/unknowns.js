@@ -112,6 +112,15 @@ const LABS = {
     density: { n: 63, set: [range('d', 'ans.dens', '/m²', 6, 14, 0.5), { at: 'who', label: 'propWho', list: ['A', 'B', 'C', 'D'], text: 'who.' }] },
     frequency: { n: 64, set: [{ at: 'group', label: 'pattern.groups', list: ['A', 'B', 'C', 'D'], text: 'who.' }] },
     shade: { n: 65, set: [range('half', 'ans.half', 'klx', 36, 52, 1)] }
+  } },
+  // 68 to 89 are left free for labs that were being made at the same time
+  forces: { dir: 'forces-lab', practicals: {
+    lever: { n: 90, set: [range('X', 'ans.X', 'g', 70, 145, 1)] },
+    card: { n: 91, set: [] },
+    knot: { n: 92, set: [range('S', 'ans.S', 'N', 3.2, 4.4, 0.05)] },
+    block: { n: 93, set: [range('mu', 'ans.mu', '', 0.25, 0.55, 0.01), range('block', 'lbl.block', 'N', 1.5, 3, 0.1)] },
+    slope: { n: 94, set: [range('W', 'ans.W', 'N', 3.5, 6.5, 0.1)] },
+    beam: { n: 95, set: [range('box', 'ans.box', 'g', 18, 32, 0.5), range('one', 'ans.one', 'g', 4.5, 8, 0.1)] }
   } }
 };
 // What one lab needs to open a code: the same list without the words for the teacher

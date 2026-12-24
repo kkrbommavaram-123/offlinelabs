@@ -112,6 +112,16 @@ const DONE = {
     const r = { spring: () => zero + x * 0.98 / k, float: () => weight - Math.min(1, x) * volume * rho * 0.0098, ball: () => 20 * eta / (K.stokes({ ball: 'steel', thick: 'glycerine' }) * x * x), tube: () => T / 49 / x, gas: () => fill / x, warm: () => air * (273 + x) / 293 }[e.id]();
     return { x, r: [Number(r.toFixed(e.id === 'gas' ? 0 : ['float', 'spring', 'warm'].includes(e.id) ? 2 : 1))], due: null };
   })),
+  forces: () => {
+    const E = use('forces-lab/src/practicals.js'), { PRACTICALS: P } = E;
+    return { list: Object.keys(P), real: true, fill: e => {   // the readings are the true ones, rounded as a student reads them
+      const p = P[e.id], digits = { knot: 0, block: 2, slope: 2 }[e.id] ?? 1;
+      e.rows = p.list.map(x => { const v = Number(E.reading(Object.assign(p.setup(e.h), { [p.field]: x })).toFixed(digits)); return { x, r: [v], truth: v }; });
+      const b = E.best(e.id, e.rows, e.h), a = p.range(e.rows, e.h);
+      e.line = p.graph === 'card' ? [b] : p.graph === 'arms' ? e.rows.map(o => E.arms(o).far) : [0, 0.7].map(q => ({ x: a.x * q, y: b.c + b.m * a.x * q }));
+      e.result = answers(p.answers(e.h)); e.passed = e.finished = true;
+    } };
+  },
   plants: () => graphLab('plants', (e, P, E, K) => {
     const h = e.h, p = P[e.id];
     if (e.id === 'light') return p.list.map(m => ({ m, r: [Math.round(5 * Math.min(h.cap, h.k * 1000 / m / m))] }));

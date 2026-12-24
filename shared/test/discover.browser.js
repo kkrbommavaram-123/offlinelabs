@@ -29,6 +29,9 @@ const tapAround = async (p, what) => {   // taps the picture here and there unti
 };
 const read = async (p, n) => parseFloat((await p.locator('#readouts output').nth(n).textContent()).replace('−', '-'));   // hidden from the child, who reads the same from the picture
 const slide = (p, v) => p.locator('#inPos').evaluate((e, v) => { e.value = v; e.dispatchEvent(new Event('input')); }, v);   // the mass on the metre rule
+// A lab without a speed button: its page gets a clock that runs so many times faster. The lab still goes through every step, at most 0.1 s in each picture.
+const HURRY = { photo: 5 };
+const hurry = n => { const now = performance.now.bind(performance), next = window.requestAnimationFrame.bind(window); performance.now = () => now() * n; window.requestAnimationFrame = f => next(t => f(t * n)); };
 const fast = p => p.click('#live .seg-btn >> nth=2');   // the highest speed of the clock
 const run = async (p, tested, wait = 300) => { await fast(p); await p.click('#btnGo'); await until('the end of the run', tested, () => p.waitForTimeout(100), wait); };
 const solved = p => async () => { await p.click('#btnPuzzle'); return p.locator('.told.good').count(); };
@@ -255,6 +258,7 @@ const still = b => JSON.stringify(b, (k, v) => (['th', 'om', 't', 'time', 'from'
     if (only && only !== id) continue;
     const url = pathToFileURL(path.join(site, 'public', labs[id].file)).href;
     const context = await browser.newContext({ viewport: { width: 390, height: 844 } }), errors = []; context.setDefaultTimeout(8000);
+    if (HURRY[id]) await context.addInitScript(hurry, HURRY[id]);
     const p = await context.newPage(); p.on('pageerror', e => errors.push(e.message));
     await p.goto(url + '#explore');
     if (await p.getAttribute('body', 'data-mode') !== 'explore') await p.click('#tabExplore');

@@ -111,7 +111,6 @@
  "motion tube": { "code": "PBHM3HCX", "values": 2174125374 },
  "motion whirl": { "code": "3MM8S5AV", "values": 3488206804 },
  "motion rule": { "code": "2DLCYBUG", "values": 1005787347 },
- "metals heating": { "code": "4SBQE85F", "values": 2424750142 },
  "mixtures tell": { "code": "T7RBN7TD", "values": 1026000090 },
  "mixtures split": { "code": "HQF7ZQ3U", "values": 3312464927 },
  "mixtures dyes": { "code": "ULDWWBS9", "values": 3238554351 },
@@ -119,5 +118,12 @@
  "mixtures sol": { "code": "KXGUD44C", "values": 4212882318 },
  "mixtures dialysis": { "code": "2A58EK7F", "values": 1552444575 },
  "mixtures emulsion": { "code": "9T4MF76F", "values": 1702386391 },
- "mixtures water": { "code": "N95ZRH68", "values": 2803019482 }
+ "mixtures water": { "code": "N95ZRH68", "values": 2803019482 },
+ "osmosis size": { "code": "SCKXC2RN", "values": 1331661170 },
+ "osmosis speed": { "code": "3TQGBRDK", "values": 3312464927 },
+ "osmosis bag": { "code": "BKGQ2MDS", "values": 1877587794 },
+ "osmosis pores": { "code": "XKGS7ZLD", "values": 2823836894 },
+ "osmosis strip": { "code": "UXDSAP7Q", "values": 820882817 },
+ "osmosis cup": { "code": "96BYWJ9T", "values": 2694056062 },
+ "osmosis stem": { "code": "8FXHRUT6", "values": 2311197579 }
 }

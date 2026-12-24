@@ -33,6 +33,8 @@ const LABS = {
     about: 'Free offline chemistry simulator in ten languages. Measure the voltage of a cell and how it changes with concentration, find a metal by electroplating, split water into hydrogen and oxygen, distil a mixture and grow crystals from a hot solution.' },
   plants: { dir: 'plants-lab', mark: 'O₂',
     about: 'Free offline plant biology simulator in ten languages. Measure photosynthesis with a lamp and a water plant, water uptake with a potometer, the respiration of germinating seeds, the lowest temperature for germination and the Rf of leaf pigments.' },
+  osmosis: { dir: 'osmosis-lab', mark: 'Δ%',
+    about: 'Free offline simulator of osmosis and diffusion in ten languages. Time acid in agar cubes, weigh dialysis bags and potato strips in sugar solution, test what passes through visking tubing, read a potato osmometer, and do the dye and ringing experiments with a stem.' },
   quadrat: { dir: 'quadrat-lab', mark: 'm²',
     about: 'Free offline quadrat simulator in ten languages. Count plants in squares drawn by lot, find the population density and the percentage frequency as in the CBSE Class XII biology practicals, and follow a transect from shade into sun.' },
   motion: { dir: 'motion-lab', mark: 'v / t',

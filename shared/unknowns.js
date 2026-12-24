@@ -176,6 +176,15 @@ const LABS = {
     soap: { n: 105, set: [{ at: 'need', label: 'f.min', unit: 'min', list: [10, 20, 30] }] },
     dye: { n: 106, set: [range('m', 'x.aniline', 'g', 1.6, 2.4, 0.1), range('y', 'ans.yield', '%', 70, 88, 1)] }
   } },
+  osmosis: { dir: 'osmosis-lab', practicals: {
+    size: { n: 212, set: [{ at: 'acid', label: 'f.acid', unit: 'mol/L', list: [0.05, 0.1, 0.2] }, range('temp', 'f.temp', '°C', 15, 30, 5)] },
+    speed: { n: 213, set: [] },
+    bag: { n: 214, differ: true, set: [...'PQR'].map(u => ({ at: u, label: 'f.bag', unit: u, list: [0, 0.5, 1], say: (w, v) => w[{ 0: 'a.s0', 0.5: 'a.s05', 1: 'a.s1' }[v]] })) },
+    pores: Object.assign({ n: 215 }, bottles('PQR', 'f.bag', ['starch', 'glucose', 'both', 'none'], 'fill.')),
+    strip: { n: 216, set: [range('iso', 'ask.strip.zero', 'mol/L', 0.24, 0.42, 0.02)] },
+    cup: Object.assign({ n: 217 }, bottles('PQR', 'f.cup', ['sugar', 'water', 'boiled'], 'type.')),
+    stem: Object.assign({ n: 218 }, bottles('ABC', 'f.twig', ['whole', 'ring', 'wood'], 'twig.'))
+  } },
   mixtures: { dir: 'mixtures-lab', practicals: {
     tell: Object.assign({ n: 128 }, bottles('ABCD', 'ansSample', ['salt', 'sugar', 'alum', 'starch', 'milk', 'eggWhite', 'soil', 'chalk', 'sand'], 'x.')),
     split: { n: 129, set: [] },

@@ -1,0 +1,111 @@
+// The six practicals and their marking. Run: node --test metals-lab/test/*.test.js
+const test = require('node:test');
+const assert = require('node:assert');
+const K = require('../src/kernel.js');
+const E = require('../src/practicals.js');
+const { PRACTICALS: P } = E;
+function seeded(a) { return () => { a = (a * 16807) % 2147483647; return a / 2147483647; }; }
+const begin = (id, h) => ({ id, h, rows: [], answers: Object.fromEntries(P[id].ask(h).map(([q, , truth]) => [q, truth])) });
+const note = (x, w, say) => x.rows.push(E.row(x.id, x.h, w, say || E.truthOf(P[x.id].bench(x.h, w))));
+const all = p => p.fields(p.h).reduce((list, [name, values]) => list.flatMap(w => values.map(v => Object.assign({}, w, { [name]: v }))), [{}]);
+const proved = x => E.mark(x).map(m => m.proved);
+
+test('hidden values are fair and always different', () => {
+  for (const id in P) for (let i = 1; i < 500; i++) {
+    const h = P[id].make(seeded(i * 7919)), v = Object.values(h);
+    if (id !== 'rust') assert.strictEqual(new Set(v).size, v.length, id);
+    if (id === 'order') assert.ok(!(v.includes('Mg') && v.includes('Al')));
+    if (id === 'acid') assert.ok(new Set(v.map(x => K.SOLIDS[x].sort)).size > 1);
+    if (id === 'ph') { const p = v.map(x => K.SAMPLES[x]); assert.ok(Math.min(...p) < 6 && Math.max(...p) > 8); }
+    for (const [q, list, truth] of P[id].ask(h)) assert.ok(list.includes(truth), id + ' ' + q);
+  }
+});
+
+test('everything that a bench can show can be written down, and the other way round', () => {
+  for (const id in P) {
+    const p = P[id], met = new Set();
+    for (let i = 1; i < 200; i++) { const h = p.make(seeded(i * 104729)); for (const w of all({ h, fields: p.fields })) { const t = K.truths(p.bench(h, w)); t.forEach(k => { if (k !== 'none' && k !== 'ph.0') { assert.ok(p.says.includes(k) || k === 'cloud', id + ' ' + k); met.add(k); } }); const best = E.truthOf(p.bench(h, w)); assert.ok(best === 'none' || p.says.includes(best), best); assert.ok(t.has(best), id + ' ' + best); } }
+    if (id === 'order') { K.truths({ kind: 'strip', metal: 'Mg', salt: 'Al', rubbed: true }).forEach(k => met.add(k)); }   // only a teacher can put these two together
+    assert.deepStrictEqual(p.says.filter(k => !met.has(k) && !k.startsWith('ph.')), [], id);   // the chart has every pH, also those that no bottle has
+  }
+});
+
+test('a careful student proves everything, and without notes nothing is proved', () => {
+  for (const id in P) for (let i = 1; i < 60; i++) {
+    const h = P[id].make(seeded(i * 7919)), x = begin(id, h);
+    assert.ok(proved(x).every(v => !v), id);
+    all({ h, fields: P[id].fields }).forEach(w => note(x, w));
+    E.mark(x).forEach(m => assert.ok(m.right && m.proved && !m.help, `${id} ${JSON.stringify(h)} ${m.id}`));
+    x.rows.forEach(r => assert.ok(r.ok));
+  }
+});
+
+test('the order of the metals: three good tests are enough, wrong notes prove nothing', () => {
+  const x = begin('order', { A: 'Cu', B: 'Zn', C: 'Ag', D: 'Fe' });
+  assert.deepStrictEqual(E.ranking(x.h), ['B', 'D', 'A', 'C']);
+  note(x, { metal: 'B', salt: 'D' }); assert.deepStrictEqual(proved(x), [true, false, false, false]);
+  note(x, { metal: 'D', salt: 'A' }); assert.deepStrictEqual(proved(x), [true, true, false, false]);
+  note(x, { metal: 'C', salt: 'A' }, 'none'); assert.deepStrictEqual(proved(x), [true, true, true, true]);   // no change is a result too
+  const y = begin('order', x.h); note(y, { metal: 'B', salt: 'D' }, 'none'); assert.ok(!y.rows[0].ok); assert.ok(proved(y).every(v => !v)); assert.strictEqual(y.rows[0].truth, 'coat.dark');
+  const z = begin('order', x.h); ['A', 'B', 'C', 'D'].forEach(u => note(z, { metal: u, salt: 'H' })); assert.deepStrictEqual(proved(z), [false, false, false, false]);   // acid parts them into two groups only
+  note(z, { metal: 'B', salt: 'D' }); note(z, { metal: 'A', salt: 'C' }); assert.deepStrictEqual(proved(z), [true, true, true, true]);
+});
+
+test('magnesium and aluminium together, as a teacher can choose them', () => {
+  const x = begin('order', { A: 'Mg', B: 'Al', C: 'Cu', D: 'Fe' });
+  note(x, { metal: 'A', salt: 'B' }); assert.ok(x.rows[0].ok); assert.ok(!E.mark(x)[0].proved); assert.deepStrictEqual(E.mark(x)[0].help, { k: 'help.order', a: 'B', b: 'A' }); assert.deepStrictEqual(E.slips(x), ['slip.odd']);
+  note(x, { metal: 'B', salt: 'A' }); assert.ok(E.mark(x)[0].proved);
+});
+
+test('the advice always ends in proof', () => {
+  for (let i = 1; i < 80; i++) for (const id in P) {
+    const h = P[id].make(seeded(i * 7919)), x = begin(id, h); let n = 0;
+    for (let m; (m = E.mark(x).find(q => !q.proved)); n++) {
+      assert.ok(m.help && n < 9, id + ' ' + JSON.stringify(h)); const { k, a, b } = m.help;
+      const w = { 'help.order': { metal: a, salt: b }, 'help.metal': { solid: m.id, tool: 'litSplint' }, 'help.carbonate': { solid: m.id, tool: 'limewater' }, 'help.oxide': { solid: m.id, tool: 'none' }, 'help.ph': { sample: m.id }, 'help.types': { r: m.id }, 'help.halogen': { salt: m.id, water: 'Cl', hexane: 'yes' } }[k];
+      if (k === 'help.all') E.letters(h).forEach(u => note(x, { sample: u })); else if (k === 'help.rust') [a, b].forEach(nail => note(x, { nail })); else note(x, w);
+    }
+  }
+});
+
+test('kinds of solid, bottles of salt and nails are not proved by half a test', () => {
+  const x = begin('acid', { P: 'Zn', Q: 'CuO', R: 'CuCO3' });
+  note(x, { solid: 'P', tool: 'none' }, 'fizz'); assert.ok(!E.mark(x)[0].proved); note(x, { solid: 'P', tool: 'limewater' }, 'sign.clear'); assert.ok(E.mark(x)[0].proved);   // bubbles that leave limewater clear
+  note(x, { solid: 'R', tool: 'none' }, 'turn.blue'); assert.ok(!E.mark(x)[2].proved); note(x, { solid: 'R', tool: 'litSplint' }, 'sign.out'); assert.ok(E.mark(x)[2].proved);
+  const y = begin('halogen', { P: 'Cl', Q: 'I', R: 'Br' });
+  note(y, { salt: 'Q', water: 'Br', hexane: 'no' }); assert.deepStrictEqual(proved(y), [false, true, false]); note(y, { salt: 'P', water: 'Cl', hexane: 'yes' }); assert.deepStrictEqual(proved(y), [true, true, true]);   // the last one is left over
+  const z = begin('rust', { seed: 1 });
+  note(z, { nail: 'dry' }); assert.deepStrictEqual(proved(z), [false, false, false, false]); assert.deepStrictEqual(E.slips(z), ['slip.control']); note(z, { nail: 'wet' }); assert.deepStrictEqual(proved(z), [false, true, false, false]);
+  note(z, { nail: 'zinc' }); note(z, { nail: 'salt' }); note(z, { nail: 'boiled' }); assert.deepStrictEqual(proved(z), [true, true, true, true]);
+});
+
+test('a pH one step away on the chart is close enough, two steps are not', () => {
+  const x = begin('ph', { A: 'lemon', B: 'water', C: 'soap', D: 'naoh' });
+  for (const [say, ok] of [['ph.1', false], ['ph.2', true], ['ph.3', true], ['ph.4', false]]) assert.strictEqual(E.row('ph', x.h, { sample: 'A' }, say).ok, ok, say);
+  assert.strictEqual(E.truthOf({ kind: 'ph', sample: 'soap' }), 'ph.10'); assert.strictEqual(E.mark(x).find(m => m.id === 'low').truth, 'A');
+});
+
+// ---------- found by the verify check: what a careless student reads ----------
+const ended = (id, h, plan, answers, says = {}) => { const x = { id, h, rows: [], answers }; plan.forEach((w, i) => x.rows.push(E.row(id, h, w, says[i] || E.truthOf(P[id].bench(h, w))))); return x; };
+const METALS4 = { A: 'Ag', B: 'Fe', C: 'Cu', D: 'Mg' }, PAIRS3 = [{ metal: 'D', salt: 'B' }, { metal: 'B', salt: 'C' }, { metal: 'C', salt: 'A' }], RIGHT4 = { 1: 'D', 2: 'B', 3: 'C', 4: 'A' };
+test('a wrong note is never praised, even when every answer is right and proved', () => {
+  const clean = ended('order', METALS4, PAIRS3, RIGHT4), one = ended('order', METALS4, [...PAIRS3, { metal: 'D', salt: 'A' }], RIGHT4, { 3: 'none' });
+  assert.strictEqual(E.grade(clean, E.mark(clean)), 'all'); assert.ok(E.mark(one).every(m => m.right && m.proved)); assert.strictEqual(E.grade(one, E.mark(one)), 'notes');
+  const few = ended('order', METALS4, PAIRS3.slice(1), RIGHT4), bad = ended('order', METALS4, PAIRS3, { 1: 'B', 2: 'D', 3: 'C', 4: 'A' });
+  assert.strictEqual(E.grade(few, E.mark(few)), 'some'); assert.strictEqual(E.grade(bad, E.mark(bad)), 'not');
+});
+test('the feedback names the real mistake, and names none when all is right', () => {
+  const slips = (...x) => E.slips(ended(...x));
+  assert.deepStrictEqual(slips('order', METALS4, PAIRS3, { 1: 'A', 2: 'C', 3: 'B', 4: 'D' }), ['slip.upside']); assert.deepStrictEqual(slips('order', METALS4, PAIRS3, RIGHT4), []);
+  const S = { P: 'Zn', Q: 'MgO', R: 'CuCO3' }, gas = ['P', 'Q', 'R'].map(solid => ({ solid, tool: 'litSplint' }));
+  assert.deepStrictEqual(slips('acid', S, gas, { P: 'carbonate', Q: 'oxide', R: 'metal' }), ['slip.gas']); assert.deepStrictEqual(slips('acid', S, gas, { P: 'metal', Q: 'oxide', R: 'carbonate' }), []);
+  // Bubbles and clear limewater are enough for a metal, so nobody is told to do more
+  assert.deepStrictEqual(slips('acid', S, [{ solid: 'P', tool: 'none' }, { solid: 'P', tool: 'limewater' }], { P: 'metal' }, { 0: 'fizz' }), []); assert.deepStrictEqual(slips('acid', S, [{ solid: 'P', tool: 'limewater' }], { P: 'oxide' }), ['slip.clear']);
+  const L = { A: 'hcl', B: 'water', C: 'soap', D: 'vinegar' }, dip = ['A', 'B', 'C', 'D'].map(sample => ({ sample }));
+  assert.deepStrictEqual(slips('ph', L, dip, { A: 'alkali', B: 'neutral', C: 'acid', D: 'alkali', low: 'C' }), ['slip.scale']); assert.deepStrictEqual(slips('ph', L, dip, { A: 'acid', B: 'neutral', C: 'alkali', D: 'acid', low: 'A' }), []);
+  const nails = ['wet', 'dry', 'boiled', 'salt', 'grease', 'zinc'].map(nail => ({ nail })), truth = { air: 'yes', water: 'yes', salt: 'faster', coat: 'stops' };
+  assert.deepStrictEqual(slips('rust', { seed: 1 }, nails, Object.assign({}, truth, { air: 'no' })), ['slip.rust']); assert.deepStrictEqual(slips('rust', { seed: 1 }, nails, truth), []);
+  const B = { P: 'Cl', Q: 'I', R: 'Br' }, shake = water => ['P', 'Q', 'R'].map(salt => ({ salt, water, hexane: 'yes' }));
+  assert.deepStrictEqual(slips('halogen', B, shake('Cl'), { P: 'Cl', Q: 'Br', R: 'I' }), ['slip.colours']); assert.deepStrictEqual(slips('halogen', B, shake('Cl'), B), []);
+  assert.deepStrictEqual(slips('halogen', B, shake('Br'), { P: 'Br', Q: 'I', R: 'Br' }), ['slip.bromine']);
+});

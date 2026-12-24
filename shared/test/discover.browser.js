@@ -159,6 +159,13 @@ const SOLVE = {
     polish: async (p, tested) => { await run(p, tested); return read(p, 0); },
     silver: async p => { await refused(p, async () => { await p.selectOption('#selMetal', 'silver'); await p.selectOption('#selAmps', '2'); }, 'no waiting'); await run(p, solved(p)); }
   },
+  metals: {
+    copper: async p => { await refused(p, async () => {}, 'no strip'); await refused(p, () => react(p), 'silver'); await p.click('#live .chip:has-text("Iron")'); await react(p); },
+    lilac: async p => { await refused(p, () => react(p), 'copper'); await p.click('#live .chip:has-text("Sodium")'); await refused(p, () => react(p), 'sodium'); await p.click('#live .chip:has-text("Potassium")'); await react(p); },
+    sour: async (p, tested) => { await react(p); await until('the paper', tested, () => p.waitForTimeout(100)); return -(await p.evaluate(() => metals.K.SAMPLES[metals.state.free.w.ph.sample])); },
+    fizz: async (p, tested) => { await react(p); await until('limewater', tested, () => p.waitForTimeout(100)); return /turns milky/.test(await p.innerText('#seen')) ? 1 : 0; },
+    rust: async p => { await react(p); await p.waitForTimeout(1200); return 1; }
+  },
   testtube: {
     gold: async p => { await refused(p, async () => { await p.click('.bottle.naoh'); await clicks(p, '#btnDrop', 3); await p.waitForTimeout(500); }, 'a white solid'); await p.click('#btnPuzzleAgain'); await p.click('.bottle.ki'); await clicks(p, '#btnDrop', 3); await p.waitForTimeout(500); },
     deep: async p => { await refused(p, async () => { await p.click('.bottle.ammonia'); await clicks(p, '#btnDrop', 2); await p.waitForTimeout(500); }, 'a pale blue solid'); await until('deep blue', solved(p), async () => { await p.click('#btnDrop'); await p.waitForTimeout(350); }); },
@@ -166,6 +173,7 @@ const SOLVE = {
     starch: async (p, tested) => { await clicks(p, '#btnDrop', 4); await until('iodine', tested, () => p.waitForTimeout(100)); return /blue-black/.test(await p.innerText('#seen')) ? 1 : 0; }
   }
 };
+async function react(p) { await p.click('#btnGo'); await p.waitForFunction(() => metals.state.free.phase === 'done', null, { timeout: 9000 }); }
 async function seen(p, words) { await p.waitForTimeout(3500); const s = await p.innerText('#panelSalt'); return words.test(s) ? 1 : 0; }
 async function loudest(p, from, to) {
   for (let at = from; at <= to; at += 0.5) { await range(p, 0, at); await p.click('#btnPuzzle'); if (await p.locator('.told.good').count()) return; }

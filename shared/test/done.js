@@ -91,6 +91,15 @@ const DONE = {
       for (const u in e.h) p.ask.forEach((a, i) => { if (!food) e.result[u + a] = E.half[a](e.h[u].salt); else if (K.FOODS[e.h[u].salt.split('-')[1]][i]) e.result[u + a] = true; });
     } };
   },
+  metals: () => {   // the notes that prove everything, in the order in which a careful student writes them
+    const E = use('metals-lab/src/practicals.js'), { PRACTICALS: P } = E;
+    return { list: Object.keys(P), last: 3, fill: e => {
+      const p = P[e.id], u = E.letters(e.h), line = e.id === 'order' && E.ranking(e.h);
+      const tests = { order: () => line.slice(1).map((b, i) => ({ metal: line[i], salt: b })).concat(u.map(a => ({ metal: a, salt: 'H' }))), acid: () => u.flatMap(solid => ['litSplint', 'limewater'].map(tool => ({ solid, tool }))), ph: () => u.map(sample => ({ sample })),
+        rust: () => p.fields(e.h)[0][1].map(nail => ({ nail })), types: () => u.map(r => ({ r })), halogen: () => u.flatMap(salt => [{ salt, water: 'Cl', hexane: 'no' }, { salt, water: 'Cl', hexane: 'yes' }]) }[e.id]();
+      e.rows = tests.map(w => E.row(e.id, e.h, w, E.truthOf(p.bench(e.h, w)))); e.passed = true; e.result = Object.fromEntries(p.ask(e.h).map(([q, , truth]) => [q, truth]));
+    } };
+  },
   // The labs with a graph: readings that lie on the line of the hidden values, and the line that fits them best
   rates: () => graphLab('rates', (e, P, E, K) => {
     const s = P[e.id].setup(e.h), row = o => Object.assign({ v: s.v, t: s.t, due: o.r[o.r.length - 1], clock: 0 }, o, { truth: o.r });

@@ -90,6 +90,16 @@ const icon = (r, s) => fs.readFileSync(path.join(__dirname, 'icon.svg'), 'utf8')
   await tt.addStyleTag({ content: '.topbar,.toast{visibility:hidden}' });
   await tt.waitForTimeout(900);
   await tt.locator('.bench-wrapper').screenshot({ path: path.join(src, 'img', 'testtube.jpg'), type: 'jpeg', quality: 78 });
+  // Metals and reactions: silver crystals on a strip of copper
+  {
+    const x = await b.newPage({ viewport: { width: 1290, height: 1000 }, deviceScaleFactor: 1.5 });
+    await x.goto(pathToFileURL(path.join(root, 'metals-lab', 'dist', 'metals-lab.html')).href);
+    await x.evaluate(() => Object.assign(metals.state.free.w.strip, { metal: 'Cu', salt: 'Ag' })); await x.dispatchEvent('#langSelect', 'change');
+    await x.click('#btnGo'); await x.waitForTimeout(7000);
+    await x.addStyleTag({ content: '.topbar,.toast{visibility:hidden}' });
+    await x.waitForTimeout(300);
+    await x.locator('.bench-wrapper').screenshot({ path: path.join(src, 'img', 'metals.jpg'), type: 'jpeg', quality: 78 });
+  }
   // The rate lab with the cross half gone
   {
     const x = await b.newPage({ viewport: { width: 1290, height: 1000 }, deviceScaleFactor: 1.5 });

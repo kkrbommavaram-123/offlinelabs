@@ -68,21 +68,23 @@
   const points = (id, rows, h) => BANDS.map(i => [h.base + K.WIDE * i, last(rows, 'see', i)]);
 
   const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  // A reading that is taken again replaces the older one
+  const kept = rows => rows.filter((r, i) => !rows.slice(i + 1).some(x => same([x.w, x.n], [r.w, r.n])));
   function row(id, h, w, n, read) { const b = PRACTICALS[id].bench(h, w, n), truth = K.reading(b); return { w: Object.assign({}, w), n, read, truth, ok: truth != null && K.near(K.inst(b), read, truth) }; }
 
   /* exam: { id, h, rows, answers }. Returns one mark for each question: { id, num, unit, digits, truth, got, right, proved, help, know, own, gap }.
      own: the number is wrong, but it follows from what the student wrote down, and a reading in the notes was wrong. */
   function mark(exam) {
-    const { id, h, rows, answers } = exam, p = PRACTICALS[id], own = p.own(h, rows);
+    const { id, h, answers } = exam, rows = kept(exam.rows), p = PRACTICALS[id], own = p.own(h, rows);
     return p.ask(h).map(([q, a, truth, digits, tol]) => {
       const num = typeof a === 'string', got = answers[q], right = num ? near(Number(got), truth, tol()) : got === truth, help = p.proof(q, h, rows);
       return { id: q, num, unit: num ? a : '', digits: num ? digits : 0, truth, got, right, proved: !help, help, know: !!p.know && p.know.includes(q), own: num && !right && near(Number(got), own[q], Math.min(Math.max(tol(), 0.06), 0.3)) };
     });
   }
-  const grade = (exam, marks) => (!marks.every(m => m.right) ? 'not' : !marks.every(m => m.proved) ? 'some' : exam.rows.every(r => r.ok) ? 'all' : 'notes');
+  const grade = (exam, marks) => (!marks.every(m => m.right) ? 'not' : !marks.every(m => m.proved) ? 'some' : kept(exam.rows).every(r => r.ok) ? 'all' : 'notes');
   // Mistakes behind a wrong answer. Each is told once. A wrong choice always has its reason: slip.<practical>.<question>, or slip.plant for the plants P and Q.
   function slips(exam) {
-    const { id, h, rows, answers } = exam, p = PRACTICALS[id], out = new Set(), named = new Set(), marks = mark(exam), wrong = q => marks.some(m => m.id === q && !m.right);
+    const { id, h, answers } = exam, rows = kept(exam.rows), p = PRACTICALS[id], out = new Set(), named = new Set(), marks = mark(exam), wrong = q => marks.some(m => m.id === q && !m.right);
     p.slips(h, rows, p.own(h, rows)).forEach(([q, v, k, tol]) => { if (wrong(q) && !named.has(q) && near(Number(answers[q]), v, tol)) { out.add(k); named.add(q); } });
     marks.forEach(m => { if (!m.num && !m.right) out.add(/^[PQ]$/.test(m.id) ? 'slip.plant' : 'slip.' + id + '.' + m.id); });
     // Any other wrong number that does not follow from the notes: say how it is worked out
@@ -90,7 +92,7 @@
     return [...out];
   }
 
-  const api = { PRACTICALS, TRAYS, BANDS, GROUPS, row, same, points, mark, grade, slips };
+  const api = { PRACTICALS, TRAYS, BANDS, GROUPS, row, same, kept, points, mark, grade, slips };
   root.TraitsPracticals = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -63,3 +63,9 @@ test('a wrong reading is named, and the working that follows from it is praised'
 test('a student whose working follows from a wrong reading never hears that the working was wrong', () => {
   const rnd = seeded(77); for (let i = 0; i < 400; i++) { const h = P.air.make(rnd), all = notes('air', h), u = i % 2 ? 'P' : 'Q'; for (const off of [-2, -1, 1, 2]) { const rows = all.map(r => (r.w.place === u && r.w.what === 'wet' ? E.row('air', h, r.w, 1, r.read + off) : r)), x = judge('air', h, rows, { ...answers('air', h, all), ['hum' + u]: String(P.air.own(h, rows)['hum' + u]) }); if (x.marks.find(m => m.id === 'hum' + u).own) assert.ok(!x.slips.includes('slip.row')); } }
 });
+
+test('a wrong reading that is written over a right one counts, and the right one can be written again', () => each((id, h) => {
+  const rows = notes(id, h), a = answers(id, h, rows), i = rows.length - 1, r = rows[i], bad = E.row(id, h, r.w, r.n, typeof r.read === 'number' ? r.read + 1000 : 'nothing');
+  assert.deepStrictEqual(E.kept([...rows, bad]), [...rows.slice(0, i), bad]); assert.notStrictEqual(judge(id, h, [...rows, bad], a).grade, 'all', id);
+  assert.deepStrictEqual(E.kept([...rows, bad, r]), rows); const v = judge(id, h, [...rows, bad, r], a); assert.strictEqual(v.grade, 'all', id + JSON.stringify(h)); assert.deepStrictEqual(v.slips, []);
+}, 20));

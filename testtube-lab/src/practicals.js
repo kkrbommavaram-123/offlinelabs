@@ -87,13 +87,13 @@
     if (what === 'gas') return truthsGas(id, acts, seen);
     if (what === 'food') return truthsFood(K.FOODS[id], acts, id);
     const t = K.tube(salt, j), start = K.look(t), gas = {}, true_ = new Set(), before = new Set();
-    let last = null, manganate = false, fizz = false, was = '', moved = false;   // moved: the last step changed something that can be seen
+    let last = null, manganate = false, fizz = false, was = '', wasLiquid = start.liquid, moved = false;   // moved: the last step changed something that can be seen
     const breathe = out => { Object.keys(out).forEach(g => { gas[g] = 1; }); if (out.CO2 || out.H2) fizz = moved = true; };
     const picture = l => [l.liquid, l.haze, ...l.solids.map(s => s.id)].join();
     const settled = () => { const l = K.look(t); l.solids.forEach(s => before.add(s.colour)); if (picture(l) !== was) moved = true; };
     settled();
     acts.forEach((a, n) => {
-      last = null; was = picture(K.look(t)); moved = false;
+      last = null; was = picture(K.look(t)); wasLiquid = K.look(t).liquid; moved = false;
       if (K.BOTTLES[a[0]]) { for (let i = 0; i < a[1]; i++) { breathe(K.add(t, a[0], 1)); settled(); } if (a[0] === 'kmno4') manganate = true; }
       else if (a[0] === 'warm') { breathe(K.warm(t)); settled(); }
       else if (a[0] === 'foil') breathe(K.dropFoil(t));
@@ -110,11 +110,13 @@
     const solids = list => list.forEach(s => true_.add('solid.' + (PLAIN[s.colour] || s.colour)));
     solids(l.solids); if (t.hot) { K.cool(t); solids(K.look(t).solids); }   // the tube cools while the student is looking
     if (l.haze) true_.add('haze');
-    if (l.solids.some(s => s.slight)) true_.add('haze');   // so little that the tube only looks cloudy
+    if (l.solids.some(s => s.slight) && l.solids.every(s => s.amount < 0.04)) true_.add('haze');   // so little that the tube only looks cloudy
     if (!l.solids.length && [...before].length) true_.add('gone.' + (l.liquid === 'paleGreen' ? 'green' : l.liquid));
     if (fizz) true_.add('fizz');
     if (manganate) true_.add(l.liquid === 'purple' ? 'purple.stays' : l.liquid === 'brown' || l.liquid === 'yellowOrange' ? 'liquid.brown' : 'purple.gone');
-    if (!manganate && l.liquid !== start.liquid) { true_.add('liquid.changed'); if (l.liquid === 'brown' || l.liquid === 'yellowBrown') true_.add('liquid.brown'); }
+    // "The liquid changes colour": since the start, or in the last step (blue, colourless, blue again). Manganate(VII) that stays purple brings its own colour, so it does not count.
+    if (manganate ? l.liquid !== 'purple' : l.liquid !== start.liquid || l.liquid !== wasLiquid) true_.add('liquid.changed');
+    if (!manganate && l.liquid !== start.liquid && (l.liquid === 'brown' || l.liquid === 'yellowBrown')) true_.add('liquid.brown');
     const quiet = !before.size && !l.haze && !fizz && l.liquid === start.liquid;
     if (last === 'none' || (quiet && ![...true_].some(k => /^(sign|flame|purple|liquid)/.test(k)))) true_.add('none');
     else if (!moved && last === null) true_.add('none.last');   // it fizzed with the acid, and then the silver nitrate did nothing: "No change" is a fair note

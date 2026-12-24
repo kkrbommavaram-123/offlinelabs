@@ -218,7 +218,9 @@ test('notes that are true to the eye are accepted', () => {
   ok('Cu-SO4', back, 'gone.blue'); ok('Fe2-SO4', back, 'gone.green'); ok('Fe3-Cl', back, 'gone.yellowBrown'); ok('Cr-SO4', back, 'gone.violet'); ok('Cr-Cl', back, 'gone.green'); not('Cu-SO4', back, 'gone.darkBlue'); not('Cu-SO4', back, 'none');
   ok('Cu-SO4', C.nh3, 'gone.darkBlue', 'gone.blue'); ok('Cr-Cl', C.plenty, 'gone.darkGreen', 'gone.green'); not('Cu-SO4', C.nh3, 'gone.colourless');
   ok('Cr-SO4', [['hcl', 6], ['warm']], 'liquid.changed'); ok('Fe2-SO4', [['hno3', 6], ['warm']], 'liquid.changed', 'liquid.brown'); not('Cr-SO4', [['hcl', 6]], 'liquid.changed'); not('Na-Cl', [['kmno4', 3]], 'liquid.changed');
-  ok('Ca-Cl', [['h2so4', 6]], 'haze', 'solid.white'); not('Ba-Cl', [['h2so4', 6]], 'haze');
+  // With manganate(VII) too, and when a colour comes back. A liquid that only stays purple has not changed.
+  ok('Na-I', [['h2so4', 5], ['kmno4', 4]], 'liquid.changed', 'liquid.brown'); ok('Na-SO3', [['h2so4', 5], ['kmno4', 4]], 'liquid.changed', 'purple.gone'); ok('Cu-SO4', [['naoh', 6], ['hcl', 12]], 'liquid.changed'); not('Na-Cl', [['hcl', 5], ['naoh', 5]], 'liquid.changed');
+  ok('Ca-Cl', [['h2so4', 6]], 'haze', 'solid.white'); not('Ba-Cl', [['h2so4', 6]], 'haze'); not('Ca-Cl', [['h2so4', 4], ['naoh', 20]], 'haze');
   // "No change" is fair when the last step did nothing, whatever happened before; it is wrong when the last step did something
   ok('Na-CO3', A.silver, 'none', 'fizz'); ok('Na-CO3', A.barium, 'none'); ok('Ca-CO3', [['hno3', 8], ['ammonia', 5]], 'none'); not('Na-CO3', [['hno3', 6]], 'none'); not('Na-Cl', A.silver, 'none'); not('Al-NO3', C.plenty, 'none'); not('Al-NO3', [['ammonia', 5], ['naoh', 25]], 'none'); not('Na-CO3', A.acid, 'none');
   ok('food-oil', [['ethanol', 5], ['shake']], 'food.clear', 'none'); not('food-oil', FOOD.fat, 'food.clear');

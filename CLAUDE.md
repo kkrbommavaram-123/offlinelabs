@@ -4,7 +4,7 @@ Free science labs for children and students who have no lab and no internet. Eac
 
 ## Before you open a pull request
 
-If students can see the change, run the `verify` skill (`.claude/skills/verify/SKILL.md`) and put its report in the pull request. Passing tests are not enough: they check the code, not the science.
+If students can see the change, run the `verify` skill (`.claude/skills/verify/SKILL.md`) and put its report in the description of the pull request under the heading `## Verify report`. Passing tests are not enough: they check the code, not the science.
 
 ## Commands
 

@@ -71,10 +71,15 @@ Run the unit tests and build the site, then the browser tests for the lab you ch
 
 ## Report
 
-Put this in the pull request, in plain words:
+Put this in the description of the pull request, in plain words. Use exactly this heading and these three labels, and keep the report up to date when you push again.
 
-- **Checked:** what you compared, with which sources, and how many simulated students of each kind.
-- **Found and fixed:** each mistake, with what it said before and what it says now.
-- **Not checked:** everything you could not confirm. Never leave this out. A real phone, a teacher and native speakers are usually on it.
+```
+## Verify report
+**Checked:** what you compared, with which sources, and how many simulated students of each kind
+**Found and fixed:** each mistake, with what it said before and what it says now, or "nothing"
+**Not checked:** everything you could not confirm
+```
+
+Never leave out the last part. A real phone, a teacher and native speakers are usually on it. If a file that students see has changed but nothing they see is different, write `**Not needed:**` and the reason under the heading instead.
 
 Write sources and open guesses into the lab's `NOTES.md`. If you find a mistake outside your own change, report it and leave it for a separate pull request.

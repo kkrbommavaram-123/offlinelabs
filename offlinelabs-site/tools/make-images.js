@@ -64,6 +64,15 @@ const icon = (r, s) => fs.readFileSync(path.join(__dirname, 'icon.svg'), 'utf8')
   await w.addStyleTag({ content: '.topbar,.shot-flag{visibility:hidden}.watch .btn{opacity:1!important}' });
   await w.waitForTimeout(300);
   await w.locator('.bench-wrapper').screenshot({ path: path.join(src, 'img', 'pendulum.jpg'), type: 'jpeg', quality: 78 });
+  // Strings and waves: ripples turning at the edge of the shallow part
+  {
+    const q = await b.newPage({ viewport: { width: 1290, height: 1000 }, deviceScaleFactor: 1.5 });
+    await q.goto(pathToFileURL(path.join(root, 'waves-lab', 'dist', 'waves-lab.html')).href + '#try-shallow');
+    await q.addStyleTag({ content: '.topbar,.toast{visibility:hidden}' });
+    await q.click('#btnGo');
+    await q.waitForTimeout(3000);
+    await q.locator('.bench-wrapper').screenshot({ path: path.join(src, 'img', 'waves.jpg'), type: 'jpeg', quality: 78 });
+  }
   // The resonance tube at its second loud place
   const u = await b.newPage({ viewport: { width: 1290, height: 1000 }, deviceScaleFactor: 1.5 });
   await u.goto(pathToFileURL(path.join(root, 'sound-lab', 'dist', 'sound-lab.html')).href);

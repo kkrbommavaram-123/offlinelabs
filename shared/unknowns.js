@@ -125,6 +125,18 @@ const LABS = {
     slope: { n: 94, set: [range('W', 'ans.W', 'N', 3.5, 6.5, 0.1)] },
     beam: { n: 95, set: [range('box', 'ans.box', 'g', 18, 32, 0.5), range('one', 'ans.one', 'g', 4.5, 8, 0.1)] }
   } },
+  waves: { dir: 'waves-lab', practicals: {
+    pulse: { n: 189, set: [range('L', 'lbl.pulse', '', 250, 400, 1)] },
+    length: { n: 190, set: [range('mu', 'ans.mu', '', 0.6, 1, 0.01)] },
+    tension: { n: 191, set: [range('mu', 'ans.mu', '', 0.6, 1, 0.01)] },
+    mains: { n: 192, set: [range('hz', 'ans.hz', '', 47, 53, 0.1)] },
+    loops: { n: 193, set: [range('mu', 'ans.mu', '', 1, 2.4, 0.01)] },
+    ripple: { n: 194, set: [range('mag', 'lbl.ripple', '', 13, 20, 0.1)] },
+    bounce: { n: 195, set: [range('zero', 'lbl.bounce', '', 84, 96, 1)] },
+    shallow: { n: 196, set: [range('h2', 'propShallow', 'mm', 1.5, 3.5, 0.1)] },
+    gap: { n: 197, set: [range('f', 'do.ripple', 'Hz', 13, 17, 1)] },
+    echo: { n: 198, set: [range('ten', 'lbl.echo', '', 600, 800, 1)] }
+  } },
   meters: { dir: 'meters-lab', practicals: {
     length: { n: 68, set: [range('ohm', 'ans.ohm', 'Ω', 4, 8, 0.1)] },
     cell: { n: 69, set: [range('emf', 'ans.emf', 'V', 1.4, 1.6, 0.01), range('r', 'ans.r', 'Ω', 0.7, 1.6, 0.1)] },

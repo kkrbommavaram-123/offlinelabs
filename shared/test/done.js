@@ -165,6 +165,15 @@ const DONE = {
       e.result = answers(p.answers(e.h)); e.passed = e.finished = true;
     } };
   },
+  waves: () => {
+    const E = use('waves-lab/src/practicals.js'), { PRACTICALS: P } = E;
+    return { list: Object.keys(P), real: true, fill: e => {   // the watch is stopped at the right moment, the wire swings most, and the readings are rounded as a student reads them
+      const p = P[e.id], h = e.h;
+      e.rows = p.list.map(x => { const s = p.setup(h); E.choose(e.id, s, x); s.phase = 'done'; if (E.timed(s.kind)) s.watch.sum = Number(E.due(s).toFixed(2)); else if (E.tuned(s.kind)) s[s.kind === 'loops' ? 'f' : 'P'] = Number(E.due(s).toFixed(1)); const o = E.row(e.id, s, x); o.r = o.truth.map(v => Number(v.toFixed(p.digits))); return o; });
+      const b = E.best(e.id, e.rows, h), a = E.axes(e.id, e.rows, h), x = Math.min(a.x, a.y / b.m) * 0.8;
+      e.line = [{ x, y: b.m * x }]; e.result = answers(p.answers(h)); e.passed = e.finished = true;
+    } };
+  },
   plants: () => graphLab('plants', (e, P, E, K) => {
     const h = e.h, p = P[e.id];
     if (e.id === 'light') return p.list.map(m => ({ m, r: [Math.round(5 * Math.min(h.cap, h.k * 1000 / m / m))] }));

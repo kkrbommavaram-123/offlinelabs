@@ -39,6 +39,8 @@ const LABS = {
     about: "Free offline pendulum simulator in ten languages. Measure the bob with vernier callipers, time its swings, find g and the length of a second's pendulum, and try the same swing on the Moon, Mars and Jupiter." },
   sound: { dir: 'sound-lab', mark: 'Hz',
     about: 'Free offline resonance tube simulator in ten languages. Strike a tuning fork, move the water, find the loud places and measure the speed of sound, the end correction and the frequency of an unknown fork.' },
+  waves: { dir: 'waves-lab', mark: 'f × λ',
+    about: 'Free offline simulator of strings and waves in ten languages. Time a pulse on a slinky, tune a sonometer, find the frequency of the AC mains, make standing waves on a string, reflect, bend and spread ripples in a tank, and find the speed of sound from an echo.' },
   fluids: { dir: 'fluids-lab', mark: 'N/m',
     about: 'Free offline simulator of springs, liquids and gases in ten languages. Find a spring constant, the density of a liquid from its upthrust, a viscosity with falling balls, a surface tension by capillary rise and the pressure of a gas with Boyle\'s law.' },
   forces: { dir: 'forces-lab', mark: 'N·m',

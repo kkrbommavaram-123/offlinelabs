@@ -107,6 +107,17 @@
       return { id: q, truth, got, right, proved, help: proved ? null : help };
     });
   }
+  /* The first right row that rules a wrong answer out: { row, say }, with what it would have shown instead. null when no single row does:
+     then the other bottles or no notes at all speak against the answer. */
+  function against(exam, mark) {
+    const { id, h, rows } = exam, p = PRACTICALS[id], u = mark.id[0], q = mark.id[1]; if (!p.tube || !mark.got || mark.right) return null;
+    const could = id === 'elements' ? [Object.assign({}, K.ELEMENTS[h[u]], { [q]: q === 'x' ? mark.got : mark.got === 'yes' })] : K.KINDS[p.kind].samples.filter(s => p.of(s) === mark.got);
+    for (let i = 0; i < rows.length; i++) {
+      const r = rows[i]; if (!r.ok || r.w.sample !== u) continue; const shows = could.map(s => (id === 'elements' ? K.extract(s, r.w.test) : K.see(s, r.w.test)));
+      if (shows.every(x => !x.includes(r.say) && x[0] === shows[0][0])) return { row: i, say: shows[0][0] };
+    }
+    return null;
+  }
   const number = s => { const t = String(s == null ? '' : s).trim().replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[,٫]/, '.').replace(/\s*[%g٪]$/, ''); return /^\d*\.?\d+$|^\d+\.$/.test(t) ? Number(t) : NaN; };
   /* all: every answer is right and proved, and every note is right;  notes: so are the answers, but a note is wrong;
      some: right, but not all proved;  not: an answer is wrong */
@@ -122,15 +133,16 @@
     }
     if (id === 'elements') { if (['Cl', 'Br', 'I'].some(a => ['Cl', 'Br', 'I'].some(b => a !== b && took(a, b)))) out.add('slip.silver'); if (letters(h).some(u => wrong.some(m => m.id === u + 'n') && wrong.some(m => m.id === u + 's'))) out.add('slip.blue'); }
     if (id === 'food') { if (wrong.some(m => m.truth === 'sucrose')) out.add('slip.sucrose'); if (swapped('eggWhite', 'glycine')) out.add('slip.protein'); }
-    if (id === 'soap') wrong.forEach(m => { if (m.id === 'time') out.add(Number(m.got) < Number(m.truth) ? 'slip.early' : 'slip.late'); if (m.id === 'salt') out.add('slip.salt'); });
+    if (id === 'soap') wrong.forEach(m => { if (m.id === 'time') out.add(Number(m.got) < Number(m.truth) ? 'slip.early' : 'slip.late'); if (m.id === 'salt') out.add('slip.salt'); if (m.id === 'alkali') out.add('why.oil'); });
     if (id === 'dye') wrong.forEach(m => {
+      if (m.id === 'temp') out.add(m.got === '30' ? 'why.warm' : 'why.cool'); if (m.id === 'naph') out.add('why.naph');
       if (m.id !== 'yield') return; const v = number(m.got), s = { m: h.m, y: h.y, temp: 3, naph: 'naoh' }, d = K.dry(s), near = x => Math.abs(v - x) <= 1.5;
       if (near(K.weigh(Object.assign({ look: 'damp' }, s)) / K.theory(h.m) * 100)) out.add('slip.damp'); else if (near(d / h.m * 100) || near(h.m / d * 100)) out.add('slip.mole'); else if (near(K.theory(h.m) / d * 100)) out.add('slip.turned'); else if (near(K.percent(h) / 100)) out.add('slip.hundred'); else if (v > 100) out.add('slip.over');
     });
     return [...out];
   }
 
-  const api = { PRACTICALS, letters, weighs, truthOf, row, same, open, mark, grade, slips, number };
+  const api = { PRACTICALS, letters, weighs, truthOf, row, same, open, mark, against, grade, slips, number };
   root.OrganicPracticals = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

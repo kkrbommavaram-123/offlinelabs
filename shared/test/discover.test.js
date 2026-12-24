@@ -7,7 +7,7 @@ const D = require('../discover.js');
 const I18N = require('../i18n.js');
 const WORDS = require('../discover.json');
 const root = path.join(__dirname, '../..'), read = f => fs.readFileSync(path.join(root, f), 'utf8');
-const LABS = ['titration', 'circuit', 'optics', 'microscope', 'slides', 'pendulum', 'sound', 'redox', 'salt', 'testtube', 'rates', 'heat', 'fluids', 'plants', 'osmosis', 'respire', 'quadrat', 'electro', 'electrodes', 'gases', 'forces', 'meters', 'mirrors', 'callipers', 'metals', 'magnets', 'weigh', 'organic', 'mixtures', 'crystals', 'problems', 'catalyst', 'body', 'growth', 'equilibrium', 'hardwater', 'transfer'];
+const LABS = ['titration', 'circuit', 'optics', 'microscope', 'pendulum', 'sound', 'redox', 'salt', 'testtube', 'rates', 'heat', 'fluids', 'plants', 'osmosis', 'respire', 'quadrat', 'traits', 'electro', 'forces', 'meters', 'mirrors', 'metals', 'weigh', 'organic', 'mixtures', 'crystals', 'problems', 'catalyst', 'slides', 'body', 'growth', 'equilibrium', 'hardwater', 'electrodes', 'callipers', 'transfer', 'gases', 'magnets'];
 const holes = s => (s.match(/\{\w+\}/g) || []).sort().join();
 const catalog = JSON.parse(read('offlinelabs-site/src/catalog.json'));
 const strings = lab => JSON.parse(read(lab + '-lab/src/strings.json'));

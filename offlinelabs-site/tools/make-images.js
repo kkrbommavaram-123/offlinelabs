@@ -232,6 +232,15 @@ const icon = (r, s) => fs.readFileSync(path.join(__dirname, 'icon.svg'), 'utf8')
     await q.waitForTimeout(300);
     await q.locator('.bench-wrapper').screenshot({ path: path.join(src, 'img', 'quadrat.jpg'), type: 'jpeg', quality: 78 });
   }
+  // Variation and inheritance: two pink snapdragons and their children
+  {
+    const g = await b.newPage({ viewport: { width: 1290, height: 1000 }, deviceScaleFactor: 1.5 });
+    await g.goto(pathToFileURL(path.join(root, 'traits-lab', 'dist', 'traits-lab.html')).href);
+    await g.evaluate(() => { const f = traits.state.free; Object.assign(f.w.cross, { trait: 'flower', a: 'RW', b: 'RW' }); f.seed = 77; f.n = 1; }); await g.dispatchEvent('#langSelect', 'change');
+    await g.addStyleTag({ content: '.topbar,.toast{visibility:hidden}' });
+    await g.waitForTimeout(300);
+    await g.locator('.bench-wrapper').screenshot({ path: path.join(src, 'img', 'traits.jpg'), type: 'jpeg', quality: 78 });
+  }
   // Springs and fluids: a load on two springs, one below the other
   {
     const f = await b.newPage({ viewport: { width: 1290, height: 1000 }, deviceScaleFactor: 1.5 });

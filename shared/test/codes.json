@@ -211,5 +211,10 @@
  "magnets force": { "code": "GNLDX492", "values": 4083156084 },
  "magnets push": { "code": "L7CBX87Y", "values": 228593929 },
  "magnets choke": { "code": "76JQXAAM", "values": 4095678262 },
- "magnets charge": { "code": "YMKLP75N", "values": 2346848458 }
+ "magnets charge": { "code": "YMKLP75N", "values": 2346848458 },
+ "traits peas": { "code": "HJ3XVN4B", "values": 2574445069 },
+ "traits two": { "code": "8UJJGXS8", "values": 2654785714 },
+ "traits family": { "code": "M4WU5LAL", "values": 1171760843 },
+ "traits heights": { "code": "EZ2P5T59", "values": 3312464927 },
+ "traits kinds": { "code": "KE2A96FQ", "values": 3312464927 }
 }

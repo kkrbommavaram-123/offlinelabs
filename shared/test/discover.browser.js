@@ -235,6 +235,12 @@ const SOLVE = {
     alive: async p => { await live(p); return parseFloat(/([\d.]+)\s*°C/.exec(await p.innerText('#seen'))[1]); },
     night: async p => { await p.click('.row-d .chip:has-text("foil")'); await live(p); return 0; }
   },
+  traits: {
+    hidden: async p => { const gene = (row, i) => p.locator(`.row-${row} .chip`).nth(i).click(); await refused(p, async () => {}, 'no cross'); await refused(p, () => sow(p), 'two pure plants'); await gene('b', 2); await refused(p, () => sow(p), 'a green parent'); await gene('b', 1); await refused(p, () => sow(p), 'one parent without y'); await gene('a', 1); await sow(p); },
+    pink: async p => { const gene = (row, i) => p.locator(`.row-${row} .chip`).nth(i).click(); await refused(p, async () => {}, 'no cross'); await refused(p, () => sow(p), 'two pink plants'); await gene('a', 0); await refused(p, () => sow(p), 'red and pink'); await gene('b', 2); await sow(p); },
+    gaps: async p => { for (const x of ['Blood', 'Hand', 'tongue']) { await p.click(`.row-feature .chip:has-text("${x}")`); await p.waitForTimeout(400); } return 1; },
+    carrier: async p => { await p.click('.row-view .chip:has-text("genes")'); return 1; }
+  },
   slides: {
     shell: async p => { await refused(p, async () => {}, 'thin walls'); await refused(p, () => p.click('.chip[data-v="col"]'), 'thick corners'); await p.click('.chip[data-v="scl"]'); },
     egg: async p => { await refused(p, async () => {}, 'no tap'); await refused(p, () => tapOn(p, 'antrum', 700), 'the space with liquid'); await tapOn(p, 'eggcell', 500); },
@@ -316,6 +322,7 @@ const SOLVE = {
 };
 async function weigh(p, times = 1) { for (let i = 0; i < times; i++) { await p.click('#btnGo'); await p.waitForFunction(() => !weigh.state.free.busy, null, { timeout: 9000 }); } }
 async function soak(p) { await p.click('#btnGo'); await p.waitForFunction(() => !osmosis.state.free.busy, null, { timeout: 9000 }); await p.waitForTimeout(400); }
+async function sow(p) { await p.click('#btnGo'); await p.waitForFunction(() => !traits.state.free.busy, null, { timeout: 9000 }); await p.waitForTimeout(200); }
 // Prepared slides: bring a part under the middle of the eyepiece and tap it
 async function tapOn(p, part, width) { await p.evaluate(([part, width]) => slides.look(...slides.place(part), width), [part, width]); const b = await p.locator('#viewHit').boundingBox(); await p.mouse.click(b.x + b.width / 2, b.y + b.height / 2); }
 async function beat(p) { await p.click('#btnGo'); await p.waitForFunction(() => !body.state.free.busy, null, { timeout: 9000 }); await p.waitForTimeout(400); }

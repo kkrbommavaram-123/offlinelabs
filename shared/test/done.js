@@ -141,6 +141,13 @@ const DONE = {
       const own = p.own(e.h, e.rows); e.n = 1; e.passed = true; e.result = Object.fromEntries(p.ask(e.h).map(([q, a, truth, d]) => [q, typeof a === 'string' ? own[q].toFixed(d) : truth]));
     } };
   },
+  traits: () => {   // everything that a careful student counts, reads and sees
+    const E = use('traits-lab/src/practicals.js'), K = use('traits-lab/src/kernel.js'), { PRACTICALS: P } = E;
+    return { list: Object.keys(P), last: 3, fill: e => {
+      const p = P[e.id], [f, list] = p.fields[0]; e.rows = list.map(v => ({ [f]: v })).map(w => { const v = K.reading(p.bench(e.h, w, 1)); return E.row(e.id, e.h, w, 1, typeof v === 'number' ? Number(v.toFixed(1)) : v); });
+      const own = p.own(e.h, e.rows); e.passed = true; e.result = Object.fromEntries(p.ask(e.h).map(([q, a, truth, d]) => [q, typeof a === 'string' ? (own[q] == null ? truth : own[q]).toFixed(d) : truth]));
+    } };
+  },
   slides: () => {   // everything that a careful student can see
     const E = use('slides-lab/src/practicals.js'), K = use('slides-lab/src/kernel.js'), { PRACTICALS: P } = E;
     return { list: Object.keys(P), last: 3, fill: e => {

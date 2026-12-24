@@ -225,6 +225,13 @@ const LABS = {
     heat: Object.assign({ n: 223 }, bottles('PQR', 'f.flask', ['alive', 'boiled', 'mould'], 'type.')),
     yeast: { n: 224, set: [range('best', 'ask.yeast.best', '°C', 35, 42, 1)] }
   } },
+  traits: { dir: 'traits-lab', practicals: {
+    peas: { n: 249, set: [{ at: 'P', label: 'ask.peas.P', list: ['YY', 'Yy'], say: (w, v) => v }, { at: 'Q', label: 'ask.peas.Q', list: ['YY', 'Yy'], say: (w, v) => v }] },
+    two: { n: 250, set: [{ at: 'first', label: 'f.from', list: ['same', 'other'], text: 'first.' }] },
+    family: { n: 251, set: [{ at: 'way', label: 'ask.family.way', list: ['dominant', 'recessive', 'xlinked'], text: 'a.' }] },
+    heights: { n: 252, set: [] },
+    kinds: { n: 253, set: [] }
+  } },
   slides: { dir: 'slides-lab', practicals: {
     tissue: Object.assign({ n: 241 }, bottles('PQR', 'f.slide', ['par', 'col', 'scl'], 'type.')),
     muscle: Object.assign({ n: 242 }, bottles('PQR', 'f.slide', ['str', 'smo', 'car'], 'type.')),

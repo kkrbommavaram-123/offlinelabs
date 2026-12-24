@@ -32,6 +32,11 @@ test('dishes: a root that bends and a shoot that stays level need one look each,
   if (id !== 'down') return; const all = notes(id, h), a = answers(id, h, all), one = (type, part) => { const u = 'PQR'.split('').find(x => h[x] === type); return judge(id, h, all.filter(r => r.w.dish === u && (!part || r.w.part === part)), a).marks.find(m => m.id === u).proved; };
   assert.deepStrictEqual([one('still', 'root'), one('still', 'shoot'), one('turn', 'shoot'), one('turn', 'root'), one('cut', 'root'), one('cut', 'shoot'), one('cut')], [true, false, true, false, false, false, true]);
 }, 6));
+test('root: a sum of eight readings may be a little farther off when every reading is right', () => {
+  const h = { peak: 4, total: 17 }, all = notes('zones', h), off = n => all.map((r, i) => E.row('zones', h, r.w, 1, r.read + (i < n ? 0.5 : 0))), total = rows => { const v = judge('zones', h, rows, { ...answers('zones', h, all), total: String(P.zones.own(h, rows).total) }); return [v.marks.find(m => m.id === 'total').right, v.grade]; };
+  assert.deepStrictEqual(total(off(4)), [true, 'all']); assert.deepStrictEqual(total(off(5)), [false, 'not']);
+  const v = judge('zones', h, all, { ...answers('zones', h, all), total: '19' }); assert.strictEqual(v.grade, 'not');   // not what the notes say
+});
 test('no single number is right for every set-up', () => {
   const span = { tip: ['rate', [30, 42, 54].map(a => ({ a }))], zones: ['total', [12, 17, 22].map(total => ({ total, peak: 4 }))], touch: ['speed', [20, 25, 30].map(v => ({ v }))], side: ['rate', [3.5, 4.5, 5.5].map(r => ({ r, start: 10 }))], warm: ['times', [1.6, 2, 2.4].map(f => ({ f, d: 20 }))] };
   for (const [id, [q, hs]] of Object.entries(span)) { const t = hs.map(h => { const [, , truth, , tol] = P[id].ask(h).find(x => x[0] === q); return [truth, tol()]; }); for (let i = 1; i < t.length; i++) assert.ok(t[i][0] - t[i][1] > t[i - 1][0] + t[i - 1][1], id); }
@@ -40,10 +45,10 @@ test('wrong working never gives a right number, and always gets a reason', () =>
   const rows = notes(id, h), a = answers(id, h, rows), read = w => rows.find(r => Object.keys(w).every(k => r.w[k] === w[k])).read;
   const wrong = {
     tip: () => [['rate', h.a], ['rate', h.a / 24], ['rate', h.a / 60], ['rate', read({ seed: 'collar', light: 'side' }) / 6]],
-    zones: () => [['total', h.total + 8], ['total', Math.max(...rows.map(r => r.read))], ['total', (h.total + 8) / 8], ['peak', 1], ['peak', 8], ['peak', 9 - h.peak]],
+    zones: () => [['total', h.total + 8], ['total', Math.max(...rows.map(r => r.read))], ['total', (h.total + 8) / 8], ['total', h.total - read({ gap: 1 })], ['peak', 1], ['peak', 8], ['peak', 9 - h.peak]],
     crawl: () => ['maggot', 'same'].map(who => ['mean', h.counts[who].reduce((x, y) => x + y, 0) / 4]).concat([['mean', h.counts.lice.reduce((x, y) => x + y, 0)], ['mean', 10 - h.counts.lice.reduce((x, y) => x + y, 0) / 4]]),
     touch: () => [['speed', 1 / h.v], ['speed', 50 * h.v], ['speed', 50 / h.v], ['speed', h.v * 60]],
-    side: () => [['rate', read({ plant: 'cut', day: 12 }) / 12], ['rate', read({ plant: 'cut', day: 12 }) - h.start], ['rate', read({ plant: 'cut', day: 12 })], ['rate', (read({ plant: 'whole', day: 12 }) - h.start) / 12], ['rate', read({ plant: 'cut', day: 3 }) - h.start]],
+    side: () => [['rate', 12 * h.r / 13], ['rate', read({ plant: 'cut', day: 12 }) / 12], ['rate', read({ plant: 'cut', day: 12 }) - h.start], ['rate', read({ plant: 'cut', day: 12 })], ['rate', (read({ plant: 'whole', day: 12 }) - h.start) / 12], ['rate', read({ plant: 'cut', day: 3 }) - h.start]],
     warm: () => [['times', 1 / h.f], ['times', read({ t: 30 }) - read({ t: 20 })], ['times', read({ t: 35 }) / read({ t: 10 })], ['times', read({ t: 30 }) / read({ t: 10 })], ['rate', read({ t: 30 })], ['rate', read({ t: 20 }) / 5]]
   }[id];
   for (const [q, v] of wrong ? wrong() : []) { const x = judge(id, h, rows, { ...a, [q]: v.toFixed(2) }), m = x.marks.find(m => m.id === q); if (id === 'crawl' && Math.abs(v - m.truth) < 0.16) continue; assert.ok(!m.right, id + ' ' + q + ' ' + v + JSON.stringify(h)); assert.ok(x.slips.length, id + q + v); }

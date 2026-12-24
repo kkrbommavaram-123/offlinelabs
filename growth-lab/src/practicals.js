@@ -15,7 +15,8 @@
   const lacks = (rows, list) => list.find(w => !good(rows, w).length);
 
   /* kind: the bench.  fields: what the student chooses.  bench(h, w, n): what then stands on it.  right, cfg: the right prediction and the right choice in the set-up.
-     need: rows before the end can be reached.  ask(h): [id, unit, right number, digits, tolerance] or [id, list, right answer].  know: questions that no reading can answer.
+     need: rows before the end can be reached.  ask(h): [id, unit, right number, digits, tolerance, farther] or [id, list, right answer].  know: questions that no reading can answer.
+     farther: a sum of many readings may be this far off, if it follows from the notes and every reading in them is right.
      own(h, rows): the numbers that follow from what the student wrote down.  proof(q, h, rows): null when the notes prove the answer, otherwise what to do: { k, ...words }.
      slips(h, rows, own): numbers that a common mistake gives: [id, value, key, how near]. */
   const PRACTICALS = {
@@ -45,7 +46,7 @@
     zones: {
       kind: 'root', right: 1, cfg: 2, need: 8, know: ['cells'], fields: [['gap', GAPS]], make: rnd => ({ peak: pick(rnd, [3, 4, 5]), total: between(rnd, 12, 22, 1) }),
       bench: (h, w, n) => ({ kind: 'root', gap: w.gap, peak: h.peak, total: h.total, n }),
-      ask: h => [['peak', '', h.peak, 0, abs(0)], ['total', 'mm', h.total, 1, abs(1.5)], ['old', ['stays', 'grows', 'shrinks'], 'stays'], ['cells', ['stretch', 'wide', 'die'], 'stretch']],
+      ask: h => [['peak', '', h.peak, 0, abs(0)], ['total', 'mm', h.total, 1, abs(0.9), 2], ['old', ['stays', 'grows', 'shrinks'], 'stays'], ['cells', ['stretch', 'wide', 'die'], 'stretch']],
       own(h, rows) { const g = GAPS.map(gap => last(rows, { gap })), top = g.reduce((a, x, i) => (x > g[a] || !Number.isFinite(g[a]) ? i : a), 0); return { peak: Number.isFinite(g[top]) ? top + 1 : NaN, total: sum(g) - K.GAPS }; },
       proof(q, h, rows) { if (q === 'cells') return null; const w = lacks(rows, (q === 'old' ? [8] : GAPS).map(gap => ({ gap }))); return w ? { k: 'help.gap', n: w.gap } : null; },
       slips: h => [['peak', K.GAPS + 1 - h.peak, 'slip.count', 0]]
@@ -76,7 +77,7 @@
     side: {
       kind: 'pea', right: 1, cfg: 1, need: 6, know: ['hedge'], graph: { wide: 12, step: 3, tick: 20 }, fields: [['plant', ['whole', 'cut', 'paste']], ['day', DAYS]], make: rnd => ({ start: between(rnd, 8, 14, 1), r: between(rnd, 3.5, 5.5, 0.5) }),
       bench: (h, w, n) => ({ kind: 'pea', plant: w.plant, day: w.day, start: h.start, r: h.r, n }),
-      ask: h => [['rate', 'mm/d', h.r, 1, abs(0.3)], ['paste', ['holds', 'pushes', 'nothing'], 'holds'], ['before', ['auxin', 'shade', 'thirst'], 'auxin'], ['hedge', ['bushy', 'high', 'bare'], 'bushy']],
+      ask: h => [['rate', 'mm/d', h.r, 1, abs(0.25)], ['paste', ['holds', 'pushes', 'nothing'], 'holds'], ['before', ['auxin', 'shade', 'thirst'], 'auxin'], ['hedge', ['bushy', 'high', 'bare'], 'bushy']],
       own(h, rows) { const day = Math.max(0, ...rows.filter(r => r.w.plant === 'cut').map(r => r.w.day)); return { rate: (last(rows, { plant: 'cut', day }) - last(rows, { plant: 'cut', day: 0 })) / day }; },
       proof(q, h, rows) {
         if (q === 'hedge') return null; const late = plant => good(rows, { plant }).some(r => r.w.day >= 6);
@@ -104,9 +105,9 @@
      own: the number is wrong, but it follows from what the student wrote down. */
   function mark(exam) {
     const { id, h, rows, answers } = exam, p = PRACTICALS[id], own = p.own(h, rows);
-    return p.ask(h).map(([q, a, truth, digits, tol]) => {
-      const num = typeof a === 'string', got = answers[q], help = p.proof(q, h, rows), right = num ? near(Number(got), truth, tol()) : got === truth;
-      return { id: q, num, unit: num ? a : '', digits: num ? digits : 0, truth, got, right, proved: !help, help, know: !!p.know && p.know.includes(q), own: num && !right && near(Number(got), own[q], Math.min(tol(), 0.3)) };
+    return p.ask(h).map(([q, a, truth, digits, tol, farther]) => {
+      const num = typeof a === 'string', got = answers[q], help = p.proof(q, h, rows), follows = num && near(Number(got), own[q], Math.min(tol(), 0.3)), right = num ? near(Number(got), truth, tol()) || (!!farther && !help && follows && near(own[q], truth, farther)) : got === truth;
+      return { id: q, num, unit: num ? a : '', digits: num ? digits : 0, truth, got, right, proved: !help, help, know: !!p.know && p.know.includes(q), own: follows && !right };
     });
   }
   const grade = (exam, marks) => (!marks.every(m => m.right) ? 'not' : !marks.every(m => m.proved) ? 'some' : exam.rows.every(r => r.ok) ? 'all' : 'notes');

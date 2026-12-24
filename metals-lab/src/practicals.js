@@ -77,7 +77,8 @@
   const best = set => { for (const r of RANK) for (const k of set) if (k.startsWith(r)) return k; return [...set][0]; };
   function bestPh(p) { return 'ph.' + Math.max(1, Math.min(14, Math.round(p))); }
   const truthOf = b => (b.kind === 'ph' ? bestPh(K.SAMPLES[b.sample]) : best(K.truths(b)));
-  function row(id, h, w, say) { const b = PRACTICALS[id].bench(h, w); return { w: Object.assign({}, w), say, ok: K.truths(b).has(say), truth: truthOf(b) }; }
+  // w keeps only what the student could see: with litmus paper there is no tool, so a tool chosen before must not make the same test look new
+  function row(id, h, w, say) { const b = PRACTICALS[id].bench(h, w); return { w: Object.fromEntries(PRACTICALS[id].fields(h, w).map(([f]) => [f, w[f]])), say, ok: K.truths(b).has(say), truth: truthOf(b) }; }
   const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
   // ---------- what the notes prove ----------

@@ -1,0 +1,47 @@
+// Seven practicals: careful students are praised, careless ones are not and hear why. Run: node --test osmosis-lab/test/*.test.js
+const test = require('node:test');
+const assert = require('node:assert');
+const K = require('../src/kernel.js');
+const E = require('../src/practicals.js');
+const P = E.PRACTICALS;
+const seeded = s => () => { s = (s * 1103515245 + 12345) % 2147483648; return s / 2147483648; };
+const setups = p => p.fields.reduce((all, [f, list]) => all.flatMap(w => list.map(v => ({ ...w, [f]: v }))), [{}]);
+const early = p => p.kind === 'bag' || p.kind === 'cup', scale = p => p.kind === 'cube' || p.kind === 'cup';
+// Every reading of a student who reads a scale to half a millimetre. off(): how far the eye is off, at most a quarter of a millimetre
+const notes = (id, h, off = () => 0) => setups(P[id]).flatMap(w => (early(P[id]) ? [0, 1] : [1]).map(n => { const v = K.reading(P[id].bench(h, w, n)); return E.row(id, h, w, n, scale(P[id]) ? Math.max(0, Math.round((v + off()) * 2) / 2) : v); }));
+const answers = (id, h, rows) => { const own = P[id].own(h, rows); return Object.fromEntries(P[id].ask(h).map(([q, a, truth, d]) => [q, typeof a === 'string' ? String(Number(own[q].toFixed(d))) : truth])); };
+const judge = (id, h, rows, a) => { const x = { id, h, rows, answers: a }, marks = E.mark(x); return { marks, grade: E.grade(x, marks), slips: E.slips(x) }; };
+const each = (f, times = 150) => { for (const id in P) { const rnd = seeded(id.length * 97 + id.charCodeAt(0)); for (let i = 0; i < times; i++) f(id, P[id].make(rnd), rnd); } };
+
+test('a careful student is always right', () => each((id, h, rnd) => {
+  let rows; do rows = notes(id, h, () => (rnd() - 0.5) * (id === 'size' ? 0.3 : 0.5)); while (!rows.every(r => r.ok));
+  const v = judge(id, h, rows, answers(id, h, rows)); assert.strictEqual(v.grade, 'all', id + JSON.stringify(h) + JSON.stringify(v.marks)); assert.deepStrictEqual(v.slips, []);
+}));
+test('right answers without readings are not proved', () => each((id, h) => { const v = judge(id, h, [], answers(id, h, notes(id, h))); assert.strictEqual(v.grade, 'some'); for (const m of v.marks) assert.strictEqual(m.proved, !m.help); }, 20));
+test('a wrong note is never praised', () => each((id, h) => {
+  const rows = notes(id, h), a = answers(id, h, rows); rows.forEach((r, i) => { const bad = rows.slice(); bad[i] = E.row(id, h, r.w, r.n, typeof r.read === 'number' ? r.read + 5 : 'something else'); assert.notStrictEqual(judge(id, h, bad, a).grade, 'all'); });
+}, 10));
+test('every known slip is wrong, and is named', () => each((id, h) => {
+  const rows = notes(id, h), a = answers(id, h, rows); for (const [q, v, key] of P[id].slips(h, rows, P[id].own(h, rows))) { const x = judge(id, h, rows, { ...a, [q]: String(Number(v.toFixed(2))) }); assert.strictEqual(x.grade, 'not', id + q + key); assert.ok(x.slips.includes(key), id + ' ' + q + ' ' + key + ' ' + v); }
+}, 60));
+test('every wrong choice is wrong, and gets a reason', () => each((id, h) => {
+  const rows = notes(id, h), a = answers(id, h, rows); for (const [q, list, right] of P[id].ask(h)) if (typeof list !== 'string') { assert.ok(list.includes(right)); for (const v of list) if (v !== right) { const x = judge(id, h, rows, { ...a, [q]: v }); assert.strictEqual(x.grade, 'not'); assert.ok(x.slips.length, id + q + v); } }
+}, 10));
+test('diffusion: only pairs that differ in one thing count', () => {
+  const h = { gel: 1 }, row = (side, temp, acid) => { const w = { side, temp, acid }; return E.row('speed', h, w, 1, K.reading(P.speed.bench(h, w, 1))); }, right = { warm: 'faster', strong: 'faster', wide: 'slower', times: '4' };
+  const fair = [row(5, 20, 0.1), row(5, 40, 0.1), row(5, 20, 0.5), row(10, 20, 0.1)], unfair = [row(5, 20, 0.1), row(5, 40, 0.5), row(10, 20, 0.5), row(10, 40, 0.1)];
+  assert.strictEqual(judge('speed', h, fair, right).grade, 'all'); const v = judge('speed', h, unfair, right); assert.strictEqual(v.grade, 'some'); assert.ok(v.slips.includes('slip.unfair'));
+});
+test('bags: in 0.5 mol/L each bag speaks for itself, in water all three must be compared', () => each((id, h) => {
+  if (id !== 'bag') return; const all = notes(id, h), a = answers(id, h, all), mark = rows => judge(id, h, rows, a).marks.filter(m => 'PQR'.includes(m.id)).map(m => m.proved);
+  assert.deepStrictEqual(mark(all.filter(r => r.w.out === 0.5)), [true, true, true]); assert.deepStrictEqual(mark(all.filter(r => r.w.out === 0)), [true, true, true]); assert.deepStrictEqual(mark(all.filter(r => r.w.out === 0 && r.w.bag !== 'R')), [false, false, false]); assert.deepStrictEqual(mark(all.filter(r => r.w.out === 0.5 && r.w.bag === 'Q')), [false, true, false]);
+}, 6));
+test('potato: the answer is proved by the two solutions on both sides of it', () => each((id, h) => {
+  if (id !== 'strip' || h.iso === 0.4) return; const rows = notes(id, h), a = answers(id, h, rows), zero = l => judge(id, h, l, a).marks.find(m => m.id === 'zero').proved, low = E.C.filter(c => c < h.iso).pop(), high = E.C.find(c => c > h.iso);
+  assert.ok(zero(rows.filter(r => r.w.c === low || r.w.c === high))); assert.ok(!zero(rows.filter(r => r.w.c !== high))); assert.ok(!zero(rows.filter(r => r.w.c !== low)));
+}));
+test('the answers are the ones in the books', () => each((id, h) => {
+  const a = Object.fromEntries(P[id].ask(h).map(([q, , truth]) => [q, truth]));
+  if (id === 'size') { assert.strictEqual(a.ratio, 3); assert.ok(a.dist > 1.2 && a.dist < 3); assert.ok(a.half > 60 && a.half < 96); } if (id === 'speed') assert.strictEqual(a.times, 4);
+  if (id === 'bag') assert.ok(Math.abs(a.gain - K.GAIN) < 0.1); if (id === 'strip') assert.ok(a.zero >= 0.24 && a.zero <= 0.42 && a.gain > 9 && a.gain < 20); if (id === 'stem') assert.deepStrictEqual([a.water, a.sugar], ['wood', 'bark']);
+}));

@@ -76,11 +76,13 @@
   const start = (id, a) => { const at = (x, y) => ({ x: a.x * x, y: a.y0 + (a.y - a.y0) * y }), n = PRACTICALS[id].rings; return n === 'bars' ? [at(0.5, 0.93), at(0.92, 0.07)] : n === 1 ? [at(0.75, 0.1)] : [at(0.2, 0.9), at(0.8, 0.9)]; };
 
   /* Does the student's line lie away from the readings? It may be at most 8% of the height of the graph from the best one, at the first and the last point. The two lines of the error bars are checked by the bars that they miss.
-     Without this rule, work with rings that nobody has moved would be "good" when the answer is worked out from the readings. */
+     Without this rule, work with rings that nobody has moved would be "good" when the answer is worked out from the readings.
+     One reading may be a slip that the student rightly passed by, so a line close to the best one through the others is close enough. */
   const CLOSE = 0.08;
   function away(id, rows, rings) {
-    if (PRACTICALS[id].rings === 'bars') return false; const a = axes(id, rows), xs = points(id, rows).map(q => q.x), L = drawn(id, rings), b = best(id, rows);
-    return !([Math.min(...xs), Math.max(...xs)].every(x => Math.abs(L.c + L.m * x - b.c - b.m * x) <= CLOSE * (a.y - a.y0)));
+    if (PRACTICALS[id].rings === 'bars') return false; const a = axes(id, rows), L = drawn(id, rings);
+    const off = list => { const xs = points(id, list).map(q => q.x), b = best(id, list); return !([Math.min(...xs), Math.max(...xs)].every(x => Math.abs(L.c + L.m * x - b.c - b.m * x) <= CLOSE * (a.y - a.y0))); };
+    return off(rows) && !(rows.length > LEAST && rows.some(o => !off(rows.filter(q => q !== o))));
   }
 
   // The scale up the side of the paper: null when it is right, otherwise what is wrong with it. Every bar must fit, and the bars must use more than half of the paper.

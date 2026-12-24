@@ -33,7 +33,8 @@ g = 9.8 N/kg everywhere.
 - Ripple tank with a shallow plate about 2 mm under the water, strobe, sin θ₁ ÷ v₁ = sin θ₂ ÷ v₂, and a sin θ = λ for a gap of about 3 cm: University of Toronto, "Wave Phenomena".
 - Slowest ripples, 1.7 cm long and 0.23 m/s: Wikipedia, "Capillary wave". The lab's own relation gives the same.
 - Clap and echo, about 340 m/s: University of New South Wales, Physclips.
-- Slinky for class 9: Vedantu. Reflection at a held and at a loose end was worked out here.
+- Slinky for class 9: Vedantu. Reflection at a held and at a loose end: Penn State, D. Russell, "Reflection of waves from boundaries".
+- Speed of sound for a temperature: √(γRT) in Stanford CCRMA, "Speed of sound in air", gives 343 m/s at 20 °C, as here.
 - Not from a source: the sizes and masses on the benches, the time of one trip along the spring (0.6 to 1 s), the frequency of the mains between 47 and 53 Hz. Real mains stay much closer to 50 or 60 Hz; the spread is there so that the answer cannot be guessed.
 
 ## In the exam lists

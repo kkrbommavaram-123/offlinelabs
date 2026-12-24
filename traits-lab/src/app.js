@@ -18,7 +18,7 @@
   const RATIO = Object.fromEntries(['1:1', '3:1', '9:1', '1:1:1:1', '9:3:3:1'].map(r => ['r' + r.replace(/:/g, ''), r.replace(/:/g, '\u00a0:\u00a0')]));
 
   // ---------- text ----------
-  const t = (key, vars) => I18N.text(STR, state.lang, key, vars).replace(/(\d) (?=(?:cm|%)(?![A-Za-z]))/g, '$1\u00a0').replace(/\d(?: : \d)+/g, r => ltr(r.replace(/ /g, '\u00a0')));   // a ratio stays on one line
+  const t = (key, vars) => I18N.text(STR, state.lang, key, vars).replace(/(\d) (?=(?:cm|%)(?![A-Za-z]))/g, '$1\u00a0').replace(/([IV])-(?=\d)/g, '$1\u2011').replace(/\d(?: : \d)+/g, r => ltr(r.replace(/ /g, '\u00a0')));   // the name of a person (II-1) and a ratio stay on one line
   const showSheet = window.OfflineSheet.start({ t: (key, vars) => t(key, vars), data: () => sheetData() });
   const showTest = window.OfflineTest.start({   // a teacher's test (shared/testmode.js)
     name: 'traits', practicals: /*@UNKNOWNS@*/, t: (key, vars) => t(key, vars), exam: () => state.exam, data: () => sheetData(), notes: () => { const v = verdicts(); return v.lines.map(x => x.title + '. ' + x.out.join(' ')).concat(v.notes); },
@@ -43,7 +43,7 @@
     return f === 'size' ? [String(v), ''] : f === 'see' ? (typeof v === 'number' ? [K.band(state.exam.h.base, v), ''] : ['', see(v)]) : ['', t((f === 'way' ? 'a' : f) + '.' + v)];
   }
   function didText(id, r) {   // what was looked at for one row, in words
-    const x = r.w; return { peas: () => (letter(x.tray) ? ltr(x.tray + ' × yy') : t('tray', { n: x.tray })), two: () => t('dish.' + x.dish), family: () => ltr(K.name(x.who)), heights: () => see(x.see), kinds: () => see(x.see) }[id]();
+    const x = r.w; return { peas: () => (letter(x.tray) ? ltr(x.tray + ' × yy') : t('tray', { n: x.tray })), two: () => t('dish.' + x.dish), family: () => ltr(K.name(x.who).replace('-', '\u2011')), heights: () => see(x.see), kinds: () => see(x.see) }[id]();
   }
 
   // ---------- the bench ----------

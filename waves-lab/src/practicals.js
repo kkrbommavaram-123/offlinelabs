@@ -28,6 +28,7 @@
      cfg: the scale that is read in the set-up. point(o, h): the place of a row on the graph. from(L, h): the answer that the line y = m x gives.
      read: how far a reading may be from the truth before the lab speaks up. digits: of a reading. All ten graphs are lines through zero. */
   const FORK = 256, CM = 100;   // FORK: for the practical with changing loads
+  const UNSEEN = [...Array(35).keys()].map(k => 23 + k).filter(v => v % 10);   // angles for the answer of bounce: none of them can be chosen on the bench
   const PRACTICALS = {
     pulse: {
       field: 'n', list: [2, 4, 6, 8, 10], need: 5, right: 1, cfg: 'tape', tol: [5, 10], read: 0.06, digits: 2,
@@ -67,7 +68,7 @@
     },
     bounce: {
       field: 'i', list: [10, 20, 30, 40, 50, 60], need: 5, right: 1, cfg: 'deg', tol: [4, 8], read: 1.05, digits: 0,
-      make: rnd => ({ zero: between(rnd, 84, 96, 0), u: between(rnd, 23, 57, 0) }), setup: h => bench({ kind: 'bounce', zero: h.zero, i: 10 }),
+      make: rnd => ({ zero: between(rnd, 84, 96, 0), u: UNSEEN[Math.floor(rnd() * UNSEEN.length)] }), setup: h => bench({ kind: 'bounce', zero: h.zero, i: 10 }),
       point: (o, h) => ({ x: o.x, y: o.r[0] - h.zero }), range: () => ({ x: 70, y: 70, xl: 'i (°)', yl: 'r (°)' }),
       answers: h => [{ id: 'r', value: h.u, unit: '°', digits: 1, from: (L, g) => L.m * g.u }], guess: () => 60, unit: '°'
     },

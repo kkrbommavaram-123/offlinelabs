@@ -88,7 +88,7 @@
   const READ = { pulse: ['outSpeed', 'outWay'], wire: ['outSpeed', 'outLength', 'outNote'], mains: ['outSpeed', 'outLength', 'outPushes'], loops: ['outSpeed', 'outHalf', 'outNote'], ripple: ['outWave', 'outSpeed'], bounce: ['outIn', 'outOut'], shallow: ['outDeep', 'outFlat'], gap: ['outWave', 'outQuiet'], echo: ['outAway', 'outEcho'] };
   function updateReadouts() {
     const s = state.set, done = s.phase === 'done', cm = v => v.toFixed(2) + ' cm', fast = () => K.along(s).toFixed(s.kind === 'wire' ? 0 : 1) + ' m/s', list = {
-      pulse: () => [K.pulse(s).toFixed(2) + ' m/s', (s.phase === 'rest' ? 0 : K.pulse(s) * s.t).toFixed(1) + ' m'], wire: () => [fast(), K.span(s).toFixed(1) + ' cm', K.note(s, 1).toFixed(0) + ' Hz'], mains: () => [fast(), K.span(s).toFixed(1) + ' cm', K.drive(s) + ' /s'],
+      pulse: () => [K.pulse(s).toFixed(2) + ' m/s', (s.phase === 'rest' ? 0 : K.pulse(s) * s.t).toFixed(1) + ' m'], wire: () => [fast(), K.span(s).toFixed(1) + ' cm', K.note(s, 1).toFixed(0) + ' Hz'], mains: () => [fast(), K.span(s).toFixed(1) + ' cm', s.phase === 'rest' ? '–' : K.drive(s) + ' /s'],
       loops: () => [fast(), (K.fits(s, 1)).toFixed(1) + ' cm', K.note(s, 1).toFixed(1) + ' Hz'], ripple: () => [cm(K.wave(s.h, s.f)), K.ripple(s.h, s.f).toFixed(1) + ' cm/s'], bounce: () => [s.i + '°', done ? s.i + '°' : '–'],
       shallow: () => [K.wave(s.h, s.f), K.wave(s.h2, s.f)].map((w, n) => cm(w) + ', ' + (w * s.f).toFixed(1) + ' cm/s'), gap: () => [cm(K.wave(s.h, s.f)), K.quiet(s) == null ? t('none') : K.quiet(s).toFixed(0) + '°'], echo: () => [K.away(s).toFixed(0) + ' m', K.echo(s).toFixed(3) + ' s']
     }[s.kind]();

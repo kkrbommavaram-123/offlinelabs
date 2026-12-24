@@ -24,7 +24,7 @@ g = 9.8 N/kg everywhere.
 - All ten graphs are lines through zero with one ring. The ring starts far from every possible answer, so a ring that nobody has moved is never marked as good.
 - The answer is compared with the hidden value, and the arithmetic with the student's own line or with the best one (to 2% and the rounding). The feedback names each reading that was written down wrongly, each row with a wrong number of trips, claps or loops (with that number), and each row where the watch was stopped more than 0.35 s off or the wire did not swing most (more than 1.2% off).
 - Good and fair results: 5 and 10% for `pulse`, `tension`, `ripple` and `gap`; 4 and 8% for `bounce` and `shallow`; 3 and 6% for `length`, `mains`, `loops` and `echo`. A result is "good" only when none of these mistakes was made.
-- One clap too few near the wall (echo after less than 0.42 s) is not always named, because it cannot be told from a hand that was 0.3 s off.
+- One clap too few near the wall (echo after less than 0.42 s) is not always named, because it cannot be told from a hand that was 0.3 s off. One clap too many in the reading at 100 steps is not named, and the result still "good", for about 8 in 100 simulated students with up to 0.1 s of slip. From 120 steps on it is always named.
 
 ## Where the numbers and facts come from
 

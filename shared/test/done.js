@@ -283,6 +283,7 @@ const DONE = {
       const b = E.best(e.id, e.rows), a = E.axes(e.id, e.rows, e.by), on = (m, c, q) => ({ x: a.x * q, y: c + m * a.x * q });
       e.line = e.id === 'bars' ? [on(b.steep, 0, 0.5), on(b.flat, 0, 0.92)] : p.rings === 1 ? [on(b.m, 0, 0.7)] : [on(b.m, b.c, 0.1), on(b.m, b.c, 0.8)];
       e.result = answers(p.answers(h, e.rows)); e.passed = e.finished = true;
+      if (e.id === 'bars') e.result.k = Number(((b.steep + b.flat) / 2).toFixed(2));   // worked out from the student's own lines, which the scatter may move away from the hidden value
     } };
   },
   fluids: () => graphLab('fluids', (e, P, E, K) => P[e.id].list.map(x => {

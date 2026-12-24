@@ -99,10 +99,10 @@
     const a = (minutes % 1) * TAU; line(c, [[x, y - 8], [x + Math.sin(a) * (r - 14), y - Math.cos(a) * (r - 14)]].map((p, i) => (i ? p : [x, y])), '#c4126a', 2.2); disc(c, x, y, 3.5, '#c4126a'); box(c, x - 41, y + 9, 82, 27, 4, '#0f3b30'); text(c, minutes.toFixed(1) + ' min', x, y + 23.5, 18, '#8dfcc0');
   }
   function raceBench(c, g, b) {
-    const D = g.desk, x = g.a - 4, base = D - 4, on = b.n || b.busy, t = b.n ? 1 : b.q, all = K.clear(b), k = 7; card(c, x - 100, D - 268, 200, 266);
-    beaker(c, x, base, 160, 152, 122, 'rgba(196,226,214,.42)', () => { if (on) cubeFace(c, x - 12, base - 6 - b.side * k / 2, k, b, all * 60 * t); }); if (!on) cubeFace(c, x - 12, base - 164 - b.side * k / 2 + 4, k, b, 0);
-    box(c, x + 45, base - 196, 9, 178, 4, 'rgba(238,247,249,.95)'); c.strokeStyle = 'rgba(92,128,138,.8)'; c.lineWidth = 1.2; c.strokeRect(x + 45, base - 196, 9, 178); const h = 30 + b.temp * 2.6; box(c, x + 48, base - 20 - h, 3, h, 1, '#d1232a'); disc(c, x + 49.5, base - 18, 7, '#d1232a');
-    label(c, b.temp + ' °C', x + 49, base - 212, 70); label(c, 'HCl  ' + b.acid + ' mol/L', x, D + 24, 170); label(c, b.side + ' mm', x - 58, base - 246, 74); watch(c, g.b + (g.w > 500 ? 30 : 6), D - 92, 58, all * t);
+    const D = g.desk, x = g.a - 4, base = D - 4, on = b.n || b.busy, t = b.n ? 1 : b.q, all = K.clear(b), k = 5.6; card(c, x - 100, D - 268, 200, 266);
+    beaker(c, x, base, 160, 152, 122, 'rgba(196,226,214,.42)', () => { if (on) cubeFace(c, x - 21, base - 6 - b.side * k / 2, k, b, all * 60 * t); }); if (!on) cubeFace(c, x - 21, base - 124 - b.side * k / 2, k, b, 0);
+    box(c, x + 56, base - 196, 9, 178, 4, 'rgba(238,247,249,.95)'); c.strokeStyle = 'rgba(92,128,138,.8)'; c.lineWidth = 1.2; c.strokeRect(x + 56, base - 196, 9, 178); const h = 30 + b.temp * 2.6; box(c, x + 59, base - 20 - h, 3, h, 1, '#d1232a'); disc(c, x + 60.5, base - 18, 7, '#d1232a');
+    label(c, b.temp + ' °C', x + 62, base - 212, 70); label(c, 'HCl  ' + b.acid + ' mol/L', x, D + 24, 170); label(c, b.side + ' mm', x - 58, base - 246, 74); watch(c, g.b + (g.w > 500 ? 30 : 6), D - 92, 58, all * t);
   }
 
   // ---------- dialysis tubing ----------
@@ -143,7 +143,7 @@
     label(c, molar(b.c), X, D + 24, 120); line(c, [[X - R, top + 14], [X - R - 16, top + 26]], '#c4126a', 1.6); label(c, b.start.toFixed(2) + ' g', X - R - 34, top + 38, 84);
   }
   function cupBench(c, g, b) {
-    const D = g.desk, x = g.a + 6, k = 4.6, lvl = K.shown(b, b.busy ? b.q : 0), floor = D - 46, Y = v => floor - v * k, inside = b.secret ? 'rgba(226,214,150,.8)' : b.type === 'water' ? 'rgba(150,205,224,.8)' : 'rgba(226,214,150,.8)', out = b.secret ? 'rgba(170,205,205,.55)' : b.type === 'water' ? 'rgba(226,214,150,.6)' : WATER; card(c, x - 108, D - 232, 216, 230);
+    const D = g.desk, x = g.a + 6, k = 4, lvl = K.shown(b, b.busy ? b.q : 0), floor = D - 46, Y = v => floor - v * k, inside = b.secret ? 'rgba(226,214,150,.8)' : b.type === 'water' ? 'rgba(150,205,224,.8)' : 'rgba(226,214,150,.8)', out = b.secret ? 'rgba(170,205,205,.55)' : b.type === 'water' ? 'rgba(226,214,150,.6)' : WATER; card(c, x - 108, D - 232, 216, 230);
     // dish, then the potato, cut open to show the hole
     c.save(); c.beginPath(); c.roundRect(x - 98, D - 58, 196, 54, [2, 2, 12, 12]); c.clip(); c.fillStyle = out; c.fillRect(x - 98, D - 44, 196, 42); c.restore();
     const flesh = b.type === 'boiled' && !b.secret ? '#efd98a' : '#f6ebbd'; c.beginPath(); c.moveTo(x - 70, D - 152); c.bezierCurveTo(x - 92, D - 100, x - 78, D - 30, x - 52, D - 12); c.lineTo(x + 52, D - 12); c.bezierCurveTo(x + 78, D - 30, x + 92, D - 100, x + 70, D - 152); c.closePath(); c.fillStyle = lin(c, x - 80, 0, x + 80, 0, [shade(flesh, -0.1), flesh, shade(flesh, -0.06)]); c.fill(); c.strokeStyle = '#9a6f35'; c.lineWidth = 3.5; c.stroke();

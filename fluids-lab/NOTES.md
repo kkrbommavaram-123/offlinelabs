@@ -23,7 +23,7 @@
 - The student's line is compared with the best line through the readings, and the arithmetic with the student's own line.
 - The feedback names each value written down wrongly, and each ball timed with a late start or stop.
 - Good and fair results: 6 and 12% for the spring and the tube, 8 and 16% for the density, 10 and 20% for the viscosity, 5 and 10% for the pressed gas, 5 and 10% for the density of a metal, 6 and 12% for the heated gas. That one is wider because the line is drawn far beyond the points.
-- "Good" also needs the student's own line, even when the answer is worked out from the readings without it. It may be at most 8% of the height of the graph from the best one, at the first and the last point. `start()` puts the rings far from every possible answer, so work with rings that were never moved is never "good". `shared/test/lines.test.js` checks this for any hidden values.
+- "Good" also needs the student's own line, even when the answer is worked out from the readings without it. It may be at most 8% of the height of the graph from the best one, at the first and the last point. A line that is close to the best one through all the readings but one is fine too, because a student may rightly pass by a slip. `start()` puts the rings far from every possible answer, so work with rings that were never moved is never "good". `shared/test/lines.test.js` checks this for any hidden values.
 
 ## Where the numbers come from
 

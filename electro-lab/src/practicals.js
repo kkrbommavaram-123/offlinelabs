@@ -73,14 +73,19 @@
     return w === 'step' ? [at(0.8, 0.45)] : w === 'start' ? [{ x: 0, y: 0 }, at(0.75, 0.08)] : [at(0.2, 0.15), at(0.85, 0.85)];
   }
   /* Does the student's line lie away from the readings? A sloping line may be at most 8% of the height of the graph from the best one, at the first and
-     the last point. The ring at the jump may be as far off as a fair answer, and so may the height of each ring on the curve. */
+     the last point. The ring at the jump may be as far off as a fair answer, and so may the height of each ring on the curve.
+     One reading may be a slip that the student rightly passed by, so a line close to the best one through the others is close enough. */
   const CLOSE = 0.08;
   function away(id, rows, h, rings) {
-    const p = PRACTICALS[id], pts = rows.map(o => p.point(o, h)), L = drawn(id, rings), b = bestLine(id, pts, h), far = (v, w, tol) => !(Math.abs(v / w - 1) <= tol[1] / 100);
-    if (p.line === 'curve') return far(L.y1, b.y1, p.tol) || far(L.y2, b.y2, p.tol);
-    if (p.line === 'step') return p.answers(h).some(q => far(q.from(L, h), q.from(b, h), q.tol || p.tol));
-    const a = p.range(rows, h), xs = pts.map(q => q.x), gaps = [Math.min(...xs), Math.max(...xs)].map(x => Math.abs(L.c + L.m * x - b.c - b.m * x));
-    return !(Math.max(...gaps) <= CLOSE * (a.y - a.y0));
+    const p = PRACTICALS[id], L = drawn(id, rings), a = p.range(rows, h), far = (v, w, tol) => !(Math.abs(v / w - 1) <= tol[1] / 100);
+    const off = list => {
+      const pts = list.map(o => p.point(o, h)), b = bestLine(id, pts, h), xs = pts.map(q => q.x);
+      if (p.line === 'curve') return far(L.y1, b.y1, p.tol) || far(L.y2, b.y2, p.tol);
+      if (p.line === 'step') return p.answers(h).some(q => far(q.from(L, h), q.from(b, h), q.tol || p.tol));
+      const gaps = [Math.min(...xs), Math.max(...xs)].map(x => Math.abs(L.c + L.m * x - b.c - b.m * x));
+      return !(Math.max(...gaps) <= CLOSE * (a.y - a.y0));
+    };
+    return off(rows) && !(rows.length > LEAST && rows.some(o => !off(rows.filter(q => q !== o))));
   }
 
   // Can the graph be drawn? Null when it can, otherwise the key of what is missing.

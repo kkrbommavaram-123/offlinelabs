@@ -81,12 +81,17 @@
     const p = PRACTICALS[id], a = p.range(rows, h);
     return p.line === 'axis' ? [{ x: a.x0 / 3, y: 0 }, { x: a.x * 0.6, y: a.y * 0.2 }] : [{ x: 0, y: 0 }, { x: a.x * 0.75, y: a.y * 0.08 }];
   }
-  /* Does the student's line lie away from the readings? It may be at most 8% of the height of the graph from the best one, at the first and the last point. */
+  /* Does the student's line lie away from the readings? It may be at most 8% of the height of the graph from the best one, at the first and the last point.
+     One reading may be a slip that the student rightly passed by, so a line close to the best one through the others is close enough. */
   const CLOSE = 0.08;
   function away(id, rows, h, rings) {
-    const p = PRACTICALS[id], pts = rows.map(o => p.point(o, h)), L = drawn(id, rings), b = bestLine(id, pts);
-    const a = p.range(rows, h), xs = pts.map(q => q.x), gaps = [Math.min(...xs), Math.max(...xs)].map(x => Math.abs(L.c + L.m * x - b.c - b.m * x));
-    return !(Math.max(...gaps) <= CLOSE * (a.y - a.y0));
+    const p = PRACTICALS[id], L = drawn(id, rings), a = p.range(rows, h);
+    const off = list => {
+      const pts = list.map(o => p.point(o, h)), b = bestLine(id, pts), xs = pts.map(q => q.x);
+      const gaps = [Math.min(...xs), Math.max(...xs)].map(x => Math.abs(L.c + L.m * x - b.c - b.m * x));
+      return !(Math.max(...gaps) <= CLOSE * (a.y - a.y0));
+    };
+    return off(rows) && !(rows.length > LEAST && rows.some(o => !off(rows.filter(q => q !== o))));
   }
 
   // Can the graph be drawn? Null when it can, otherwise the key of what is missing.

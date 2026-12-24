@@ -91,6 +91,13 @@ const DONE = {
       for (const u in e.h) p.ask.forEach((a, i) => { if (!food) e.result[u + a] = E.half[a](e.h[u].salt); else if (K.FOODS[e.h[u].salt.split('-')[1]][i]) e.result[u + a] = true; });
     } };
   },
+  callipers: () => {   // every reading of a careful student
+    const E = use('callipers-lab/src/practicals.js'), { PRACTICALS: P } = E;
+    return { list: Object.keys(P), real: true, last: 3, fill: e => {
+      const p = P[e.id]; e.rows = p.groups.flatMap((G, g) => table(G.n, i => { const at = { g, i, tool: G.tool || null }, s = E.scene(e.id, e.h, at); if (E.TOP[s.kind]) s.open = s.size; return E.row(e.id, at, s); }));
+      e.result = Object.fromEntries(p.answers(e.h).map(a => [a.id, Number(a.from(E.means(e.id, e.h, e.rows)).toFixed(a.digits))])); e.passed = e.finished = true;
+    } };
+  },
   metals: () => {   // the notes that prove everything, in the order in which a careful student writes them
     const E = use('metals-lab/src/practicals.js'), { PRACTICALS: P } = E;
     return { list: Object.keys(P), last: 3, fill: e => {

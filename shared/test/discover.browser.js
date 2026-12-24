@@ -167,6 +167,13 @@ const SOLVE = {
     polish: async (p, tested) => { await run(p, tested); return read(p, 0); },
     silver: async p => { await refused(p, async () => { await p.selectOption('#selMetal', 'silver'); await p.selectOption('#selAmps', '2'); }, 'no waiting'); await run(p, solved(p)); }
   },
+  callipers: {
+    exact: async p => { const to = v => p.locator('#inOpen').evaluate((e, v) => { e.value = v; e.dispatchEvent(new Event('input')); }, v); await refused(p, async () => {}, 'jaws that are far off'); await refused(p, () => to(2.31), 'the wrong line of the vernier'); await to(2.37); },
+    thick: async (p, tested) => { await p.click('#btnGo'); await until('the ratchet', tested, () => p.waitForTimeout(100)); return p.evaluate(() => callipers.E.shown(callipers.state.set)); },
+    bulge: async (p, tested) => { await p.click('#btnGo'); await until('the tip on the glass', tested, () => p.waitForTimeout(100)); return p.evaluate(() => callipers.E.shown(callipers.state.set)); },
+    cheat: async p => { await p.click('#btnGo'); await p.waitForFunction(() => callipers.state.set.phase === 'done'); return 0; },
+    giant: async p => { const fall = async () => { await p.click('#btnGo'); await p.waitForFunction(() => callipers.state.set.phase === 'done'); }; await refused(p, async () => {}, 'no patch'); await refused(p, fall, 'a small drop'); await p.selectOption('#selDrop', '0.5'); await refused(p, fall, 'a drop that is still too small'); await p.selectOption('#selDrop', '0.6'); await fall(); }
+  },
   metals: {
     copper: async p => { await refused(p, async () => {}, 'no strip'); await refused(p, () => react(p), 'silver'); await p.click('#live .chip:has-text("Iron")'); await react(p); },
     lilac: async p => { await refused(p, () => react(p), 'copper'); await p.click('#live .chip:has-text("Sodium")'); await refused(p, () => react(p), 'sodium'); await p.click('#live .chip:has-text("Potassium")'); await react(p); },

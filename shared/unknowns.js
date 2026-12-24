@@ -140,7 +140,9 @@ const LABS = {
     acid: Object.assign({ n: 81 }, bottles('PQR', 'ansSolid', ['Mg', 'Zn', 'Fe', 'MgO', 'ZnO', 'CuO', 'MgCO3', 'CuCO3', 'Na2CO3'], 'x.')),
     ph: Object.assign({ n: 82 }, bottles('ABCD', 'ansSample', ['hcl', 'lemon', 'vinegar', 'rain', 'water', 'soda', 'soap', 'limewater', 'naoh'], 'sm.')),
     rust: { n: 83, set: [] }, types: { n: 84, set: [] },
-    halogen: Object.assign({ n: 85 }, bottles('PQR', 'ansBottle', ['Cl', 'Br', 'I'], 'k.'))
+    halogen: Object.assign({ n: 85 }, bottles('PQR', 'ansBottle', ['Cl', 'Br', 'I'], 'k.')),
+    bases: Object.assign({ n: 86 }, { differ: true, set: [...'PQR'].map(u => ({ at: u, label: 'ansBottle', unit: u, list: ['hcl', 'naoh', 'nacl'], say: (w, v) => w[{ hcl: 'acid.hcl', naoh: 'sm.naoh', nacl: 'b.nacl' }[v]] })) }),
+    heating: Object.assign({ n: 87 }, bottles('ABCD', 'f.stuff', ['wax', 'iodine', 'znO', 'vitriol', 'manganate', 'malachite'], 'u.'))
   } },
   // The numbers 86 to 89 and 96 to 99 are left to labs that are being built at the same time.
   organic: { dir: 'organic-lab', practicals: {

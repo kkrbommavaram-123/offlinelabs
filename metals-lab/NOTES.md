@@ -1,0 +1,57 @@
+# Metals and reactions: notes
+
+`node metals-lab/build.js` makes `dist/metals-lab.html` (one offline file). `node --test metals-lab/test/*.test.js` runs the tests.
+
+- `src/kernel.js`: what happens when two things meet on one of the seven benches, as keys, colours and equations. No page code and no text.
+- `src/practicals.js`: the six practicals, their hidden values, what a student can write down, and the marking.
+- `src/draw.js`: the seven benches. It is packed in the built file, like the kernel, the practicals and all text, to stay under 300 KB.
+- `src/app.js`: the controls, the notebook, Practical Mode and the Discover puzzles.
+
+## The rules behind the benches
+
+- **Reactivity.** Potassium, sodium, calcium, magnesium, aluminium, zinc, iron, (hydrogen), copper, silver. A metal pushes every metal below it out of its salt solution, and every metal above hydrogen pushes hydrogen out of a dilute acid.
+- **Aluminium.** Its oxide skin stops the reaction until the strip is rubbed. In sulfate solutions the skin grows back, so a real strip hardly reacts without a little common salt. The bench shows the reaction after rubbing and says this in a note, because the CBSE practical asks for aluminium.
+- **Magnesium in an aluminium solution** gives bubbles of hydrogen and a white cloud. No aluminium metal forms in water. This test proves nothing about the order, and the lab says so. The other way round (aluminium in a magnesium solution, nothing happens) does.
+- **Water and steam.** Potassium, sodium and calcium react with cold water; magnesium very slowly. Magnesium, zinc and iron react with steam. Potassium, sodium and calcium are never put into steam: the lab refuses and says why.
+- **Acids with solids.** Metals give hydrogen, carbonates give carbon dioxide, oxides give neither. A burning splint pops in hydrogen and goes out in carbon dioxide; limewater turns milky with carbon dioxide only.
+- **pH.** Each sample has one typical value. The colour of an indicator between two values is mixed. A reading one step away on the chart is right.
+- **Rust.** Only a nail that meets both water and air rusts. Salt makes it faster.
+- **Halogens.** Chlorine pushes out bromine and iodine, bromine pushes out iodine. Bromine and iodine keep their own colour when nothing reacts, so both "No change" and the colour are accepted as a note.
+
+## How a practical is marked
+
+An answer counts as proved only when the student's own right notes leave no other answer. If one is missing, the lab names a test that would settle it.
+
+- Order: each pair of neighbours has to be settled, directly or through a third metal or the acid.
+- Acids: bubbles alone do not tell a metal from a carbonate.
+- Rust: every answer needs the nail in water and air, and one more nail to compare it with.
+- Bottles: the three salts are different, so two tests can be enough.
+
+## Sources
+
+- CBSE Class 10 science practicals 2026-27: pH of samples; hydrochloric acid with litmus, zinc and solid sodium carbonate; the four types of reaction (quicklime with water, heating iron(II) sulfate crystals, iron nails in copper sulfate, sodium sulfate with barium chloride); zinc, iron, copper and aluminium in salt solutions.
+- Cambridge IGCSE Chemistry 0620 for 2026 to 2028: reactivity series with water, steam and acid; displacement from solutions (Supplement); rusting; halogen displacement; universal indicator and thymolphthalein.
+- Royal Society of Chemistry (RSC Education): aluminium foil in copper(II) sulfate does nothing until salt breaks its skin; displaced copper looks almost black in the liquid; halogens and halides with a hydrocarbon layer; rusting tubes with calcium chloride, boiled water under oil, and salt water.
+- Royal Horticultural Society: the colours of red cabbage juice.
+
+## Settings and guesses to confirm with a chemistry teacher
+
+- Speeds: a strip is shown after 30 minutes and an acid test after 5 minutes. Oxides dissolve without heat here, though a real one often needs warming.
+- pH: dilute hydrochloric acid 1, lemon juice 2.2, vinegar 2.9, rain 5.6, pure water 7, baking soda 8.3, soapy water 9.8, limewater 12.4, dilute sodium hydroxide 13, milk 6.6, washing soda 11.4.
+- Universal indicator has many brands. The chart here is the common school one, with violet from pH 11 up.
+- Rust after one week: some in water, much in salt water. Real nails depend on the steel, the weather and the tube.
+
+## Simplified
+
+- Iron in steam gives Fe₃O₄, and heating iron(II) sulfate is written without its water of crystallisation.
+- Copper(II) carbonate is written CuCO₃. The real green powder is a basic carbonate.
+- Rust is written Fe₂O₃·xH₂O.
+- Zinc and grease keep a nail free of rust for the whole week. A real coat with a deep scratch or a thin place can fail.
+
+## Planned next
+
+Five practicals with a balance and a thermometer: mass before and after a reaction, the share of oxygen in air, water in crystals, the formula of an oxide, and the heat of a displacement.
+
+## Languages
+
+English was written first. The other nine are machine drafts and need a science teacher who teaches in that language. The tests check that every line is there and that its numbers and blanks match.

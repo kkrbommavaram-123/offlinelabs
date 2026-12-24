@@ -15,6 +15,8 @@ const SALTS = () => require('../salt-lab/src/practicals.js').PRACTICALS;
 const salt = id => [{ at: 'salt', label: 'appTitle', list: SALTS()[id].salts }];
 // Test tubes: what is in tube A, B, C ... The practical makes the salt from it (settle in testtube-lab/src/practicals.js).
 const tubes = (letters, label, list, text) => ({ differ: true, set: [...letters].map(u => ({ at: u + '.of', label, unit: u, list, text })) });
+// Metals, solids and bottles with a letter on them: the letter itself is the hidden value.
+const bottles = (letters, label, list, text) => ({ differ: true, set: [...letters].map(u => ({ at: u, label, unit: u, list, text })) });
 const saltWords = (w, s, code) => { const [c, a] = s.split('-'), name = w.salt.replace('{c}', w['i.' + c]).replace('{a}', w['i.' + a]); return code === 'fr' ? name.replace(/ de (?=[aeiou])/i, ' d’') : name; };
 const LABS = {
   titration: { dir: 'titration-lab', practicals: {
@@ -112,6 +114,14 @@ const LABS = {
     density: { n: 63, set: [range('d', 'ans.dens', '/m²', 6, 14, 0.5), { at: 'who', label: 'propWho', list: ['A', 'B', 'C', 'D'], text: 'who.' }] },
     frequency: { n: 64, set: [{ at: 'group', label: 'pattern.groups', list: ['A', 'B', 'C', 'D'], text: 'who.' }] },
     shade: { n: 65, set: [range('half', 'ans.half', 'klx', 36, 52, 1)] }
+  } },
+  // The numbers 66 to 79 are left to labs that were being built at the same time.
+  metals: { dir: 'metals-lab', practicals: {
+    order: Object.assign({ n: 80 }, bottles('ABCD', 'ansMetal', ['Mg', 'Al', 'Zn', 'Fe', 'Cu', 'Ag'], 'm.')),
+    acid: Object.assign({ n: 81 }, bottles('PQR', 'ansSolid', ['Mg', 'Zn', 'Fe', 'MgO', 'ZnO', 'CuO', 'MgCO3', 'CuCO3', 'Na2CO3'], 'x.')),
+    ph: Object.assign({ n: 82 }, bottles('ABCD', 'ansSample', ['hcl', 'lemon', 'vinegar', 'rain', 'water', 'soda', 'soap', 'limewater', 'naoh'], 'sm.')),
+    rust: { n: 83, set: [] }, types: { n: 84, set: [] },
+    halogen: Object.assign({ n: 85 }, bottles('PQR', 'ansBottle', ['Cl', 'Br', 'I'], 'k.'))
   } }
 };
 // What one lab needs to open a code: the same list without the words for the teacher

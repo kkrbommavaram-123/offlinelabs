@@ -270,6 +270,16 @@ const icon = (r, s) => fs.readFileSync(path.join(__dirname, 'icon.svg'), 'utf8')
     await f.waitForTimeout(300);
     await f.locator('.bench-wrapper').screenshot({ path: path.join(src, 'img', 'fluids.jpg'), type: 'jpeg', quality: 78 });
   }
+  // Photoelectric effect: an ultraviolet lamp on a zinc plate, and the leaf on its way down
+  {
+    const q = await b.newPage({ viewport: { width: 1290, height: 1000 }, deviceScaleFactor: 1.5 });
+    await q.goto(pathToFileURL(path.join(root, 'photo-lab', 'dist', 'photo-lab.html')).href + '#try-leaf');
+    await q.addStyleTag({ content: '.topbar,.toast{visibility:hidden}' });
+    await q.locator('#live .bob-btn').nth(4).click();
+    await q.click('#btnGo');
+    await q.waitForFunction(() => window.photo.state.set.q < 0.75);
+    await q.locator('.bench-wrapper').screenshot({ path: path.join(src, 'img', 'photo.jpg'), type: 'jpeg', quality: 78 });
+  }
   // Density: a measuring cylinder with 65 mL of cooking oil on the balance
   {
     const q = await b.newPage({ viewport: { width: 1290, height: 1000 }, deviceScaleFactor: 1.5 });

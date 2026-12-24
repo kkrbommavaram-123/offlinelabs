@@ -125,6 +125,14 @@ const LABS = {
     slope: { n: 94, set: [range('W', 'ans.W', 'N', 3.5, 6.5, 0.1)] },
     beam: { n: 95, set: [range('box', 'ans.box', 'g', 18, 32, 0.5), range('one', 'ans.one', 'g', 4.5, 8, 0.1)] }
   } },
+  callipers: { dir: 'callipers-lab', practicals: {
+    rod: { n: 199, set: [range('D', 'ans.D', '', 1.8, 3.2, 0.01)] },
+    beaker: { n: 200, set: [range('D', 'ans.Di', '', 4.5, 6.5, 0.01)] },
+    wire: { n: 201, set: [range('d', 'ans.d', '', 0.4, 1.2, 0.01)] },
+    lamina: { n: 202, set: [range('t', 'ans.t', '', 0.8, 2.5, 0.01)] },
+    lens: { n: 203, set: [range('R', 'ans.R', '', 15, 30, 0.1)] },
+    oil: { n: 204, set: [range('t', 'ans.nm', '', 1.7, 2.3, 0.1)] }
+  } },
   meters: { dir: 'meters-lab', practicals: {
     length: { n: 68, set: [range('ohm', 'ans.ohm', 'Ω', 4, 8, 0.1)] },
     cell: { n: 69, set: [range('emf', 'ans.emf', 'V', 1.4, 1.6, 0.01), range('r', 'ans.r', 'Ω', 0.7, 1.6, 0.1)] },
@@ -136,7 +144,23 @@ const LABS = {
     light: { n: 75, set: [range('n', 'ans.n', '', 1.2, 1.7, 0.05)] },
     parts: { n: 76, set: [{ at: 'ohm', label: 'ans.value', unit: 'Ω', list: [220, 330, 470, 680, 1000, 1500, 2200, 3300, 4700, 6800] }] }
   } },
-  // 77 to 79 are free.
+  magnets: { dir: 'magnets-lab', practicals: {
+    map: { n: 114, set: [range('high', 'ans.high', '', 3.5, 5.5, 0.1), { at: 'north', label: 'ans.north', list: ['A', 'B'] }] },
+    wire: { n: 115, set: [range('earth', 'ans.earth', '', 25, 42, 1)] },
+    pull: { n: 116, set: [range('W', 'lbl.pull', '', 3, 6, 0.1)] },
+    force: { n: 117, set: [range('B', 'ans.B', '', 60, 140, 1)] },
+    push: { n: 118, set: [range('N', 'ans.N', '', 250, 600, 10)] },
+    choke: { n: 119, set: [range('R', 'ans.R', '', 8, 14, 0.1), range('mH', 'ans.mH', '', 50, 90, 1)] },
+    charge: { n: 120, set: ['P', 'Q', 'R', 'S'].map(at => ({ at, label: 'colBall', unit: at, list: ['pos', 'neg', 'none'], text: 'ch.' })) }
+  } },
+  transfer: { dir: 'transfer-lab', practicals: {
+    elec: { n: 77, set: [range('c', 'ans.c', '', 1.9, 4.2, 0.05), range('I', 'propAmps', 'A', 2, 3, 0.05)] },
+    joule: { n: 78, set: [range('R', 'ans.R', '', 2, 5.5, 0.1)] },
+    ice: { n: 79, set: [] }, steam: { n: 96, set: [] },
+    dew: { n: 97, set: [range('dew', 'ans.dew', '', 10, 20, 0.5)] },
+    rods: { n: 98, set: [range('kX', 'ans.k', '', 130, 330, 5)] },
+    face: { n: 99, set: [range('part', 'ans.part', '', 25, 85, 1)] }
+  } },
   metals: { dir: 'metals-lab', practicals: {
     order: Object.assign({ n: 80 }, bottles('ABCD', 'ansMetal', ['Mg', 'Al', 'Zn', 'Fe', 'Cu', 'Ag'], 'm.')),
     acid: Object.assign({ n: 81 }, bottles('PQR', 'ansSolid', ['Mg', 'Zn', 'Fe', 'MgO', 'ZnO', 'CuO', 'MgCO3', 'CuCO3', 'Na2CO3'], 'x.')),
@@ -154,7 +178,6 @@ const LABS = {
     swap: { n: 111, set: [{ at: 'metal', label: 'f.metal', list: ['Zn', 'Fe'], text: 'metal.' }, { at: 'c', label: 'CuSO₄', unit: 'mol/L', list: [0.4, 0.5] }] },
     fuel: { n: 112, set: [{ at: 'fuel', label: 'f.fuel', list: ['methanol', 'ethanol', 'propanol', 'butanol'], text: 'fuel.' }, { at: 'water', label: 'liquid.water', unit: 'g', list: [100, 150, 200] }] }
   } },
-  // The numbers 86 to 89 and 96 to 99 are left to labs that are being built at the same time.
   organic: { dir: 'organic-lab', practicals: {
     acid: Object.assign({ n: 100 }, bottles('ABCD', 'ansSample', ['ethanoicAcid', 'hcl', 'ethanol', 'water', 'naoh', 'oil'], 'x.')),
     family: Object.assign({ n: 101 }, bottles('ABCD', 'ansSample', ['hexane', 'hexene', 'ethanol', 'ethanoicAcid'], 'x.')),
@@ -194,6 +217,13 @@ const LABS = {
     seeds: Object.assign({ n: 222 }, bottles('PQR', 'f.flask', ['live', 'bare', 'dead'], 'type.')),
     heat: Object.assign({ n: 223 }, bottles('PQR', 'f.flask', ['alive', 'boiled', 'mould'], 'type.')),
     yeast: { n: 224, set: [range('best', 'ask.yeast.best', '°C', 35, 42, 1)] }
+  } },
+  traits: { dir: 'traits-lab', practicals: {
+    peas: { n: 249, set: [{ at: 'P', label: 'ask.peas.P', list: ['YY', 'Yy'], say: (w, v) => v }, { at: 'Q', label: 'ask.peas.Q', list: ['YY', 'Yy'], say: (w, v) => v }] },
+    two: { n: 250, set: [{ at: 'first', label: 'f.from', list: ['same', 'other'], text: 'first.' }] },
+    family: { n: 251, set: [{ at: 'way', label: 'ask.family.way', list: ['dominant', 'recessive', 'xlinked'], text: 'a.' }] },
+    heights: { n: 252, set: [] },
+    kinds: { n: 253, set: [] }
   } },
   slides: { dir: 'slides-lab', practicals: {
     tissue: Object.assign({ n: 241 }, bottles('PQR', 'f.slide', ['par', 'col', 'scl'], 'type.')),
@@ -270,6 +300,11 @@ const LABS = {
     melt: Object.assign({ n: 167 }, bottles('PQR', 'f.stuff', ['leadBromide', 'zincChloride', 'leadIodide', 'tin', 'wax'], 'stuff.')),
     gases: { n: 168, set: [{ at: 'XY', label: 'f.liquid', unit: 'X + Y', list: require('../electrodes-lab/src/practicals.js').TWO, say: (w, v) => v.split('-').map(k => w['liquid.' + k]).join(' + ') }, { at: 'Z', label: 'f.liquid', unit: 'Z', list: ['copperSulfate', 'copperChloride'], text: 'liquid.' }] },
     copper: { n: 169, set: [range('amps', 'f.amps', 'A', 1.2, 1.8, 0.05), range('pure', 'ask.copper.pure', '%', 80, 95, 1)] }
+  } },
+  gases: { dir: 'gases-lab', practicals: {
+    jar: Object.assign({ n: 125 }, bottles('PQR', 'f.gas', require('../gases-lab/src/kernel.js').SHELF, 'gas.')),
+    dry: Object.assign({ n: 126 }, bottles('ABC', 'f.dryer', ['lime', 'chloride', 'beads'], 'dryer.')),
+    oxygen: { n: 127, set: [range('c', 'ask.oxygen.conc', 'mol/L', 0.3, 0.8, 0.02)] }
   } }
 };
 // What one lab needs to open a code: the same list without the words for the teacher

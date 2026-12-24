@@ -89,10 +89,11 @@
     }
   };
 
-  // The box above the feedback: pass, warn or fail. `worst` is the largest error in percent. A diode named wrongly is not good work.
-  function verdict(id, h, worst, mat) {
+  // The box above the feedback: pass, warn or fail. `worst` is the largest error in percent. A diode named wrongly is not good work, and neither is a
+  // line that lies away from the readings (`off`).
+  function verdict(id, h, worst, mat, off) {
     const [good, fair] = PRACTICALS[id].tol || TOL;
-    return worst > fair ? 'fail' : worst > good || (id === 'diode' && mat !== h.model) ? 'warn' : 'pass';
+    return worst > fair ? 'fail' : worst > good || off || (id === 'diode' && mat !== h.model) ? 'warn' : 'pass';
   }
 
   // Knee voltage as read from a graph: extend the steep part (10 to 20 mA here) back to zero current.
@@ -100,6 +101,42 @@
     const V = i => { let lo = 0, hi = 2; for (let k = 0; k < 60; k++) { const m = (lo + hi) / 2; K.diodeLaw(K.DIODES[model], m)[0] < i ? lo = m : hi = m; } return lo; };
     const a = V(0.01), b = V(0.02);
     return a - (b - a);
+  }
+
+  // ---------- the student's own line ----------
+  // The range of the graph, in graph units. readings: the values in the table, for each stage.
+  function axes(id, readings) {
+    const all = readings.flatMap((list, s) => (id === 'diode' && s ? [] : list.map(r => PRACTICALS[id].point(r, s))));
+    if (id === 'bridge') return { x: nice(Math.max(0.2, ...all.map(q => q.x))), y: nice(Math.max(1, ...all.map(q => q.y))), xl: '1 / R (1/Ω)', yl: 'l₁ / l₂' };
+    return id === 'diode' ? { x: 1, y: 30, xl: 'V (V)', yl: 'I (mA)' } : { x: 0.6, y: 3, xl: 'I (A)', yl: 'V (V)' };
+  }
+  const nice = x => { const p = Math.pow(10, Math.floor(Math.log10(x))); return [1, 2, 3, 5, 6, 10].map(m => m * p).find(v => v >= x * 0.999); };
+  // What the student's rings say, in the form that from() takes
+  function drawn(L) { if (!L) return null; const m = (L[1].y - L[0].y) / (L[1].x - L[0].x); return { m, c: L[0].y - m * L[0].x }; }
+  // The best line through the readings of one stage. The knee voltage needs only the steep part.
+  function bestLine(id, list, s) {
+    let pts = list.map(r => PRACTICALS[id].point(r, s));
+    if (id === 'diode') { const steep = pts.filter(q => q.y >= 8); pts = steep.length > 1 ? steep : pts.sort((u, v) => u.y - v.y).slice(-2); }
+    return Object.assign({ pts }, K.fit(pts) || { m: 0, c: mean(pts.map(q => q.y)) });
+  }
+  /* Where the rings start: so far from every possible answer that a line nobody has moved is never taken for one that was laid. */
+  function start(id, readings, h, s) {
+    const a = axes(id, readings), at = (x, y) => ({ x: a.x * x, y: a.y * y });
+    return PRACTICALS[id].ruled <= s ? null : id === 'diode' ? [at(0.2, 0.3), at(0.8, 0.55)] : [at(0.2, 0.9), at(0.8, 0.1)];
+  }
+  /* Does the student's line for one stage lie away from the readings? It may be at most 8% of the height of the graph from the best one, at the first
+     and the last point. The steep line of the diode is compared sideways, at most 8% of the width.
+     One reading may be a slip that the student rightly passed by, so a line close to the best one through the others is close enough. */
+  const CLOSE = 0.08;
+  function away(id, readings, h, rings, s) {
+    if (!rings) return false;
+    const L = drawn(rings), a = axes(id, readings), rows = readings[s];
+    const off = list => {
+      const b = bestLine(id, list, s), side = id === 'diode', at = (l, v) => (side ? (v - l.c) / l.m : l.c + l.m * v), ends = b.pts.map(q => (side ? q.y : q.x));
+      const gaps = [Math.min(...ends), Math.max(...ends)].map(v => Math.abs(at(L, v) - at(b, v)));
+      return !(Math.max(...gaps) <= CLOSE * (side ? a.x : a.y));
+    };
+    return off(rows) && !(rows.length > 3 && rows.some(o => !off(rows.filter(q => q !== o))));
   }
 
   // ---------- wiring check ----------
@@ -182,7 +219,7 @@
     return null;
   }
 
-  const api = { PRACTICALS, TOL, verdict, check, kneeVoltage };
+  const api = { PRACTICALS, TOL, verdict, check, kneeVoltage, nice, axes, drawn, bestLine, start, away };
   root.CircuitPracticals = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

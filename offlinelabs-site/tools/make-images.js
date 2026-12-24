@@ -64,6 +64,16 @@ const icon = (r, s) => fs.readFileSync(path.join(__dirname, 'icon.svg'), 'utf8')
   await w.addStyleTag({ content: '.topbar,.shot-flag{visibility:hidden}.watch .btn{opacity:1!important}' });
   await w.waitForTimeout(300);
   await w.locator('.bench-wrapper').screenshot({ path: path.join(src, 'img', 'pendulum.jpg'), type: 'jpeg', quality: 78 });
+  // Vernier callipers closed on a glass marble
+  {
+    const q = await b.newPage({ viewport: { width: 1290, height: 1000 }, deviceScaleFactor: 1.5 });
+    await q.goto(pathToFileURL(path.join(root, 'callipers-lab', 'dist', 'callipers-lab.html')).href + '#try-vernier');
+    await q.addStyleTag({ content: '.topbar,.toast{visibility:hidden}' });
+    await q.selectOption('#selItem', 'ball');
+    await q.click('#btnGo');
+    await q.waitForTimeout(3000);
+    await q.locator('.bench-wrapper').screenshot({ path: path.join(src, 'img', 'callipers.jpg'), type: 'jpeg', quality: 78 });
+  }
   // The resonance tube at its second loud place
   const u = await b.newPage({ viewport: { width: 1290, height: 1000 }, deviceScaleFactor: 1.5 });
   await u.goto(pathToFileURL(path.join(root, 'sound-lab', 'dist', 'sound-lab.html')).href);
@@ -124,6 +134,14 @@ const icon = (r, s) => fs.readFileSync(path.join(__dirname, 'icon.svg'), 'utf8')
     await x.click('#btnGo'); await x.waitForFunction(() => electrodes.state.free.n === 1);
     await x.addStyleTag({ content: '.topbar,.toast{visibility:hidden}' });
     await x.locator('#bench').screenshot({ path: path.join(src, 'img', 'electrodes.jpg'), type: 'jpeg', quality: 78 });
+  }
+  // Making gases: chlorine in an open jar
+  {
+    const x = await b.newPage({ viewport: { width: 1290, height: 1000 }, deviceScaleFactor: 1.5 });
+    await x.goto(pathToFileURL(path.join(root, 'gases-lab', 'dist', 'gases-lab.html')).href); await x.evaluate(() => Object.assign(gases.state.free.w.jar, { gas: 'chlorine', check: 'up' })); await x.dispatchEvent('#langSelect', 'change');
+    await x.click('#btnGo'); await x.waitForFunction(() => gases.state.free.n === 1);
+    await x.addStyleTag({ content: '.topbar,.toast{visibility:hidden}' });
+    await x.locator('#bench').screenshot({ path: path.join(src, 'img', 'gases.jpg'), type: 'jpeg', quality: 78 });
   }
   // Chemical equilibrium: a mixture of pink and blue cobalt ions
   {
@@ -215,6 +233,15 @@ const icon = (r, s) => fs.readFileSync(path.join(__dirname, 'icon.svg'), 'utf8')
     await v.waitForTimeout(300);
     await v.locator('.bench-wrapper').screenshot({ path: path.join(src, 'img', 'environ.jpg'), type: 'jpeg', quality: 78 });
   }
+  // Variation and inheritance: two pink snapdragons and their children
+  {
+    const g = await b.newPage({ viewport: { width: 1290, height: 1000 }, deviceScaleFactor: 1.5 });
+    await g.goto(pathToFileURL(path.join(root, 'traits-lab', 'dist', 'traits-lab.html')).href);
+    await g.evaluate(() => { const f = traits.state.free; Object.assign(f.w.cross, { trait: 'flower', a: 'RW', b: 'RW' }); f.seed = 77; f.n = 1; }); await g.dispatchEvent('#langSelect', 'change');
+    await g.addStyleTag({ content: '.topbar,.toast{visibility:hidden}' });
+    await g.waitForTimeout(300);
+    await g.locator('.bench-wrapper').screenshot({ path: path.join(src, 'img', 'traits.jpg'), type: 'jpeg', quality: 78 });
+  }
   // Springs and fluids: a load on two springs, one below the other
   {
     const f = await b.newPage({ viewport: { width: 1290, height: 1000 }, deviceScaleFactor: 1.5 });
@@ -233,6 +260,15 @@ const icon = (r, s) => fs.readFileSync(path.join(__dirname, 'icon.svg'), 'utf8')
     await m.waitForTimeout(1500);
     await m.locator('.bench-wrapper').screenshot({ path: path.join(src, 'img', 'forces.jpg'), type: 'jpeg', quality: 78 });
   }
+  // Magnets: field lines of a bar magnet, drawn through eleven places
+  {
+    const q = await b.newPage({ viewport: { width: 1290, height: 1000 }, deviceScaleFactor: 1.5 });
+    await q.goto(pathToFileURL(path.join(root, 'magnets-lab', 'dist', 'magnets-lab.html')).href);
+    await q.evaluate(() => { const s = magnets.state.set; s.lines = [[0, 2], [0, 3.4], [0, 5.4], [0, 8], [0, -2], [0, -3.4], [0, -5.4], [0, -8], [-8, 1.5], [-8, -1.5], [8, 1.5], [8, -1.5]]; s.x = 7; s.y = 5.5; }); await q.dispatchEvent('#langSelect', 'change');
+    await q.addStyleTag({ content: '.topbar,.toast{visibility:hidden}' });
+    await q.waitForTimeout(500);
+    await q.locator('.bench-wrapper').screenshot({ path: path.join(src, 'img', 'magnets.jpg'), type: 'jpeg', quality: 78 });
+  }
   // The heat bench with a sample half frozen
   {
     const z = await b.newPage({ viewport: { width: 1290, height: 1000 }, deviceScaleFactor: 1.5 });
@@ -241,6 +277,15 @@ const icon = (r, s) => fs.readFileSync(path.join(__dirname, 'icon.svg'), 'utf8')
     await z.addStyleTag({ content: '.topbar,.toast{visibility:hidden}' });
     await z.waitForTimeout(300);
     await z.locator('.bench-wrapper').screenshot({ path: path.join(src, 'img', 'heat.jpg'), type: 'jpeg', quality: 78 });
+  }
+  // Heat transfer: rods in boiling water, with the wax melted off as far as it goes
+  {
+    const w = await b.newPage({ viewport: { width: 1290, height: 1000 }, deviceScaleFactor: 1.5 });
+    await w.goto(pathToFileURL(path.join(root, 'transfer-lab', 'dist', 'transfer-lab.html')).href + '#try-rods');
+    await w.click('#btnGo'); await w.waitForFunction(() => transfer.state.set.phase === 'stopped');
+    await w.addStyleTag({ content: '.topbar,.toast{visibility:hidden}' });
+    await w.waitForTimeout(300);
+    await w.locator('.bench-wrapper').screenshot({ path: path.join(src, 'img', 'transfer.jpg'), type: 'jpeg', quality: 78 });
   }
   const x = await b.newPage({ viewport: { width: 1290, height: 1000 }, deviceScaleFactor: 1.5 });
   await x.goto(pathToFileURL(path.join(root, 'rates-lab', 'dist', 'rates-lab.html')).href);

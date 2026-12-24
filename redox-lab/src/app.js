@@ -185,7 +185,7 @@
     const e = state.exam;
     if (n > e.maxStep) return;
     e.step = n; atRest(); state.set.heat = false;
-    if (n >= 3 && e.line == null) e.line = range().y0 + 0.35;
+    if (n >= 3 && e.line == null) e.line = E.start(e.rows);
     everything(); toTop();
   }
   function lock() {
@@ -235,7 +235,7 @@
 
   // ---------- graph ----------
   function range() {   // of Practical Mode: one mL on each side of the trials that agree
-    const rows = state.exam.rows, mid = E.mean(rows) || (rows.length ? E.titre(rows[rows.length - 1]) : 10), y0 = Math.max(0, Math.round(mid * 2) / 2 - 1);
+    const rows = state.exam.rows, mid = E.mean(rows) || (rows.length ? E.titre(rows[rows.length - 1]) : 10), y0 = E.foot(mid);
     return { x0: 0, x: Math.max(5, rows.length + 1), y0, y: y0 + 2, xl: t('colTrial'), yl: t('colTitre'), sx: 1, sy: 0.5 };
   }
   function graph() {
@@ -382,23 +382,25 @@
     if (cold.length) N.push(t('fbCold', { r: names(cold) }));
     if (hot.length) N.push(t('fbHot', { r: names(hot) }));
     N.push(t('fbMean', { a: ltr(f2(e.line) + ' mL'), b: ltr(f2(E.mean(e.rows)) + ' mL') }));
-    rows.forEach(({ a, got }) => { const own = a.from(e.line); if (Math.abs(got / own - 1) > 0.006) N.push(t('fbMath', { q: t('ans.' + a.id), m: ltr(withUnit(own, a)) })); });
+    const off = E.away(e.rows, e.line), near = (got, V) => Math.abs(got / V - 1) <= 0.006;
+    if (off) N.push(t('fbPlaceOff'));
+    rows.forEach(({ a, got }) => { const own = a.from(e.line); if (!near(got, own) && !(off && near(got, a.from(E.mean(e.rows))))) N.push(t('fbMath', { q: t('ans.' + a.id), m: ltr(withUnit(own, a)) })); });
     N.push(t('fact.' + e.id));
     N.push(t(e.pred.pick === p.right ? 'fbPredYes' : 'fbPredNo', { a: t('q.' + e.id + '.' + p.right) }));
     N.push(t('fbGuess', { a: ltr(e.pred.guess + ' mL'), b: ltr(p.guess().toFixed(1) + ' mL') }));
     if (e.helped) N.push(t('fbHelped'));
-    return { rows, notes: N };
+    return { rows, notes: N, off };
   }
   function renderFeedback() {
-    const r = analyse(), box = dom.examFeedback, worst = Math.max(...r.rows.map(x => Math.abs(x.err))), [good, fair] = prac().tol;
-    box.className = 'feedback-box ' + (worst <= good ? 'pass' : worst <= fair ? 'warn' : 'fail');
+    const r = analyse(), box = dom.examFeedback, worst = Math.max(...r.rows.map(x => Math.abs(x.err))), [good, fair] = prac().tol, ok = worst <= good && !r.off;
+    box.className = 'feedback-box ' + (ok ? 'pass' : worst <= fair ? 'warn' : 'fail');
     box.textContent = '';
     r.rows.forEach(({ a, got, err }) => {
       const g = el('div', { className: 'feedback-grid' });
       [[t('fbTrue'), withUnit(a.value, a)], [t('fbCalc'), withUnit(got, a)], [t('fbErr'), (err >= 0 ? '+' : '−') + Math.abs(err).toFixed(1) + '%']].forEach(([n, v]) => g.append(el('div', {}, el('div', { textContent: n }), el('strong', { className: 'num', textContent: v }))));
       box.append(g);
     });
-    if (worst <= good) box.append(el('div', { textContent: t('fbGood', { n: good }) }));
+    if (ok) box.append(el('div', { textContent: t('fbGood', { n: good }) }));
     box.append(el('ul', {}, ...r.notes.map(n => el('li', { textContent: n }))));
   }
   // The finished practical for the printed sheet (shared/sheet.js)

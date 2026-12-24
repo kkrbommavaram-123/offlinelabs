@@ -40,7 +40,7 @@
     melt: {
       right: 2, cfg: 0, need: 5, says: [], make: rnd => { const a = rnd() < 0.5; return { X: pick(rnd, K.SUBSTANCES), A: a ? 'crude' : 'clean', B: a ? 'clean' : 'crude', imp: some(rnd, 6, 10, 1) }; },
       fields: () => [['tube', [...tubes, ...K.SUBSTANCES]], ['rate', ['slow', 'fast']], ['read', ['start', 'end']]], bench: (h, w) => ({ kind: 'melt', X: h.X, imp: h.imp, tube: h[w.tube] || w.tube, rate: w.rate, read: w.read }),
-      ask: h => [['purer', tubes, purest(h)], ['mp', null, K.MELT[h.X][0] - 0.5, 1.6], ['who', K.SUBSTANCES, h.X]]
+      ask: h => [['purer', tubes, purest(h)], ['mp', null, K.MELT[h.X][0] - 0.5, 2.05], ['who', K.SUBSTANCES, h.X]]
     },
     double: {
       right: 1, cfg: 2, need: 6, says: ['green.pale', 'brown', 'stays.clear', 'cloudy', 'large', 'small'], make: rnd => ({ salt: pick(rnd, K.DOUBLES), size: Math.floor(rnd() * 4), y: some(rnd, 60, 88, 1) }),

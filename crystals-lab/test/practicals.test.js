@@ -102,4 +102,15 @@ test('instruments: the burette within a line, the thermometer within a degree an
   const h = { c: 0.7, y: 70 }, g = K.value(P.excess.bench(h, { step: 'weigh', powder: 3 })); assert.ok(at('excess', h, { step: 'weigh', powder: 3 }, Number(g.toFixed(1)))); assert.ok(!at('excess', h, { step: 'weigh', powder: 3 }, g + 0.2));
 });
 
+test('a reading that counts as right in the notes is also a right melting point', () => {
+  for (const X of K.SUBSTANCES) for (const read of ['start', 'end']) for (const off of [-1.5, -1, -0.5, 0, 0.5, 1, 1.5]) {
+    const h = { X, A: 'crude', B: 'clean', imp: 8 }, w = { tube: 'B', rate: 'slow', read }, x = begin('melt', h), v = K.value(P.melt.bench(h, w)) + off; note(x, w, v); x.answers.mp = String(v);
+    assert.ok(x.rows[0].ok && E.mark(x).find(m => m.id === 'mp').right, X + ' ' + v); assert.deepStrictEqual(E.slips(x), []);
+  }
+  // Fast heating and the impure tube still give a wrong answer
+  for (const X of K.SUBSTANCES) for (const imp of [6, 8, 10]) for (const [tube, rate, read] of [['B', 'fast', 'start'], ['B', 'fast', 'end'], ['A', 'slow', 'start'], ['A', 'slow', 'end']]) {
+    const h = { X, A: 'crude', B: 'clean', imp }, x = begin('melt', h), v = K.value(P.melt.bench(h, { tube, rate, read })); x.answers.mp = String(v); assert.ok(!E.mark(x).find(m => m.id === 'mp').right, [X, imp, tube, rate, read, v].join(' '));
+  }
+});
+
 test('numbers may be typed in many ways', () => { for (const [s, v] of [['0.52', 0.52], ['0,52', 0.52], ['.52', 0.52], ['٠٫٥٢', 0.52], [' 23.4 mL', 23.4], ['122 °C', 122], ['75 %', 75], ['6.55 g', 6.55]]) assert.strictEqual(E.number(s), v, s); for (const s of ['', '-1', 'x', '1/2']) assert.ok(!(E.number(s) >= 0), s); });

@@ -24,6 +24,7 @@
 - The feedback names each value written down wrongly.
 - Good and fair results: 6 and 12% for friction, 7 and 14% for the beam balance, 5 and 10% for the other four. A line drawn 2 pixels off on a small phone changes the mass of one ball by up to 5%.
 - A result is "good" only when no reading was written down wrongly and the arithmetic follows from the student's drawing or from the best one (to 3% and the rounding). Otherwise it is "fair" at most.
+- The student's own drawing must lie close to the readings too, also when the answer is worked out from the readings without it. "Close" means at most 8% of the height of the graph away: for a line at the first and the last point, for the card and the knot at each ring. So work with rings that were never moved is never "good".
 - The rings start outside every possible answer. X is never within 5 g of 100 g, and x and y of the card differ by more than 8%, so that a slope the wrong way up, or swapped answers, cannot pass as right.
 
 ## Where the numbers come from

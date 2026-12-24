@@ -100,6 +100,13 @@ const DONE = {
       for (const u in e.h) p.ask.forEach((a, i) => { if (!food) e.result[u + a] = E.half[a](e.h[u].salt); else if (K.FOODS[e.h[u].salt.split('-')[1]][i]) e.result[u + a] = true; });
     } };
   },
+  callipers: () => {   // every reading of a careful student
+    const E = use('callipers-lab/src/practicals.js'), { PRACTICALS: P } = E;
+    return { list: Object.keys(P), real: true, last: 3, fill: e => {
+      const p = P[e.id]; e.rows = p.groups.flatMap((G, g) => table(G.n, i => { const at = { g, i, tool: G.tool || null }, s = E.scene(e.id, e.h, at); if (E.TOP[s.kind]) s.open = s.size; return E.row(e.id, at, s); }));
+      e.result = Object.fromEntries(p.answers(e.h).map(a => [a.id, Number(a.from(E.means(e.id, e.h, e.rows)).toFixed(a.digits))])); e.passed = e.finished = true;
+    } };
+  },
   metals: () => {   // the notes that prove everything, in the order in which a careful student writes them
     const E = use('metals-lab/src/practicals.js'), { PRACTICALS: P } = E;
     return { list: Object.keys(P), last: 3, fill: e => {
@@ -132,6 +139,13 @@ const DONE = {
       const p = P[e.id], setups = p.fields.reduce((all, [f, list]) => all.flatMap(w => list.map(v => Object.assign({}, w, { [f]: v }))), [{}]);
       e.rows = setups.map(w => { const v = K.reading(p.bench(e.h, w, 1)); return E.row(e.id, e.h, w, 1, typeof v === 'number' ? Math.round(v * 2) / 2 : v); });
       const own = p.own(e.h, e.rows); e.n = 1; e.passed = true; e.result = Object.fromEntries(p.ask(e.h).map(([q, a, truth, d]) => [q, typeof a === 'string' ? own[q].toFixed(d) : truth]));
+    } };
+  },
+  traits: () => {   // everything that a careful student counts, reads and sees
+    const E = use('traits-lab/src/practicals.js'), K = use('traits-lab/src/kernel.js'), { PRACTICALS: P } = E;
+    return { list: Object.keys(P), last: 3, fill: e => {
+      const p = P[e.id], [f, list] = p.fields[0]; e.rows = list.map(v => ({ [f]: v })).map(w => { const v = K.reading(p.bench(e.h, w, 1)); return E.row(e.id, e.h, w, 1, typeof v === 'number' ? Number(v.toFixed(1)) : v); });
+      const own = p.own(e.h, e.rows); e.passed = true; e.result = Object.fromEntries(p.ask(e.h).map(([q, a, truth, d]) => [q, typeof a === 'string' ? (own[q] == null ? truth : own[q]).toFixed(d) : truth]));
     } };
   },
   slides: () => {   // everything that a careful student can see
@@ -185,6 +199,14 @@ const DONE = {
       const p = P[e.id], setups = p.fields.reduce((all, [f, list]) => all.flatMap(w => list.map(v => Object.assign({}, w, { [f]: v }))), [{}]);
       e.rows = setups.map(w => { const v = K.reading(E.run(e.id, e.h, w)); return E.row(e.id, e.h, w, typeof v === 'number' ? Number(v.toFixed(2)) : v); });
       const own = p.own(e.h, e.rows); e.passed = true; e.result = Object.fromEntries(p.ask(e.h).map(([q, a, truth, d]) => [q, typeof a === 'string' ? own[q].toFixed(d) : truth]));
+    } };
+  },
+  gases: () => {   // every reading of a careful student
+    const E = use('gases-lab/src/practicals.js'), K = use('gases-lab/src/kernel.js'), { PRACTICALS: P } = E;
+    return { list: Object.keys(P), last: 3, fill: e => {
+      const p = P[e.id], setups = p.fields.reduce((all, [f, list]) => all.flatMap(w => list.map(v => Object.assign({}, w, { [f]: v }))), [{}]);
+      e.rows = setups.map(w => { const v = K.reading(E.run(e.id, e.h, w)); return E.row(e.id, e.h, w, typeof v === 'number' ? Number(v.toFixed(w.check === 'mass' ? 3 : 1)) : v); });
+      const own = p.own(e.h, e.rows); e.passed = true; e.result = Object.fromEntries(p.ask(e.h).map(([q, a, truth, d]) => [q, typeof a === 'string' ? [].concat(own[q])[0].toFixed(d) : truth]));
     } };
   },
   catalyst: () => {   // every reading of a careful student, who stops each clock in time
@@ -266,6 +288,29 @@ const DONE = {
       const b = E.best(e.id, e.rows, e.h), a = p.range(e.rows, e.h);
       e.line = p.graph === 'card' ? [b] : p.graph === 'arms' ? e.rows.map(o => E.arms(o).far) : [0, 0.7].map(q => ({ x: a.x * q, y: b.c + b.m * a.x * q }));
       e.result = answers(p.answers(e.h)); e.passed = e.finished = true;
+    } };
+  },
+  magnets: () => {
+    const E = use('magnets-lab/src/practicals.js'), K = use('magnets-lab/src/kernel.js'), { PRACTICALS: P } = E;
+    return { list: Object.keys(P), real: true, fill: e => {   // the readings are the true ones, rounded as a student reads them
+      const p = P[e.id], h = e.h, s = p.setup(h);
+      if (e.id === 'map') { e.rows = []; while (!K.home(s)) { s.turn = K.settle(s); const d = K.next(s); s.dots.push(d); e.rows.push({ x: e.rows.length + 2, r: [0], truth: [0], p: d }); } e.set = s; }
+      else if (e.id === 'charge') e.rows = E.BALLS.flatMap(b => E.KNOWN.map(known => { const truth = E.truth(e.id, { ...s, ball: h[b], Q: K.SIGN[known] * h.leaf / K.OPEN }); return { x: b, known, r: truth, truth }; }));
+      else e.rows = p.list.map(x => { const q = Object.assign(p.setup(h), { [p.field]: x }); q.time = K.limit(q) || 0; const r = E.truth(e.id, q).map(v => Number(v.toFixed({ wire: 0, pull: 1 }[e.id] ?? 2))); return { x, r, truth: r }; });
+      if (e.id !== 'charge') { const b = E.best(e.id, e.rows, h), a = p.range(e.rows, h); e.line = p.graph === 'map' ? [{ x: 0, y: b.y }] : [b.m, b.m2].slice(0, p.lines || 1).map(m => { const x = Math.min(a.x * 0.8, a.y * 0.8 / m); return { x, y: m * x }; }); }
+      e.result = answers(p.answers(h)); e.passed = e.finished = true;
+    } };
+  },
+  transfer: () => {
+    const E = use('transfer-lab/src/practicals.js'), K = use('transfer-lab/src/kernel.js'), { PRACTICALS: P } = E;
+    return { list: Object.keys(P), real: true, fill: e => {   // the readings are the true ones, rounded as a student reads them
+      const p = P[e.id], h = e.h;
+      e.rows = p.list.map(x => {
+        const s = Object.assign(p.setup(h), { [p.field]: x }); if (e.id === 'dew') s.T = h.dew + (x === 'came' ? -K.EDGE : K.EDGE); else s.time = K.limit(s);
+        const r = E.truth(e.id, s).map(v => Number(v.toFixed(e.id === 'face' ? 2 : 1))); return { x, r, truth: r };
+      });
+      const b = E.best(e.id, e.rows, h), a = p.range(e.rows, h); e.line = p.graph === 'curve' ? [b] : [{ x: 0, y: 0 }, { x: a.x * 0.7, y: b.m * a.x * 0.7 }];
+      e.result = answers(p.answers(h)); e.passed = e.finished = true;
     } };
   },
   plants: () => graphLab('plants', (e, P, E, K) => {

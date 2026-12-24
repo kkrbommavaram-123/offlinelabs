@@ -144,6 +144,15 @@ const LABS = {
     light: { n: 75, set: [range('n', 'ans.n', '', 1.2, 1.7, 0.05)] },
     parts: { n: 76, set: [{ at: 'ohm', label: 'ans.value', unit: 'Ω', list: [220, 330, 470, 680, 1000, 1500, 2200, 3300, 4700, 6800] }] }
   } },
+  magnets: { dir: 'magnets-lab', practicals: {
+    map: { n: 114, set: [range('high', 'ans.high', '', 3.5, 5.5, 0.1), { at: 'north', label: 'ans.north', list: ['A', 'B'] }] },
+    wire: { n: 115, set: [range('earth', 'ans.earth', '', 25, 42, 1)] },
+    pull: { n: 116, set: [range('W', 'lbl.pull', '', 3, 6, 0.1)] },
+    force: { n: 117, set: [range('B', 'ans.B', '', 60, 140, 1)] },
+    push: { n: 118, set: [range('N', 'ans.N', '', 250, 600, 10)] },
+    choke: { n: 119, set: [range('R', 'ans.R', '', 8, 14, 0.1), range('mH', 'ans.mH', '', 50, 90, 1)] },
+    charge: { n: 120, set: ['P', 'Q', 'R', 'S'].map(at => ({ at, label: 'colBall', unit: at, list: ['pos', 'neg', 'none'], text: 'ch.' })) }
+  } },
   transfer: { dir: 'transfer-lab', practicals: {
     elec: { n: 77, set: [range('c', 'ans.c', '', 1.9, 4.2, 0.05), range('I', 'propAmps', 'A', 2, 3, 0.05)] },
     joule: { n: 78, set: [range('R', 'ans.R', '', 2, 5.5, 0.1)] },

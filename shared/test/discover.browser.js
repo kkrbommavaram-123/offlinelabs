@@ -128,6 +128,19 @@ const SOLVE = {
     steep: async p => { await refused(p, async () => {}, 'a steep slope'); await refused(p, () => p.selectOption('#selAngle', '10'), 'a slope that is too gentle'); await p.selectOption('#selAngle', '20'); },
     middle: async p => { for (const n of [2, 3]) { await p.selectOption('#selHole', String(n)); await until('the card at rest', async () => (await state(p)).seen.length === n, () => p.waitForTimeout(100)); } return 2; }
   },
+  magnets: {
+    same: async (p, tested) => { await p.click('#btnGo'); await until('the ball near the cap', tested, () => p.waitForTimeout(100)); return p.evaluate(() => magnets.K.leaf(magnets.state.set)); },
+    round: async p => { await refused(p, async () => {}, 'the old way round'); await refused(p, async () => { await p.selectOption('#selWay', 'down'); await p.selectOption('#selAmps', '0'); }, 'no current'); await p.selectOption('#selAmps', '3'); },
+    hold: async p => {
+      const pull = async () => { await p.click('#btnGo'); await until('the plate to come off', () => p.evaluate(() => magnets.state.set.phase === 'stopped'), () => p.waitForTimeout(100)); };
+      await refused(p, pull, 'a wooden core'); await refused(p, async () => { await p.selectOption('#selCore', 'iron'); await pull(); }, 'too few turns'); await refused(p, () => p.selectOption('#selAmps', '2.5'), 'too much current'); await p.selectOption('#selTurns', '400'); await refused(p, () => p.selectOption('#selAmps', '1.5'), 'no pull yet'); await pull();
+    },
+    left: async p => {
+      const push = async () => { await p.click('#btnGo'); await until('the magnet at the end', () => p.evaluate(() => magnets.state.set.phase === 'stopped'), () => p.waitForTimeout(100)); };
+      await refused(p, push, 'the north pole first'); await refused(p, async () => { await p.selectOption('#selLead', 'S'); await push(); }, 'too slow'); await p.selectOption('#selTurns', '600'); await refused(p, () => p.selectOption('#selSpeed', '0.5'), 'no push yet'); await push();
+    },
+    light: async p => { await refused(p, async () => {}, 'heavier magnets'); await refused(p, () => p.selectOption('#selWay', 'down'), 'too little'); await p.selectOption('#selMags', '80'); await p.selectOption('#selAmps', '5'); }
+  },
   transfer: {
     rod: async (p, tested) => { await p.click('#btnGo'); await until('the end of the melting', tested, () => p.waitForTimeout(200)); return p.evaluate(() => transfer.K.wax(transfer.state.set)); },
     can: async (p, tested) => { await p.click('#btnGo'); await until('five minutes', tested, () => p.waitForTimeout(100)); await p.click('#btnGo'); return -await p.evaluate(() => { const s = transfer.state.set; return (transfer.K.sunned(s) - s.room) / s.time; }); },

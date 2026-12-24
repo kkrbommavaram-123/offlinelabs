@@ -54,7 +54,7 @@
     function lay() { const p = puzzle(); if (p.mix) p.set(thing(), LETTERS[work().at]); else p.set(); }
     function show(fresh) {   // the puzzle data.now, new or as it was left
       const p = puzzle();
-      style.textContent = `body.discover :is(${[lab.hide, p.hide].filter(Boolean).join()}) { display: none !important; }`;
+      style.textContent = `${[lab.hide, p.hide].filter(Boolean).join().split(/,(?![^(]*\))/).map(x => 'body.discover ' + x.trim()).join()} { display: none !important; }`;   // written out, because old phones skip :is()
       if (fresh || !work()) { data.works[p.id] = begin(p); lay(); }
       else if (!work().bench || attempt(() => { lab.open(copy(work().bench)); return true; }) == null) lay();
       draw(); save();

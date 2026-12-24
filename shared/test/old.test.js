@@ -12,7 +12,7 @@ const styles = [...files('shared', '.css'), ...labs.map(d => d + '/src/shell.htm
 
 test('no lab uses a spelling that a browser from 2019 cannot read', () => {
   // One of these in a script, and an old phone shows an empty lab: it skips the whole script.
-  const NEW = { 'a?.b': /\?\.[A-Za-z_$[(]/, 'a ?? b': /\?\?/, 'a ||= b': /(\|\||&&)=/, 'looking back in a pattern, (?<=x)': /\(\?<[=!]/, 'replaceAll': /\.replaceAll\(/, 'list.at(-1)': /[\w)\]]\.at\(-/, 'hasOwn': /Object\.hasOwn\b/, 'findLast': /\.findLast/, 'toSorted and the like': /\.to(Sorted|Reversed|Spliced)\(/, 'structuredClone': /\bstructuredClone\(/, '1_000': /\b\d+_\d{3}\b/ };
+  const NEW = { 'a?.b': /\?\.[A-Za-z_$[(]/, 'a ?? b': /\?\?/, 'a ||= b': /(\|\||&&)=/, 'looking back in a pattern, (?<=x)': /\(\?<[=!]/, 'replaceAll': /\.replaceAll\(/, 'list.at(-1)': /[\w)\]]\.at\(-/, 'hasOwn': /Object\.hasOwn\b/, 'findLast': /\.findLast/, 'toSorted and the like': /\.to(Sorted|Reversed|Spliced)\(/, 'structuredClone': /\bstructuredClone\(/, '1_000': /\b\d+_\d{3}\b/, ':is() in a style': /:(is|where)\(/ };
   const found = [];
   for (const f of scripts) read(f).split('\n').forEach((line, i) => { const code = line.replace(/(^|\s)\/\/ .*$/, ''); for (const name in NEW) if (NEW[name].test(code)) found.push(`${f}:${i + 1} uses ${name}`); });
   assert.deepStrictEqual(found, [], 'Old phones cannot read this. Write it in the older way: ' + found.join('; '));

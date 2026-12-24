@@ -222,7 +222,10 @@ writeI18n();
 for (const [file, name] of [['offlinelabs-all-labs.zip', 'offlinelabs-all-labs.zip'], ['offlinelabs.zim', `offlinelabs.org_mul_all_${packages.month}.zim`]])
   headers += `/download/${file}\n  Content-Disposition: attachment; filename="${name}"\n  Cache-Control: public, max-age=0, must-revalidate, no-transform\n`;
 const site = makePages(strings, options);
-for (const { id } of reading.list) { fs.writeFileSync(path.join(out, reading.file(id)), site.readFile(id, 'alone')); headers += saveAs(reading.file(id)); }
+for (const { id } of reading.list) { fs.writeFileSync(path.join(out, reading.file(id)), site.readFile(id, 'alone')); }
+headers += saveAs(reading.file('*')).replace('**', '*').replace('read-*.html', 'read-:splat.html');   // one rule for all pages: ":splat" is what "*" stands for
+const rules = headers.match(/^\/.*/gm).length;
+if (rules > 100) throw new Error(`build: ${rules} rules in _headers. Cloudflare allows 100 and refuses to publish the site with more.`);
 fs.writeFileSync(path.join(out, '_headers'), headers);
 fs.rmSync(path.join(out, 'read'), { recursive: true });   // build inputs, not served
 for (const url in site.pages) {

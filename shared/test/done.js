@@ -289,6 +289,15 @@ const DONE = {
       e.line = [{ x, y: b.m * x }]; e.result = answers(p.answers(h)); e.passed = e.finished = true;
     } };
   },
+  stretch: () => {
+    const E = use('stretch-lab/src/practicals.js'), { PRACTICALS: P } = E;
+    return { list: Object.keys(P), real: true, fill: e => {   // every value of the list, read as a student reads it: the screw to 0.01 mm, the pointer to 0.1 cm
+      const p = P[e.id], h = e.h;
+      e.rows = p.list.map(x => { const s = p.setup(h); E.choose(e.id, s, x); E.finish(s); if (s.kind === 'wire') E.settle(s); const o = E.row(e.id, s, x); o.r = o.truth.map((v, i) => Number(v.toFixed(p.digits[i]))); return o; });
+      const b = E.best(e.id, e.rows, h), a = E.axes(e.id, e.rows, h), on = q => ({ x: a.x * q, y: b.c + b.m * a.x * q });
+      e.line = p.rings === 1 ? [on(0.7)] : [on(0.1), on(0.8)]; e.result = answers(p.answers(h)); e.passed = e.finished = true;
+    } };
+  },
   forces: () => {
     const E = use('forces-lab/src/practicals.js'), { PRACTICALS: P } = E;
     return { list: Object.keys(P), real: true, fill: e => {   // the readings are the true ones, rounded as a student reads them

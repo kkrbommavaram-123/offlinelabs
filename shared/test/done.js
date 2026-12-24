@@ -180,6 +180,15 @@ const DONE = {
     const r = { spring: () => zero + x * 0.98 / k, float: () => weight - Math.min(1, x) * volume * rho * 0.0098, ball: () => 20 * eta / (K.stokes({ ball: 'steel', thick: 'glycerine' }) * x * x), tube: () => T / 49 / x, gas: () => fill / x, warm: () => air * (273 + x) / 293 }[e.id]();
     return { x, r: [Number(r.toFixed(e.id === 'gas' ? 0 : ['float', 'spring', 'warm'].includes(e.id) ? 2 : 1))], due: null };
   })),
+  stretch: () => {
+    const E = use('stretch-lab/src/practicals.js'), { PRACTICALS: P } = E;
+    return { list: Object.keys(P), real: true, fill: e => {   // every value of the list, read as a student reads it: the screw to 0.01 mm, the pointer to 0.1 cm
+      const p = P[e.id], h = e.h;
+      e.rows = p.list.map(x => { const s = p.setup(h); E.choose(e.id, s, x); E.finish(s); if (s.kind === 'wire') E.settle(s); const o = E.row(e.id, s, x); o.r = o.truth.map((v, i) => Number(v.toFixed(p.digits[i]))); return o; });
+      const b = E.best(e.id, e.rows, h), a = E.axes(e.id, e.rows, h), on = q => ({ x: a.x * q, y: b.c + b.m * a.x * q });
+      e.line = p.rings === 1 ? [on(0.7)] : [on(0.1), on(0.8)]; e.result = answers(p.answers(h)); e.passed = e.finished = true;
+    } };
+  },
   forces: () => {
     const E = use('forces-lab/src/practicals.js'), { PRACTICALS: P } = E;
     return { list: Object.keys(P), real: true, fill: e => {   // the readings are the true ones, rounded as a student reads them

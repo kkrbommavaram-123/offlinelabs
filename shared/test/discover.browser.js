@@ -34,6 +34,8 @@ const run = async (p, tested, wait = 300) => { await fast(p); await p.click('#bt
 const solved = p => async () => { await p.click('#btnPuzzle'); return p.locator('.told.good').count(); };
 const swing = async p => { await p.click('#live .seg-btn >> nth=2'); await p.click('#btnGo'); };
 
+const rests = p => p.waitForFunction(() => stretch.state.set.phase === 'done');   // the load of the stretching lab hangs still
+const hang = async p => { await p.click('#btnGo'); await rests(p); };
 // do: what a child does. For a mystery it is done with each of A, B and C, and gives a number; the answer is the largest.
 const SOLVE = {
   titration: {
@@ -114,6 +116,13 @@ const SOLVE = {
       await p.waitForTimeout(400); assert.ok(!await tested(), 'weighing alone is not a test');
       await p.selectOption('#selWhere', 'water'); await until('the block in the water', tested, () => p.waitForTimeout(100)); return grams / ((await see())[1] - from);
     }
+  },
+  stretch: {
+    edge: async p => { await refused(p, async () => {}, 'no load'); await refused(p, () => hang(p), 'a rule that lies flat'); await p.selectOption('#selLie', 'edge'); await rests(p); },
+    tough: async (p, tested) => { await p.click('#btnGo'); await until('the load at rest', tested, () => p.waitForTimeout(100)); return p.evaluate(() => -stretch.K.sag(stretch.state.set)); },
+    eight: async p => { await refused(p, () => hang(p), 'the long rule'); await refused(p, async () => { await p.selectOption('#selLen', '30'); await rests(p); }, 'a rule that is too short'); await p.selectOption('#selLen', '35'); await rests(p); },
+    bubble: async p => { await refused(p, async () => {}, 'no load'); await refused(p, () => hang(p), 'a bubble at the end'); await p.locator('#inScrew').evaluate(e => { e.value = stretch.K.needs(stretch.state.set); e.dispatchEvent(new Event('input')); }); },
+    far: async p => { await refused(p, () => hang(p), 'a steel wire'); await refused(p, async () => { await p.selectOption('#selMetal', 'aluminium'); await p.selectOption('#selLen', '3'); await rests(p); }, 'a wire that is too thick'); await p.selectOption('#selThick', '0.6'); await rests(p); }
   },
   forces: {
     lift: async p => { await refused(p, async () => {}, 'a mass too near the pivot'); await refused(p, () => slide(p, 95), 'a mass too far out'); await slide(p, 90); },

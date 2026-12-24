@@ -117,6 +117,12 @@ const LABS = {
     frequency: { n: 64, set: [{ at: 'group', label: 'pattern.groups', list: ['A', 'B', 'C', 'D'], text: 'who.' }] },
     shade: { n: 65, set: [range('half', 'ans.half', 'klx', 36, 52, 1)] }
   } },
+  stretch: { dir: 'stretch-lab', practicals: {
+    wire: { n: 209, set: [range('Y', 'ans.Y', '', 100, 210, 5)] },
+    end: { n: 210, set: [range('stone', 'ans.stone', '', 120, 290, 5)] },
+    middle: { n: 211, set: [range('Y', 'ans.E', '', 9, 14, 0.1)] },
+    span: { n: 88, set: [range('far', 'ans.far', '', 60, 88, 1)] }   // the range of physics ends at 211, so this one takes a number that was left free below 128
+  } },
   forces: { dir: 'forces-lab', practicals: {
     lever: { n: 90, set: [range('X', 'ans.X', 'g', 70, 145, 1)] },
     card: { n: 91, set: [] },

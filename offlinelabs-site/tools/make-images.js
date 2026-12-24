@@ -46,6 +46,14 @@ const icon = (r, s) => fs.readFileSync(path.join(__dirname, 'icon.svg'), 'utf8')
   await o.addStyleTag({ content: '.topbar{visibility:hidden}' });
   await o.waitForTimeout(1500);
   await o.locator('.bench-wrapper').screenshot({ path: path.join(src, 'img', 'optics.jpg'), type: 'jpeg', quality: 78 });
+  // Mirrors, blocks and lenses: a ray that leaves a half-round block, and the part of it that is reflected
+  {
+    const q = await b.newPage({ viewport: { width: 1290, height: 1000 }, deviceScaleFactor: 1.5 });
+    await q.goto(pathToFileURL(path.join(root, 'mirrors-lab', 'dist', 'mirrors-lab.html')).href + '#try-half');
+    await q.addStyleTag({ content: '.topbar,.toast{visibility:hidden}' });
+    await q.waitForTimeout(500);
+    await q.locator('.bench-wrapper').screenshot({ path: path.join(src, 'img', 'mirrors.jpg'), type: 'jpeg', quality: 78 });
+  }
   // The microscope on dividing cells in an onion root tip
   const m = await b.newPage({ viewport: { width: 1290, height: 1000 }, deviceScaleFactor: 1.5 });
   await m.goto(pathToFileURL(path.join(root, 'microscope-lab', 'dist', 'microscope-lab.html')).href + '#slide-root');

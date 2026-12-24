@@ -141,6 +141,15 @@ const DONE = {
       e.result = answers(p.answers(e.h)); e.passed = e.finished = true;
     } };
   },
+  mirrors: () => {
+    const E = use('mirrors-lab/src/practicals.js'), { PRACTICALS: P } = E;
+    return { list: Object.keys(P), real: true, fill: e => {   // every image is sharp, and the readings are rounded as a student reads them
+      const p = P[e.id], h = e.h;
+      e.rows = p.list.map(x => { const s = p.setup(h); s[p.field] = x; if (p.put) p.put(s, x, h); return s; }).filter(s => E.unready(s) !== 'toastTrapped').map(s => { const o = E.row(e.id, E.settle(s)); o.r = o.truth.map(v => Number(v.toFixed({ angle: 0, tape: 0, fine: 2 }[p.cfg] ?? 1))); return o; });
+      const b = E.best(e.id, e.rows, h), a = E.axes(e.id, e.rows, h), x = p.graph === 'level' ? a.x / 2 : Math.min(a.x * 0.8, a.y * 0.8 / b.m);
+      e.line = { x, y: p.graph === 'level' ? b.y : b.m * x }; e.result = answers(p.answers(h)); e.passed = e.finished = true;
+    } };
+  },
   plants: () => graphLab('plants', (e, P, E, K) => {
     const h = e.h, p = P[e.id];
     if (e.id === 'light') return p.list.map(m => ({ m, r: [Math.round(5 * Math.min(h.cap, h.k * 1000 / m / m))] }));

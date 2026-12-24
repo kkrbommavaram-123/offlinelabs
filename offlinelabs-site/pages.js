@@ -202,6 +202,7 @@ ${el('h2', 'about.how')}<ul>${['about.how1', 'about.how2', 'about.how3'].map(k =
 ${el('h2', 'about.circuits')}<ul>${['about.circuits1', 'about.circuits2', 'about.circuits3'].map(k => el('li', k)).join('')}</ul>
 ${el('h2', 'about.meters')}<ul>${['about.meters1', 'about.meters2', 'about.meters3'].map(k => el('li', k)).join('')}</ul>
 ${el('h2', 'about.optics')}<ul>${['about.optics1', 'about.optics2', 'about.optics3'].map(k => el('li', k)).join('')}</ul>
+${el('h2', 'about.mirrors')}<ul>${['about.mirrors1', 'about.mirrors2', 'about.mirrors3'].map(k => el('li', k)).join('')}</ul>
 ${el('h2', 'about.microscope')}<ul>${['about.microscope1', 'about.microscope2', 'about.microscope3'].map(k => el('li', k)).join('')}</ul>
 ${el('h2', 'about.plants')}<ul>${['about.plants1', 'about.plants2', 'about.plants3'].map(k => el('li', k)).join('')}</ul>
 ${el('h2', 'about.quadrat')}<ul>${['about.quadrat1', 'about.quadrat2', 'about.quadrat3'].map(k => el('li', k)).join('')}</ul>

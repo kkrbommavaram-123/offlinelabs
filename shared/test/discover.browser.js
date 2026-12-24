@@ -122,6 +122,13 @@ const SOLVE = {
     steep: async p => { await refused(p, async () => {}, 'a steep slope'); await refused(p, () => p.selectOption('#selAngle', '10'), 'a slope that is too gentle'); await p.selectOption('#selAngle', '20'); },
     middle: async p => { for (const n of [2, 3]) { await p.selectOption('#selHole', String(n)); await until('the card at rest', async () => (await state(p)).seen.length === n, () => p.waitForTimeout(100)); } return 2; }
   },
+  mirrors: {
+    gem: async (p, tested) => { await p.locator('.slide .btn').last().click(); await p.locator('.slide .btn').last().click(); await until('the lamp turned', tested, () => p.waitForTimeout(50)); return p.evaluate(() => mirrors.state.set.n); },
+    trap: async p => { await refused(p, async () => {}, 'light that gets out'); for (let i = 0; i < 7; i++) await p.locator('.slide .btn').last().click(); },
+    corner: async p => { await refused(p, async () => {}, 'too narrow'); await refused(p, () => p.locator('#inX').evaluate(e => { e.value = 9; e.dispatchEvent(new Event('input')); }), 'too wide'); await p.locator('#inX').evaluate(e => { e.value = 5; e.dispatchEvent(new Event('input')); }); },
+    short: async p => { await refused(p, async () => {}, 'a lens that spreads'); await refused(p, () => p.selectOption('#selLens1', '20'), 'a weak pair'); await p.selectOption('#selLens0', '10'); },
+    wide: async p => { await refused(p, async () => {}, 'a wide slit'); await refused(p, () => p.selectOption('#selSlit', '0.05'), 'a screen that is too near'); await p.selectOption('#selFar', '2'); }
+  },
   heat: {
     warm: async p => { await refused(p, async () => { await p.selectOption('#selWater', '300'); await p.selectOption('#selLid', 'on'); }, 'no waiting'); await run(p, solved(p)); },
     metal: async (p, tested) => { await run(p, tested); return read(p, 0); },

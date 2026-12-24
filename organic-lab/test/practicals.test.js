@@ -81,6 +81,21 @@ test('the elements are proved one by one, not by knowing the list of compounds',
   const y = begin('elements', { P: 'bromoacetanilide', Q: 'iodoform' }); note(y, { sample: 'P', test: 'silver' }, 'solid.yellow'); assert.ok(y.rows[0].ok && !proved(y).Px); note(y, { sample: 'P', test: 'ammonia' }); assert.ok(proved(y).Px);
 });
 
+test('soap: a longer run with water that leaves oil proves as much, and a thick lather shows that no oil is left', () => {
+  const x = begin('soap', { need: 20 }), at = (w, min, look) => note(x, { with: w, min, look });
+  at('naoh', 20, 'drop'); at('water', 10, 'drop'); assert.ok(!proved(x).alkali); at('water', 30, 'drop'); assert.ok(proved(x).alkali);
+  const y = begin('soap', { need: 20 }); note(y, { with: 'naoh', min: 10, look: 'shake' }); assert.ok(!proved(y).time); note(y, { with: 'naoh', min: 20, look: 'shake' }); assert.ok(proved(y).time);
+});
+
+test('hexane burns with little smoke, and the smoke tells it from hexene', () => {
+  const x = begin('family', { A: 'hexane', B: 'hexene', C: 'ethanol', D: 'ethanoicAcid' }); note(x, { sample: 'A', test: 'burn' }, 'flame.yellow'); note(x, { sample: 'B', test: 'burn' }, 'flame.little'); assert.deepStrictEqual(x.rows.map(r => r.ok), [true, false]);
+  const y = begin('family', x.h); note(y, { sample: 'A', test: 'burn' }, 'flame.little'); assert.ok(proved(y).A); note(y, { sample: 'B', test: 'burn' }, 'flame.yellow'); assert.ok(proved(y).B);
+});
+
+test('the yield: moles of aniline that are rounded to two digits still count', () => {
+  for (let i = 1; i < 500; i++) { const h = P.dye.make(seeded(i * 7919)), x = begin('dye', h), n = Number((h.m / 93).toFixed(3)); x.answers.yield = (K.dry({ m: h.m, y: h.y, temp: 3, naph: 'naoh' }) / (n * 248) * 100).toFixed(0); assert.ok(E.mark(x).find(m => m.id === 'yield').right, JSON.stringify(h)); }
+});
+
 test('the yield: a close answer counts, and each slip gets its own advice', () => {
   const h = { m: 2, y: 80 }, x = begin('dye', h), of = v => { x.answers.yield = v; return E.mark(x).find(m => m.id === 'yield').right; };
   for (const v of ['80', '80.1', '81.4', '78.6', '80 %', '80,0', ' 80']) assert.ok(of(v), v); for (const v of ['76', '84', '0.8', '', 'eighty', '-80']) assert.ok(!of(v), v);

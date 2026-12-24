@@ -51,7 +51,7 @@
       kind: 'dye', right: 0, cfg: 1, need: 4, says: ['dye.much', 'dye.little', 'dye.tar', 'dye.none'],
       make: rnd => ({ m: Math.round(16 + rnd() * 8) / 10, y: Math.round(70 + rnd() * 18) }), fields: () => [['temp', K.TEMPS], ['naph', ['naoh', 'water']], ['look', ['see', 'damp', 'dry']]],
       bench: (h, w) => ({ kind: 'dye', temp: w.temp, naph: w.naph, look: w.look, m: h.m, y: h.y }),
-      ask: h => [['temp', K.TEMPS.map(String), '3'], ['naph', ['naoh', 'water'], 'naoh'], ['yield', null, K.percent(h), 1.5]]
+      ask: h => [['temp', K.TEMPS.map(String), '3'], ['naph', ['naoh', 'water'], 'naoh'], ['yield', null, K.percent(h), 2.6]]   // 2.6: so far off is a student who rounds the moles of aniline to two digits
     }
   };
   const weighs = b => b.kind === 'dye' && b.look !== 'see';
@@ -94,9 +94,9 @@
       if (p.tube) { proved = left[q].size === 1; if (!proved) help = advice(id, h, good, q); }
       else if (id === 'soap') {
         const n = h.need, before = K.TIMES[K.TIMES.indexOf(n) - 1];
-        // Without the alkali there is still oil, with it there is none after the same time
-        if (q === 'alkali') { proved = K.TIMES.some(m => saw({ with: 'water', min: m }, [...OILY, 'lather.none']) && saw({ with: 'naoh', min: m }, SOAPY)); help = { k: 'help.alkali', n }; }
-        if (q === 'time') { proved = saw({ with: 'naoh', min: n }, ['drop.clear']) && saw({ with: 'naoh', min: before }, OILY); help = { k: 'help.time', a: before, b: n }; }
+        // Without the alkali there is still oil, with it there is none after the same time or sooner
+        if (q === 'alkali') { proved = K.TIMES.some(a => saw({ with: 'water', min: a }, [...OILY, 'lather.none']) && K.TIMES.some(b => b <= a && saw({ with: 'naoh', min: b }, SOAPY))); help = { k: 'help.alkali', n }; }
+        if (q === 'time') { proved = saw({ with: 'naoh', min: n }, SOAPY) && saw({ with: 'naoh', min: before }, [...OILY, 'lather.little']); help = { k: 'help.time', a: before, b: n }; }
         if (q === 'salt') { proved = K.TIMES.some(m => m >= n && saw({ with: 'naoh', min: m, look: 'salt' }, ['salt.solid']) && saw({ with: 'naoh', min: m }, SOAPY)) && saw({}, ['lather.much']); help = { k: 'help.salt', n }; }
       } else {
         if (q === 'temp') { proved = ['see', 'damp', 'dry'].some(look => K.TEMPS.every(temp => saw({ temp, naph: 'naoh', look }))); help = { k: 'help.temp' }; }

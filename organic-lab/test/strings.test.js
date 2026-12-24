@@ -13,7 +13,7 @@ const used = new Set([...src('shell.html').matchAll(/data-i18n(?:-label)?="([^"]
 const add = (...k) => k.forEach(x => used.add(x)), list = (pre, a) => a.forEach(x => add(pre + x));
 for (const [, k] of app.matchAll(/'((?:toast|fb|btn|hint|need|chk|did|col|help|lbl|why|ans)(?:[A-Z]\w*|\.\w+))'/g)) add(k);
 for (const [, k] of rules.matchAll(/'((?:help|slip)\.\w+)'/g)) add(k);
-add('pick', 'noRows', 'appTitle', 'o.none', 'o.mass', 'noSmell', 'hint.tube', 'hint.soap', 'hint.dye'); list('go.', ['test', 'boil', 'dye']); list('f.', ['sample', 'test', 'with', 'min', 'look', 'temp', 'naph']);
+add('why.burn.alkane', 'why.burn.alkene', 'pick', 'noRows', 'appTitle', 'o.none', 'o.mass', 'noSmell', 'hint.tube', 'hint.soap', 'hint.dye'); list('go.', ['test', 'boil', 'dye']); list('f.', ['sample', 'test', 'with', 'min', 'look', 'temp', 'naph']);
 for (const kind in K.KINDS) { list('x.', K.KINDS[kind].samples); list('test.', K.KINDS[kind].tests); list('why.', K.KINDS[kind].tests); }
 list('with.', ['naoh', 'water']); list('naph.', ['naoh', 'water']); list('look.', [...K.LOOKS, 'see', 'damp', 'dry']); list('fam.', K.FAMILIES); list('g.', K.GROUPS); list('hal.', ['none', 'Cl', 'Br', 'I']); list('a.', ['yes', 'no']);
 list('ask.', ['n', 's', 'x', 'alkali', 'time', 'salt', 'temp', 'naph', 'yield']); list('does.', ['makes', 'apart', 'foam']);

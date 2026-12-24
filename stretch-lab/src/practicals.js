@@ -75,6 +75,12 @@
   const start = (id, a) => { const at = (x, y) => ({ x: a.x * x, y: a.y0 + (a.y - a.y0) * y }); return PRACTICALS[id].rings === 1 ? [at(0.75, 0.1)] : [at(0.2, 0.9), at(0.8, 0.9)]; };
 
   const NEAR = 0.08;   // how far the student's line may be from the best one at the first and the last point, as a part of the height of the graph
+  // Does the student's line lie away from the points? One reading may be a slip that the student rightly passed by, so a line close to the best one through the others is close enough.
+  function away(id, rows, h, rings) {
+    const L = drawn(id, rings), a = axes(id, rows, h);
+    const far = list => { const b = best(id, list, h), xs = points(id, list, h).map(q => q.x); return !(Math.max(...[Math.min(...xs), Math.max(...xs)].map(x => Math.abs(L.c + L.m * x - b.c - b.m * x))) <= NEAR * (a.y - a.y0)); };
+    return far(rows) && !(rows.length > LEAST && rows.some(o => !far(rows.filter(q => q !== o))));
+  }
   // Is x the value v, rounded to two digits?
   const short = (x, v) => { const u = 10 ** (Math.floor(Math.log10(v)) - 1); return Math.abs(x / u - Math.round(x / u)) < 1e-9 && Math.abs(x - v) <= 0.55 * u; };
 
@@ -89,10 +95,9 @@
       if (pair) swap.push([n, ...bad]); else bad.forEach(i => wrote.push([n, i]));
     });
     const from = [drawn(id, rings), best(id, rows, h)], math = list.filter(a => !from.some(L => { const v = a.from(L, h); return v > 0 && (Math.abs(result[a.id] - v) <= 0.03 * v + 0.5 * 10 ** -a.digits || short(result[a.id], v)); })).map(a => a.id);
-    const xs = rows.map(o => p.point(o, h).x), a = axes(id, rows, h), gap = x => Math.abs(from[0].c + from[0].m * x - from[1].c - from[1].m * x) / (a.y - a.y0);
-    const away = !(Math.max(gap(Math.min(...xs)), gap(Math.max(...xs))) <= NEAR);
+    const apart = away(id, rows, h, rings);
     const round = worst > p.tol[0] && list.some(b => from.some(L => { const v = b.from(L, h); return v > 0 && short(result[b.id], v) && Math.abs(v / b.value - 1) * 100 <= p.tol[0]; }));
-    return { errors, swap, wrote, math, off: away, round, level: worst > p.tol[1] ? 'poor' : worst > p.tol[0] || swap.length || wrote.length || math.length || away ? 'fair' : 'good' };
+    return { errors, swap, wrote, math, off: apart, round, level: worst > p.tol[1] ? 'poor' : worst > p.tol[0] || swap.length || wrote.length || math.length || apart ? 'fair' : 'good' };
   }
 
   // Can the graph be opened? Null when it can, otherwise the key of what is missing
@@ -108,7 +113,7 @@
     return cfg === 'across' ? (Math.abs(read - h.a) <= 0.11 ? 'chkLeft' : 'chkOther') : cfg === 'screw' ? 'chkScrew' : 'chkScale';
   }
 
-  const api = { PRACTICALS, KINDS, GOAL, LEAST, MOVE, WIRE, SPAN, FREE, LOAD, BAR, bench, step, begin, finish, aim, reset, turn, settle, reads, choose, row, points, axes, best, drawn, start, mark, missing, unready, setupValue, check, zero, sunk };
+  const api = { PRACTICALS, KINDS, GOAL, LEAST, MOVE, WIRE, SPAN, FREE, LOAD, BAR, bench, step, begin, finish, aim, reset, turn, settle, reads, choose, row, points, axes, best, drawn, start, away, mark, missing, unready, setupValue, check, zero, sunk };
   root.StretchPracticals = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

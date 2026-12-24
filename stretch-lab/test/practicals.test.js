@@ -36,6 +36,12 @@ test('rings that nobody has moved are never good or fair', () => { for (const id
 test('a line that nobody has laid is not good, even with the answer that the points give', () => {
   for (const id of IDS) for (let n = 1; n <= 300; n++) { const { h, rows } = marked(id, n), a = P[id].answers(h)[0], rings = E.start(id, E.axes(id, rows, h)), m = E.mark(id, h, rows, rings, { [a.id]: Number(a.from(E.best(id, rows, h), h).toFixed(a.digits)) }); assert.deepStrictEqual([m.off, m.level], [true, 'fair'], id); }
 });
+test('a line that rightly passes by one wrong reading is not blamed, but the wrong reading still costs the good mark', () => {
+  for (const id of IDS) for (let n = 1; n <= 100; n++) { const { h, rows, rings } = marked(id, n); rows.forEach((o, i) => { const list = rows.slice(), last = o.r.length - 1; list[i] = { ...o, r: o.r.map((v, k) => (k === last ? Number((v * 0.8).toFixed(2)) : v)) }; const m = E.mark(id, h, list, rings, answer(id, h, rings)); assert.deepStrictEqual([m.off, m.wrote, m.level], [false, [[i, last]], 'fair'], `${id} ${i}`); }); }
+});
+test('rings that nobody has moved are seen with any readings that are enough for the graph', () => {
+  for (const id of IDS) for (let n = 1; n <= 60; n++) { const { h, rows } = marked(id, n); for (let from = 0; from < rows.length; from++) for (let to = from + E.LEAST; to <= rows.length; to++) { const some = rows.slice(from, to); assert.ok(E.away(id, some, h, E.start(id, E.axes(id, some, h))), `${id} ${JSON.stringify(h)} ${from} ${to}`); } }
+});
 test('when only the rounding costs the good mark, the feedback says so', () => {
   let seen = 0;
   for (const id of IDS) for (let n = 1; n <= 300; n++) { const { h, rows, rings, m } = marked(id, n), [[key, v]] = Object.entries(answer(id, h, rings)); assert.deepStrictEqual([m.off, m.round], [false, false], id); const q = E.mark(id, h, rows, rings, { [key]: Number(v.toPrecision(2)) }); assert.strictEqual(q.round, q.level !== 'good', id); seen += q.round; assert.strictEqual(E.mark(id, h, rows, rings, { [key]: Number(v.toPrecision(3)) }).level, 'good', id); }

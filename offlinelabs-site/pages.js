@@ -211,6 +211,7 @@ ${el('h2', 'about.body')}<ul>${['about.body1', 'about.body2', 'about.body3'].map
 ${el('h2', 'about.growth')}<ul>${['about.growth1', 'about.growth2', 'about.growth3'].map(k => el('li', k)).join('')}</ul>
 ${el('h2', 'about.quadrat')}<ul>${['about.quadrat1', 'about.quadrat2', 'about.quadrat3'].map(k => el('li', k)).join('')}</ul>
 ${el('h2', 'about.pendulum')}<ul>${['about.pendulum1', 'about.pendulum2', 'about.pendulum3'].map(k => el('li', k)).join('')}</ul>
+${el('h2', 'about.callipers')}<ul>${['about.callipers1', 'about.callipers2', 'about.callipers3'].map(k => el('li', k)).join('')}</ul>
 ${el('h2', 'about.sound')}<ul>${['about.sound1', 'about.sound2', 'about.sound3'].map(k => el('li', k)).join('')}</ul>
 ${el('h2', 'about.fluids')}<ul>${['about.fluids1', 'about.fluids2', 'about.fluids3'].map(k => el('li', k)).join('')}</ul>
 ${el('h2', 'about.forces')}<ul>${['about.forces1', 'about.forces2', 'about.forces3'].map(k => el('li', k)).join('')}</ul>

@@ -270,6 +270,16 @@ const icon = (r, s) => fs.readFileSync(path.join(__dirname, 'icon.svg'), 'utf8')
     await f.waitForTimeout(300);
     await f.locator('.bench-wrapper').screenshot({ path: path.join(src, 'img', 'fluids.jpg'), type: 'jpeg', quality: 78 });
   }
+  // Density: a measuring cylinder with 65 mL of cooking oil on the balance
+  {
+    const q = await b.newPage({ viewport: { width: 1290, height: 1000 }, deviceScaleFactor: 1.5 });
+    await q.goto(pathToFileURL(path.join(root, 'density-lab', 'dist', 'density-lab.html')).href + '#try-liquid');
+    await q.addStyleTag({ content: '.topbar,.toast{visibility:hidden}' });
+    await q.selectOption('#selMat', 'oil');
+    await q.locator('#in-V').evaluate(e => { e.value = 65; e.dispatchEvent(new Event('input')); });
+    await q.waitForTimeout(300);
+    await q.locator('.bench-wrapper').screenshot({ path: path.join(src, 'img', 'density.jpg'), type: 'jpeg', quality: 78 });
+  }
   // Stretching and bending: a metre rule on two knife edges, with a load in the middle
   {
     const q = await b.newPage({ viewport: { width: 1290, height: 1000 }, deviceScaleFactor: 1.5 });

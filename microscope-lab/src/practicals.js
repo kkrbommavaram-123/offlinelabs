@@ -92,17 +92,19 @@
      The line at 50% may be 20% off, as far as a fair answer. If the curve never crosses 50%, it is compared with the true value.
      The answer that the line gives must also be at least "fair", beside the best line's answer or the true one.
      A line within 2% of that height is always close enough (FINE): a finger on a small phone hardly lays it better.
-     One reading may be a slip that the student rightly passed by, so a line close to the best one through the others is close enough.
+     One reading may be a slip that the student rightly passed by, so a line close to the best one through the others is close enough. Its answer still counts beside the true one
+     or the one through all the readings: no point is left out to make a wrong line right.
      The bars show all fields together, so there no field can be passed by. */
   const FINE = 0.02, CLOSE = 0.08, LEAST = 3;
   const barsOff = (want, bars) => want.map((y, i) => i).filter(i => !(Math.abs(bars[i] - want[i]) <= 4));   // which bars, in points
   function away(id, rows, h, rings, s) {
     const p = PRACTICALS[id], how = p.line(s), L = drawn(how, rings), a = p.range(points(p, rows, s), s);
+    const fit = list => best(p, s, points(p, list, s)) || best({ line: () => 'level' }, s, points(p, list, s)), whole = fit(rows);
     const off = list => {
-      const pts = points(p, list, s), b = best(p, s, pts) || best({ line: () => 'level' }, s, pts), xs = pts.map(q => q.x), ys = pts.map(q => q.y), near = CLOSE * (a.y - a.y0);
+      const pts = points(p, list, s), b = fit(list), xs = pts.map(q => q.x), ys = pts.map(q => q.y), near = CLOSE * (a.y - a.y0);
       if (how === 'cross') return !(Math.abs(L.x / (b.x == null ? h.sap : b.x) - 1) <= 0.2);
       if (how === 'bars') return barsOff(b.bars, L.bars).length > 0;
-      const right = how === 'level' ? [b.c] : [b.m, p.answers(h, p.stages.map((_, i) => (i === s ? rows : [])))[0].value];
+      const right = how === 'level' ? [b.c] : [whole.m, p.answers(h, p.stages.map((_, i) => (i === s ? rows : [])))[0].value];
       const far = right.every(v => !(Math.abs((how === 'level' ? L.c : L.m) / v - 1) <= 0.2));
       if (how === 'level') return far || !((L.c >= Math.min(...ys) && L.c <= Math.max(...ys)) || Math.abs(L.c - b.c) <= near);
       const gaps = [Math.min(...xs), Math.max(...xs)].map(x => Math.abs(L.c + L.m * x - b.c - b.m * x));

@@ -42,6 +42,13 @@ test('a line that rightly passes by one wrong reading is not blamed, but the wro
 test('rings that nobody has moved are seen with any readings that are enough for the graph', () => {
   for (const id of IDS) for (let n = 1; n <= 60; n++) { const { h, rows } = marked(id, n); for (let from = 0; from < rows.length; from++) for (let to = from + E.LEAST; to <= rows.length; to++) { const some = rows.slice(from, to); assert.ok(E.away(id, some, h, E.start(id, E.axes(id, some, h))), `${id} ${JSON.stringify(h)} ${from} ${to}`); } }
 });
+test('no reading may be left out to make a leaning line right, when none of them is a slip', () => {
+  let seen = 0; for (const id of IDS) for (let n = 1; n <= 300; n++) for (const [d, e] of [[0.055, -0.055], [-0.055, 0.055], [0.07, -0.07], [-0.07, 0.07], [0.078, 0], [-0.078, 0], [0, 0.078], [0, -0.078]]) {
+    const { h, rows } = marked(id, n), a = E.axes(id, rows, h), b = E.best(id, rows, h), xs = E.points(id, rows, h).map(q => q.x), x0 = Math.min(...xs), x1 = Math.max(...xs), at = (x, up) => ({ x, y: b.c + b.m * x + up * (a.y - a.y0) }), rings = P[id].rings === 1 ? [at(x1, e)] : [at(x0, d), at(x1, e)], L = E.drawn(id, rings);
+    if (P[id].answers(h).some(q => [q.value, q.from(b, h)].every(v => !(Math.abs(q.from(L, h) / v - 1) <= 1.05 * P[id].tol[1] / 100)))) { seen++; assert.ok(E.away(id, rows, h, rings), `${id} ${JSON.stringify(h)}, ${d}, ${e}`); }
+  }
+  assert.ok(seen > 500, String(seen));
+});
 test('a line that is tilted too far is not good, even with the right answer, and one that is only a little off is', () => {
   for (const id of IDS) for (let n = 1; n <= 200; n++) {
     const { h, rows } = marked(id, n), a = E.axes(id, rows, h), H = a.y - a.y0, xs = E.points(id, rows, h).map(q => q.x), B = E.best(id, rows, h), [q] = P[id].answers(h), right = { [q.id]: Number(q.value.toFixed(q.digits)) };

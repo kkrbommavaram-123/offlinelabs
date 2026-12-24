@@ -95,12 +95,13 @@
   /* Does the student's drawing lie away from the readings? A line is compared at the first and the last point, and each ring with its own right place.
      The answer that the drawing gives must also be at least "fair", beside the best drawing's answer or the true one.
      A line within 2% of that height is always close enough (FINE): a finger on a small phone hardly lays it better.
-     One reading may be a slip that the student rightly passed by, so a line close to the best one through the others is close enough. */
+     One reading may be a slip that the student rightly passed by, so a line close to the best one through the others is close enough. Its answer still counts beside the true one
+     or the one through all the readings: no point is left out to make a wrong line right. */
   function away(id, h, rows, rings) {
-    const p = PRACTICALS[id], a = p.range(rows, h), L = drawn(id, rings), apart = (q, w) => Math.hypot(q.x - w.x, q.y - w.y);
+    const p = PRACTICALS[id], a = p.range(rows, h), L = drawn(id, rings), whole = best(id, rows, h), apart = (q, w) => Math.hypot(q.x - w.x, q.y - w.y);
     const off = list => {
       const b = best(id, list, h), xs = p.point && list.map(o => p.point(o, h).x);
-      const far = p.answers(h).some(q => [q.value, q.from(b, h)].every(v => !(Math.abs(q.from(L, h) / v - 1) <= p.tol[1] / 100)));
+      const far = p.answers(h).some(q => [q.value, q.from(whole, h)].every(v => !(Math.abs(q.from(L, h) / v - 1) <= p.tol[1] / 100)));
       const gaps = p.graph === 'card' ? [apart(rings[0], b)] : p.graph === 'arms' ? rows.map((o, i) => apart(rings[i], arms(o).far)) : [Math.min(...xs), Math.max(...xs)].map(x => Math.abs(L.c + L.m * x - b.c - b.m * x));
       return !(Math.max(...gaps) <= (far ? FINE : CLOSE) * (a.y - a.y0));
     };

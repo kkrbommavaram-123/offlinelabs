@@ -95,12 +95,14 @@
   // Where the student's ring starts: so far from every possible answer that a ring nobody has moved is never marked as good. a: the axes
   const start = (id, a) => (PRACTICALS[id].graph === 'level' ? { x: a.x / 2, y: a.y0 + (a.y - a.y0) * 0.05 } : { x: a.x * 0.75, y: a.y * 0.1 });
   /* Does the student's line lie away from the readings? A line through zero may be at most 8% of the height of the graph from the best one, at the last
-     point. A level line may be as far off as a fair answer. The same rule as in the other labs. */
-  const CLOSE = 0.08, LEAST = 3;   // the fewest readings that make a graph
+     point, and the answer from it must be at least fair, beside the true one or the one from the best line. A line within 2% of the height is always close enough:
+     a finger hardly lays it better. A level line may be as far off as a fair answer. The same rule as in the other labs. */
+  const CLOSE = 0.08, FINE = 0.02, LEAST = 3;   // the fewest readings that make a graph
   function away(id, rows, h, ring) {
     const p = PRACTICALS[id], L = drawn(id, ring), b = best(id, rows, h), a = axes(id, rows, h);
     if (p.graph === 'level') return !(Math.abs(L.y / b.y - 1) <= p.tol[1] / 100);
-    return !(Math.abs(L.m - b.m) * Math.max(...points(id, rows, h).map(q => q.x)) <= CLOSE * (a.y - a.y0));
+    const far = p.answers(h).some(q => q.from && [q.value, q.from(b, h)].every(v => !(Math.abs(q.from(L, h) / v - 1) <= p.tol[1] / 100)));
+    return !(Math.abs(L.m - b.m) * Math.max(...points(id, rows, h).map(q => q.x)) <= (far ? FINE : CLOSE) * (a.y - a.y0));
   }
 
   /* The mark. result: the answers by id. wrote: the readings that are not what the scale showed, as [row, column]. blurred: the readings of an

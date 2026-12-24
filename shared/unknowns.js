@@ -117,6 +117,11 @@ const LABS = {
     frequency: { n: 64, set: [{ at: 'group', label: 'pattern.groups', list: ['A', 'B', 'C', 'D'], text: 'who.' }] },
     shade: { n: 65, set: [range('half', 'ans.half', 'klx', 36, 52, 1)] }
   } },
+  density: { dir: 'density-lab', practicals: {   // the range of physics is full, so these take numbers that were left free below 128
+    liquid: { n: 89, set: [range('rho', 'ans.rho', '', 0.79, 1.26, 0.01)] },
+    solid: { n: 113, set: [range('rho', 'ans.dens', '', 0.5, 2.9, 0.05)] },
+    bars: { n: 121, set: [range('k', 'ans.k', '', 0.5, 0.8, 0.01)] }
+  } },
   waves: { dir: 'waves-lab', practicals: {
     pulse: { n: 189, set: [range('L', 'lbl.pulse', '', 250, 400, 1)] },
     length: { n: 190, set: [range('mu', 'ans.mu', '', 0.6, 1, 0.01)] },

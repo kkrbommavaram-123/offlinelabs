@@ -40,6 +40,21 @@ test('the right answer from the readings is not good when the line was never lai
     assert.strictEqual(E.mark(id, h, rows, lineOf(id, rows, h, seeded(n)), own).off, false, `${id}: a line that was laid`);
   }
 });
+test('a line near every point is seen too when its answer is not even fair, and a line 4 pixels off is not', () => {
+  let seen = 0; for (const id of IDS) for (let n = 1; n <= 100; n++) for (const d of [0.07, -0.07, 4 / 230, -4 / 230]) {
+    const h = made(id, n), rows = work(id, h, seeded(n + 5)), a = E.axes(id, rows, h), b = E.best(id, rows, h), xs = E.points(id, rows, h).map(q => q.x), at = (x, up) => ({ x, y: b.c + b.m * x + up * (a.y - a.y0) });
+    const rings = P[id].graph === 'zero' ? [at(Math.max(...xs), d)] : [at(Math.min(...xs), -d), at(Math.max(...xs), d)], L = E.drawn(id, rings), off = E.away(id, rows, h, rings);
+    if (Math.abs(d) < 0.02) assert.ok(!off, id); else if (P[id].answers(h).some(q => !(Math.abs(q.from(L, h) / q.value - 1) <= 1.4 * P[id].tol[1] / 100))) { seen++; assert.ok(off, `${id} ${JSON.stringify(h)}`); }
+  }
+  assert.ok(seen > 100, String(seen));
+});
+test('no reading may be left out to make a leaning line right, when none of them is a slip', () => {
+  let seen = 0; for (const id of IDS) for (let n = 1; n <= 150; n++) for (const [d, e] of [[0.055, -0.055], [-0.055, 0.055], [0.07, -0.07], [-0.07, 0.07], [0.078, 0], [0, 0.078], [0, -0.078]]) {
+    const h = made(id, n), rows = work(id, h, seeded(n + 77)), a = E.axes(id, rows, h), b = E.best(id, rows, h), xs = E.points(id, rows, h).map(q => q.x), x0 = Math.min(...xs), x1 = Math.max(...xs), at = (x, up) => ({ x, y: b.c + b.m * x + up * a.y }), rings = P[id].graph === 'zero' ? [at(x1, e)] : [at(x0, d), at(x1, e)], L = E.drawn(id, rings);
+    if (P[id].answers(h).some(q => [q.value, q.from(b, h)].every(v => !(Math.abs(q.from(L, h) / v - 1) <= 1.05 * P[id].tol[1] / 100)))) { seen++; assert.ok(E.away(id, rows, h, rings), `${id} ${JSON.stringify(h)}, ${d}, ${e}`); }
+  }
+  assert.ok(seen > 500, String(seen));
+});
 test('a line that rightly passes by one wrong reading is not blamed, but the reading is named', () => {
   for (const id of IDS) for (let n = 1; n <= 100; n++) P[id].list.forEach((v, i) => {
     const { h, rows, rings } = marked(id, n), all = rows.map((o, k) => (k === i ? { ...o, r: [o.r[0] * 0.8] } : o)), m = E.mark(id, h, all, rings, answer(id, h, rings)); assert.strictEqual(m.off, false, `${id}, reading ${i + 1}`); assert.deepStrictEqual(m.wrote, [i], id); assert.notStrictEqual(m.level, 'good', id);

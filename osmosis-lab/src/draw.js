@@ -100,9 +100,9 @@
   }
   function raceBench(c, g, b) {
     const D = g.desk, x = g.a - 4, base = D - 4, on = b.n || b.busy, t = b.n ? 1 : b.q, all = K.clear(b), k = 5.6; card(c, x - 100, D - 268, 200, 266);
-    beaker(c, x, base, 160, 152, 122, 'rgba(196,226,214,.42)', () => { if (on) cubeFace(c, x - 12, base - 6 - b.side * k / 2, k, b, all * 60 * t); }); if (!on) cubeFace(c, x - 12, base - 164 - b.side * k / 2 + 4, k, b, 0);
-    box(c, x + 45, base - 196, 9, 178, 4, 'rgba(238,247,249,.95)'); c.strokeStyle = 'rgba(92,128,138,.8)'; c.lineWidth = 1.2; c.strokeRect(x + 45, base - 196, 9, 178); const h = 30 + b.temp * 2.6; box(c, x + 48, base - 20 - h, 3, h, 1, '#d1232a'); disc(c, x + 49.5, base - 18, 7, '#d1232a');
-    label(c, b.temp + ' °C', x + 49, base - 212, 70); label(c, 'HCl  ' + b.acid + ' mol/L', x, D + 24, 170); label(c, b.side + ' mm', x - 58, base - 246, 74); watch(c, g.b + (g.w > 500 ? 30 : 6), D - 92, 58, all * t);
+    beaker(c, x, base, 160, 152, 122, 'rgba(196,226,214,.42)', () => { if (on) cubeFace(c, x - 21, base - 6 - b.side * k / 2, k, b, all * 60 * t); }); if (!on) cubeFace(c, x - 21, base - 124 - b.side * k / 2, k, b, 0);
+    box(c, x + 56, base - 196, 9, 178, 4, 'rgba(238,247,249,.95)'); c.strokeStyle = 'rgba(92,128,138,.8)'; c.lineWidth = 1.2; c.strokeRect(x + 56, base - 196, 9, 178); const h = 30 + b.temp * 2.6; box(c, x + 59, base - 20 - h, 3, h, 1, '#d1232a'); disc(c, x + 60.5, base - 18, 7, '#d1232a');
+    label(c, b.temp + ' °C', x + 62, base - 212, 70); label(c, 'HCl  ' + b.acid + ' mol/L', x, D + 24, 170); label(c, b.side + ' mm', x - 58, base - 246, 74); watch(c, g.b + (g.w > 500 ? 30 : 6), D - 92, 58, all * t);
   }
 
   // ---------- dialysis tubing ----------

@@ -76,16 +76,16 @@
   const start = (id, a) => { const at = (x, y) => ({ x: a.x * x, y: a.y0 + (a.y - a.y0) * y }), n = PRACTICALS[id].rings; return n === 'bars' ? [at(0.5, 0.93), at(0.92, 0.07)] : n === 1 ? [at(0.75, 0.1)] : [at(0.2, 0.9), at(0.8, 0.9)]; };
 
   /* Does the student's line lie away from the readings? It may be at most 8% of the height of the graph from the best one, at the first and the last point. The two lines of the error bars are checked in mark(), by the bars that they miss and by the gap between them.
-     The answer that the line gives must also be at least "fair", beside the best line's answer or the true one.
+     The answer that the line gives must also be at least "fair", beside the true one or that of the best line through all the readings.
      A line within 2% of that height is always close enough (FINE): a finger on a small phone hardly lays it better.
      Without these rules, work with rings that nobody has moved would be "good" when the answer is worked out from the readings.
-     One reading may be a slip that the student rightly passed by, so a line close to the best one through the others is close enough. */
+     One reading may be a slip that the student rightly passed by, so a line close to the best one through the others is close enough, but its answer is still compared as above. */
   const FINE = 0.02, CLOSE = 0.08;
   function away(id, rows, h, rings) {
-    if (PRACTICALS[id].rings === 'bars') return false; const a = axes(id, rows), L = drawn(id, rings);
+    if (PRACTICALS[id].rings === 'bars') return false; const a = axes(id, rows), L = drawn(id, rings), whole = best(id, rows);
+    const far = PRACTICALS[id].answers(h).some((q, i) => [q.value, q.from(whole)].every(v => !(Math.abs(q.from(L) / v - 1) <= PRACTICALS[id].tol[i][1] / 100)));
     const off = list => {
       const xs = points(id, list).map(q => q.x), b = best(id, list);
-      const far = PRACTICALS[id].answers(h).some((q, i) => [q.value, q.from(b)].every(v => !(Math.abs(q.from(L) / v - 1) <= PRACTICALS[id].tol[i][1] / 100)));
       return !([Math.min(...xs), Math.max(...xs)].every(x => Math.abs(L.c + L.m * x - b.c - b.m * x) <= (far ? FINE : CLOSE) * (a.y - a.y0)));
     };
     return off(rows) && !(rows.length > LEAST && rows.some(o => !off(rows.filter(q => q !== o))));

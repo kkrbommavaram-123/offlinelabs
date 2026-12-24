@@ -133,7 +133,9 @@
     dom.selObs.replaceChildren(new Option(t('pick'), ''), new Option(t('o.none'), 'none'), ...prac().says.map(k => new Option(t('o.' + k), k))); if (scales) dom.numObs.value = e.obs; else dom.selObs.value = e.obs;
     dom.doing.textContent = didText(e.id, e.w); dom.chkNames.checked = e.told;
   }
-  function everything() { renderBench(); renderEntry(); renderExam(); }
+  // A choice that has just appeared, such as "Cool it in" after "Weigh the dry crystals", starts with its first value. Without a value the row would prove nothing.
+  function fill() { if (exam()) { const x = w(); fields().forEach(([f, v]) => { if (!v.includes(x[f])) x[f] = v[0]; }); } }
+  function everything() { fill(); renderBench(); renderEntry(); renderExam(); }
   function applyLanguage() { I18N.apply(STR, state.lang); document.title = I18N.plain(STR, state.lang, 'appTitle'); everything(); }
 
   // ---------- Practical Mode ----------
@@ -154,7 +156,7 @@
   function helpSetup() { const e = state.exam; e.setup = prac().cfg; e.checked = null; e.helped = true; renderExam(); toast(t('toastAuto')); }
   function logRow() {
     const e = state.exam, s = bench(), scales = K.unit(s), k = scales ? E.number(dom.numObs.value) : dom.selObs.value;
-    if (e.phase === 'running') { toast(t('toastWait')); return; } if (e.phase === 'ready') { toast(t('toastDo')); return; } if (scales === 'mm' && !K.seenOn(s)) { toast(t('o.pale')); return; } if (scales ? !(k >= 0) : !k) { toast(t(scales ? 'toastNumber' : 'toastSee')); return; }
+    if (e.phase === 'running') { toast(t('toastWait')); return; } if (e.phase === 'ready') { toast(t('toastDo')); return; } if (scales ? !(k >= 0) : !k) { toast(t(scales ? 'toastNumber' : 'toastSee')); return; }
     if (e.rows.some(r => E.same(r.w, own()) && (scales ? r.v === k : r.say === k))) { toast(t('toastSame')); return; }
     e.rows.push(E.row(e.id, e.h, e.w, k)); e.obs = ''; e.result = null; setLimit(); everything(); toast(t('toastRow', { n: e.rows.length }));
   }
@@ -279,7 +281,7 @@
   // Raise v when the shape of state.exam changes, so that older saved work is not opened.
   const opened = window.OfflineSave.start({
     name: 'crystals', v: 1, link: wanted, explore: !!link && link[1] === 'try', pack: () => state.exam && { exam: still(state.exam) },
-    open(work, on) { if (!P[work.exam.id]) throw new Error('unknown practical'); state.exam = work.exam; if (on) setMode('exam'); else renderExam(); },
+    open(work, on) { if (!P[work.exam.id]) throw new Error('unknown practical'); state.exam = E.current(work.exam); if (on) setMode('exam'); else renderExam(); },
     again() { newExam(state.exam.id); everything(); toast(t('toastNew')); }
   });
   if (wanted && !opened) setMode('exam', wanted);

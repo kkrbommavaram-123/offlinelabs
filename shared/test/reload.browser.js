@@ -42,6 +42,12 @@ const LOG = {
     await p.selectOption('#selObs', { index: 2 }); await p.click('#btnLog');
     assert.strictEqual(await p.evaluate(() => { window.dispatchEvent(new Event('pagehide')); return JSON.parse(history.state).work.exam.rows.length; }), 1, 'testtube: the test was not written down');
   },
+  callipers: async p => {   // the part of the callipers that fits, moved until it touches, and both scales
+    if (await p.locator('#live .words button').count()) await p.locator('#live .words button').nth(1).click();
+    const id = await p.evaluate(() => callipers.state.exam.id); if (await p.isVisible('#btnGo')) { await p.click('#btnGo'); await p.waitForFunction(() => callipers.state.set.phase === 'done'); }
+    const r = await p.evaluate(() => callipers.E.reads(callipers.state.set)); await p.fill('#in0', String(r[0])); if (r.length > 1) await p.fill('#in1', String(r[1])); await p.click('#btnLog');
+    assert.strictEqual(await p.evaluate(() => { window.dispatchEvent(new Event('pagehide')); return JSON.parse(history.state).work.exam.rows.length; }), 1, 'callipers ' + id + ': the reading was not logged');
+  },
   metals: async p => {   // one test, and what was seen
     await p.click('#btnGo'); await p.waitForFunction(() => metals.state.exam.phase === 'done', null, { timeout: 9000 });
     await p.selectOption('#selObs', { index: 2 }); await p.click('#btnLog');
@@ -56,6 +62,10 @@ const LOG = {
     await p.click('#btnGo'); await p.waitForFunction(() => !respire.state.exam.busy, null, { timeout: 9000 });
     if (await p.isVisible('#selRead')) { await p.selectOption('#selRead', { index: 1 }); await p.click('#btnLog'); } else await log(p);
     assert.strictEqual(await p.evaluate(() => { window.dispatchEvent(new Event('pagehide')); return JSON.parse(history.state).work.exam.rows.length; }), 1, 'respire: the reading was not written down');
+  },
+  traits: async p => {   // a count, a number or a sign
+    if (await p.isVisible('#selRead')) { await p.selectOption('#selRead', { index: 1 }); await p.click('#btnLog'); } else await log(p);
+    assert.strictEqual(await p.evaluate(() => { window.dispatchEvent(new Event('pagehide')); return JSON.parse(history.state).work.exam.rows.length; }), 1, 'traits: the count was not written down');
   },
   slides: async p => {   // what can be seen on the slide
     await p.selectOption('#selRead', { index: 1 }); await p.click('#btnLog');
@@ -76,6 +86,10 @@ const LOG = {
     if (await p.isVisible('#selRead')) { await p.selectOption('#selRead', { index: 1 }); await p.click('#btnLog'); } else await log(p);
     assert.strictEqual(await p.evaluate(() => { window.dispatchEvent(new Event('pagehide')); return JSON.parse(history.state).work.exam.rows.length; }), 1, 'equilibrium: the reading was not written down');
   },
+  environ: async p => {   // a number from an instrument, or what the soil does
+    if (await p.isVisible('#selRead')) { await p.selectOption('#selRead', { index: 1 }); await p.click('#btnLog'); } else await log(p);
+    assert.strictEqual(await p.evaluate(() => { window.dispatchEvent(new Event('pagehide')); return JSON.parse(history.state).work.exam.rows.length; }), 1, 'environ: the reading was not written down');
+  },
   hardwater: async p => {   // a short wait, and then a number or what was seen
     await p.click('#btnGo'); await p.waitForFunction(() => !hardwater.state.exam.busy, null, { timeout: 9000 });
     if (await p.isVisible('#selRead')) { await p.selectOption('#selRead', { index: 1 }); await p.click('#btnLog'); } else await log(p);
@@ -85,6 +99,11 @@ const LOG = {
     await p.click('#btnGo'); await p.waitForFunction(() => !electrodes.state.exam.busy, null, { timeout: 9000 });
     if (await p.isVisible('#selRead')) { await p.selectOption('#selRead', { index: 1 }); await p.click('#btnLog'); } else await log(p);
     assert.strictEqual(await p.evaluate(() => { window.dispatchEvent(new Event('pagehide')); return JSON.parse(history.state).work.exam.rows.length; }), 1, 'electrodes: the reading was not written down');
+  },
+  gases: async p => {   // a short wait, and then a number or what was seen
+    await p.click('#btnGo'); await p.waitForFunction(() => !gases.state.exam.busy, null, { timeout: 9000 });
+    if (await p.isVisible('#selRead')) { await p.selectOption('#selRead', { index: 1 }); await p.click('#btnLog'); } else await log(p);
+    assert.strictEqual(await p.evaluate(() => { window.dispatchEvent(new Event('pagehide')); return JSON.parse(history.state).work.exam.rows.length; }), 1, 'gases: the reading was not written down');
   },
   catalyst: async p => {   // a clock that is stopped, or the waiting, and then a number or what was seen
     await p.click('#btnGo'); if (await p.isEnabled('#btnGo')) { await p.waitForTimeout(300); await p.click('#btnGo'); } await p.waitForFunction(() => !catalyst.state.exam.busy, null, { timeout: 9000 });
@@ -144,6 +163,20 @@ const LOG = {
     if (await p.isVisible('#in1')) { await p.fill('#in0', '95.5'); await p.fill('#in1', '80'); await p.click('#btnLog'); } else await log(p);   // a water level under the starting one is refused
     assert.strictEqual(await p.evaluate(() => { window.dispatchEvent(new Event('pagehide')); return JSON.parse(history.state).work.exam.rows.length; }), 1, 'fluids: the reading was not logged');
   },
+  waves: async p => {   // a value is chosen, the bench is started, the wire is tuned or the watch is stopped, and the reading goes into the table
+    await p.locator('#live .bob-btn').first().click(); const id = await p.evaluate(() => waves.state.exam.id); await p.click('#btnGo');
+    if (await p.locator('#inPos, #inTurn').count()) await p.locator('#inPos, #inTurn').evaluate(e => { e.value = waves.E.due(waves.state.set); e.dispatchEvent(new Event('input')); });
+    else if (await p.isVisible('#btnWatch')) { await p.waitForTimeout(300); await p.click('#btnWatch'); } else await p.waitForFunction(() => waves.state.set.phase === 'done');
+    await p.fill('#in0', await p.evaluate(() => waves.E.reads(waves.state.set).toFixed(2))); await p.click('#btnLog');
+    if (await p.evaluate(() => waves.state.set.phase === 'go')) await p.click('#btnGo');   // switched off, so that the clock stands still
+    assert.strictEqual(await p.evaluate(() => { window.dispatchEvent(new Event('pagehide')); return JSON.parse(history.state).work.exam.rows.length; }), 1, 'waves ' + id + ': the reading was not logged');
+  },
+  stretch: async p => {   // a load is chosen, it hangs still, the bubble is brought to the middle, and all scales go into the table
+    await p.locator('#live .bob-btn').last().click(); await p.click('#btnGo'); await p.waitForFunction(() => stretch.state.set.phase === 'done');
+    if (await p.isVisible('#inScrew')) await p.locator('#inScrew').evaluate(e => { e.value = stretch.K.needs(stretch.state.set); e.dispatchEvent(new Event('input')); });
+    const all = await p.evaluate(() => stretch.E.reads(stretch.state.set).map((v, i) => v.toFixed(stretch.E.PRACTICALS[stretch.state.exam.id].digits[i]))); for (let i = 0; i < all.length; i++) await p.fill('#in' + i, all[i]); await p.click('#btnLog');
+    assert.strictEqual(await p.evaluate(() => { window.dispatchEvent(new Event('pagehide')); return JSON.parse(history.state).work.exam.rows.length; }), 1, 'stretch: the reading was not logged');
+  },
   forces: async p => {   // a value is chosen, the bench is worked until its scale can be read, and the reading goes into the table
     await p.locator('#live .bob-btn').first().click();
     const kind = await p.evaluate(() => forces.state.set.kind);
@@ -152,6 +185,41 @@ const LOG = {
     if (kind === 'beam') for (const i of await p.evaluate(() => forces.K.weigh(forces.K.inPan(forces.state.set)).flatMap((on, i) => (on ? [i] : [])))) await p.locator('#live .bobs').nth(1).locator('button').nth(i).click();
     await p.fill('#in0', await p.evaluate(() => String(forces.E.reading(forces.state.set).toFixed(1)))); await p.click('#btnLog');
     assert.strictEqual(await p.evaluate(() => { window.dispatchEvent(new Event('pagehide')); return JSON.parse(history.state).work.exam.rows.length; }), 1, 'forces: the reading was not logged');
+  },
+  motion: async p => {   // a value is chosen, the thing is let go, the watch is worked where there is one, and the reading goes into the table
+    await p.locator('#live .bob-btn').first().click(); await p.locator('#live .film .bob-btn').last().click();
+    const id = await p.evaluate(() => motion.state.exam.id), timed = await p.evaluate(id => motion.E.timed(id), id); await p.click('#btnGo');
+    if (timed) { if (id !== 'ramp') await p.click('#btnWatch'); await p.waitForTimeout(300); await p.click('#btnWatch'); } else await p.waitForFunction(() => motion.state.set.phase === 'done');
+    await p.fill('#in0', await p.evaluate(() => motion.E.reads(motion.state.set).toFixed(2))); await p.click('#btnLog');
+    assert.strictEqual(await p.evaluate(() => { window.dispatchEvent(new Event('pagehide')); return JSON.parse(history.state).work.exam.rows.length; }), 1, 'motion ' + id + ': the reading was not logged');
+  },
+  mirrors: async p => {   // a value is chosen, every image is made sharp, and both readings go into the table
+    const id = await p.evaluate(() => mirrors.state.exam.id), eyes = await p.evaluate(() => (mirrors.K.EYES[mirrors.state.set.kind] || []).length);
+    await p.locator('#live .bob-btn').first().click();
+    for (let n = 0; n < Math.max(1, eyes); n++) {
+      if (eyes) await p.locator('#live > div').nth(1).locator('.bob-btn').nth(n).click();
+      if (await p.isVisible('#inPlace')) await p.locator('#inPlace').evaluate(e => { e.value = mirrors.K.target(mirrors.state.set); e.dispatchEvent(new Event('input')); });
+      await p.fill('#in' + n, await p.evaluate(() => mirrors.K.reads(mirrors.state.set).toFixed(2)));
+    }
+    await p.click('#btnLog'); assert.strictEqual(await p.evaluate(() => { window.dispatchEvent(new Event('pagehide')); return JSON.parse(history.state).work.exam.rows.length; }), 1, 'mirrors ' + id + ': the row was not logged');
+  },
+  magnets: async p => {   // the compass is turned, a ball is brought near, a plate is pulled off or a scale is read, and a row goes into the table
+    const id = await p.evaluate(() => magnets.state.exam.id), rows = () => p.evaluate(() => { window.dispatchEvent(new Event('pagehide')); return JSON.parse(history.state).work.exam.rows.length; });
+    if (id === 'map') await p.locator('#inTurn').evaluate(e => { e.value = Math.round(magnets.K.settle(magnets.state.set)); e.dispatchEvent(new Event('input')); });
+    else await p.locator('#live .bob-btn').first().click();
+    if (await p.isVisible('#btnGo')) { await p.click('#btnGo'); if (id !== 'charge') await p.waitForFunction(() => magnets.state.set.phase === 'stopped', null, { timeout: 15000 }); }   // the slowest magnet needs 6 s
+    if (id === 'charge') await p.selectOption('#selObs', { index: 1 });
+    else if (id !== 'map') { const r = await p.evaluate(() => magnets.E.truth(magnets.state.exam.id, magnets.state.set).map(v => v.toFixed(2))); await p.fill('#in0', r[0]); if (r[1]) await p.fill('#in1', r[1]); }
+    await p.click('#btnLog'); assert.strictEqual(await rows(), 1, 'magnets: the row was not logged');
+  },
+  transfer: async p => {   // a run goes to its end, a cube is read twice, a can is cooled until it mists over, and the reading goes into the table
+    if (await p.locator('#live .bob-btn').count()) await p.locator('#live .bob-btn').first().click();
+    if (await p.isVisible('#btnGo')) {
+      await p.click('#btnGo'); if (await p.evaluate(() => transfer.state.set.kind === 'dew')) { await p.evaluate(() => { const s = transfer.state.set; s.T = transfer.K.dewOf(s); }); await p.waitForFunction(() => transfer.state.set.mist); await p.click('#btnGo'); }
+      else await p.waitForFunction(() => transfer.state.set.phase === 'stopped');
+    }
+    const r = await p.evaluate(() => transfer.E.truth(transfer.state.exam.id, transfer.state.set).map(v => v.toFixed(2))); await p.fill('#in0', r[0]); if (r[1]) await p.fill('#in1', r[1]); await p.click('#btnLog');
+    assert.strictEqual(await p.evaluate(() => { window.dispatchEvent(new Event('pagehide')); return JSON.parse(history.state).work.exam.rows.length; }), 1, 'transfer: the reading was not logged');
   },
   meters: async p => {   // a value is chosen, a hidden part is tried both ways round, and the reading goes into the table
     await p.locator('#live .bob-btn').first().click();

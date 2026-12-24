@@ -56,3 +56,18 @@ test('the answers are the ones in the books', () => each((id, h) => {
   if (id === 'size') { assert.strictEqual(a.ratio, 3); assert.ok(a.dist > 1.2 && a.dist < 3); assert.ok(a.half > 60 && a.half < 96); } if (id === 'speed') assert.strictEqual(a.times, 4);
   if (id === 'bag') assert.ok(Math.abs(a.gain - K.GAIN) < 0.1); if (id === 'strip') assert.ok(a.zero >= 0.24 && a.zero <= 0.42 && a.gain > 9 && a.gain < 20); if (id === 'stem') assert.deepStrictEqual([a.water, a.sugar], ['wood', 'bark']);
 }));
+test('a student who skipped a step hears that a test is missing, not that a reading was wrong', () => each((id, h) => {
+  if (id !== 'strip') return; const all = notes(id, h), few = all.filter(r => ![0.2, 0.3, 0.4].includes(r.w.c)), a = answers(id, h, all), own = P[id].own(h, few).zero; if (Math.abs(own - a.zero) <= 0.045) return;   // by chance the right number
+  let m = judge(id, h, few, { ...a, zero: String(Number(own.toFixed(3))) }).marks.find(k => k.id === 'zero'); assert.deepStrictEqual([m.right, m.own, m.gap, m.proved], [false, false, true, false]);
+  // With a wrong reading in the notes it is the reading that is to blame
+  const bad = all.map(r => (r.w.c === 0.2 ? E.row(id, h, r.w, r.n, r.read - 1.5) : r)), then = P[id].own(h, bad).zero; if (Math.abs(then - a.zero) <= 0.045) return; m = judge(id, h, bad, { ...a, zero: String(Number(then.toFixed(3))) }).marks.find(k => k.id === 'zero'); assert.deepStrictEqual([m.right, m.own, m.gap], [false, true, false]);
+}));
+test('working that follows from the notes is never blamed, whatever is missing or misread', () => each((id, h, rnd) => {
+  const all = notes(id, h), rows = rnd() < 0.5 ? all.filter(() => rnd() > 0.25) : all.map(r => (typeof r.read === 'number' && rnd() < 0.15 ? E.row(id, h, r.w, r.n, Number((r.read * (0.7 + 0.6 * rnd()) + 1).toFixed(Number.isInteger(r.truth) ? 0 : 1))) : r)), own = P[id].own(h, rows);
+  const a = Object.fromEntries(P[id].ask(h).map(([q, l, truth, d]) => [q, typeof l === 'string' ? String(Number((Number.isFinite(own[q]) ? own[q] : truth).toFixed(d))) : truth])), x = judge(id, h, rows, a), numbers = P[id].slips(h, rows, own).map(([, , k]) => k);
+  for (const m of x.marks) if (m.num && !m.right) { assert.ok(m.own || m.gap || m.close, id + m.id + JSON.stringify([own[m.id], m.truth])); if (rows.every(r => r.ok)) assert.ok(!m.own && m.gap === !!m.help, id + m.id); }
+  if (x.marks.some(m => m.own || m.gap) && !x.marks.some(m => m.num && !m.right && !m.own && !m.gap)) assert.deepStrictEqual(x.slips.filter(k => numbers.includes(k) || k.startsWith('how.')), [], id);
+}, 600));
+test('with every test done, nobody hears that a test is missing or that a reading was wrong', () => each((id, h, rnd) => {
+  const rows = notes(id, h), a = answers(id, h, rows), off = (rnd() - 0.5) * 4; for (const [q, l, truth, d, tol] of P[id].ask(h)) if (typeof l === 'string') { const m = judge(id, h, rows, { ...a, [q]: String(Number((Number(a[q]) + off * Math.max(tol(truth), 0.1)).toFixed(d + 1))) }).marks.find(k => k.id === q); assert.ok(!m.own && !m.gap, id + q + JSON.stringify([a[q], m.got, truth])); }
+}, 400));

@@ -58,3 +58,12 @@ test('the answers are the ones in the books', () => each((id, h) => {
   ({ tip: () => is(['sense', 'tip'], ['shady', 'shaded'], ['turn', 'allround']), down: () => is(['feel', 'tip'], ['dark', 'nobend']), zones: () => { is(['old', 'stays'], ['cells', 'stretch']); assert.ok(a.peak >= 3 && a.peak <= 5); }, crawl: () => is(['maggot', 'away'], ['name', 'taxis'], ['slow', 'slowly']),
     touch: () => { is(['fold', 'upwards'], ['work', 'water'], ['kind', 'nastic']); assert.ok(a.speed >= 20 && a.speed <= 30); }, side: () => is(['paste', 'holds'], ['before', 'auxin'], ['hedge', 'bushy']), warm: () => is(['why', 'evaporates'], ['means', 'uptake']) })[id]();
 }));
+test('working that follows from the notes is never blamed, whatever is missing or misread', () => each((id, h, rnd) => {
+  const all = notes(id, h), rows = rnd() < 0.5 ? all.filter(() => rnd() > 0.25) : all.map(r => (typeof r.read === 'number' && rnd() < 0.15 ? E.row(id, h, r.w, r.n, Number((r.read * (0.7 + 0.6 * rnd()) + 1).toFixed(Number.isInteger(r.truth) ? 0 : 1))) : r)), own = P[id].own(h, rows);
+  const a = Object.fromEntries(P[id].ask(h).map(([q, l, truth, d]) => [q, typeof l === 'string' ? String(Number((Number.isFinite(own[q]) ? own[q] : truth).toFixed(d))) : truth])), x = judge(id, h, rows, a), numbers = P[id].slips(h, rows, own).map(([, , k]) => k);
+  for (const m of x.marks) if (m.num && !m.right) { assert.ok(m.own || m.gap || m.close, id + m.id + JSON.stringify([own[m.id], m.truth])); if (rows.every(r => r.ok)) assert.ok(!m.own && m.gap === !!m.help, id + m.id); }
+  if (x.marks.some(m => m.own || m.gap) && !x.marks.some(m => m.num && !m.right && !m.own && !m.gap)) assert.deepStrictEqual(x.slips.filter(k => numbers.includes(k) || k.startsWith('how.')), [], id);
+}, 600));
+test('with every test done, nobody hears that a test is missing or that a reading was wrong', () => each((id, h, rnd) => {
+  const rows = notes(id, h), a = answers(id, h, rows), off = (rnd() - 0.5) * 4; for (const [q, l, truth, d, tol] of P[id].ask(h)) if (typeof l === 'string') { const m = judge(id, h, rows, { ...a, [q]: String(Number((Number(a[q]) + off * Math.max(tol(truth), 0.1)).toFixed(d + 1))) }).marks.find(k => k.id === q); assert.ok(!m.own && !m.gap, id + q + JSON.stringify([a[q], m.got, truth])); }
+}, 400));

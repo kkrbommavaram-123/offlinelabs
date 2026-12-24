@@ -1,6 +1,6 @@
 // Solves every Discover puzzle of every exam-level lab in a real browser, with the same buttons a child uses.
 // Checks that wrong and untested answers are refused, that a reload loses nothing, and that Explore and Practical Mode are left as they were.
-// Run: node offlinelabs-site/build.js && node shared/test/discover.browser.js [lab]      (needs Playwright with Chromium)
+// Run: node offlinelabs-site/build.js && node shared/test/discover.browser.js [lab, or a part of the labs such as 2/3]      (needs Playwright with Chromium)
 const assert = require('node:assert');
 const fs = require('fs');
 const path = require('path');
@@ -205,6 +205,21 @@ const SOLVE = {
     foam: async p => { await refused(p, () => test(p), 'water'); await p.click('#live [data-v=naoh]'); await refused(p, () => test(p), 'not long enough'); await p.click('#live [data-v="30"]'); await test(p); },
     bright: async p => { await refused(p, () => test(p), 'a warm beaker'); await p.click('#live [data-v="15"]'); await refused(p, () => test(p), 'a cool beaker'); await p.click('#live [data-v="3"]'); await test(p); }
   },
+  equilibrium: {
+    mood: async p => { await refused(p, () => tipped(p), 'ice water'); await p.click('.row-t .chip:has-text("30")'); await refused(p, () => tipped(p), 'warm water'); await p.click('.row-add .chip >> nth=1'); await tipped(p); },
+    fade: async p => { await refused(p, async () => {}, 'no drops'); await refused(p, () => tipped(p), 'water'); await p.click('.row-add .chip >> nth=0'); await refused(p, () => tipped(p), 'more iron'); await p.click('.row-add .chip >> nth=2'); await tipped(p); },
+    return: async p => { await p.click('.row-stage .chip >> nth=2'); await tipped(p); return (await p.innerText('#seen')).trim() === 'Blue' ? 1 : 0; },
+    softer: async p => { await p.click('.row-g .chip:has-text("2")'); await tipped(p); return parseFloat(/([\d.]+)\s*$/.exec(await p.innerText('#seen'))[1]); }
+  },
+  catalyst: {
+    quick: async p => {
+      const clock = async s => { await p.click('#btnGo'); await p.waitForTimeout(s * 1000); await p.click('#btnGo'); };
+      await refused(p, () => clock(1), 'a clear liquid'); await p.click('.row-v .chip:has-text("25")'); await p.click('.row-t .chip:has-text("40")'); await clock(8); await p.click('#btnPuzzle');
+    },
+    stain: async p => { await refused(p, async () => {}, 'no washing'); await refused(p, () => mixed(p), 'soap in cold water'); await p.click('.row-soap .chip >> nth=0'); await refused(p, () => mixed(p), 'enzymes in cold water'); await p.click('.row-t .chip:has-text("80")'); await refused(p, () => mixed(p), 'enzymes in hot water'); await p.click('.row-t .chip:has-text("50")'); await mixed(p); },
+    speedy: async p => { await mixed(p); return parseFloat(/([\d.]+)\s*cm³/.exec(await p.innerText('#seen'))[1]); },
+    cooked: async p => { await mixed(p); return parseFloat(/([\d.]+)\s*mm/.exec(await p.innerText('#seen'))[1]); }
+  },
   crystals: {
     snow: async p => { await refused(p, async () => {}, 'nothing mixed'); await refused(p, () => grow(p), 'sodium nitrate'); await p.click('#live [data-v=chloride]'); await refused(p, () => grow(p), 'sodium chloride'); await p.click('#live [data-v=sulfate]'); await grow(p); },
     black: async p => { await refused(p, async () => {}, 'nothing stirred'); await refused(p, () => grow(p), 'too little powder'); await p.click('#live [data-v="4"]'); await grow(p); },
@@ -229,6 +244,8 @@ const SOLVE = {
 async function weigh(p, times = 1) { for (let i = 0; i < times; i++) { await p.click('#btnGo'); await p.waitForFunction(() => !weigh.state.free.busy, null, { timeout: 9000 }); } }
 async function soak(p) { await p.click('#btnGo'); await p.waitForFunction(() => !osmosis.state.free.busy, null, { timeout: 9000 }); await p.waitForTimeout(400); }
 async function live(p) { await p.click('#btnGo'); await p.waitForFunction(() => !respire.state.free.busy, null, { timeout: 9000 }); await p.waitForTimeout(400); }
+async function tipped(p) { await p.click('#btnGo'); await p.waitForFunction(() => !equilibrium.state.free.busy, null, { timeout: 9000 }); await p.waitForTimeout(300); }
+async function mixed(p) { await p.click('#btnGo'); await p.waitForFunction(() => !catalyst.state.free.busy, null, { timeout: 9000 }); await p.waitForTimeout(400); }
 async function react(p) { await p.click('#btnGo'); await p.waitForFunction(() => metals.state.free.phase === 'done', null, { timeout: 9000 }); }
 async function test(p) { await p.click('#btnGo'); await p.waitForFunction(() => organic.state.free.phase === 'done', null, { timeout: 9000 }); }
 async function grow(p) { await p.click('#btnGo'); await p.waitForFunction(() => crystals.state.free.phase === 'done', null, { timeout: 9000 }); }
@@ -243,10 +260,12 @@ const look = p => p.evaluate(() => { const s = q => [...document.querySelectorAl
 const still = b => JSON.stringify(b, (k, v) => (['th', 'om', 't', 'time', 'from', 'sum', 'start', 'f'].includes(k) && typeof v !== 'string' ? undefined : v));   // without what goes on moving
 
 (async () => {
-  const browser = await chromium.launch(), only = process.argv[2];
+  const browser = await chromium.launch(), only = process.argv[2], part = /^(\d+)\/(\d+)$/.exec(only);
+  // Part 2/3 is every third lab, from the second one on. GitHub runs the parts side by side (.github/workflows/test.yml).
+  const chosen = Object.keys(SOLVE).filter((id, i) => part ? i % part[2] === part[1] - 1 : !only || only === id);
+  assert.ok(chosen.length, `no lab for "${only}"`);
   let count = 0;
-  for (const id in SOLVE) {
-    if (only && only !== id) continue;
+  for (const id of chosen) {
     const url = pathToFileURL(path.join(site, 'public', labs[id].file)).href;
     const context = await browser.newContext({ viewport: { width: 390, height: 844 } }), errors = []; context.setDefaultTimeout(8000);
     const p = await context.newPage(); p.on('pageerror', e => errors.push(e.message));

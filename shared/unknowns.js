@@ -209,6 +209,22 @@ const LABS = {
     pair: { n: 148, set: [range('a', 'Na₂CO₃', 'mol/L', 0.02, 0.04, 0.001), range('b', 'NaHCO₃', 'mol/L', 0.02, 0.04, 0.001)] },
     iodine: { n: 149, set: [range('c', 'I₂', 'mol/L', 0.04, 0.06, 0.0005)] },
     iron: { n: 150, set: [range('pc', 'ans.left', '%', 75, 96, 0.5)] }
+  } },
+  catalyst: { dir: 'catalyst-lab', practicals: {
+    iodide: { n: 151, set: [range('c', 'ask.iodide.c', 'mol/L', 0.03, 0.09, 0.002)] },
+    iodate: { n: 152, set: [range('want', 'read.time', '', 32, 50, 1)] },
+    powder: Object.assign({ n: 153 }, bottles('PQR', 'f.p', ['good', 'poor', 'inert'], 'type.')),
+    loss: { n: 154, set: [range('lost', 'ask.loss.lost', 'g', 0.6, 1.2, 0.01)] },
+    tissue: { n: 155, set: [{ at: 'boiled', label: 'ask.tissue.boiled', list: ['liver', 'muscle', 'potato', 'leaf'], text: 'tissue.' }] },
+    discs: { n: 156, set: [{ at: 'x', label: 'ask.discs.x', list: [3, 5, 7, 9, 11], say: (w, v) => w.count.replace('{n}', v) }] },
+    wash: { n: 157, set: [{ at: 'bio', label: 'f.box', list: ['A', 'B'], say: (w, v) => w.box.replace('{u}', v) }, range('best', 'ask.wash.best', '°C', 40, 60, 10)] }
+  } },
+  equilibrium: { dir: 'equilibrium-lab', practicals: {
+    iron: Object.assign({ n: 158 }, bottles('ABCD', 'f.add', ['iron', 'thio', 'alkali', 'water'], 'type.')),
+    cobalt: { n: 159, set: [{ at: 'acid', label: 'ask.cobalt.acid', list: ['A', 'B'], say: (w, v) => w.bottle.replace('{u}', v) }, range('x', 'ask.cobalt.x', '°C', 14, 44, 1)] },
+    common: Object.assign({ n: 160 }, bottles('PQR', 'f.solid', ['ethanoate', 'ammonium', 'salt'], 'type.')),
+    ester: { n: 161, set: [range('k', 'ask.ester.k', '', 2.4, 5, 0.1)] },
+    reverse: { n: 162, set: [] }
   } }
 };
 // What one lab needs to open a code: the same list without the words for the teacher

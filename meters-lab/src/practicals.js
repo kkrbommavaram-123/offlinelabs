@@ -109,8 +109,9 @@
   /* Does the student's line L lie away from the readings? It may be at most 8% of the height of the graph from the best one, at the first and the last point.
      The answer that the line gives must also be at least "fair", beside the best line's answer or the true one. The bridge takes its answers from the table,
      so there the slope counts, which is 1.
+     A line within 2% of that height is always close enough (FINE): a finger on a small phone hardly lays it better.
      One reading may be a slip that the student rightly passed by, so a line close to the best one through the others is close enough. */
-  const CLOSE = 0.08, LEAST = 3;
+  const FINE = 0.02, CLOSE = 0.08, LEAST = 3;
   function apart(id, rows, h, L) {
     const p = PRACTICALS[id]; if (!L) return false;
     const a = p.range(rows, h), asked = id === 'bridge' ? [{ value: 1, from: l => l.m }] : p.answers(h).filter(q => !q.table);
@@ -118,7 +119,7 @@
       const pts = points(id, list, h), b = bestLine(id, pts), xs = pts.map(q => q.x);
       const far = asked.some(q => [q.value, q.from(b, h, list)].every(v => !(Math.abs(q.from(L, h, list) / v - 1) <= p.tol[1] / 100)));
       const gaps = [Math.min(...xs), Math.max(...xs)].map(x => Math.abs(L.c + L.m * x - b.c - b.m * x));
-      return far || !(Math.max(...gaps) <= CLOSE * (a.y - a.y0));
+      return !(Math.max(...gaps) <= (far ? FINE : CLOSE) * (a.y - a.y0));
     };
     return off(rows) && !(rows.length > LEAST && rows.some(o => !off(rows.filter(q => q !== o))));
   }

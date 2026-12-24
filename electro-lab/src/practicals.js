@@ -75,17 +75,18 @@
   /* Does the student's line lie away from the readings? A sloping line may be at most 8% of the height of the graph from the best one, at the first and
      the last point. The ring at the jump may be as far off as a fair answer, and so may the height of each ring on the curve.
      The answer that the line gives must also be at least "fair", beside the best line's answer or the true one.
+     A line within 2% of that height is always close enough (FINE): a finger on a small phone hardly lays it better.
      One reading may be a slip that the student rightly passed by, so a line close to the best one through the others is close enough. */
-  const CLOSE = 0.08;
+  const FINE = 0.02, CLOSE = 0.08;
   function away(id, rows, h, rings) {
     const p = PRACTICALS[id], L = drawn(id, rings), a = p.range(rows, h);
     const off = list => {
       const pts = list.map(o => p.point(o, h)), b = bestLine(id, pts, h), xs = pts.map(q => q.x);
       if (p.line === 'curve') return ['y1', 'y2'].some(k => !(Math.abs(L[k] / b[k] - 1) <= p.tol[1] / 100));
       const far = p.answers(h).some(q => [q.value, q.from(b, h)].every(v => !(Math.abs(q.from(L, h) / v - 1) <= (q.tol || p.tol)[1] / 100)));
-      if (far || p.line === 'step') return far;
+      if (p.line === 'step') return far;
       const gaps = [Math.min(...xs), Math.max(...xs)].map(x => Math.abs(L.c + L.m * x - b.c - b.m * x));
-      return !(Math.max(...gaps) <= CLOSE * (a.y - a.y0));
+      return !(Math.max(...gaps) <= (far ? FINE : CLOSE) * (a.y - a.y0));
     };
     return off(rows) && !(rows.length > LEAST && rows.some(o => !off(rows.filter(q => q !== o))));
   }

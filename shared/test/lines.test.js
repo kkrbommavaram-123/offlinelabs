@@ -101,6 +101,15 @@ for (const lab in OLDER) {
   });
 }
 
+test('speed of sound: the points lie close together, so a line that is only 3 pixels off at both ends is not blamed, and one 7% off is', () => {
+  const E = use('sound'), h = E.PRACTICALS.speed.make(seeded(7919)), [rows] = readings.sound('speed', h, () => 0), pts = E.points('speed', rows), b = use('sound', 'kernel').fit(pts), a = E.PRACTICALS.speed.range(pts), xs = pts.map(q => q.x);
+  const at = d => [[Math.min(...xs), d], [Math.max(...xs), -d]].map(([x, up]) => ({ x, y: b.m * x + b.c + up * (a.y - a.y0) }));
+  assert.deepStrictEqual([0.013, -0.013, 0.07, -0.07].map(d => E.away('speed', rows, h, at(d))), [false, false, true, true]);
+});
+test('mitosis: the bars show all fields together, so a bar that is 5 points off is seen however many fields were counted', () => {
+  const E = use('microscope'), p = E.PRACTICALS.mitosis, counts = [[40, 3, 1, 1, 1], [30, 6, 1, 1, 0], [44, 2, 2, 0, 1], [25, 5, 2, 1, 1], [38, 3, 0, 1, 2]].map(r => ({ r, truth: r, states: r.flatMap((n, i) => Array(n).fill(i)) }));
+  for (const n of [3, 4, 5]) { const rows = counts.slice(0, n), { bars } = E.best(p, 0, E.points(p, rows, 0)), set = d => bars.map((y, i) => ({ x: i + 1, y: i ? y : y + d })); for (const d of [5, -5]) assert.ok(E.away('mitosis', rows, {}, set(d), 0), n + ' fields'); assert.ok(!E.away('mitosis', rows, {}, set(3), 0)); }
+});
 test('the tilted lines of the older labs were really tried', () => assert.ok(tried > 300, String(tried)));
 
 const redox = use('redox');

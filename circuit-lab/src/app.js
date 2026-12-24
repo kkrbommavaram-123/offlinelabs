@@ -887,7 +887,7 @@
       if (e.id === 'diode') pts = pts.filter(q => q.y >= 8);
       const f = K.fit(pts);
       const flat = e.id === 'diode' && !(lines[s].m > 0 && f && f.m > 0);   // a level line never meets the voltage axis
-      if (f && pts.length > 2 && !flat) N.push(e.id === 'diode' ? t('fbKnee', { a: ltr((-lines[s].c / lines[s].m).toFixed(2).replace('-', '−')), b: (-f.c / f.m).toFixed(2) }) : t('fbLine', { s: t('stage.' + e.id + '.' + p.stages[s]), a: ltr(lines[s].m.toFixed(2).replace('-', '−')), b: f.m.toFixed(2) }));
+      if (f && pts.length > 2 && !flat) N.push(e.id === 'diode' ? t('fbKnee', { a: (-lines[s].c / lines[s].m).toFixed(2).replace('-', '−'), b: (-f.c / f.m).toFixed(2) }) : t('fbLine', { s: t('stage.' + e.id + '.' + p.stages[s]), a: ltr(lines[s].m.toFixed(2).replace('-', '−')), b: f.m.toFixed(2) }));
     });
     off.forEach((x, s) => { if (x) N.push((off.length > 1 ? t('stage.' + e.id + '.' + p.stages[s]) + ': ' : '') + t('fbLineOff')); });
     out.off = off.some(Boolean);

@@ -84,15 +84,16 @@
 
   /* Does the student's drawing lie away from the readings? A line may be at most 8% of the height of the graph from the best one, at the first and the last point.
      The answer that the drawing gives must also be at least "fair", beside the best drawing's answer or the true one. For the ring on the curve that is all.
+     A line within 2% of that height is always close enough (FINE): a finger on a small phone hardly lays it better.
      One reading may be a slip that the student rightly passed by, so a line close to the best one through the others is close enough. */
-  const CLOSE = 0.08;
+  const FINE = 0.02, CLOSE = 0.08;
   function away(id, h, rows, rings) {
     const p = PRACTICALS[id], a = p.range(rows, h), L = drawn(id, rings);
     const off = list => {
       const b = best(id, list, h), far = p.answers(h).some(q => [q.value, q.from(b, h, rows)].every(v => !(Math.abs(q.from(L, h, rows) / v - 1) <= p.tol[1] / 100)));
-      if (far || p.graph === 'curve') return far;
+      if (p.graph === 'curve') return far;
       const xs = points(id, list, h).map(q => q.x), gaps = [Math.min(...xs), Math.max(...xs)].map(x => Math.abs((L.m - b.m) * x));
-      return !(Math.max(...gaps) <= CLOSE * (a.y - a.y0));
+      return !(Math.max(...gaps) <= (far ? FINE : CLOSE) * (a.y - a.y0));
     };
     return off(rows) && !(p.graph !== 'curve' && rows.length > LEAST && rows.some(o => !off(rows.filter(q => q !== o))));
   }

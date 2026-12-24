@@ -22,7 +22,7 @@
 - Six practicals give a straight line through zero. The dew point is a ring on the printed curve of full air.
 - The student's drawing is compared with the best one for the readings, and the arithmetic with the student's own drawing. The feedback names each value written down wrongly, and each reading of the can that was stopped too long after the mist changed (more than 0.9 °C).
 - Good and fair results: 5 and 10% for ice and steam, 8 and 16% for the dew point, 6 and 12% for the other four.
-- "Good" also needs the student's own drawing, even when the answer is worked out from the readings without it (`away` in `src/practicals.js`). A line may be at most 8% of the height of the graph from the best one, at the first and the last point, and its answer must be at least "fair". For the ring on the curve only the answer counts.
+- "Good" also needs the student's own drawing, even when the answer is worked out from the readings without it (`away` in `src/practicals.js`). A line may be at most 8% of the height of the graph from the best one, at the first and the last point, and its answer must be at least "fair". A line within 2% of that height is always close enough, because a finger on a small phone hardly lays it better. For the ring on the curve only the answer counts.
 - A result is "good" only when no reading was written down wrongly and the arithmetic follows from the student's drawing or from the best one (to 3% and the rounding). Otherwise it is "fair" at most.
 - The rings start outside every possible answer, so a ring that nobody has moved is never marked as good.
 - The room is at least 26 °C for the dew point. In a colder room, a student who divides the temperatures instead of the pressures can come out right by chance.

@@ -70,9 +70,9 @@
   }
   /* Does the student's drawing lie away from the readings? The level line belongs at the last mean, at most 6% or 0.5 off, and each bar at most 4 points from
      its height. The sloping line may be at most 8% of the height of the graph from the best one, at the first and the last point, and the answer that it gives
-     must be at least "fair", beside the best line's answer or the true one. There one reading may be a slip that the student rightly passed by, so a line
+     must be at least "fair", beside the best line's answer or the true one, unless the line is within 2% (FINE): a finger hardly lays it better. There one reading may be a slip that the student rightly passed by, so a line
      close to the best one through the others is close enough. */
-  const CLOSE = 0.08, levelOff = (y, best) => Math.abs(y - best) > Math.max(0.5, best * 0.06), barOff = (y, want) => Math.abs(y - want) > 4;
+  const FINE = 0.02, CLOSE = 0.08, levelOff = (y, best) => Math.abs(y - best) > Math.max(0.5, best * 0.06), barOff = (y, want) => Math.abs(y - want) > 4;
   function away(id, rows, h, rings) {
     const p = PRACTICALS[id], pts = points(id, rows, h), best = bestLine(id, pts);
     if (p.line === 'level') return levelOff(rings[0].y, best.c);
@@ -81,7 +81,7 @@
     const off = list => {
       const b = bestLine(id, list), xs = list.map(o => o.x), far = [q.value, q.from(b)].every(v => !(Math.abs(q.from(L) / v - 1) <= p.tol[1] / 100));
       const gaps = [Math.min(...xs), Math.max(...xs)].map(x => Math.abs(L.c + L.m * x - b.c - b.m * x));
-      return far || !(Math.max(...gaps) <= CLOSE * (a.y - a.y0));
+      return !(Math.max(...gaps) <= (far ? FINE : CLOSE) * (a.y - a.y0));
     };
     return off(pts) && !(pts.length > p.least && pts.some(o => !off(pts.filter(w => w !== o))));
   }

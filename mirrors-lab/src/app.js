@@ -80,7 +80,7 @@
       depth: () => [K.deep(s).toFixed(2) + ' cm', (K.deep(s) / s.n).toFixed(2) + ' cm'], convex: () => [far(K.behind(s)), far(K.behind(s) - s.R)], concave: () => [far(K.pushed(s))], liquid: () => ['dry', 'wet'].map(e => far(K.target(s, e))), pool: () => ['dry', 'wet'].map(e => far(K.target(s, e))),
       pair: () => { const f = K.join(s.f, s.g); return [Math.abs(f) < 1000 ? minus(f.toFixed(1)) + ' cm' : '–', minus((100 / f).toFixed(2)) + ' D']; }, slit: () => [(2 * K.spreads(s)).toFixed(1) + ' mm']
     }[s.kind]();
-    dom.readouts.querySelectorAll('output').forEach((o, n) => { const q = tie(v[n] ?? ''); if (o.textContent !== q) o.textContent = q; });
+    dom.readouts.querySelectorAll('output').forEach((o, n) => { const q = tie(v[n] == null ? '' : v[n]); if (o.textContent !== q) o.textContent = q; });
   }
 
   // ---------- controls under the bench ----------
@@ -357,7 +357,7 @@
   }
   const withUnit = (x, a) => (a.list ? named(a, x) : tie(x.toFixed(a.digits) + (a.unit === '°' ? '' : ' ') + a.unit).trim());
   function analyse() {
-    const e = state.exam, p = prac(), N = [], line = E.drawn(e.id, e.line), best = E.best(e.id, e.rows, e.h), val = (x, n) => ltr({ plane: () => x.toFixed(0) + '°', half: () => x.toFixed(0) + '°', depth: () => x.toFixed(2) + ' cm', slit: () => x.toFixed(0) + ' mm' }[e.id]?.() || x.toFixed(1) + ' cm');
+    const e = state.exam, p = prac(), N = [], line = E.drawn(e.id, e.line), best = E.best(e.id, e.rows, e.h), val = (x, n) => ltr(({ plane: () => x.toFixed(0) + '°', half: () => x.toFixed(0) + '°', depth: () => x.toFixed(2) + ' cm', slit: () => x.toFixed(0) + ' mm' }[e.id] || (() => x.toFixed(1) + ' cm'))());
     const mark = E.mark(e.id, e.h, e.rows, e.line, e.result), rows = p.answers(e.h).map((a, i) => ({ a, got: e.result[a.id], err: mark.errors[i] })), column = n => ltr(TABLE[e.id].short[n].replace(/ \(.*/, ''));
     mark.wrote.forEach(([i, n]) => N.push(t('fbWrote', { r: i + 1, a: val(e.rows[i].truth[n]), b: String(e.rows[i].r[n]) })));
     mark.blurred.forEach(([i, n]) => N.push(t('fbBlur', { r: i + 1, a: column(n) })));

@@ -84,7 +84,7 @@
       vernier: () => [...two(), minus(s.open.toFixed(2)) + u], screw: () => [...two(), minus(s.open.toFixed(2)) + u], sphere: () => [...two(), minus(s.open.toFixed(2)) + u, E.touch(s) && curved(s) ? K.radius(Math.abs(s.size), E.LEGS).toFixed(1) + ' cm' : '–'],
       squares: () => [r[0], r[1], K.tidy((r[0] + r[1]) * s.cell ** 2) + ' cm²', K.area(s.shape).toFixed(1) + ' cm²'], film: () => (s.phase === 'done' ? [K.drop(s.d).toFixed(3) + ' mm³', Math.round(K.patch(s.P) / 100) * 100 + ' mm²', K.film(s.d, s.P).toFixed(1) + ' nm'] : [K.drop(s.d).toFixed(3) + ' mm³', '–', '–'])
     }[s.kind]();
-    dom.readouts.querySelectorAll('output').forEach((o, n) => { const q = tie(list[n] ?? ''); if (o.textContent !== q) o.textContent = q; });
+    dom.readouts.querySelectorAll('output').forEach((o, n) => { const q = tie(list[n] == null ? '' : list[n]); if (o.textContent !== q) o.textContent = q; });
   }
 
   // ---------- controls under the bench ----------

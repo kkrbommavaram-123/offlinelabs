@@ -28,7 +28,7 @@
   const rtl = () => I18N.info(state.lang).dir === 'rtl', ltr = x => (rtl() && x ? '\u2066' + x + '\u2069' : x);   // a number with its unit, kept left to right inside Arabic
   const show = (e, on) => e.classList.toggle('hidden', !on), list = a => a.join(rtl() ? '، ' : ', '), low = s => s.charAt(0).toLocaleLowerCase(state.lang) + s.slice(1);
   // A formula in words. In Arabic the whole line runs from right to left, sign by sign.
-  const flow = s => (!rtl() ? s : s.replace(/[\u2066\u2069]/g, '').split(/( [=×÷−] |(?:^|(?<= ))\(|\)(?= |$))/).map((x, i) => (i % 2 ? '\u200f' + x + '\u200f' : I18N.isolate(x, state.lang))).join(''));
+  const flow = s => (!rtl() ? s : s.replace(/[\u2066\u2069]/g, '').replace(/(^| )\(/g, '$1\u0002(').split(/( [=×÷−] |\u0002\(|\)(?= |$))/).map((x, i) => (i % 2 ? '\u200f' + x.replace('\u0002', '') + '\u200f' : I18N.isolate(x, state.lang))).join(''));
   const UNIT = { mass: 'g', syringe: 'mL', cylinder: 'mL', powder: 'g' }, DIGITS = { mass: 3, syringe: 0, cylinder: 0, powder: 2 }, unit = (v, u) => ltr(v + (u ? '\u00a0' + u : ''));
   const said = (v, i) => t('say.' + i + '.' + v), typed = (v, i) => (looks(i) ? said(v, i) : unit(String(v), UNIT[i])), amount = (v, i) => (looks(i) ? said(v, i) : unit(v.toFixed(DIGITS[i]), UNIT[i]));
 

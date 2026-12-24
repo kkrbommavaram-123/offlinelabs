@@ -390,10 +390,10 @@
   // ---------- marking ----------
   function vars() {
     const { id, h, line } = state.exam;
-    return {
+    return ({
       length: () => ({ i: ltr(h.amps.toFixed(2) + ' A') }), convert: () => ({ g: ltr(h.G + ' Ω'), k: ltr(h.k + ' µA'), i: ltr((K.full(h) * 1000).toFixed(2) + ' mA'), top: ltr(h.top + ' V'), amps: ltr(h.amps + ' mA') }),
       thermo: () => ({ v: ltr(E.cupShows(h) + ' kΩ'), z: ltr(h.lead + ' Ω') }), light: () => ({ v: ltr(h.ask + ' cm') }), bridge: () => ({ m: line ? ltr(lineOf(line).m.toFixed(2)) : '' })
-    }[id]?.() || {};
+    }[id] || (() => ({})))();
   }
   function submit() {
     const e = state.exam, list = prac().answers(e.h);

@@ -28,7 +28,7 @@
     .lab-sheet .tables { display: flex; flex-wrap: wrap; gap: .5em 1.2em; }
     .lab-sheet table { flex: 1 1 14em; border-collapse: collapse; font-size: .93em; font-variant-numeric: tabular-nums; }
     .lab-sheet caption { text-align: start; font-weight: 600; }
-    .lab-sheet :is(th, td) { border: 1px solid #555; padding: .1em .4em; text-align: start; }
+    .lab-sheet th, .lab-sheet td { border: 1px solid #555; padding: .1em .4em; text-align: start; }
     .lab-sheet tr, .lab-sheet section > p { break-inside: avoid; }
     .lab-sheet td.num { unicode-bidi: isolate; }
     .lab-sheet dl { display: flex; flex-wrap: wrap; gap: .1em 2em; }

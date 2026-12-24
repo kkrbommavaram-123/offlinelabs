@@ -6,9 +6,10 @@
     .test-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px; }
     .test-who { display: flex; flex-wrap: wrap; gap: 2px 14px; font-size: 16px; overflow-wrap: anywhere; }
     #testText { height: 120px; font-size: 13px; }
-    .in-test :is(#btnNew, #btnNewUnknown) { display: none; }
+    .in-test #btnNew, .in-test #btnNewUnknown { display: none; }
     /* Handed in: nothing on the page may show the answer or change the work. */
-    .handed-in[data-mode="exam"] :is(.kept, .workspace > :not(.side-col), .side-col > :not(#panelExam), #panelExam > :not(.card-header, .card-body), #panelExam > .card-body > :not(#testBox)) { display: none !important; }
+    .handed-in[data-mode="exam"] .kept, .handed-in[data-mode="exam"] .workspace > :not(.side-col), .handed-in[data-mode="exam"] .side-col > :not(#panelExam),
+    .handed-in[data-mode="exam"] #panelExam > :not(.card-header):not(.card-body), .handed-in[data-mode="exam"] #panelExam > .card-body > :not(#testBox) { display: none !important; }
     .handed-in #testBox { padding: 0; margin: 0; border: 0; }
     .handed-in[data-mode="exam"] .workspace { grid-template-columns: minmax(0, 640px); justify-content: center; }
     .handed-in #testBox .btn { min-height: 54px; }

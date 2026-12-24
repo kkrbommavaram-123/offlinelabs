@@ -25,6 +25,7 @@ node shared/test/testmode.browser.js quadrat
 
 - **Offline and private.** No request to another server, no sign-up, no ads, no tracking. The site promises this.
 - **Small.** A built lab stays under 300,000 bytes. No dependencies.
+- **Old phones.** A lab works in a browser from 2019. No `a?.b`, `a ?? b`, `(?<=x)` or `:is()`; `shared/test/old.test.js` checks this. Newer parts of the browser go into the script in `shared/noscript.html`.
 - **Ten languages.** Every text key exists in all of them, with the same numbers and blanks. Write English first, in short, plain sentences.
 - **Teacher codes keep working.** Never change the numbers or ranges of a practical that is live (`shared/unknowns.js`).
 - **Saved work survives.** If you change the shape of `state.exam`, raise `v`.

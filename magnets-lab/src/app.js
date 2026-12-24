@@ -89,7 +89,7 @@
       pull: () => [s.N * s.I + ' A', K.pulled(s).toFixed(1) + ' N'], force: () => [Math.abs(K.push(s) * K.G).toFixed(1) + ' mN', minus(K.push(s).toFixed(2)) + ' g'], push: () => [minus((K.emf(s) + 0).toFixed(2)) + ' V', minus(K.peak(s).toFixed(2)) + ' V'],
       choke: () => [K.current(s).toFixed(2) + ' A', K.impede(s).toFixed(1) + ' Ω'], scope: () => [K.leaf(s).toFixed(0) + '°', sign(s.Q), sign(K.body(s))]
     }[s.kind]();
-    dom.readouts.querySelectorAll('output').forEach((o, n) => { const q = tie(v[n] ?? ''); if (o.textContent !== q) o.textContent = q; });
+    dom.readouts.querySelectorAll('output').forEach((o, n) => { const q = tie(v[n] == null ? '' : v[n]); if (o.textContent !== q) o.textContent = q; });
   }
 
   // ---------- controls under the bench ----------

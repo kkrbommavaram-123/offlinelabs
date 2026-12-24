@@ -11,6 +11,7 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const { execFileSync } = require('child_process');
+const older = require('./older.js');
 const { codeOf } = require('../shared/build.js');
 
 const here = __dirname;
@@ -113,6 +114,7 @@ ready.forEach(id => execFileSync(process.execPath, [labPath(id, 'build.js')], { 
 
 fs.rmSync(out, { recursive: true, force: true });
 fs.cpSync(src, out, { recursive: true });
+fs.writeFileSync(path.join(out, 'site.css'), older(fs.readFileSync(path.join(src, 'site.css'), 'utf8')));
 
 function inject(html, pairs) {
   for (const [find, repl] of pairs) {

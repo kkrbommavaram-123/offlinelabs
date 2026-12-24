@@ -207,6 +207,10 @@ const LABS = {
     cup: Object.assign({ n: 217 }, bottles('PQR', 'f.cup', ['sugar', 'water', 'boiled'], 'type.')),
     stem: Object.assign({ n: 218 }, bottles('ABC', 'f.twig', ['whole', 'ring', 'wood'], 'twig.'))
   } },
+  environ: { dir: 'environ-lab', practicals: {
+    air: { n: 254, set: [{ at: 'field', label: 'open', list: ['P', 'Q'], say: (w, v) => v }] },
+    soil: Object.assign({ n: 255 }, bottles('PQR', 'f.sample', ['sand', 'loam', 'clay'], 'type.'))
+  } },
   mixtures: { dir: 'mixtures-lab', practicals: {
     tell: Object.assign({ n: 128 }, bottles('ABCD', 'ansSample', ['salt', 'sugar', 'alum', 'starch', 'milk', 'eggWhite', 'soil', 'chalk', 'sand'], 'x.')),
     split: { n: 129, set: [] },

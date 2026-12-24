@@ -216,5 +216,7 @@
  "traits two": { "code": "8UJJGXS8", "values": 2654785714 },
  "traits family": { "code": "M4WU5LAL", "values": 1171760843 },
  "traits heights": { "code": "EZ2P5T59", "values": 3312464927 },
- "traits kinds": { "code": "KE2A96FQ", "values": 3312464927 }
+ "traits kinds": { "code": "KE2A96FQ", "values": 3312464927 },
+ "environ air": { "code": "2JMAA3UN", "values": 2818704179 },
+ "environ soil": { "code": "7L4R6ETZ", "values": 1245159578 }
 }

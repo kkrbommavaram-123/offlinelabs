@@ -179,6 +179,12 @@ const DONE = {
       const own = p.own(e.h, e.rows); e.passed = true; e.result = Object.fromEntries(p.ask(e.h).map(([q, a, truth, d]) => [q, typeof a === 'string' ? own[q].toFixed(d) : truth]));
     } };
   },
+  environ: () => {   // everything that a careful student reads at both places, or with all three soils
+    const E = use('environ-lab/src/practicals.js'), K = use('environ-lab/src/kernel.js'), { PRACTICALS: P } = E;
+    return { list: Object.keys(P), last: 3, fill: e => {
+      const p = P[e.id]; e.rows = E.setups(e.id).map(w => E.row(e.id, e.h, w, 1, K.reading(p.bench(e.h, w)))); e.passed = true; e.result = Object.fromEntries(p.ask(e.h).map(([q, a, truth, d]) => [q, typeof a === 'string' ? truth.toFixed(d) : truth]));
+    } };
+  },
   hardwater: () => {   // every reading of a careful student
     const E = use('hardwater-lab/src/practicals.js'), K = use('hardwater-lab/src/kernel.js'), { PRACTICALS: P } = E;
     return { list: Object.keys(P), last: 3, fill: e => {

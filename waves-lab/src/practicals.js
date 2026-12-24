@@ -104,18 +104,20 @@
   const drawn = (id, L) => ({ m: L[0].y / L[0].x, c: 0 });                  // the line from zero through the student's ring
   // Where the ring starts: so far from every possible answer that a line nobody has moved is never marked as good. a: the axes
   const start = (id, a) => [{ x: a.x * 0.75, y: a.y * 0.1 }];
+  const CLOSE = 0.08;   // how far the student's line may be from the best one at the last point, as a part of the height of the graph
+  function away(id, h, rows, rings) { const far = Math.max(...points(id, rows, h).map(q => q.x)); return !(Math.abs(drawn(id, rings).m - best(id, rows, h).m) * far <= CLOSE * axes(id, rows, h).y); }
 
   /* The mark. wrote: the rows with a reading that is not what the lab showed. count: rows with a wrong number of trips, claps or loops, with that number.
      late: rows where the watch was stopped at the wrong moment, or where the wire did not swing most. math: the answers that follow neither from the student's line
-     nor from the best one. A right answer is "good" only when all four lists are empty. */
+     nor from the best one. off: the student's line does not lie close to the points. A right answer is "good" only when all four lists are empty and the line lies close. */
   const LATE = 0.35, OFF = 0.012;
   function mark(id, h, rows, rings, result) {
     const p = PRACTICALS[id], list = p.answers(h), errors = list.map(a => (result[a.id] / a.value - 1) * 100), worst = Math.max(...errors.map(e => (Number.isFinite(e) ? Math.abs(e) : Infinity)));
     const watch = timed(p.setup(h).kind), pick = f => rows.map((o, i) => (f(o) ? i : -1)).filter(i => i >= 0), wrote = pick(o => Math.abs(o.r[0] - o.truth[0]) > p.read), gone = o => Math.abs(o.truth[0] - o.due);
     const miss = o => o.due != null && (watch ? Math.abs(o.real - o.want) >= 0.6 && gone(o) > 0.3 : Math.round(o.real) !== o.want);
     const count = pick(miss).map(i => [i, Math.round(rows[i].real)]), late = pick(o => o.due != null && !miss(o) && (watch ? gone(o) > LATE : Math.abs(o.real / o.want - 1) > OFF));
-    const from = [drawn(id, rings), best(id, rows, h)], math = list.filter(a => !from.some(L => { const v = a.from(L, h); return v > 0 && Math.abs(result[a.id] - v) <= 0.02 * v + 0.5 * 10 ** -a.digits; })).map(a => a.id);
-    return { errors, wrote, count, late, math, level: worst > p.tol[1] ? 'poor' : worst > p.tol[0] || wrote.length || count.length || late.length || math.length ? 'fair' : 'good' };
+    const from = [drawn(id, rings), best(id, rows, h)], math = list.filter(a => !from.some(L => { const v = a.from(L, h); return v > 0 && Math.abs(result[a.id] - v) <= 0.02 * v + 0.5 * 10 ** -a.digits; })).map(a => a.id), off = away(id, h, rows, rings);
+    return { errors, wrote, count, late, math, off, level: worst > p.tol[1] ? 'poor' : worst > p.tol[0] || wrote.length || count.length || late.length || math.length || off ? 'fair' : 'good' };
   }
 
   // Can the graph be opened? Null when it can, otherwise the key of what is missing

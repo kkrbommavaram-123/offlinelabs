@@ -60,3 +60,11 @@ test('the set-up: the scale must be read to one small line', () => { for (const 
 test('gap: every gap of the practical has a quiet direction inside the protractor', () => { for (let f = 13; f <= 17; f++) for (const a of P.gap.list) { const q = K.quiet({ a, f, h: 8 }); assert.ok(q > 10 && q < 80, `${a} cm, ${f} Hz: ${q}`); } });
 test('the bench starts with the first value of the list, so that a student who does not press it reads the right thing', () => { for (const id of IDS) { const h = made(id, 3), s = P[id].setup(h), q = P[id].setup(h); E.choose(id, q, P[id].list[0]); assert.deepStrictEqual(s, q, id); } });
 test('bounce: the angle in the question is never one that the student has measured', () => { const seen = new Set(); for (let n = 1; n <= 2000; n++) seen.add(made('bounce', n).u); assert.ok(seen.size > 25 && ![...seen].some(u => P.bounce.list.includes(u) || u < 23 || u > 57 || u % 1), [...seen].join()); });
+test('without the student\'s own line nothing is good, even when the answer comes from the readings', () => {
+  for (const id of IDS) for (let n = 1; n <= 300; n++) {
+    const h = made(id, n), rnd = seeded(n * 31 + 7), rows = work(id, h, rnd), a = E.axes(id, rows, h), top = Object.fromEntries(P[id].answers(h).map(q => [q.id, Number(q.from(E.best(id, rows, h), h).toFixed(q.digits))]));
+    const never = E.mark(id, h, rows, E.start(id, a), top); assert.ok(never.off, `${id} ${JSON.stringify(h)}: a ring that nobody has moved lies on the line`); assert.notStrictEqual(never.level, 'good', id); assert.deepStrictEqual(never.math, [], id);
+    const L = E.best(id, rows, h).m, far = Math.max(...E.points(id, rows, h).map(q => q.x)), at = k => E.mark(id, h, rows, [{ x: far, y: L * far + k * a.y }], top).off;   // the ring at the last point, a part k of the height too high or too low
+    assert.deepStrictEqual([-0.09, -0.07, 0, 0.07, 0.09].map(at), [true, false, false, false, true], id);
+  }
+});

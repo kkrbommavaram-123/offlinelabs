@@ -25,7 +25,7 @@ test('every language is complete and matches English', () => {
 
 const app = src('app.js'), rules = src('practicals.js');
 const used = [...src('shell.html').matchAll(/data-i18n(?:-label)?="([^"]+)"/g)].map(m => m[1])
-  .concat([...app.matchAll(/'((?:toast|fb|btn|out|col|prop|chk|line|need|no|plot|watch|says|tab|coin)[A-Z]\w*|rides|film)'/g)].map(m => m[1]), rules.match(/\b(?:chk|toast)[A-Z]\w+/g));
+  .concat([...app.matchAll(/'((?:toast|fb|btn|out|col|prop|chk|line|need|no|plot|watch|says|tab|coin)[A-Z]\w*|rides|film|hintFilm)'/g)].map(m => m[1]), rules.match(/\b(?:chk|toast)[A-Z]\w+/g));
 for (const id in PRACTICALS) {
   ['p.', 'aim.', 'q.', 'g.', 'calc.', 'meas.', 'fact.', 'cfg.', 'lbl.', 'plot.'].forEach(k => used.push(k + id));
   [0, 1, 2].forEach(n => used.push('q.' + id + '.' + n));

@@ -6,15 +6,22 @@
 
   /* What is on the bench. The names are explained in kernel.js.
      phase: rest, go or done;  t: time since letting go;  clock: time that has passed for the watch;  speed: how fast the film runs
+     cut: the angle where the string of the bung was let go, null while it holds
      watch: on; from: the clock when it was started; sum: what it shows after it was stopped */
   const START = {
-    ramp: { body: 'ball', slope: 2, z: 10, mark: 200 }, ticker: { a: 0.8, u: 0.2, hz: 50, gaps: 5, piece: 1 }, trolley: { M: 0.8, m: 50, f: 0.05, D: 80 }, coin: { A: 12, mu: 0.25 },
-    shot: { v: 4, ang: 30, zero: 0 }, double: { h: 8, right: 10, c: 0.01 }, drop: { L: 80, h: 6, d: 2.4 }, spring: { k: 20, load: 150, hang: 50, own: 0 }, tube: { shot: 15, rho: 1, d: 2.4 }, whirl: { bung: 20, r: 50, load: 100 }, rule: { r: 3, w: 0.6 }
+    ramp: { body: 'ball', slope: 2, z: 10, mark: 200 }, ticker: { a: 0.8, u: 0.4, hz: 50, gaps: 5, piece: 1 }, trolley: { M: 0.8, m: 60, f: 0.05, D: 80 }, coin: { A: 12, mu: 0.25 },
+    shot: { v: 4, ang: 30, zero: 0 }, double: { h: 8, right: 10, c: 0.01 }, drop: { L: 80, h: 6, d: 2.4 }, spring: { k: 20, load: 150, hang: 50, own: 0 }, tube: { shot: 15, rho: 1, d: 2.4 }, whirl: { bung: 20, r: 50, load: 100 }, rule: { r: 2.5, w: 0.6 }
   };
-  const still = () => ({ phase: 'rest', t: 0, watch: { on: false, from: 0, sum: 0 } });
+  const still = () => ({ phase: 'rest', t: 0, cut: null, watch: { on: false, from: 0, sum: 0 } });
   const bench = over => { const kind = over && over.kind || 'ramp'; return Object.assign({ kind, clock: 0, speed: 1 }, still(), START[kind], over); };
   const reset = s => Object.assign(s, still());                             // back to the start, with the watch at zero
   const watchOf = s => (s.watch.on ? s.clock - s.watch.from : s.watch.sum);
+
+  // The values that can be chosen in free work, besides the list of each practical. The values of START must be among them.
+  const CHOICES = {
+    ramp: { slope: [1, 2, 3, 4, 5] }, ticker: { a: [-0.4, 0, 0.4, 0.8, 1.2], u: [0.4, 0.6] }, trolley: { M: [0.5, 0.8, 1.2], f: [0, 0.05, 0.1, 0.3] }, coin: { mu: [0.1, 0.25, 0.5] }, shot: { v: [3, 3.5, 4, 4.5] },
+    double: { right: [5, 10, 15, 20], c: [0, 0.01, 0.03] }, drop: { L: [40, 60, 80] }, spring: { k: [10, 20, 40] }, tube: { rho: Object.values(K.LIQUIDS), d: [2.2, 2.4, 2.8] }, whirl: { bung: [10, 20, 40], r: [30, 40, 50] }, rule: {}
+  };
 
   // How many swings or turns are timed. ramp: the ball is timed up to its mark
   const TURNS = { spring: 20, tube: 10, whirl: 20, rule: 5 }, timed = kind => kind === 'ramp' || kind in TURNS;
@@ -101,19 +108,25 @@
   const best = (id, rows, h) => K[PRACTICALS[id].graph === 'zero' ? 'fitZero' : 'fit'](points(id, rows, h));
   // The line through the student's rings: one ring and zero, or two rings
   const drawn = (id, L) => (PRACTICALS[id].graph === 'zero' ? { m: L[0].y / L[0].x, c: 0 } : { m: (L[1].y - L[0].y) / (L[1].x - L[0].x), c: L[0].y - L[0].x * (L[1].y - L[0].y) / (L[1].x - L[0].x) });
+  // The places of the rings as the page prints them, with these decimals for x and y. A student may work with these numbers
+  const SHOWN = { ramp: [2, 2], ticker: [2, 2], trolley: [2, 2], shot: [2, 2], double: [1, 1], drop: [3, 2], spring: [3, 3], tube: [3, 1], whirl: [0, 2], rule: [3, 2] };
+  const printed = (id, L) => L.map(q => ({ x: Number(q.x.toFixed(SHOWN[id][0])), y: Number(q.y.toFixed(SHOWN[id][1])) }));
   // Where the rings start: so far from every possible answer that a line nobody has moved is never marked as good. a: the axes
   const start = (id, a) => (PRACTICALS[id].graph === 'zero' ? [{ x: a.x * 0.75, y: a.y * 0.1 }] : [{ x: a.x * 0.12, y: a.y * 0.8 }, { x: a.x * 0.85, y: a.y * 0.88 }]);
 
   /* The mark. result: the answers by id. wrote: the rows with a reading that is not what the lab showed. count: rows with a wrong number of swings, with that number.
-     late: rows where the watch was started or stopped at the wrong moment. math: the answers that follow neither from the student's line nor from the best one.
+     late: rows where the watch was started or stopped at the wrong moment. math: the answers that follow neither from the student's line, exact or as printed, nor from the best one.
+     by: how many seconds the watch was stopped too late on average, or null. Only for the ramp, where the watch starts by itself, so that a slow hand is not balanced.
+     Half as much is named when the answer is not good.
      A right answer is "good" only when all four lists are empty. */
-  const LATE = 0.35;
+  const LATE = 0.35, SLOW = 0.1;
   function mark(id, h, rows, rings, result) {
     const p = PRACTICALS[id], list = p.answers(h), errors = list.map(a => (result[a.id] / a.value - 1) * 100), worst = Math.max(...errors.map(e => (Number.isFinite(e) ? Math.abs(e) : Infinity)));
     const pick = f => rows.map((o, i) => (f(o) ? i : -1)).filter(i => i >= 0), wrote = pick(o => Math.abs(o.r[0] - o.truth[0]) > p.read), n = TURNS[id];
     const swings = o => o.truth[0] / o.due * n, miss = o => n && Math.abs(swings(o) - n) >= 0.6 && Math.abs(o.truth[0] - o.due) > 0.3, count = pick(miss).map(i => [i, Math.round(swings(rows[i]))]), late = pick(o => o.due && !miss(o) && Math.abs(o.truth[0] - o.due) > LATE);
-    const from = [drawn(id, rings), best(id, rows, h)], math = list.filter(a => !from.some(L => { const v = a.from(L, h); return v > 0 && Math.abs(result[a.id] - v) <= 0.02 * v + 0.5 * 10 ** -a.digits; })).map(a => a.id);
-    return { errors, wrote, count, late, math, level: worst > p.tol[1] ? 'poor' : worst > p.tol[0] || wrote.length || count.length || late.length || math.length ? 'fair' : 'good' };
+    const steady = id !== 'ramp' ? [] : late.length * 2 < rows.length ? rows.filter((o, i) => !late.includes(i)) : rows, mean = steady.length < LEAST ? 0 : steady.reduce((a, o) => a + o.truth[0] - o.due, 0) / steady.length;
+    const from = [drawn(id, rings), drawn(id, printed(id, rings)), best(id, rows, h)], math = list.filter(a => !from.some(L => { const v = a.from(L, h); return v > 0 && Math.abs(result[a.id] - v) <= 0.02 * v + 0.5 * 10 ** -a.digits; })).map(a => a.id);
+    return { errors, wrote, count, late, math, by: Math.abs(mean) > (worst > p.tol[0] ? SLOW / 2 : SLOW) ? mean : null, level: worst > p.tol[1] ? 'poor' : worst > p.tol[0] || wrote.length || count.length || late.length || math.length ? 'fair' : 'good' };
   }
 
   // Can the graph be opened? Null when it can, otherwise the key of what is missing
@@ -132,7 +145,7 @@
     return id !== 'ticker' ? 'chkScale' : Math.abs(read - (tape(h).gaps + 1) / h.hz) < 6e-4 ? 'chkDots' : 'chkTime';
   }
 
-  const api = { PRACTICALS, KINDS, LEAST, TURNS, bench, reset, watchOf, timed, due, reads, tape, row, points, axes, best, drawn, start, mark, missing, unready, setupValue, check };
+  const api = { PRACTICALS, KINDS, CHOICES, SHOWN, LEAST, TURNS, bench, reset, watchOf, timed, due, reads, tape, row, points, axes, best, drawn, printed, start, mark, missing, unready, setupValue, check };
   root.MotionPracticals = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

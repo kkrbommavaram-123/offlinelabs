@@ -23,12 +23,14 @@ g = 9.8 N/kg everywhere. The tests follow the bodies step by step under their fo
 - **spring**: T² = 4π²(m + a third of the spring) ÷ k. The line therefore does not go through zero.
 - **tube**: T² = 4π²m ÷ (ρAg), which is 4π² × depth ÷ g.
 - **whirl**: Mg = mω²r. With r along the string this stays right although the string slopes down.
-- **rule**: a rule of length L and thickness w that rolls on a pipe of radius r: T² = 4π²(L² + w²) ÷ (12g(r − w/2)). The student leaves out w², which is less than 0.03% of L².
+- **rule**: a rule of length L and thickness w that rolls on a pipe of radius r: T² = 4π²(L² + 4w²) ÷ (12g(r − w/2)). The middle of the rule is w/2 above the pipe, which adds 3w² to the L² + w² of a rule that turns about its middle. The student leaves out 4w², which is about 0.1% of L² or less.
+- **whirl**, string let go: the bung goes straight on at the speed it had. The page watches it for the time of one more turn.
 
 ## How a practical is marked
 
 - Seven practicals give a line through zero, and `ticker`, `trolley` and `spring` any straight line. The student drags one ring or two.
-- The answer is compared with the hidden value, and the arithmetic with the student's own line or with the best one (to 2% and the rounding). The feedback names each reading that was written down wrongly, each run where the swings were counted wrongly (with the number that was timed), and each run where the watch was stopped more than 0.35 s off.
+- The answer is compared with the hidden value, and the arithmetic with the student's own line or with the best one (to 2% and the rounding). The student may also work with the places of the rings as the page prints them, with fewer decimals. The feedback names each reading that was written down wrongly, each run where the swings were counted wrongly (with the number that was timed), and each run where the watch was stopped more than 0.35 s off.
+- In `ramp` the watch starts by itself, so a hand that is always late is not balanced by a late start. When the watch was stopped more than 0.1 s late or early on average (0.05 s when the answer is not good), the feedback says so, says what it does to the answer, and advises the slow film. This does not lower the mark by itself.
 - Good and fair results: 8 and 16% for `ramp`; 7 and 14% for `spring` and `tube`; 6 and 12% for `ticker`, `whirl` and `rule`; 4 and 8% for `trolley`; 3 and 6% for `shot`, `double` and `drop`. A result is "good" only when none of these mistakes was made.
 - 1,000 simulated careful students in each practical, who start and stop the watch with a scatter of 0.08 s, all got "good" in the six practicals without counting. In `spring`, `tube`, `whirl` and `rule` 0.4 to 2.5% got only "fair", never "poor", because a hand on a watch can slip.
 - One swing too few in a very fast swing (less than 0.42 s) is not always named, because it cannot be told from a hand that was 0.3 s off. The answer is still not "good".

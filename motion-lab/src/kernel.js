@@ -42,7 +42,7 @@
     spring: s => 2 * Math.PI * Math.sqrt((s.hang + s.load + s.own / 3) / 1000 / s.k),      // k in N/m; own: mass of the spring, a third of it moves with the load
     tube: s => 2 * Math.PI * Math.sqrt(sinks(s) / G),
     whirl: s => 2 * Math.PI * Math.sqrt(s.bung * s.r / (s.load * G)),                       // the pull in the string is mω²r, with r along the string
-    rule: s => 2 * Math.PI * Math.sqrt((STICK ** 2 + s.w ** 2) / 12 / (G * (s.r - s.w / 2))),   // it rolls on a pipe of radius r without slipping; w: its thickness
+    rule: s => 2 * Math.PI * Math.sqrt((STICK ** 2 + 4 * s.w ** 2) / 12 / (G * (s.r - s.w / 2))),   // it rolls on a pipe of radius r without slipping; w: its thickness
     drop: s => 2 * Math.PI * Math.sqrt(s.L / G) * (1 + wide(s) ** 2 / 16)
   };
   const period = s => PERIOD[s.kind](s);
@@ -50,7 +50,8 @@
   // When the bench comes to rest by itself. Things that swing do not.
   const END = {
     ramp: s => Math.sqrt(2 * (BOARD - s.z) / accel(s)), ticker: s => HOOK * piece(s), trolley: s => (accel(s) ? Math.sqrt(2 * (s.D + 14) / accel(s)) : 0), coin: s => (slips(s) ? off(s) + 0.35 : Math.sqrt(2 * 9 / (s.A * 100))),
-    shot: flight, double: s => { const q = legs(s); return climbs(s) > 100 ? q.t1 + (q.v - Math.sqrt(q.v ** 2 - 200 * q.b)) / q.b : q.t1 + q.t2; }, drop: s => period(s) / 2
+    shot: flight, whirl: s => (s.cut == null ? Infinity : (s.cut / 2 / Math.PI + 1) * period(s)),   // when the string is let go, the bung is watched for the time of one more turn
+    double: s => { const q = legs(s); return climbs(s) > 100 ? q.t1 + (q.v - Math.sqrt(q.v ** 2 - 200 * q.b)) / q.b : q.t1 + q.t2; }, drop: s => period(s) / 2
   };
   const end = s => (END[s.kind] ? END[s.kind](s) : Infinity);
 
@@ -64,7 +65,8 @@
     shot: (s, t) => { const v = s.v * sin(s.ang); return { x: v * t - G / 200 * t * t, v: v - G / 100 * t }; },
     double: (s, t) => { const q = legs(s); if (t <= q.t1) return { x: q.a * t * t / 200, v: q.a * t / 100 }; const r = Math.min(t, q.t1 + q.t2) - q.t1; return { x: (q.down + q.v * r - q.b * r * r / 2) / 100, v: (q.v - q.b * r) / 100 }; },
     drop: (s, t) => { const h = s.L * (1 - Math.cos(wide(s) * Math.cos(2 * Math.PI * t / period(s)))); return { x: h, v: Math.sqrt(Math.max(0, 2 * G * (s.h - h))) / 100 }; },
-    spring: (s, t) => swing(AMP.spring, period(s), t), tube: (s, t) => swing(AMP.tube, period(s), t), rule: (s, t) => swing(AMP.rule, period(s), t), whirl: (s, t) => swing(s.r, period(s), t)
+    spring: (s, t) => swing(AMP.spring, period(s), t), tube: (s, t) => swing(AMP.tube, period(s), t), rule: (s, t) => swing(AMP.rule, period(s), t),
+    whirl: (s, t) => { const T = period(s), off = s.cut == null ? t : Math.min(t, s.cut / 2 / Math.PI * T), q = swing(s.r, T, off); return { x: q.x + q.v * (t - off), v: q.v }; }   // after the string is let go: straight on at the same speed
   };
   const path = (s, t) => PATH[s.kind](s, t);
 

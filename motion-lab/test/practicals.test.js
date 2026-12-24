@@ -39,6 +39,25 @@ test('one swing too few or too many is named with its number, and is never good'
 test('a watch that was stopped late is named, and is not mistaken for a wrong count', () => {
   for (const id of [...COUNTED, 'ramp']) for (let n = 1; n <= 100; n++) { const h = made(id, n), T = id === 'ramp' ? Infinity : Math.min(...work(id, h, () => 0.5).map(o => o.due / E.TURNS[id])); if (T < 1) continue; const { m } = marked(id, n, { stop: (t, i) => t + (i === 1 ? 0.5 : 0) }); assert.deepStrictEqual([m.late, m.count], [[1], []], id); assert.notStrictEqual(m.level, 'good'); }
 });
+test('on the ramp, a hand that is a little late or early in every run is named, and a careful one is not', () => {   // the watch starts by itself, so the late stop is not balanced
+  let wrong = 0;
+  for (let n = 1; n <= 300; n++) {
+    for (const off of [0.15, 0.2, 0.25, 0.3, -0.2, -0.25]) { const { m } = marked('ramp', n, { stop: t => t + off }); assert.ok(m.level === 'good' && Math.abs(off) < 0.2 || m.by * off > 0, `${off} s: ${m.level}, but no reason`); }
+    if (marked('ramp', n).m.by) wrong++;
+  }
+  assert.ok(wrong <= 6, `a careful hand is blamed in ${wrong} of 300`);
+  const one = marked('ramp', 1, { stop: (t, i) => t + (i === 1 ? 0.9 : 0) }).m; assert.deepStrictEqual([one.late, one.by], [[1], null], 'one slip is not a slow hand');
+});
+test('right sums from the printed places of the rings are never called wrong', () => {   // also when the rings are close together, where the rounding matters most
+  for (const id of IDS) for (const gap of [0.6, 0.25, 0.15]) for (let n = 1; n <= 200; n++) {
+    const h = made(id, n), rnd = seeded(n * 31 + 7), rows = work(id, h, rnd), L = E.best(id, rows, h), a = E.axes(id, rows, h), at = x => ({ x, y: L.c + L.m * x }), x0 = a.x * (0.1 + rnd() * 0.2), rings = P[id].graph === 'zero' ? [at(a.x * gap)] : [at(x0), at(x0 + a.x * gap)];
+    assert.deepStrictEqual(E.mark(id, h, rows, rings, answer(id, h, E.printed(id, rings))).math, [], `${id}, rings ${gap} of the graph apart`);
+  }
+});
+test('every menu of the free work opens with a value that is in its list', () => {
+  for (const kind of E.KINDS) { const s = E.bench({ kind }), C = E.CHOICES[kind]; Object.keys(C).forEach(f => assert.ok(C[f].includes(s[f]), `${kind}.${f} = ${s[f]}`)); if (P[kind] && !['ramp', 'shot', 'ticker'].includes(kind)) assert.ok(P[kind].list.includes(s[P[kind].field]), `${kind}: ${s[P[kind].field]}`); }
+});
+test('back to the start ties the bung to its string again', () => { const s = E.bench({ kind: 'whirl', phase: 'go', t: 2, cut: 3 }); assert.ok(K.end(s) < Infinity); E.reset(s); assert.strictEqual(s.cut, null); assert.strictEqual(K.end(s), Infinity); });
 test('typical mistakes are never good, and the feedback names them', () => {
   const slips = {   // what is written down instead of the right reading
     ticker: r => r + 1, trolley: r => r * 10, shot: (r, v, h) => r - h.zero, double: r => r - 1, drop: r => r / 10, ramp: r => r + 1

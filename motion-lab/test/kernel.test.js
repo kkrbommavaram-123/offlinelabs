@@ -44,6 +44,9 @@ test('tube: it hangs as deep as its weight needs, and bobs under weight and upth
 test('bung: with the string sloping down, the weight still equals mω²r when r is measured along the string', () => {
   const s = { kind: 'whirl', bung: 20, r: 50, load: 100 }, w = 2 * Math.PI / K.period(s), pull = 0.1 * g, dip = Math.asin(0.02 * g / pull); near(pull * Math.cos(dip), 0.02 * w * w * 0.5 * Math.cos(dip), 1e-9, 'towards the middle'); near(pull, 0.02 * w * w * 0.5, 1e-9, 'F = mω²r'); near(K.period({ ...s, load: 400 }) * 2, K.period(s), 1e-12, 'four times the pull, twice as fast');
 });
+test('a bung whose string is let go flies straight on at the same speed', () => {
+  const s = { kind: 'whirl', bung: 20, r: 50, load: 100, cut: 4 }, T = K.period(s), t = 4 / 2 / Math.PI * T, a = K.path(s, t), b = K.path(s, t + 0.1), c = K.path(s, t + 0.2); near(a.x, 50 * Math.cos(4), 1e-9, 'where it leaves'); near(b.x - a.x, a.v * 0.1, 1e-9, 'straight on'); near(c.x - b.x, b.x - a.x, 1e-9, 'steady'); near(c.v, a.v, 1e-12, 'same speed'); assert.ok(K.end(s) > t);
+});
 test('rule on a pipe: the time agrees with a rule that rolls without slipping', () => {
   const s = { kind: 'rule', r: 3, w: 0.6 }, L = 0.5, w = 0.006, b = 0.003, r = 0.03, I = (L * L + w * w) / 12;   // per kg, about its middle
   // Height of the middle: (r + b) cos q + r q sin q. Its speed is √(b² + r²q²) × q'. The energy gives q''

@@ -98,7 +98,7 @@
     },
     whirl(c, B, s) {
       const x = 195, y = B - 150, rx = s.r * 2.5, ry = 30, w = TAU * s.t / K.period(s), at = q => [x + Math.cos(q) * rx, y + Math.sin(q) * ry], p = at(w), cut = s.cut == null ? null : at(s.cut); c.setLineDash([4, 6]); c.strokeStyle = 'rgba(107,42,120,.45)'; c.lineWidth = 1.6; c.beginPath(); c.ellipse(x, y, rx, ry, 0, 0, TAU); c.stroke(); c.setLineDash([]); const back = Math.sin(w) < 0, bung = q => { box(c, q[0] - 11, q[1] - 8, 22, 16, 4, '#8a3324'); box(c, q[0] - 11, q[1] - 8, 22, 5, 3, '#c25a3c'); };
-      if (cut) { const f = (w - s.cut), q = [cut[0] - Math.sin(s.cut) * rx * f, cut[1] + Math.cos(s.cut) * ry * f]; dash(c, [cut, [cut[0] - Math.sin(s.cut) * rx * 3, cut[1] + Math.cos(s.cut) * ry * 3]], PINK, 2); bung(q); } else { if (back) bung(p); line(c, [[x, y], p], INK, 1.6); }
+      if (cut) { const f = (w - s.cut), q = [cut[0] - Math.sin(s.cut) * rx * f, cut[1] + Math.cos(s.cut) * ry * f]; dash(c, [cut, [cut[0] - Math.sin(s.cut) * rx * 3, cut[1] + Math.cos(s.cut) * ry * 3]], PINK, 2); if (s.phase !== 'done') bung(q); } else { if (back) bung(p); line(c, [[x, y], p], INK, 1.6); }
       const low = cut ? 40 : 0; line(c, [[x, y], [x, y + 86 + low]], INK, 1.6); box(c, x - 6, y - 2, 12, 62, 4, 'rgba(120,200,215,.85)'); box(c, x - 13, y + 22, 26, 30, 9, '#a8653a'); [0, 1, 2, 3].forEach(i => line(c, [[x - 10, y + 27 + i * 7], [x + 10, y + 27 + i * 7]], '#7c4522', 1.2)); line(c, [[x - 6, y + 70 + low], [x + 6, y + 70 + low]], PINK, 3); weights(c, x, Math.min(B - 40, y + 92 + low), Math.round(s.load / 25), 34); if (!cut && !back) bung(p); return null;
     },
     rule(c, B, s) {

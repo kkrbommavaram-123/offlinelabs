@@ -52,13 +52,15 @@
   function change(f, keep) { f(state.set); if (!keep) { E.reset(state.set); paused = false; } renderControls(); renderExplore(); drawPlot(); wake(); }
   function go() {   // lets it go, or puts it back to the start
     const s = state.set; if (s.phase !== 'rest') { change(() => {}); return; }
-    s.phase = 'go'; s.t = 0; s.cut = null; paused = false; if (s.kind === 'ramp') Object.assign(s.watch, { on: true, from: s.clock, sum: 0 }); renderControls(); wake();
+    s.phase = 'go'; s.t = 0; paused = false; if (s.kind === 'ramp') Object.assign(s.watch, { on: true, from: s.clock, sum: 0 }); renderControls(); wake();
   }
   function pressWatch() {
     const s = state.set, w = s.watch; if (paused) return;
     if (w.on) stopWatch(E.watchOf(s)); else if (s.phase === 'go') Object.assign(w, { on: true, from: s.clock, sum: 0 });
     renderMotion(); wake();
   }
+  // The string of the bung is let go. From now on there are no turns to time
+  function letGo() { const s = state.set; s.cut = 2 * Math.PI * s.t / K.period(s); if (s.watch.on) Object.assign(s.watch, { on: false, sum: 0 }); renderMotion(); wake(); }
   function pause() { paused = !paused; renderMotion(); wake(); }
 
   // ---------- painting ----------
@@ -91,7 +93,7 @@
     const part = q => (100 * q).toFixed(0) + '%', list = {
       ramp: () => [a(), v(), (s.phase === 'rest' ? 0 : now.x).toFixed(2) + ' m'], ticker: () => [a(), done ? K.strip(s, s.piece).toFixed(1) + ' cm' : '–'], trolley: () => [(s.m * 0.0098).toFixed(2) + ' N', a(), v()], coin: () => [!done ? '–' : K.slips(s) ? K.carried(s).toFixed(1) + ' cm' : t('rides')],
       shot: () => (done ? [(K.range(s) / 100).toFixed(2) + ' m', ((s.v * Math.sin(s.ang * K.RAD)) ** 2 / 19.6).toFixed(2) + ' m', K.flight(s).toFixed(2) + ' s'] : ['–', '–', '–']), double: () => (done ? [Math.min(K.rises(s), 100 * Math.sin(s.right * K.RAD)).toFixed(1) + ' cm', part(K.share(s))] : ['–', '–']),
-      drop: () => [v(), part(now.x / s.h), part(1 - now.x / s.h)], spring: () => [T(), each()], tube: () => [T(), K.sinks(s).toFixed(1) + ' cm'], whirl: () => [T(), (s.load * 0.0098).toFixed(2) + ' N'], rule: () => [T(), each()]
+      drop: () => [v(), part(now.x / s.h), part(1 - now.x / s.h)], spring: () => [T(), each()], tube: () => [T(), K.sinks(s).toFixed(1) + ' cm'], whirl: () => (s.cut == null ? [T(), (s.load * 0.0098).toFixed(2) + ' N'] : ['–', '–']), rule: () => [T(), each()]
     }[s.kind]();
     dom.readouts.querySelectorAll('output').forEach((o, n) => { const q = tie(list[n] ?? ''); if (o.textContent !== q) o.textContent = q; });
   }
@@ -114,16 +116,16 @@
     if (!exam() && s.kind === 'shot') slider('inTurn', t('do.shot'), 5, 85, 1, 5, () => s.ang, v => { s.ang = v; });
     if (!exam() && s.kind === 'coin') slider('inPull', t('propPull'), 1, 20, 1, 5, () => s.A, v => { s.A = v; });
     if (open()) row('film', [[0.25, '×¼'], [1, '×1'], [2, '×2']].map(([v, name]) => choice(name, null, s.speed === v, () => change(q => { q.speed = v; }, true)))); if (open()) dom.live.lastChild.className = 'film';
-    show(dom.hint, open()); dom.hint.textContent = t('hint.' + s.kind); show(dom.real, open()); dom.real.textContent = t('real.' + s.kind);
-    show(dom.entry, exam() && state.exam.step === 2); show(dom.readouts, !exam()); show(dom.btnRecord, !exam());
+    show(dom.hint, open()); dom.hint.textContent = t('hint.' + s.kind) + (E.timed(s.kind) && (id || s.kind !== 'ramp') ? ' ' + t('hintFilm', { x: iso('×¼') }) : ''); show(dom.real, open()); dom.real.textContent = t('real.' + s.kind);
+    show(dom.entry, exam() && state.exam.step === 2); show(dom.readouts, !exam());
     if (held && document.getElementById(held)) document.getElementById(held).focus(); renderMotion();
   }
   function renderMotion() {   // the buttons that follow the motion
     const s = state.set, w = s.watch, moving = s.phase === 'go';
     show(dom.motion, open()); dom.btnGo.textContent = t(s.phase === 'rest' ? 'go.' + s.kind : 'btnBack'); dom.btnGo.classList.toggle('btn-primary', s.phase === 'rest');
-    show(dom.btnWatch, E.timed(s.kind) && (moving || w.on) && (s.kind !== 'ramp' || w.on)); dom.btnWatch.textContent = t(w.on ? 'watchStop' : 'watchStart'); dom.btnWatch.classList.toggle('stop', w.on); dom.btnWatch.disabled = paused;
+    show(dom.btnWatch, E.timed(s.kind) && s.cut == null && (moving || w.on) && (s.kind !== 'ramp' || w.on)); dom.btnWatch.textContent = t(w.on ? 'watchStop' : 'watchStart'); dom.btnWatch.classList.toggle('stop', w.on); dom.btnWatch.disabled = paused;
     show(dom.btnPause, moving && (paused || !exam() || !E.timed(s.kind))); dom.btnPause.textContent = t(paused ? 'btnGoOn' : 'btnPause');
-    show(dom.btnCut, !exam() && s.kind === 'whirl' && moving && s.cut == null);
+    show(dom.btnRecord, !exam() && s.cut == null); show(dom.btnCut, !exam() && s.kind === 'whirl' && moving && s.cut == null);
     const say = !open() ? '' : E.timed(s.kind) && !w.on && w.sum ? t('saysWatch', { a: iso(w.sum.toFixed(2) + ' s') }) : ['trolley', 'drop'].includes(s.kind) && s.phase === 'done' && E.reads(s) ? t('saysTimer', { a: iso(E.reads(s).toFixed(1) + ' ms') }) : s.kind === 'coin' && s.phase === 'done' ? t(K.falls(s) ? 'coinIn' : K.slips(s) ? 'coinFar' : 'coinRides') : '';
     show(dom.tell, !!say); if (dom.tell.textContent !== say) dom.tell.textContent = say;
   }
@@ -171,16 +173,16 @@
       list.forEach(([v, name]) => q.append(new Option(/^[\d.]/.test(name) ? ltr(name) : name, v))); q.value = now; q.onchange = () => f(q.value);
       dom.partProps.append(el('div', { className: 'field', id: id + 'Box' }, el('label', { className: 'field-label', htmlFor: id, textContent: t(key) }), q));
     };
-    const numbers = (id, key, list, unit, field) => choose(id, key, list.map(v => [v, v + (unit && ' ') + unit]), s[field], v => change(q => { q[field] = Number(v); }));
+    const numbers = (id, key, list, unit, field) => choose(id, key, list.map(v => [v, v + (/^\w/.test(unit) ? ' ' : '') + unit]), s[field], v => change(q => { q[field] = Number(v); }));
     choose('selKind', 'propKind', E.KINDS.map(v => [v, t('kind.' + v)]), s.kind, v => change(q => { Object.keys(q).forEach(k => delete q[k]); Object.assign(q, E.bench({ kind: v })); }));
-    const more = { ramp: () => { choose('selBody', 'propBody', Object.keys(K.BODIES).map(v => [v, t('body.' + v)]), s.body, v => change(q => { q.body = v; })); numbers('selSlope', 'propSlope', [1, 2, 3, 4, 5], '°', 'slope'); },
-      ticker: () => { choose('selAcc', 'propAcc', [-0.4, 0, 0.4, 0.8, 1.2].map(v => [v, minus(v) + ' m/s²']), s.a, v => change(q => { q.a = Number(v); })); numbers('selFirst', 'propFirst', [0.4, 0.6], 'm/s', 'u'); },
-      trolley: () => { numbers('selPull', 'do.trolley', P.trolley.list, 'g', 'm'); numbers('selMass', 'propMass', [0.5, 0.8, 1.2], 'kg', 'M'); numbers('selRub', 'propRub', [0, 0.05, 0.1, 0.3], 'N', 'f'); },
-      coin: () => choose('selCard', 'propCard', [[0.1, 'smooth'], [0.25, 'paper'], [0.5, 'rough']].map(([v, w]) => [v, t('card.' + w)]), s.mu, v => change(q => { q.mu = Number(v); })), shot: () => numbers('selSpeed', 'propSpeed', [3, 3.5, 4, 4.5], 'm/s', 'v'),
-      double: () => { numbers('selH', 'do.double', P.double.list, 'cm', 'h'); numbers('selRight', 'propRight', [5, 10, 15, 20], '°', 'right'); choose('selTrack', 'propTrack', [[0, 'none'], [0.01, 'smooth'], [0.03, 'soft']].map(([v, w]) => [v, t('track.' + w)]), s.c, v => change(q => { q.c = Number(v); })); },
-      drop: () => { numbers('selH', 'do.drop', P.drop.list, 'cm', 'h'); numbers('selLong', 'propThread', [40, 60, 80], 'cm', 'L'); }, spring: () => { numbers('selLoad', 'do.spring', P.spring.list, 'g', 'load'); numbers('selK', 'propK', [10, 20, 40], 'N/m', 'k'); },
-      tube: () => { numbers('selShot', 'do.tube', P.tube.list, 'g', 'shot'); choose('selLiquid', 'propLiquid', Object.keys(K.LIQUIDS).map(v => [K.LIQUIDS[v], t('liq.' + v)]), s.rho, v => change(q => { q.rho = Number(v); })); numbers('selWide', 'propWide', [2.2, 2.4, 2.8], 'cm', 'd'); },
-      whirl: () => { numbers('selLoad', 'do.whirl', P.whirl.list, 'g', 'load'); numbers('selBung', 'propBung', [10, 20, 40], 'g', 'bung'); numbers('selString', 'propString', [30, 40, 50], 'cm', 'r'); }, rule: () => numbers('selPipe', 'do.rule', P.rule.list, 'cm', 'r') };
+    const C = E.CHOICES[s.kind], more = { ramp: () => { choose('selBody', 'propBody', Object.keys(K.BODIES).map(v => [v, t('body.' + v)]), s.body, v => change(q => { q.body = v; })); numbers('selSlope', 'propSlope', C.slope, '°', 'slope'); },
+      ticker: () => { choose('selAcc', 'propAcc', C.a.map(v => [v, minus(v) + ' m/s²']), s.a, v => change(q => { q.a = Number(v); })); numbers('selFirst', 'propFirst', C.u, 'm/s', 'u'); },
+      trolley: () => { numbers('selPull', 'do.trolley', P.trolley.list, 'g', 'm'); numbers('selMass', 'propMass', C.M, 'kg', 'M'); numbers('selRub', 'propRub', C.f, 'N', 'f'); },
+      coin: () => choose('selCard', 'propCard', C.mu.map((v, i) => [v, t('card.' + ['smooth', 'paper', 'rough'][i])]), s.mu, v => change(q => { q.mu = Number(v); })), shot: () => numbers('selSpeed', 'propSpeed', C.v, 'm/s', 'v'),
+      double: () => { numbers('selH', 'do.double', P.double.list, 'cm', 'h'); numbers('selRight', 'propRight', C.right, '°', 'right'); choose('selTrack', 'propTrack', C.c.map((v, i) => [v, t('track.' + ['none', 'smooth', 'soft'][i])]), s.c, v => change(q => { q.c = Number(v); })); },
+      drop: () => { numbers('selH', 'do.drop', P.drop.list, 'cm', 'h'); numbers('selLong', 'propThread', C.L, 'cm', 'L'); }, spring: () => { numbers('selLoad', 'do.spring', P.spring.list, 'g', 'load'); numbers('selK', 'propK', C.k, 'N/m', 'k'); },
+      tube: () => { numbers('selShot', 'do.tube', P.tube.list, 'g', 'shot'); choose('selLiquid', 'propLiquid', Object.keys(K.LIQUIDS).map(v => [K.LIQUIDS[v], t('liq.' + v)]), s.rho, v => change(q => { q.rho = Number(v); })); numbers('selWide', 'propWide', C.d, 'cm', 'd'); },
+      whirl: () => { numbers('selLoad', 'do.whirl', P.whirl.list, 'g', 'load'); numbers('selBung', 'propBung', C.bung, 'g', 'bung'); numbers('selString', 'propString', C.r, 'cm', 'r'); }, rule: () => numbers('selPipe', 'do.rule', P.rule.list, 'cm', 'r') };
     more[s.kind]();
     dom.plotTabs.replaceChildren(...(s.kind === 'coin' ? [] : [['way', 'tabWay'], ['fast', 'tabFast'], ['readings', 'tabReadings']].map(([v, key]) => { const b = el('button', { className: 'seg-btn' + (v === state.graph ? ' active' : ''), textContent: t(key), onclick: () => { state.graph = v; renderExplore(); drawPlot(); } }); b.setAttribute('aria-pressed', v === state.graph); return b; })));
     dom.readouts.replaceChildren(...READ[s.kind].map(q => el('div', {}, el('span', { textContent: t(q) }), el('output', {})))); if (!exam()) updateReadouts();
@@ -253,8 +255,8 @@
   }
   // Distance or speed against time, drawn while it moves
   function wave() {
-    const s = state.set, fast = state.graph === 'fast', key = fast ? 'v' : 'x', end = K.end(s), swings = end === Infinity, far = swings ? 5 * K.period(s) : end || 1, x0 = swings ? Math.max(0, s.t - far) : 0, now = s.phase === 'rest' ? 0 : s.t, pts = [];
-    for (let i = 0; i <= 160; i++) { const q = x0 + (now - x0) * i / 160; pts.push({ x: q, y: K.path(s, q)[key] }); } let low = 0, top = 0; for (let i = 0; i <= 60; i++) { const y = K.path(s, far * i / 60)[key]; low = Math.min(low, y); top = Math.max(top, y); }
+    const s = state.set, fast = state.graph === 'fast', key = fast ? 'v' : 'x', end = K.end(s), swings = end === Infinity || s.cut != null, far = swings ? 5 * K.period(s) : end || 1, x0 = swings ? Math.max(0, s.t - far) : 0, now = s.phase === 'rest' ? 0 : s.t, pts = [];
+    for (let i = 0; i <= 160; i++) { const q = x0 + (now - x0) * i / 160; pts.push({ x: q, y: K.path(s, q)[key] }); } let low = 0, top = 0; for (let i = 0; i <= 60; i++) { const y = K.path(s, (s.cut == null ? 0 : x0) + far * i / 60)[key]; low = Math.min(low, y); top = Math.max(top, y); }
     if (swings) low = -(top = Math.max(top, -low)); return { pts: [], curve: pts, a: { x0, x: x0 + far * (swings ? 1 : 1.05), y0: low * 1.15, y: top * 1.15 || 1, xl: 't (s)', yl: (fast ? FAST : WAY)[s.kind] || (fast ? 'v (m/s)' : 's (m)') } };
   }
   const startLine = () => E.start(state.exam.id, graph().a);
@@ -316,7 +318,7 @@
     });
   }
   function renderLineInfo() {
-    const e = state.exam, [p, q] = { ramp: [2, 2], ticker: [2, 2], trolley: [2, 2], shot: [2, 2], double: [1, 1], drop: [3, 2], spring: [3, 3], tube: [3, 1], whirl: [0, 2], rule: [3, 2] }[e.id], pair = r => ltr('(' + r.x.toFixed(p) + ',\u00a0' + r.y.toFixed(q) + ')'), w = e.line;
+    const e = state.exam, [p, q] = E.SHOWN[e.id], pair = r => ltr('(' + r.x.toFixed(p) + ',\u00a0' + r.y.toFixed(q) + ')'), w = e.line;
     dom.lineInfo.textContent = !w ? '' : t('linePoints', { a: w.length > 1 ? pair(w[0]) : ltr('(0,\u00a00)'), b: pair(w[w.length - 1]) });
   }
 
@@ -389,6 +391,7 @@
     mark.wrote.forEach(i => N.push(t('fbWrote', { r: i + 1, a: val(e.rows[i].truth[0]), b: String(e.rows[i].r[0]) })));
     mark.count.forEach(([i, n]) => N.push(t('fbCount', { r: i + 1, a: n, n: E.TURNS[e.id] })));
     mark.late.forEach(i => N.push(t('fbLate', { r: i + 1, a: val(e.rows[i].truth[0]), b: val(e.rows[i].due) })));
+    if (mark.by) N.push(t(mark.by > 0 ? 'fbSlow' : 'fbEarly', { a: val(Math.abs(mark.by)), x: iso('×¼') }));
     rows.forEach(({ a }) => {
       const own = a.from(line, e.h), top = a.from(best, e.h), q = titled(a);
       if (own > 0 && top > 0) N.push(t('fbLine', { q, a: ltr(withUnit(own, a)), b: ltr(withUnit(top, a)) })); else N.push(t('fbSlope'));
@@ -452,7 +455,7 @@
     dom.langSelect.addEventListener('change', e => { state.lang = e.target.value; I18N.save(state.lang); applyLanguage(); });
     [dom.tabExplore, dom.tabExam].forEach(b => b.addEventListener('click', () => { if (state.mode !== b.dataset.mode) setMode(b.dataset.mode); }));
     dom.btnGo.addEventListener('click', go); dom.btnWatch.addEventListener('click', pressWatch); dom.btnPause.addEventListener('click', pause);
-    dom.btnCut.addEventListener('click', () => { state.set.cut = 2 * Math.PI * state.set.t / K.period(state.set); renderMotion(); });
+    dom.btnCut.addEventListener('click', letGo);
     dom.btnRecord.addEventListener('click', record);
     dom.btnClear.addEventListener('click', () => { state.ledger = state.ledger.filter(r => r.kind !== state.set.kind); renderExplore(); drawPlot(); });
 

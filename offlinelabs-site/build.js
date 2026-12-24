@@ -31,6 +31,8 @@ const LABS = {
     about: 'Free offline simulator of mirrors, glass blocks and lenses in ten languages. Find the image behind a plane mirror, a critical angle, a real and an apparent depth, the focal length of a convex mirror and a concave lens, the refractive index of a liquid, and the wavelength of a laser at a thin slit.' },
   microscope: { dir: 'microscope-lab', mark: 'µm',
     about: 'Free offline light microscope simulator in ten languages. Focus on ten slides, name the parts, measure cells with an eyepiece scale, and do practicals on stomata, plasmolysis, mitosis and pollen.' },
+  slides: { dir: 'slides-lab', mark: '400×',
+    about: 'Free offline collection of 25 prepared microscope slides in ten languages. Identify parenchyma, collenchyma and sclerenchyma, striped, smooth and cardiac muscle, sections of dicot and monocot roots, stems and leaves, budding Hydra, Paramecium, Spirogyra and bread mould, stages of meiosis, testis, ovary, blastula and pollen tubes, Entamoeba, malaria parasites, Ascaris eggs and ringworm.' },
   electro: { dir: 'electro-lab', mark: 'H₂',
     about: 'Free offline chemistry simulator in ten languages. Measure the voltage of a cell and how it changes with concentration, find a metal by electroplating, split water into hydrogen and oxygen, distil a mixture and grow crystals from a hot solution.' },
   plants: { dir: 'plants-lab', mark: 'O₂',

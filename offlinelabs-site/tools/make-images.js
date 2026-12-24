@@ -128,6 +128,14 @@ const icon = (r, s) => fs.readFileSync(path.join(__dirname, 'icon.svg'), 'utf8')
     await x.addStyleTag({ content: '.topbar,.toast{visibility:hidden}' });
     await x.locator('#bench').screenshot({ path: path.join(src, 'img', 'hardwater.jpg'), type: 'jpeg', quality: 78 });
   }
+  // Comparing electrodes: chlorine and hydrogen from concentrated salt solution
+  {
+    const x = await b.newPage({ viewport: { width: 1290, height: 1000 }, deviceScaleFactor: 1.5 });
+    await x.goto(pathToFileURL(path.join(root, 'electrodes-lab', 'dist', 'electrodes-lab.html')).href); await x.selectOption('#selKind', 'gases'); await x.evaluate(() => Object.assign(electrodes.state.free.w.gases, { liquid: 'brine', check: 'litmus' })); await x.dispatchEvent('#langSelect', 'change');
+    await x.click('#btnGo'); await x.waitForFunction(() => electrodes.state.free.n === 1);
+    await x.addStyleTag({ content: '.topbar,.toast{visibility:hidden}' });
+    await x.locator('#bench').screenshot({ path: path.join(src, 'img', 'electrodes.jpg'), type: 'jpeg', quality: 78 });
+  }
   // Chemical equilibrium: a mixture of pink and blue cobalt ions
   {
     const x = await b.newPage({ viewport: { width: 1290, height: 1000 }, deviceScaleFactor: 1.5 });

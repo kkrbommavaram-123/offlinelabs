@@ -70,5 +70,14 @@
  "forces knot": { "code": "4V7582VK", "values": 588535999 },
  "forces block": { "code": "DKKTZXN9", "values": 1731147122 },
  "forces slope": { "code": "Y7KHDGBR", "values": 1385056104 },
- "forces beam": { "code": "MY9PYYXR", "values": 4160392911 }
+ "forces beam": { "code": "MY9PYYXR", "values": 4160392911 },
+ "meters length": { "code": "8RXVPEQZ", "values": 522854449 },
+ "meters cell": { "code": "KNSLXNYB", "values": 4049266628 },
+ "meters potent": { "code": "63K85JTM", "values": 1534254836 },
+ "meters bridge": { "code": "TP92AV89", "values": 4200678274 },
+ "meters galv": { "code": "D854CH23", "values": 961460998 },
+ "meters convert": { "code": "BM52BVX3", "values": 3651875335 },
+ "meters thermo": { "code": "E954LQ7U", "values": 3280989098 },
+ "meters light": { "code": "44FBWEBP", "values": 740115624 },
+ "meters parts": { "code": "94ANTNJG", "values": 870003321 }
 }

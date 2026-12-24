@@ -1,0 +1,31 @@
+// A careful student must reach the marked value from what the lab shows, for any hidden values.
+const test = require('node:test');
+const assert = require('node:assert');
+const K = require('../src/kernel.js');
+const E = require('../src/practicals.js');
+const P = E.PRACTICALS;
+const seeded = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
+const STEP = { length: [0.0125], cell: [0.005, 0.0125], potent: [0.1, 0.1], bridge: [0.1], galv: [0.2, 2], convert: [0.2, 0.001], thermo: [0.1, 0.001], light: [0.001] };   // how finely a careful student reads each scale
+for (const id in STEP) test(id + ': careful readings give the answer', () => {
+  for (let n = 1; n <= 60; n++) {
+    const p = P[id], h = p.make(seeded(n * 7919)); assert.strictEqual(E.check(id, h, p.setting(h)), null); if (id === 'convert') h.add = Math.round(K.seriesFor(h));
+    const rows = p.list.map(x => { const s = Object.assign(p.setup(h), { [p.field]: x }); if (id === 'bridge') s.box = E.BOXES.find(b => K.bridgeAt({ ...s, box: b }) < 65); return { x, box: s.box, r: p.truth(s).map((v, i) => Math.round(v / STEP[id][i]) * STEP[id][i]) }; });
+    assert.strictEqual(E.missing(id, rows), null); assert.ok(rows.length >= p.need);
+    const pts = E.points(id, rows, h), a = p.range(rows, h); assert.strictEqual(pts.length, rows.length);
+    pts.forEach(q => assert.ok(q.x >= a.x0 && q.x <= a.x && q.y >= a.y0 && q.y <= a.y, `${id}: off the graph ${q.x}, ${q.y}`));
+    p.answers(h).forEach(w => { const got = w.from(E.bestLine(id, pts), h, rows); assert.ok(Math.abs(got / w.value - 1) <= 0.8 * p.tol[0] / 100, `${id} ${w.id} ${JSON.stringify(h)}: ${got} is not ${w.value}`); });
+  }
+});
+test('needles stay on their scales in every practical', () => {
+  for (let n = 1; n <= 200; n++) for (const id of ['length', 'cell', 'galv', 'convert']) { const p = P[id], h = p.make(seeded(n * 7919)); p.list.forEach(x => K.meters(Object.assign(p.setup(h), { [p.field]: x })).forEach(m => assert.ok(m.value >= m.min - 1e-9 && m.value <= m.max * 1.06, `${id} ${JSON.stringify(h)} ${x}: ${m.value} ${m.unit}`))); }
+});
+test('the set-up checks accept a correct set-up only', () => {
+  const at = (id, h, list) => list.map(x => E.check(id, h, x));
+  assert.deepStrictEqual(at('length', { amps: 0.27 }, [0.27, 0.275, 0.28, NaN]), [null, null, 'chkDial', 'chkEmpty']); assert.deepStrictEqual(at('cell', { emf: 1.47 }, [1.45, 1.5, 1.55]), [null, null, 'chkDial']);
+  assert.deepStrictEqual(at('potent', { show: 43.7 }, [43.7, 43.8, 44, 4.37]), [null, null, 'chkScale', 'chkScale']); assert.deepStrictEqual(at('convert', { G: 80, k: 20, top: 3 }, [4920, 5000, 5080, 4.92]), [null, null, 'chkSeries', 'chkSeries']);
+  assert.deepStrictEqual(at('thermo', { lead: 0.7 }, [0.7, 0.8]), [null, 'chkLead']);
+});
+test('parts: four different parts, and each sign belongs to one of them', () => {
+  for (let n = 1; n <= 100; n++) { const h = P.parts.make(seeded(n * 7919)); assert.deepStrictEqual(h.order.slice().sort(), E.KINDS.slice().sort()); E.TUBES.forEach((b, i) => assert.strictEqual(E.choose(P.parts.setup(h), h, b).part, h.order[i])); }
+  assert.strictEqual(new Set(Object.values(E.SIGN)).size, 4);
+});

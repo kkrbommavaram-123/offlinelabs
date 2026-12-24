@@ -31,7 +31,7 @@ This lab is the second half of "Metals and reactions". One file for both would b
 
 ## Teacher tests
 
-Numbers 96 to 101 in `shared/unknowns.js`. Numbers 86 and 87 belong to the metals lab.
+Numbers 107 to 112 in `shared/unknowns.js`.
 
 ## Sources
 

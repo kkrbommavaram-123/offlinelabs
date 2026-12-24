@@ -1,6 +1,6 @@
 // Test mode: what a teacher can set in each practical. Used only in Node, by the builds of the labs and of the teacher's page.
 // Rules, because codes that teachers have already written down must keep working:
-//  - `n` is part of every code. Never change or reuse one; a new practical takes the next free number (at most 127).
+//  - `n` is part of every code. Never change or reuse one; a new practical takes the next free number (at most 255) from the range of its subject: see CLAUDE.md.
 //  - Never change `from`, `to`, `step` or `list` of a practical that is live. Give it a new `n` instead.
 // name: key of the practical's name, when it is not p.<id>
 // set: the values the teacher chooses. An empty list means that the code alone decides the hidden values.
@@ -124,15 +124,15 @@ const LABS = {
     beam: { n: 95, set: [range('box', 'ans.box', 'g', 18, 32, 0.5), range('one', 'ans.one', 'g', 4.5, 8, 0.1)] }
   } },
   mirrors: { dir: 'mirrors-lab', practicals: {
-    plane: { n: 88, set: [range('d', 'propD', 'cm', 3.5, 7.5, 0.1)] },
-    half: { n: 89, set: [range('n', 'ans.n', '', 1.45, 1.62, 0.01)] },
-    depth: { n: 113, set: [range('n', 'ans.n', '', 1.48, 1.66, 0.01)] },
-    convex: { n: 121, set: [range('f', 'ans.fm', '', 10, 16, 0.1)] },
-    concave: { n: 122, set: [range('f', 'ans.fl', '', 16, 24, 0.1)] },
-    liquid: { n: 123, set: [range('n', 'ans.n', '', 1.33, 1.48, 0.01)] },
-    pool: { n: 124, set: [range('n', 'ans.n', '', 1.33, 1.48, 0.01)] },
-    pair: { n: 125, set: [range('f', 'ans.fx', '', 15, 28, 0.1), { at: 'pick', label: 'propLens', unit: 'cm', list: [10, 15, 20, 30, -60] }] },
-    slit: { n: 126, set: [range('nm', 'ans.nm', '', 510, 670, 1)] }
+    plane: { n: 170, set: [range('d', 'propD', 'cm', 3.5, 7.5, 0.1)] },
+    half: { n: 171, set: [range('n', 'ans.n', '', 1.45, 1.62, 0.01)] },
+    depth: { n: 172, set: [range('n', 'ans.n', '', 1.48, 1.66, 0.01)] },
+    convex: { n: 173, set: [range('f', 'ans.fm', '', 10, 16, 0.1)] },
+    concave: { n: 174, set: [range('f', 'ans.fl', '', 16, 24, 0.1)] },
+    liquid: { n: 175, set: [range('n', 'ans.n', '', 1.33, 1.48, 0.01)] },
+    pool: { n: 176, set: [range('n', 'ans.n', '', 1.33, 1.48, 0.01)] },
+    pair: { n: 177, set: [range('f', 'ans.fx', '', 15, 28, 0.1), { at: 'pick', label: 'propLens', unit: 'cm', list: [10, 15, 20, 30, -60] }] },
+    slit: { n: 178, set: [range('nm', 'ans.nm', '', 510, 670, 1)] }
   } },
   meters: { dir: 'meters-lab', practicals: {
     length: { n: 68, set: [range('ohm', 'ans.ohm', 'Ω', 4, 8, 0.1)] },
@@ -151,7 +151,9 @@ const LABS = {
     acid: Object.assign({ n: 81 }, bottles('PQR', 'ansSolid', ['Mg', 'Zn', 'Fe', 'MgO', 'ZnO', 'CuO', 'MgCO3', 'CuCO3', 'Na2CO3'], 'x.')),
     ph: Object.assign({ n: 82 }, bottles('ABCD', 'ansSample', ['hcl', 'lemon', 'vinegar', 'rain', 'water', 'soda', 'soap', 'limewater', 'naoh'], 'sm.')),
     rust: { n: 83, set: [] }, types: { n: 84, set: [] },
-    halogen: Object.assign({ n: 85 }, bottles('PQR', 'ansBottle', ['Cl', 'Br', 'I'], 'k.'))
+    halogen: Object.assign({ n: 85 }, bottles('PQR', 'ansBottle', ['Cl', 'Br', 'I'], 'k.')),
+    bases: Object.assign({ n: 86 }, { differ: true, set: [...'PQR'].map(u => ({ at: u, label: 'ansBottle', unit: u, list: ['hcl', 'naoh', 'nacl'], say: (w, v) => w[{ hcl: 'acid.hcl', naoh: 'sm.naoh', nacl: 'b.nacl' }[v]] })) }),
+    heating: Object.assign({ n: 87 }, bottles('ABCD', 'f.stuff', ['wax', 'iodine', 'znO', 'vitriol', 'manganate', 'malachite'], 'u.'))
   } },
   // The numbers 86 to 89 and 96 to 99 are left to labs that are being built at the same time.
   organic: { dir: 'organic-lab', practicals: {

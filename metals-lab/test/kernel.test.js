@@ -1,4 +1,4 @@
-// The chemistry of the seven benches. Run: node --test metals-lab/test/*.test.js
+// The chemistry of the nine benches. Run: node --test metals-lab/test/*.test.js
 const test = require('node:test');
 const assert = require('node:assert');
 const K = require('../src/kernel.js');
@@ -14,7 +14,7 @@ function count(side) {
     if (sign) charge += k * (sign[1] === '²' ? 2 : sign[1] === '³' ? 3 : 1) * (sign[2] === '⁺' ? 1 : -1);
     const num = s => Number([...(s || '₁')].map(c => DIGIT.indexOf(c)).join(''));
     const read = (s, f) => { s = s.replace(/\(([^)]+)\)([₀-₉]*)/g, (_, a, b) => { read(a, f * num(b)); return ''; }); for (const [, el, m] of s.matchAll(/([A-Z][a-z]?)([₀-₉]*)/g)) total[el] = (total[el] || 0) + f * num(m); };
-    read(plain, k);
+    const [salt, water] = plain.split('·'); read(salt, k); if (water) { const [, m, h] = water.match(/^(\d*)(.*)$/); read(h, k * Number(m || 1)); }   // CuSO₄·5H₂O
   }
   return { total, charge };
 }
@@ -27,7 +27,9 @@ test('every equation has the same atoms and charges on both sides', () => {
   for (const x in K.SOLIDS) for (const acid of ['h2so4', 'hcl']) see({ kind: 'solid', solid: x, acid });
   for (const r in K.REACTIONS) see({ kind: 'type', r });
   for (const w of K.HALOGENS) for (const s of K.HALOGENS) see({ kind: 'halo', water: w, salt: s });
-  assert.strictEqual(n, 19 + 7 + 18 + 4 + 3);   // strips, water and steam, acids, types, halogens
+  for (const bottle of K.BOTTLES) for (const q of K.TESTS) see({ kind: 'pair', bottle, test: q });
+  for (const stuff in K.STUFF) see({ kind: 'heat', stuff });
+  assert.strictEqual(n, 19 + 7 + 18 + 4 + 3 + 3 + 3);   // strips, water and steam, acids, types, halogens, acid and alkali, heating
   assert.throws(() => balanced('Al + H₂O → Al₂O₃ + H₂'));   // the check itself works
 });
 
@@ -52,6 +54,24 @@ test('metals in cold water and in steam, as in Cambridge IGCSE 0620', () => {
   assert.deepStrictEqual(['Mg', 'Zn', 'Fe', 'Cu'].map(m => at(m, 'steam').id), ['bright', 'yellow', 'glow', 'none']);
   for (const m of ['K', 'Na', 'Ca']) assert.ok(at(m, 'steam').never);
   assert.match(at('Ca', 'cold').eq, /Ca\(OH\)₂/); assert.match(at('Mg', 'steam').eq, /MgO /);   // a hydroxide with cold water, an oxide with steam
+});
+
+test('an acid, an alkali and salt water with litmus, zinc and sodium carbonate, as in the CBSE practical', () => {
+  const q = (bottle, t, tool = 'none') => ({ kind: 'pair', bottle, test: t, tool });
+  says(q('hcl', 'litmusBlue'), 'lit.red'); says(q('hcl', 'litmusRed'), 'none'); says(q('naoh', 'litmusRed'), 'lit.blue'); says(q('naoh', 'litmusBlue'), 'none'); says(q('nacl', 'litmusRed'), 'none'); says(q('nacl', 'litmusBlue'), 'none');
+  says(q('hcl', 'zinc', 'litSplint'), 'fizz', 'sign.pop'); says(q('naoh', 'zinc', 'litSplint'), 'fizz', 'sign.pop'); says(q('naoh', 'zinc', 'limewater'), 'fizz', 'sign.clear'); says(q('nacl', 'zinc'), 'none');
+  says(q('hcl', 'carbonate', 'limewater'), 'fizz', 'sign.milky'); says(q('naoh', 'carbonate', 'limewater'), 'none', 'quiet', 'sign.clear'); says(q('nacl', 'carbonate'), 'none', 'quiet');
+  assert.strictEqual(K.equation(q('naoh', 'zinc')), 'Zn + 2NaOH → Na₂ZnO₂ + H₂'); assert.strictEqual(K.equation(q('naoh', 'carbonate')), null);
+});
+
+test('heating: what is seen hot and cold agrees with what the balance shows', () => {
+  const q = (stuff, check) => ({ kind: 'heat', stuff, check });
+  says(q('wax', 'hot'), 'h.melts'); says(q('wax', 'cold'), 'cold.back'); says(q('wax', 'scale'), 'scale.same'); says(q('iodine', 'cold'), 'cold.back'); says(q('znO', 'hot'), 'h.yellow'); says(q('znO', 'scale'), 'scale.same');
+  says(q('vitriol', 'hot'), 'h.drops'); says(q('vitriol', 'scale'), 'scale.less'); says(q('manganate', 'cold'), 'cold.changed'); says(q('malachite', 'hot'), 'h.black');
+  for (const x in K.STUFF) { const r = K.STUFF[x]; assert.strictEqual(!!r.less, ['water', 'gas'].includes(r.way), x); assert.strictEqual(!!r.less, !!r.eq, x); assert.ok(K.WAYS.includes(r.way)); assert.strictEqual(K.weigh(x, 0).toFixed(2), '26.50'); }
+  // 5 H₂O of CuSO₄·5H₂O, one O₂ from two KMnO₄ and the CO₂ of CuCO₃, from the atomic masses
+  const M = { H: 1.008, C: 12.011, O: 15.999, S: 32.06, K: 39.098, Mn: 54.938, Cu: 63.546 }, water = 5 * (2 * M.H + M.O);
+  for (const [x, want] of [['vitriol', water / (M.Cu + M.S + 4 * M.O + water)], ['manganate', M.O / (M.K + M.Mn + 4 * M.O)], ['malachite', (M.C + 2 * M.O) / (M.Cu + M.C + 3 * M.O)]]) assert.ok(Math.abs(K.STUFF[x].less - want) < 0.0005, x + ' ' + want);
 });
 
 test('acids with metals, oxides and carbonates', () => {

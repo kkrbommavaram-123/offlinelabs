@@ -125,6 +125,14 @@ const LABS = {
     slope: { n: 94, set: [range('W', 'ans.W', 'N', 3.5, 6.5, 0.1)] },
     beam: { n: 95, set: [range('box', 'ans.box', 'g', 18, 32, 0.5), range('one', 'ans.one', 'g', 4.5, 8, 0.1)] }
   } },
+  callipers: { dir: 'callipers-lab', practicals: {
+    rod: { n: 199, set: [range('D', 'ans.D', '', 1.8, 3.2, 0.01)] },
+    beaker: { n: 200, set: [range('D', 'ans.Di', '', 4.5, 6.5, 0.01)] },
+    wire: { n: 201, set: [range('d', 'ans.d', '', 0.4, 1.2, 0.01)] },
+    lamina: { n: 202, set: [range('t', 'ans.t', '', 0.8, 2.5, 0.01)] },
+    lens: { n: 203, set: [range('R', 'ans.R', '', 15, 30, 0.1)] },
+    oil: { n: 204, set: [range('t', 'ans.nm', '', 1.7, 2.3, 0.1)] }
+  } },
   meters: { dir: 'meters-lab', practicals: {
     length: { n: 68, set: [range('ohm', 'ans.ohm', 'Ω', 4, 8, 0.1)] },
     cell: { n: 69, set: [range('emf', 'ans.emf', 'V', 1.4, 1.6, 0.01), range('r', 'ans.r', 'Ω', 0.7, 1.6, 0.1)] },

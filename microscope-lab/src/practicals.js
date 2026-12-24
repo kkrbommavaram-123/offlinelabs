@@ -88,24 +88,28 @@
     return { slope: () => [at(0.15, 0.9), at(0.85, 0.1)], level: () => [at(0.5, 0.96)], cross: () => [at(0.12, 0.5)], bars: () => S.PHASES.map((_, i) => ({ x: i + 1, y: 20 })) }[p.line(s)]();
   }
   /* Does the student's line for one stage lie away from the readings? A sloping line may be at most 8% of the height of the graph from the best one, at the first and
-     the last point. A level line may lie anywhere between the lowest and the highest point, or 8% from their mean. The top of a bar may be 8% from its mark.
+     the last point. A level line may lie anywhere between the lowest and the highest point, or 8% from their mean. The top of a bar may be 4% from its mark.
      The line at 50% may be 20% off, as far as a fair answer. If the curve never crosses 50%, it is compared with the true value.
+     The answer that the line gives must also be at least "fair", beside the best line's answer or the true one.
      One reading may be a slip that the student rightly passed by, so a line close to the best one through the others is close enough. */
   const CLOSE = 0.08, LEAST = 3;
+  const barsOff = (want, bars) => want.map((y, i) => i).filter(i => !(Math.abs(bars[i] - want[i]) <= 4));   // which bars, in points
   function away(id, rows, h, rings, s) {
     const p = PRACTICALS[id], how = p.line(s), L = drawn(how, rings), a = p.range(points(p, rows, s), s);
     const off = list => {
       const pts = points(p, list, s), b = best(p, s, pts) || best({ line: () => 'level' }, s, pts), xs = pts.map(q => q.x), ys = pts.map(q => q.y), near = CLOSE * (a.y - a.y0);
       if (how === 'cross') return !(Math.abs(L.x / (b.x == null ? h.sap : b.x) - 1) <= 0.2);
-      if (how === 'bars') return !b.bars.every((y, i) => Math.abs(L.bars[i] - y) <= near);
-      if (how === 'level') return !((L.c >= Math.min(...ys) && L.c <= Math.max(...ys)) || Math.abs(L.c - b.c) <= near);
+      if (how === 'bars') return barsOff(b.bars, L.bars).length > 0;
+      const right = how === 'level' ? [b.c] : [b.m, p.answers(h, p.stages.map((_, i) => (i === s ? rows : [])))[0].value];
+      const far = right.every(v => !(Math.abs((how === 'level' ? L.c : L.m) / v - 1) <= 0.2));
+      if (how === 'level') return far || !((L.c >= Math.min(...ys) && L.c <= Math.max(...ys)) || Math.abs(L.c - b.c) <= near);
       const gaps = [Math.min(...xs), Math.max(...xs)].map(x => Math.abs(L.c + L.m * x - b.c - b.m * x));
-      return !(Math.max(...gaps) <= near);
+      return far || !(Math.max(...gaps) <= near);
     };
     return off(rows) && !(rows.length > LEAST && rows.some(o => !off(rows.filter(q => q !== o))));
   }
 
-  const api = { PRACTICALS, PREP, AREA, HOURS, LEAST, points, best, drawn, start, away };
+  const api = { PRACTICALS, PREP, AREA, HOURS, LEAST, points, best, drawn, start, barsOff, away };
   root.ScopePracticals = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

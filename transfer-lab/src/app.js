@@ -378,6 +378,7 @@
       if (own > 0 && top > 0) N.push(t(p.point ? 'fbLine' : 'fbRing', { q, a: ltr(withUnit(own, a)), b: ltr(withUnit(top, a)) }));
       if (own > 0 && mark.math.includes(a.id)) N.push(t('fbMath', { q, m: ltr(withUnit(own, a)) }));
     });
+    if (mark.off) N.push(t(p.point ? 'fbLineOff' : 'fbRingOff'));
     N.push(t('fact.' + e.id, vars())); N.push(t(e.pred.pick === p.right ? 'fbPredYes' : 'fbPredNo', { a: '“' + t('q.' + e.id + '.' + p.right) + '”' }));
     const guess = p.guess(e.h), said = x => ltr(x + ' ' + p.unit);
     N.push(Math.abs(e.pred.guess / guess - 1) <= 0.02 ? t('fbPredYes', { a: said(sig(guess, 3)) }) : t('fbGuess', { a: said(sig(e.pred.guess, 4)), b: said(sig(guess, 3)) }));

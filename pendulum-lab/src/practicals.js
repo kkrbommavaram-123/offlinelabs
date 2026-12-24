@@ -104,6 +104,7 @@
   /* Does the student's line lie away from the readings? A sloping line may be at most 8% of the height of the graph from the best one, at the first and
      the last point. A level line may lie anywhere between the lowest and the highest point, or 8% from their mean. The line at half of the first A² may be
      as far off as a fair answer.
+     The answer that the line gives must also be at least "fair", beside the best line's answer or the true one.
      One reading may be a slip that the student rightly passed by, so a line close to the best one through the others is close enough. */
   const CLOSE = 0.08, LEAST = 3;
   function away(id, rows, h, rings) {
@@ -111,9 +112,10 @@
     if (p.curve) return !(Math.abs(L.c / bestLine(id, all).c - 1) <= p.tol[1] / 100);
     const off = list => {
       const pts = points(id, list, h.d), b = bestLine(id, pts), xs = pts.map(q => q.x), ys = pts.map(q => q.y);
-      if (p.line === 'level') return !((L.c >= Math.min(...ys) && L.c <= Math.max(...ys)) || Math.abs(L.c - b.c) <= CLOSE * (a.y - a.y0));
+      const far = p.answers(h, list).some(q => [q.value, q.from(b, pts)].every(v => !(Math.abs(q.from(L, pts) / v - 1) <= p.tol[1] / 100)));
+      if (p.line === 'level') return far || !((L.c >= Math.min(...ys) && L.c <= Math.max(...ys)) || Math.abs(L.c - b.c) <= CLOSE * (a.y - a.y0));
       const gaps = [Math.min(...xs), Math.max(...xs)].map(x => Math.abs(L.c + L.m * x - b.c - b.m * x));
-      return !(Math.max(...gaps) <= CLOSE * (a.y - a.y0));
+      return far || !(Math.max(...gaps) <= CLOSE * (a.y - a.y0));
     };
     return off(rows) && !(rows.length > LEAST && rows.some(o => !off(rows.filter(q => q !== o))));
   }

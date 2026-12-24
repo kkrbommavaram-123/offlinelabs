@@ -153,7 +153,7 @@
     const e = state.exam;
     if (n > e.maxStep) return;
     e.step = n;
-    if (n >= 3 && !e.line) e.line = startLine();
+    if (n >= 3 && !e.line) e.line = E.start(e.id, e.rows, e.h);
     everything(); toTop();
   }
   function lock() {
@@ -202,10 +202,6 @@
     if (s.kind === 'line') return { pts: s.seen.map(x => ({ x: K.light(x), y: 4 * K.covered(s, x) })), a: P.shade.range() };
     const run = K.running(counts(s).map(n => n / (s.size * s.size))), w = s.all && K.whole(s, s.pick), top = 1.1 * Math.max(...run, w ? w.density : 0, 1);
     return { pts: run.map((y, i) => ({ x: i + 1, y })), level: w ? w.density : null, joined: true, a: { x0: 0, x: [12, 20, 30, 40, 60, 100, 200, 400].find(v => v >= run.length) || 1600, y0: 0, y: [2, 5, 10, 15, 20, 30, 50, 100].find(v => v >= top) || 200, xl: 'n', yl: '1/m²' } };
-  }
-  function startLine() {
-    const a = graph().a, at = (x, y) => ({ x: a.x0 + (a.x - a.x0) * x, y: a.y0 + (a.y - a.y0) * y }), w = prac().line;
-    return w === 'level' ? [at(0.6, 0.2)] : w === 'bars' ? K.WHO.map((s, i) => ({ x: i + 1, y: 10 })) : [at(0.2, 0.15), at(0.7, 0.55)];
   }
   function plotBox(a) {
     const W = dom.plotCanvas.clientWidth, H = dom.plotCanvas.clientHeight, pad = { l: 52, r: 14, t: 12, b: 46 }, w = W - pad.l - pad.r, h = H - pad.t - pad.b;
@@ -352,10 +348,11 @@
     rows.forEach((r, i) => { const near = Math.max(0.51 * Math.pow(10, -r.a.digits), Math.abs(mine[i]) * (e.id === 'frequency' ? 0 : 0.012)); if (Math.abs(r.got - mine[i]) > near) N.push(t(e.id === 'shade' ? 'fbMath' : 'fbTable', { q: t('ans.' + r.a.id, vars()), m: ltr(unit(mine[i], r.a)) })); });
     const sums = N.length - missed;
     // Was the graph drawn through the points?
-    if (e.id === 'density') { const best = pts[pts.length - 1].y; if (Math.abs(e.line[0].y - best) > Math.max(0.5, best * 0.06)) N.push(t('fbLevel', { a: ltr(e.line[0].y.toFixed(1)), b: ltr(best.toFixed(1)) })); }
-    else if (e.id === 'frequency') e.line.forEach((q, i) => { if (Math.abs(q.y - pts[i].y) > 3) N.push(t('fbBar', { s: K.WHO[i], a: ltr(q.y + '%'), b: ltr(pts[i].y.toFixed(0) + '%') })); });
+    if (e.id === 'density') { const best = pts[pts.length - 1].y; if (E.levelOff(e.line[0].y, best)) N.push(t('fbLevel', { a: ltr(e.line[0].y.toFixed(1)), b: ltr(best.toFixed(1)) })); }
+    else if (e.id === 'frequency') e.line.forEach((q, i) => { if (E.barOff(q.y, pts[i].y)) N.push(t('fbBar', { s: K.WHO[i], a: ltr(q.y + '%'), b: ltr(pts[i].y.toFixed(0) + '%') })); });
     else { const best = list[0].from(E.bestLine(e.id, pts)); if (Math.abs(mine[0] / best - 1) > 0.05) N.push(t('fbLine', { q: t('ans.half'), a: ltr(unit(mine[0], list[0])), b: ltr(unit(best, list[0])) })); }
-    const worst = Math.max(...rows.map(r => r.out));
+    const worst = Math.max(...rows.map(r => r.out)), off = E.away(e.id, e.rows, h, e.line);
+    if (off && e.id === 'shade') N.push(t('fbLineOff'));
     if (p.sampled) {
       N.unshift(t(e.id === 'density' ? 'fbLuck' : 'fbLuckF', { n: String(n), b: ltr(e.id === 'density' ? chance[0].toFixed(1) + ' /m²' : Math.max(...chance).toFixed(0)) }));
       if (worst > 1 && !missed && !sums) N.splice(1, 0, t('fbChance'));
@@ -365,12 +362,12 @@
     if (e.helped) N.push(t('fbHelped'));
     const w = e.id === 'frequency' && list.map(a => a.value), g = w && K.WHO.indexOf(h.group), o = w && (g + 1) % 4;
     N.push(t('fact.' + e.id, w ? { a: K.WHO[g], b: K.WHO[o], c: ltr(w[g].toFixed(0) + '%'), d: ltr(w[o].toFixed(0) + '%') } : vars()));
-    return { rows, notes: N, worst, clean: !missed && !sums };
+    return { rows, notes: N, worst, clean: !missed && !sums, off };
   }
   // Percent error, or for a percentage the difference in points (of the rounded values, so that the three numbers shown agree)
   const errText = r => (r.err >= 0 ? '+' : '−') + Math.abs(r.err).toFixed(r.points ? 0 : 1) + (r.points ? '' : '%');
   function renderFeedback() {
-    const r = analyse(), box = dom.examFeedback, luck = prac().sampled, good = r.worst <= 1;
+    const r = analyse(), box = dom.examFeedback, luck = prac().sampled, good = r.worst <= 1 && !r.off;
     box.className = 'feedback-box ' + (good ? 'pass' : r.worst <= 2 || (luck && r.clean) ? 'warn' : 'fail');
     box.textContent = '';
     r.rows.forEach(q => {

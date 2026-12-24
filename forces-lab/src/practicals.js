@@ -92,12 +92,18 @@
     return g === 'up' ? [{ x: 0, y: a.y * 0.9 }, { x: a.x * 0.75, y: a.y * 0.9 }] : [{ x: 0, y: 0 }, { x: a.x * 0.75, y: a.y * 0.15 }];
   }
   const CLOSE = 0.08;   // how far the student's drawing may be from the best one, as a part of the height of the graph
-  // Does the student's drawing lie away from the readings? A line is compared at the first and the last point, and each ring with its own right place.
+  /* Does the student's drawing lie away from the readings? A line is compared at the first and the last point, and each ring with its own right place.
+     The answer that the drawing gives must also be at least "fair", beside the best drawing's answer or the true one.
+     One reading may be a slip that the student rightly passed by, so a line close to the best one through the others is close enough. */
   function away(id, h, rows, rings) {
-    const p = PRACTICALS[id], a = p.range(rows, h), b = best(id, rows, h), apart = (q, w) => Math.hypot(q.x - w.x, q.y - w.y);
-    const xs = p.point && rows.map(o => p.point(o, h).x), L = p.point && drawn(id, rings);
-    const gaps = p.graph === 'card' ? [apart(rings[0], b)] : p.graph === 'arms' ? rows.map((o, i) => apart(rings[i], arms(o).far)) : [Math.min(...xs), Math.max(...xs)].map(x => Math.abs(L.c + L.m * x - b.c - b.m * x));
-    return !(Math.max(...gaps) <= CLOSE * (a.y - a.y0));
+    const p = PRACTICALS[id], a = p.range(rows, h), L = drawn(id, rings), apart = (q, w) => Math.hypot(q.x - w.x, q.y - w.y);
+    const off = list => {
+      const b = best(id, list, h), xs = p.point && list.map(o => p.point(o, h).x);
+      const far = p.answers(h).some(q => [q.value, q.from(b, h)].every(v => !(Math.abs(q.from(L, h) / v - 1) <= p.tol[1] / 100)));
+      const gaps = p.graph === 'card' ? [apart(rings[0], b)] : p.graph === 'arms' ? rows.map((o, i) => apart(rings[i], arms(o).far)) : [Math.min(...xs), Math.max(...xs)].map(x => Math.abs(L.c + L.m * x - b.c - b.m * x));
+      return far || !(Math.max(...gaps) <= CLOSE * (a.y - a.y0));
+    };
+    return off(rows) && !(p.point && rows.length > LEAST && rows.some(o => !off(rows.filter(q => q !== o))));
   }
   /* The mark. result: the answers by id. wrote: the rows whose reading is not what the scale showed. math: the answers that follow
      neither from the student's drawing nor from the best one. off: the student's drawing does not lie close to the readings.

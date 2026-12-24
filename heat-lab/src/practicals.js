@@ -74,13 +74,15 @@
   }
   /* Does the student's line lie away from the readings? A sloping line may be at most 8% of the height of the graph from the best one, at the first and
      the last point. A level line may be as far from the right temperature as a fair answer.
+     The answer that the line gives must also be at least "fair", beside the best line's answer or the true one.
      One reading may be a slip that the student rightly passed by, so a line close to the best one through the others is close enough. */
   const CLOSE = 0.08;
   function away(id, rows, h, rings) {
     const p = PRACTICALS[id], L = drawn(id, rings), a = p.range(rows, h);
     const off = list => {
       const pts = list.map(o => p.point(o, h)), b = bestLine(id, pts), xs = pts.map(q => q.x);
-      if (p.line === 'flat') return p.answers(h).some(q => !(Math.abs(q.from(L, { h, rows: list }) / q.from(b, { h, rows: list }) - 1) <= p.tol[1] / 100));
+      const far = p.answers(h).some(q => [q.value, q.from(b, { h, rows: list })].every(v => !(Math.abs(q.from(L, { h, rows: list }) / v - 1) <= p.tol[1] / 100)));
+      if (far || p.line === 'flat') return far;
       const gaps = [Math.min(...xs), Math.max(...xs)].map(x => Math.abs(L.c + L.m * x - b.c - b.m * x));
       return !(Math.max(...gaps) <= CLOSE * (a.y - a.y0));
     };

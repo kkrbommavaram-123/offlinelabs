@@ -80,14 +80,16 @@
     return [at(0.2, 0.9), at(0.8, 0.1)];
   }
   /* Does the student's line lie away from the readings? It may be at most 8% of the height of the graph from the best one, at the first and the last point.
+     The answer that the line gives must also be at least "fair", beside the best line's answer or the true one.
      One reading may be a slip that the student rightly passed by, so a line close to the best one through the others is close enough. */
   const CLOSE = 0.08;
   function away(id, rows, h, rings) {
-    const L = drawn(rings), all = points(id, rows), a = PRACTICALS[id].range(all);
+    const p = PRACTICALS[id], L = drawn(rings), all = points(id, rows), a = p.range(all), e = { h, rows, read: h.level };
     const off = pts => {
       const b = K.fit(pts), xs = pts.map(q => q.x);
+      const far = p.answers(h).some(q => [q.value, q.from(b, e)].every(v => !(Math.abs(q.from(L, e) / v - 1) <= p.tol[1] / 100)));
       const gaps = [Math.min(...xs), Math.max(...xs)].map(x => Math.abs(L.c + L.m * x - b.c - b.m * x));
-      return !(Math.max(...gaps) <= CLOSE * (a.y - a.y0));
+      return far || !(Math.max(...gaps) <= CLOSE * (a.y - a.y0));
     };
     return off(all) && !(all.length > LEAST && all.some(o => !off(all.filter(q => q !== o))));
   }

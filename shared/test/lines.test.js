@@ -5,9 +5,13 @@ const assert = require('node:assert');
 const DONE = require('./done.js');
 const seeded = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
 
-for (const lab of ['heat', 'fluids', 'rates', 'electro', 'plants']) {
+const lineOf = q => { const m = (q[1].y - q[0].y) / (q[1].x - q[0].x); return { m, c: q[0].y - m * q[0].x }; }, zero = q => q[0].x === 0 && q[0].y === 0;
+// The line L, turned until it lies 7% of the height of the graph from the best one at the first and the last point (a line through zero: at the last one)
+const tilted = (L, xs, a, zero) => { const x = Math.min(...xs), w = Math.max(...xs), up = 0.07 * (a.y - a.y0); return [1, -1].map(d => (zero ? { m: L.m + d * up / w, c: 0 } : { m: L.m + 2 * d * up / (w - x), c: L.c - d * up * (w + x) / (w - x) })); };
+let seen = 0;
+for (const lab of ['heat', 'fluids', 'rates', 'electro', 'plants', 'meters', 'quadrat']) {
   const E = require(`../../${lab}-lab/src/practicals.js`), { list, fill } = DONE[lab]();
-  for (const id of list) test(`${lab} ${id}: rings that nobody has moved are seen, and a line that was laid is not blamed`, () => {
+  for (const id of list.filter(q => E.PRACTICALS[q].line !== 'none')) test(`${lab} ${id}: rings that nobody has moved are seen, and a line that was laid is not blamed`, () => {
     const p = E.PRACTICALS[id];
     for (let n = 1; n <= 60; n++) {
       const h = p.make(seeded(n * 7919)), e = { id, h }, what = `${lab} ${id} ${JSON.stringify(h)}`; fill(e);
@@ -20,13 +24,20 @@ for (const lab of ['heat', 'fluids', 'rates', 'electro', 'plants']) {
       assert.ok(!E.away(id, e.rows, h, e.line), what + ': the best line');
       if (e.line.length === 2 && p.line !== 'curve') for (const d of [2, -2]) assert.ok(!E.away(id, e.rows, h, [e.line[0], { x: e.line[1].x, y: e.line[1].y + d * px }]), what + ': a line 2 pixels off on a small phone');
       // one reading written down wrongly, and a line that rightly passes it by
-      if (p.line !== 'curve') e.rows.forEach((o, i) => {
+      if (p.line !== 'curve' && !p.sampled) e.rows.forEach((o, i) => {
         const rows = e.rows.slice(); rows[i] = Object.assign({}, o, { r: o.r.map((v, k) => (k === o.r.length - 1 ? v * 0.8 : v)) }); if (E.missing(id, rows, h)) return;
         assert.ok(!E.away(id, rows, h, e.line), `${what}: reading ${i + 1} is a slip`);
       });
+      // a line near every point, but tilted so far that its answer is not even fair
+      if (e.line.length === 2 && p.line !== 'curve' && id !== 'bridge') {
+        const L = lineOf(e.line), xs = (E.points ? E.points(id, e.rows, h) : e.rows.map(o => p.point(o, h))).map(q => q.x);
+        const share = l => p.answers(h).filter(q => !q.table).map(q => [q.from(l, ...(['heat', 'rates'].includes(lab) ? [{ h, rows: e.rows }] : [h, e.rows])) / q.value, (q.tol || p.tol)[1] / 100]);
+        tilted(L, xs, a, zero(e.line)).forEach(l => { if (share(l).some(([v, fair]) => Math.abs(v - 1) > 1.4 * fair)) { seen++; assert.ok(E.away(id, e.rows, h, [0.3, 0.8].map(k => { const x = a.x0 + k * (a.x - a.x0); return { x: zero(e.line) && k === 0.3 ? 0 : x, y: zero(e.line) && k === 0.3 ? 0 : l.m * x + l.c }; })), what + ': tilted'); } });
+      }
     }
   });
 }
+test('the lines tilted too far were really tried', () => assert.ok(seen > 300, String(seen)));
 
 // The older labs, where a practical can have several graphs. The readings are those of a careful student.
 const readings = require('./readings.js');
@@ -53,6 +64,8 @@ const rings = (kind, b, a, d = 0) => {
   if (kind === 'bars') return b.bars.map((y, i) => ({ x: i + 1, y: y + up }));
   return (kind === 'level' ? [0.5] : [0.1, 0.9]).map(k => { const x = a.x0 + k * (a.x - a.x0); return { x, y: b.m * x + b.c + up }; });
 };
+const graphPoints = (lab, E, id, all, h, s) => (lab === 'circuit' ? flat(all)[s].map(r => E.PRACTICALS[id].point(r, s)) : lab === 'optics' ? all[s].map((o, n) => E.PRACTICALS[id].point(o.r, s, n)) : lab === 'microscope' ? E.points(E.PRACTICALS[id], all[s], s) : lab === 'pendulum' ? E.points(id, all[0], h.d) : E.points(id, all[0]));
+let tried = 0;
 for (const lab in OLDER) {
   const E = use(lab), at = OLDER[lab], drawn = (p, L, s) => (lab === 'microscope' ? E.drawn(p.line(s), L) : E.drawn(L));
   for (const id in E.PRACTICALS) test(`${lab} ${id}: rings that nobody has moved are seen, and a line that was laid is not blamed`, () => {
@@ -69,6 +82,11 @@ for (const lab in OLDER) {
           assert.ok(away(some, E.start(id, at.of(some, s), h, s), s), `${what}: not moved, stage ${s}, readings ${from + 1} to ${to}`);
         }
         for (const d of [0, 0.01, -0.01]) assert.ok(!away(all, rings(kind, best(rows), a, d), s), `${what}: a line that was laid, ${d}, stage ${s}`);
+        // a line near every point, but tilted so far that its answer is not even fair
+        if (kind === 'slope') {
+          const b = best(rows), pts = graphPoints(lab, E, id, all, h, s), fair = (p.tol || E.TOL || (lab === 'microscope' ? [10, 20] : [5, 10]))[1] / 100;
+          if (id !== 'diode') tilted(b, pts.map(q => q.x), a).forEach(l => { if (id === 'bridge' ? Math.abs(l.m / h.X - 1) > 1.4 * fair : lab === 'microscope' ? Math.abs(l.m / b.m - 1) > 1.4 * fair : at.answers(E, p, h, stages.map((_, k) => (k === s ? l : at.best(E, id, all, h, k))), all).some(x => Math.abs(x - 1) > 1.6 * fair)) { tried++; assert.ok(away(all, rings('slope', l, a), s), `${what}: tilted, stage ${s}`); } });
+        }
         // one reading written down wrongly, and a line that rightly passes it by
         if (id !== 'damping' && kind !== 'bars' && rows.length > 3) rows.forEach((o, i) => {
           if (o.unknown) return;
@@ -82,6 +100,8 @@ for (const lab in OLDER) {
     }
   });
 }
+
+test('the tilted lines of the older labs were really tried', () => assert.ok(tried > 300, String(tried)));
 
 const redox = use('redox');
 for (const id in redox.PRACTICALS) test(`redox ${id}: a line that nobody has moved is seen, and a line that was laid is not blamed`, () => {

@@ -207,6 +207,13 @@ const SOLVE = {
     foam: async p => { await refused(p, () => test(p), 'water'); await p.click('#live [data-v=naoh]'); await refused(p, () => test(p), 'not long enough'); await p.click('#live [data-v="30"]'); await test(p); },
     bright: async p => { await refused(p, () => test(p), 'a warm beaker'); await p.click('#live [data-v="15"]'); await refused(p, () => test(p), 'a cool beaker'); await p.click('#live [data-v="3"]'); await test(p); }
   },
+  crystals: {
+    snow: async p => { await refused(p, async () => {}, 'nothing mixed'); await refused(p, () => grow(p), 'sodium nitrate'); await p.click('#live [data-v=chloride]'); await refused(p, () => grow(p), 'sodium chloride'); await p.click('#live [data-v=sulfate]'); await grow(p); },
+    black: async p => { await refused(p, async () => {}, 'nothing stirred'); await refused(p, () => grow(p), 'too little powder'); await p.click('#live [data-v="4"]'); await grow(p); },
+    giant: async p => { await refused(p, async () => {}, 'nothing cooled'); await refused(p, () => grow(p), 'ice water'); await p.click('#live [data-v=slow]'); await grow(p); },
+    early: async p => { await grow(p); return -await p.evaluate(() => parseFloat(document.querySelector('#seen').innerText.match(/(\d+)\D*°C/)[1])); },
+    save: async p => { await refused(p, async () => {}, 'nothing weighed'); await refused(p, () => grow(p), 'far too much water'); await p.click('#live [data-v=ice]'); await refused(p, () => grow(p), 'too much water'); await p.click('#live [data-v="20"]'); await grow(p); }
+  },
   mixtures: {
     ghost: async p => { await mix(p); return (await p.innerText('#seen')).includes('bright path') ? 1 : 0; },
     ink: async p => { await mix(p); return p.evaluate(() => (mixtures.state.free.w.dyes.ink === 3 ? 1 : 0)); },
@@ -225,6 +232,7 @@ async function weigh(p, times = 1) { for (let i = 0; i < times; i++) { await p.c
 async function soak(p) { await p.click('#btnGo'); await p.waitForFunction(() => !osmosis.state.free.busy, null, { timeout: 9000 }); await p.waitForTimeout(400); }
 async function react(p) { await p.click('#btnGo'); await p.waitForFunction(() => metals.state.free.phase === 'done', null, { timeout: 9000 }); }
 async function test(p) { await p.click('#btnGo'); await p.waitForFunction(() => organic.state.free.phase === 'done', null, { timeout: 9000 }); }
+async function grow(p) { await p.click('#btnGo'); await p.waitForFunction(() => crystals.state.free.phase === 'done', null, { timeout: 9000 }); }
 async function mix(p) { await p.click('#btnGo'); await p.waitForFunction(() => mixtures.state.free.phase === 'done', null, { timeout: 9000 }); }
 async function seen(p, words) { await p.waitForTimeout(3500); const s = await p.innerText('#panelSalt'); return words.test(s) ? 1 : 0; }
 async function loudest(p, from, to) {

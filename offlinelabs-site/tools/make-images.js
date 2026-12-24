@@ -130,6 +130,15 @@ const icon = (r, s) => fs.readFileSync(path.join(__dirname, 'icon.svg'), 'utf8')
     await x.waitForTimeout(600);
     await x.locator('.bench-wrapper').screenshot({ path: path.join(src, 'img', 'mixtures.jpg'), type: 'jpeg', quality: 78 });
   }
+  // Making and purifying salts: blue crystals of copper sulfate
+  {
+    const x = await b.newPage({ viewport: { width: 1290, height: 1000 }, deviceScaleFactor: 1.5 });
+    await x.goto(pathToFileURL(path.join(root, 'crystals-lab', 'dist', 'crystals-lab.html')).href + '#try-excess'); await x.click('#live [data-v=heat]');
+    await x.click('#btnGo'); await x.waitForFunction(() => crystals.state.free.phase === 'done');
+    await x.addStyleTag({ content: '.topbar,.toast{visibility:hidden}' });
+    await x.waitForTimeout(600);
+    await x.locator('.bench-wrapper').screenshot({ path: path.join(src, 'img', 'crystals.jpg'), type: 'jpeg', quality: 78 });
+  }
   // The rate lab with the cross half gone
   {
     const x = await b.newPage({ viewport: { width: 1290, height: 1000 }, deviceScaleFactor: 1.5 });

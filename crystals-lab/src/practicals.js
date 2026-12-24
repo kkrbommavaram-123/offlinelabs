@@ -12,7 +12,7 @@
   /* right: the right prediction.  cfg: the right choice in the set-up.  need: rows before the end can be reached.
      fields(h, w): what can be chosen, which may hang on what is chosen already.
      ask(h): the questions at the end, as [id, list of answers, right answer]. Without a list the student types a number: the third entry is the
-     right value and the fourth how far off it may be. */
+     right value, the fourth how far off it may be, and the fifth a result of wrong work that lies so near that it is refused by name. */
   const PRACTICALS = {
     way: {
       right: 1, cfg: 0, need: 6, says: ['left', 'dissolves', 'stops', 'flask', 'exact', 'falls'], make: () => ({}),
@@ -36,7 +36,7 @@
     clean: {
       right: 0, cfg: 1, need: 6, says: ['hot.clear', 'hot.left', 'paper.dirt', 'paper.both', 'liquor', 'empty'], make: rnd => { const s = pick(rnd, K.SAMPLES); return { what: pick(rnd, K.PURES.filter(x => x.startsWith(s))) }; },
       fields: (h, w) => [['step', ['hot', 'paper', 'crystals', 'weigh']], ['volume', K.IMPURE[what(h).sample].volumes], ...(/crystals|weigh/.test(w.step) ? [['cool', ['ice', 'room']]] : [])], bench: (h, w) => Object.assign({ kind: 'clean', step: w.step, volume: w.volume, cool: w.cool || 'ice' }, what(h)),
-      ask(h) { const x = what(h), v = K.volumeFor(x.sample, x.pure); return [['volume', texts(K.IMPURE[x.sample].volumes), String(v)], ['dirt', PLACES, 'paper'], ['tint', PLACES, 'liquid'], ['share', null, share(h), 2]]; }
+      ask(h) { const x = what(h), v = K.volumeFor(x.sample, x.pure); return [['volume', texts(K.IMPURE[x.sample].volumes), String(v)], ['dirt', PLACES, 'paper'], ['tint', PLACES, 'liquid'], ['share', null, share(h), 2, share(h, 'room')]]; }
     },
     melt: {
       right: 2, cfg: 0, need: 5, says: [], make: rnd => { const a = rnd() < 0.5; return { X: pick(rnd, K.SUBSTANCES), A: a ? 'crude' : 'clean', B: a ? 'clean' : 'crude', imp: some(rnd, 6, 10, 1) }; },
@@ -57,8 +57,8 @@
   };
   for (const id in PRACTICALS) PRACTICALS[id].kind = id;
   const purest = h => (h.A === 'clean' ? 'A' : 'B');
-  // The balance at the smallest volume that dissolves everything, in ice water, as a percentage of the impure sample
-  function share(h) { const x = what(h); return K.value({ kind: 'clean', step: 'weigh', sample: x.sample, pure: x.pure, volume: K.volumeFor(x.sample, x.pure), cool: 'ice' }) / K.IMPURE[x.sample].total * 100; }
+  // The balance at the smallest volume that dissolves everything, in ice water or in a cool room, as a percentage of the impure sample
+  function share(h, cool = 'ice') { const x = what(h); return K.value({ kind: 'clean', step: 'weigh', sample: x.sample, pure: x.pure, volume: K.volumeFor(x.sample, x.pure), cool }) / K.IMPURE[x.sample].total * 100; }
 
   const truthOf = b => (K.unit(b) ? K.value(b) : [...K.truths(b)][0]);
   function row(id, h, w, say) {   // say: a key, or the number that was read
@@ -74,7 +74,7 @@
   function mark(exam) {
     const { id, h, rows, answers } = exam, p = PRACTICALS[id], good = rows.filter(r => r.ok);
     const saw = (w, says) => good.some(r => Object.keys(w).every(k => r.w[k] === w[k]) && (!says || says.includes(r.say))), before = (list, v) => list[list.indexOf(v) - 1];
-    return p.ask(h).map(([q, list, truth, far]) => {
+    return p.ask(h).map(([q, list, truth, far, not]) => {
       let proved = false, help = { k: 'help.' + id + '.' + q };
       if (id === 'way') { proved = saw({ target: q, method: truth }); help = { k: 'help.way', s: q, w: truth }; }
       if (id === 'excess') {
@@ -102,7 +102,7 @@
         if (q === 'acid') proved = saw({ acid: 'with' }) && saw({ acid: 'without' }); if (q === 'speed') proved = saw({ speed: 'slow' }) && saw({ speed: 'fast' }); if (q === 'yield') { proved = good.some(r => r.w.step === 'weigh' && r.w.second >= b); help.b = b; }
       }
       if (id === 'oxalate') { if (q === 'liquid') proved = saw({ liquid: 'water' }) && saw({ liquid: 'oxalate' }); if (q === 'place') proved = saw({ place: 'dark' }) && saw({ place: 'light' }); if (q === 'yield') proved = saw({ step: 'weigh' }); }
-      const got = answers[q], right = list ? got === truth : Math.abs(number(got) - truth) <= far + 1e-9;
+      const got = answers[q], right = list ? got === truth : Math.abs(number(got) - truth) <= far + 1e-9 && !(Math.abs(number(got) - not) <= 0.3);
       return { id: q, truth, got, right, proved, help: proved ? null : help };
     });
   }
@@ -123,8 +123,8 @@
       else if (m.id === 'yield') {
         const g = K.value(PRACTICALS[id].bench(h, id === 'excess' ? { step: 'weigh', powder: K.least(h.c) } : { step: 'weigh' })), list = [['slip.upside', full(id, h) / g * 100], ['slip.grams', g], ['slip.grams', full(id, h)]];
         if (id === 'excess') { list.push(['slip.water', g / (K.ACID * h.c * K.M.CuSO4) * 100]); K.POWDERS.filter(x => x > K.least(h.c) - 0.1).forEach(x => list.push(['slip.limit', g / (x / K.M.CuO * K.M.vitriol) * 100], ['slip.moles', g / x * 100])); }
-        if (id === 'double') { const d = K.DOUBLE[h.salt]; d.seconds.filter(x => x >= K.fits(h)).forEach(x => list.push(['slip.limit', g / (x / d.b * d.c) * 100])); list.push(['slip.moles', g / K.firstOf(h) * 100]); }
-        if (id === 'oxalate') list.push(['slip.moles', g / h.m * 100]); nearest(v, list);
+        if (id === 'double') { const d = K.DOUBLE[h.salt]; d.seconds.filter(x => x >= K.fits(h)).forEach(x => list.push(['slip.limit', g / (x / d.b * d.c) * 100])); list.push(['slip.moles', g / K.firstOf(h) * 100]); if (h.salt === 'alum') list.push(['slip.two', 2 * m.truth]); }
+        if (id === 'oxalate') list.push(['slip.moles', g / h.m * 100], ['slip.ferric', g / (h.m / K.M.FeCl3 * (K.M.oxalate - 3 * 18.02)) * 100]); nearest(v, list);
       } else if (id === 'excess') out.add(m.id === 'least' ? (less(m) ? 'slip.few' : 'slip.many') : m.id === 'rest' ? 'slip.rest' : 'slip.dry');
       else if (id === 'neutral') {
         if (m.id === 'run') out.add('slip.indicator'); if (m.id === 'volume') nearest(v, [['slip.after', h.V + h.s0, 0.11], ['slip.alkali', 25, 0.01]]);

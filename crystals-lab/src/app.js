@@ -133,7 +133,9 @@
     dom.selObs.replaceChildren(new Option(t('pick'), ''), new Option(t('o.none'), 'none'), ...prac().says.map(k => new Option(t('o.' + k), k))); if (scales) dom.numObs.value = e.obs; else dom.selObs.value = e.obs;
     dom.doing.textContent = didText(e.id, e.w); dom.chkNames.checked = e.told;
   }
-  function everything() { renderBench(); renderEntry(); renderExam(); }
+  // A choice that has just appeared, such as "Cool it in" after "Weigh the dry crystals", starts with its first value. Without a value the row would prove nothing.
+  function fill() { if (exam()) { const x = w(); fields().forEach(([f, v]) => { if (!v.includes(x[f])) x[f] = v[0]; }); } }
+  function everything() { fill(); renderBench(); renderEntry(); renderExam(); }
   function applyLanguage() { I18N.apply(STR, state.lang); document.title = I18N.plain(STR, state.lang, 'appTitle'); everything(); }
 
   // ---------- Practical Mode ----------

@@ -57,6 +57,16 @@ test('crystals: the smallest volume that dissolves everything gives the most, an
   }
 });
 
+test('crystals: the samples of the teacher codes stay in their places, with the same right volume', () => {
+  // [sample, first and last purity, right volume]. A code holds a place in this list. If a number of the lab must change, choose the rest so that this still holds.
+  const RUNS = [['benzoic', 59, 65, 60], ['benzoic', 70, 76, 70], ['benzoic', 82, 87, 80], ['alum', 55, 61, 15], ['alum', 68, 82, 20], ['alum', 89, 90, 25], ['vitriol', 55, 58, 15], ['vitriol', 69, 78, 20], ['vitriol', 89, 90, 25]];
+  const all = RUNS.flatMap(([sample, a, b, volume]) => Array.from({ length: b - a + 1 }, (_, i) => [`${sample}-${a + i}`, volume])); assert.deepStrictEqual(K.PURES.map(p => [p, K.volumeFor(p.split('-')[0], Number(p.split('-')[1]))]), all);
+});
+
+test('alum: 57 to 59 g of crystals dissolve in 100 g of water at 60 °C, about 11 g at 20 °C', () => {
+  const at = t => K.holds(K.IMPURE.alum, 100, t); assert.ok(at('hot') > 57 && at('hot') < 59, at('hot')); assert.ok(at('room') > 11 && at('room') < 12, at('room')); assert.ok(at('ice') > 5 && at('ice') < 6, at('ice'));
+});
+
 test('crystals: the mass of salt and of water is the same before and after', () => {
   const x = K.IMPURE.vitriol, b = { sample: 'vitriol', pure: 74, volume: 20, cool: 'ice' }, p = K.pureMass(b), c = K.back(b), salt = x.dry * (p - c), water = 20 + (1 - x.dry) * (p - c); assert.ok(Math.abs(salt / water * 100 - x.s.ice) < 1e-9);
   assert.ok(Math.abs(K.holds(K.IMPURE.benzoic, 100, 'room') - 0.29) < 1e-9);

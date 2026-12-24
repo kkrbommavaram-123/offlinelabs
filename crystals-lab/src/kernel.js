@@ -47,7 +47,7 @@
      s: grams without that water which dissolve in 100 g of water: hot, in a cool room (20 °C), and in ice water (0 °C). */
   const IMPURE = {
     benzoic: { total: 5, dry: 1, hot: 100, s: { hot: 5.631, room: 0.29, ice: 0.17 }, volumes: [40, 50, 60, 70, 80, 100, 150] },
-    alum: { total: 20, dry: 258.2 / 474.4, hot: 60, s: { hot: 33.3, room: 6.01, ice: 2.96 }, volumes: [10, 15, 20, 25, 30, 50] },
+    alum: { total: 13.5, dry: 258.2 / 474.4, hot: 60, s: { hot: 24.75, room: 6.01, ice: 2.96 }, volumes: [10, 15, 20, 25, 30, 50] },
     vitriol: { total: 20, dry: M.CuSO4 / M.vitriol, hot: 60, s: { hot: 40, room: 20.7, ice: 14.3 }, volumes: [10, 15, 20, 25, 30, 50] }
   };
   const SAMPLES = Object.keys(IMPURE);
@@ -56,10 +56,11 @@
   const pureMass = b => IMPURE[b.sample].total * b.pure / 100, melted = b => Math.min(pureMass(b), holds(IMPURE[b.sample], b.volume, 'hot'));   // what has dissolved in the hot water
   const back = b => Math.max(0, melted(b) - holds(IMPURE[b.sample], b.volume, b.cool)), enough = b => pureMass(b) <= holds(IMPURE[b.sample], b.volume, 'hot');
   const volumeFor = (sample, pure) => IMPURE[sample].volumes.find(volume => enough({ sample, pure, volume }));
-  // What a practical may use, such as "alum-72": the smallest volume that dissolves everything is clear of the limit by 3 %, is not the first or the last one, and gives the most crystals
+  /* What a practical may use, such as "alum-72": the smallest volume that dissolves everything is clear of the limit by 3 %, is not the first or the last one, and gives the most crystals.
+     Teacher codes hold the place in this list, so it must never change: kernel.test.js knows it by heart. */
   const PURES = SAMPLES.flatMap(sample => Array.from({ length: 36 }, (_, i) => 55 + i).filter(pure => {
     const v = IMPURE[sample].volumes, W = pure / 100 * IMPURE[sample].total / holds(IMPURE[sample], 1, 'hot'), i = v.findIndex(x => x >= W), ice = k => back({ sample, pure, volume: v[k], cool: 'ice' });
-    return i > 0 && i < v.length - 1 && v[i] > W * 1.03 && v[i - 1] < W * 0.97 && ice(i) > ice(i - 1) + 0.02 * IMPURE[sample].total;
+    return i > 0 && i < v.length - 1 && v[i] > W * 1.03 && v[i - 1] < W * 0.97 && ice(i) > ice(i - 1) + 0.019 * IMPURE[sample].total;
   }).map(pure => sample + '-' + pure));
   function clean(b) {
     if (b.step === 'hot') return [enough(b) ? 'hot.clear' : 'hot.left']; if (b.step === 'paper') return [enough(b) ? 'paper.dirt' : 'paper.both'];

@@ -93,6 +93,21 @@ test('yields: a fraction upside down, grams, the wrong molar mass and the wrong 
   many('double', 100, h => check('double', h, { step: 'weigh', second: K.fits(h) }, K.fullDouble(h), g => [['limit', g / (K.fits(h) / K.DOUBLE[h.salt].b * K.DOUBLE[h.salt].c) * 100]])); many('oxalate', 100, h => check('oxalate', h, { step: 'weigh' }, K.fullOxalate(h), g => [['moles', g / h.m * 100]]));
 });
 
+test('crystals weighed at room temperature are never the right share, and are told by name', () => {
+  for (const what of K.PURES) {
+    const h = { what }, x = begin('clean', h), T = K.IMPURE[E.what(h).sample].total, volume = K.volumeFor(E.what(h).sample, E.what(h).pure), g = cool => K.value(P.clean.bench(h, { step: 'weigh', volume, cool }));
+    const s = (g('room') / T * 100).toFixed(1); assert.ok(!marks(x, { share: s }).share.right, what); assert.deepStrictEqual(slip(x, { share: s }), ['slip.room'], what);
+    // The next larger volume. For benzoic acid it takes less than 0.05 g away, which the balance and the notes allow; there the question about the volume finds it.
+    const V = K.IMPURE[E.what(h).sample].volumes, more = (K.value(P.clean.bench(h, { step: 'weigh', volume: V[V.indexOf(volume) + 1], cool: 'ice' })) / T * 100).toFixed(1); if (!what.startsWith('benzoic')) { assert.ok(!marks(x, { share: more }).share.right, what); assert.deepStrictEqual(slip(x, { share: more }), ['slip.other'], what); }
+    for (const off of [-0.05, 0, 0.05]) assert.ok(marks(x, { share: ((g('ice') + off) / T * 100).toFixed(1) }).share.right, what + off);   // every mass that the notes accept
+  }
+});
+
+test('alum: forgetting that one gives two; oxalate: forgetting the water', () => {
+  for (let size = 0; size < 4; size++) for (let y = 60; y <= 88; y++) { const h = { salt: 'alum', size, y }, s = (K.value(P.double.bench(h, { step: 'weigh', second: K.fits(h) })) / (K.firstOf(h) / 174.3 * 474.4) * 100).toFixed(1); assert.ok(!marks(begin('double', h), { yield: s }).yield.right); assert.deepStrictEqual(slip(begin('double', h), { yield: s }), ['slip.two'], JSON.stringify(h)); }
+  for (const m of [3, 3.7, 4.5]) for (let y = 60; y <= 88; y++) { const h = { m, y }, s = (K.value(P.oxalate.bench(h, { step: 'weigh' })) / (m / 162.2 * 437.2) * 100).toFixed(1); assert.ok(!marks(begin('oxalate', h), { yield: s }).yield.right); assert.deepStrictEqual(slip(begin('oxalate', h), { yield: s }), ['slip.ferric'], JSON.stringify(h)); }
+});
+
 test('the other results of the clean sample are told by name', () => { for (const what of K.PURES) { const h = { what }, x = E.what(h), v = K.volumeFor(x.sample, x.pure), T = K.IMPURE[x.sample].total, room = K.value({ kind: 'clean', step: 'weigh', sample: x.sample, pure: x.pure, volume: v, cool: 'room' }) / T * 100; if (E.share(h) - room > 2.6) assert.ok(slip(begin('clean', h), { share: room.toFixed(1) }).some(k => /room|other/.test(k)), what); } });
 
 test('instruments: the burette within a line, the thermometer within a degree and a half, the balance as it shows', () => {

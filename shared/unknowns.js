@@ -287,6 +287,11 @@ const LABS = {
     melt: Object.assign({ n: 167 }, bottles('PQR', 'f.stuff', ['leadBromide', 'zincChloride', 'leadIodide', 'tin', 'wax'], 'stuff.')),
     gases: { n: 168, set: [{ at: 'XY', label: 'f.liquid', unit: 'X + Y', list: require('../electrodes-lab/src/practicals.js').TWO, say: (w, v) => v.split('-').map(k => w['liquid.' + k]).join(' + ') }, { at: 'Z', label: 'f.liquid', unit: 'Z', list: ['copperSulfate', 'copperChloride'], text: 'liquid.' }] },
     copper: { n: 169, set: [range('amps', 'f.amps', 'A', 1.2, 1.8, 0.05), range('pure', 'ask.copper.pure', '%', 80, 95, 1)] }
+  } },
+  gases: { dir: 'gases-lab', practicals: {
+    jar: Object.assign({ n: 125 }, bottles('PQR', 'f.gas', require('../gases-lab/src/kernel.js').SHELF, 'gas.')),
+    dry: Object.assign({ n: 126 }, bottles('ABC', 'f.dryer', ['lime', 'chloride', 'beads'], 'dryer.')),
+    oxygen: { n: 127, set: [range('c', 'ask.oxygen.conc', 'mol/L', 0.3, 0.8, 0.02)] }
   } }
 };
 // What one lab needs to open a code: the same list without the words for the teacher

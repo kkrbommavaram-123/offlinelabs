@@ -1071,7 +1071,7 @@
   "toastCopied": "प्रयोग पत्रक कॉपी हो गया।",
   "toastCopyFailed": "यहाँ कॉपी नहीं हो सका। परिणाम चुनकर स्वयं कॉपी कीजिए।",
   "f.sample": "नमूना",
-  "d.safe": "असली प्रयोगशाला में चश्मा पहनें और शिक्षक के साथ काम करें। घर पर रसायनों को कभी न चखें और न मिलाएँ।"
+  "d.safe": "असली प्रयोगशाला में सुरक्षा चश्मा पहनें और शिक्षक के साथ काम करें। घर पर रसायनों को कभी न चखें और न मिलाएँ।"
  },
  "te": {
   "appTitle": "మిశ్రమాలను వేరు చేయడం",
@@ -1608,7 +1608,7 @@
   "toastCopied": "ల్యాబ్ షీట్ కాపీ అయింది.",
   "toastCopyFailed": "ఇక్కడ కాపీ కాలేదు. ఫలితాలను ఎంచుకుని మీరే కాపీ చేయండి.",
   "f.sample": "నమూనా",
-  "d.safe": "నిజమైన ప్రయోగశాలలో కళ్లద్దాలు పెట్టుకుని ఉపాధ్యాయుడితో కలిసి పనిచేయండి. ఇంట్లో రసాయనాలను ఎప్పుడూ రుచి చూడకండి, కలపకండి."
+  "d.safe": "నిజమైన ప్రయోగశాలలో రక్షణ కళ్లద్దాలు పెట్టుకుని ఉపాధ్యాయుడితో కలిసి పనిచేయండి. ఇంట్లో రసాయనాలను ఎప్పుడూ రుచి చూడకండి, కలపకండి."
  },
  "ta": {
   "appTitle": "கலவைகளைப் பிரித்தல்",
@@ -3708,7 +3708,7 @@
   "needMore": "Ensayos que debes anotar antes de seguir: {n}.",
   "needDone": "Ya puedes seguir. Más ensayos pueden demostrar más.",
   "toastReady": "Listo. Empieza a probar.",
-  "toastAuto": "Elegido por ti. Mira por qué y luego comprueba el montaje.",
+  "toastAuto": "Elegido en tu lugar. Mira por qué y luego comprueba el montaje.",
   "toastDo": "Haz primero el ensayo.",
   "toastSame": "Eso ya lo has anotado.",
   "chkEmpty": "Elige primero una respuesta.",
@@ -4782,7 +4782,7 @@
   "needMore": "Testes que você precisa anotar antes de seguir: {n}.",
   "needDone": "Já dá para seguir. Mais testes podem comprovar mais.",
   "toastReady": "Pronto. Comece a testar.",
-  "toastAuto": "Escolhido por você. Veja o motivo e depois confira a montagem.",
+  "toastAuto": "Escolhido no seu lugar. Veja o motivo e depois confira a montagem.",
   "toastDo": "Faça o teste primeiro.",
   "toastSame": "Você já anotou isso.",
   "chkEmpty": "Escolha uma resposta primeiro.",

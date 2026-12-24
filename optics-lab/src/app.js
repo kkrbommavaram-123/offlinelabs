@@ -353,11 +353,7 @@
     const a = id === 'prism' ? { x0: 20, x: 80, y0: 0, y: 70, xl: 'i (°)', yl: 'D (°)' } : p.range(pts);
     return { p, id, pts, a };
   }
-  function startLine(s) {
-    const p = P[state.exam.id], a = p.range(points(s)), at = (x, y) => ({ x: a.x0 + (a.x - a.x0) * x, y: a.y0 + (a.y - a.y0) * y });
-    if (p.line === 'level') return [at(0.5, state.exam.id === 'prism' ? 0.06 : 0.15)];
-    return state.exam.id === 'slab' ? [at(0.15, 0.35), at(0.8, 0.6)] : [at(0.12, 0.4), at(0.7, 0.2)];
-  }
+  const startLine = s => E.start(state.exam.id, state.exam.rows[s], state.exam.h, s);
   function plotBox(a) {
     const W = dom.plotCanvas.clientWidth, H = dom.plotCanvas.clientHeight, pad = { l: 52, r: 14, t: 12, b: 46 }, w = W - pad.l - pad.r, h = H - pad.t - pad.b;
     return { a, W, H, pad, w, h, X: v => pad.l + (v - a.x0) / (a.x - a.x0) * w, Y: v => pad.t + h - (v - a.y0) / (a.y - a.y0) * h, toX: q => a.x0 + (q - pad.l) / w * (a.x - a.x0), toY: q => a.y0 + (pad.t + h - q) / h * (a.y - a.y0) };
@@ -432,11 +428,10 @@
       else if ((ev.key === 'Enter' || ev.key === ' ') && L.length > 1) { ev.preventDefault(); lineEnd = 1 - lineEnd; drawPlot(); }
     });
   }
-  function lineOf(L) { if (!L) return null; const m = L.length > 1 ? (L[1].y - L[0].y) / (L[1].x - L[0].x) : 0; return { m, c: L[0].y - m * L[0].x }; }
   function renderLineInfo() {
     const e = state.exam, L = e.lines[e.lineTab], a = graph().a;
     if (!L) { dom.lineInfo.textContent = ''; return; }
-    const q = lineOf(L), pair = w => ltr('(' + w.x.toFixed(3) + ', ' + w.y.toFixed(3) + ')');
+    const q = E.drawn(L), pair = w => ltr('(' + w.x.toFixed(3) + ', ' + w.y.toFixed(3) + ')');
     if (L.length < 2) dom.lineInfo.textContent = t('lineLevel', { a: ltr(q.c.toFixed(1) + (e.id === 'prism' ? '°' : ' cm')) });
     else if (e.id === 'slab') dom.lineInfo.textContent = t('linePoints', { a: pair(L[0]), b: pair(L[1]) });
     else { const x = -q.c / q.m; dom.lineInfo.textContent = x > 0 && q.c > 0 ? t('lineCross', { a: ltr(x.toFixed(4)), b: ltr(q.c.toFixed(4)) }) : t('lineBad'); }
@@ -522,7 +517,7 @@
   }
   const withUnit = (x, a) => x.toFixed(a.digits) + (a.unit === 'cm' ? ' cm' : a.unit);
   function analyse() {
-    const e = state.exam, p = P[e.id], lines = e.lines.map(lineOf), all = e.rows.flat(), N = [], board = e.id === 'slab' || e.id === 'prism';
+    const e = state.exam, p = P[e.id], lines = e.lines.map(E.drawn), all = e.rows.flat(), N = [], board = e.id === 'slab' || e.id === 'prism';
     const rows = p.answers(e.h).map(a => ({ a, got: e.result[a.id], err: (e.result[a.id] / a.value - 1) * 100 }));
     const worst = Math.max(...all.map(o => Math.max(...o.r.map((x, i) => Math.abs(x - o.truth[i])))));
     N.push(t(board ? 'fbAngle' : 'fbScale', { n: worst.toFixed(1) }));
@@ -531,22 +526,23 @@
       const wide = Math.max(...all.map(o => o.stop)), at = e.rows.findIndex(r => r.some(o => o.stop === wide));
       if (wide > 3) { const { shape, f } = p.setup(e.h, at), q = K.element(shape, f); N.push(t('fbStop', { d: wide, n: ((K.paraxial(q, K.SODIUM, Infinity) - K.edge(q, K.SODIUM, Infinity, wide)) * 10).toFixed(1) })); }
     }
-    const best = p.stages.map((_, s) => { const q = points(s); return p.zero ? K.fitZero(q) : p.line === 'slope' ? K.fit(q) : { m: 0, c: e.id === 'prism' ? Math.min(...q.map(w => w.y)) : q.reduce((u, w) => u + w.y, 0) / q.length }; });
+    const best = p.stages.map((_, s) => E.bestLine(e.id, e.rows[s], s)), off = e.lines.map((L, s) => E.away(e.id, e.rows[s], e.h, L, s)), isOff = off.some(Boolean);
     p.answers(e.h).forEach((a, i) => {
       const own = a.from(lines), top = a.from(best);
       if (e.id !== 'prism' && own > 0 && top > 0) N.push(t(p.line === 'slope' ? 'fbLine' : 'fbMean', { s: p.stages.length > 1 ? stageName(e.id, i) : t('p.' + e.id), a: ltr(withUnit(own, a)), b: ltr(withUnit(top, a)) }));
-      if (own > 0 && !E.agrees(rows[i].got, p.zero ? [own, a.from([E.fromZero(lines[0], e.lines[0], points(0))])] : [own], 0.015)) N.push(t('fbMath', { m: ltr(withUnit(own, a)) }));
+      if (own > 0 && !E.agrees(rows[i].got, p.zero ? [own, a.from([E.fromZero(lines[0], e.lines[0], points(0))])] : [own], 0.015) && !(isOff && Math.abs(rows[i].got / top - 1) <= 0.05)) N.push(t('fbMath', { m: ltr(withUnit(own, a)) }));
     });
+    off.forEach((x, s) => { if (x) N.push((off.length > 1 ? stageName(e.id, s) + ': ' : '') + t(p.curve ? 'fbPlaceOff' : 'fbLineOff')); });
     if (e.id === 'slab') N.push(t('fbParallel', { n: (all.reduce((q, o) => q + Math.abs(o.r[2] - o.r[0]), 0) / all.length).toFixed(1) }));
     if (e.id === 'prism') N.push(t('fbSym', { i: ((60 + rows[0].a.value) / 2).toFixed(1) }));
     N.push(t(e.pred.pick === p.right ? 'fbPredYes' : 'fbPredNo', { a: t('q.' + e.id + '.' + p.right) }));
     if (p.guess) N.push(t('fbGuess', { a: ltr(sig(e.pred.guess) + ' cm'), b: ltr(sig(p.guess(e.h)) + ' cm') }));
     if (e.helped) N.push(t('fbHelped'));
-    return { rows, notes: N };
+    return { rows, notes: N, off: isOff };
   }
   function renderFeedback() {
-    const r = analyse(), box = dom.examFeedback, worst = Math.max(...r.rows.map(x => Math.abs(x.err)));
-    box.className = 'feedback-box ' + (worst <= 5 ? 'pass' : worst <= 10 ? 'warn' : 'fail');
+    const r = analyse(), box = dom.examFeedback, worst = Math.max(...r.rows.map(x => Math.abs(x.err))), ok = worst <= 5 && !r.off;
+    box.className = 'feedback-box ' + (ok ? 'pass' : worst <= 10 ? 'warn' : 'fail');
     box.textContent = '';
     r.rows.forEach(({ a, got, err }) => {
       if (r.rows.length > 1) box.append(el('p', { className: 'stage-title', textContent: t('ans.' + a.id) }));
@@ -554,7 +550,7 @@
       [[t('fbTrue'), withUnit(a.value, a)], [t('fbCalc'), withUnit(got, a)], [t('fbErr'), (err >= 0 ? '+' : '−') + Math.abs(err).toFixed(1) + '%']].forEach(([n, v]) => g.append(el('div', {}, el('div', { textContent: n }), el('strong', { className: 'num', textContent: v }))));
       box.append(g);
     });
-    if (worst <= 5) box.append(el('div', { textContent: t('fbGood') }));
+    if (ok) box.append(el('div', { textContent: t('fbGood') }));
     box.append(el('ul', {}, ...r.notes.map(n => el('li', { textContent: n }))));
   }
   // The student's graphs with their lines, as they looked in Plot: one picture for each stage

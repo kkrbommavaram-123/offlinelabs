@@ -48,6 +48,7 @@
 - All of the coil's heat goes into the liquid at once, and the liquid is equally warm everywhere.
 - The time of the wax is not to scale: every rod is finished after 20 minutes.
 - The sizes in the pictures are not all to scale, and the lab says so.
+- In free work a metal block weighs 1 or 2 kg and a liquid 200 g or 1 kg, so the thermometer never passes 100 °C and all six can be compared at 1 kg.
 
 ## Languages
 

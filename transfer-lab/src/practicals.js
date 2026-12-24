@@ -8,6 +8,8 @@
      hidden: the sample must not be named. T, way, mist, turn, seen: the can that mists over. bell: a contact below the strip. only: one rod alone.
      time: seconds since the start. phase: ready, running, paused, stopped */
   const bench = over => { const s = Object.assign({ kind: 'heater', sample: 'water', mass: 200, I: 2, R: 5, min: 4, room: 20, water: 200, warm: 40, add: 20, rh: 60, dew: null, T: 20, way: null, mist: false, turn: null, seen: false, rod: 'copper', far: 1, kX: null, start: 0, hot: 80, face: 'black', part: null, zero: 0, can: 'white', at: 'left', watts: 20, pair: 'brassIron', temp: 80, bell: false, only: false, liquid: 'water', time: 0, phase: 'ready' }, over && over.kind === 'steam' ? { warm: 20, add: 4 } : null, over); if (!over || over.T == null) s.T = s.room; return s; };
+  // Grams to choose from in free work. A block weighs 1 kg or more, as in a real lab: a lighter one would leave the thermometer's scale, which ends at 110 °C
+  const masses = sample => (K.SOLID.includes(sample) ? [1000, 2000] : [200, 1000]);
   // What the scale of the bench shows now. The first value is the one that the round view shows.
   const shown = s => ({ heater: () => K.heated(s), ice: () => K.iced(s), steam: () => K.steamed(s), dew: () => s.T, rods: () => s.start + K.wax(s), face: () => K.signal(s), cans: () => K.sunned(s), strip: () => K.bend(s), level: () => K.level(s), loop: () => K.once(s) })[s.kind]();
 
@@ -106,7 +108,7 @@
   const NEAR = { amps: 0.06, thermo: 0.21, rule: 0.11, volt: 0.06 }, FIX = { amps: 'chkScale', thermo: 'chkThermo', rule: 'chkScale', volt: 'chkScale' };
   const check = (id, h, read) => { const f = PRACTICALS[id].cfg; return !(read >= 0) ? 'chkEmpty' : Math.abs(read - setupValue(id, h)) <= NEAR[f] + 1e-9 ? null : FIX[f]; };
 
-  const api = { PRACTICALS, MINUTES, AMPS, ICES, STEAMS, RODS, HOTS, VOLTS, LEAST, bench, shown, truth, points, best, drawn, start, mark, missing, unready, setupValue, check };
+  const api = { PRACTICALS, MINUTES, AMPS, ICES, STEAMS, RODS, HOTS, VOLTS, LEAST, bench, masses, shown, truth, points, best, drawn, start, mark, missing, unready, setupValue, check };
   root.TransferPracticals = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -63,7 +63,7 @@
       const x = 92, t = K.heated(s), solid = K.SOLID.includes(s.sample) && !s.c, on = s.phase === 'running', hot = on ? '#ff5a2a' : '#8a5a3a', coil = []; for (let i = 0; i <= 60; i++) coil.push([x - 16 + Math.sin(i / 60 * TAU * 6) * 11, F - 20 - i * 0.7]);
       line(c, [[x - 16, F - 62], [x - 16, F - 148], [x + 100, F - 148], [x + 100, F - 120]], '#33474f', 3); line(c, [[x - 24, F - 62], [x - 24, F - 160], [x + 212, F - 160], [x + 212, F - 120]], PINK, 3);
       if (solid) { shade(c, x + 3, F + 2, 58); box(c, x - 48, F - 110, 96, 110, 6, lin(c, x - 48, 0, x + 48, 0, BLOCK[s.sample])); oval(c, x, F - 110, 48, 9, BLOCK[s.sample][1]); box(c, x - 28, F - 110, 20, 96, 4, 'rgba(20,30,34,.55)'); line(c, coil, hot, 3); oval(c, x + 22, F - 110, 7, 3, '#33474f'); thermo(c, x + 22, F - 50, 160, t); box(c, x + 15, F - 104, 14, 58, 2, BLOCK[s.sample][0]); }
-      else { cup(c, x, F, 52 + s.mass * 0.14, s.c ? 'rgba(170,140,215,.6)' : POUR[s.sample], () => { line(c, coil, hot, 3); }); box(c, x - 60, F - 126, 120, 10, 4, '#d8e2df'); thermo(c, x + 20, F - 22, 170, t); }
+      else { cup(c, x, F, 62 + s.mass * 0.04, s.c ? 'rgba(170,140,215,.6)' : POUR[s.sample], () => { line(c, coil, hot, 3); }); box(c, x - 60, F - 126, 120, 10, 4, '#d8e2df'); thermo(c, x + 20, F - 22, 170, t); }
       box(c, x + 66, F - 124, 214, 124, 10, '#7a4320'); box(c, x + 72, F - 118, 202, 112, 7, '#b9703a'); dial(c, x + 122, F - 66, 38, s.phase === 'ready' ? 0 : s.I, 5, 'A'); dial(c, x + 222, F - 66, 38, s.phase === 'ready' ? 0 : K.volts(s), 20, 'V'); return [x + 20, F - 150];
     },
     ice(c, g, F, s, look, time) {

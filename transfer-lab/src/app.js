@@ -12,7 +12,8 @@
 
   // ---------- text ----------
   const t = (key, vars) => I18N.text(STR, state.lang, key, vars).replace(/(\d) (?=(?:mm|cm|kg|kJ|g|s|A|V|W|°C|%)(?![A-Za-z]))/g, '$1\u00a0')   // a number stays on one line with its unit
-    .replace(/\u2066[^\u2066\u2069]{1,28}\u2069/g, f => f.replace(/ /g, '\u00a0'));   // and so does a formula inside Arabic: broken in two, it reads in the wrong order
+    .replace(/\u2066[^\u2066\u2069]{1,28}\u2069/g, f => f.replace(/ /g, '\u00a0'))   // and so does a formula inside Arabic: broken in two, it reads in the wrong order
+    .replace(/°\u2066C/g, '\u2066°C');   // "(°C)": the sign belongs to its letter, or Arabic shows C°
   const showSheet = window.OfflineSheet.start({ t: (key, vars) => t(key, vars), data: () => sheetData() });
   const showTest = window.OfflineTest.start({   // a teacher's test (shared/testmode.js)
     name: 'transfer', practicals: /*@UNKNOWNS@*/, t: (key, vars) => t(key, vars), exam: () => state.exam, data: () => sheetData(), notes: () => analyse().notes,
@@ -97,7 +98,7 @@
   }
 
   // ---------- controls under the bench ----------
-  const label = (id, v) => ({ elec: [v, 'min'], joule: [v, 'A'], ice: [v, 'g'], steam: [v, 'g'], rods: [v === 'X' ? 'X' : '', v === 'X' ? '' : t('o.' + v)], face: [v, '°C'] }[id]);
+  const label = (id, v) => ({ elec: [v, 'min'], joule: [v, 'A'], ice: [v, 'g'], steam: [v, 'g'], rods: [v === 'X' ? 'X' : '', v === 'X' ? '' : t('o.' + v)], face: [v, ltr('°C')] }[id]);
   const choice = (big, small, on, f) => { const x = el('button', { className: 'bob-btn' + (on ? ' active' : ''), onclick: f }, big === '' ? null : el('b', { className: 'num', textContent: big }), small); x.setAttribute('aria-pressed', on); return x; };
   const row = (key, list) => dom.live.append(el('div', {}, el('span', { className: 'flow-label', textContent: t(key) }), el('div', { className: 'bobs' }, ...list)));
   function renderControls() {
@@ -160,7 +161,7 @@
     };
     const words = (id, key, pre, list, field) => choose(id, key, list.map(v => [v, t(pre + v)]), s[field], v => change(q => { q[field] = v; })), numbers = (id, key, list, unit, field) => choose(id, key, list.map(v => [v, v + ' ' + unit]), s[field], v => change(q => { q[field] = Number(v); }));
     choose('selKind', 'propKind', Object.keys(READ).map(v => [v, t('kind.' + v)]), s.kind, v => change(q => Object.assign(q, E.bench({ kind: v }))));
-    if (s.kind === 'heater') { words('selSample', 'propSample', 'o.', Object.keys(K.SAMPLES), 'sample'); numbers('selMass', 'propMass', [100, 200], 'g', 'mass'); numbers('selAmps', 'propAmps', E.AMPS, 'A', 'I'); numbers('selMin', 'propMin', E.MINUTES, 'min', 'min'); }
+    if (s.kind === 'heater') { choose('selSample', 'propSample', Object.keys(K.SAMPLES).map(v => [v, t('o.' + v)]), s.sample, v => change(q => { q.sample = v; if (!E.masses(v).includes(q.mass)) q.mass = E.masses(v)[0]; })); numbers('selMass', 'propMass', E.masses(s.sample), 'g', 'mass'); numbers('selAmps', 'propAmps', E.AMPS, 'A', 'I'); numbers('selMin', 'propMin', E.MINUTES, 'min', 'min'); }
     if (s.kind === 'ice') { numbers('selWarm', 'propWarm', [30, 40, 50], '°C', 'warm'); numbers('selIce', 'propIce', E.ICES, 'g', 'add'); }
     if (s.kind === 'steam') { numbers('selWarm', 'propWarm', [10, 20, 30], '°C', 'warm'); numbers('selSteam', 'propSteam', E.STEAMS, 'g', 'add'); }
     if (s.kind === 'dew') { numbers('selRoom', 'propRoom', [20, 25, 30], '°C', 'room'); numbers('selDamp', 'propDamp', [40, 60, 80], '%', 'rh'); }

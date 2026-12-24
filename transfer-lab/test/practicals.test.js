@@ -56,3 +56,10 @@ test('marking: typical mistakes in the arithmetic are never good', () => {
   }
 });
 test('marking: known values that were only looked up do not pass', () => { for (const id of ['ice', 'steam']) for (let n = 1; n <= 60; n++) assert.notStrictEqual(marked(id, n, { spoil: r => r.map(v => v + (id === 'ice' ? 3 : -3)), ring: a => E.start(id, a), answer: (v, q) => (id === 'ice' ? 334 : 2257) }).level, 'good', id + n); });
+test('free work: whatever the student heats, the thermometer still has a scale to read', () => {
+  for (const sample in K.SAMPLES) for (const mass of E.masses(sample)) for (const I of E.AMPS) for (const min of E.MINUTES) {
+    const t = K.heated(E.bench({ sample, mass, I, min, time: 60 * min }));
+    assert.ok(t <= 100, `${mass} g of ${sample} with ${I} A for ${min} min: ${t.toFixed(0)} °C`);
+  }
+  for (const sample in K.SAMPLES) assert.ok(E.masses(sample).includes(1000), sample + ' cannot be compared with the others');
+});

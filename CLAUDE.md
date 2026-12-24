@@ -32,6 +32,6 @@ node shared/test/testmode.browser.js quadrat
 ## Working beside other threads
 
 - Start each branch from `main`, not from another open branch. If your work needs one that is not merged yet, say so and wait.
-- Two new labs always clash in the shared lists: `offlinelabs-site/src/catalog.json`, `offlinelabs-site/src/tracks/*.json`, `shared/unknowns.js`, `shared/test/codes.json` and the lab lists in `shared/test/*.js`. Both sides only add entries, so keep both. Never reuse a test number from `unknowns.js`: look at the open pull requests too. Numbers go up to 255.
+- Two new labs always clash in the shared lists: `offlinelabs-site/src/catalog.json`, `offlinelabs-site/src/tracks/*.json`, `shared/unknowns.js`, `shared/test/codes.json` and the lab lists in `shared/test/*.js`. Both sides only add entries, so keep both. Never reuse a test number from `unknowns.js`: look at the open pull requests too. New practicals take: chemistry 128 to 169, physics 170 to 211, biology 212 to 255.
 - Merge `main` in just before you open the pull request, and name any open one that yours clashes with.
 - One lab or one topic per pull request.

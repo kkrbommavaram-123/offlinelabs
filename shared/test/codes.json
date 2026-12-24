@@ -64,5 +64,14 @@
  "testtube food": { "code": "MB5TWP44", "values": 4276171091 },
  "quadrat density": { "code": "L68YUZDC", "values": 3966979067 },
  "quadrat frequency": { "code": "YS8LSVBH", "values": 1997119964 },
- "quadrat shade": { "code": "N8J8D86Z", "values": 4123817349 }
+ "quadrat shade": { "code": "N8J8D86Z", "values": 4123817349 },
+ "meters length": { "code": "8RXVPEQZ", "values": 522854449 },
+ "meters cell": { "code": "KNSLXNYB", "values": 4049266628 },
+ "meters potent": { "code": "63K85JTM", "values": 1534254836 },
+ "meters bridge": { "code": "TP92AV89", "values": 4200678274 },
+ "meters galv": { "code": "D854CH23", "values": 961460998 },
+ "meters convert": { "code": "BM52BVX3", "values": 3651875335 },
+ "meters thermo": { "code": "E954LQ7U", "values": 3280989098 },
+ "meters light": { "code": "44FBWEBP", "values": 740115624 },
+ "meters parts": { "code": "94ANTNJG", "values": 870003321 }
 }

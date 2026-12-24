@@ -112,6 +112,17 @@ const LABS = {
     density: { n: 63, set: [range('d', 'ans.dens', '/m²', 6, 14, 0.5), { at: 'who', label: 'propWho', list: ['A', 'B', 'C', 'D'], text: 'who.' }] },
     frequency: { n: 64, set: [{ at: 'group', label: 'pattern.groups', list: ['A', 'B', 'C', 'D'], text: 'who.' }] },
     shade: { n: 65, set: [range('half', 'ans.half', 'klx', 36, 52, 1)] }
+  } },
+  meters: { dir: 'meters-lab', practicals: {
+    length: { n: 68, set: [range('ohm', 'ans.ohm', 'Ω', 4, 8, 0.1)] },
+    cell: { n: 69, set: [range('emf', 'ans.emf', 'V', 1.4, 1.6, 0.01), range('r', 'ans.r', 'Ω', 0.7, 1.6, 0.1)] },
+    potent: { n: 70, set: [range('emf', 'ans.two', 'V', 1.2, 1.55, 0.01)] },
+    bridge: { n: 71, set: [range('R1', 'R₁', 'Ω', 3, 5, 0.1), range('R2', 'R₂', 'Ω', 6, 9, 0.1)] },
+    galv: { n: 72, set: [range('G', 'ans.G', 'Ω', 60, 110, 1), range('k', 'ans.fom', 'µA', 22, 28, 0.5)] },
+    convert: { n: 73, set: [{ at: 'top', label: 'outTop', unit: 'V', list: [1.5, 3, 6, 15] }] },
+    thermo: { n: 74, set: [range('R0', 'ans.R0', 'Ω', 80, 120, 1), range('cup', 'ans.cup', '°C', 22, 68, 1)] },
+    light: { n: 75, set: [range('n', 'ans.n', '', 1.2, 1.7, 0.05)] },
+    parts: { n: 76, set: [{ at: 'ohm', label: 'ans.value', unit: 'Ω', list: [220, 330, 470, 680, 1000, 1500, 2200, 3300, 4700, 6800] }] }
   } }
 };
 // What one lab needs to open a code: the same list without the words for the teacher

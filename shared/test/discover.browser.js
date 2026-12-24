@@ -142,6 +142,17 @@ const SOLVE = {
     fair: async p => { await until('five squares', async () => (await state(p)).seen.length === 1, () => p.click('#btnGo')); await p.selectOption('#selWay', 'lot'); await until('five squares by lot', async () => (await state(p)).seen.length === 2, () => p.click('#btnGo')); return 1; },
     shade: async p => { await refused(p, async () => {}, 'no place'); await refused(p, () => p.click('#live .bob-btn >> nth=0'), 'the dark'); await refused(p, () => p.click('#live .bob-btn >> nth=9'), 'far out in the sun'); let i = 1; await until('half covered', solved(p), () => p.click('#live .bob-btn >> nth=' + i++), 9); }
   },
+  meters: {
+    zero: async p => { await refused(p, async () => {}, 'the first place'); await refused(p, () => range(p, 0, 20), 'the other side'); const at = await p.evaluate(() => meters.K.bridgeAt(meters.state.set)); await range(p, 0, at.toFixed(1)); },
+    tired: async (p, tested) => { await p.waitForTimeout(200); assert.ok(!await tested(), 'a resting battery is not a test'); await p.selectOption('#selLoad', '3'); return -await read(p, 1); },
+    oneway: async (p, tested) => {   // what the display says one way round and then the other
+      const ol = () => p.evaluate(() => meters.K.probe(meters.state.set).ol); await p.waitForTimeout(200); const one = await ol(); assert.ok(!await tested(), 'one way round is not a test');
+      await p.click('#btnSwap'); await until('both ways', tested, () => p.waitForTimeout(100), 90); return one !== await ol() ? 1 : 0;
+    },
+    hot: async p => -await p.evaluate(() => parseFloat(meters.K.meters(meters.state.set)[0].text)),
+    lamps: async p => { await refused(p, async () => {}, 'lamps in a row'); await refused(p, () => p.selectOption('#selWiring', 'parallel'), 'one lamp off'); await refused(p, async () => { await p.click('#live .bob-btn >> nth=2'); await p.click('#btnKettle'); }, 'a melted fuse'); await p.click('#btnKettle'); await p.click('#btnFuse'); },
+    mend: async p => { await refused(p, async () => {}, 'the wrong circuit'); await refused(p, () => p.selectOption('#selAmp', 'row'), 'the voltmeter in the way'); await refused(p, () => p.selectOption('#selVolt', 'side'), 'the cell the wrong way round'); await p.selectOption('#selTurn', ''); }
+  },
   electro: {
     volt: async p => { await refused(p, () => p.selectOption('#selLeft', 'zinc').then(() => p.selectOption('#selRight', 'silver')), 'no salt bridge'); await refused(p, async () => { await p.selectOption('#selBridge', 'on'); await p.selectOption('#selRight', 'copper'); }, 'zinc and copper'); await p.selectOption('#selRight', 'silver'); },
     salt: async (p, tested) => { await run(p, tested); return read(p, 1); },

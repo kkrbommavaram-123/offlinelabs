@@ -10,6 +10,7 @@ const root = path.join(__dirname, '../..'), site = path.join(root, 'offlinelabs-
 const labs = JSON.parse(fs.readFileSync(path.join(site, 'src/catalog.json'), 'utf8')).labs;
 const { LANGS } = require('../i18n.js');
 const DONE = require('./done.js');
+const { codeOf } = require('../build.js');
 
 const pages = pdf => (pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || []).length;
 
@@ -17,7 +18,7 @@ const pages = pdf => (pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || []
   const browser = await chromium.launch(), only = process.argv[2] === 'all' ? null : process.argv[2], shots = process.argv[3];
   let count = 0;
   const lab = async id => {
-    const file = path.join(site, 'public', labs[id].file), prints = fs.readFileSync(file, 'utf8').includes('OfflineSheet.start(');
+    const file = path.join(site, 'public', labs[id].file), prints = codeOf(fs.readFileSync(file, 'utf8')).includes('OfflineSheet.start(');
     if (!prints) return;
     assert.ok(DONE[id], `${id} prints a lab sheet: add a finished practical for it to shared/test/done.js`);
     const { list, fill, last = 4 } = DONE[id](), url = pathToFileURL(file).href;

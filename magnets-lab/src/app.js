@@ -397,7 +397,7 @@
     const mark = E.mark(e.id, e.h, e.rows, e.line, e.result), rows = p.answers(e.h).map((a, i) => ({ a, got: e.result[a.id], err: mark.errors[i] }));
     mark.wrote.forEach(([i, n]) => { const o = e.rows[i]; N.push(e.id === 'map' ? t('fbOff', { r: i + 2 }) : charge ? t('fbSaw', { r: i + 1, a: t('saw.' + o.truth[0]), b: t('saw.' + o.r[0]) }) : t('fbWrote', { r: i + 1, a: val(o.truth[n]), b: String(o.r[n]) })); });
     mark.bare.forEach(b => N.push(t('fbBare', { b })));
-    if (mark.off) N.push(t(mapped() ? 'fbRingOff' : 'fbLineOff'));
+    mark.off.forEach(n => N.push((p.lines ? ltr(n ? 'AC' : 'DC') + ': ' : '') + t(mapped() ? 'fbRingOff' : 'fbLineOff')));
     if (mark.wrong.includes('north')) N.push(t('fbNorth')); if (charge && mark.wrong.length) N.push(t('fbCharge'));
     rows.forEach(({ a }) => {
       if (a.list) return; const own = a.from(line, e.h), top = a.from(best, e.h), q = titled(a);

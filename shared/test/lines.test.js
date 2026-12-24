@@ -8,7 +8,9 @@ const seeded = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
 const lineOf = q => { const m = (q[1].y - q[0].y) / (q[1].x - q[0].x); return { m, c: q[0].y - m * q[0].x }; }, zero = q => q[0].x === 0 && q[0].y === 0;
 // The line L, turned until it lies 7% of the height of the graph from the best one at the first and the last point (a line through zero: at the last one)
 const tilted = (L, xs, a, zero) => { const x = Math.min(...xs), w = Math.max(...xs), up = 0.07 * (a.y - a.y0); return [1, -1].map(d => (zero ? { m: L.m + d * up / w, c: 0 } : { m: L.m + 2 * d * up / (w - x), c: L.c - d * up * (w + x) / (w - x) })); };
-let seen = 0;
+// Lines that lie 5 to 8% of the height of the graph from the best one L, up at one end and down at the other or both on the same side
+const leaning = (L, xs, a, zero) => { const x = Math.min(...xs), w = Math.max(...xs), H = a.y - a.y0; return [0.052, 0.06, 0.07, 0.078].flatMap(k => [[k, -k], [-k, k], [k, 0], [-k, 0], [0, k], [0, -k]]).filter(([, e]) => !zero || e).map(([d, e]) => { const m = zero ? L.m + e * H / w : L.m + (e - d) * H / (w - x); return { m, c: zero ? 0 : L.c + L.m * x + d * H - m * x }; }); };
+let seen = 0, leant = 0;
 for (const lab of ['heat', 'fluids', 'rates', 'electro', 'plants', 'meters', 'quadrat']) {
   const E = require(`../../${lab}-lab/src/practicals.js`), { list, fill } = DONE[lab]();
   for (const id of list.filter(q => E.PRACTICALS[q].line !== 'none')) test(`${lab} ${id}: rings that nobody has moved are seen, and a line that was laid is not blamed`, () => {
@@ -32,12 +34,14 @@ for (const lab of ['heat', 'fluids', 'rates', 'electro', 'plants', 'meters', 'qu
       if (e.line.length === 2 && p.line !== 'curve' && id !== 'bridge') {
         const L = lineOf(e.line), xs = (E.points ? E.points(id, e.rows, h) : e.rows.map(o => p.point(o, h))).map(q => q.x);
         const share = l => p.answers(h).filter(q => !q.table).map(q => [q.from(l, ...(['heat', 'rates'].includes(lab) ? [{ h, rows: e.rows }] : [h, e.rows])) / q.value, (q.tol || p.tol)[1] / 100]);
+        // however it leans: leaving out one point that is no slip does not make such a line right
+        const best = share(L); leaning(L, xs, a, zero(e.line)).forEach(l => { if (share(l).some(([v, fair], i) => [1, best[i][0]].every(w => Math.abs(v / w - 1) > 1.05 * fair))) { leant++; assert.ok(E.away(id, e.rows, h, [0.3, 0.8].map(k => { const x = a.x0 + k * (a.x - a.x0); return { x: zero(e.line) && k === 0.3 ? 0 : x, y: zero(e.line) && k === 0.3 ? 0 : l.m * x + l.c }; })), `${what}: leaning ${JSON.stringify(l)}`); } });
         tilted(L, xs, a, zero(e.line)).forEach(l => { if (share(l).some(([v, fair]) => Math.abs(v - 1) > 1.4 * fair)) { seen++; assert.ok(E.away(id, e.rows, h, [0.3, 0.8].map(k => { const x = a.x0 + k * (a.x - a.x0); return { x: zero(e.line) && k === 0.3 ? 0 : x, y: zero(e.line) && k === 0.3 ? 0 : l.m * x + l.c }; })), what + ': tilted'); } });
       }
     }
   });
 }
-test('the lines tilted too far were really tried', () => assert.ok(seen > 300, String(seen)));
+test('the lines tilted too far were really tried', () => { assert.ok(seen > 300, String(seen)); assert.ok(leant > 3000, String(leant)); });
 
 // The older labs, where a practical can have several graphs. The readings are those of a careful student.
 const readings = require('./readings.js');
@@ -65,7 +69,7 @@ const rings = (kind, b, a, d = 0) => {
   return (kind === 'level' ? [0.5] : [0.1, 0.9]).map(k => { const x = a.x0 + k * (a.x - a.x0); return { x, y: b.m * x + b.c + up }; });
 };
 const graphPoints = (lab, E, id, all, h, s) => (lab === 'circuit' ? flat(all)[s].map(r => E.PRACTICALS[id].point(r, s)) : lab === 'optics' ? all[s].map((o, n) => E.PRACTICALS[id].point(o.r, s, n)) : lab === 'microscope' ? E.points(E.PRACTICALS[id], all[s], s) : lab === 'pendulum' ? E.points(id, all[0], h.d) : E.points(id, all[0]));
-let tried = 0;
+let tried = 0, leant2 = 0;
 for (const lab in OLDER) {
   const E = use(lab), at = OLDER[lab], drawn = (p, L, s) => (lab === 'microscope' ? E.drawn(p.line(s), L) : E.drawn(L));
   for (const id in E.PRACTICALS) test(`${lab} ${id}: rings that nobody has moved are seen, and a line that was laid is not blamed`, () => {
@@ -85,6 +89,8 @@ for (const lab in OLDER) {
         // a line near every point, but tilted so far that its answer is not even fair
         if (kind === 'slope') {
           const b = best(rows), pts = graphPoints(lab, E, id, all, h, s), fair = (p.tol || E.TOL || (lab === 'microscope' ? [10, 20] : [5, 10]))[1] / 100;
+          // the same for a line that leans in another way: one point that is no slip may not be left out for it
+          if (id !== 'diode') { const says = l => (id === 'bridge' ? [l.m / h.X] : lab === 'microscope' ? [l.m / b.m] : at.answers(E, p, h, stages.map((_, k) => (k === s ? l : at.best(E, id, all, h, k))), all)), at0 = says(b); leaning(b, pts.map(q => q.x), a).forEach(l => { if (says(l).some((v, i) => [1, at0[i]].every(w => Math.abs(v / w - 1) > 1.05 * fair))) { leant2++; assert.ok(away(all, rings('slope', l, a), s), `${what}: leaning, stage ${s}`); } }); }
           if (id !== 'diode') tilted(b, pts.map(q => q.x), a).forEach(l => { if (id === 'bridge' ? Math.abs(l.m / h.X - 1) > 1.4 * fair : lab === 'microscope' ? Math.abs(l.m / b.m - 1) > 1.4 * fair : at.answers(E, p, h, stages.map((_, k) => (k === s ? l : at.best(E, id, all, h, k))), all).some(x => Math.abs(x - 1) > 1.6 * fair)) { tried++; assert.ok(away(all, rings('slope', l, a), s), `${what}: tilted, stage ${s}`); } });
         }
         // one reading written down wrongly, and a line that rightly passes it by
@@ -110,7 +116,7 @@ test('mitosis: the bars show all fields together, so a bar that is 5 points off 
   const E = use('microscope'), p = E.PRACTICALS.mitosis, counts = [[40, 3, 1, 1, 1], [30, 6, 1, 1, 0], [44, 2, 2, 0, 1], [25, 5, 2, 1, 1], [38, 3, 0, 1, 2]].map(r => ({ r, truth: r, states: r.flatMap((n, i) => Array(n).fill(i)) }));
   for (const n of [3, 4, 5]) { const rows = counts.slice(0, n), { bars } = E.best(p, 0, E.points(p, rows, 0)), set = d => bars.map((y, i) => ({ x: i + 1, y: i ? y : y + d })); for (const d of [5, -5]) assert.ok(E.away('mitosis', rows, {}, set(d), 0), n + ' fields'); assert.ok(!E.away('mitosis', rows, {}, set(3), 0)); }
 });
-test('the tilted lines of the older labs were really tried', () => assert.ok(tried > 300, String(tried)));
+test('the tilted lines of the older labs were really tried', () => { assert.ok(tried > 300, String(tried)); assert.ok(leant2 > 3000, String(leant2)); });
 
 const redox = use('redox');
 for (const id in redox.PRACTICALS) test(`redox ${id}: a line that nobody has moved is seen, and a line that was laid is not blamed`, () => {

@@ -91,13 +91,17 @@
   const start = (id, a) => (PRACTICALS[id].graph === 'map' ? [{ x: 0, y: 1.5 }] : [{ x: a.x * 0.75, y: a.y * 0.1 }, { x: a.x * 0.95, y: a.y * 0.25 }].slice(0, PRACTICALS[id].lines || 1));
 
   /* Which of the student's rings lie away from the readings? None when the drawing is close enough. A line may be at most 8% of the height of the graph from the best one, at the first and
-     the last point, and so may the ring on top of the field line. */
-  const CLOSE = 0.08;
+     the last point, and so may the ring on top of the field line. The answer from the drawing must also be at least fair, beside the true one or the one
+     from the best line. A drawing within 2% of the height is always close enough: a finger hardly lays it better. */
+  const CLOSE = 0.08, FINE = 0.02;
   function away(id, h, rows, rings) {
     const p = PRACTICALS[id], a = p.range(rows, h), L = drawn(id, rings), b = best(id, rows, h);
     const gap = (m, w, line) => { const xs = points(id, rows, h, line).map(q => q.x); return Math.max(...[Math.min(...xs), Math.max(...xs)].map(x => Math.abs((m - w) * x))); };
     const gaps = p.graph === 'map' ? [Math.abs(L.y - b.y)] : [gap(L.m, b.m, 0), ...(p.lines ? [gap(L.m2, b.m2, 1)] : [])];
-    return gaps.flatMap((g, i) => (g <= CLOSE * (a.y - a.y0) ? [] : [i]));
+    const far = l => p.answers(h).some(q => q.from && [q.value, q.from(b, h)].every(v => !(Math.abs(q.from(l, h) / v - 1) <= p.tol[1] / 100)));
+    // With two lines, each is tried beside the best other one, then both together
+    const each = p.lines ? [far({ ...b, m: L.m }), far({ ...b, m2: L.m2 })] : [far(L)], both = !each.includes(true) && far(L);
+    return gaps.flatMap((g, i) => (g <= (each[i] || both ? FINE : CLOSE) * (a.y - a.y0) ? [] : [i]));
   }
 
   /* The mark. result: the answers by id. wrote: the readings that are not what the scale showed, as [row, column]. math: the answers that

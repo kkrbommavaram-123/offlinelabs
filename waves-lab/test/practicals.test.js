@@ -31,6 +31,20 @@ for (const id of IDS) test(id + ': careful work is good', () => {
   assert.ok(fair <= (TIMED.includes(id) ? 3 : 0), `${id}: only fair in ${fair} of 300`);   // a stopwatch in the hand is not exact
 });
 test('a ring that nobody has moved is never good or fair', () => { for (const id of IDS) for (let n = 1; n <= 300; n++) { const h = made(id, n), rows = work(id, h, seeded(n + 5)), rings = E.start(id, E.axes(id, rows, h)); assert.strictEqual(E.mark(id, h, rows, rings, answer(id, h, rings)).level, 'poor', id); } });
+test('a line near every point is seen too when its answer is not even fair, and a line 4 pixels off is not', () => {
+  let seen = 0; for (const id of IDS) for (let n = 1; n <= 100; n++) for (const d of [0.07, -0.07, 4 / 230, -4 / 230]) {
+    const h = made(id, n), rows = work(id, h, seeded(n + 5)), a = E.axes(id, rows, h), far = Math.max(...E.points(id, rows, h).map(q => q.x)), rings = [{ x: far, y: E.best(id, rows, h).m * far + d * a.y }], L = E.drawn(id, rings), off = E.away(id, h, rows, rings);
+    if (Math.abs(d) < 0.02) assert.ok(!off, id); else if (P[id].answers(h).some(q => !(Math.abs(q.from(L, h) / q.value - 1) <= 1.3 * P[id].tol[1] / 100))) { seen++; assert.ok(off, `${id} ${JSON.stringify(h)}`); }
+  }
+  assert.ok(seen > 100, String(seen));
+});
+test('no reading may be left out to make a leaning line right, when none of them is a slip', () => {
+  let seen = 0; for (const id of IDS) for (let n = 1; n <= 150; n++) for (const [d, e] of [[0.055, -0.055], [-0.055, 0.055], [0.07, -0.07], [-0.07, 0.07], [0.078, 0], [0, 0.078], [0, -0.078]]) {
+    const h = made(id, n), rows = work(id, h, seeded(n + 77)), a = E.axes(id, rows, h), b = E.best(id, rows, h), xs = E.points(id, rows, h).map(q => q.x), x0 = Math.min(...xs), x1 = Math.max(...xs), at = (x, up) => ({ x, y: b.m * x + up * a.y }), rings = [at(x1, e)], L = E.drawn(id, rings);
+    if (P[id].answers(h).some(q => [q.value, q.from(b, h)].every(v => !(Math.abs(q.from(L, h) / v - 1) <= 1.05 * P[id].tol[1] / 100)))) { seen++; assert.ok(E.away(id, h, rows, rings), `${id} ${JSON.stringify(h)}, ${d}, ${e}`); }
+  }
+  assert.ok(seen > 500, String(seen));
+});
 test('one trip or clap too few or too many is named with its number, and is never good', () => {
   for (const id of TIMED) for (const by of [-1, 1]) for (let n = 1; n <= 100; n++) { const N = v => (id === 'pulse' ? v : E.CLAPS), { m, rows } = marked(id, n, { stop: (t, i) => t * (N(P[id].list[i]) + by) / N(P[id].list[i]) }); assert.notStrictEqual(m.level, 'good', id); const clear = rows.map((o, i) => [i, N(o.x) + by]).filter(([i]) => rows[i].due / N(rows[i].x) > 0.42); clear.forEach(c => assert.deepStrictEqual(m.count.find(k => k[0] === c[0]), c, id)); assert.ok(clear.length >= 3 && m.count.every(([i, k]) => k === N(rows[i].x) + by) && !m.late.length); }   // an echo from close by is back in 0.3 s, no more than the hand is late
 });
@@ -65,7 +79,7 @@ test('without the student\'s own line nothing is good, even when the answer come
     const h = made(id, n), rnd = seeded(n * 31 + 7), rows = work(id, h, rnd), a = E.axes(id, rows, h), top = Object.fromEntries(P[id].answers(h).map(q => [q.id, Number(q.from(E.best(id, rows, h), h).toFixed(q.digits))]));
     const never = E.mark(id, h, rows, E.start(id, a), top); assert.ok(never.off, `${id} ${JSON.stringify(h)}: a ring that nobody has moved lies on the line`); assert.notStrictEqual(never.level, 'good', id); assert.deepStrictEqual(never.math, [], id);
     const L = E.best(id, rows, h).m, far = Math.max(...E.points(id, rows, h).map(q => q.x)), at = k => E.mark(id, h, rows, [{ x: far, y: L * far + k * a.y }], top).off;   // the ring at the last point, a part k of the height too high or too low
-    assert.deepStrictEqual([-0.1, -0.07, 0, 0.07, 0.1].map(at), [true, false, false, false, true], id);
+    assert.deepStrictEqual([-0.1, -0.019, 0, 0.019, 0.1].map(at), [true, false, false, false, true], id);
   }
 });
 test('a line that rightly passes by one slip is not blamed: the feedback names the slip only', () => {

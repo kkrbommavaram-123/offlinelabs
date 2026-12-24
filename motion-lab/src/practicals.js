@@ -114,13 +114,16 @@
   // Where the rings start: so far from every possible answer that a line nobody has moved is never marked as good. Two rings start as a line that falls, and no graph of this lab falls. a: the axes
   const start = (id, a) => (PRACTICALS[id].graph === 'zero' ? [{ x: a.x * 0.75, y: a.y * 0.1 }] : [{ x: a.x * 0.12, y: a.y * 0.9 }, { x: a.x * 0.85, y: a.y * 0.15 }]);
 
-  /* Does the student's line lie away from the readings? It may be at most 8% of the height of the graph from the best one, at the first and the last point.
-     One reading may be a slip that the student rightly passed by, so a line close to the best one through the others is close enough. */
-  const CLOSE = 0.08;
+  /* Does the student's line lie away from the readings? It may be at most 8% of the height of the graph from the best one, at the first and the last point, and the answer from it must be at
+     least fair, beside the true one or the one from the best line. A line within 2% of the height is always close enough: a finger hardly lays it better.
+     One reading may be a slip that the student rightly passed by, so a line close to the best one through the others is close enough. Its answer still counts beside the true one
+     or the one through all the readings: no point is left out to make a wrong line right. */
+  const CLOSE = 0.08, FINE = 0.02;
   function away(id, rows, h, rings) {
-    const a = axes(id, rows, h), L = drawn(id, rings), off = list => {
+    const a = axes(id, rows, h), L = drawn(id, rings), whole = best(id, rows, h), off = list => {
       const b = best(id, list, h), xs = points(id, list, h).map(q => q.x), gaps = [Math.min(...xs), Math.max(...xs)].map(x => Math.abs(L.c + L.m * x - b.c - b.m * x));
-      return !(Math.max(...gaps) <= CLOSE * (a.y - a.y0));
+      const far = PRACTICALS[id].answers(h).some(q => [q.value, q.from(whole, h)].every(v => !(Math.abs(q.from(L, h) / v - 1) <= PRACTICALS[id].tol[1] / 100)));
+      return !(Math.max(...gaps) <= (far ? FINE : CLOSE) * (a.y - a.y0));
     };
     return off(rows) && !(rows.length > LEAST && rows.some(o => !off(rows.filter(q => q !== o))));
   }

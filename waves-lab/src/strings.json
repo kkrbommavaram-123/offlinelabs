@@ -478,7 +478,7 @@
   "d.quick.hint": "Flick the spring and look. Then stretch it more or less and flick again.",
   "d.quick.why": "A spring that is stretched more is tighter. A pulse runs faster on it.",
   "d.quick.not": "It can run faster than this.",
-  "fbLineOff": "Your line does not lie close to your points. Move it closer to them."
+  "fbLineOff": "Your line does not fit your points well. Move it closer to them."
  },
  "hi": {
   "modeExplore": "अन्वेषण",
@@ -959,7 +959,7 @@
   "d.quick.hint": "स्प्रिंग को झटका दें और देखें। फिर उसे ज़्यादा या कम खींचें और दोबारा झटका दें।",
   "d.quick.why": "ज़्यादा खिंची हुई स्प्रिंग ज़्यादा कसी होती है। उस पर स्पंद तेज़ चलता है।",
   "d.quick.not": "यह इससे तेज़ चल सकता है।",
-  "fbLineOff": "आपकी रेखा आपके बिंदुओं के पास से नहीं गुज़रती। उसे उनके और पास लाएँ।"
+  "fbLineOff": "आपकी रेखा आपके बिंदुओं से ठीक से मेल नहीं खाती। उसे उनके और पास लाएँ।"
  },
  "te": {
   "modeExplore": "అన్వేషణ మోడ్",
@@ -1440,7 +1440,7 @@
   "d.quick.hint": "స్ప్రింగును విదిలించి చూడండి. తర్వాత దాన్ని ఎక్కువగా లేదా తక్కువగా సాగదీసి మళ్లీ విదిలించండి.",
   "d.quick.why": "ఎక్కువ సాగదీసిన స్ప్రింగు మరింత బిగుతుగా ఉంటుంది. దానిపై స్పందం వేగంగా వెళ్తుంది.",
   "d.quick.not": "ఇది ఇంకా వేగంగా వెళ్లగలదు.",
-  "fbLineOff": "మీ రేఖ మీ బిందువులకు దగ్గరగా లేదు. దాన్ని వాటికి మరింత దగ్గరగా జరపండి."
+  "fbLineOff": "మీ రేఖ మీ బిందువులకు సరిగ్గా సరిపోలడం లేదు. దాన్ని వాటికి మరింత దగ్గరగా జరపండి."
  },
  "ta": {
   "modeExplore": "ஆராய்தல்",
@@ -1921,7 +1921,7 @@
   "d.quick.hint": "சுருள்வில்லை உதறிப் பாருங்கள். பிறகு அதை அதிகமாகவோ குறைவாகவோ இழுத்து மீண்டும் உதறுங்கள்.",
   "d.quick.why": "அதிகமாக இழுத்த சுருள்வில் இறுக்கமாக இருக்கும். அதில் துடிப்பு வேகமாகச் செல்கிறது.",
   "d.quick.not": "இது இன்னும் வேகமாகச் செல்ல முடியும்.",
-  "fbLineOff": "உங்கள் கோடு உங்கள் புள்ளிகளுக்கு அருகில் இல்லை. அதை அவற்றுக்கு இன்னும் அருகில் நகர்த்துங்கள்."
+  "fbLineOff": "உங்கள் கோடு உங்கள் புள்ளிகளுடன் சரியாகப் பொருந்தவில்லை. அதை அவற்றுக்கு இன்னும் அருகில் நகர்த்துங்கள்."
  },
  "bn": {
   "modeExplore": "অন্বেষণ",
@@ -2402,7 +2402,7 @@
   "d.quick.hint": "স্প্রিং ঝাঁকিয়ে দেখুন। তারপর বেশি বা কম টেনে আবার ঝাঁকান।",
   "d.quick.why": "বেশি টানা স্প্রিং বেশি টানটান। তাতে স্পন্দ দ্রুত চলে।",
   "d.quick.not": "এটি আরও দ্রুত চলতে পারে।",
-  "fbLineOff": "আপনার রেখাটি আপনার বিন্দুগুলোর কাছ দিয়ে যায় না। সেটিকে তাদের আরও কাছে আনুন।"
+  "fbLineOff": "আপনার রেখাটি আপনার বিন্দুগুলোর সঙ্গে ভালোভাবে মেলে না। সেটিকে তাদের আরও কাছে আনুন।"
  },
  "ar": {
   "modeExplore": "استكشاف",
@@ -2883,7 +2883,7 @@
   "d.quick.hint": "هزّ النابض وانظر. ثم شدّه أكثر أو أقل وهزّه من جديد.",
   "d.quick.why": "النابض الأكثر شدًا أكثر توترًا. وتسير عليه النبضة أسرع.",
   "d.quick.not": "يمكنها أن تسير أسرع.",
-  "fbLineOff": "خطك ليس قريبًا من نقاطك. قرّبه منها أكثر."
+  "fbLineOff": "خطك لا يتوافق جيدًا مع نقاطك. قرّبه منها أكثر."
  },
  "es": {
   "modeExplore": "Modo exploración",
@@ -3364,7 +3364,7 @@
   "d.quick.hint": "Sacude el muelle y mira. Después estíralo más o menos y sacúdelo otra vez.",
   "d.quick.why": "Un muelle más estirado está más tenso. En él, un pulso va más deprisa.",
   "d.quick.not": "Puede ir más rápido.",
-  "fbLineOff": "Tu recta no pasa cerca de tus puntos. Acércala más a ellos."
+  "fbLineOff": "Tu recta no se ajusta bien a tus puntos. Acércala más a ellos."
  },
  "fr": {
   "modeExplore": "Mode Exploration",
@@ -3845,7 +3845,7 @@
   "d.quick.hint": "Secouez le ressort et regardez. Puis étirez-le plus ou moins et secouez-le encore.",
   "d.quick.why": "Un ressort plus étiré est plus tendu. Une impulsion y va plus vite.",
   "d.quick.not": "Elle peut aller plus vite.",
-  "fbLineOff": "Votre droite ne passe pas près de vos points. Rapprochez-la d’eux."
+  "fbLineOff": "Votre droite ne suit pas bien vos points. Rapprochez-la d’eux."
  },
  "pt": {
   "modeExplore": "Modo Explorar",
@@ -4326,7 +4326,7 @@
   "d.quick.hint": "Sacuda a mola e olhe. Depois estique-a mais ou menos e sacuda de novo.",
   "d.quick.why": "Uma mola mais esticada está mais tensa. Nela um pulso anda mais depressa.",
   "d.quick.not": "Ele pode ir mais rápido.",
-  "fbLineOff": "Sua reta não passa perto dos seus pontos. Leve-a para mais perto deles."
+  "fbLineOff": "Sua reta não se ajusta bem aos seus pontos. Leve-a para mais perto deles."
  },
  "sw": {
   "modeExplore": "Hali ya Kuchunguza",
@@ -4807,6 +4807,6 @@
   "d.quick.hint": "Tikisa springi na utazame. Kisha ivute zaidi au kidogo na uitikise tena.",
   "d.quick.why": "Springi iliyovutwa zaidi imekazwa zaidi. Mpigo huenda haraka zaidi juu yake.",
   "d.quick.not": "Unaweza kwenda haraka zaidi.",
-  "fbLineOff": "Mstari wako haupiti karibu na nukta zako. Usogeze karibu nazo zaidi."
+  "fbLineOff": "Mstari wako haulingani vizuri na nukta zako. Usogeze karibu nazo zaidi."
  }
 }

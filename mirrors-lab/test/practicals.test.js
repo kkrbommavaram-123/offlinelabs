@@ -33,6 +33,13 @@ for (const id of IDS) test(id + ': careful work is good', () => {
 test('a ring that nobody has moved is never good or fair', () => {
   for (const id of IDS) for (let n = 1; n <= 100; n++) { const h = made(id, n), rows = work(id, h, seeded(n + 5)), ring = E.start(id, E.axes(id, rows, h)); assert.strictEqual(E.mark(id, h, rows, ring, answer(id, h, ring)).level, 'poor', id); }
 });
+test('a line near every point is seen too when its answer is not even fair, and a line 4 pixels off is not', () => {
+  let seen = 0; for (const id of IDS.filter(q => P[q].graph === 'zero')) for (let n = 1; n <= 100; n++) for (const d of [0.07, -0.07, 4 / 230, -4 / 230]) {
+    const h = made(id, n), rows = work(id, h, seeded(n + 5)), a = E.axes(id, rows, h), far = Math.max(...E.points(id, rows, h).map(q => q.x)), ring = { x: far, y: E.best(id, rows, h).m * far + d * (a.y - a.y0) }, L = E.drawn(id, ring), off = E.away(id, rows, h, ring);
+    if (Math.abs(d) < 0.02) assert.ok(!off, id); else if (P[id].answers(h).some(q => q.from && !(Math.abs(q.from(L, h) / q.value - 1) <= 1.3 * P[id].tol[1] / 100))) { seen++; assert.ok(off, `${id} ${JSON.stringify(h)}`); }
+  }
+  assert.ok(seen > 100, String(seen));
+});
 test('typical mistakes are never good', () => {
   const wrong = {   // what the student writes down or works out wrongly
     plane: { ring: 1.2 }, half: { slip: (r, v, s) => [r[0] - 6] }, depth: { slip: (r, v, s) => [r[1], r[0]] }, convex: { result: r => ({ fm: 2 * r.fm }) }, concave: { slip: r => [r[0] + 1] }, liquid: { slip: r => [r[1], r[0]] }, pool: { slip: r => [r[1], r[0]] }, pair: { result: r => ({ ...r, pick: r.pick === 10 ? 15 : 10 }) }, slit: { result: r => ({ nm: r.nm / 2 }) }

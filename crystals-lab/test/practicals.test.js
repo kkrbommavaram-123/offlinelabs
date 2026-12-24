@@ -114,3 +114,14 @@ test('a reading that counts as right in the notes is also a right melting point'
 });
 
 test('numbers may be typed in many ways', () => { for (const [s, v] of [['0.52', 0.52], ['0,52', 0.52], ['.52', 0.52], ['٠٫٥٢', 0.52], [' 23.4 mL', 23.4], ['122 °C', 122], ['75 %', 75], ['6.55 g', 6.55]]) assert.strictEqual(E.number(s), v, s); for (const s of ['', '-1', 'x', '1/2']) assert.ok(!(E.number(s) >= 0), s); });
+
+// The page once called E.same, which was missing here: every notebook stopped at the second row, and no practical could be finished.
+test('the page uses only functions and values that exist', () => {
+  for (const file of ['app', 'draw']) {
+    const code = require('fs').readFileSync(require('path').join(__dirname, '../src', file + '.js'), 'utf8');
+    for (const [letter, api] of [['K', K], ['E', E]]) {
+      if (!code.includes(letter + ' = window.') && !code.includes(letter + ' = root.')) continue;
+      const used = [...new Set([...code.matchAll(new RegExp(`(?<![\\w.$])${letter}\\.([A-Za-z_]\\w*)`, 'g'))].map(m => m[1]))]; assert.ok(used.length > 5, file + ' ' + letter); assert.deepStrictEqual(used.filter(name => !(name in api)), [], file + '.js ' + letter);
+    }
+  }
+});

@@ -206,7 +206,7 @@
     const e = state.exam;
     if (n > e.maxStep || (n === 3 && plain())) return;
     e.step = n;
-    if (n >= 3 && !e.line && !plain()) e.line = startLine();
+    if (n >= 3 && !e.line && !plain()) e.line = E.start(e.id, e.rows, e.h);
     everything(); toTop();
   }
   function lock() {
@@ -253,10 +253,6 @@
     if (exam()) return { pts: points(), a: prac().range(state.exam.rows, state.exam.h) };
     const F = FREE[kind()], pts = state.ledger.filter(q => q.kind === kind());
     return { pts, a: { x0: 0, x: Math.max(F.size[0], ...pts.map(q => q.x * 1.1)), y0: F.low || 0, y: Math.max(F.size[1], ...pts.map(q => q.y * 1.1)), xl: F.names[0], yl: F.names[1] } };
-  }
-  function startLine() {
-    const a = graph().a, at = (x, y) => ({ x: a.x0 + (a.x - a.x0) * x, y: a.y0 + (a.y - a.y0) * y });
-    return { axis: [at(0, 0.5), at(0.7, 0.5)], free: [at(0.2, 0.5), at(0.8, 0.5)] }[prac().line] || [{ x: 0, y: 0 }, at(0.6, 0.6)];
   }
   function plotBox(a) {
     const W = dom.plotCanvas.clientWidth, H = dom.plotCanvas.clientHeight, pad = { l: 52, r: 14, t: 12, b: 46 }, w = W - pad.l - pad.r, h = H - pad.t - pad.b;
@@ -416,6 +412,7 @@
       if (own > 0 && top > 0) N.push(t('fbLine', { q, a: ltr(withUnit(own, a)), b: ltr(withUnit(top, a)) }));
       if (slips.includes(a.id)) N.push(t(a.table ? 'fbTable' : 'fbMath', { q, m: ltr(withUnit(own, a)) }));
     });
+    if (E.apart(e.id, e.rows, e.h, line)) N.push(t('fbLineOff'));
     N.push(t('fact.' + e.id, vars())); N.push(t(e.pred.pick === p.right ? 'fbPredYes' : 'fbPredNo', { a: '“' + t('q.' + e.id + '.' + p.right) + '”' }));
     const guess = p.guess(e.h), said = x => ltr((x + ' ' + p.unit).trim());
     N.push(Math.abs(e.pred.guess / guess - 1) <= 0.02 ? t('fbPredYes', { a: said(sig(guess, 3)) }) : t('fbGuess', { a: said(sig(e.pred.guess, 4)), b: said(sig(guess, 3)) }));

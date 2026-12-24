@@ -31,6 +31,7 @@ const read = async (p, n) => parseFloat((await p.locator('#readouts output').nth
 const slide = (p, v) => p.locator('#inPos').evaluate((e, v) => { e.value = v; e.dispatchEvent(new Event('input')); }, v);   // the mass on the metre rule
 const fast = p => p.click('#live .seg-btn >> nth=2');   // the highest speed of the clock
 const run = async (p, tested, wait = 300) => { await fast(p); await p.click('#btnGo'); await until('the end of the run', tested, () => p.waitForTimeout(100), wait); };
+const film = p => p.click('#live .film .bob-btn >> nth=2'), rests = p => p.waitForFunction(() => motion.state.set.phase === 'done');   // the motion lab: its highest speed, and the end of the run
 const solved = p => async () => { await p.click('#btnPuzzle'); return p.locator('.told.good').count(); };
 const swing = async p => { await p.click('#live .seg-btn >> nth=2'); await p.click('#btnGo'); };
 
@@ -121,12 +122,38 @@ const SOLVE = {
       await p.selectOption('#selWhere', 'water'); await until('the block in the water', tested, () => p.waitForTimeout(100)); return grams / ((await see())[1] - from);
     }
   },
+  waves: {
+    jump: async p => {
+      const to = n => p.locator('#inPos').evaluate((e, n) => { e.value = waves.K.fits(waves.state.set, n); e.dispatchEvent(new Event('input')); }, n);
+      await refused(p, async () => {}, 'no fork'); await p.click('#btnGo'); await refused(p, async () => {}, 'a wire that is too short'); await p.locator('#inPos').evaluate(e => { e.value = 95; e.dispatchEvent(new Event('input')); }); await refused(p, async () => {}, 'a wire that is too long'); await to(1);
+    },
+    three: async p => {
+      const to = n => p.locator('#inTurn').evaluate((e, n) => { e.value = waves.K.note(waves.state.set, n); e.dispatchEvent(new Event('input')); }, n);
+      await refused(p, async () => {}, 'no vibrator'); await p.click('#btnGo'); await refused(p, () => to(2), 'two loops'); await refused(p, () => to(4), 'four loops'); await to(3);
+    },
+    flat: async (p, tested) => { await p.click('#btnGo'); await until('waves that stand still', tested, () => p.waitForTimeout(100)); return -await p.evaluate(() => waves.K.wave(waves.state.set.h, waves.state.set.f)); },
+    spread: async p => { const go = async v => { if (v) await p.selectOption('#selGap', v); if (await p.evaluate(() => waves.state.set.phase === 'rest')) await p.click('#btnGo'); await p.waitForFunction(() => waves.state.set.phase === 'done'); }; await refused(p, () => go(), 'a wide gap'); await refused(p, () => go('3'), 'a gap that is still too wide'); await go('2'); },
+    quick: async p => { await refused(p, async () => {}, 'no flick'); await refused(p, () => p.click('#btnGo'), 'a short spring'); await p.selectOption('#selLong', '400'); await p.click('#btnGo'); }
+  },
   forces: {
     lift: async p => { await refused(p, async () => {}, 'a mass too near the pivot'); await refused(p, () => slide(p, 95), 'a mass too far out'); await slide(p, 90); },
     heavy: async (p, tested) => { let at = 60; await until('a level rule', tested, async () => { await slide(p, at += 2); await p.waitForTimeout(350); }); return at; },
     slip: async (p, tested) => { await p.click('#btnGo'); await until('the slip', tested, () => p.waitForTimeout(100)); return -await read(p, 1); },
     steep: async p => { await refused(p, async () => {}, 'a steep slope'); await refused(p, () => p.selectOption('#selAngle', '10'), 'a slope that is too gentle'); await p.selectOption('#selAngle', '20'); },
     middle: async p => { for (const n of [2, 3]) { await p.selectOption('#selHole', String(n)); await until('the card at rest', async () => (await state(p)).seen.length === n, () => p.waitForTimeout(100)); } return 2; }
+  },
+  motion: {
+    race: async (p, tested) => { await film(p); await p.click('#btnGo'); await until('the end of the slope', tested, () => p.waitForTimeout(100)); return -await p.evaluate(() => motion.state.set.watch.sum); },
+    steady: async (p, tested) => { await film(p); await p.click('#btnGo'); await until('the end of the tape', tested, () => p.waitForTimeout(100)); return -await p.evaluate(() => { const { K, state } = motion; return Math.abs(K.strip(state.set, 1) - K.strip(state.set, K.HOOK)); }); },
+    coin: async p => {
+      const pull = async v => { await p.locator('#inPull').evaluate((e, v) => { e.value = v; e.dispatchEvent(new Event('input')); }, v); await film(p); await p.click('#btnGo'); await rests(p); };
+      await refused(p, async () => {}, 'no pull'); await refused(p, () => pull(2), 'a slow pull'); await refused(p, () => pull(4), 'a pull that drags the coin along'); await pull(15);
+    },
+    far: async p => {
+      const fire = async v => { await p.locator('#inTurn').evaluate((e, v) => { e.value = v; e.dispatchEvent(new Event('input')); }, v); await film(p); await p.click('#btnGo'); await rests(p); };
+      await refused(p, () => fire(20), 'a flat shot'); await refused(p, () => fire(70), 'a steep shot'); await fire(44);
+    },
+    long: async p => { const roll = async () => { await film(p); await p.click('#btnGo'); await rests(p); }; await refused(p, roll, 'a steep board'); await p.selectOption('#selRight', '5'); await roll(); }
   },
   mirrors: {
     gem: async (p, tested) => { await p.locator('.slide .btn').last().click(); await p.locator('.slide .btn').last().click(); await until('the lamp turned', tested, () => p.waitForTimeout(50)); return p.evaluate(() => mirrors.state.set.n); },

@@ -117,6 +117,18 @@ const LABS = {
     frequency: { n: 64, set: [{ at: 'group', label: 'pattern.groups', list: ['A', 'B', 'C', 'D'], text: 'who.' }] },
     shade: { n: 65, set: [range('half', 'ans.half', 'klx', 36, 52, 1)] }
   } },
+  waves: { dir: 'waves-lab', practicals: {
+    pulse: { n: 189, set: [range('L', 'lbl.pulse', '', 250, 400, 1)] },
+    length: { n: 190, set: [range('mu', 'ans.mu', '', 0.6, 1, 0.01)] },
+    tension: { n: 191, set: [range('mu', 'ans.mu', '', 0.6, 1, 0.01)] },
+    mains: { n: 192, set: [range('hz', 'ans.hz', '', 47, 53, 0.1)] },
+    loops: { n: 193, set: [range('mu', 'ans.mu', '', 1, 2.4, 0.01)] },
+    ripple: { n: 194, set: [range('mag', 'lbl.ripple', '', 13, 20, 0.1)] },
+    bounce: { n: 195, set: [range('zero', 'lbl.bounce', '', 84, 96, 1)] },
+    shallow: { n: 196, set: [range('h2', 'propShallow', 'mm', 1.5, 3.5, 0.1)] },
+    gap: { n: 197, set: [range('f', 'do.ripple', 'Hz', 13, 17, 1)] },
+    echo: { n: 198, set: [range('ten', 'lbl.echo', '', 600, 800, 1)] }
+  } },
   forces: { dir: 'forces-lab', practicals: {
     lever: { n: 90, set: [range('X', 'ans.X', 'g', 70, 145, 1)] },
     card: { n: 91, set: [] },
@@ -124,6 +136,18 @@ const LABS = {
     block: { n: 93, set: [range('mu', 'ans.mu', '', 0.25, 0.55, 0.01), range('block', 'lbl.block', 'N', 1.5, 3, 0.1)] },
     slope: { n: 94, set: [range('W', 'ans.W', 'N', 3.5, 6.5, 0.1)] },
     beam: { n: 95, set: [range('box', 'ans.box', 'g', 18, 32, 0.5), range('one', 'ans.one', 'g', 4.5, 8, 0.1)] }
+  } },
+  motion: { dir: 'motion-lab', practicals: {
+    ramp: { n: 179, set: [range('slope', 'propSlope', '°', 1.4, 2.6, 0.02)] },
+    ticker: { n: 180, set: [range('a', 'ans.a', '', 0.5, 1.2, 0.02)] },
+    trolley: { n: 181, set: [range('M', 'ans.M', '', 0.6, 1.1, 0.01)] },
+    shot: { n: 182, set: [range('v', 'ans.v', '', 3.2, 4.6, 0.02)] },
+    double: { n: 183, set: [range('keep', 'ans.keep', '', 78, 92, 1)] },
+    drop: { n: 184, set: [range('d', 'lbl.drop', '', 1.8, 3, 0.02)] },
+    spring: { n: 185, set: [range('k', 'ans.k', '', 14, 28, 0.1)] },
+    tube: { n: 186, set: [range('rho', 'ans.rho', '', 0.8, 1.25, 0.01)] },
+    whirl: { n: 187, set: [range('bung', 'ans.bung', '', 16, 28, 0.1)] },
+    rule: { n: 188, set: [range('w', 'lbl.rule', '', 0.5, 0.8, 0.01)] }
   } },
   mirrors: { dir: 'mirrors-lab', practicals: {
     plane: { n: 170, set: [range('d', 'propD', 'cm', 3.5, 7.5, 0.1)] },

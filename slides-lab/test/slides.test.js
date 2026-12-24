@@ -10,3 +10,10 @@ test('the finder of every slide leads to the part it names', () => {
     for (const [part, p] of Object.entries(s.find)) { assert.ok(p.every(Number.isFinite), `${type} ${seed} ${part}`); assert.strictEqual(s.part(...p), part, `${type} ${seed} ${JSON.stringify(o)}`); }
   }
 });
+test('sections: the whole slide is all of it, and the middle of the maize root and of the sunflower stem shows only soft cells', () => {
+  const K = require('../src/kernel.js');
+  for (const type of ['droot', 'mroot', 'dstem', 'mstem']) for (let seed = 1; seed < 500; seed += 37) {
+    const s = S.slide(type, seed, {}), { whole, centre } = K.VIEW[type], r = centre[1] / 2; assert.ok(whole[1] > 2 * s.R, type + ': the slide is wider than the picture');
+    const pipes = (s.xylem || []).some(p => Math.hypot(p.x, p.y) - p.r < r) || (s.bundles || []).some(b => Math.hypot(b.x, b.y) - b.r < r); assert.strictEqual(pipes, K.TRUTH.section.centre[type] !== 'soft', type + ' ' + seed);
+  }
+});

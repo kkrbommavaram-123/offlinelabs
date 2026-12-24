@@ -31,7 +31,7 @@
   const VIEW = {
     par: { walls: ['thinwall', 300], inside: ['nucleus', 240], colour: ['thinwall', 460] }, col: { walls: ['corner', 200], inside: ['nucleus', 160], colour: ['corner', 460] }, scl: { walls: ['thickwall', 140], inside: ['lumen', 110], colour: ['thickwall', 460] },
     str: { shape: [[0, 0], 1300], bands: ['band', 150], nuclei: ['edgenucleus', 340] }, smo: { shape: ['spindle', 320], bands: ['spindle', 150], nuclei: ['onenucleus', 260] }, car: { shape: ['branch', 300], bands: ['band', 110], nuclei: ['onenucleus', 220] },
-    droot: { whole: [[0, 0], 520], skin: ['epidermis', 900], centre: [[0, 0], 270] }, mroot: { whole: [[0, 0], 1060], skin: ['epidermis', 900], centre: [[0, 0], 640] }, dstem: { whole: [[0, 0], 3700], skin: ['cuticle', 900], centre: [[0, 0], 1500] }, mstem: { whole: [[0, 0], 4400], skin: ['cuticle', 900], centre: [[0, 0], 1500] },
+    droot: { whole: [[0, 0], 1300], skin: ['epidermis', 900], centre: [[0, 0], 270] }, mroot: { whole: [[0, 0], 1700], skin: ['epidermis', 900], centre: [[0, 0], 540] }, dstem: { whole: [[0, 0], 3700], skin: ['cuticle', 900], centre: [[0, 0], 1500] }, mstem: { whole: [[0, 0], 4400], skin: ['cuticle', 900], centre: [[0, 0], 1500] },
     dleaf: { layers: [[230, 0], 460], pores: [[-420, 0], 820], vein: [[0, 0], 270] }, mleaf: { layers: [[74, 0], 300], pores: [[0, 0], 640], vein: [[0, 0], 160] },
     hydra: { close: ['bud', 1500], many: [[-60, 330], 4500] }, paramecium: { close: ['waist', 330], many: ['waist', 520] }, spirogyra: { close: ['bridge', 330], many: ['bridge', 560] }, mould: { close: ['sporecase', 700], many: [[0, 60], 3300] },
     meiosis: { cell: [[0, 0], 96] },

@@ -393,10 +393,7 @@
   // ---------- graph ----------
   const points = s => E.points(task(), state.exam.rows[s], s);
   function graph() { const e = state.exam, s = e.step >= 3 ? e.lineTab : e.stage, p = task(), pts = points(s); return { p, s, pts, a: p.range(pts, s), kind: p.line(s) }; }
-  function startLine(s) {   // on purpose not where the answer is
-    const p = task(), a = p.range(points(s), s), at = (x, y) => ({ x: a.x0 + (a.x - a.x0) * x, y: a.y0 + (a.y - a.y0) * y });
-    return { slope: () => [at(0.15, 0.3), at(0.85, 0.5)], level: () => [at(0.5, 0.12)], cross: () => [at(0.12, 0.5)], bars: () => S.PHASES.map((_, i) => ({ x: i + 1, y: 20 })) }[p.line(s)]();
-  }
+  const startLine = s => E.start(state.exam.id, state.exam.rows[s], state.exam.h, s);
   function plotBox(a) {
     const W = dom.plotCanvas.clientWidth, H = dom.plotCanvas.clientHeight, pad = { l: 52, r: 14, t: 12, b: 46 }, w = W - pad.l - pad.r, h = H - pad.t - pad.b;
     return { a, W, H, pad, w, h, X: v => pad.l + (v - a.x0) / (a.x - a.x0) * w, Y: v => pad.t + h - (v - a.y0) / (a.y - a.y0) * h, toX: q => a.x0 + (q - pad.l) / w * (a.x - a.x0), toY: q => a.y0 + (pad.t + h - q) / h * (a.y - a.y0) };
@@ -460,12 +457,7 @@
       else if (L.length > 1 && (ev.key === 'Enter' || ev.key === ' ' || d)) { ev.preventDefault(); grip = (grip + (d ? d[0] : 1) + L.length) % L.length; drawPlot(); }
     });
   }
-  function lineOf(L, how) {
-    if (!L) return null;
-    if (how === 'cross') return { x: L[0].x };
-    if (how === 'bars') return { bars: L.map(q => q.y) };
-    const m = L.length > 1 ? (L[1].y - L[0].y) / (L[1].x - L[0].x) : 0; return { m, c: L[0].y - m * L[0].x };
-  }
+  const lineOf = (L, how) => (L ? E.drawn(how, L) : null);
   function renderLineInfo() {
     const e = state.exam, L = e.lines[e.lineTab], { a, kind: how } = graph();
     if (!L) { dom.lineInfo.textContent = ''; return; }
@@ -555,23 +547,24 @@
       if (!p.fields && total('extra')) N.push(t('fbExtra', { n: total('extra') }));
     } else N.push(t('fbScale', { n: Math.max(...all.map(o => Math.max(...o.r.map((x, i) => Math.abs(x - o.truth[i]))))).toFixed(1) }));
     if (e.id === 'pollen' && new Set(all.map(o => o.id)).size > 1) N.push(t('fbGrains'));
-    const best = p.stages.map((_, s) => E.best(p, s, points(s)));
+    const best = p.stages.map((_, s) => E.best(p, s, points(s))), off = e.lines.map((L, s) => E.away(e.id, e.rows[s], e.h, L, s)), isOff = off.some(Boolean);
     rows.forEach(({ a, got }) => {
       const mine = a.from(lines), top = a.from(best);
       if (mine > 0 && top > 0 && a.id !== 'psi') N.push(t('fbLine', { s: t('ans.' + a.id), a: ltr(withUnit(mine, a)), b: ltr(withUnit(top, a)) }));
-      if (mine > 0 && Math.abs(got / mine - 1) > 0.03) N.push((rows.length > 1 ? t('ans.' + a.id) + ': ' : '') + t('fbMath', { m: ltr(withUnit(mine, a)) }));
+      if (mine > 0 && Math.abs(got / mine - 1) > 0.03 && !(isOff && Math.abs(got / top - 1) <= 0.05)) N.push((rows.length > 1 ? t('ans.' + a.id) + ': ' : '') + t('fbMath', { m: ltr(withUnit(mine, a)) }));
     });
+    off.forEach((x, s) => { if (x) N.push((off.length > 1 ? stageName(e.id, s) + ': ' : '') + t({ cross: 'fbPlaceOff', bars: 'fbBarOff' }[p.line(s)] || 'fbLineOff')); });
     N.push(t(e.pred === p.right ? 'fbPredYes' : 'fbPredNo', { a: t('q.' + e.id + '.' + p.right) }), t('why.' + e.id));
     if (e.crash) N.push(t('fbCrash'));
     if (e.helped) N.push(t('fbHelped'));
     if (e.focused) N.push(t('fbFocused'));
-    return { rows, notes: N };
+    return { rows, notes: N, off: isOff };
   }
   // Counts of living things scatter, so the bands are wider than in the physics labs.
   const GOOD = 10, FAIR = 20;
   function renderFeedback() {
-    const r = analyse(), box = dom.examFeedback, worst = Math.max(...r.rows.map(x => Math.abs(x.err)));
-    box.className = 'feedback-box ' + (worst <= GOOD ? 'pass' : worst <= FAIR ? 'warn' : 'fail');
+    const r = analyse(), box = dom.examFeedback, worst = Math.max(...r.rows.map(x => Math.abs(x.err))), ok = worst <= GOOD && !r.off;
+    box.className = 'feedback-box ' + (ok ? 'pass' : worst <= FAIR ? 'warn' : 'fail');
     box.textContent = '';
     r.rows.forEach(({ a, got, err }) => {
       if (r.rows.length > 1) box.append(el('p', { className: 'stage-title', textContent: t('ans.' + a.id) }));
@@ -579,7 +572,7 @@
       [[t('fbTrue'), withUnit(a.value, a)], [t('fbCalc'), withUnit(got, a)], [t('fbErr'), (err >= 0 ? '+' : '−') + Math.abs(err).toFixed(1) + '%']].forEach(([n, v]) => g.append(el('div', {}, el('div', { textContent: n }), el('strong', { className: 'num', textContent: v }))));
       box.append(g);
     });
-    if (worst <= GOOD) box.append(el('div', { textContent: t('fbGood') }));
+    if (ok) box.append(el('div', { textContent: t('fbGood') }));
     box.append(el('ul', {}, ...r.notes.map(n => el('li', { textContent: n }))));
   }
   // The student's graphs with their lines, as they looked in Plot: one picture for each stage

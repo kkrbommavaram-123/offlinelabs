@@ -235,7 +235,7 @@
     [dom.in0, dom.in1, dom.inDia, dom.inGuess].forEach(e => { e.value = ''; });
     document.querySelectorAll('input[name=pred]').forEach(r => { r.checked = false; });
   }
-  const LEAST = 3;   // readings needed before the graph
+  const LEAST = E.LEAST;   // readings needed before the graph
   // Damping: the readings must reach down past half of the first A², or the graph has no answer on it.
   const deepEnough = () => { const e = state.exam, q = points(); return e.id !== 'damping' || (q.length > 1 && Math.min(...q.map(p => p.y)) < q[0].y / 2); };
   const enough = () => state.exam.rows.length >= LEAST && deepEnough();
@@ -302,10 +302,7 @@
   }
 
   // ---------- graph ----------
-  function points() {
-    const e = state.exam, p = prac(), q = e.rows.map(o => p.point(o.r, e.d, p.swings));
-    return p.curve ? q.sort((a, b) => a.x - b.x) : q;
-  }
+  const points = () => E.points(state.exam.id, state.exam.rows, state.exam.d);
   function graph() {
     if (exam()) { const pts = points(); return { pts, a: prac().range(pts) }; }
     if (state.graph === 'wave') { const x = Math.max(12, state.set.t), top = Math.max(10, Math.ceil(Math.max(state.set.angle, Math.abs(state.set.th / RAD)) / 5) * 5); return { wave: true, pts: [], a: { x0: x - 12, x, y0: -top, y: top, xl: 't (s)', yl: 'θ (°)' } }; }
@@ -313,10 +310,7 @@
     const big = 10 ** Math.floor(Math.log10(most));
     return { pts, a: { x0: 0, x: 140, y0: 0, y: Math.ceil(most / big) * big, xl: 'L (cm)', yl: 'T² (s²)' } };
   }
-  function startLine() {
-    const a = graph().a, at = (x, y) => ({ x: a.x0 + (a.x - a.x0) * x, y: a.y0 + (a.y - a.y0) * y });
-    return prac().line === 'level' ? [at(0.5, 0.15)] : [at(0.15, 0.3), at(0.8, 0.45)];
-  }
+  const startLine = () => E.start(state.exam.id, state.exam.rows, state.exam);
   function plotBox(a) {
     const W = dom.plotCanvas.clientWidth, H = dom.plotCanvas.clientHeight, pad = { l: 52, r: 14, t: 12, b: 46 }, w = W - pad.l - pad.r, h = H - pad.t - pad.b;
     return { a, W, H, pad, w, h, X: v => pad.l + (v - a.x0) / (a.x - a.x0) * w, Y: v => pad.t + h - (v - a.y0) / (a.y - a.y0) * h, toX: q => a.x0 + (q - pad.l) / w * (a.x - a.x0), toY: q => a.y0 + (pad.t + h - q) / h * (a.y - a.y0) };
@@ -384,7 +378,7 @@
       else if ((ev.key === 'Enter' || ev.key === ' ') && L.length > 1) { ev.preventDefault(); lineEnd = 1 - lineEnd; drawPlot(); }
     });
   }
-  function lineOf(L) { const m = L.length > 1 ? (L[1].y - L[0].y) / (L[1].x - L[0].x) : 0; return { m, c: L[0].y - m * L[0].x }; }
+  const lineOf = E.drawn;
   function renderLineInfo() {
     const e = state.exam, L = e.line, pair = w => ltr('(' + w.x.toFixed(1) + ', ' + w.y.toFixed(2) + ')');
     dom.lineInfo.textContent = !L ? '' : L.length > 1 ? t('linePoints', { a: pair(L[0]), b: pair(L[1]) }) : t('lineLevel', { a: ltr(e.id === 'mass' ? 'T = ' + L[0].y.toFixed(3) + ' s' : 'A² = ' + L[0].y.toFixed(1) + ' cm²') });
@@ -474,22 +468,23 @@
     }
     rowsOf(o => Math.abs(o.r[1] - o.truth[1]) > (p.camera ? 0.35 : 0.06)).forEach(([i, o]) => N.push(t(p.camera ? 'fbWrotePlace' : 'fbWrote', { r: i, a: o.truth[1].toFixed(p.camera ? 1 : 2), b: String(o.r[1]) })));
     if (p.camera) rowsOf(o => Math.abs(o.r[0] - o.truth[0]) > 0.6).forEach(([i, o]) => N.push(t('fbWrote', { r: i, a: o.truth[0].toFixed(2), b: String(o.r[0]) })));
-    const best = p.line === 'slope' ? K.fitZero(pts) : { m: 0, c: p.curve ? pts[0].y / 2 : pts.reduce((s, q) => s + q.y, 0) / pts.length };
+    const best = E.bestLine(e.id, pts), off = E.away(e.id, e.rows, e, e.line);
     if (p.curve) N.push(t('fbHalf', { a: ltr(best.c.toFixed(1) + ' cm²'), b: ltr(line.c.toFixed(1) + ' cm²') }));
     rows.forEach(({ a, got }) => {
       const own = a.from(line, pts), top = a.from(best, pts);
       if (own > 0 && top > 0) N.push(t(e.id === 'mass' ? 'fbMean' : 'fbLine', { q: t('ans.' + a.id), a: ltr(withUnit(own, a)), b: ltr(withUnit(top, a)) }));
-      if (own > 0 && !E.agrees(got, a.any ? [own, a.from(E.fromZero(line, e.line, pts), pts)] : [own], 0.015)) N.push(t('fbMath', { q: t('ans.' + a.id), m: ltr(withUnit(own, a)) }));
+      if (own > 0 && !E.agrees(got, a.any ? [own, a.from(E.fromZero(line, e.line, pts), pts)] : [own], 0.015) && !(off && Math.abs(got / top - 1) <= 0.05)) N.push(t('fbMath', { q: t('ans.' + a.id), m: ltr(withUnit(own, a)) }));
     });
+    if (off) N.push(t(p.curve ? 'fbPlaceOff' : 'fbLineOff'));
     N.push(t('fact.' + e.id));
     N.push(t(e.pred.pick === p.right ? 'fbPredYes' : 'fbPredNo', { a: t('q.' + e.id + '.' + p.right) }));
     if (p.guess) N.push(t('fbGuess', { a: ltr(sig(e.pred.guess) + ' ' + (p.unit || 's')), b: ltr(sig(p.guess(e.h), 2) + ' ' + (p.unit || 's')) }));
     if (e.helped) N.push(t('fbHelped'));
-    return { rows, notes: N };
+    return { rows, notes: N, off };
   }
   function renderFeedback() {
-    const r = analyse(), box = dom.examFeedback, worst = Math.max(...r.rows.map(x => Math.abs(x.err))), [good, fair] = prac().tol;
-    box.className = 'feedback-box ' + (worst <= good ? 'pass' : worst <= fair ? 'warn' : 'fail');
+    const r = analyse(), box = dom.examFeedback, worst = Math.max(...r.rows.map(x => Math.abs(x.err))), [good, fair] = prac().tol, ok = worst <= good && !r.off;
+    box.className = 'feedback-box ' + (ok ? 'pass' : worst <= fair ? 'warn' : 'fail');
     box.textContent = '';
     r.rows.forEach(({ a, got, err }) => {
       if (r.rows.length > 1) box.append(el('p', { className: 'stage-title', textContent: t('ans.' + a.id) }));
@@ -497,7 +492,7 @@
       [[t('fbTrue'), withUnit(a.value, a)], [t('fbCalc'), withUnit(got, a)], [t('fbErr'), (err >= 0 ? '+' : '−') + Math.abs(err).toFixed(1) + '%']].forEach(([n, v]) => g.append(el('div', {}, el('div', { textContent: n }), el('strong', { className: 'num', textContent: v }))));
       box.append(g);
     });
-    if (worst <= good) box.append(el('div', { textContent: t('fbGood', { n: good }) }));
+    if (ok) box.append(el('div', { textContent: t('fbGood', { n: good }) }));
     box.append(el('ul', {}, ...r.notes.map(n => el('li', { textContent: n }))));
   }
   // The finished practical for the printed sheet (shared/sheet.js)

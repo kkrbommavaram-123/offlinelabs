@@ -28,6 +28,7 @@ Work is saved as it was at the last thing the student did (a drop, the eye, the 
 - The upper edge of the meniscus is read, because the liquid is dark. Parallax is 0.2 mL at full eye offset, as in the acid-base lab.
 - Trials agree when they are within 0.10 mL. The first trial never counts.
 - Feedback changes at 1% and 3% error, or 1.5% and 4% for the tablet and the peroxide. This is not the CBSE marking scheme.
+- "Good" also needs the student's own line, even when the answer is worked out from the titres without it. It may be 0.16 mL (8% of the height of the graph) from the mean of the two trials that agree. The line starts 0.4 mL or more below them, so work with a line that was never moved is never "good". `shared/test/lines.test.js` checks this.
 - The peroxide percentage is grams in 100 mL.
 
 ## Checked against sources (2026-12-22)

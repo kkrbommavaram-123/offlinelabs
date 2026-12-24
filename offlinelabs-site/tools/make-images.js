@@ -135,6 +135,14 @@ const icon = (r, s) => fs.readFileSync(path.join(__dirname, 'icon.svg'), 'utf8')
     await x.addStyleTag({ content: '.topbar,.toast{visibility:hidden}' });
     await x.locator('#bench').screenshot({ path: path.join(src, 'img', 'electrodes.jpg'), type: 'jpeg', quality: 78 });
   }
+  // Making gases: chlorine in an open jar
+  {
+    const x = await b.newPage({ viewport: { width: 1290, height: 1000 }, deviceScaleFactor: 1.5 });
+    await x.goto(pathToFileURL(path.join(root, 'gases-lab', 'dist', 'gases-lab.html')).href); await x.evaluate(() => Object.assign(gases.state.free.w.jar, { gas: 'chlorine', check: 'up' })); await x.dispatchEvent('#langSelect', 'change');
+    await x.click('#btnGo'); await x.waitForFunction(() => gases.state.free.n === 1);
+    await x.addStyleTag({ content: '.topbar,.toast{visibility:hidden}' });
+    await x.locator('#bench').screenshot({ path: path.join(src, 'img', 'gases.jpg'), type: 'jpeg', quality: 78 });
+  }
   // Chemical equilibrium: a mixture of pink and blue cobalt ions
   {
     const x = await b.newPage({ viewport: { width: 1290, height: 1000 }, deviceScaleFactor: 1.5 });
@@ -233,6 +241,15 @@ const icon = (r, s) => fs.readFileSync(path.join(__dirname, 'icon.svg'), 'utf8')
     await m.addStyleTag({ content: '.topbar,.toast{visibility:hidden}' });
     await m.waitForTimeout(1500);
     await m.locator('.bench-wrapper').screenshot({ path: path.join(src, 'img', 'forces.jpg'), type: 'jpeg', quality: 78 });
+  }
+  // Magnets: field lines of a bar magnet, drawn through eleven places
+  {
+    const q = await b.newPage({ viewport: { width: 1290, height: 1000 }, deviceScaleFactor: 1.5 });
+    await q.goto(pathToFileURL(path.join(root, 'magnets-lab', 'dist', 'magnets-lab.html')).href);
+    await q.evaluate(() => { const s = magnets.state.set; s.lines = [[0, 2], [0, 3.4], [0, 5.4], [0, 8], [0, -2], [0, -3.4], [0, -5.4], [0, -8], [-8, 1.5], [-8, -1.5], [8, 1.5], [8, -1.5]]; s.x = 7; s.y = 5.5; }); await q.dispatchEvent('#langSelect', 'change');
+    await q.addStyleTag({ content: '.topbar,.toast{visibility:hidden}' });
+    await q.waitForTimeout(500);
+    await q.locator('.bench-wrapper').screenshot({ path: path.join(src, 'img', 'magnets.jpg'), type: 'jpeg', quality: 78 });
   }
   // The heat bench with a sample half frozen
   {

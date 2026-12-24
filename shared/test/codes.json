@@ -162,6 +162,9 @@
  "electrodes melt": { "code": "T65QMKHY", "values": 312834668 },
  "electrodes gases": { "code": "CLYS8ZKR", "values": 738958868 },
  "electrodes copper": { "code": "VZHTHRST", "values": 3621671594 },
+ "gases jar": { "code": "S78QQ45H", "values": 303195732 },
+ "gases dry": { "code": "5KQ8WPYG", "values": 999389378 },
+ "gases oxygen": { "code": "96KDVTDL", "values": 1701757454 },
  "growth tip": { "code": "J37EW8R3", "values": 2604117572 },
  "growth down": { "code": "6KQ8WPYG", "values": 3119677596 },
  "growth zones": { "code": "Z7V59TXB", "values": 2348923781 },
@@ -192,5 +195,12 @@
  "transfer steam": { "code": "FTULMXS3", "values": 3312464927 },
  "transfer dew": { "code": "5CLMMFA6", "values": 2544356130 },
  "transfer rods": { "code": "JLBR95JL", "values": 394256508 },
- "transfer face": { "code": "BNJ8C9SZ", "values": 4056589630 }
+ "transfer face": { "code": "BNJ8C9SZ", "values": 4056589630 },
+ "magnets map": { "code": "9CWT257W", "values": 3158770710 },
+ "magnets wire": { "code": "7DWZWK4P", "values": 354054036 },
+ "magnets pull": { "code": "LXGJ8JK2", "values": 1409779455 },
+ "magnets force": { "code": "GNLDX492", "values": 4083156084 },
+ "magnets push": { "code": "L7CBX87Y", "values": 228593929 },
+ "magnets choke": { "code": "76JQXAAM", "values": 4095678262 },
+ "magnets charge": { "code": "YMKLP75N", "values": 2346848458 }
 }

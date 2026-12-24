@@ -31,6 +31,7 @@ meters-lab/dist/
 offlinelabs-site/kolibri/
 teacher-page/dist/
 metals-lab/dist/
+magnets-lab/dist/
 transfer-lab/dist/
 weigh-lab/dist/
 organic-lab/dist/
@@ -42,3 +43,4 @@ catalyst-lab/dist/
 equilibrium-lab/dist/
 hardwater-lab/dist/
 electrodes-lab/dist/
+gases-lab/dist/

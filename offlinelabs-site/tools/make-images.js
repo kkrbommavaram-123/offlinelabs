@@ -398,6 +398,15 @@ const icon = (r, s) => fs.readFileSync(path.join(__dirname, 'icon.svg'), 'utf8')
     await x.locator('#bench').screenshot({ path: path.join(src, 'img', 'growth.jpg'), type: 'jpeg', quality: 78 });
   }
 
+  // Strings and waves: ripples turning at the edge of the shallow part
+  {
+    const q = await b.newPage({ viewport: { width: 1290, height: 1000 }, deviceScaleFactor: 1.5 });
+    await q.goto(pathToFileURL(path.join(root, 'waves-lab', 'dist', 'waves-lab.html')).href + '#try-shallow');
+    await q.addStyleTag({ content: '.topbar,.toast{visibility:hidden}' });
+    await q.click('#btnGo');
+    await q.waitForTimeout(3000);
+    await q.locator('.bench-wrapper').screenshot({ path: path.join(src, 'img', 'waves.jpg'), type: 'jpeg', quality: 78 });
+  }
   // Share picture: the top of the home page
   const pub = path.join(__dirname, '..', 'public');
   const h = await b.newPage({ viewport: { width: 1200, height: 630 }, reducedMotion: 'reduce' });

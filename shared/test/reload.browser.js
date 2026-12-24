@@ -157,6 +157,14 @@ const LOG = {
     if (await p.isVisible('#in1')) { await p.fill('#in0', '95.5'); await p.fill('#in1', '80'); await p.click('#btnLog'); } else await log(p);   // a water level under the starting one is refused
     assert.strictEqual(await p.evaluate(() => { window.dispatchEvent(new Event('pagehide')); return JSON.parse(history.state).work.exam.rows.length; }), 1, 'fluids: the reading was not logged');
   },
+  waves: async p => {   // a value is chosen, the bench is started, the wire is tuned or the watch is stopped, and the reading goes into the table
+    await p.locator('#live .bob-btn').first().click(); const id = await p.evaluate(() => waves.state.exam.id); await p.click('#btnGo');
+    if (await p.locator('#inPos, #inTurn').count()) await p.locator('#inPos, #inTurn').evaluate(e => { e.value = waves.E.due(waves.state.set); e.dispatchEvent(new Event('input')); });
+    else if (await p.isVisible('#btnWatch')) { await p.waitForTimeout(300); await p.click('#btnWatch'); } else await p.waitForFunction(() => waves.state.set.phase === 'done');
+    await p.fill('#in0', await p.evaluate(() => waves.E.reads(waves.state.set).toFixed(2))); await p.click('#btnLog');
+    if (await p.evaluate(() => waves.state.set.phase === 'go')) await p.click('#btnGo');   // switched off, so that the clock stands still
+    assert.strictEqual(await p.evaluate(() => { window.dispatchEvent(new Event('pagehide')); return JSON.parse(history.state).work.exam.rows.length; }), 1, 'waves ' + id + ': the reading was not logged');
+  },
   forces: async p => {   // a value is chosen, the bench is worked until its scale can be read, and the reading goes into the table
     await p.locator('#live .bob-btn').first().click();
     const kind = await p.evaluate(() => forces.state.set.kind);

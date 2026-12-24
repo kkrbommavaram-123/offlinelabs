@@ -117,6 +117,18 @@ const LABS = {
     frequency: { n: 64, set: [{ at: 'group', label: 'pattern.groups', list: ['A', 'B', 'C', 'D'], text: 'who.' }] },
     shade: { n: 65, set: [range('half', 'ans.half', 'klx', 36, 52, 1)] }
   } },
+  waves: { dir: 'waves-lab', practicals: {
+    pulse: { n: 189, set: [range('L', 'lbl.pulse', '', 250, 400, 1)] },
+    length: { n: 190, set: [range('mu', 'ans.mu', '', 0.6, 1, 0.01)] },
+    tension: { n: 191, set: [range('mu', 'ans.mu', '', 0.6, 1, 0.01)] },
+    mains: { n: 192, set: [range('hz', 'ans.hz', '', 47, 53, 0.1)] },
+    loops: { n: 193, set: [range('mu', 'ans.mu', '', 1, 2.4, 0.01)] },
+    ripple: { n: 194, set: [range('mag', 'lbl.ripple', '', 13, 20, 0.1)] },
+    bounce: { n: 195, set: [range('zero', 'lbl.bounce', '', 84, 96, 1)] },
+    shallow: { n: 196, set: [range('h2', 'propShallow', 'mm', 1.5, 3.5, 0.1)] },
+    gap: { n: 197, set: [range('f', 'do.ripple', 'Hz', 13, 17, 1)] },
+    echo: { n: 198, set: [range('ten', 'lbl.echo', '', 600, 800, 1)] }
+  } },
   forces: { dir: 'forces-lab', practicals: {
     lever: { n: 90, set: [range('X', 'ans.X', 'g', 70, 145, 1)] },
     card: { n: 91, set: [] },

@@ -122,6 +122,19 @@ const SOLVE = {
       await p.selectOption('#selWhere', 'water'); await until('the block in the water', tested, () => p.waitForTimeout(100)); return grams / ((await see())[1] - from);
     }
   },
+  waves: {
+    jump: async p => {
+      const to = n => p.locator('#inPos').evaluate((e, n) => { e.value = waves.K.fits(waves.state.set, n); e.dispatchEvent(new Event('input')); }, n);
+      await refused(p, async () => {}, 'no fork'); await p.click('#btnGo'); await refused(p, async () => {}, 'a wire that is too short'); await p.locator('#inPos').evaluate(e => { e.value = 95; e.dispatchEvent(new Event('input')); }); await refused(p, async () => {}, 'a wire that is too long'); await to(1);
+    },
+    three: async p => {
+      const to = n => p.locator('#inTurn').evaluate((e, n) => { e.value = waves.K.note(waves.state.set, n); e.dispatchEvent(new Event('input')); }, n);
+      await refused(p, async () => {}, 'no vibrator'); await p.click('#btnGo'); await refused(p, () => to(2), 'two loops'); await refused(p, () => to(4), 'four loops'); await to(3);
+    },
+    flat: async (p, tested) => { await p.click('#btnGo'); await until('waves that stand still', tested, () => p.waitForTimeout(100)); return -await p.evaluate(() => waves.K.wave(waves.state.set.h, waves.state.set.f)); },
+    spread: async p => { const go = async v => { if (v) await p.selectOption('#selGap', v); if (await p.evaluate(() => waves.state.set.phase === 'rest')) await p.click('#btnGo'); await p.waitForFunction(() => waves.state.set.phase === 'done'); }; await refused(p, () => go(), 'a wide gap'); await refused(p, () => go('3'), 'a gap that is still too wide'); await go('2'); },
+    quick: async p => { await refused(p, async () => {}, 'no flick'); await refused(p, () => p.click('#btnGo'), 'a short spring'); await p.selectOption('#selLong', '400'); await p.click('#btnGo'); }
+  },
   forces: {
     lift: async p => { await refused(p, async () => {}, 'a mass too near the pivot'); await refused(p, () => slide(p, 95), 'a mass too far out'); await slide(p, 90); },
     heavy: async (p, tested) => { let at = 60; await until('a level rule', tested, async () => { await slide(p, at += 2); await p.waitForTimeout(350); }); return at; },

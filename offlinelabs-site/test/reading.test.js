@@ -162,6 +162,43 @@ test('the tables of the last eight pages agree with the labs', () => {
   for (const [x, klx, cover] of table('shade')) { near(Q.light(x), klx, 0.55); near(Q.cover({ half: 45 }, x), cover, 2.1); assert.strictEqual(cover % 4, 0); }
 });
 
+test('the tables and numbers of the ten pages from the exam labs agree with the rules and the labs', () => {
+  const cells = id => pages.find(p => p.id === id).table.slice(1), rad = Math.PI / 180;
+  // Mud sinks 1 m by Stokes' law: quartz, 2650 kg/m³, in water of 20 °C
+  const sink = mm => 1 / ((2650 - 998) * 9.81 * (mm / 1000) ** 2 / (18 * 1.0e-3));
+  assert.deepStrictEqual(table('cleanwater').map(r => r[0]), [0.1, 0.01, 0.001]);
+  near(sink(0.1) / 60, 2, 0.2); near(sink(0.01) / 3600, 3, 0.2); near(sink(0.001) / 86400, 13, 0.3);
+  for (const [g, cm, both] of table('moments')) { assert.strictEqual(g * cm, both); assert.strictEqual(both, 200 * 10); }
+  near(0.2 * 9.8, 1.96, 1e-9); near(1.96 * 0.1, 0.196, 1e-9); near(Math.sin(30 * rad), 0.5, 1e-9);
+  // Sky: the light on flat ground, the noon Sun in Delhi, and the part of the Moon that is lit
+  const { LEAN } = lab('sky'); near(LEAN, 23.4, 0.05);
+  for (const [deg, m2] of table('seasons')) near(1 / Math.sin(deg * rad), m2, 0.05);
+  const june = 90 - 28.6 + 23.4, december = 90 - 28.6 - 23.4;
+  near(june, 84.8, 1e-9); near(december, 38, 1e-9); near(Math.sin(june * rad) / Math.sin(december * rad), 1.6, 0.05);
+  const month = 1 / (1 / 27.32 - 1 / 365.25); near(month, 29.5, 0.05); near(1 / (1 / 27.3 - 1 / 365.25), 29.5, 0.05);
+  for (const [day, part] of table('moonphases')) near((1 - Math.cos(2 * Math.PI * day / month)) / 2 * 100, part, 0.5);
+  // A turns into B and back: 40% and 10% in each minute, from 100 particles of A
+  let a = 100; const run = [];
+  for (let i = 0; i < 60; i++) { const there = 0.4 * a, back = 0.1 * (100 - a); run.push([there, back]); a += back - there; }
+  const shown = table('bothways'); near(a, 20, 1e-6);
+  shown.slice(0, 4).forEach(([minute, there, back], i) => { assert.strictEqual(minute, i + 1); near(run[i][0], there, 0.5); near(run[i][1], back, 0.5); });
+  near(run[59][0], shown[4][1], 1e-6); near(run[59][1], shown[4][2], 1e-6);
+  const { ORDER, WATER } = lab('metals'), at = m => ORDER.indexOf(m), E = lab('electro').E0;
+  assert.ok(at('K') === 0 && at('Mg') < at('Al') && at('Al') < at('Zn') && at('Zn') < at('Fe') && at('Fe') < at('H') && at('H') < at('Cu') && at('Cu') < at('Ag'));
+  assert.deepStrictEqual(['K', 'Mg', 'Fe', 'Cu'].map(m => (WATER[m].cold || [])[0]), ['flame', 'few', undefined, undefined]);
+  assert.deepStrictEqual([E.zinc, E.iron, E.copper, E.silver], [-0.76, -0.44, 0.34, 0.8]);
+  const { rf } = lab('mixtures').PAPER.dyes;
+  table('chromatography').forEach(([, mm, r], i) => { near(mm / 100, r, 1e-9); assert.strictEqual(r, rf[['brilliant', 'tartrazine', 'sunset'][i]]); });
+  // Diffusion of oxygen in water, 2 × 10⁻⁹ m²/s
+  const spread = mm => (mm / 1000) ** 2 / (2 * 2e-9);
+  near(spread(0.01), table('diffusion')[0][1], 1e-9); near(spread(0.1), table('diffusion')[1][1], 1e-9); near(spread(1) / 60, 4, 0.2); near(spread(10) / 3600, 7, 0.1);
+  for (const [side, skin] of [[1, 6], [2, 3]]) assert.strictEqual(6 * side ** 2 / side ** 3, skin);
+  // 100 mg of calcium carbonate is 1 mmol, and it binds 2 mmol of sodium stearate
+  near(100 / 100.09, 1, 0.01); near(2 * 306.5 / 1000, 0.6, 0.02);
+  assert.deepStrictEqual(cells('hardwater').slice(0, 3).map(r => r[1]), ['0–60', '61–120', '121–180']);
+  table('heart').forEach(([, beats, litres], i) => near(beats * [70, 110, 100][i] / 1000, litres, 1e-9));
+});
+
 test('the numbers of the density page agree with the lab', () => {
   const F = lab('fluids'), { METALS } = F, block = { metal: 'gold', size: 10 };
   assert.deepStrictEqual(table('density').map(r => r[1]), [F.LIQUIDS.water, METALS.aluminium, METALS.iron, METALS.lead, METALS.gold]);
@@ -186,5 +223,6 @@ test('formulas and units stay on one line', () => {
   assert.strictEqual(line(tie('is 193 ÷ 10 = 19.3 g/cm³. For')), 'is 193_÷_10_=_19.3_g/cm³. For');
   assert.strictEqual(line(tie('so 5 × 0.2 = 1 mmol of iron')), 'so 5_×_0.2_=_1_mmol of iron');
   assert.strictEqual(line(tie('is F = 6π × η × r × v. At 45 klx')), 'is F_=_6π_×_η_×_r_×_v. At 45_klx');
+  assert.strictEqual(line(tie('is K = [B] ÷ [A] = 80 ÷ 20 = 4. D is 2 × 10⁻⁹ m²/s. For')), 'is K =_[B]_÷_[A] =_80_÷_20 =_4. D is 2_×_10⁻⁹_m²/s. For');
   assert.strictEqual(line(tie('MnO₄⁻ + 8 H⁺ + 5 Fe²⁺ → Mn²⁺ + 4 H₂O + 5 Fe³⁺. The')), 'MnO₄⁻_+_8_H⁺_+_5_Fe²⁺ →_Mn²⁺_+_4_H₂O_+_5_Fe³⁺. The');
 });

@@ -109,6 +109,14 @@ const icon = (r, s) => fs.readFileSync(path.join(__dirname, 'icon.svg'), 'utf8')
     await x.waitForTimeout(600);
     await x.locator('.bench-wrapper').screenshot({ path: path.join(src, 'img', 'problems.jpg'), type: 'jpeg', quality: 78 });
   }
+  // Catalysts, clocks and enzymes: foam from liver
+  {
+    const x = await b.newPage({ viewport: { width: 1290, height: 1000 }, deviceScaleFactor: 1.5 });
+    await x.goto(pathToFileURL(path.join(root, 'catalyst-lab', 'dist', 'catalyst-lab.html')).href); await x.selectOption('#selKind', 'foam');
+    await x.click('#btnGo'); await x.waitForFunction(() => catalyst.state.free.n === 1);
+    await x.addStyleTag({ content: '.topbar,.toast{visibility:hidden}' });
+    await x.locator('#bench').screenshot({ path: path.join(src, 'img', 'catalyst.jpg'), type: 'jpeg', quality: 78 });
+  }
   // Organic tests: a silver mirror from ethanal
   {
     const x = await b.newPage({ viewport: { width: 1290, height: 1000 }, deviceScaleFactor: 1.5 });

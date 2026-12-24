@@ -7,7 +7,7 @@ const D = require('../discover.js');
 const I18N = require('../i18n.js');
 const WORDS = require('../discover.json');
 const root = path.join(__dirname, '../..'), read = f => fs.readFileSync(path.join(root, f), 'utf8');
-const LABS = ['titration', 'circuit', 'optics', 'microscope', 'pendulum', 'sound', 'redox', 'salt', 'testtube', 'rates', 'heat', 'fluids', 'plants', 'quadrat', 'electro', 'forces', 'meters', 'metals'];
+const LABS = ['titration', 'circuit', 'optics', 'microscope', 'pendulum', 'sound', 'redox', 'salt', 'testtube', 'rates', 'heat', 'fluids', 'plants', 'quadrat', 'electro', 'forces', 'meters', 'metals', 'transfer'];
 const holes = s => (s.match(/\{\w+\}/g) || []).sort().join();
 const catalog = JSON.parse(read('offlinelabs-site/src/catalog.json'));
 const strings = lab => JSON.parse(read(lab + '-lab/src/strings.json'));

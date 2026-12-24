@@ -122,6 +122,16 @@ const SOLVE = {
     steep: async p => { await refused(p, async () => {}, 'a steep slope'); await refused(p, () => p.selectOption('#selAngle', '10'), 'a slope that is too gentle'); await p.selectOption('#selAngle', '20'); },
     middle: async p => { for (const n of [2, 3]) { await p.selectOption('#selHole', String(n)); await until('the card at rest', async () => (await state(p)).seen.length === n, () => p.waitForTimeout(100)); } return 2; }
   },
+  transfer: {
+    rod: async (p, tested) => { await p.click('#btnGo'); await until('the end of the melting', tested, () => p.waitForTimeout(200)); return p.evaluate(() => transfer.K.wax(transfer.state.set)); },
+    can: async (p, tested) => { await p.click('#btnGo'); await until('five minutes', tested, () => p.waitForTimeout(100)); await p.click('#btnGo'); return -await p.evaluate(() => { const s = transfer.state.set; return (transfer.K.sunned(s) - s.room) / s.time; }); },
+    round: async p => { await refused(p, async () => { await p.click('#btnGo'); await p.waitForTimeout(1500); }, 'heat on the same side'); await refused(p, () => p.selectOption('#selAt', 'top'), 'heat at the top'); await refused(p, () => p.selectOption('#selAt', 'right'), 'no waiting'); await p.click('#btnGo'); await until('half a turn', () => p.evaluate(() => transfer.K.turns(transfer.state.set) < -0.6), () => p.waitForTimeout(200)); },
+    alarm: async p => {
+      const heat = async () => { await p.click('#btnGo'); await until('a strip at rest', () => p.evaluate(() => transfer.state.set.phase === 'stopped'), () => p.waitForTimeout(100)); };
+      await refused(p, heat, 'one metal'); await refused(p, async () => { await p.selectOption('#selPair', 'alIron'); await p.selectOption('#selTemp', '80'); await heat(); }, 'aluminium and iron'); await refused(p, async () => { await p.selectOption('#selPair', 'brassInvar'); await p.selectOption('#selTemp', '110'); await heat(); }, 'too hot'); await refused(p, () => p.selectOption('#selTemp', '80'), 'no waiting'); await heat();
+    },
+    dip: async p => { await p.click('#btnGo'); await until('one minute', async () => (await state(p)).seen.length === 1, () => p.waitForTimeout(200)); return 2; }
+  },
   heat: {
     warm: async p => { await refused(p, async () => { await p.selectOption('#selWater', '300'); await p.selectOption('#selLid', 'on'); }, 'no waiting'); await run(p, solved(p)); },
     metal: async (p, tested) => { await run(p, tested); return read(p, 0); },

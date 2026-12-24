@@ -43,6 +43,8 @@ const LABS = {
     about: 'Free offline simulator of springs, liquids and gases in ten languages. Find a spring constant, the density of a liquid from its upthrust, a viscosity with falling balls, a surface tension by capillary rise and the pressure of a gas with Boyle\'s law.' },
   forces: { dir: 'forces-lab', mark: 'N·m',
     about: 'Free offline simulator of forces and moments in ten languages. Balance a metre rule, find a centre of gravity with a plumb line, use the parallelogram of forces, measure a coefficient of friction, hold a roller on a slope and weigh with a beam balance.' },
+  transfer: { dir: 'transfer-lab', mark: 'W',
+    about: 'Free offline simulator of heat transfer and latent heat in ten languages. Find a specific heat capacity with a heater, the latent heat of ice and of steam, the dew point and the relative humidity, compare conductors and radiating surfaces, and watch convection and a bimetallic strip.' },
   heat: { dir: 'heat-lab', mark: '°C',
     about: 'Free offline heat simulator in ten languages. Plot the cooling curve of hot water, find a freezing point, measure the specific heat of a metal by the method of mixtures, and find the heat of neutralisation of an acid.' },
   redox: { dir: 'redox-lab', mark: 'e⁻',

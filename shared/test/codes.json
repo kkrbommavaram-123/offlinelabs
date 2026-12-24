@@ -85,5 +85,12 @@
  "metals ph": { "code": "F56A3KUK", "values": 3450932295 },
  "metals rust": { "code": "A3WYWP44", "values": 3312464927 },
  "metals types": { "code": "Z76LHRRZ", "values": 3312464927 },
- "metals halogen": { "code": "7JALBMMV", "values": 2807689947 }
+ "metals halogen": { "code": "7JALBMMV", "values": 2807689947 },
+ "transfer elec": { "code": "PCG6X9BS", "values": 551220313 },
+ "transfer joule": { "code": "45L9QVFL", "values": 3795142721 },
+ "transfer ice": { "code": "PH7AKPLG", "values": 3312464927 },
+ "transfer steam": { "code": "FTULMXS3", "values": 3312464927 },
+ "transfer dew": { "code": "5CLMMFA6", "values": 2544356130 },
+ "transfer rods": { "code": "JLBR95JL", "values": 394256508 },
+ "transfer face": { "code": "BNJ8C9SZ", "values": 4056589630 }
 }

@@ -134,7 +134,14 @@ const LABS = {
     light: { n: 75, set: [range('n', 'ans.n', '', 1.2, 1.7, 0.05)] },
     parts: { n: 76, set: [{ at: 'ohm', label: 'ans.value', unit: 'Ω', list: [220, 330, 470, 680, 1000, 1500, 2200, 3300, 4700, 6800] }] }
   } },
-  // 77 to 79 are free.
+  transfer: { dir: 'transfer-lab', practicals: {
+    elec: { n: 77, set: [range('c', 'ans.c', '', 1.9, 4.2, 0.05), range('I', 'propAmps', 'A', 2, 3, 0.05)] },
+    joule: { n: 78, set: [range('R', 'ans.R', '', 2, 5.5, 0.1)] },
+    ice: { n: 79, set: [] }, steam: { n: 96, set: [] },
+    dew: { n: 97, set: [range('dew', 'ans.dew', '', 10, 20, 0.5)] },
+    rods: { n: 98, set: [range('kX', 'ans.k', '', 130, 330, 5)] },
+    face: { n: 99, set: [range('part', 'ans.part', '', 25, 85, 1)] }
+  } },
   metals: { dir: 'metals-lab', practicals: {
     order: Object.assign({ n: 80 }, bottles('ABCD', 'ansMetal', ['Mg', 'Al', 'Zn', 'Fe', 'Cu', 'Ag'], 'm.')),
     acid: Object.assign({ n: 81 }, bottles('PQR', 'ansSolid', ['Mg', 'Zn', 'Fe', 'MgO', 'ZnO', 'CuO', 'MgCO3', 'CuCO3', 'Na2CO3'], 'x.')),

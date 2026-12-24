@@ -164,6 +164,15 @@ const icon = (r, s) => fs.readFileSync(path.join(__dirname, 'icon.svg'), 'utf8')
     await z.waitForTimeout(300);
     await z.locator('.bench-wrapper').screenshot({ path: path.join(src, 'img', 'heat.jpg'), type: 'jpeg', quality: 78 });
   }
+  // Heat transfer: rods in boiling water, with the wax melted off as far as it goes
+  {
+    const w = await b.newPage({ viewport: { width: 1290, height: 1000 }, deviceScaleFactor: 1.5 });
+    await w.goto(pathToFileURL(path.join(root, 'transfer-lab', 'dist', 'transfer-lab.html')).href + '#try-rods');
+    await w.click('#btnGo'); await w.waitForFunction(() => transfer.state.set.phase === 'stopped');
+    await w.addStyleTag({ content: '.topbar,.toast{visibility:hidden}' });
+    await w.waitForTimeout(300);
+    await w.locator('.bench-wrapper').screenshot({ path: path.join(src, 'img', 'transfer.jpg'), type: 'jpeg', quality: 78 });
+  }
   const x = await b.newPage({ viewport: { width: 1290, height: 1000 }, deviceScaleFactor: 1.5 });
   await x.goto(pathToFileURL(path.join(root, 'rates-lab', 'dist', 'rates-lab.html')).href);
   await x.click('#btnGo'); await x.evaluate(() => { rates.state.set.time = 26; }); await x.click('#btnGo');

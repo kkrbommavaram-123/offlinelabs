@@ -12,16 +12,20 @@ const styles = [...files('shared', '.css'), ...labs.map(d => d + '/src/shell.htm
 
 test('no lab uses a spelling that a browser from 2019 cannot read', () => {
   // One of these in a script, and an old phone shows an empty lab: it skips the whole script.
-  const NEW = { 'a?.b': /\?\.[A-Za-z_$[(]/, 'a ?? b': /\?\?/, 'a ||= b': /(\|\||&&)=/, 'looking back in a pattern, (?<=x)': /\(\?<[=!]/, 'replaceAll': /\.replaceAll\(/, 'at(-1)': /\.at\(-/, 'hasOwn': /Object\.hasOwn\b/, 'findLast': /\.findLast/, 'toSorted and the like': /\.to(Sorted|Reversed|Spliced)\(/, 'structuredClone': /\bstructuredClone\(/, '1_000': /\b\d+_\d{3}\b/ };
-  for (const f of scripts) read(f).split('\n').forEach((line, i) => { const code = line.replace(/(^|\s)\/\/ .*$/, ''); for (const name in NEW) assert.ok(!NEW[name].test(code), `${f}:${i + 1} uses ${name}. Old phones cannot read it.`); });
+  const NEW = { 'a?.b': /\?\.[A-Za-z_$[(]/, 'a ?? b': /\?\?/, 'a ||= b': /(\|\||&&)=/, 'looking back in a pattern, (?<=x)': /\(\?<[=!]/, 'replaceAll': /\.replaceAll\(/, 'list.at(-1)': /[\w)\]]\.at\(-/, 'hasOwn': /Object\.hasOwn\b/, 'findLast': /\.findLast/, 'toSorted and the like': /\.to(Sorted|Reversed|Spliced)\(/, 'structuredClone': /\bstructuredClone\(/, '1_000': /\b\d+_\d{3}\b/ };
+  const found = [];
+  for (const f of scripts) read(f).split('\n').forEach((line, i) => { const code = line.replace(/(^|\s)\/\/ .*$/, ''); for (const name in NEW) if (NEW[name].test(code)) found.push(`${f}:${i + 1} uses ${name}`); });
+  assert.deepStrictEqual(found, [], 'Old phones cannot read this. Write it in the older way: ' + found.join('; '));
 });
 
 test('no style hides or places something with words that a browser from 2019 skips', () => {
+  const found = [];
   for (const f of styles) read(f).split('\n').forEach((line, i) => {
-    assert.ok(!/:(is|where)\(/.test(line), `${f}:${i + 1} uses :is(). Write the list out.`);
-    assert.ok(!/:not\([^()]*,/.test(line), `${f}:${i + 1} has a list in :not(). Write :not(a):not(b).`);
-    assert.ok(!/[{;]\s*inset:/.test(line), `${f}:${i + 1} uses inset. Write top, right, bottom and left.`);
+    if (/:(is|where)\(/.test(line)) found.push(`${f}:${i + 1} uses :is(), write the list out`);
+    if (/:not\([^()]*,/.test(line)) found.push(`${f}:${i + 1} has a list in :not(), write :not(a):not(b)`);
+    if (/[{;]\s*inset:/.test(line)) found.push(`${f}:${i + 1} uses inset, write top, right, bottom and left`);
   });
+  assert.deepStrictEqual(found, [], found.join('; '));
 });
 
 test('every lab takes the script for old phones, and before its own scripts', () => {

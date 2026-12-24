@@ -53,6 +53,8 @@ const LABS = {
     about: 'Free offline simulator of metals and reactions in ten languages. Put metals in order of reactivity, test solids with dilute acid, find the pH of samples, see what makes iron rust, sort four types of reaction and name salts with halogens.' },
   weigh: { dir: 'weigh-lab', mark: 'Δm',
     about: 'Free offline simulator of mass and heat in reactions, in ten languages. Check the law of conservation of mass, find the oxygen in air, the water in crystals and the formula of magnesium oxide, and measure the heat of a displacement and of a burning fuel.' },
+  organic: { dir: 'organic-lab', mark: '–OH',
+    about: 'Free offline organic chemistry simulator in ten languages. Name carbon compounds with bromine water, Tollens\' reagent, Fehling\'s solution and other tests, find nitrogen, sulfur and halogens, and make soap and an azo dye.' },
   rates: { dir: 'rates-lab', mark: '1/t',
     about: 'Free offline reaction rate simulator in ten languages. Time a cross that disappears in cloudy sulfur, collect gas from marble chips in a syringe, find an activation energy and the temperature at which an enzyme works fastest.' },
   salt: { dir: 'salt-lab', mark: 'Mⁿ⁺',

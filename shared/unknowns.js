@@ -149,6 +149,16 @@ const LABS = {
     oxide: { n: 110, set: [range('mass', 'metal.Mg', 'g', 0.72, 1.32, 0.02)] },
     swap: { n: 111, set: [{ at: 'metal', label: 'f.metal', list: ['Zn', 'Fe'], text: 'metal.' }, { at: 'c', label: 'CuSO₄', unit: 'mol/L', list: [0.4, 0.5] }] },
     fuel: { n: 112, set: [{ at: 'fuel', label: 'f.fuel', list: ['methanol', 'ethanol', 'propanol', 'butanol'], text: 'fuel.' }, { at: 'water', label: 'liquid.water', unit: 'g', list: [100, 150, 200] }] }
+  } },
+  // The numbers 86 to 89 and 96 to 99 are left to labs that are being built at the same time.
+  organic: { dir: 'organic-lab', practicals: {
+    acid: Object.assign({ n: 100 }, bottles('ABCD', 'ansSample', ['ethanoicAcid', 'hcl', 'ethanol', 'water', 'naoh', 'oil'], 'x.')),
+    family: Object.assign({ n: 101 }, bottles('ABCD', 'ansSample', ['hexane', 'hexene', 'ethanol', 'ethanoicAcid'], 'x.')),
+    groups: Object.assign({ n: 102 }, bottles('PQR', 'ansSample', ['cyclohexene', 'ethanol', 'phenol', 'ethanal', 'benzaldehyde', 'propanone', 'ethanoicAcid', 'benzoicAcid', 'aniline'], 'x.')),
+    elements: Object.assign({ n: 103 }, bottles('PQ', 'ansSample', ['acetanilide', 'thiourea', 'tosylic', 'chlorobenzoic', 'chloroacetanilide', 'bromoacetanilide', 'iodoform', 'naphthalene'], 'x.')),
+    food: Object.assign({ n: 104 }, bottles('ABCD', 'ansSample', ['glucose', 'sucrose', 'starch', 'eggWhite', 'glycine'], 'x.')),
+    soap: { n: 105, set: [{ at: 'need', label: 'f.min', unit: 'min', list: [10, 20, 30] }] },
+    dye: { n: 106, set: [range('m', 'x.aniline', 'g', 1.6, 2.4, 0.1), range('y', 'ans.yield', '%', 70, 88, 1)] }
   } }
 };
 // What one lab needs to open a code: the same list without the words for the teacher

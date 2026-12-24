@@ -108,6 +108,16 @@ const DONE = {
       const best = E.solution(e.id, e.h, true); e.passed = true; e.result = Object.fromEntries(p.ask.map(([q, a, d]) => [q, typeof a === 'string' ? best[q].toFixed(d) : d]));
     } };
   },
+  organic: () => {   // the tests that settle every question: for the bottles all of them, for soap and dye the ones a careful student needs
+    const E = use('organic-lab/src/practicals.js'), K = use('organic-lab/src/kernel.js'), { PRACTICALS: P } = E;
+    return { list: Object.keys(P), last: 3, fill: e => {
+      const p = P[e.id], tests = p.tube ? E.letters(e.h).flatMap(sample => K.KINDS[p.kind].tests.map(test => ({ sample, test })))
+        : e.id === 'soap' ? K.TIMES.map(min => ({ with: 'naoh', min, look: 'drop' })).concat({ with: 'water', min: e.h.need, look: 'drop' }, { with: 'naoh', min: 30, look: 'salt' }, { with: 'naoh', min: 30, look: 'shake' })
+        : K.TEMPS.map(temp => ({ temp, naph: 'naoh', look: 'see' })).concat({ temp: 3, naph: 'water', look: 'see' }, { temp: 3, naph: 'naoh', look: 'dry' });
+      e.rows = tests.map(w => E.row(e.id, e.h, w, E.truthOf(p.bench(e.h, w)))); e.passed = true;
+      e.result = Object.fromEntries(p.ask(e.h).map(([q, list, truth]) => [q, list ? truth : Math.round(truth)]));
+    } };
+  },
   // The labs with a graph: readings that lie on the line of the hidden values, and the line that fits them best
   rates: () => graphLab('rates', (e, P, E, K) => {
     const s = P[e.id].setup(e.h), row = o => Object.assign({ v: s.v, t: s.t, due: o.r[o.r.length - 1], clock: 0 }, o, { truth: o.r });

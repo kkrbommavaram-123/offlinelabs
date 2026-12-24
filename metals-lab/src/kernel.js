@@ -1,7 +1,7 @@
-/* Metals and reactions: what happens when two things meet on one of the eight benches.
+/* Metals and reactions: what happens when two things meet on one of the nine benches.
    No page code and no text: it returns keys such as "coat.redBrown", and equations, which are the same in every language.
    kind   pair: an acid, an alkali or salt water with litmus, warm zinc or solid sodium carbonate;  strip: a strip of metal in a liquid;  water: a metal with cold water or steam;  solid: a solid and an acid;
-          ph: a drop on indicator paper;  rust: six nails;  type: four reactions;  halo: a halogen and a salt */
+          ph: a drop on indicator paper;  rust: six nails;  heat: a solid in a hot tube;  type: four reactions;  halo: a halogen and a salt */
 (function (root) {
   // ---------- metals ----------
   // The most reactive first. H stands for hydrogen: a metal above it pushes hydrogen out of a dilute acid.
@@ -92,6 +92,16 @@
   const rust = (nail, day) => (DAYS[nail] ? 1 - Math.exp(-day / DAYS[nail]) : 0);
   const rustName = r => (r < 0.03 ? 'none' : r < 0.7 ? 'some' : 'much');
 
+  /* ---------- six solids in a hot tube ----------
+     way: what happens;  hot: what can be seen in the flame;  less: the part of the mass that leaves the tube.
+     A plug of wool keeps the iodine in the tube. Zinc oxide loses a trace of oxygen while it is hot and takes it back, too little to weigh here. */
+  const WAYS = ['melt', 'sublime', 'colour', 'water', 'gas'], CHECKS = ['hot', 'cold', 'scale'], TUBE = 24.5, TAKEN = 2;   // g
+  const STUFF = {
+    wax: { way: 'melt', hot: 'melts', less: 0 }, iodine: { way: 'sublime', hot: 'vapour', less: 0 }, znO: { way: 'colour', hot: 'yellow', less: 0 },
+    vitriol: { way: 'water', hot: 'drops', less: 90.08 / 249.69, eq: 'CuSO₄·5H₂O → CuSO₄ + 5H₂O' }, manganate: { way: 'gas', hot: 'crackle', less: 32 / 316.07, eq: '2KMnO₄ → K₂MnO₄ + MnO₂ + O₂' }, malachite: { way: 'gas', hot: 'black', less: 44.01 / 123.55, eq: 'CuCO₃ → CuO + CO₂' }
+  };
+  const weigh = (stuff, q) => TUBE + TAKEN * (1 - STUFF[stuff].less * q);
+
   // ---------- four reactions, one of each type ----------
   const TYPES = ['combine', 'decompose', 'displace', 'double'];
   const REACTIONS = {
@@ -121,6 +131,7 @@
       const r = pair(s); if (r.turns) add('lit.' + r.turns); else if (!paper(s)) { if (r.gas !== 'none') add('fizz'); else { add('none'); if (r.on) add('quiet'); } if (r.sign) add('sign.' + r.sign); }
     } else if (s.kind === 'ph') for (let n = 0; n <= 14; n++) { if (Math.abs(n - SAMPLES[s.sample]) <= 1) add('ph.' + n); }
     else if (s.kind === 'rust') add('rust.' + rustName(rust(s.nail, WEEK)));
+    else if (s.kind === 'heat') { const r = STUFF[s.stuff]; add(s.check === 'hot' ? 'h.' + r.hot : s.check === 'cold' ? (r.less ? 'cold.changed' : 'cold.back') : r.less ? 'scale.less' : 'scale.same'); }
     else if (s.kind === 'type') add(...REACTIONS[s.r].shows);
     else if (s.kind === 'halo') {   // bromine and iodine colour the water even if nothing reacts, so a student may write down the colour or "No change"
       const r = halo(s); if (r.top) add('top.' + r.top); else { if (r.free !== 'Cl') add(r.free === 'Br' ? 'turn.orange' : 'turn.brown'); if (!r.on) add('none'); }
@@ -133,12 +144,13 @@
     if (s.kind === 'water') return water(s).eq;
     if (s.kind === 'solid') return solidEq(s); if (s.kind === 'pair') return PAIR_EQ[s.bottle + s.test] || null;
     if (s.kind === 'rust') return !DAYS[s.nail] ? null : '4Fe + 3O₂ + 2xH₂O → 2Fe₂O₃·xH₂O';
+    if (s.kind === 'heat') return STUFF[s.stuff].eq || null;
     if (s.kind === 'type') return REACTIONS[s.r].eq;
     if (s.kind === 'halo') return halo(s).on ? `${HAL[s.water][0]} + ${HAL[s.salt][1]} → ${HAL[s.water][1]} + ${HAL[s.salt][0]}` : null;
     return null;
   }
 
-  const api = { ORDER, CHARGE, STRIPS, above, ion, ionic, ION, strip, WATER, NEVER, water, SOLIDS, SORTS, TOOLS, SIGN, LOOK, pretty, solid, BOTTLES, TESTS, paper, pair, SAMPLES, PH_LIST, nature, INDICATORS, indicator, NAMES, NAILS, WEEK, rust, rustName, TYPES, REACTIONS, HALOGENS, halo, truths, equation };
+  const api = { ORDER, CHARGE, STRIPS, above, ion, ionic, ION, strip, WATER, NEVER, water, SOLIDS, SORTS, TOOLS, SIGN, LOOK, pretty, solid, BOTTLES, TESTS, paper, pair, SAMPLES, PH_LIST, nature, INDICATORS, indicator, NAMES, NAILS, WEEK, rust, rustName, STUFF, WAYS, CHECKS, weigh, TYPES, REACTIONS, HALOGENS, halo, truths, equation };
   root.MetalKernel = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

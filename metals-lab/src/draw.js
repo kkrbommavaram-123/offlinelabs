@@ -1,4 +1,4 @@
-/* Pictures of the eight benches. Knows nothing about controls or words: it is given what stands on the bench and how far the reaction has gone (s.q, 0 to 1).
+/* Pictures of the nine benches. Knows nothing about controls or words: it is given what stands on the bench and how far the reaction has gone (s.q, 0 to 1).
    Sizes are in scene units: 390 x 464 on a phone and 650 x 440 on a wide screen. Only formulas, letters and numbers are written on the canvas. */
 (function (root) {
   const K = root.MetalKernel || require('./kernel.js');
@@ -203,11 +203,34 @@
       if (on) steam(c, x, y - 70, step(q, 0.1, 0.4), time); label(c, s.tags[1], x, y + 34, 200); return;
     }
     // iron(II) sulfate in a hard-glass tube over a flame
-    const y = D - 142, a = step(q, 0.1, 0.4), b = step(q, 0.5, 0.95), col = mix(mix('#9fd6a0', '#f3f3ec', a), '#9c3d1c', b); card(c, x - 122, g.rim - 14, 250, D - g.rim + 10); lamp(c, x - 46, D, time, on ? 46 : 0);
-    c.save(); c.translate(x - 46, y + 6); c.rotate(1.12); const base = 26, rim = -166;
-    c.save(); shape(c, 0, -30, base, 23); c.closePath(); c.clip(); for (let i = 0; i < 90; i++) { const p = SPOT[(i * 3 + 1) % 260]; box(c, p.u * 23 - 3, base - 2 - p.v * 30 - 3 - (p.u + 1) * 7, 5 + p.r * 5, 5 + p.r * 4, 1.5, i % 3 ? col : shade(col, i % 2 ? 0.3 : -0.12)); } c.restore();
-    if (a) for (let i = 0; i < 16 * a; i++) { const p = SPOT[i * 4]; disc(c, p.u * 19, rim + 16 + p.v * 46, 1.4 + p.r * 2, 'rgba(120,180,200,.75)'); } glass(c, 0, rim, base, 23); c.restore();
-    const mx = x - 46 + Math.sin(1.12) * 170, my = y + 6 - Math.cos(1.12) * 170; line(c, [[mx - 44, my + 26], [mx + 60, my - 20], [g.w + 6, my - 30]], '#8a5522', 9); line(c, [[mx - 44, my + 26], [mx + 60, my - 20], [g.w + 6, my - 30]], '#d59a58', 4); if (on && b) steam(c, mx + 6, my - 6, 0.7 * b, time, '#e4e6d6'); label(c, s.tags[1], x + 44, D - 24, 120);
+    const a = step(q, 0.1, 0.4), b = step(q, 0.5, 0.95); hotTube(c, g, time, { flame: on, grains: mix(mix('#9fd6a0', '#f3f3ec', a), '#9c3d1c', b), drops: a, fume: on ? 0.7 * b : 0, fumeColour: '#e4e6d6', tag: s.tags[1] });
+  }
+  // A hard-glass tube that leans over a lamp. o: flame, grains (their colour), wax (0 solid, 1 melted), vapour, crystals (on the cool glass), drops, hops, fume, tag
+  function hotTube(c, g, time, o) {
+    const x = g.mid, D = g.desk, y = D - 142, base = 26, rim = -166; card(c, x - 122, g.rim - 14, 250, D - g.rim + 10, o.dark); lamp(c, x - 46, D, time, o.flame ? 46 : 0);
+    c.save(); c.translate(x - 46, y + 6); c.rotate(1.12); c.save(); shape(c, 0, rim + 4, base, 23); c.closePath(); c.clip();
+    if (o.vapour) { c.fillStyle = lin(c, 0, base, 0, rim, [rgba('#7a2f98', 0.72 * o.vapour), rgba('#9a4fb6', 0.5 * o.vapour), rgba('#a96cc2', 0.12 * o.vapour)]); c.fillRect(-23, rim, 46, base - rim); }
+    if (o.wax != null) { c.save(); c.rotate(-1.12); c.fillStyle = rgba(mix('#f7f4e6', '#dfe9df', o.wax), 0.96 - 0.5 * o.wax); c.fillRect(-60, -4 + 6 * o.wax, 120, 60); c.restore(); if (o.wax < 1 && !o.set) for (let i = 0; i < 34; i++) { const p = SPOT[(i * 3 + 1) % 260], k = (9 + p.r * 5) * (1 - 0.9 * o.wax); box(c, p.u * 23 - k / 2, base - 4 - p.v * 34 - (p.u + 1) * 7, k, k, 3, rgba(i % 3 ? '#fbf9ef' : '#e4dfc8', 1 - o.wax)); } }
+    if (o.grains) for (let i = 0; i < 90; i++) { const p = SPOT[(i * 3 + 1) % 260], hop = o.hops && i % 6 === 0 ? Math.abs(Math.sin(time * 9 + p.p)) * 16 * o.hops : 0; box(c, p.u * 23 - 3, base - 2 - p.v * 30 - 3 - (p.u + 1) * 7 - hop, 5 + p.r * 5, 5 + p.r * 4, 1.5, i % 3 ? o.grains : shade(o.grains, i % 2 ? 0.3 : -0.12)); }
+    if (o.crystals) for (let i = 0; i < 46 * o.crystals; i++) { const p = SPOT[(i * 5 + 2) % 260], Y = rim + 34 + p.v * 62; c.save(); c.translate(p.u * 21, Y); c.rotate(p.p); box(c, -4, -1.6, 7 + p.r * 4, 3.2, 1, i % 3 ? '#3a3346' : '#6e6683'); c.restore(); }
+    c.restore(); if (o.drops) for (let i = 0; i < 16 * o.drops; i++) { const p = SPOT[i * 4]; disc(c, p.u * 19, rim + 16 + p.v * 46, 1.4 + p.r * 2, 'rgba(120,180,200,.75)'); } glass(c, 0, rim, base, 23); if (o.plug) box(c, -19, rim + 3, 38, 17, 7, '#f4f1e6'); c.restore();
+    const mx = x - 46 + Math.sin(1.12) * 170, my = y + 6 - Math.cos(1.12) * 170; line(c, [[mx - 44, my + 26], [mx + 60, my - 20], [g.w + 6, my - 30]], '#8a5522', 9); line(c, [[mx - 44, my + 26], [mx + 60, my - 20], [g.w + 6, my - 30]], '#d59a58', 4); if (o.fume) steam(c, mx + 6, my - 6, o.fume, time, o.fumeColour); label(c, o.tag, x + 44, D - 24, 120);
+  }
+
+  // ---------- heat: six solids, looked at hot, looked at cold, or weighed ----------
+  const GRAIN = { znO: ['#fbfcfb', '#f2d94a', '#fbfcfb'], vitriol: ['#2f86d8', '#f1f3f0', '#f1f3f0'], manganate: ['#4a1f5e', '#1d1a1e', '#1d1a1e'], malachite: ['#4fae84', '#241f1f', '#241f1f'], iodine: ['#3a3346', '#3a3346', '#3a3346'], wax: ['#fbf9ef', '#fbf9ef', '#fbf9ef'] };
+  function heatBench(c, g, s, time) {
+    const q = s.q, on = s.phase !== 'ready', x = g.mid, D = g.desk, cold = s.check === 'cold', up = on ? step(q, 0.12, cold ? 0.45 : 0.85) : 0, down = cold ? step(q, 0.58, 0.95) : 0, [a, b, d] = GRAIN[s.stuff], less = K.STUFF[s.stuff].less > 0;
+    if (s.check === 'scale') {   // the tube stands in a beaker on a balance: before and after
+      const y = D - 4, m = K.weigh(s.stuff, on ? step(q, 0.2, 0.8) : 0), col = mix(a, less ? b : d, up); card(c, x - 128, g.rim - 14, 256, D - g.rim + 10, /wax|znO|vitriol/.test(s.stuff));
+      box(c, x - 104, y - 52, 208, 50, 9, lin(c, 0, y - 52, 0, y, ['#eef3f3', '#c3d0d2'])); box(c, x - 74, y - 66, 148, 10, 4, lin(c, 0, y - 66, 0, y - 56, ['#ffffff', '#a9b9bd'])); box(c, x - 12, y - 58, 24, 8, 2, '#8fa1a6'); box(c, x - 78, y - 42, 156, 31, 5, '#0f3b30'); text(c, m.toFixed(2) + ' g', x, y - 26, 24, '#8dfcc0');
+      const base = y - 72, top = base - 148; c.strokeStyle = 'rgba(92,128,138,.85)'; c.lineWidth = 2.4; c.beginPath(); c.roundRect(x - 36, base - 74, 72, 76, [2, 2, 9, 9]); c.stroke(); c.fillStyle = 'rgba(214,235,240,.35)'; c.fill();
+      c.save(); shape(c, x, top, base - 4, 20); c.closePath(); c.clip(); for (let i = 0; i < 70; i++) { const p = SPOT[(i * 3 + 1) % 260]; box(c, x + p.u * 20 - 3, base - 8 - p.v * 26, 5 + p.r * 4, 5 + p.r * 3, 1.5, i % 3 ? col : shade(col, i % 2 ? 0.3 : -0.12)); } c.restore(); glass(c, x, top, base - 4, 20); label(c, s.tags[0], x, base - 98, 120);
+      if (on) { label(c, '1:  ' + K.weigh(s.stuff, 0).toFixed(2) + ' g', x - 62, g.rim + 16, 118); if (q >= 0.8) label(c, '2:  ' + K.weigh(s.stuff, 1).toFixed(2) + ' g', x + 62, g.rim + 16, 118); } return;
+    }
+    const o = { dark: /wax|znO|vitriol/.test(s.stuff), flame: on && !(cold && q > 0.5), tag: s.tags[0], grains: mix(mix(a, b, up), d, down) };
+    if (s.stuff === 'wax') Object.assign(o, { grains: null, wax: up * (1 - down), set: down > 0 }); if (s.stuff === 'iodine') Object.assign(o, { grains: up > 0.92 ? null : a, vapour: up * (1 - down), crystals: 0.25 * up + 0.75 * down, plug: true });
+    if (s.stuff === 'vitriol') Object.assign(o, { drops: up, fume: 0.4 * up * (1 - down) }); if (s.stuff === 'manganate') o.hops = on && up > 0 && up < 1 ? 1 : 0; hotTube(c, g, time, o);
   }
 
   // ---------- halo: a halogen in water and a salt, with hexane on top if it was added ----------
@@ -245,7 +268,7 @@
     lamp(c, x - 2, D, time, on ? 58 : 0); label(c, s.tags[0], x + 74, D - 30, 80);
   }
 
-  const BENCH = { strip: stripBench, solid: solidBench, pair: pairBench, ph: phBench, rust: rustBench, type: typeBench, halo: haloBench, water: waterBench };
+  const BENCH = { strip: stripBench, solid: solidBench, pair: pairBench, heat: heatBench, ph: phBench, rust: rustBench, type: typeBench, halo: haloBench, water: waterBench };
   const api = { TALL, WIDE, LIQUID, POWDER, room, pill, bench: (c, g, s, time) => BENCH[s.kind](c, g, s, time) };
   root.MetalDraw = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

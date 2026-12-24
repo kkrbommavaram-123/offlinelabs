@@ -1,4 +1,4 @@
-/* The seven practicals: what is hidden, what a student can write down, and the marking.
+/* The eight practicals: what is hidden, what a student can write down, and the marking.
    No page code and no text: messages are returned as keys of strings.json.
    A row of the notebook is { w, say, ok, truth }: w names what was put together, say is the key of what the student saw.
    An answer counts as proved only when the right notes leave no other answer. */
@@ -48,6 +48,13 @@
       bench: (h, w) => ({ kind: 'rust', nail: w.nail, seed: h.seed }),
       ask: () => [['air', ['yes', 'no'], 'yes'], ['water', ['yes', 'no'], 'yes'], ['salt', ['faster', 'slower', 'same'], 'faster'], ['coat', ['stops', 'same'], 'stops']]
     },
+    heating: {
+      kind: 'heat', right: 1, cfg: 1, need: 6, says: ['h.melts', 'h.vapour', 'h.yellow', 'h.drops', 'h.crackle', 'h.black', 'cold.back', 'cold.changed', 'scale.same', 'scale.less'],
+      make: rnd => under('ABCD', shuffle(rnd, shuffle(rnd, K.WAYS).slice(0, 4).map(way => pick(rnd, Object.keys(K.STUFF).filter(x => K.STUFF[x].way === way))))),
+      fields: h => [['stuff', letters(h)], ['check', K.CHECKS]],
+      bench: (h, w) => ({ kind: 'heat', stuff: h[w.stuff], check: w.check }),
+      ask: h => letters(h).map(u => [u, K.WAYS, K.STUFF[h[u]].way]).concat([['new', ['coldOther', 'hotColour', 'itMelts'], 'coldOther']])
+    },
     types: {
       kind: 'type', right: 2, cfg: 0, need: 4, says: ['heat', 'white', 'brown', 'coat.redBrown', 'fade.blue', 'turn.green'],
       make: rnd => under('ABCD', shuffle(rnd, Object.keys(K.REACTIONS))),
@@ -66,7 +73,7 @@
   function ranking(h) { return letters(h).sort((a, b) => K.ORDER.indexOf(h[a]) - K.ORDER.indexOf(h[b])); }
 
   // The most telling true thing to show beside a wrong note
-  const RANK = ['lit.', 'sign.', 'top.', 'coat.', 'quiet', 'cloud', 'fizz', 'turn.', 'fade.'];
+  const RANK = ['h.', 'cold.', 'scale.', 'lit.', 'sign.', 'top.', 'coat.', 'quiet', 'cloud', 'fizz', 'turn.', 'fade.'];
   const best = set => { for (const r of RANK) for (const k of set) if (k.startsWith(r)) return k; return [...set][0]; };
   function bestPh(p) { return 'ph.' + Math.max(1, Math.min(14, Math.round(p))); }
   const truthOf = b => (b.kind === 'ph' ? bestPh(K.SAMPLES[b.sample]) : best(K.truths(b)));
@@ -110,6 +117,10 @@
       } else if (id === 'rust') {
         const saw = (nail, say) => good.some(r => r.w.nail === nail && r.say === say);
         proved = saw('wet', 'rust.some') && PAIRS[q].some(([nail, say]) => saw(nail, say)); if (!proved) help = { k: 'help.rust', a: 'wet', b: PAIRS[q][0][0] };
+      } else if (id === 'heating') {   // a change of colour in the flame is not enough to say that something left the tube
+        const saw = (u, re) => good.some(r => r.w.stuff === u && re.test(r.say)), far = letters(h).filter(u => K.STUFF[h[u]].less), near = letters(h).filter(u => !K.STUFF[h[u]].less);
+        if (q === 'new') { const a = far.find(u => saw(u, /^cold/)), b = near.find(u => saw(u, /^cold/)); proved = !!a && !!b; if (!proved) help = { k: 'help.cool', a: a ? near[0] : far[0] }; }
+        else { proved = saw(q, /^h\./) && (!K.STUFF[h[q]].less || saw(q, /^scale/)); if (!proved) help = { k: saw(q, /^h\./) ? 'help.weigh' : 'help.heat', a: q }; }
       } else if (id === 'types') { proved = of('r').length > 0; if (!proved) help = { k: 'help.types' }; }
       else {   // the three bottles hold three different salts, so what is left for one also depends on the others
         const [u] = [q], left = orders(h, K.HALOGENS).filter(o => good.every(r => K.truths(PRACTICALS.halogen.bench(o, r.w)).has(r.say)));
@@ -129,6 +140,7 @@
     if (id === 'order' && marks.every((m, i) => m.got === marks[marks.length - 1 - i].truth)) out.add('slip.upside');
     if (id === 'acid' && swapped('metal', 'carbonate')) out.add('slip.gas');
     if (id === 'bases') { const mixed = wrong.some(m => ['hcl', 'naoh'].includes(m.got) && ['hcl', 'naoh'].includes(m.truth)); if (read.some(m => K.BOTTLES.includes(m.got))) out.add('slip.litmus'); if (wrong.some(m => m.id === 'co')) out.add('why.noGas'); if (wrong.some(m => m.id === 'zn') || (mixed && !read.length && rows.some(r => r.w.test === 'zinc'))) out.add('slip.zinc'); }
+    if (id === 'heating' && wrong.length) out.add('slip.heat');
     if (id === 'ph' && (swapped('acid', 'alkali') || read.some(m => m.id === 'low'))) out.add('slip.scale');
     if (id === 'rust' && read.length) out.add('slip.rust');
     if (id === 'halogen' && read.length) out.add('slip.colours');

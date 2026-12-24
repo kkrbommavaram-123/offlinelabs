@@ -86,5 +86,6 @@
  "metals rust": { "code": "A3WYWP44", "values": 3312464927 },
  "metals types": { "code": "Z76LHRRZ", "values": 3312464927 },
  "metals halogen": { "code": "7JALBMMV", "values": 2807689947 },
- "metals bases": { "code": "CG4Q2J5W", "values": 2322537731 }
+ "metals bases": { "code": "CG4Q2J5W", "values": 2322537731 },
+ "metals heating": { "code": "4SBQE85F", "values": 2424750142 }
 }

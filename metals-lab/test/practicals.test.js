@@ -1,4 +1,4 @@
-// The seven practicals and their marking. Run: node --test metals-lab/test/*.test.js
+// The eight practicals and their marking. Run: node --test metals-lab/test/*.test.js
 const test = require('node:test');
 const assert = require('node:assert');
 const K = require('../src/kernel.js');
@@ -62,7 +62,7 @@ test('the advice always ends in proof', () => {
     const h = P[id].make(seeded(i * 7919)), x = begin(id, h); let n = 0;
     for (let m; (m = E.mark(x).find(q => !q.proved)); n++) {
       assert.ok(m.help && n < 9, id + ' ' + JSON.stringify(h)); const { k, a, b } = m.help;
-      const w = { 'help.order': { metal: a, salt: b }, 'help.metal': { solid: m.id, tool: 'litSplint' }, 'help.carbonate': { solid: m.id, tool: 'limewater' }, 'help.oxide': { solid: m.id, tool: 'none' }, 'help.ph': { sample: m.id }, 'help.types': { r: m.id }, 'help.halogen': { salt: m.id, water: 'Cl', hexane: 'yes' }, 'help.zn': { bottle: a, test: 'zinc', tool: 'litSplint' }, 'help.co': { bottle: a, test: 'carbonate', tool: 'limewater' } }[k];
+      const w = { 'help.order': { metal: a, salt: b }, 'help.metal': { solid: m.id, tool: 'litSplint' }, 'help.carbonate': { solid: m.id, tool: 'limewater' }, 'help.oxide': { solid: m.id, tool: 'none' }, 'help.ph': { sample: m.id }, 'help.types': { r: m.id }, 'help.halogen': { salt: m.id, water: 'Cl', hexane: 'yes' }, 'help.zn': { bottle: a, test: 'zinc', tool: 'litSplint' }, 'help.co': { bottle: a, test: 'carbonate', tool: 'limewater' }, 'help.heat': { stuff: a, check: 'hot' }, 'help.weigh': { stuff: a, check: 'scale' }, 'help.cool': { stuff: a, check: 'cold' } }[k];
       if (k === 'help.bottle') ['litmusRed', 'litmusBlue'].forEach(q => note(x, { bottle: m.id, test: q, tool: 'none' })); else if (k === 'help.all') E.letters(h).forEach(u => note(x, { sample: u })); else if (k === 'help.rust') [a, b].forEach(nail => note(x, { nail })); else note(x, w);
     }
   }
@@ -120,4 +120,13 @@ test('an acid, an alkali and salt water: zinc cannot tell the first two apart', 
   x.answers = Object.assign({}, x.answers, { P: 'hcl', R: 'naoh' }); assert.deepStrictEqual(E.slips(x), ['slip.litmus']);
   const y = begin('bases', h); note(y, { bottle: 'P', test: 'zinc', tool: 'litSplint' }); y.answers = Object.assign({}, y.answers, { P: 'hcl', R: 'naoh', zn: 'acidOnly' }); assert.deepStrictEqual(E.slips(y), ['slip.zinc']);
   x.answers = Object.assign({}, x.answers, { P: 'naoh', R: 'hcl', co: 'both' }); assert.deepStrictEqual(E.slips(x), ['why.noGas']);
+});
+
+test('heating: a new colour in the flame proves nothing about a gas until the tube was weighed', () => {
+  for (let i = 1; i < 300; i++) { const h = P.heating.make(seeded(i * 7919)), ways = Object.values(h).map(x => K.STUFF[x].way); assert.strictEqual(new Set(ways).size, 4); assert.ok(ways.some(x => /water|gas/.test(x)) && ways.some(x => !/water|gas/.test(x))); }
+  const x = begin('heating', { A: 'malachite', B: 'znO', C: 'wax', D: 'vitriol' }); ['A', 'B', 'C', 'D'].forEach(stuff => note(x, { stuff, check: 'hot' }));
+  assert.deepStrictEqual(proved(x), [false, true, true, false, false]); assert.deepStrictEqual(E.mark(x)[0].help, { k: 'help.weigh', a: 'A' });
+  note(x, { stuff: 'A', check: 'scale' }); note(x, { stuff: 'D', check: 'scale' }); assert.deepStrictEqual(proved(x), [true, true, true, true, false]);
+  note(x, { stuff: 'A', check: 'cold' }); assert.deepStrictEqual(E.mark(x)[4].help, { k: 'help.cool', a: 'B' }); note(x, { stuff: 'B', check: 'cold' }); assert.strictEqual(E.grade(x, E.mark(x)), 'all');
+  x.answers = Object.assign({}, x.answers, { B: 'gas' }); assert.deepStrictEqual(E.slips(x), ['slip.heat']);
 });

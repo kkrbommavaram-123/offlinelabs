@@ -100,3 +100,9 @@ test('rings that nobody has moved are seen and never good, also when the answer 
     const a = E.axes(id, rows, h); for (const d of [0, 2, -2]) assert.strictEqual(E.mark(id, h, rows, rings.map((q, i) => (i === rings.length - 1 ? { x: q.x, y: q.y + d * (a.y - a.y0) / 230 } : q)), right(rows)).off, false, `${id} ${n} ${d}`);
   }
 });
+test('one misread value: a line that rightly passes it by is not blamed, and the value is named', () => {
+  for (const id of GRAPHS) for (let n = 1; n <= 100; n++) for (let bad = 0; bad < 5; bad++) for (const f of [0.6, 1.5]) {
+    const h = made(id, n), five = P[id].list.slice(0, 5), clean = work(id, h, undefined, five), rows = clean.map(o => ({ ...o, r: o.r.slice() })), y = rows[bad].r.length - 1; if (rows[bad].truth[y] < 0.3) continue; rows[bad].r[y] = Number((rows[bad].r[y] * f).toFixed(2));
+    const rings = ringsOf(id, clean, h, () => 0.5), m = E.mark(id, h, rows, rings, answer(id, h, E.drawn(id, rings))); assert.deepStrictEqual([m.off, m.level, m.wrote.length], [false, 'fair', 1], `${id} ${n} ${bad} ${f}`);
+  }
+});

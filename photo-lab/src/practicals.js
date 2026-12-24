@@ -63,11 +63,13 @@
   const start = (id, a) => { const at = (x, y) => ({ x: a.x0 + (a.x - a.x0) * x, y: a.y0 + (a.y - a.y0) * y }); return PRACTICALS[id].rings === 1 ? [at(0.7, 0.1)] : [at(0.2, 0.75), at(0.8, 0.85)]; };
 
   /* Does the student's line lie away from the readings? It may be at most 8% of the height of the graph from the best one, at the first and the last point.
-     Without this rule, work with rings that nobody has moved would be "good" when the answer is worked out from the readings. */
+     Without this rule, work with rings that nobody has moved would be "good" when the answer is worked out from the readings.
+     One reading may be a slip that the student rightly passed by, so a line close to the best one through the others is close enough. */
   const CLOSE = 0.08;
   function away(id, rows, h, rings) {
-    if (!PRACTICALS[id].rings) return false; const a = axes(id, rows, h), xs = points(id, rows, h).map(q => q.x), L = drawn(id, rings), b = best(id, rows, h);
-    return !([Math.min(...xs), Math.max(...xs)].every(x => Math.abs(L.c + L.m * x - b.c - b.m * x) <= CLOSE * (a.y - a.y0)));
+    if (!PRACTICALS[id].rings) return false; const a = axes(id, rows, h), L = drawn(id, rings);
+    const off = list => { const xs = points(id, list, h).map(q => q.x), b = best(id, list, h); return !([Math.min(...xs), Math.max(...xs)].every(x => Math.abs(L.c + L.m * x - b.c - b.m * x) <= CLOSE * (a.y - a.y0))); };
+    return off(rows) && !(rows.length > 3 && rows.some(o => !off(rows.filter(q => q !== o))));
   }
 
   // Is x the value v, rounded to two digits?

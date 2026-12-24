@@ -1,4 +1,5 @@
-{ "titration oxalic": { "code": "9NKLT9X7", "values": 1165468686 },
+{
+ "titration oxalic": { "code": "9NKLT9X7", "values": 1165468686 },
  "titration carbonate": { "code": "SZQQYFWV", "values": 1165468686 },
  "circuits ohm": { "code": "976R6RKA", "values": 2361572970 },
  "circuits series": { "code": "ECKYC2RN", "values": 1627703508 },
@@ -86,6 +87,13 @@
  "metals rust": { "code": "A3WYWP44", "values": 3312464927 },
  "metals types": { "code": "Z76LHRRZ", "values": 3312464927 },
  "metals halogen": { "code": "7JALBMMV", "values": 2807689947 },
+ "organic acid": { "code": "LWK3QEME", "values": 2187973417 },
+ "organic family": { "code": "S4EVWF8J", "values": 681438423 },
+ "organic groups": { "code": "MMPJQTDJ", "values": 1708130604 },
+ "organic elements": { "code": "9PMDYKY9", "values": 2682120713 },
+ "organic food": { "code": "KG3QC2VZ", "values": 3467234824 },
+ "organic soap": { "code": "ZF7PBJB2", "values": 1440953859 },
+ "organic dye": { "code": "P8RK7FNG", "values": 2540839344 },
  "metals bases": { "code": "CG4Q2J5W", "values": 2322537731 },
  "metals heating": { "code": "4SBQE85F", "values": 2424750142 }
 }

@@ -43,6 +43,11 @@ const LOG = {
     await p.selectOption('#selObs', { index: 2 }); await p.click('#btnLog');
     assert.strictEqual(await p.evaluate(() => { window.dispatchEvent(new Event('pagehide')); return JSON.parse(history.state).work.exam.rows.length; }), 1, 'metals: the test was not written down');
   },
+  organic: async p => {   // one test, and what was seen
+    await p.click('#btnGo'); await p.waitForFunction(() => organic.state.exam.phase === 'done', null, { timeout: 9000 });
+    await p.selectOption('#selObs', { index: 2 }); await p.click('#btnLog');
+    assert.strictEqual(await p.evaluate(() => { window.dispatchEvent(new Event('pagehide')); return JSON.parse(history.state).work.exam.rows.length; }), 1, 'organic: the test was not written down');
+  },
   rates: async p => {   // the clock is started and stopped, and the reading goes into the table
     if (await p.locator('#live .bob-btn').count()) await p.locator('#live .bob-btn').last().click();
     await p.click('#btnGo'); await p.waitForTimeout(300); await p.click('#btnGo'); await log(p);

@@ -67,7 +67,7 @@
     // What the label says about the galvanometer is a little wrong, so the finished voltmeter has to be compared with a good one.
     // The knob stops at 0.9 of the wanted range: with a needle that shows 5% too much, all of it would lie beyond the scale.
     convert: {
-      kind: 'convert', field: 'push', list: PUSH, need: 5, right: 0, tol: [3, 6], read: [0.6, null],
+      kind: 'convert', field: 'push', list: PUSH, need: 5, right: 0, tol: [2.5, 6], read: [0.6, null],
       make: rnd => ({ G: between(rnd, 60, 110, 0), k: between(rnd, 18, 25, 0), top: pick(rnd, [1.5, 3, 6, 15]), amps: pick(rnd, [30, 60, 150]), real: pick(rnd, [1, -1]) * between(rnd, 0.03, 0.05, 3) + 1 }),
       setup: h => bench({ kind: 'convert', G: h.G, k: h.k, top: h.top, add: h.add || K.seriesFor(h), real: h.real, push: h.add ? 0.6 : 0 }), setting: h => K.seriesFor(h), near: null, fix: 'chkSeries',
       truth: s => { const c = K.convert(s); return [c.div, c.real]; }, point: o => ({ x: o.r[0], y: o.r[1] }), range: (rows, h) => ({ x0: 0, x: 35, y0: 0, y: h.top * 1.2, xl: 'θ', yl: 'V (V)' }),
@@ -78,7 +78,7 @@
       make: rnd => ({ R0: between(rnd, 80, 120, 0), alpha: between(rnd, 0.0038, 0.0044, 5), lead: between(rnd, 0.4, 1.2, 1), cup: between(rnd, 22, 68, 0) }),
       setup: h => bench({ kind: 'thermo', R0: h.R0, alpha: h.alpha, lead: h.lead, bath: 20 }), first: () => ({ touch: true }), setting: h => h.lead, near: 0.05, fix: 'chkLead',
       truth: s => [K.coil(s) + s.lead, Number(K.thermistor(s.bath).toPrecision(3))], point: (o, h) => ({ x: o.x, y: o.r[0] - h.lead }), range: (rows, h) => { const low = 10 * Math.floor(h.R0 / 10) - 10; return { x0: 0, x: 100, y0: low, y: low + 70, xl: 't (°C)', yl: 'R (Ω)' }; },
-      answers: h => [{ id: 'R0', value: h.R0, unit: 'Ω', digits: 1, from: L => L.c }, { id: 'alpha', value: h.alpha * 1000, unit: '×10⁻³ /°C', digits: 2, from: L => 1000 * L.m / L.c }, { id: 'cup', value: h.cup, unit: '°C', digits: 1, table: true, from: (L, h, rows) => fromTable(rows, cupShows(h)) }], guess: () => 60, unit: 'Ω'
+      answers: h => [{ id: 'R0', value: h.R0, unit: 'Ω', digits: 1, from: L => L.c }, { id: 'alpha', value: h.alpha * 1000, unit: '×10⁻³ /°C', digits: 2, from: L => 1000 * L.m / L.c }, { id: 'cup', value: h.cup, unit: '°C', digits: 1, table: true, slip: 0.06, from: (L, h, rows) => fromTable(rows, cupShows(h)) }], guess: () => 60, unit: 'Ω'
     },
     // The light falls with the square of the distance d, and R grows with a power of d. Logarithms turn that into a straight line.
     light: {
@@ -86,7 +86,7 @@
       make: rnd => ({ n: Number((1.2 + 0.05 * Math.floor(rnd() * 11)).toFixed(2)), R10: between(rnd, 8, 20, 1), ask: pick(rnd, [12, 25, 35, 50]), show: between(rnd, 22, 58, 1) }),
       setup: h => bench({ kind: 'light', gamma: h.n / 2, R10: h.R10, d: 20 }), first: h => ({ d: h.show }), ...scale,
       truth: s => [Number(K.ldr(s).toPrecision(3))], point: o => ({ x: Math.log10(o.x), y: Math.log10(o.r[0]) }), range: () => ({ x0: 0.8, x: 2, y0: -0.6, y: 1.4, xl: 'log d', yl: 'log R' }),
-      answers: h => [{ id: 'n', value: h.n, unit: '', digits: 2, from: L => L.m }, { id: 'far', value: K.ldr({ lamp: 'medium', gamma: h.n / 2, R10: h.R10, d: h.ask }), unit: 'kΩ', digits: 1, from: (L, h) => Math.pow(10, L.c + L.m * Math.log10(h.ask)) }], guess: () => 4, unit: ''
+      answers: h => [{ id: 'n', value: h.n, unit: '', digits: 2, from: L => L.m }, { id: 'far', value: K.ldr({ lamp: 'medium', gamma: h.n / 2, R10: h.R10, d: h.ask }), unit: 'kΩ', digits: 2, slip: 0.06, from: (L, h) => Math.pow(10, L.c + L.m * Math.log10(h.ask)) }], guess: () => 4, unit: ''
     },
     parts: {
       kind: 'parts', field: 'tube', list: TUBES, need: 4, right: 0, tol: [5, 10], read: [null], line: 'none',
@@ -97,6 +97,16 @@
   };
   // Puts part A, B, C or D between the leads. turn: which of its ends lies on the left
   function choose(s, h, tube) { const i = TUBES.indexOf(tube); return Object.assign(s, { tube, part: h.order[i], turn: h.turn[i], dir: h.turn[i], swap: false, time: 0, done: 1 }); }
+  /* How the finished work is marked. misread: [row, column] of each reading that was written down wrongly; slips: the answers that do not follow
+     from the student's own line or table. slip: how far an answer may be from that (more where it is estimated by eye).
+     Good work lies close to the true values, and not by luck: at most one wrong row, and no slips. */
+  const misread = (id, rows) => rows.flatMap((o, i) => o.r.flatMap((v, n) => ((id === 'parts' ? v !== SIGN[o.truth[n]] : Math.abs(v - o.truth[n]) > (PRACTICALS[id].read[n] || 0.025 * o.truth[n])) ? [[i, n]] : [])));
+  const slips = (id, h, rows, line, result) => PRACTICALS[id].answers(h).filter(a => { const own = a.from(line, h, rows); return own > 0 && Math.abs(result[a.id] / own - 1) > (a.slip || 0.03); }).map(a => a.id);
+  function mark(id, h, rows, line, result) {
+    const p = PRACTICALS[id], worst = Math.max(...p.answers(h).map(a => Math.abs(result[a.id] / a.value - 1) * 100)), wrong = id === 'parts' && TUBES.some((b, i) => result[b] !== h.order[i]);
+    const honest = new Set(misread(id, rows).map(([i]) => i)).size < 2 && !slips(id, h, rows, line, result).length;
+    return wrong || worst > p.tol[1] ? 'fail' : worst <= p.tol[0] && honest ? 'pass' : 'warn';
+  }
   const cupShows = h => Number(K.thermistor(h.cup).toPrecision(3));                                 // kilo-ohms
   // What each part does between the leads: one way round and then the other
   const SIGN = { resistor: 'same', capacitor: 'climb', diode: 'oneway', led: 'glow' };
@@ -111,7 +121,7 @@
     return !(read >= 0) ? 'chkEmpty' : Math.abs(read - v) <= (p.near || 0.02 * v) + 1e-9 ? null : p.fix;
   }
 
-  const api = { PRACTICALS, PLACES, LOADS, RHEO, BOXES, HIGH, PUSH, BATHS, FAR, OHMS, KINDS, TUBES, SIGN, bench, byBridge, byHalf, fromTable, cupShows, choose, points, bestLine, missing, check };
+  const api = { PRACTICALS, PLACES, LOADS, RHEO, BOXES, HIGH, PUSH, BATHS, FAR, OHMS, KINDS, TUBES, SIGN, bench, byBridge, byHalf, fromTable, cupShows, choose, points, bestLine, missing, check, misread, slips, mark };
   root.MeterPracticals = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

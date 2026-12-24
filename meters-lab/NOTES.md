@@ -29,8 +29,21 @@ They were chosen from the CBSE Class 12 physics list 2026-27, Cambridge IGCSE, W
 
 - Parts have typical values that we chose; nothing was measured on real parts. They are constants in `src/kernel.js` and `src/practicals.js`.
 - The label of the galvanometer in "voltmeter" gives a figure of merit that is a few per cent wrong on purpose, so that calibration has a point.
-- The bands for good and fair work are our choice.
-- The knob of the supply stops at 0.9 of the wanted range, so that no needle leaves its scale (see `VERIFICATION.md`).
+- The bands for good and fair work are our choice. Work is only called good when at most one reading is wrong and the answers follow from the student's own line or table (`mark` in `src/practicals.js`).
+- Half deflection accepts G = S, and the shunt accepts I₀G ÷ I. Both are common approximations, at most about 3.5% away from the exact values.
+- The cup temperature may be estimated between two rows, so the nearest row is accepted when it lies within 6%.
+- The knob of the supply stops at 0.9 of the wanted range, so that no needle leaves its scale.
+
+## Sources (read on 24 December 2026 through a tool that summarises pages)
+
+- Half deflection, G = RS ÷ (R − S) and k = E ÷ ((R + G)θ): [BYJU'S](https://byjus.com/physics/determine-resistance-galvanometer-half-detection-method-find-figure-merit).
+- Series resistance and shunt, ideal meters: [Vedantu](https://www.vedantu.com/iit-jee/conversion-of-galvanometer-to-ammeter-and-voltmeter).
+- E₁ ÷ E₂ = l₁ ÷ l₂: [BYJU'S](https://byjus.com/physics/to-compare-the-emf-of-two-given-primary-cells-using-potentiometer-experiment). It gives no value for the Daniell cell. [Wikipedia](https://en.wikipedia.org/wiki/Daniell_cell) has about 1.10 V. The 1.08 V of the lab has no source we could read; the lab gives this value to the student, so no mark depends on it.
+- V = E − Ir, dry cell 1.54 V, nickel cell 1.25 V, internal resistance grows with age: [College Physics](https://openbooks.lib.msu.edu/collegephysics2/chapter/electromotive-force-terminal-voltage-2/). Most power when the load equals r: [HyperPhysics](https://hyperphysics.gsu.edu/hbase/electric/powtran.html).
+- Copper: 0.00393 for each °C at 20 °C ([Cirris](https://cirris.com/temperature-coefficient-of-copper/)), which is 0.00427 counted from 0 °C. Platinum 0.0039 ([HyperPhysics](https://hyperphysics.gsu.edu/hbase/electric/restmp.html)). Another [table](https://www.allaboutcircuits.com/textbook/reference/chpt-3/temperature-coefficients-of-resistance/) has 0.0040 for copper and 0.0037 for platinum, and almost zero for constantan.
+- LDR: a slope (gamma) of 0.7 ± 0.1 for the common type [GL5528](https://www.digikey.sg/htmldatasheets/production/2014143/0/0/1/gl5528.html). The practical uses 0.6 to 0.85, slightly beyond that type.
+- Diode test, 0.5 to 0.8 V for silicon, OL the other way, red lead on the anode: [Fluke](https://www.fluke.com/en-us/learn/blog/digital-multimeters/how-to-test-diodes). LEDs read about 1.6 V on one meter: [Fluke](https://www.fluke.com/en-vn/learn/blog/electrical/tip-diode-test-on-leds). Red LEDs need 1.6 to 2.2 V, blue and white ones 2.5 to 4 V: [CircuitBread](https://www.circuitbread.com/ee-faq/the-forward-voltages-of-different-leds).
+- Class 12 practicals: the [CBSE list of 2025-26](https://www.cbseacademic.nic.in/web_material/CurriculumMain26/SrSec/Physics_SrSec_2025-26.pdf).
 
 ## Languages
 

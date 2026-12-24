@@ -107,6 +107,7 @@ const DONE = {
     return [0.4, 0.8, 1.2, 1.6, 2].map(m => Object.assign(one(m), { r: [Number((room + m * 0.025 * 57000 / 209).toFixed(1))] }));
   }),
   fluids: () => graphLab('fluids', (e, P, E, K) => P[e.id].list.map(x => {
+    if (e.id === 'density') return { x, r: E.reading({ ...P.density.setup(e.h), piece: x }).map(v => Number(v.toFixed(1))), due: null };
     const { k, zero, rho, weight, volume, eta, T, fill, air } = e.h;
     const r = { spring: () => zero + x * 0.98 / k, float: () => weight - Math.min(1, x) * volume * rho * 0.0098, ball: () => 20 * eta / (K.stokes({ ball: 'steel', thick: 'glycerine' }) * x * x), tube: () => T / 49 / x, gas: () => fill / x, warm: () => air * (273 + x) / 293 }[e.id]();
     return { x, r: [Number(r.toFixed(e.id === 'gas' ? 0 : ['float', 'spring', 'warm'].includes(e.id) ? 2 : 1))], due: null };
@@ -142,7 +143,7 @@ const DONE = {
 function graphLab(id, rowsOf) {
   const E = use(id + '-lab/src/practicals.js'), K = use(id + '-lab/src/kernel.js'), { PRACTICALS: P } = E;
   return { list: Object.keys(P), real: true, fill: e => {   // real: the readings are the true ones, so the line has to give the answer
-    e.rows = rowsOf(e, P, E, K).map(o => Object.assign({ truth: id === 'fluids' ? o.r[0] : o.r }, o));
+    e.rows = rowsOf(e, P, E, K).map(o => Object.assign({ truth: id === 'fluids' && o.r.length < 2 ? o.r[0] : o.r }, o));
     const pts = e.rows.map(o => P[e.id].point(o, e.h)), b = E.bestLine(e.id, pts, e.h), a = P[e.id].range(e.rows, e.h), on = x => ({ x, y: b.c + b.m * x });
     // One ring for a level, a top, a corner or a jump, and two for a line or a curve
     e.line = { flat: () => [{ x: a.x / 3, y: b.c }], top: () => [{ x: b.x, y: a.y * 0.8 }], corner: () => [{ x: b.x, y: b.y }], step: () => [{ x: b.x, y: b.y }], curve: () => [{ x: b.x1, y: b.y1 }, { x: b.x2, y: b.y2 }], start: () => [{ x: 0, y: 0 }, on(a.x * 0.6)], axis: () => [{ x: b.x, y: 0 }, on(a.x * 0.6)] }[P[e.id].line] || [on(a.x0 + (a.x - a.x0) * 0.2), on(a.x0 + (a.x - a.x0) * 0.8)];

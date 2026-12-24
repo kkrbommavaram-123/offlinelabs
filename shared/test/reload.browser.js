@@ -67,7 +67,7 @@ const LOG = {
   fluids: async p => {   // a value is chosen, a ball is timed if there is one, and the reading goes into the table
     await p.locator('#live .bob-btn').last().click();
     if (await p.isVisible('#btnGo')) { await p.click('#btnGo'); await p.waitForTimeout(100); await p.click('#btnGo'); await p.waitForTimeout(300); await p.click('#btnGo'); }
-    await log(p);
+    if (await p.isVisible('#in1')) { await p.fill('#in0', '95.5'); await p.fill('#in1', '80'); await p.click('#btnLog'); } else await log(p);   // a water level under the starting one is refused
     assert.strictEqual(await p.evaluate(() => { window.dispatchEvent(new Event('pagehide')); return JSON.parse(history.state).work.exam.rows.length; }), 1, 'fluids: the reading was not logged');
   },
   heat: async p => {   // the clock is started and paused, and the reading goes into the table

@@ -85,5 +85,11 @@
  "metals ph": { "code": "F56A3KUK", "values": 3450932295 },
  "metals rust": { "code": "A3WYWP44", "values": 3312464927 },
  "metals types": { "code": "Z76LHRRZ", "values": 3312464927 },
- "metals halogen": { "code": "7JALBMMV", "values": 2807689947 }
+ "metals halogen": { "code": "7JALBMMV", "values": 2807689947 },
+ "weigh mass": { "code": "Y3USU3S5", "values": 546066377 },
+ "weigh air": { "code": "AUY5FY38", "values": 365746813 },
+ "weigh crystal": { "code": "9NRELCQ8", "values": 3578226682 },
+ "weigh oxide": { "code": "UHMSEP2N", "values": 2106618565 },
+ "weigh swap": { "code": "YQ3R6WUR", "values": 2528398093 },
+ "weigh fuel": { "code": "MFLR5WFA", "values": 1549132531 }
 }

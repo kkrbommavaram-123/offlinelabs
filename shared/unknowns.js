@@ -141,6 +141,15 @@ const LABS = {
     ph: Object.assign({ n: 82 }, bottles('ABCD', 'ansSample', ['hcl', 'lemon', 'vinegar', 'rain', 'water', 'soda', 'soap', 'limewater', 'naoh'], 'sm.')),
     rust: { n: 83, set: [] }, types: { n: 84, set: [] },
     halogen: Object.assign({ n: 85 }, bottles('PQR', 'ansBottle', ['Cl', 'Br', 'I'], 'k.'))
+  } },
+  // Numbers 86 and 87 belong to the metals lab
+  weigh: { dir: 'weigh-lab', practicals: {
+    mass: { n: 96, set: [range('salt', 'Na₂CO₃', 'g', 0.5, 1, 0.05)] },
+    air: { n: 97, set: [range('air', 'read.vol', '', 82, 98, 1)] },
+    crystal: { n: 98, set: [{ at: 'salt', label: 'f.salt', list: ['vitriol', 'epsom', 'barium'], text: 'salt.' }, range('mass', 'f.salt', 'g', 2.5, 4.5, 0.05)] },
+    oxide: { n: 99, set: [range('mass', 'metal.Mg', 'g', 0.72, 1.32, 0.02)] },
+    swap: { n: 100, set: [{ at: 'metal', label: 'f.metal', list: ['Zn', 'Fe'], text: 'metal.' }, { at: 'c', label: 'CuSO₄', unit: 'mol/L', list: [0.4, 0.5] }] },
+    fuel: { n: 101, set: [{ at: 'fuel', label: 'f.fuel', list: ['methanol', 'ethanol', 'propanol', 'butanol'], text: 'fuel.' }, { at: 'water', label: 'liquid.water', unit: 'g', list: [100, 150, 200] }] }
   } }
 };
 // What one lab needs to open a code: the same list without the words for the teacher

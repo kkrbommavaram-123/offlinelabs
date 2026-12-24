@@ -100,6 +100,14 @@ const DONE = {
       e.rows = tests.map(w => E.row(e.id, e.h, w, E.truthOf(p.bench(e.h, w)))); e.passed = true; e.result = Object.fromEntries(p.ask(e.h).map(([q, , truth]) => [q, truth]));
     } };
   },
+  weigh: () => {   // every reading of a careful student
+    const E = use('weigh-lab/src/practicals.js'), K = use('weigh-lab/src/kernel.js'), { PRACTICALS: P } = E;
+    return { list: Object.keys(P), last: 3, fill: e => {
+      const p = P[e.id], setups = e.id === 'mass' ? [{ mix: 'soda', neck: 'open' }, { mix: 'soda', neck: 'closed' }, { mix: 'barium', neck: 'closed' }] : [{}], read = (i, v) => (i === 'mass' ? Number(v.toFixed(2)) : Math.round(v * 2) / 2);
+      e.rows = setups.flatMap(w => table(K.LAST[p.kind] + 1, n => n).flatMap(n => K.INST[p.kind].map(i => E.row(e.id, e.h, w, n, i, read(i, K.reading(p.bench(e.h, w, n), i))))));
+      const best = E.solution(e.id, e.h, true); e.passed = true; e.result = Object.fromEntries(p.ask.map(([q, a, d]) => [q, typeof a === 'string' ? best[q].toFixed(d) : d]));
+    } };
+  },
   // The labs with a graph: readings that lie on the line of the hidden values, and the line that fits them best
   rates: () => graphLab('rates', (e, P, E, K) => {
     const s = P[e.id].setup(e.h), row = o => Object.assign({ v: s.v, t: s.t, due: o.r[o.r.length - 1], clock: 0 }, o, { truth: o.r });

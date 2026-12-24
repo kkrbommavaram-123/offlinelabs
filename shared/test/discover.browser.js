@@ -174,6 +174,12 @@ const SOLVE = {
     fizz: async (p, tested) => { await react(p); await until('limewater', tested, () => p.waitForTimeout(100)); return /turns milky/.test(await p.innerText('#seen')) ? 1 : 0; },
     rust: async p => { await react(p); await p.waitForTimeout(1200); return 1; }
   },
+  weigh: {
+    lighter: async p => { await refused(p, async () => {}, 'nothing mixed'); await refused(p, () => weigh(p), 'a closed bottle'); await p.click('.row-neck .chip:has-text("Open")'); await weigh(p); },
+    white: async p => { await refused(p, () => weigh(p, 3), 'a strong flame'); await p.click('.row-flame .chip:has-text("small")'); await refused(p, () => weigh(p, 3), 'too early'); await weigh(p, 2); },
+    hot: async p => { await weigh(p); return parseFloat(/([\d.]+)\s*°C/.exec(await p.innerText('#seen'))[1]); },
+    fifth: async p => { await weigh(p, 6); return 0; }
+  },
   testtube: {
     gold: async p => { await refused(p, async () => { await p.click('.bottle.naoh'); await clicks(p, '#btnDrop', 3); await p.waitForTimeout(500); }, 'a white solid'); await p.click('#btnPuzzleAgain'); await p.click('.bottle.ki'); await clicks(p, '#btnDrop', 3); await p.waitForTimeout(500); },
     deep: async p => { await refused(p, async () => { await p.click('.bottle.ammonia'); await clicks(p, '#btnDrop', 2); await p.waitForTimeout(500); }, 'a pale blue solid'); await until('deep blue', solved(p), async () => { await p.click('#btnDrop'); await p.waitForTimeout(350); }); },
@@ -181,6 +187,7 @@ const SOLVE = {
     starch: async (p, tested) => { await clicks(p, '#btnDrop', 4); await until('iodine', tested, () => p.waitForTimeout(100)); return /blue-black/.test(await p.innerText('#seen')) ? 1 : 0; }
   }
 };
+async function weigh(p, times = 1) { for (let i = 0; i < times; i++) { await p.click('#btnGo'); await p.waitForFunction(() => !weigh.state.free.busy, null, { timeout: 9000 }); } }
 async function react(p) { await p.click('#btnGo'); await p.waitForFunction(() => metals.state.free.phase === 'done', null, { timeout: 9000 }); }
 async function seen(p, words) { await p.waitForTimeout(3500); const s = await p.innerText('#panelSalt'); return words.test(s) ? 1 : 0; }
 async function loudest(p, from, to) {

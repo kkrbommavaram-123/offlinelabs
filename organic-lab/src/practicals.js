@@ -51,7 +51,7 @@
       kind: 'dye', right: 0, cfg: 1, need: 4, says: ['dye.much', 'dye.little', 'dye.tar', 'dye.none'],
       make: rnd => ({ m: Math.round(16 + rnd() * 8) / 10, y: Math.round(70 + rnd() * 18) }), fields: () => [['temp', K.TEMPS], ['naph', ['naoh', 'water']], ['look', ['see', 'damp', 'dry']]],
       bench: (h, w) => ({ kind: 'dye', temp: w.temp, naph: w.naph, look: w.look, m: h.m, y: h.y }),
-      ask: h => [['temp', K.TEMPS.map(String), '3'], ['naph', ['naoh', 'water'], 'naoh'], ['yield', null, K.percent(h), 1.5]]
+      ask: h => [['temp', K.TEMPS.map(String), '3'], ['naph', ['naoh', 'water'], 'naoh'], ['yield', null, K.percent(h), 2.6]]   // 2.6: so far off is a student who rounds the moles of aniline to two digits
     }
   };
   const weighs = b => b.kind === 'dye' && b.look !== 'see';
@@ -94,9 +94,9 @@
       if (p.tube) { proved = left[q].size === 1; if (!proved) help = advice(id, h, good, q); }
       else if (id === 'soap') {
         const n = h.need, before = K.TIMES[K.TIMES.indexOf(n) - 1];
-        // Without the alkali there is still oil, with it there is none after the same time
-        if (q === 'alkali') { proved = K.TIMES.some(m => saw({ with: 'water', min: m }, [...OILY, 'lather.none']) && saw({ with: 'naoh', min: m }, SOAPY)); help = { k: 'help.alkali', n }; }
-        if (q === 'time') { proved = saw({ with: 'naoh', min: n }, ['drop.clear']) && saw({ with: 'naoh', min: before }, OILY); help = { k: 'help.time', a: before, b: n }; }
+        // Without the alkali there is still oil, with it there is none after the same time or sooner
+        if (q === 'alkali') { proved = K.TIMES.some(a => saw({ with: 'water', min: a }, [...OILY, 'lather.none']) && K.TIMES.some(b => b <= a && saw({ with: 'naoh', min: b }, SOAPY))); help = { k: 'help.alkali', n }; }
+        if (q === 'time') { proved = saw({ with: 'naoh', min: n }, SOAPY) && saw({ with: 'naoh', min: before }, [...OILY, 'lather.little']); help = { k: 'help.time', a: before, b: n }; }
         if (q === 'salt') { proved = K.TIMES.some(m => m >= n && saw({ with: 'naoh', min: m, look: 'salt' }, ['salt.solid']) && saw({ with: 'naoh', min: m }, SOAPY)) && saw({}, ['lather.much']); help = { k: 'help.salt', n }; }
       } else {
         if (q === 'temp') { proved = ['see', 'damp', 'dry'].some(look => K.TEMPS.every(temp => saw({ temp, naph: 'naoh', look }))); help = { k: 'help.temp' }; }
@@ -106,6 +106,17 @@
       const got = answers[q], right = list ? got === truth : Math.abs(number(got) - truth) <= far;
       return { id: q, truth, got, right, proved, help: proved ? null : help };
     });
+  }
+  /* The first right row that rules a wrong answer out: { row, say }, with what it would have shown instead. null when no single row does:
+     then the other bottles or no notes at all speak against the answer. */
+  function against(exam, mark) {
+    const { id, h, rows } = exam, p = PRACTICALS[id], u = mark.id[0], q = mark.id[1]; if (!p.tube || !mark.got || mark.right) return null;
+    const could = id === 'elements' ? [Object.assign({}, K.ELEMENTS[h[u]], { [q]: q === 'x' ? mark.got : mark.got === 'yes' })] : K.KINDS[p.kind].samples.filter(s => p.of(s) === mark.got);
+    for (let i = 0; i < rows.length; i++) {
+      const r = rows[i]; if (!r.ok || r.w.sample !== u) continue; const shows = could.map(s => (id === 'elements' ? K.extract(s, r.w.test) : K.see(s, r.w.test)));
+      if (shows.every(x => !x.includes(r.say) && x[0] === shows[0][0])) return { row: i, say: shows[0][0] };
+    }
+    return null;
   }
   const number = s => { const t = String(s == null ? '' : s).trim().replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[,٫]/, '.').replace(/\s*[%g٪]$/, ''); return /^\d*\.?\d+$|^\d+\.$/.test(t) ? Number(t) : NaN; };
   /* all: every answer is right and proved, and every note is right;  notes: so are the answers, but a note is wrong;
@@ -122,15 +133,16 @@
     }
     if (id === 'elements') { if (['Cl', 'Br', 'I'].some(a => ['Cl', 'Br', 'I'].some(b => a !== b && took(a, b)))) out.add('slip.silver'); if (letters(h).some(u => wrong.some(m => m.id === u + 'n') && wrong.some(m => m.id === u + 's'))) out.add('slip.blue'); }
     if (id === 'food') { if (wrong.some(m => m.truth === 'sucrose')) out.add('slip.sucrose'); if (swapped('eggWhite', 'glycine')) out.add('slip.protein'); }
-    if (id === 'soap') wrong.forEach(m => { if (m.id === 'time') out.add(Number(m.got) < Number(m.truth) ? 'slip.early' : 'slip.late'); if (m.id === 'salt') out.add('slip.salt'); });
+    if (id === 'soap') wrong.forEach(m => { if (m.id === 'time') out.add(Number(m.got) < Number(m.truth) ? 'slip.early' : 'slip.late'); if (m.id === 'salt') out.add('slip.salt'); if (m.id === 'alkali') out.add('why.oil'); });
     if (id === 'dye') wrong.forEach(m => {
+      if (m.id === 'temp') out.add(m.got === '30' ? 'why.warm' : 'why.cool'); if (m.id === 'naph') out.add('why.naph');
       if (m.id !== 'yield') return; const v = number(m.got), s = { m: h.m, y: h.y, temp: 3, naph: 'naoh' }, d = K.dry(s), near = x => Math.abs(v - x) <= 1.5;
       if (near(K.weigh(Object.assign({ look: 'damp' }, s)) / K.theory(h.m) * 100)) out.add('slip.damp'); else if (near(d / h.m * 100) || near(h.m / d * 100)) out.add('slip.mole'); else if (near(K.theory(h.m) / d * 100)) out.add('slip.turned'); else if (near(K.percent(h) / 100)) out.add('slip.hundred'); else if (v > 100) out.add('slip.over');
     });
     return [...out];
   }
 
-  const api = { PRACTICALS, letters, weighs, truthOf, row, same, open, mark, grade, slips, number };
+  const api = { PRACTICALS, letters, weighs, truthOf, row, same, open, mark, against, grade, slips, number };
   root.OrganicPracticals = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

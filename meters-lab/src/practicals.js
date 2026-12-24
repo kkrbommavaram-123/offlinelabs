@@ -97,31 +97,58 @@
   };
   // Puts part A, B, C or D between the leads. turn: which of its ends lies on the left
   function choose(s, h, tube) { const i = TUBES.indexOf(tube); return Object.assign(s, { tube, part: h.order[i], turn: h.turn[i], dir: h.turn[i], swap: false, time: 0, done: 1 }); }
+  const bestLine = (id, pts) => (PRACTICALS[id].line ? K.fitLine : K.fitZero)(pts);
+  const points = (id, rows, h) => (PRACTICALS[id].point ? rows.map(o => PRACTICALS[id].point(o, h, rows)).filter(Boolean) : []);
+  // What the student's rings say, in the form that from() takes
+  const drawn = rings => { const m = (rings[1].y - rings[0].y) / (rings[1].x - rings[0].x); return { m, c: rings[0].y - m * rings[0].x }; };
+  /* Where the rings start: so far from every possible answer that a line nobody has moved is never taken for one that was laid. */
+  function start(id, rows, h) {
+    const a = PRACTICALS[id].range(rows, h), at = (x, y) => ({ x: a.x0 + (a.x - a.x0) * x, y: a.y0 + (a.y - a.y0) * y });
+    return { axis: [at(0, 0.5), at(0.7, 0.5)], free: [at(0.2, 0.5), at(0.8, 0.5)] }[PRACTICALS[id].line] || [{ x: 0, y: 0 }, at(0.75, 0.08)];
+  }
+  /* Does the student's line L lie away from the readings? It may be at most 8% of the height of the graph from the best one, at the first and the last point.
+     The answer that the line gives must also be at least "fair", beside the best line's answer or the true one. The bridge takes its answers from the table,
+     so there the slope counts, which is 1.
+     A line within 2% of that height is always close enough (FINE): a finger on a small phone hardly lays it better.
+     One reading may be a slip that the student rightly passed by, so a line close to the best one through the others is close enough. Its answer still counts beside the true one
+     or the one through all the readings: no point is left out to make a wrong line right. */
+  const FINE = 0.02, CLOSE = 0.08, LEAST = 3;
+  function apart(id, rows, h, L) {
+    const p = PRACTICALS[id]; if (!L) return false;
+    const a = p.range(rows, h), asked = id === 'bridge' ? [{ value: 1, from: l => l.m }] : p.answers(h).filter(q => !q.table), whole = bestLine(id, points(id, rows, h));
+    const off = list => {
+      const pts = points(id, list, h), b = bestLine(id, pts), xs = pts.map(q => q.x);
+      const far = asked.some(q => [q.value, q.from(whole, h, rows)].every(v => !(Math.abs(q.from(L, h, list) / v - 1) <= p.tol[1] / 100)));
+      const gaps = [Math.min(...xs), Math.max(...xs)].map(x => Math.abs(L.c + L.m * x - b.c - b.m * x));
+      return !(Math.max(...gaps) <= (far ? FINE : CLOSE) * (a.y - a.y0));
+    };
+    return off(rows) && !(rows.length > LEAST && rows.some(o => !off(rows.filter(q => q !== o))));
+  }
+  const away = (id, rows, h, rings) => apart(id, rows, h, drawn(rings));
+
   /* How the finished work is marked. misread: [row, column] of each reading that was written down wrongly; slips: the answers that do not follow
      from the student's own line or table. slip: how far an answer may be from that (more where it is estimated by eye).
-     Good work lies close to the true values, and not by luck: at most one wrong row, and no slips. */
+     Good work lies close to the true values, and not by luck: at most one wrong row, no slips, and a line that lies close to the readings. */
   const misread = (id, rows) => rows.flatMap((o, i) => o.r.flatMap((v, n) => ((id === 'parts' ? v !== SIGN[o.truth[n]] : Math.abs(v - o.truth[n]) > (PRACTICALS[id].read[n] || 0.025 * o.truth[n])) ? [[i, n]] : [])));
   const slips = (id, h, rows, line, result) => PRACTICALS[id].answers(h).filter(a => { const own = a.from(line, h, rows); return own > 0 && Math.abs(result[a.id] / own - 1) > (a.slip || 0.03); }).map(a => a.id);
   function mark(id, h, rows, line, result) {
     const p = PRACTICALS[id], worst = Math.max(...p.answers(h).map(a => Math.abs(result[a.id] / a.value - 1) * 100)), wrong = id === 'parts' && TUBES.some((b, i) => result[b] !== h.order[i]);
-    const honest = new Set(misread(id, rows).map(([i]) => i)).size < 2 && !slips(id, h, rows, line, result).length;
+    const honest = new Set(misread(id, rows).map(([i]) => i)).size < 2 && !slips(id, h, rows, line, result).length && !apart(id, rows, h, line);
     return wrong || worst > p.tol[1] ? 'fail' : worst <= p.tol[0] && honest ? 'pass' : 'warn';
   }
   const cupShows = h => Number(K.thermistor(h.cup).toPrecision(3));                                 // kilo-ohms
   // What each part does between the leads: one way round and then the other
   const SIGN = { resistor: 'same', capacitor: 'climb', diode: 'oneway', led: 'glow' };
 
-  const bestLine = (id, pts) => (PRACTICALS[id].line ? K.fitLine : K.fitZero)(pts);
-  const points = (id, rows, h) => (PRACTICALS[id].point ? rows.map(o => PRACTICALS[id].point(o, h, rows)).filter(Boolean) : []);
   // Can the work go on? Null when it can, otherwise the key of what is missing.
-  const missing = (id, rows) => (['bridge', 'parts'].includes(id) ? (rows.length < 4 ? 'toastAll' : null) : rows.length < 3 ? 'toastMore' : null);
+  const missing = (id, rows) => (['bridge', 'parts'].includes(id) ? (rows.length < 4 ? 'toastAll' : null) : rows.length < LEAST ? 'toastMore' : null);
   // Is the set-up right? Null when it is, otherwise the key of what to fix. `read` is the value the student typed.
   function check(id, h, read) {
     const p = PRACTICALS[id], v = p.setting(h);
     return !(read >= 0) ? 'chkEmpty' : Math.abs(read - v) <= (p.near || 0.02 * v) + 1e-9 ? null : p.fix;
   }
 
-  const api = { PRACTICALS, PLACES, LOADS, RHEO, BOXES, HIGH, PUSH, BATHS, FAR, OHMS, KINDS, TUBES, SIGN, bench, byBridge, byHalf, fromTable, cupShows, choose, points, bestLine, missing, check, misread, slips, mark };
+  const api = { PRACTICALS, PLACES, LOADS, RHEO, BOXES, HIGH, PUSH, BATHS, FAR, OHMS, KINDS, TUBES, SIGN, bench, byBridge, byHalf, fromTable, cupShows, choose, points, bestLine, drawn, start, apart, away, LEAST, missing, check, misread, slips, mark };
   root.MeterPracticals = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

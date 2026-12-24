@@ -232,9 +232,7 @@
     const F = FREE[kind()], pts = state.ledger.filter(q => q.kind === kind()), up = Math.max(F.size[1], ...pts.map(q => q.y * 1.1)), low = pts.some(q => q.y < 0) ? -4 : 0;
     return { pts, a: { x0: F.from || 0, x: Math.max(F.size[0], ...pts.map(q => q.x * 1.1)), y0: low, y: up, xl: F.names[0], yl: F.names[1] } };
   }
-  function startLine() {
-    const a = graph().a; return prac().line === 'axis' ? [{ x: a.x0 / 2, y: 0 }, { x: a.x * 0.6, y: a.y * 0.6 }] : [{ x: 0, y: 0 }, { x: a.x * 0.6, y: a.y * 0.6 }];
-  }
+  const startLine = () => E.start(state.exam.id, state.exam.rows, state.exam.h);
   function plotBox(a) {
     const W = dom.plotCanvas.clientWidth, H = dom.plotCanvas.clientHeight, pad = { l: 52, r: 14, t: 12, b: 46 }, w = W - pad.l - pad.r, h = H - pad.t - pad.b;
     return { a, W, H, pad, w, h, X: v => pad.l + (v - a.x0) / (a.x - a.x0) * w, Y: v => pad.t + h - (v - a.y0) / (a.y - a.y0) * h, toX: q => a.x0 + (q - pad.l) / w * (a.x - a.x0), toY: q => a.y0 + (pad.t + h - q) / h * (a.y - a.y0) };
@@ -300,7 +298,7 @@
       else if ((ev.key === 'Enter' || ev.key === ' ') && L.length > 1 && !fixed(0)) { ev.preventDefault(); lineEnd = 1 - lineEnd; drawPlot(); }
     });
   }
-  function lineOf(L) { const m = L.length > 1 ? (L[1].y - L[0].y) / (L[1].x - L[0].x) : 0; return { m, c: L[0].y - m * L[0].x, x: L[0].x }; }
+  const lineOf = L => E.drawn(state.exam.id, L);
   function renderLineInfo() {
     const L = state.exam.line, [p, q] = { spring: [1, 2], float: [1, 2], ball: [2, 2], tube: [2, 2], gas: [4, 0], warm: [0, 1], density: [1, 1] }[state.exam.id], pair = w => ltr('(' + minus(w.x.toFixed(p)) + ',\u00a0' + w.y.toFixed(q) + ')');
     dom.lineInfo.textContent = L ? t('linePoints', { a: pair(L[0]), b: pair(L[1]) }) : '';
@@ -369,7 +367,7 @@
   }
   const withUnit = (x, a) => tie(x.toFixed(a.digits) + (a.unit ? ' ' + a.unit : ''));
   function analyse() {
-    const e = state.exam, p = prac(), N = [], line = lineOf(e.line), best = E.bestLine(e.id, points()), unit = { spring: 'cm', float: 'N', ball: 's', tube: 'cm', gas: 'kPa', warm: 'cm', density: ['g', 'mL'] }[e.id], each = (v, n) => (Array.isArray(v) ? v[n] : v), val = (x, n) => ltr(x.toFixed(e.id === 'gas' ? 0 : e.id === 'density' ? 1 : 2) + ' ' + each(unit, n));
+    const e = state.exam, p = prac(), N = [], off = E.away(e.id, e.rows, e.h, e.line), line = lineOf(e.line), best = E.bestLine(e.id, points()), unit = { spring: 'cm', float: 'N', ball: 's', tube: 'cm', gas: 'kPa', warm: 'cm', density: ['g', 'mL'] }[e.id], each = (v, n) => (Array.isArray(v) ? v[n] : v), val = (x, n) => ltr(x.toFixed(e.id === 'gas' ? 0 : e.id === 'density' ? 1 : 2) + ' ' + each(unit, n));
     const rowsOf = f => e.rows.map((o, i) => [i + 1, o]).filter(([, o]) => f(o));
     const rows = p.answers(e.h).map(a => ({ a, got: e.result[a.id], err: (e.result[a.id] / a.value - 1) * 100 }));
     rowsOf(o => o.due && Math.abs(o.truth - o.due) > Math.max(0.35, 0.05 * o.due)).forEach(([i, o]) => N.push(t('fbBall', { r: i, a: val(o.truth), b: val(o.due) })));   // was the watch started and stopped at the marks?
@@ -377,17 +375,18 @@
     rows.forEach(({ a, got }) => {
       const own = a.from(line, e.h), top = a.from(best, e.h), q = t('ans.' + a.id, vars());
       if (own > 0 && top > 0) N.push(t('fbLine', { q, a: ltr(withUnit(own, a)), b: ltr(withUnit(top, a)) }));
-      if (own > 0 && Math.abs(got / own - 1) > 0.03) N.push(t('fbMath', { q, m: ltr(withUnit(own, a)) }));
+      if (own > 0 && !(off && Math.abs(got / top - 1) <= 0.05) && Math.abs(got / own - 1) > 0.03) N.push(t('fbMath', { q, m: ltr(withUnit(own, a)) }));
     });
+    if (off) N.push(t('fbLineOff'));
     N.push(t('fact.' + e.id, vars())); N.push(t(e.pred.pick === p.right ? 'fbPredYes' : 'fbPredNo', { a: '“' + t('q.' + e.id + '.' + p.right) + '”' }));
     const guess = p.guess(e.h), said = x => ltr((x + ' ' + p.unit).trim());
     N.push(Math.abs(e.pred.guess / guess - 1) <= 0.02 ? t('fbPredYes', { a: said(sig(guess, 3)) }) : t('fbGuess', { a: said(sig(e.pred.guess, 4)), b: said(sig(guess, 3)) }));
     if (e.helped) N.push(t('fbHelped'));
-    return { rows, notes: N };
+    return { rows, notes: N, off };
   }
   function renderFeedback() {
-    const r = analyse(), box = dom.examFeedback, worst = Math.max(...r.rows.map(x => Math.abs(x.err))), [good, fair] = prac().tol;
-    box.className = 'feedback-box ' + (worst <= good ? 'pass' : worst <= fair ? 'warn' : 'fail');
+    const r = analyse(), box = dom.examFeedback, worst = Math.max(...r.rows.map(x => Math.abs(x.err))), [good, fair] = prac().tol, ok = worst <= good && !r.off;
+    box.className = 'feedback-box ' + (ok ? 'pass' : worst <= fair ? 'warn' : 'fail');
     box.textContent = '';
     r.rows.forEach(({ a, got, err }) => {
       const g = el('div', { className: 'feedback-grid' });
@@ -395,7 +394,7 @@
       if (r.rows.length > 1) box.append(el('div', { className: 'which', textContent: t('ans.' + a.id, vars()) }));
       box.append(g);
     });
-    if (worst <= good) box.append(el('div', { textContent: t('fbGood', { n: good }) }));
+    if (ok) box.append(el('div', { textContent: t('fbGood', { n: good }) }));
     box.append(el('ul', {}, ...r.notes.map(n => el('li', { textContent: n }))));
   }
   // The finished practical for the printed sheet (shared/sheet.js)

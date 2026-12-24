@@ -81,6 +81,21 @@ test('the elements are proved one by one, not by knowing the list of compounds',
   const y = begin('elements', { P: 'bromoacetanilide', Q: 'iodoform' }); note(y, { sample: 'P', test: 'silver' }, 'solid.yellow'); assert.ok(y.rows[0].ok && !proved(y).Px); note(y, { sample: 'P', test: 'ammonia' }); assert.ok(proved(y).Px);
 });
 
+test('soap: a longer run with water that leaves oil proves as much, and a thick lather shows that no oil is left', () => {
+  const x = begin('soap', { need: 20 }), at = (w, min, look) => note(x, { with: w, min, look });
+  at('naoh', 20, 'drop'); at('water', 10, 'drop'); assert.ok(!proved(x).alkali); at('water', 30, 'drop'); assert.ok(proved(x).alkali);
+  const y = begin('soap', { need: 20 }); note(y, { with: 'naoh', min: 10, look: 'shake' }); assert.ok(!proved(y).time); note(y, { with: 'naoh', min: 20, look: 'shake' }); assert.ok(proved(y).time);
+});
+
+test('hexane burns with little smoke, and the smoke tells it from hexene', () => {
+  const x = begin('family', { A: 'hexane', B: 'hexene', C: 'ethanol', D: 'ethanoicAcid' }); note(x, { sample: 'A', test: 'burn' }, 'flame.yellow'); note(x, { sample: 'B', test: 'burn' }, 'flame.little'); assert.deepStrictEqual(x.rows.map(r => r.ok), [true, false]);
+  const y = begin('family', x.h); note(y, { sample: 'A', test: 'burn' }, 'flame.little'); assert.ok(proved(y).A); note(y, { sample: 'B', test: 'burn' }, 'flame.yellow'); assert.ok(proved(y).B);
+});
+
+test('the yield: moles of aniline that are rounded to two digits still count', () => {
+  for (let i = 1; i < 500; i++) { const h = P.dye.make(seeded(i * 7919)), x = begin('dye', h), n = Number((h.m / 93).toFixed(3)); x.answers.yield = (K.dry({ m: h.m, y: h.y, temp: 3, naph: 'naoh' }) / (n * 248) * 100).toFixed(0); assert.ok(E.mark(x).find(m => m.id === 'yield').right, JSON.stringify(h)); }
+});
+
 test('the yield: a close answer counts, and each slip gets its own advice', () => {
   const h = { m: 2, y: 80 }, x = begin('dye', h), of = v => { x.answers.yield = v; return E.mark(x).find(m => m.id === 'yield').right; };
   for (const v of ['80', '80.1', '81.4', '78.6', '80 %', '80,0', ' 80']) assert.ok(of(v), v); for (const v of ['76', '84', '0.8', '', 'eighty', '-80']) assert.ok(!of(v), v);
@@ -95,4 +110,28 @@ test('a slip never speaks to a student whose answer is right, and never twice fo
 test('the balance is read to a hundredth of a gram', () => {
   const x = begin('dye', { m: 2, y: 80 }), w = { temp: 3, naph: 'naoh', look: 'dry' }, g = K.weigh(P.dye.bench(x.h, w));
   note(x, w, g); note(x, w, g + 0.01); note(x, w, g + 0.1); assert.deepStrictEqual(x.rows.map(r => r.ok), [true, true, false]); assert.strictEqual(x.rows[2].truth, g);
+});
+
+test('a wrong name is told which row rules it out, and only when that row really does', () => {
+  let told = 0, silent = 0;
+  for (let i = 1; i < 40; i++) for (const id of TUBES) {
+    const h = P[id].make(seeded(i * 7919)), x = begin(id, h); all(P[id], h).forEach(w => note(x, w)); note(x, x.rows[0].w, 'wrong');
+    for (const [q, list, truth] of P[id].ask(h)) for (const got of list.filter(v => v !== truth)) {
+      const y = Object.assign({}, x, { answers: Object.assign({}, x.answers, { [q]: got }) }), m = E.mark(y).find(k => k.id === q), no = E.against(y, m); if (!no) { silent++; continue; } told++;
+      const r = x.rows[no.row], could = id === 'elements' ? [Object.assign({}, K.ELEMENTS[h[q[0]]], { [q[1]]: q[1] === 'x' ? got : got === 'yes' })].map(e => K.extract(e, r.w.test)) : K.KINDS[P[id].kind].samples.filter(s => P[id].of(s) === got).map(s => K.see(s, r.w.test));
+      assert.ok(r.ok && r.w.sample === q[0], id); could.forEach(c => assert.ok(!c.includes(r.say) && c[0] === no.say, `${id} ${got} ${r.w.test}`));
+    }
+    E.mark(x).forEach(m => assert.strictEqual(E.against(x, m), null));   // a right answer has nothing against it
+  }
+  assert.strictEqual(silent, 0, `${silent} of ${told + silent} wrong names without a row, although every test was done`);
+  // One example that can be checked by hand: ethanol does not fizz with baking soda, ethanoic acid does
+  const y = begin('acid', { A: 'ethanol', B: 'ethanoicAcid', C: 'water', D: 'oil' }); note(y, { sample: 'B', test: 'bicarb' }); note(y, { sample: 'A', test: 'bicarb' }); y.answers.A = 'ethanoicAcid';
+  assert.deepStrictEqual(E.against(y, E.mark(y)[0]), { row: 1, say: 'fizz' });
+  const none = begin('acid', { A: 'ethanol', B: 'ethanoicAcid', C: 'water', D: 'oil' }); none.answers.A = 'water'; assert.strictEqual(E.against(none, E.mark(none)[0]), null);
+});
+
+test('soap and dye: every wrong choice gets its reason', () => {
+  const why = (id, h, q, got) => { const x = begin(id, h); x.answers[q] = got; return E.slips(x); };
+  assert.deepStrictEqual(why('soap', { need: 20 }, 'alkali', 'yes'), ['why.oil']);
+  assert.deepStrictEqual(why('dye', { m: 2, y: 80 }, 'temp', '30'), ['why.warm']); assert.deepStrictEqual(why('dye', { m: 2, y: 80 }, 'temp', '15'), ['why.cool']); assert.deepStrictEqual(why('dye', { m: 2, y: 80 }, 'naph', 'water'), ['why.naph']);
 });

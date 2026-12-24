@@ -1,4 +1,4 @@
-// The chemistry of the seven benches. Run: node --test metals-lab/test/*.test.js
+// The chemistry of the eight benches. Run: node --test metals-lab/test/*.test.js
 const test = require('node:test');
 const assert = require('node:assert');
 const K = require('../src/kernel.js');
@@ -27,7 +27,8 @@ test('every equation has the same atoms and charges on both sides', () => {
   for (const x in K.SOLIDS) for (const acid of ['h2so4', 'hcl']) see({ kind: 'solid', solid: x, acid });
   for (const r in K.REACTIONS) see({ kind: 'type', r });
   for (const w of K.HALOGENS) for (const s of K.HALOGENS) see({ kind: 'halo', water: w, salt: s });
-  assert.strictEqual(n, 19 + 7 + 18 + 4 + 3);   // strips, water and steam, acids, types, halogens
+  for (const bottle of K.BOTTLES) for (const q of K.TESTS) see({ kind: 'pair', bottle, test: q });
+  assert.strictEqual(n, 19 + 7 + 18 + 4 + 3 + 3);   // strips, water and steam, acids, types, halogens, acid and alkali
   assert.throws(() => balanced('Al + H₂O → Al₂O₃ + H₂'));   // the check itself works
 });
 
@@ -52,6 +53,14 @@ test('metals in cold water and in steam, as in Cambridge IGCSE 0620', () => {
   assert.deepStrictEqual(['Mg', 'Zn', 'Fe', 'Cu'].map(m => at(m, 'steam').id), ['bright', 'yellow', 'glow', 'none']);
   for (const m of ['K', 'Na', 'Ca']) assert.ok(at(m, 'steam').never);
   assert.match(at('Ca', 'cold').eq, /Ca\(OH\)₂/); assert.match(at('Mg', 'steam').eq, /MgO /);   // a hydroxide with cold water, an oxide with steam
+});
+
+test('an acid, an alkali and salt water with litmus, zinc and sodium carbonate, as in the CBSE practical', () => {
+  const q = (bottle, t, tool = 'none') => ({ kind: 'pair', bottle, test: t, tool });
+  says(q('hcl', 'litmusBlue'), 'lit.red'); says(q('hcl', 'litmusRed'), 'none'); says(q('naoh', 'litmusRed'), 'lit.blue'); says(q('naoh', 'litmusBlue'), 'none'); says(q('nacl', 'litmusRed'), 'none'); says(q('nacl', 'litmusBlue'), 'none');
+  says(q('hcl', 'zinc', 'litSplint'), 'fizz', 'sign.pop'); says(q('naoh', 'zinc', 'litSplint'), 'fizz', 'sign.pop'); says(q('naoh', 'zinc', 'limewater'), 'fizz', 'sign.clear'); says(q('nacl', 'zinc'), 'none');
+  says(q('hcl', 'carbonate', 'limewater'), 'fizz', 'sign.milky'); says(q('naoh', 'carbonate', 'limewater'), 'none', 'quiet', 'sign.clear'); says(q('nacl', 'carbonate'), 'none', 'quiet');
+  assert.strictEqual(K.equation(q('naoh', 'zinc')), 'Zn + 2NaOH → Na₂ZnO₂ + H₂'); assert.strictEqual(K.equation(q('naoh', 'carbonate')), null);
 });
 
 test('acids with metals, oxides and carbonates', () => {

@@ -140,7 +140,8 @@ const LABS = {
     acid: Object.assign({ n: 81 }, bottles('PQR', 'ansSolid', ['Mg', 'Zn', 'Fe', 'MgO', 'ZnO', 'CuO', 'MgCO3', 'CuCO3', 'Na2CO3'], 'x.')),
     ph: Object.assign({ n: 82 }, bottles('ABCD', 'ansSample', ['hcl', 'lemon', 'vinegar', 'rain', 'water', 'soda', 'soap', 'limewater', 'naoh'], 'sm.')),
     rust: { n: 83, set: [] }, types: { n: 84, set: [] },
-    halogen: Object.assign({ n: 85 }, bottles('PQR', 'ansBottle', ['Cl', 'Br', 'I'], 'k.'))
+    halogen: Object.assign({ n: 85 }, bottles('PQR', 'ansBottle', ['Cl', 'Br', 'I'], 'k.')),
+    bases: Object.assign({ n: 86 }, { differ: true, set: [...'PQR'].map(u => ({ at: u, label: 'ansBottle', unit: u, list: ['hcl', 'naoh', 'nacl'], say: (w, v) => w[{ hcl: 'acid.hcl', naoh: 'sm.naoh', nacl: 'b.nacl' }[v]] })) })
   } }
 };
 // What one lab needs to open a code: the same list without the words for the teacher

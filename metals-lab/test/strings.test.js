@@ -14,11 +14,11 @@ const add = (...k) => k.forEach(x => used.add(x)), list = (pre, a) => a.forEach(
 for (const [, k] of app.matchAll(/'((?:toast|fb|btn|hint|need|chk|did|col|help|ans|ask|why|o|tyWhy)(?:[A-Z]\w*|\.\w+(?:\.\w+)?))'/g)) add(k);
 for (const [, k] of rules.matchAll(/'((?:help|slip)\.\w+)'/g)) add(k);
 add('pick', 'noRows', 'never', 'appTitle', 'helpWith', 'c.x'); used.delete('c.x');
-for (const k of ['strip', 'water', 'solid', 'ph', 'rust', 'type', 'halo']) add('kind.' + k, 'hint.' + k, 'real.' + k);
-list('go.', ['dip', 'start', 'acid', 'drop', 'week', 'mix']); list('help.', K.SORTS); list('f.', ['metal', 'salt', 'rubbed', 'by', 'solid', 'acid', 'tool', 'sample', 'ind', 'nail', 'r', 'halide', 'halogen', 'hexane']);
+for (const k of ['strip', 'water', 'solid', 'pair', 'ph', 'rust', 'type', 'halo']) add('kind.' + k, 'hint.' + k, 'real.' + k);
+list('go.', ['dip', 'start', 'acid', 'drop', 'week', 'mix']); list('help.', K.SORTS); list('f.', ['metal', 'salt', 'rubbed', 'by', 'solid', 'acid', 'tool', 'sample', 'bottle', 'test', 'ind', 'nail', 'r', 'halide', 'halogen', 'hexane']);
 list('rubbed.', ['yes', 'no']); list('by.', ['cold', 'steam']); list('hexane.', ['yes', 'no']); list('acid.', ['h2so4', 'hcl']);
 list('m.', K.ORDER.filter(m => m !== 'H')); list('s.', K.STRIPS); list('x.', Object.keys(K.SOLIDS)); list('tool.', K.TOOLS); list('sm.', Object.keys(K.SAMPLES)); list('ind.', Object.keys(K.INDICATORS)); list('nail.', K.NAILS); list('why.', K.NAILS); list('r.', Object.keys(K.REACTIONS));
-['hw.', 'k.', 'h.'].forEach(x => list(x, K.HALOGENS)); list('w.', ['flame', 'ball', 'stream', 'few', 'none', 'bright', 'yellow', 'glow']); list('rule.', K.SORTS); list('sort.', K.SORTS); list('n.', ['acid', 'neutral', 'alkali']); list('ty.', K.TYPES); list('tyWhy.', K.TYPES); list('c.', K.NAMES); list('rank.', ['1', '2', '3', '4']); list('a.', ['yes', 'no', 'faster', 'slower', 'same', 'stops']); list('ask.', ['low', 'air', 'water', 'salt', 'coat']);
+['hw.', 'k.', 'h.'].forEach(x => list(x, K.HALOGENS)); list('w.', ['flame', 'ball', 'stream', 'few', 'none', 'bright', 'yellow', 'glow']); list('rule.', K.SORTS); list('sort.', K.SORTS); list('n.', ['acid', 'neutral', 'alkali']); list('ty.', K.TYPES); list('tyWhy.', K.TYPES); list('c.', K.NAMES); list('rank.', ['1', '2', '3', '4']); list('a.', ['yes', 'no', 'faster', 'slower', 'same', 'stops', 'acidOnly', 'alkaliOnly', 'both']); add('test.zinc', 'b.nacl', 'why.saltwater', 'why.zincate', 'why.noGas'); list('ask.', ['zn', 'co', 'low', 'air', 'water', 'salt', 'coat']);
 for (const id in P) { ['p.', 'aim.', 'q.', 'cfg.', 'meas.', 'fact.'].forEach(x => add(x + id)); [0, 1, 2].forEach(i => add(`q.${id}.${i}`, `cfg.${id}.${i}`)); add(`cfg.${id}.no`); P[id].says.filter(k => !k.startsWith('ph.')).forEach(k => add('o.' + k)); add(...require('../../shared/sheet.js').keys(id)); }
 add('o.none', 'o.paper', 'o.turn.blueGreen');
 // The puzzles (d.) are checked in shared/test/discover.test.js
@@ -28,6 +28,7 @@ test('everything that any bench can show has a name', () => {
   const see = s => K.truths(s).forEach(k => assert.ok(k.startsWith('ph.') || EN['o.' + k], k));
   for (const m of K.STRIPS) for (const s of [...K.STRIPS, 'H']) for (const rubbed of [true, false]) see({ kind: 'strip', metal: m, salt: s, rubbed });
   for (const x in K.SOLIDS) for (const acid of ['h2so4', 'hcl']) for (const tool of K.TOOLS) see({ kind: 'solid', solid: x, acid, tool });
+  for (const bottle of K.BOTTLES) for (const t of K.TESTS) for (const tool of K.TOOLS) see({ kind: 'pair', bottle, test: t, tool });
   for (const a of K.HALOGENS) for (const b of K.HALOGENS) for (const hexane of [true, false]) see({ kind: 'halo', water: a, salt: b, hexane });
 });
 

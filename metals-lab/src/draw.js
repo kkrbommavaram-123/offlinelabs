@@ -1,4 +1,4 @@
-/* Pictures of the seven benches. Knows nothing about controls or words: it is given what stands on the bench and how far the reaction has gone (s.q, 0 to 1).
+/* Pictures of the eight benches. Knows nothing about controls or words: it is given what stands on the bench and how far the reaction has gone (s.q, 0 to 1).
    Sizes are in scene units: 390 x 464 on a phone and 650 x 440 on a wide screen. Only formulas, letters and numbers are written on the canvas. */
 (function (root) {
   const K = root.MetalKernel || require('./kernel.js');
@@ -113,14 +113,25 @@
     c.restore();
   }
   function solidBench(c, g, s, time) {
-    const r = K.solid(s), q = s.q, x = g.tube, top = g.rim + 120, stand = rack(c, g, [x], 60), on = s.phase !== 'ready', live = on && q < 1 ? Math.sin(Math.PI * Math.min(1, q * 1.1)) * 0.75 + 0.25 : on ? 0.25 : 0;
-    card(c, x - 54, g.rim - 22, s.tool === 'limewater' ? g.side - x + 88 : 108, g.desk - g.rim + 20); if (s.tool === 'limewater') card(c, g.side - 34, g.rim + 54, 68, 112, true); stand.back();
+    const r = s.pair || K.solid(s), q = s.q, x = g.tube, top = g.rim + 120, stand = rack(c, g, [x], 60), on = s.phase !== 'ready', live = on && q < 1 ? Math.sin(Math.PI * Math.min(1, q * 1.1)) * 0.75 + 0.25 : on ? 0.25 : 0;
+    card(c, x - 54, g.rim - 22, s.tool === 'limewater' ? g.side - x + 88 : 108, g.desk - g.rim + 20); if (s.tool === 'limewater') card(c, g.side - 34, g.rim + 54, 68, 112, true); s.bath ? bath(c, g, x, time) : stand.back();
     const fill = step(q, 0, 0.12), level = g.base - (g.base - top) * fill, L = fluid('colourless', r.liquid, step(q, 0.15, 0.95));
     if (on) pour(c, x, level, g.base, R, L); heap(c, x, g.base, R, POWDER[r.colour], r.on ? 1 - 0.97 * step(q, 0.15, 1) : 1, r.sort === 'metal');
     if (r.force && on) bubbles(c, x, g.base, R, g.base - level, r.force * live, time);
     if (on && q < 0.12) line(c, [[x, g.rim - 30], [x, level]], 'rgba(207,230,236,.9)', 7);
     const p = step(q, 0.3, 0.75); if (s.tool === 'limewater') lime(c, g, x, r.sign === 'milky' ? p : 0, r.force && on ? live : 0, time); glass(c, x, g.rim, g.base, R); if (s.tool === 'litSplint') splint(c, x, g.rim, r.sign, p, time);
-    stand.front(); label(c, s.tags[0], x, g.rim + 51); if (s.tool === 'limewater') label(c, 'Ca(OH)₂', g.side, g.rim + 178, 90);
+    s.bath ? bath(c, g, x, time, true) : stand.front(); label(c, s.tags[0], x, g.rim + 51); if (s.tool === 'limewater') label(c, 'Ca(OH)₂', g.side, g.rim + 178, 90);
+  }
+  function bath(c, g, x, time, front) {   // hot water around the tube, and a clamp that holds it
+    const y = g.rim + 86, W = 56, b = g.desk;
+    if (!front) { box(c, x - 74, g.rim - 30, 7, b - g.rim + 30, 2, '#7f9198'); box(c, x - 74, g.rim + 26, 50, 7, 3, '#8d9ea5'); box(c, x - W, y + 22, 2 * W, b - y - 24, 8, 'rgba(120,190,214,.5)'); steam(c, x, y + 24, 0.55, time); return; }
+    box(c, x - R - 6, g.rim + 22, 2 * R + 12, 14, 4, '#6d7f86'); box(c, x - W, y + 22, 2 * W, b - y - 24, 8, 'rgba(120,190,214,.3)'); c.strokeStyle = 'rgba(92,128,138,.85)'; c.lineWidth = 2.6; c.beginPath(); c.moveTo(x - W - 5, y - 2); c.lineTo(x - W, y + 5); c.lineTo(x - W, b - 9); c.quadraticCurveTo(x - W, b - 1, x - W + 9, b - 1); c.lineTo(x + W - 9, b - 1); c.quadraticCurveTo(x + W, b - 1, x + W, b - 9); c.lineTo(x + W, y + 5); c.lineTo(x + W + 5, y - 2); c.stroke();
+    line(c, [[x - W + 2, y + 22], [x + W - 2, y + 22]], 'rgba(255,255,255,.85)', 1.6);
+  }
+  // An acid, an alkali or salt water: litmus paper on a tile, or a tube with zinc or sodium carbonate
+  function pairBench(c, g, s, time) {
+    if (K.paper(s)) phBench(c, g, Object.assign({}, s, { ind: s.test, sample: { hcl: 'hcl', naoh: 'naoh', nacl: 'water' }[s.bottle], plain: true }), time);
+    else solidBench(c, g, Object.assign({}, s, { pair: K.pair(s), bath: s.test === 'zinc' }), time);
   }
   function lime(c, g, x, milky, gas, time) {   // a tube leads the gas into limewater
     const X = g.side, rim = g.rim, Y = rim + 158; c.lineCap = 'round'; c.lineJoin = 'round';
@@ -137,13 +148,13 @@
 
   // ---------- ph: a sample, the indicator and its chart ----------
   function phBench(c, g, s, time) {
-    const x = g === WIDE ? 190 : 78, I = K.INDICATORS[s.ind], col = K.indicator(s.ind, K.SAMPLES[s.sample]), q = s.q, stand = rack(c, g, [x], 48); card(c, x - 46, g.rim - 14, 92, g.desk - g.rim + 12); stand.back();
+    const x = s.plain ? g.mid : g === WIDE ? 190 : 78, I = K.INDICATORS[s.ind], col = K.indicator(s.ind, K.SAMPLES[s.sample]), q = s.q, stand = rack(c, g, [x], 48); card(c, x - 46, g.rim - 14, 92, g.desk - g.rim + 12); stand.back();
     const milk = s.sample === 'milk', own = milk ? ['#fdfcf6', 0.98] : LIQUID.colourless, wet = [mix(own[0], milk ? mix(col, '#ffffff', 0.45) : col, step(q, 0, 0.8)), own[1] + (0.86 - own[1]) * step(q, 0, 0.8)];
     pour(c, x, g.rim + 92, g.base, R, I.paper ? own : wet); glass(c, x, g.rim, g.base, R); stand.front(); label(c, s.tags[0], x, g.rim + 51, 96);
-    const [cx, cy, cw] = g.chart, rows = 7, ch = 34; box(c, cx - 8 + 3, cy - 8 + 5, cw * 2 + 16, rows * ch + 16, 8, 'rgba(12,44,46,.25)'); box(c, cx - 8, cy - 8, cw * 2 + 16, rows * ch + 16, 8, '#fffdf6');
-    for (let n = 1; n <= 14; n++) { const X = cx + (n > 7 ? cw : 0), Y = cy + ((n - 1) % 7) * ch; box(c, X + 24, Y + 3, cw - 28, ch - 6, 5, K.indicator(s.ind, n)); c.strokeStyle = 'rgba(16,40,47,.18)'; c.lineWidth = 1; c.beginPath(); c.roundRect(X + 24, Y + 3, cw - 28, ch - 6, 5); c.stroke(); text(c, String(n), X + 12, Y + ch / 2 + 1, 17, '#10282f'); }
+    const [cx, cy, cw] = g.chart, rows = 7, ch = 34; if (!s.plain) { box(c, cx - 8 + 3, cy - 8 + 5, cw * 2 + 16, rows * ch + 16, 8, 'rgba(12,44,46,.25)'); box(c, cx - 8, cy - 8, cw * 2 + 16, rows * ch + 16, 8, '#fffdf6');
+    for (let n = 1; n <= 14; n++) { const X = cx + (n > 7 ? cw : 0), Y = cy + ((n - 1) % 7) * ch; box(c, X + 24, Y + 3, cw - 28, ch - 6, 5, K.indicator(s.ind, n)); c.strokeStyle = 'rgba(16,40,47,.18)'; c.lineWidth = 1; c.beginPath(); c.roundRect(X + 24, Y + 3, cw - 28, ch - 6, 5); c.stroke(); text(c, String(n), X + 12, Y + ch / 2 + 1, 17, '#10282f'); } }
     if (I.paper) {   // a strip on a white tile, and a drop from a clean glass rod
-      const T = g === WIDE ? 214 : 98, Y = g.desk - 4; poly(c, [[T - 88, Y + 54], [T - 72, Y + 2], [T + 92, Y + 2], [T + 108, Y + 54]], '#ffffff'); poly(c, [[T - 88, Y + 54], [T + 108, Y + 54], [T + 108, Y + 60], [T - 88, Y + 60]], '#c3cfd2');
+      const T = s.plain ? g.mid - 8 : g === WIDE ? 214 : 98, Y = g.desk - 4; poly(c, [[T - 88, Y + 54], [T - 72, Y + 2], [T + 92, Y + 2], [T + 108, Y + 54]], '#ffffff'); poly(c, [[T - 88, Y + 54], [T + 108, Y + 54], [T + 108, Y + 60], [T - 88, Y + 60]], '#c3cfd2');
       const dry = I === K.INDICATORS.universal ? '#e9c46a' : I.stops[s.ind === 'litmusRed' ? 0 : 1][1], X = T - 62, W = 144; box(c, X + 2, Y + 14, W, 32, 2, 'rgba(12,44,46,.2)'); box(c, X, Y + 12, W, 32, 2, dry); if (q > 0) { const a = 38 * step(q, 0, 0.7); c.save(); c.beginPath(); c.rect(X, Y + 12, W, 32); c.clip(); oval(c, T + 10, Y + 28, a, a * 0.75, mix(dry, col, step(q, 0.1, 0.9))); c.restore(); }
       if (q < 0.5) { const up = s.phase === 'running' ? 0 : 26; line(c, [[T + 10, Y + 24 - up], [T + 44, Y - 74 - up]], '#9fc0ca', 7); line(c, [[T + 10, Y + 24 - up], [T + 44, Y - 74 - up]], '#ecf8fa', 4); }
     }
@@ -234,7 +245,7 @@
     lamp(c, x - 2, D, time, on ? 58 : 0); label(c, s.tags[0], x + 74, D - 30, 80);
   }
 
-  const BENCH = { strip: stripBench, solid: solidBench, ph: phBench, rust: rustBench, type: typeBench, halo: haloBench, water: waterBench };
+  const BENCH = { strip: stripBench, solid: solidBench, pair: pairBench, ph: phBench, rust: rustBench, type: typeBench, halo: haloBench, water: waterBench };
   const api = { TALL, WIDE, LIQUID, POWDER, room, pill, bench: (c, g, s, time) => BENCH[s.kind](c, g, s, time) };
   root.MetalDraw = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

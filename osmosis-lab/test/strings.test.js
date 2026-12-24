@@ -13,7 +13,7 @@ const used = new Set([...src('shell.html').matchAll(/data-i18n(?:-label)?="([^"]
 const add = (...k) => k.forEach(x => used.add(x)), list = (pre, a) => a.forEach(x => add(pre + x));
 for (const [, k] of app.matchAll(/'((?:toast|fb|btn|hint|need|chk|did|col|help|ans|ask|why|o|tyWhy)(?:[A-Z]\w*|\.\w+(?:\.\w+)?))'/g)) add(k);
 for (const [, k] of rules.matchAll(/'((?:help|slip)\.\w+)'/g)) add(k);
-add('pick', 'noRows', 'appTitle', 'helpWith', 'pred'); used.delete('pred');
+used.delete('ask.dec'); add('ask.dec1', 'ask.dec2', 'pick', 'noRows', 'appTitle', 'helpWith', 'pred'); used.delete('pred');
 const KINDS = ['cube', 'race', 'bag', 'pores', 'strip', 'cup', 'stem'];
 ['kind.', 'hint.', 'real.', 'go.', 'at.'].forEach(x => list(x, KINDS)); used.delete('at.stem'); add('at.before', 'liquid.water'); used.delete('help.cup'); add('help.cup0', 'help.cup1');
 list('f.', ['side', 'temp', 'acid', 'in', 'out', 'fill', 'test', 'c', 'type', 'twig', 'look', 'bag', 'cup']); list('fill.', Object.keys(K.FILLS)); list('test.', ['iodine', 'benedict']); list('type.', ['sugar', 'water', 'boiled']); list('twig.', K.TWIGS); list('look.', ['section', 'leaves', 'bark']);

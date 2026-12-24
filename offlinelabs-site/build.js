@@ -49,6 +49,8 @@ const LABS = {
     about: 'Free offline genetics simulator in ten languages. Cross pea plants and snapdragons and count the seeds for the 3 : 1 and 9 : 3 : 3 : 1 ratios, do a test cross, draw a pedigree chart and find out how a trait is inherited, plot the heights of a class and compare continuous and discontinuous variation.' },
   pendulum: { dir: 'pendulum-lab', mark: 'T²',
     about: "Free offline pendulum simulator in ten languages. Measure the bob with vernier callipers, time its swings, find g and the length of a second's pendulum, and try the same swing on the Moon, Mars and Jupiter." },
+  callipers: { dir: 'callipers-lab', mark: 'mm',
+    about: 'Free offline simulator of vernier callipers, a screw gauge and a spherometer in ten languages. Read both scales, find the zero error, measure a cylinder, a beaker, a wire, an irregular sheet and a curved glass, and estimate the size of an oil molecule.' },
   sound: { dir: 'sound-lab', mark: 'Hz',
     about: 'Free offline resonance tube simulator in ten languages. Strike a tuning fork, move the water, find the loud places and measure the speed of sound, the end correction and the frequency of an unknown fork.' },
   fluids: { dir: 'fluids-lab', mark: 'N/m',

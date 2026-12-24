@@ -41,8 +41,8 @@
   const BENCH = {
     leaf(c, B, s, quiet) {
       const x = 128, foot = B, top = B - 176, on = s.phase === 'go', [light, dark] = PLATE[s.mat]; shade(c, x, B + 2, 80);
-      if (!quiet) { line(c, [[34, top - 96], [34, top - 130]], '#8b97a0', 5); c.save(); c.beginPath(); c.rect(0, 0, 390, top - 5); c.clip(); if (on && s.pane && !K.through(s)) lamp(c, 62, top - 74, (62 + x) / 2 + 5, top - 38, 17, s.lamp, s.bright, on); else lamp(c, 62, top - 74, x - 6, top - 6, 26, s.lamp, s.bright, on); c.restore(); }
-      if (s.pane) { c.save(); c.translate((62 + x) / 2 + 6, top - 38); c.rotate(-0.85); box(c, -4, -42, 8, 84, 2, 'rgba(180,240,235,.75)'); c.strokeStyle = '#e6fffb'; c.lineWidth = 1.2; c.strokeRect(-4, -42, 8, 84); c.restore(); }
+      if (!quiet) { line(c, [[34, top - 96], [34, top - 130]], '#8b97a0', 5); c.save(); c.beginPath(); c.rect(0, 0, 390, top - 5); c.clip(); if (on && s.pane && !K.through(s)) lamp(c, 62, top - 74, (62 + x) / 2 + 3, top - 41, 18, s.lamp, s.bright, on); else lamp(c, 62, top - 74, x - 6, top - 6, 26, s.lamp, s.bright, on); c.restore(); }
+      if (s.pane) { c.save(); c.translate((62 + x) / 2 + 6, top - 38); c.rotate(0.85); box(c, -4, -42, 8, 84, 2, 'rgba(180,240,235,.75)'); c.strokeStyle = '#e6fffb'; c.lineWidth = 1.2; c.strokeRect(-4, -42, 8, 84); c.restore(); }
       // the case with its window, the plug that insulates, the rod with the leaf
       box(c, x - 62, B - 130, 124, 130, 10, lin(c, x - 62, 0, x + 62, 0, STEEL)); box(c, x - 50, B - 118, 100, 102, 6, '#f7f4ff'); box(c, x - 12, B - 140, 24, 16, 3, '#3a3a44'); line(c, [[x, top + 6], [x, B - 30]], '#c9a24a', 5, 'butt');
       const u = 0.95 * s.q ** 0.7, l = 48, X = x + 2, Y = B - 96; line(c, [[X, Y], [X + l * Math.sin(u), Y + l * Math.cos(u)]], '#e0a800', 3.2); disc(c, X, Y, 3.2, '#8a6200');

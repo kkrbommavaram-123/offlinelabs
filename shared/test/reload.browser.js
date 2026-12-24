@@ -95,6 +95,11 @@ const LOG = {
     if (await p.isVisible('#in1')) { await p.fill('#in0', '95.5'); await p.fill('#in1', '80'); await p.click('#btnLog'); } else await log(p);   // a water level under the starting one is refused
     assert.strictEqual(await p.evaluate(() => { window.dispatchEvent(new Event('pagehide')); return JSON.parse(history.state).work.exam.rows.length; }), 1, 'fluids: the reading was not logged');
   },
+  pressure: async p => {   // a value is chosen, the bench comes to rest, and all its scales go into the table
+    await p.locator('#live .bob-btn').first().click(); await p.click('#btnGo'); await p.waitForFunction(() => pressure.state.set.phase === 'done', null, { timeout: 9000 });
+    const all = await p.evaluate(() => pressure.E.reads(pressure.state.set).map(v => v.toFixed(1))); for (let i = 0; i < all.length; i++) await p.fill('#in' + i, all[i]); await p.click('#btnLog');
+    assert.strictEqual(await p.evaluate(() => { window.dispatchEvent(new Event('pagehide')); return JSON.parse(history.state).work.exam.rows.length; }), 1, 'pressure: the reading was not logged');
+  },
   forces: async p => {   // a value is chosen, the bench is worked until its scale can be read, and the reading goes into the table
     await p.locator('#live .bob-btn').first().click();
     const kind = await p.evaluate(() => forces.state.set.kind);

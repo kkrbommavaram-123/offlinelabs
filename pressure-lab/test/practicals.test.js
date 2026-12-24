@@ -1,0 +1,53 @@
+// A careful student must reach the marked value from what the lab shows, for any hidden values. Typical mistakes must not.
+const test = require('node:test');
+const assert = require('node:assert');
+const K = require('../src/kernel.js');
+const E = require('../src/practicals.js');
+const P = E.PRACTICALS, IDS = Object.keys(P);
+const seeded = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
+const made = (id, n) => P[id].make(seeded(n * 7919));
+// A reading at each value of the list, up to half a small line off, and rounded to 0.1 cm or 5 mL. slip: what the student writes instead
+function work(id, h, rnd, slip = r => r) {
+  return P[id].list.map(x => {
+    const s = P[id].setup(h); assert.strictEqual(E.unready(s), 'toastRun'); E.choose(id, s, x, h); E.finish(s); assert.strictEqual(E.unready(s), null);
+    const o = E.row(id, s, x), see = o.truth.map((v, i) => { const line = P[id].unit[i] === 'mL' ? 5 : 0.1; return Number((Math.round((v + (rnd() - 0.5) * line) / line) * line).toFixed(1)); }); o.r = slip(see, x, h).map(v => Number(v.toFixed(1))); return o;
+  });
+}
+// The student's own line: up to 0.5% of the graph away from the best one, and steeper by the factor m
+function lineOf(id, rows, h, rnd, m = 1) { const L = E.best(id, rows, h), a = E.axes(id, rows, h), x = Math.min(a.x, a.y / L.m) * 0.8; return [{ x, y: L.m * m * x + (rnd() - 0.5) * 0.01 * a.y }]; }
+const answer = (id, h, rings) => Object.fromEntries(P[id].answers(h).map(a => [a.id, Number(a.from(E.drawn(id, rings), h).toFixed(a.digits))]));
+const marked = (id, n, slip, m) => { const h = made(id, n), rnd = seeded(n * 31 + 7), rows = work(id, h, rnd, slip), rings = lineOf(id, rows, h, rnd, m); return { h, rows, rings, m: E.mark(id, h, rows, rings, answer(id, h, rings)) }; };
+
+for (const id of IDS) test(id + ': careful work is good', () => {
+  for (let n = 1; n <= 500; n++) {
+    const { h, rows, m } = marked(id, n), a = E.axes(id, rows, h); assert.ok(rows.length >= P[id].need);
+    E.points(id, rows, h).forEach(q => assert.ok(q.x >= 0 && q.x <= a.x && q.y >= 0 && q.y <= a.y, `${id}: off the graph ${q.x}, ${q.y}`));
+    assert.deepStrictEqual([m.level, m.swap, m.wrote, m.math], ['good', [], [], []], `${id} ${JSON.stringify(h)} ${m.errors}`); assert.strictEqual(E.check(id, h, E.setupValue(id, h)), null);
+  }
+});
+test('every level fits on its scale, and the water in the cylinder too', () => {
+  const TOP = { depth: [50, 50], utube: [40, 40, 40], hare: [80, 80], pipe: [1000, 45, 45] };
+  for (const id of IDS) for (let n = 1; n <= 300; n++) work(id, made(id, n), () => 0.5).forEach(o => o.truth.forEach((v, i) => assert.ok(v > 1 && v < TOP[id][i], `${id}: ${v}`)));
+});
+test('a ring that nobody has moved is never good or fair', () => { for (const id of IDS) for (let n = 1; n <= 300; n++) { const h = made(id, n), rows = work(id, h, seeded(n + 5)), rings = E.start(id, E.axes(id, rows, h)); assert.strictEqual(E.mark(id, h, rows, rings, answer(id, h, rings)).level, 'poor', id); } });
+test('two readings in each other’s place are named as such', () => {
+  for (const [id, i, j] of [['depth', 0, 1], ['utube', 1, 2], ['utube', 0, 1], ['hare', 0, 1], ['pipe', 1, 2]]) for (let n = 1; n <= 100; n++) {
+    let k = 0; const { m } = marked(id, n, r => { if (k++ !== 4) return r; const q = r.slice(); [q[i], q[j]] = [q[j], q[i]]; return q; }); assert.deepStrictEqual([m.swap, m.wrote], [[[4, i, j]], []], id); assert.notStrictEqual(m.level, 'good', id);
+  }
+});
+test('typical mistakes are never good, and the feedback names them', () => {
+  const slips = {   // what is written down instead of the right reading, and the places that are then wrong
+    depth: [(r) => [r[0], r[1] - r[0]], [1]], utube: [(r, x, h) => [r[0], r[1] - h.z, r[2]], [1]], hare: [(r, x, h) => r.map(v => v - h.z), [0, 1]], pipe: [r => [r[0] / 5, r[1], r[2]], [0]]
+  }, sums = { depth: ['rho', v => v * 9.8], utube: ['rd', v => 1 / v], hare: ['rd', v => 1 / v], pipe: ['v', v => v * v] };   // the arithmetic, with the right line
+  for (const id of IDS) for (let n = 1; n <= 100; n++) {
+    const a = marked(id, n, slips[id][0]), at = i => a.m.wrote.filter(w => w[1] === i).length; assert.notStrictEqual(a.m.level, 'good', id); slips[id][1].forEach(i => assert.strictEqual(at(i), a.rows.length, `${id}: place ${i}`)); assert.strictEqual(a.m.wrote.length, a.rows.length * slips[id][1].length, id);
+    const { h, rows, rings } = marked(id, n), right = answer(id, h, rings), [key, wrong] = sums[id], b = E.mark(id, h, rows, rings, { [key]: Number(wrong(right[key]).toFixed(4)) }); if (Math.abs(wrong(right[key]) / right[key] - 1) < 0.1) continue; assert.notStrictEqual(b.level, 'good', id); assert.deepStrictEqual(b.math, [key], id);
+    assert.notStrictEqual(marked(id, n, undefined, 1.25).m.level, 'good', id + ': a line that is much too steep');
+  }
+});
+test('the set-up: the scale must be read to one small line', () => { for (const id of IDS) for (let n = 1; n <= 50; n++) { const h = made(id, n), v = E.setupValue(id, h); assert.strictEqual(E.check(id, h, Number((v + 0.1).toFixed(3))), null, id); assert.strictEqual(E.check(id, h, v + 0.25), 'chkScale', id); assert.strictEqual(E.check(id, h, NaN), 'chkEmpty', id); } });
+test('the bench starts with the first value of the list, so that a student who does not press it reads the right thing', () => { for (const id of IDS) { const h = made(id, 3), s = P[id].setup(h), q = P[id].setup(h); E.choose(id, q, P[id].list[0], h); assert.deepStrictEqual(s, q, id); } });
+test('the predictions with a number are worked out right', () => { assert.strictEqual(K.push(1000, 200), P.depth.guess()); assert.strictEqual(16 / 20, P.utube.guess()); assert.strictEqual(30 / 25, P.hare.guess()); assert.strictEqual(0.5 * 4, P.pipe.guess()); });
+test('a bench that moves ends at the value that was chosen, in one step or in many', () => {
+  for (const kind of E.KINDS) { const a = E.finish(E.bench({ kind })), b = E.bench({ kind }); E.begin(b); for (let i = 0; i < 500 && b.phase === 'go'; i++) E.step(b, 1 / 60); assert.strictEqual(b.phase, 'done', kind); const f = E.FIELD[kind]; assert.strictEqual(a[f], b[f], kind); assert.strictEqual(b[f], b.to, kind); if (kind === 'pipe') { assert.ok(Math.abs(a.got - b.got) < 1e-9 && Math.abs(a.got - 5 * a.Q) < 1e-9); } }
+});

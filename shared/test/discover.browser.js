@@ -115,6 +115,13 @@ const SOLVE = {
       await p.selectOption('#selWhere', 'water'); await until('the block in the water', tested, () => p.waitForTimeout(100)); return grams / ((await see())[1] - from);
     }
   },
+  pressure: {
+    far: async p => { const open = async d => { await p.locator('#live .bob-btn').nth(d / 5 - 1).click(); if (await p.evaluate(() => pressure.state.set.phase === 'rest')) await p.click('#btnGo'); await p.waitForFunction(() => pressure.state.set.phase === 'done'); }; await refused(p, async () => {}, 'no hole'); await refused(p, () => open(5), 'the top hole'); await refused(p, () => open(25), 'the lowest hole'); await open(15); },
+    heavy: async (p, tested) => { await p.click('#btnGo'); await until('the funnel at rest', tested, () => p.waitForTimeout(100)); return p.evaluate(() => { const q = pressure.K.arms(pressure.state.set); return q.b - q.a; }); },
+    even: async p => { const all = async () => { await p.locator('#inSet').evaluate(e => { e.value = 30; e.dispatchEvent(new Event('input')); }); if (await p.evaluate(() => pressure.state.set.phase === 'rest')) await p.click('#btnGo'); await p.waitForFunction(() => pressure.state.set.phase === 'done'); }; await refused(p, async () => {}, 'no liquid'); await refused(p, all, 'cooking oil'); await p.selectOption('#selLiquid', 'paraffin'); await all(); },
+    spray: async p => { const run = async () => { await p.locator('#inSet').evaluate(e => { e.value = 100; e.dispatchEvent(new Event('input')); }); if (await p.evaluate(() => pressure.state.set.phase === 'rest')) await p.click('#btnGo'); await p.waitForFunction(() => pressure.state.set.phase === 'done'); }; await refused(p, run, 'a pipe that is hardly narrow'); await refused(p, async () => { await p.selectOption('#selThin', '8'); await run(); }, 'a pipe that is still too wide'); await p.selectOption('#selThin', '7'); await run(); },
+    kiss: async p => { const blow = async v => { await p.locator('#inSet').evaluate((e, v) => { e.value = v; e.dispatchEvent(new Event('input')); }, v); if (await p.evaluate(() => pressure.state.set.phase === 'rest')) await p.click('#btnGo'); await p.waitForFunction(() => pressure.state.set.phase === 'done'); }; await refused(p, async () => {}, 'no air'); await refused(p, () => blow(2), 'a weak stream'); await blow(6); }
+  },
   forces: {
     lift: async p => { await refused(p, async () => {}, 'a mass too near the pivot'); await refused(p, () => slide(p, 95), 'a mass too far out'); await slide(p, 90); },
     heavy: async (p, tested) => { let at = 60; await until('a level rule', tested, async () => { await slide(p, at += 2); await p.waitForTimeout(350); }); return at; },

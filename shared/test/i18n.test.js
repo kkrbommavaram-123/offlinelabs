@@ -15,6 +15,11 @@ test('signs and Greek letters belong to the run', () => {
   assert.strictEqual(I.isolate('100 Ω', 'en'), '100 Ω');
 });
 
+test('a times sign before a word stands between the number and the word', () => {
+  assert.strictEqual(show('المولات = 5 × 0.100 × الحجم ÷ 1000'), 'المولات = [5 × 0.100] × الحجم ÷ [1000]');
+  assert.strictEqual(show('عدسة 10× هنا'), 'عدسة [10×] هنا');
+});
+
 test('a bracket goes with its partner', () => {
   assert.strictEqual(show('X = R (100 − l) ÷ l'), '[X = R (100 − l) ÷ l]');
   assert.strictEqual(show('الجهد (V)'), 'الجهد ([V])');

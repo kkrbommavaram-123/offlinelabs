@@ -208,6 +208,15 @@ const LABS = {
     melt: { n: 141, set: [{ at: 'X', label: 'ask.melt.who', list: ['naphthalene', 'acetanilide', 'benzoic', 'cinnamic', 'urea', 'salicylic'], text: 's.' }] },
     double: { n: 142, set: [{ at: 'salt', label: 'f.salt', list: ['mohr', 'alum'], text: 's.' }, range('y', 'ans.yield', '%', 60, 88, 1)] },
     oxalate: { n: 143, set: [range('m', 'FeCl₃', 'g', 3, 4.5, 0.1), range('y', 'ans.yield', '%', 60, 88, 1)] }
+  } },
+  problems: { dir: 'problems-lab', practicals: {
+    water: { n: 144, set: [{ at: 'x', label: 'ans.x', list: [1, 7, 10], say: (w, v) => 'Na₂CO₃·' + v + 'H₂O' }] },
+    basic: { n: 145, set: [{ at: 'acid', label: 'lblWhich', list: ['ethanoic', 'lactic', 'malonic', 'succinic', 'malic', 'tartaric', 'citric'], text: 'acid.' }] },
+    chalk: { n: 146, set: [range('pc', 'ans.pc', '%', 65, 88, 0.5)] },
+    lime: { n: 147, set: [range('T', 'f.temp', '°C', 10, 40, 1)] },
+    pair: { n: 148, set: [range('a', 'Na₂CO₃', 'mol/L', 0.02, 0.04, 0.001), range('b', 'NaHCO₃', 'mol/L', 0.02, 0.04, 0.001)] },
+    iodine: { n: 149, set: [range('c', 'I₂', 'mol/L', 0.04, 0.06, 0.0005)] },
+    iron: { n: 150, set: [range('pc', 'ans.left', '%', 75, 96, 0.5)] }
   } }
 };
 // What one lab needs to open a code: the same list without the words for the teacher

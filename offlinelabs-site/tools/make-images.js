@@ -110,6 +110,15 @@ const icon = (r, s) => fs.readFileSync(path.join(__dirname, 'icon.svg'), 'utf8')
     await x.waitForTimeout(300);
     await x.locator('.bench-wrapper').screenshot({ path: path.join(src, 'img', 'metals.jpg'), type: 'jpeg', quality: 78 });
   }
+  // Titration problems: iodine and starch, just before the blue goes
+  {
+    const x = await b.newPage({ viewport: { width: 1290, height: 1000 }, deviceScaleFactor: 1.5 });
+    await x.goto(pathToFileURL(path.join(root, 'problems-lab', 'dist', 'problems-lab.html')).href); await x.selectOption('#selJob', 'iodine');
+    for (let i = 0; i < 24; i++) await x.click('#btnOneMl');
+    await x.click('#btnAdd'); await x.addStyleTag({ content: '.topbar,.toast{visibility:hidden}' });
+    await x.waitForTimeout(600);
+    await x.locator('.bench-wrapper').screenshot({ path: path.join(src, 'img', 'problems.jpg'), type: 'jpeg', quality: 78 });
+  }
   // Organic tests: a silver mirror from ethanal
   {
     const x = await b.newPage({ viewport: { width: 1290, height: 1000 }, deviceScaleFactor: 1.5 });

@@ -32,6 +32,7 @@ An answer counts as proved only when the student's own right notes leave no othe
 - Emulsions: BYJU'S (mustard, linseed, castor and machine oil, shaken for 5 minutes, layers timed); Royal Society of Chemistry (detergent and egg yolk are emulsifiers, sugar is not).
 - Starch and albumin sols leave nothing on filter paper and stay stable: BYJU'S, Class 9. Ammonium chloride: heated gently in a china dish under a funnel with cotton wool in the stem (Vedantu).
 - Alum: guide of the Texas Commission on Environmental Quality (a dose of 30 mg/L as an example; too much makes the grains stable again).
+- Second check of the sols, the Tyndall effect, dialysis and emulsions: NIOS Senior Secondary Chemistry, lesson 8. It gives colloid particles as 1 to 100 nm; NCERT Class 12 gives 1 to 1000 nm, and the lab follows NCERT.
 
 ## Simplifications and open guesses
 

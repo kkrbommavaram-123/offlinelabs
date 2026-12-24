@@ -54,7 +54,8 @@
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   function look(x, y, f) { const v = spot(), far = K.START[slide().type] * 0.62; v.f = clamp(f, K.CLOSEST, K.WIDEST); v.x = clamp(x, -far, far); v.y = clamp(y, -far, far); wake(); }
   const zoom = k => { const v = spot(); look(v.x, v.y, v.f * k); renderZoom(); };
-  function goTo(place, f) { const s = slide(), [x, y] = s.world(...(Array.isArray(place) ? place : s.find[place] || s.spots[place])); look(x, y, f); }
+  function where(place) { const s = slide(); return s.world(...(Array.isArray(place) ? place : s.find[place] || s.spots[place])); }
+  const goTo = (place, f) => look(...where(place), f);
   // Practical Mode: choosing what to look at moves the slide there, as a teacher would who sets up the microscope
   function aim() { const b = bench(), v = K.VIEW[b.type][b.look]; if (b.cell) goTo('stage' + b.order[T.indexOf(b.cell)], v[1]); else goTo(...v); }
   function find(part) { const v = state.free; goTo(part, K.field(v.type, part)); v.part = part; v.at = slide().find[part]; everything(); }
@@ -247,5 +248,5 @@
   window.OfflineDiscover.start({
     name: 'slides', t, puzzles: PUZZLES, hide: '#kindBox', explore: () => { if (exam()) setMode('explore'); }, open: s => { state.free = s; everything(); }, pack: () => state.free
   });
-  window.slides = { state, K, E, aim, find, look, wake };   // for the browser checks
+  window.slides = { state, K, E, aim, find, look, wake, place: where };   // for the browser checks
 }

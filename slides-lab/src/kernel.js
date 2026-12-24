@@ -2,7 +2,7 @@
    A bench is plain data: { type, look }: the slide, and what the student looks at.
    The optics come from microscope-lab (window.ScopeKernel), the places of the cells from slides.js. */
 (function (root) {
-  const S = root.ScopeSlides || require('./slides.js'), { GROUPS } = S;
+  const S = root.ScopeSlides && root.ScopeSlides.GROUPS ? root.ScopeSlides : require('./slides.js'), { GROUPS } = S;   // in Node the slides of microscope-lab may be there already
   const groupOf = type => Object.keys(GROUPS).find(g => GROUPS[g].includes(type));
 
   // What a careful student sees: one key of strings.json (say.<key>) for each slide and each look

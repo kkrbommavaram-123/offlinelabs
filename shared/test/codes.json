@@ -143,5 +143,13 @@
  "catalyst loss": { "code": "WU4TKTH3", "values": 972699549 },
  "catalyst tissue": { "code": "GUZBPGXX", "values": 521303059 },
  "catalyst discs": { "code": "GBL3PRB4", "values": 3965892506 },
- "catalyst wash": { "code": "GQRXSPUP", "values": 3830241846 }
+ "catalyst wash": { "code": "GQRXSPUP", "values": 3830241846 },
+ "slides tissue": { "code": "SPWT83QF", "values": 54991915 },
+ "slides muscle": { "code": "JF6789R7", "values": 3456587483 },
+ "slides section": { "code": "MKZTQYA3", "values": 2530947599 },
+ "slides leaf": { "code": "EEB9WJ9T", "values": 2326217760 },
+ "slides multiply": { "code": "4HRQHAXK", "values": 1359170280 },
+ "slides meiosis": { "code": "VLJWX9BS", "values": 3323502300 },
+ "slides newlife": { "code": "7C4C2MHD", "values": 2463169251 },
+ "slides germs": { "code": "WYNJJUC4", "values": 365352619 }
 }

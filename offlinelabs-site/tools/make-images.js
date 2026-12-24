@@ -276,6 +276,14 @@ const icon = (r, s) => fs.readFileSync(path.join(__dirname, 'icon.svg'), 'utf8')
     await x.addStyleTag({ content: '.topbar,.toast{visibility:hidden}' });
     await x.locator('#bench').screenshot({ path: path.join(src, 'img', 'respire.jpg'), type: 'jpeg', quality: 78 });
   }
+  // The prepared slides: an egg cell in its follicle
+  {
+    const x = await b.newPage({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 2 });
+    await x.goto(pathToFileURL(path.join(root, 'slides-lab', 'dist', 'slides-lab.html')).href + '#try-ovary');
+    await x.evaluate(() => { slides.state.free.part = null; slides.look(...slides.place('eggcell'), 900); }); await x.waitForTimeout(400);
+    await x.addStyleTag({ content: '.topbar,.toast{visibility:hidden}' });
+    await x.locator('#bench').screenshot({ path: path.join(src, 'img', 'slides.jpg'), type: 'jpeg', quality: 78 });
+  }
 
   // Share picture: the top of the home page
   const pub = path.join(__dirname, '..', 'public');

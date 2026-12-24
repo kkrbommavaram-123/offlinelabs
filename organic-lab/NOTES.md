@@ -17,7 +17,7 @@
 
 ## How a practical is marked
 
-An answer counts as proved only when the student's own right notes leave no other answer. If one is missing, the lab names the test that leaves the fewest answers. A wrong note is named, and "everything right" is only said when no note is wrong. The yield is right within 1.5 percentage points, which leaves room for rounding on the way.
+An answer counts as proved only when the student's own right notes leave no other answer. If one is missing, the lab names the test that leaves the fewest answers. A wrong name is met with the first right row that rules it out, and what that row would have shown. A wrong note is named, and "everything right" is only said when no note is wrong. The yield is right within 1.5 percentage points, which leaves room for rounding on the way.
 
 ## Sources
 
@@ -35,6 +35,7 @@ An answer counts as proved only when the student's own right notes leave no othe
 - Bromine water with an alkene gives mostly the bromohydrin. The equation shows the dibromide, as school books do.
 - Carboxylic acids show no change with neutral iron(III) chloride. A salt of the acid would give a red or buff colour.
 - Ethanoic acid is dilute, so it does not burn.
+- Copper(II) oxide in dilute hydrochloric acid gives a blue or blue-green liquid (the copper oxide activity in the NCERT Class 10 book, as described on physicscatalyst.com). The picture is blue, and the text names both.
 - Heating with sodium, Millon's reagent, bromine, phenol and aniline are for the teacher only. The lab says so next to the bench.
 - Not in this lab: the other four CBSE compounds (such as acetanilide), esters as a bench of their own, and phosphorus in the sodium extract.
 - All languages except English are machine drafts.

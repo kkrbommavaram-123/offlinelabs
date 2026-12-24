@@ -109,6 +109,14 @@ const icon = (r, s) => fs.readFileSync(path.join(__dirname, 'icon.svg'), 'utf8')
     await x.waitForTimeout(600);
     await x.locator('.bench-wrapper').screenshot({ path: path.join(src, 'img', 'problems.jpg'), type: 'jpeg', quality: 78 });
   }
+  // Chemical equilibrium: a mixture of pink and blue cobalt ions
+  {
+    const x = await b.newPage({ viewport: { width: 1290, height: 1000 }, deviceScaleFactor: 1.5 });
+    await x.goto(pathToFileURL(path.join(root, 'equilibrium-lab', 'dist', 'equilibrium-lab.html')).href); await x.selectOption('#selKind', 'cobalt'); await x.click('.row-t .chip:has-text("30")');
+    await x.click('#btnGo'); await x.waitForFunction(() => equilibrium.state.free.n === 1);
+    await x.addStyleTag({ content: '.topbar,.toast{visibility:hidden}' });
+    await x.locator('#bench').screenshot({ path: path.join(src, 'img', 'equilibrium.jpg'), type: 'jpeg', quality: 78 });
+  }
   // Catalysts, clocks and enzymes: foam from liver
   {
     const x = await b.newPage({ viewport: { width: 1290, height: 1000 }, deviceScaleFactor: 1.5 });
@@ -284,6 +292,30 @@ const icon = (r, s) => fs.readFileSync(path.join(__dirname, 'icon.svg'), 'utf8')
     await x.click('#btnGo'); await x.waitForFunction(() => respire.state.free.n === 1);
     await x.addStyleTag({ content: '.topbar,.toast{visibility:hidden}' });
     await x.locator('#bench').screenshot({ path: path.join(src, 'img', 'respire.jpg'), type: 'jpeg', quality: 78 });
+  }
+  // The prepared slides: an egg cell in its follicle
+  {
+    const x = await b.newPage({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 2 });
+    await x.goto(pathToFileURL(path.join(root, 'slides-lab', 'dist', 'slides-lab.html')).href + '#try-ovary');
+    await x.evaluate(() => { slides.state.free.part = null; slides.look(...slides.place('eggcell'), 900); }); await x.waitForTimeout(400);
+    await x.addStyleTag({ content: '.topbar,.toast{visibility:hidden}' });
+    await x.locator('#bench').screenshot({ path: path.join(src, 'img', 'slides.jpg'), type: 'jpeg', quality: 78 });
+  }
+  // The human body: two fingers feel the pulse
+  {
+    const x = await b.newPage({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 2 });
+    await x.goto(pathToFileURL(path.join(root, 'body-lab', 'dist', 'body-lab.html')).href + '#try-pulse');
+    await x.click('#btnGo'); await x.waitForFunction(() => body.state.free.n === 1);
+    await x.addStyleTag({ content: '.topbar,.toast{visibility:hidden}' });
+    await x.locator('#bench').screenshot({ path: path.join(src, 'img', 'body.jpg'), type: 'jpeg', quality: 78 });
+  }
+  // Growth and movement: a seedling that has bent towards the lamp
+  {
+    const x = await b.newPage({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 2 });
+    await x.goto(pathToFileURL(path.join(root, 'growth-lab', 'dist', 'growth-lab.html')).href + '#try-bend');
+    await x.click('#btnGo'); await x.waitForFunction(() => growth.state.free.n === 1);
+    await x.addStyleTag({ content: '.topbar,.toast{visibility:hidden}' });
+    await x.locator('#bench').screenshot({ path: path.join(src, 'img', 'growth.jpg'), type: 'jpeg', quality: 78 });
   }
 
   // Share picture: the top of the home page

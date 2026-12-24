@@ -61,6 +61,25 @@ const LOG = {
     if (await p.isVisible('#selRead')) { await p.selectOption('#selRead', { index: 1 }); await p.click('#btnLog'); } else await log(p);
     assert.strictEqual(await p.evaluate(() => { window.dispatchEvent(new Event('pagehide')); return JSON.parse(history.state).work.exam.rows.length; }), 1, 'traits: the count was not written down');
   },
+  slides: async p => {   // what can be seen on the slide
+    await p.selectOption('#selRead', { index: 1 }); await p.click('#btnLog');
+    assert.strictEqual(await p.evaluate(() => { window.dispatchEvent(new Event('pagehide')); return JSON.parse(history.state).work.exam.rows.length; }), 1, 'slides: what was seen was not written down');
+  },
+  body: async p => {   // the waiting, and then a number or what was seen
+    await p.click('#btnGo'); await p.waitForFunction(() => !body.state.exam.busy, null, { timeout: 9000 });
+    if (await p.isVisible('#selRead')) { await p.selectOption('#selRead', { index: 1 }); await p.click('#btnLog'); } else await log(p);
+    assert.strictEqual(await p.evaluate(() => { window.dispatchEvent(new Event('pagehide')); return JSON.parse(history.state).work.exam.rows.length; }), 1, 'body: the reading was not written down');
+  },
+  growth: async p => {   // the waiting, and then a number or what was seen
+    await p.click('#btnGo'); await p.waitForFunction(() => !growth.state.exam.busy, null, { timeout: 9000 });
+    if (await p.isVisible('#selRead')) { await p.selectOption('#selRead', { index: 1 }); await p.click('#btnLog'); } else await log(p);
+    assert.strictEqual(await p.evaluate(() => { window.dispatchEvent(new Event('pagehide')); return JSON.parse(history.state).work.exam.rows.length; }), 1, 'growth: the reading was not written down');
+  },
+  equilibrium: async p => {   // a short wait, and then a number or what was seen
+    await p.click('#btnGo'); await p.waitForFunction(() => !equilibrium.state.exam.busy, null, { timeout: 9000 });
+    if (await p.isVisible('#selRead')) { await p.selectOption('#selRead', { index: 1 }); await p.click('#btnLog'); } else await log(p);
+    assert.strictEqual(await p.evaluate(() => { window.dispatchEvent(new Event('pagehide')); return JSON.parse(history.state).work.exam.rows.length; }), 1, 'equilibrium: the reading was not written down');
+  },
   catalyst: async p => {   // a clock that is stopped, or the waiting, and then a number or what was seen
     await p.click('#btnGo'); if (await p.isEnabled('#btnGo')) { await p.waitForTimeout(300); await p.click('#btnGo'); } await p.waitForFunction(() => !catalyst.state.exam.busy, null, { timeout: 9000 });
     if (await p.isVisible('#selRead')) { await p.selectOption('#selRead', { index: 1 }); await p.click('#btnLog'); } else await log(p);

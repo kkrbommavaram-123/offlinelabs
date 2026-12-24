@@ -1,6 +1,6 @@
 // Solves every Discover puzzle of every exam-level lab in a real browser, with the same buttons a child uses.
 // Checks that wrong and untested answers are refused, that a reload loses nothing, and that Explore and Practical Mode are left as they were.
-// Run: node offlinelabs-site/build.js && node shared/test/discover.browser.js [lab]      (needs Playwright with Chromium)
+// Run: node offlinelabs-site/build.js && node shared/test/discover.browser.js [lab, or a part of the labs such as 2/3]      (needs Playwright with Chromium)
 const assert = require('node:assert');
 const fs = require('fs');
 const path = require('path');
@@ -204,12 +204,36 @@ const SOLVE = {
     gaps: async p => { for (const x of ['Blood', 'Hand', 'tongue']) { await p.click(`.row-feature .chip:has-text("${x}")`); await p.waitForTimeout(400); } return 1; },
     carrier: async p => { await p.click('.row-view .chip:has-text("genes")'); return 1; }
   },
+  slides: {
+    shell: async p => { await refused(p, async () => {}, 'thin walls'); await refused(p, () => p.click('.chip[data-v="col"]'), 'thick corners'); await p.click('.chip[data-v="scl"]'); },
+    egg: async p => { await refused(p, async () => {}, 'no tap'); await refused(p, () => tapOn(p, 'antrum', 700), 'the space with liquid'); await tapOn(p, 'eggcell', 500); },
+    ill: async p => { await refused(p, async () => {}, 'no tap'); await refused(p, () => tapOn(p, 'whitecell', 60), 'a white cell'); await refused(p, () => tapOn(p, 'redcell', 40), 'a healthy red cell'); await tapOn(p, 'malariaring', 40); },
+    maize: async p => { await refused(p, async () => {}, 'a ring of bundles'); await refused(p, () => p.click('.chip[data-v="mroot"]'), 'a root'); await p.click('.chip[data-v="mstem"]'); }
+  },
+  body: {
+    balloons: async p => { await refused(p, async () => {}, 'no movement'); await refused(p, () => beat(p), 'a jar with a hole'); await p.click('.row-type .chip:has-text("blocked")'); await refused(p, () => beat(p), 'a blocked tube'); await p.click('.row-type .chip:has-text("airtight")'); await refused(p, () => beat(p), 'the sheet pushed up'); await p.click('.row-push .chip:has-text("down")'); await beat(p); },
+    kick: async p => { await refused(p, async () => {}, 'no tap'); await refused(p, () => beat(p), 'a tight leg'); await p.click('.row-leg .chip:has-text("loosely")'); await refused(p, () => beat(p), 'the kneecap'); await p.click('.row-spot .chip:has-text("below")'); await beat(p); },
+    braille: async p => { for (const x of ['forearm', 'palm', 'fingertip']) { await p.click(`.row-place .chip:has-text("${x}")`); await beat(p); } return 1; },
+    dot: async p => { await beat(p); return 2; }
+  },
+  growth: {
+    lean: async p => { await refused(p, async () => {}, 'no waiting'); await refused(p, () => sprout(p), 'a foil cap'); await p.click('.row-seed .chip:has-text("nothing")'); await refused(p, () => sprout(p), 'a turning pot'); await p.click('.row-light .chip:has-text("still")'); await sprout(p); },
+    stone: async p => { await sprout(p); await p.click('.row-run .chip:has-text("2")'); await sprout(p); return 0; },
+    bush: async p => { await refused(p, async () => {}, 'no waiting'); await refused(p, () => sprout(p), 'a plant with its tip'); await p.click('.row-plant .chip:has-text("plain")'); await refused(p, () => sprout(p), 'too few days'); await p.click('.row-day .chip:has-text("12")'); await sprout(p); },
+    bean: async p => { await sprout(p); await p.click('.row-part .chip:has-text("Shoot")'); await p.waitForTimeout(400); return 0; }
+  },
   organic: {
     vinegar: async p => { await test(p); return (await p.innerText('#seen')).includes('fizz') ? 1 : 0; },
     mirror: async p => { await refused(p, async () => {}, 'no test'); await refused(p, () => test(p), 'ethanol'); await p.click('#live [data-v=propanone]'); await refused(p, () => test(p), 'propanone'); await p.click('#live [data-v=ethanal]'); await test(p); },
     sweet: async p => { await refused(p, () => test(p), 'sucrose without acid'); await p.click('#live [data-v=iodine]'); await refused(p, () => test(p), 'iodine'); await p.click('#live [data-v=hydro]'); await test(p); },
     foam: async p => { await refused(p, () => test(p), 'water'); await p.click('#live [data-v=naoh]'); await refused(p, () => test(p), 'not long enough'); await p.click('#live [data-v="30"]'); await test(p); },
     bright: async p => { await refused(p, () => test(p), 'a warm beaker'); await p.click('#live [data-v="15"]'); await refused(p, () => test(p), 'a cool beaker'); await p.click('#live [data-v="3"]'); await test(p); }
+  },
+  equilibrium: {
+    mood: async p => { await refused(p, () => tipped(p), 'ice water'); await p.click('.row-t .chip:has-text("30")'); await refused(p, () => tipped(p), 'warm water'); await p.click('.row-add .chip >> nth=1'); await tipped(p); },
+    fade: async p => { await refused(p, async () => {}, 'no drops'); await refused(p, () => tipped(p), 'water'); await p.click('.row-add .chip >> nth=0'); await refused(p, () => tipped(p), 'more iron'); await p.click('.row-add .chip >> nth=2'); await tipped(p); },
+    return: async p => { await p.click('.row-stage .chip >> nth=2'); await tipped(p); return (await p.innerText('#seen')).trim() === 'Blue' ? 1 : 0; },
+    softer: async p => { await p.click('.row-g .chip:has-text("2")'); await tipped(p); return parseFloat(/([\d.]+)\s*$/.exec(await p.innerText('#seen'))[1]); }
   },
   catalyst: {
     quick: async p => {
@@ -244,7 +268,12 @@ const SOLVE = {
 async function weigh(p, times = 1) { for (let i = 0; i < times; i++) { await p.click('#btnGo'); await p.waitForFunction(() => !weigh.state.free.busy, null, { timeout: 9000 }); } }
 async function soak(p) { await p.click('#btnGo'); await p.waitForFunction(() => !osmosis.state.free.busy, null, { timeout: 9000 }); await p.waitForTimeout(400); }
 async function sow(p) { await p.click('#btnGo'); await p.waitForFunction(() => !traits.state.free.busy, null, { timeout: 9000 }); await p.waitForTimeout(200); }
+// Prepared slides: bring a part under the middle of the eyepiece and tap it
+async function tapOn(p, part, width) { await p.evaluate(([part, width]) => slides.look(...slides.place(part), width), [part, width]); const b = await p.locator('#viewHit').boundingBox(); await p.mouse.click(b.x + b.width / 2, b.y + b.height / 2); }
+async function beat(p) { await p.click('#btnGo'); await p.waitForFunction(() => !body.state.free.busy, null, { timeout: 9000 }); await p.waitForTimeout(400); }
 async function live(p) { await p.click('#btnGo'); await p.waitForFunction(() => !respire.state.free.busy, null, { timeout: 9000 }); await p.waitForTimeout(400); }
+async function sprout(p) { await p.click('#btnGo'); await p.waitForFunction(() => !growth.state.free.busy, null, { timeout: 9000 }); await p.waitForTimeout(400); }
+async function tipped(p) { await p.click('#btnGo'); await p.waitForFunction(() => !equilibrium.state.free.busy, null, { timeout: 9000 }); await p.waitForTimeout(300); }
 async function mixed(p) { await p.click('#btnGo'); await p.waitForFunction(() => !catalyst.state.free.busy, null, { timeout: 9000 }); await p.waitForTimeout(400); }
 async function react(p) { await p.click('#btnGo'); await p.waitForFunction(() => metals.state.free.phase === 'done', null, { timeout: 9000 }); }
 async function test(p) { await p.click('#btnGo'); await p.waitForFunction(() => organic.state.free.phase === 'done', null, { timeout: 9000 }); }
@@ -260,10 +289,12 @@ const look = p => p.evaluate(() => { const s = q => [...document.querySelectorAl
 const still = b => JSON.stringify(b, (k, v) => (['th', 'om', 't', 'time', 'from', 'sum', 'start', 'f'].includes(k) && typeof v !== 'string' ? undefined : v));   // without what goes on moving
 
 (async () => {
-  const browser = await chromium.launch(), only = process.argv[2];
+  const browser = await chromium.launch(), only = process.argv[2], part = /^(\d+)\/(\d+)$/.exec(only);
+  // Part 2/3 is every third lab, from the second one on. GitHub runs the parts side by side (.github/workflows/test.yml).
+  const chosen = Object.keys(SOLVE).filter((id, i) => part ? i % part[2] === part[1] - 1 : !only || only === id);
+  assert.ok(chosen.length, `no lab for "${only}"`);
   let count = 0;
-  for (const id in SOLVE) {
-    if (only && only !== id) continue;
+  for (const id of chosen) {
     const url = pathToFileURL(path.join(site, 'public', labs[id].file)).href;
     const context = await browser.newContext({ viewport: { width: 390, height: 844 } }), errors = []; context.setDefaultTimeout(8000);
     const p = await context.newPage(); p.on('pageerror', e => errors.push(e.message));

@@ -69,6 +69,8 @@ const LABS = {
     about: 'Free offline simulator of making and purifying salts in ten languages. Choose the right method for a salt, grow copper sulfate, Mohr\'s salt and alum crystals, clean an impure sample, find a melting point and work out the percentage yield.' },
   rates: { dir: 'rates-lab', mark: '1/t',
     about: 'Free offline reaction rate simulator in ten languages. Time a cross that disappears in cloudy sulfur, collect gas from marble chips in a syringe, find an activation energy and the temperature at which an enzyme works fastest.' },
+  catalyst: { dir: 'catalyst-lab', mark: '½ t',
+    about: 'Free offline iodine clock, catalyst and enzyme simulator in ten languages. Time iodide with hydrogen peroxide and iodate with sulfite, find a catalyst, follow marble and acid by loss of mass, and test liver, potato and washing powder for enzymes.' },
   salt: { dir: 'salt-lab', mark: 'Mⁿ⁺',
     about: 'Free offline salt analysis simulator in ten languages. Test 53 salts with acids, flames, borax beads and the six group reagents, and find the anion and the cation of an unknown salt as in the CBSE Class XI and XII practicals.' },
   kitchen: { dir: 'kitchen-lab', mark: 'H₂O',

@@ -201,7 +201,7 @@
   function verdicts() {
     const e = state.exam, x = Object.assign({}, e, { answers: e.result }), marks = E.mark(x);
     const lines = marks.map(m => {
-      const out = m.right ? [t(m.proved ? 'fbProved' : 'fbLucky')] : [t('fbWrong', { b: answerText(e.id, m.id, m.got) }), m.proved ? t('fbCheck') : null]; if (!m.proved) out.push(helpText(m));
+      const no = E.against(x, m), out = m.right ? [t(m.proved ? 'fbProved' : 'fbLucky')] : [t('fbWrong', { b: answerText(e.id, m.id, m.got) }), no ? t('fbRules', { r: no.row + 1, a: t('o.' + no.say) }) : m.proved ? t('fbCheck') : null]; if (!m.proved) out.push(helpText(m));
       const was = hidden(e.id, m.id), ask = askText(e.id, m.id, true); return { title: ask + (/[?؟]$/.test(ask) ? ' ' : ': ') + cap(answerText(e.id, m.id, m.truth)) + (was ? ' (' + low(was) + ')' : ''), out: out.filter(Boolean), eq: equationsOf(e.id, e.h, m.id) };
     });
     const notes = []; e.rows.forEach((r, i) => { if (!r.ok) notes.push(r.say === 'mass' ? t('fbMass', { r: i + 1, a: grams(r.v), b: grams(r.truth) }) : t('fbRow', { r: i + 1, a: say(r), b: t('o.' + r.truth) })); });

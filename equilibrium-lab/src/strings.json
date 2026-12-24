@@ -90,7 +90,7 @@
   "why.cobalt.cold": "Cooling moves the equilibrium back, so there are more pink ions.",
   "why.cobalt.hot": "The forward reaction takes in heat. So heating moves the equilibrium forward, and there are more blue ions.",
   "why.cobalt.acid": "The acid brings chloride ions. The equilibrium moves forward, and there are more blue ions.",
-  "why.cobalt.water": "Water makes the chloride weaker. The equilibrium moves back, and there are more pink ions.",
+  "why.cobalt.water": "Water dilutes the chloride. The equilibrium moves back, and there are more pink ions.",
   "why.ph.acid": "Ethanoic acid is a weak acid. Here only about 1 molecule in 100 has split into ions.",
   "why.ph.base": "Ammonia is a weak base. Here only about 1 molecule in 100 has formed ions.",
   "why.ph.ethanoate": "The salt brings ethanoate ions. They push the equilibrium back, so there are fewer hydrogen ions and the pH rises.",

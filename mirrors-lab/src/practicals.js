@@ -22,7 +22,7 @@
   const PRACTICALS = {
     plane: {
       field: 'x', list: [2, 4, 6, 8, 10], need: 5, right: 1, cfg: 'angle', graph: 'zero', tol: [6, 12], read: 1.1,
-      make: rnd => ({ d: between(rnd, 3.5, 7.5, 1), g: between(rnd, 25, 38, 0) }), setup: h => bench({ kind: 'plane', d: h.d, x: 2 }),
+      make: rnd => ({ d: between(rnd, 3.5, 7.5, 1), g: between(rnd, 37, 43, 0) }), setup: h => bench({ kind: 'plane', d: h.d, x: 2 }),
       point: o => ({ x: Math.tan(o.r[1] * K.RAD), y: o.x }), range: rows => ({ x0: 0, x: tall(rows.map(o => 1.05 * Math.tan(o.r[1] * K.RAD)), [1.6, 2, 2.5, 3.2]), y0: 0, y: 12, xl: 'tan r', yl: 'x (cm)' }),
       answers: h => [{ id: 'behind', value: h.d, unit: 'cm', digits: 1, from: L => L.m }], guess: () => 4, unit: 'm'
     },
@@ -76,6 +76,13 @@
     }
   };
   function tall(list, sizes) { const top = Math.max(0, ...list); return sizes.find(v => v >= top) || sizes[sizes.length - 1] * 1.4; }
+  /* The bench before the first reading, as the set-up describes it. first: the scale that is read there and what it shows, the same as in the set-up.
+     The angle g between the first ray and the plane mirror is never so small that the ray would meet the mirror beside the paper. */
+  const FIRST = {
+    plane: (s, h) => { s.x = h.d / Math.tan(h.g * K.RAD); }, half: s => { s.i = 0; }, depth: (s, h) => { s.k = 0; s.at.cross = h.base; },
+    convex: s => { s.rod = 20; s.at.mirror = 60; }, concave: (s, h) => { s.alone = true; s.at.one = h.spot; }, pool: s => { s.eye = 'wet'; }
+  };
+  const scene = (id, h) => { const s = PRACTICALS[id].setup(h); if (FIRST[id]) FIRST[id](s, h); s.first = { v: shown(id, h), rule: PRACTICALS[id].cfg }; return s; };
   const eyes = kind => K.EYES[kind] || [undefined];
   const wanted = h => Number(K.join(h.f, h.pick).toFixed(1));   // pair: the focal length that the student has to build
   // A row of the table: r, the readings that were typed; truth, what the scale showed; blur, how far from the sharp place
@@ -105,12 +112,15 @@
   // Can a reading be taken? Null when it can, otherwise the key of what is in the way. A slightly blurred image may be read, and the feedback says so.
   const unready = s => (eyes(s.kind).some(e => !K.reachable(s, e)) ? (s.kind === 'half' ? 'toastTrapped' : 'toastFar') : K.FOCUS[s.kind] && eyes(s.kind).some(e => Math.abs(K.off(s, e)) > 10 * K.FOCUS[s.kind][3]) ? 'toastBlur' : null);
 
+  // Can a row be worked out at all? Not with a ray at 90° or more, or with a height that gives a division by zero. Such a reading was typed wrongly.
+  const possible = (id, o, h) => { const q = PRACTICALS[id].point(o, h, 0); return Number.isFinite(q.x) && Number.isFinite(q.y) && !(PRACTICALS[id].cfg === 'angle' && o.r.some(v => v >= 90)); };
+
   // Is the set-up right? shown: what the scale shows; setupValue: what the student has to type; check: null when it is right, otherwise the key of what to fix
   const setupValue = (id, h) => ({ plane: 90 - h.g, half: h.zero, depth: h.base, convex: Number((20 + h.gap).toFixed(1)), concave: h.spot, liquid: h.half, pool: h.d, pair: h.zero, slit: h.D })[id], shown = (id, h) => (id === 'plane' ? h.g : setupValue(id, h));
   const NEAR = { rule: 0.11, fine: 0.011, tape: 0.011, angle: 1.1 };
   const check = (id, h, read) => (!(read >= 0) ? 'chkEmpty' : Math.abs(read - setupValue(id, h)) <= NEAR[PRACTICALS[id].cfg] + 1e-9 ? null : Math.abs(read - shown(id, h)) <= NEAR[PRACTICALS[id].cfg] + 1e-9 ? 'chkNormal' : 'chkScale');
 
-  const api = { PRACTICALS, LENSES, KINDS, LEAST, bench, settle, eyes, wanted, row, points, axes, best, drawn, start, mark, missing, unready, takes, setupValue, shown, check };
+  const api = { PRACTICALS, LENSES, KINDS, LEAST, bench, settle, eyes, wanted, row, points, axes, best, drawn, start, mark, missing, unready, possible, scene, takes, setupValue, shown, check };
   root.MirrorPracticals = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

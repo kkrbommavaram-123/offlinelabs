@@ -69,7 +69,7 @@
   function paint() {
     const g = scene;
     if (roomFor !== g) { roomFor = g; D.room(bgCtx, g); }
-    look.free = !exam() && !document.body.classList.contains('discover'); ctx.clearRect(0, 0, g.w, g.h); D.draw(ctx, g, state.set, look);
+    look.free = !exam() && !document.body.classList.contains('discover'); ctx.clearRect(0, 0, g.w, g.h); D.draw(ctx, g, exam() && state.exam.step < 2 ? E.scene(state.exam.id, state.exam.h) : state.set, look);
     if (!exam()) updateReadouts();
   }
   const READ = { plane: ['outIn', 'outOut', 'outImage'], half: ['outBent', 'outCrit', 'outBack'], depth: ['outDeep', 'outSeems'], convex: ['outBehind', 'outGap'], concave: ['outFar'], liquid: ['outAlone', 'outWith'], pool: ['outAlone', 'outWith'], pair: ['outBoth', 'outPower'], slit: ['outWide'] };
@@ -208,12 +208,14 @@
     const e = state.exam;
     dom.inCheck.value = String(E.setupValue(e.id, e.h));
     e.helped = true; e.checked = null; renderCheck(); toast(t('toastAuto'));
-  }  function logRow() {
+  }
+  function logRow() {
     const e = state.exam, s = state.set, no = E.unready(s); if (no) { toast(t(no)); return; }
     const r = [dom.in0, dom.in1].slice(0, TABLE[e.id].read.length).map(i => parseFloat(i.value)), x = s[prac().field];
     if (!r.every(v => v > 0)) { toast(t('toastNeed')); return; }
     if (e.rows.some(q => q.x === x)) { toast(t('toastSame')); return; }
-    dom.in0.value = dom.in1.value = ''; e.rows.push(E.row(e.id, s, r)); e.line = null; e.result = null; setLimit();
+    const o = E.row(e.id, s, r); if (!E.possible(e.id, o, e.h)) { toast(t('toastOdd')); return; }
+    dom.in0.value = dom.in1.value = ''; e.rows.push(o); e.line = null; e.result = null; setLimit();
     everything(); toast(t('toastRow', { n: e.rows.length }));
   }
   function undo() { const e = state.exam; e.rows.pop(); e.line = null; e.result = null; setLimit(); everything(); }
@@ -462,7 +464,7 @@
     { id: 'trap', set: () => put({ kind: 'half', i: 10 }), hide: '#panelParts', check: () => (K.leaves(state.set) == null ? null : 'd.trap.out') },
     { id: 'corner', set: () => put({ kind: 'plane', x: 2, d: 5 }), check: () => { const q = K.meets(state.set) - 45; return Math.abs(q) < 1.5 ? null : q < 0 ? 'd.corner.small' : 'd.corner.large'; } },
     { id: 'short', set: () => put({ kind: 'pair', f: 30, g: -60 }), check: () => { const s = state.set, f = K.join(s.f, s.g); return f > 0 && f <= 8 ? null : s.f < 0 || s.g < 0 ? 'd.short.spread' : 'd.short.long'; } },
-    { id: 'wide', set: () => put({ kind: 'slit', a: 0.3, nm: 532, D: 1 }), check: () => { const s = state.set; return 2 * K.spreads(s) >= 40 ? null : s.a > 0.1 ? 'd.wide.slit' : 'd.wide.far'; } }
+    { id: 'wide', set: () => put({ kind: 'slit', a: 0.3, nm: 532, D: 1 }), check: () => { const s = state.set; return 2 * K.spreads(s) >= 40 ? null : s.a > 0.1 ? 'd.wide.slit' : s.D < 2 ? 'd.wide.far' : s.a > 0.05 ? 'd.wide.narrow' : 'd.wide.colour'; } }
   ];
   window.OfflineDiscover.start({
     name: 'mirrors', t, puzzles: PUZZLES, hide: '#hint, #real, #readouts, #panelPlot, #panelLedger, #btnRecord, #selKindBox',

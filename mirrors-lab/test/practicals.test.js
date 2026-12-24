@@ -56,3 +56,23 @@ test('two lenses: only one lens of the box fits, whatever X is', () => {
   for (let f = 15; f <= 28; f += 0.1) for (const pick of E.LENSES) { const F = E.wanted({ f, pick }); assert.ok(F > 0 && F < 60); const fit = E.LENSES.map(g => Math.abs(K.join(f, g) / F - 1)).sort((a, b) => a - b); assert.ok(fit[0] < 0.01 && fit[1] > 0.1, `${f} ${pick}`); }
 });
 test('the graph opens only with three readings', () => { assert.strictEqual(E.missing([{}, {}]), 'toastMore'); assert.strictEqual(E.missing([{}, {}, {}]), null); });
+
+test('the picture of the set-up shows the value that the set-up asks for', () => {
+  for (const id of IDS) for (let n = 1; n <= 100; n++) {
+    const h = made(id, n), s = E.scene(id, h), at = e => K.target(s, e); assert.strictEqual(s.first.v, E.shown(id, h)); assert.strictEqual(s.first.rule, P[id].cfg);
+    if (id === 'plane') { assert.ok(Math.abs(K.meets(s) - E.setupValue(id, h)) < 1e-6 && s.x <= 10, 'the first ray stands at ' + K.meets(s)); assert.strictEqual(s.d, h.d); }
+    if (id === 'half') assert.strictEqual(at(), h.zero);
+    if (id === 'depth') { assert.strictEqual(at('cross'), h.base); assert.ok(K.sharp(s, 'cross')); assert.strictEqual(K.deep(s), 0); }
+    if (id === 'convex') assert.ok(Math.abs(s.rod + s.gap - E.shown(id, h)) < 1e-9);
+    if (id === 'concave') assert.ok(at() === h.spot && K.sharp(s));
+    assert.strictEqual(P[id].setup(h).first, undefined);
+  }
+});
+
+test('a reading that cannot be worked out is refused, a wrong one is not', () => {
+  const ok = (id, r) => { const h = made(id, 3), s = P[id].setup(h); return E.possible(id, E.row(id, s, r), h); }, t = made('liquid', 3).half;
+  assert.deepStrictEqual([ok('plane', [30, 90]), ok('plane', [30, 120]), ok('plane', [30, 89]), ok('plane', [30, 50])], [false, false, true, true]);
+  assert.deepStrictEqual([ok('half', [90]), ok('half', [40]), ok('liquid', [10, t]), ok('liquid', [t, 10]), ok('liquid', [25, 10])], [false, true, false, false, true]);
+  assert.strictEqual(ok('pair', [made('pair', 3).zero]), false);
+  for (const id of IDS) for (const o of work(id, made(id, 5), seeded(6))) assert.ok(E.possible(id, o, made(id, 5)), id);
+});

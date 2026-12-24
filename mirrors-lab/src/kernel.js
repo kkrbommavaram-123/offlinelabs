@@ -44,7 +44,7 @@
     plane: s => meets(s), half: s => { const r = leaves(s); return r == null ? null : r + s.zero; },
     depth: s => s.base + (s.eye === 'dust' ? deep(s) : raised(s)),
     convex: s => LENS + behind(s) + (s.eye === 'pin' ? s.gap : -s.R),
-    concave: s => s.spot - s.u + pushed(s),
+    concave: s => (s.alone ? s.spot : s.spot - s.u + pushed(s)),
     liquid: s => s.half + (s.eye === 'wet' ? wetted(s.R, s.n) : alone(s.R)), pool: s => (s.eye === 'wet' ? dipped(s) : s.R),
     pair: s => s.zero + join(s.f, s.g), slit: s => s.mid + (s.eye === 'left' ? -1 : 1) * spreads(s)
   };

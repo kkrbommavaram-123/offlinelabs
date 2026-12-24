@@ -67,41 +67,42 @@
   const BENCH = {
     plane(c, g, F, s, free) {
       const [X, Y, px] = g.plane, hit = [X + s.x * px, Y], pin0 = [X, Y + s.d * px], a = K.meets(s) * RAD, R = Math.min(96, g.h - 22 - Y - 8), far = Math.min((g.w - 26 - hit[0]) / Math.sin(a), (g.h - 24 - Y) / Math.cos(a)), out = q => [hit[0] + Math.sin(a) * q, Y + Math.cos(a) * q]; paper(c, g);
+      if (s.first) return firstRay(c, g, hit, pin0, a);
       protractor(c, hit[0], Y, R, Math.PI / 2, s.eye === 'in' ? 1 : -1, [pin0[0] - 8, pin0[1]]); dash(c, [[hit[0], Y - 34], [hit[0], Y + R + 8]], '#6b56a0', 1.4);
       if (free) { const im = [X, Y - s.d * px]; dash(c, [hit, im], 'rgba(224,138,30,.8)', 1.8); dash(c, [pin0, im], 'rgba(13,92,107,.45)', 1.4); c.globalAlpha = 0.5; disc(c, ...im, 6, PINK); c.globalAlpha = 1; }
-      box(c, 18, Y - 9, g.w - 36, 9, 1, lin(c, 0, Y - 9, 0, Y, ['#6c7f85', '#c9d6da'])); for (let i = 22; i < g.w - 24; i += 9) line(c, [[i, Y - 9], [i + 6, Y - 15]], '#8fa3aa', 1.2); line(c, [[18, Y], [g.w - 18, Y]], '#2b7f92', 1.6);
+      mirror(c, g, Y);
       ray(c, pin0, hit); ray(c, hit, out(far)); disc(c, ...pin0, 6, PINK); disc(c, pin0[0] - 1.5, pin0[1] - 1.5, 2, '#fff'); text(c, 'O', pin0[0] - 15, pin0[1], 16, PINK); const m = beside(a); text(c, 'i', hit[0] - Math.sin(a / 2) * m, Y + Math.cos(a / 2) * m, 17, '#6b56a0'); text(c, 'r', hit[0] + Math.sin(a / 2) * m, Y + Math.cos(a / 2) * m, 17, '#6b56a0');
       line(c, [[X, Y + 6], [hit[0], Y + 6]], TEAL, 1.4); return s.eye === 'in' ? [hit[0] - Math.sin(a) * R, Y + Math.cos(a) * R] : out(R);
     },
     half(c, g, F, s) {
-      const [X, Y, R] = g.half, a = s.i * RAD, r = K.leaves(s), B = R * 0.72, up = [X - Math.cos(a) * R * 1.2, Y - Math.sin(a) * R * 1.2]; paper(c, g); protractor(c, X, Y, R, 0, 1); protractor(c, X, Y, R, Math.PI, 1);
+      const [X, Y, R] = g.half, a = s.i * RAD, r = K.leaves(s), B = R * 0.72, lamp = Math.min(R * 1.2, X - 46), up = [X - Math.cos(a) * lamp, Y - Math.sin(a) * lamp]; paper(c, g); protractor(c, X, Y, R, 0, 1); protractor(c, X, Y, R, Math.PI, 1);
       c.fillStyle = GLASS; c.beginPath(); c.arc(X, Y, B, Math.PI / 2, Math.PI * 1.5); c.closePath(); c.fill(); c.strokeStyle = '#2b7f92'; c.lineWidth = 2; c.stroke(); dash(c, [[X - R - 6, Y], [X + R + 6, Y]], '#6b56a0', 1.4);
       const m = K.mirrored(s.i, s.n), end = q => [X + Math.cos(q) * R * 1.2, Y + Math.sin(q) * R * 1.2]; ray(c, up, [X, Y]); if (s.i > 0) ray(c, [X, Y], [X - Math.cos(a) * R * 1.08, Y + Math.sin(a) * R * 1.08], RAY, m); if (r != null) ray(c, [X, Y], end((r + s.zero) * RAD), RAY, 1 - m);
       lampBox(c, ...up, a); const n = beside(a); if (s.i > 5) text(c, 'i', X - Math.cos(a / 2) * n, Y - Math.sin(a / 2) * n - 1, 17, '#6b56a0'); if (r > 5) { const q = beside(r * RAD); text(c, 'r', X + Math.cos(r * RAD / 2) * q, Y + Math.sin(r * RAD / 2) * q, 17, '#6b56a0'); } return r == null ? null : [X + Math.cos((r + s.zero) * RAD) * R, Y + Math.sin((r + s.zero) * RAD) * R];
     },
     depth(c, g, F, s) {
       const x = 170, px = 10, y0 = F - 22, h = K.deep(s) * px, low = y0 - (s.at[s.eye] - s.base) * px - 42; shade(c, x, F + 3, 120); box(c, x - 112, F - 16, 214, 18, 4, '#33474f'); metal(c, x + 72, F - 236, 13, 222); upright(c, x + 90, F - 22, 14, 14); box(c, x - 74, y0 - 1, 148, 6, 1, '#fffefa');
-      for (let i = 0; i < s.k; i++) { const Y = y0 - 1 - (i + 1) * h / s.k; c.fillStyle = GLASS; c.fillRect(x - 52, Y, 104, h / s.k); c.strokeStyle = '#2b7f92'; c.lineWidth = 1.2; c.strokeRect(x - 52, Y, 104, h / s.k); } line(c, [[x - 5, y0], [x + 5, y0]], PINK, 3); for (let i = -4; i <= 4; i++) disc(c, x + i * 7 + 2, y0 - h - 2, 1.4, '#b8860b');
+      for (let i = 0; i < s.k; i++) { const Y = y0 - 1 - (i + 1) * h / s.k; c.fillStyle = GLASS; c.fillRect(x - 52, Y, 104, h / s.k); c.strokeStyle = '#2b7f92'; c.lineWidth = 1.2; c.strokeRect(x - 52, Y, 104, h / s.k); } line(c, [[x - 5, y0], [x + 5, y0]], PINK, 3); if (s.k) for (let i = -4; i <= 4; i++) disc(c, x + i * 7 + 2, y0 - h - 2, 1.4, '#b8860b');
       const Y = F - 22 - s.at[s.eye] * 14; clamp(c, x + 12, low - 34, x + 78); box(c, x + 66, low - 46, 26, 24, 4, '#0d5c6b'); metal(c, x - 11, low - 62, 22, 50, 3); metal(c, x - 7, low - 14, 14, 14, 2); box(c, x - 14, low - 74, 28, 14, 4, INK); dash(c, [[x, low], [x, y0 - (s.eye === 'dust' ? h : 0)]], 'rgba(196,18,106,.5)', 1.2); line(c, [[x + 88, Y], [x + 109, Y]], PINK, 2); return [x + 109, Y];
     },
     convex(c, g, F, s, free) {
-      const x0 = 14, px = 3, X = q => x0 + q * px, y = F - 118, Y = F - 34, O = K.LENS - s.u, C = K.LENS + K.behind(s), v = s.eye === 'mirror', at = s.at[s.eye], P = v ? at : at - s.gap; rail(c, x0, px, 120, Y);
+      const x0 = 14, px = 3, X = q => x0 + q * px, y = F - 118, Y = F - 34, O = K.LENS - s.u, C = K.LENS + K.behind(s), v = s.eye === 'mirror', at = s.at[s.eye], P = v ? at : at - s.gap; rail(c, x0, px, 120, Y); if (s.rod) return rodded(c, X, y, Y, at, s);
       if (free) [-26, 26].forEach(q => { const L = [X(K.LENS), y + q], hit = v ? Math.min(P, C) : C, m = [X(hit), y + q * (C - hit) / (C - K.LENS)]; ray(c, [X(O), y], L, RAY, 0.8, 1.8); ray(c, L, m, RAY, 0.8, 1.8); if (v) dash(c, [m, [X(C), y]], 'rgba(224,138,30,.6)', 1.2); });
       dash(c, [[X(0), y], [X(120), y]], 'rgba(16,40,47,.3)', 1); stand(c, X(O), y + 26, Y); pin(c, X(O), y, 28, INK); text(c, 'O', X(O), y - 14, 15, INK); stand(c, X(K.LENS), y + 34, Y); lens(c, X(K.LENS), y, 36, 1); text(c, 'L', X(K.LENS), y - 46, 15, TEAL);
-      if (v) { stand(c, X(at), y + 28, Y, true); c.strokeStyle = '#8fa3aa'; c.lineWidth = 6; c.beginPath(); const r = 60; c.arc(X(at) + r + 2, y, r, Math.PI - 0.5, Math.PI + 0.5); c.stroke(); c.strokeStyle = '#eef5f6'; c.lineWidth = 2; c.beginPath(); c.arc(X(at) + r - 1, y, r, Math.PI - 0.5, Math.PI + 0.5); c.stroke(); text(c, 'P', X(at) + 14, y - 42, 15, PINK); }
+      if (v) { curved(c, X(at), y, Y); text(c, 'P', X(at) + 14, y - 42, 15, PINK); }
       else { stand(c, X(at), y + 26, Y, true); pin(c, X(at), y, 28, PINK); text(c, 'C', X(at) - 13, y - 8, 15, PINK); } return [X(at), Y + 8];
     },
     concave(c, g, F, s, free) {
       const x0 = 14, px = 3, X = q => x0 + q * px, y = F - 118, Y = F - 34, L = s.spot - s.u, v = K.pushed(s), S = s.at.one, H = 26; rail(c, x0, px, 120, Y);
       if (free) [-H, H].forEach(q => { const a = [X(35), y + q], b = [X(L), y + q * s.u / (s.spot - 35)]; ray(c, [X(6), y], a, RAY, 0.8, 1.8); ray(c, a, b, RAY, 0.8, 1.8); dash(c, [b, [X(s.spot), y]], 'rgba(224,138,30,.6)', 1.2); const far = v > 0 ? Math.min(120, L + v) : 120; ray(c, b, [X(far), y + (b[1] - y) * (1 - (far - L) / v)], RAY, 0.8, 1.8); });
-      dash(c, [[X(0), y], [X(120), y]], 'rgba(16,40,47,.3)', 1); stand(c, X(6), y + 20, Y); box(c, X(6) - 12, y - 22, 20, 44, 4, '#33474f'); disc(c, X(6) + 5, y, 6, '#ffd46b'); stand(c, X(35), y + 34, Y); lens(c, X(35), y, 36, 1); stand(c, X(L), y + 26, Y); lens(c, X(L), y, 28, -1, 6); dash(c, [[X(s.spot), y - 34], [X(s.spot), y + 34]], '#6b56a0', 1.4); text(c, 'I', X(s.spot), y - 44, 15, '#6b56a0');
+      dash(c, [[X(0), y], [X(120), y]], 'rgba(16,40,47,.3)', 1); stand(c, X(6), y + 20, Y); box(c, X(6) - 12, y - 22, 20, 44, 4, '#33474f'); disc(c, X(6) + 5, y, 6, '#ffd46b'); stand(c, X(35), y + 34, Y); lens(c, X(35), y, 36, 1); if (!s.alone) { stand(c, X(L), y + 26, Y); lens(c, X(L), y, 28, -1, 6); } dash(c, [[X(s.spot), y - 34], [X(s.spot), y + 34]], '#6b56a0', 1.4); text(c, 'I', X(s.spot), y - 44, 15, '#6b56a0');
       stand(c, X(S), y + 32, Y, true); sheet(c, X(S), y - 36, y + 36); return [X(S), Y + 8];
     },
     liquid(c, g, F, s, free) { return pinned(c, F, s, free, (x, y0, px) => { const wet = s.eye === 'wet', m = 8 - s.half * px * 0.4; box(c, x - 58, y0, 116, 8, 2, lin(c, 0, y0, 0, y0 + 8, ['#eef5f6', '#8fa3aa'])); if (wet) { c.fillStyle = LIQUID; c.fillRect(x - 44, y0 - 9, 88, 9); } c.save(); c.translate(x, y0 - 9); c.rotate(Math.PI / 2); lens(c, 0, 0, 46, 1, 8, '#a9dbe6'); c.restore(); return m; }, K.target(s)); },
     pool(c, g, F, s, free) { return pinned(c, F, s, free, (x, y0, px) => { const half = 44, sag = q => (q * q) / 150; area(c, [[x - 60, y0 + 10], [x + 60, y0 + 10], [x + 50, y0 - 14], [x - 50, y0 - 14]], '#7a4320'); const rim = Array.from({ length: 23 }, (_, i) => { const q = -half + i * half / 11; return [x + q, y0 - sag(q)]; }); if (s.eye === 'wet') { const l = 5 + s.d * 3, w = Math.sqrt(l * 150); area(c, [...rim, [x + half, y0 - 14], [x - half, y0 - 14]], '#fffdf5'); c.save(); c.beginPath(); rim.forEach((p, i) => (i ? c.lineTo(...p) : c.moveTo(...p))); c.closePath(); c.clip(); c.fillStyle = LIQUID; c.fillRect(x - w, y0 - l, 2 * w, l); c.restore(); } else area(c, rim, '#fffdf5'); line(c, rim, '#8fa3aa', 5); line(c, rim, '#eef5f6', 2); }, K.target(s)); },
     pair(c, g, F, s, free) {
       const x0 = 24, px = 5.8, X = q => x0 + q * px, y = F - 118, Y = F - 34, L = s.zero || 0, S = s.at.one, f = K.join(s.f, s.g); rail(c, x0, px, 60, Y); if (free) [-26, 26].forEach(q => { const far = Math.min(60, L + Math.abs(f) * (f > 0 ? 1.25 : 9)); ray(c, [0, y + q], [X(L), y + q], RAY, 0.8, 1.8); ray(c, [X(L), y + q], [X(far), y + q * (1 - (far - L) / f)], RAY, 0.8, 1.8); });
-      dash(c, [[0, y], [X(60), y]], 'rgba(16,40,47,.3)', 1); stand(c, X(L), y + 32, Y, true); [[-5, s.f, 'X'], [6, s.g, '']].forEach(([q, k]) => lens(c, X(L) + q, y, 34, Math.sign(k), 3 + 45 / Math.abs(k), GLASS)); stand(c, X(S), y + 32, Y, true); sheet(c, X(S), y - 38, y + 38); return [X(S), Y + 8];
+      dash(c, [[0, y], [X(60), y]], 'rgba(16,40,47,.3)', 1); stand(c, X(L), y + 32, Y, true); [[-5, s.f, 'X'], [6, s.g, '']].forEach(([q, k]) => lens(c, X(L) + q, y, 34, Math.sign(k), 3 + 45 / Math.abs(k), GLASS)); stand(c, X(S), y + 32, Y, true); sheet(c, X(S), y - 38, y + 38); return [X(s.first ? L : S), Y + 8];
     },
     slit(c, g, F, s, free) {
       const y = F - 92, Y = F - 26, col = hue(s.nm), [bx, by, bw] = g.strip, half = Math.min(46, K.spreads(s) * 1.7);
@@ -109,19 +110,31 @@
       c.fillStyle = lin(c, 156, 0, 340, 0, ['rgba(' + col + ',.75)', 'rgba(' + col + ',.25)']); c.beginPath(); c.moveTo(156, y - 1); c.lineTo(340, y - half); c.lineTo(340, y + half); c.lineTo(156, y + 1); c.fill(); stand(c, 343, y + 48, Y); sheet(c, 340, y - 52, y + 50); text(c, free ? 'D = ' + s.D.toFixed(2) + ' m' : 'D', 262, y - 60, 14, INK);
       // the screen from the front, with its ruler in mm
       const pm = bw / 100, h = 50; box(c, bx - 9, by - 8, bw + 18, h + 46, 9, '#083f4b'); c.fillStyle = '#05080c'; c.fillRect(bx, by, bw, h); const light = c.createLinearGradient(bx, 0, bx + bw, 0); for (let i = 0; i <= 200; i++) light.addColorStop(i / 200, 'rgba(' + col + ',' + Math.min(1, Math.sqrt(1.6 * K.bright(s.a, s.nm, s.D, i / 2 - s.mid))).toFixed(3) + ')'); c.fillStyle = light; c.fillRect(bx, by + 5, bw, h - 10);
-      c.fillStyle = '#ffdf96'; c.fillRect(bx, by + h, bw, 28); for (let i = 0; i <= 100; i += 2) line(c, [[bx + i * pm, by + h], [bx + i * pm, by + h + (i % 10 ? 5 : 10)]], INK, i % 10 ? 0.6 : 1.1); for (let i = 20; i < 100; i += 20) text(c, i, bx + i * pm, by + h + 19, 13, INK); const v = K.target(s); line(c, [[bx + v * pm, by - 3], [bx + v * pm, by + h + 6]], '#fff', 1.6); return [bx + v * pm, by - 4];
+      c.fillStyle = '#ffdf96'; c.fillRect(bx, by + h, bw, 28); for (let i = 0; i <= 100; i += 2) line(c, [[bx + i * pm, by + h], [bx + i * pm, by + h + (i % 10 ? 5 : 10)]], INK, i % 10 ? 0.6 : 1.1); for (let i = 20; i < 100; i += 20) text(c, i, bx + i * pm, by + h + 19, 13, INK); if (s.first) { line(c, [[152, y - 48], [342, y - 48]], TEAL, 1.6); return [204, y - 48]; } const v = K.target(s); line(c, [[bx + v * pm, by - 3], [bx + v * pm, by + h + 6]], '#fff', 1.6); return [bx + v * pm, by - 4];
     }
   };
+  // The first ray, before the mirror sends it on: the angle to the mirror is marked, and i has its place between the ray and the normal
+  function firstRay(c, g, hit, pin0, a) {
+    const [x, Y] = hit, R = 58, m = beside(a), mid = Math.PI / 2 + a + (Math.PI / 2 - a) / 2; dash(c, [[x, Y - 34], [x, Y + 104]], '#6b56a0', 1.4); mirror(c, g, Y); ray(c, pin0, hit); disc(c, ...pin0, 6, PINK); disc(c, pin0[0] - 1.5, pin0[1] - 1.5, 2, '#fff'); text(c, 'O', pin0[0] - 15, pin0[1], 16, PINK);
+    c.strokeStyle = PINK; c.lineWidth = 2; c.beginPath(); c.arc(x, Y, R, Math.PI / 2 + a, Math.PI); c.stroke(); text(c, 'i', x - Math.sin(a / 2) * m, Y + Math.cos(a / 2) * m, 17, '#6b56a0'); return [x + Math.cos(mid) * R, Y + Math.sin(mid) * R];
+  }
+  const mirror = (c, g, Y) => { box(c, 18, Y - 9, g.w - 36, 9, 1, lin(c, 0, Y - 9, 0, Y, ['#6c7f85', '#c9d6da'])); for (let i = 22; i < g.w - 24; i += 9) line(c, [[i, Y - 9], [i + 6, Y - 15]], '#8fa3aa', 1.2); line(c, [[18, Y], [g.w - 18, Y]], '#2b7f92', 1.6); };
+  // A rod between the convex mirror and the tip of the pin. The pointers stand a little further apart than the rod is long.
+  function rodded(c, X, y, Y, at, s) {
+    const far = at + s.rod + s.gap; curved(c, X(at), y, Y); stand(c, X(far), y + 26, Y, true); pin(c, X(far), y, 28, PINK); line(c, [[X(at) + 2, y], [X(far) - 1, y]], '#b8860b', 4); text(c, '20.0 cm', (X(at) + X(far)) / 2, y - 14, 14, INK); return [(X(at) + X(far)) / 2, Y + 8];
+  }
+  // The convex mirror on its stand, with its shining side to the left
+  const curved = (c, x, y, Y) => { stand(c, x, y + 28, Y, true); [['#8fa3aa', 6, 2], ['#eef5f6', 2, -1]].forEach(([color, w, q]) => { c.strokeStyle = color; c.lineWidth = w; c.beginPath(); c.arc(x + 60 + q, y, 60, Math.PI - 0.5, Math.PI + 0.5); c.stroke(); }); };
   // A pin that is held above a mirror. base(x, y0, px) draws what lies below it
   function pinned(c, F, s, free, base, right) {
     const x = 150, px = 4.5, y0 = F - 22, y = y0 - s.at[s.eye] * px, T = y0 - Math.min(48, right) * px; shade(c, x + 20, F + 3, 120); box(c, x - 80, F - 14, 230, 16, 4, '#33474f'); metal(c, x + 118, y0 - 226, 9, 226); upright(c, x + 134, y0, px, 48); base(x, y0, px);
-    if (free) [-26, 26].forEach(q => { ray(c, [x, T], [x + q, y0 - 14], RAY, 0.8, 1.8); }); clamp(c, x + 30, y, x + 122); box(c, x + 112, y - 8, 20, 16, 3, TEAL); area(c, [[x, y], [x + 32, y - 2.6], [x + 32, y + 2.6]], PINK); line(c, [[x + 130, y], [x + 151, y]], PINK, 2); return [x + 151, y];
+    if (free) [-26, 26].forEach(q => { ray(c, [x, T], [x + q, y0 - 14], RAY, 0.8, 1.8); }); clamp(c, x + 30, y, x + 122); box(c, x + 112, y - 8, 20, 16, 3, TEAL); area(c, [[x, y], [x + 32, y - 2.6], [x + 32, y + 2.6]], PINK); line(c, [[x + 130, y], [x + 151, y]], PINK, 2); return s.first ? [x, y0 - 9] : [x + 151, y];
   }
   const TOP = ['plane', 'half'];   // seen from above
   // look.side: from −1 to 1, how far the head moves to the side
   function draw(c, g, s, look) {
     const top = TOP.includes(s.kind); c.save(); if (!top) c.translate(g.left, 0); const to = BENCH[s.kind](c, g, g.desk + 34, s, look.free), left = top ? 0 : g.left; c.restore();
-    if (to) view(c, g, s, [to[0] + left, to[1]]); if (K.FOCUS[s.kind]) eye(c, g, s, look.side); if (s.kind === 'slit') plate(c, g === TALL ? 92 : 530, g === TALL ? 98 : 330, 118, 'a = ' + s.a + ' mm');
+    if (to) view(c, g, s, [to[0] + left, to[1]]); if (K.FOCUS[s.kind] && (!s.first || s.alone || s.kind === 'depth')) eye(c, g, s, look.side); if (s.kind === 'slit') plate(c, g === TALL ? 92 : 530, g === TALL ? 98 : 330, 118, 'a = ' + s.a + ' mm');
   }
 
   // ---------- the round view of the scale ----------
@@ -131,7 +144,7 @@
   function frame(c, x, y, r) { disc(c, x + 3, y + 5, r + 7, 'rgba(40,30,90,.24)'); disc(c, x, y, r + 7, lin(c, 0, y - r, 0, y + r, ['#1b7384', '#083f4b'])); c.save(); c.beginPath(); c.arc(x, y, r, 0, TAU); c.clip(); c.fillStyle = '#eef6f3'; c.fillRect(x - r, y - r, 2 * r, 2 * r); }
   function shine(c, x, y, r) { c.restore(); c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = 1.6; c.beginPath(); c.arc(x, y, r - 1, Math.PI * 1.05, Math.PI * 1.55); c.stroke(); }
   function view(c, g, s, to) {
-    const [x, y, r] = g.view, v = K.reads(s), R = RULED[TOP.includes(s.kind) ? 'angle' : s.kind === 'depth' ? 'fine' : s.kind === 'slit' ? 'mm' : 'rule'], px = r * 1.12 / R.num; dash(c, [[x, y], to], PINK, 1.6); frame(c, x, y, r);
+    const [x, y, r] = g.view, v = s.first ? s.first.v : K.reads(s), R = RULED[s.first ? s.first.rule : TOP.includes(s.kind) ? 'angle' : s.kind === 'depth' ? 'fine' : s.kind === 'slit' ? 'mm' : 'rule'], px = r * 1.12 / R.num; dash(c, [[x, y], to], PINK, 1.6); frame(c, x, y, r);
     c.fillStyle = '#fff2cf'; c.fillRect(x - r, y - 12, 2 * r, 2 * r); ticks(R, v, r / px, (q, big, mid, words) => { const X = x + (q - v) * px; line(c, [[X, y - 12], [X, y + (big ? 16 : mid ? 7 : 1)]], INK, big ? 2.2 : 1.2); if (big && Math.abs(X - x) < r * 0.8) text(c, words, X, y + 30, 20, INK); });
     line(c, [[x, y - r], [x, y + 4]], PINK, 3); area(c, [[x - 7, y - 24], [x + 7, y - 24], [x, y - 11]], PINK); text(c, R.unit, x, y + r * 0.72, 15, '#46606a'); shine(c, x, y, r);
   }

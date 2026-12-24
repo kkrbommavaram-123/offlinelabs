@@ -29,6 +29,8 @@ All lenses and mirrors follow the laws for thin lenses and for rays close to the
 - The answer is compared with the hidden value, and the arithmetic with the student's own drawing or with the best one (to 3% and the rounding). The feedback names each reading that was written down wrongly and each reading of an image that was not sharp.
 - Good and fair results: 6 and 12% for `plane` and `slit`; 5 and 10% for `convex`, `concave` and `pair`; 4 and 8% for `half`; 3 and 6% for `depth` and `pool`; 2 and 4% for `liquid`. A result is "good" only when no reading was written down wrongly, every image was sharp and the arithmetic is right.
 - The greatest error of 2,000 simulated careful students in each practical was 0.75% (`liquid`) to 4.7% (`slit`), always inside "good".
+- Until the first reading the bench shows the set-up that the text describes, with the same value on its scale (`scene` in `src/practicals.js`).
+- A reading that cannot be worked out, such as a ray at 90°, is refused at once. Other wrong readings are taken and named in the feedback.
 - The ring starts far from every possible answer, so a ring that nobody has moved is never marked as good.
 
 ## Where the numbers and facts come from

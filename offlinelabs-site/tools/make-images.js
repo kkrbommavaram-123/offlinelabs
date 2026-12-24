@@ -118,6 +118,15 @@ const icon = (r, s) => fs.readFileSync(path.join(__dirname, 'icon.svg'), 'utf8')
     await x.waitForTimeout(600);
     await x.locator('.bench-wrapper').screenshot({ path: path.join(src, 'img', 'organic.jpg'), type: 'jpeg', quality: 78 });
   }
+  // Separating mixtures: a yellow and a blue dye in one ink
+  {
+    const x = await b.newPage({ viewport: { width: 1290, height: 1000 }, deviceScaleFactor: 1.5 });
+    await x.goto(pathToFileURL(path.join(root, 'mixtures-lab', 'dist', 'mixtures-lab.html')).href + '#try-dyes');
+    await x.click('#live [data-v=high]'); await x.click('#btnGo'); await x.waitForFunction(() => mixtures.state.free.phase === 'done');
+    await x.addStyleTag({ content: '.topbar,.toast{visibility:hidden}' });
+    await x.waitForTimeout(600);
+    await x.locator('.bench-wrapper').screenshot({ path: path.join(src, 'img', 'mixtures.jpg'), type: 'jpeg', quality: 78 });
+  }
   // The rate lab with the cross half gone
   {
     const x = await b.newPage({ viewport: { width: 1290, height: 1000 }, deviceScaleFactor: 1.5 });

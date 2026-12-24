@@ -108,6 +108,22 @@ const DONE = {
       const best = E.solution(e.id, e.h, true); e.passed = true; e.result = Object.fromEntries(p.ask.map(([q, a, d]) => [q, typeof a === 'string' ? best[q].toFixed(d) : d]));
     } };
   },
+  mixtures: () => {   // the tests that settle every question
+    const E = use('mixtures-lab/src/practicals.js'), K = use('mixtures-lab/src/kernel.js'), { PRACTICALS: P } = E;
+    const paper = (h, spray) => ['front', 'low', 'high', ...h.mix.split('+')].map(read => Object.assign({}, spray, { read }));
+    const TESTS = {
+      tell: h => E.letters(h).flatMap(sample => K.TESTS.map(test => ({ sample, test }))), split: () => K.MIXTURES.map(mixture => ({ mixture, method: K.BEST[mixture][0] })), dyes: h => paper(h), ions: h => paper(h, { spray: 'ammonia' }),
+      sol: () => ['iron', 'starch'].flatMap(what => ['boil', 'cold'].map(water => ({ what, water, look: what === 'iron' ? 'beam' : 'see' }))).concat(['P', 'Q'].map(what => ({ what, look: 'drops' }))),
+      dialysis: h => [h.need - 1, h.need].map(n => ({ trough: 'fresh', n, test: 'silver' })).concat({ trough: 'same', n: h.need, test: 'silver' }, { trough: 'fresh', n: h.need, test: 'colour' }),
+      emulsion: h => ['nothing', ...E.letters(h)].map(agent => ({ agent, oil: 'mustard' })),
+      water: h => [-10, 0, 10].map(d => ({ dose: h.best + d, step: 'stand', test: 'ntu' })).concat(['sand', 'carbon'].map(step => ({ dose: h.best, step, test: 'smell' })), ['carbon', 'chlorine'].map(step => ({ dose: h.best, step, test: 'germs' })))
+    };
+    return { list: Object.keys(P), last: 3, fill: e => {
+      const p = P[e.id], round = b => (K.unit(b) === 'mm' ? Math.round(K.value(b)) : E.truthOf(b));
+      e.rows = TESTS[e.id](e.h).map(w => E.row(e.id, e.h, w, round(p.bench(e.h, w)))); e.passed = true;
+      e.result = Object.fromEntries(p.ask(e.h).map(([q, list, truth]) => [q, list ? truth : truth.toFixed(q === 'rf' ? 2 : 1)]));
+    } };
+  },
   organic: () => {   // the tests that settle every question: for the bottles all of them, for soap and dye the ones a careful student needs
     const E = use('organic-lab/src/practicals.js'), K = use('organic-lab/src/kernel.js'), { PRACTICALS: P } = E;
     return { list: Object.keys(P), last: 3, fill: e => {

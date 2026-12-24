@@ -30,6 +30,15 @@ test('every level fits on its scale, and the water in the cylinder too', () => {
   for (const id of IDS) for (let n = 1; n <= 300; n++) work(id, made(id, n), () => 0.5).forEach(o => o.truth.forEach((v, i) => assert.ok(v > 1 && v < TOP[id][i], `${id}: ${v}`)));
 });
 test('a ring that nobody has moved is never good or fair', () => { for (const id of IDS) for (let n = 1; n <= 300; n++) { const h = made(id, n), rows = work(id, h, seeded(n + 5)), rings = E.start(id, E.axes(id, rows, h)); assert.strictEqual(E.mark(id, h, rows, rings, answer(id, h, rings)).level, 'poor', id); } });
+test('a right answer from the readings is only fair while the ring is not moved, also with few readings', () => {
+  for (const id of IDS) for (let n = 1; n <= 100; n++) {
+    const h = made(id, n), all = work(id, h, seeded(n + 5));
+    for (let i = 0; i < all.length; i++) for (let j = i + E.LEAST; j <= all.length; j++) {
+      const rows = all.slice(i, j), rings = E.start(id, E.axes(id, rows, h)), m = E.mark(id, h, rows, rings, Object.fromEntries(P[id].answers(h).map(a => [a.id, a.value])));
+      assert.ok(m.off, `${id} ${n}: readings ${i + 1} to ${j}`); assert.strictEqual(m.level, 'fair', id);
+    }
+  }
+});
 test('two readings in each other’s place are named as such', () => {
   for (const [id, i, j] of [['depth', 0, 1], ['utube', 1, 2], ['utube', 0, 1], ['hare', 0, 1], ['pipe', 1, 2]]) for (let n = 1; n <= 100; n++) {
     let k = 0; const { m } = marked(id, n, r => { if (k++ !== 4) return r; const q = r.slice(); [q[i], q[j]] = [q[j], q[i]]; return q; }); assert.deepStrictEqual([m.swap, m.wrote], [[[4, i, j]], []], id); assert.notStrictEqual(m.level, 'good', id);

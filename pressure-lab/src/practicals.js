@@ -77,17 +77,23 @@
   // Where the ring starts: so far from every possible answer that a line nobody has moved is never marked as good. a: the axes
   const start = (id, a) => [{ x: a.x * 0.75, y: a.y * 0.1 }];
 
+  // Does the student's line lie away from the points? It may be at most this part of the height of the graph from the best one, at the last point
+  const NEAR = 0.08;
+  function away(id, rows, h, rings) { const far = Math.max(...points(id, rows, h).map(q => q.x)); return !(Math.abs(drawn(id, rings).m - best(id, rows, h).m) * far <= NEAR * axes(id, rows, h).y); }
+
   /* The mark. swap: the rows in which two readings stand in each other's place. wrote: the other readings that are not what the lab showed, as [row, place].
-     math: the answers that follow neither from the student's line nor from the best one. A right answer is "good" only when all three lists are empty. */
+     math: the answers that follow neither from the student's line nor from the best one. off: the line lies away from the points.
+     A right answer is "good" only when all three lists are empty and the line is not off. */
   function mark(id, h, rows, rings, result) {
     const p = PRACTICALS[id], list = p.answers(h), errors = list.map(a => (result[a.id] / a.value - 1) * 100), worst = Math.max(...errors.map(e => (Number.isFinite(e) ? Math.abs(e) : Infinity)));
-    const off = (o, i, j = i) => Math.abs(o.r[i] - o.truth[j]) > p.read[j], swap = [], wrote = [];
+    const amiss = (o, i, j = i) => Math.abs(o.r[i] - o.truth[j]) > p.read[j], swap = [], wrote = [];
     rows.forEach((o, n) => {
-      const bad = o.r.map((_, i) => i).filter(i => off(o, i)), pair = bad.length === 2 && !off(o, bad[0], bad[1]) && !off(o, bad[1], bad[0]);
+      const bad = o.r.map((_, i) => i).filter(i => amiss(o, i)), pair = bad.length === 2 && !amiss(o, bad[0], bad[1]) && !amiss(o, bad[1], bad[0]);
       if (pair) swap.push([n, ...bad]); else bad.forEach(i => wrote.push([n, i]));
     });
     const from = [drawn(id, rings), best(id, rows, h)], math = list.filter(a => !from.some(L => { const v = a.from(L, h); return v > 0 && Math.abs(result[a.id] - v) <= 0.02 * v + 0.5 * 10 ** -a.digits; })).map(a => a.id);
-    return { errors, swap, wrote, math, level: worst > p.tol[1] ? 'poor' : worst > p.tol[0] || swap.length || wrote.length || math.length ? 'fair' : 'good' };
+    const off = away(id, rows, h, rings);
+    return { errors, swap, wrote, math, off, level: worst > p.tol[1] ? 'poor' : worst > p.tol[0] || swap.length || wrote.length || math.length || off ? 'fair' : 'good' };
   }
 
   // Can the graph be opened? Null when it can, otherwise the key of what is missing
@@ -99,7 +105,7 @@
   const setupValue = (id, h) => (id === 'pipe' ? h.thin : h.z);
   const check = (id, h, read) => (!(read >= 0) ? 'chkEmpty' : Math.abs(read - setupValue(id, h)) <= 0.11 ? null : 'chkScale');
 
-  const api = { PRACTICALS, KINDS, FIELD, GOAL, LEAST, CATCH, MOVE, TURNS, bench, step, begin, finish, aim, reset, reads, choose, row, points, axes, best, drawn, start, mark, missing, unready, setupValue, check, fast };
+  const api = { PRACTICALS, KINDS, FIELD, GOAL, LEAST, CATCH, MOVE, TURNS, bench, step, begin, finish, aim, reset, reads, choose, row, points, axes, best, drawn, start, away, mark, missing, unready, setupValue, check, fast };
   root.PressurePracticals = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

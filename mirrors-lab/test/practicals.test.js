@@ -89,3 +89,13 @@ test('"good" needs a line that the student laid, also when the answers come from
     for (const d of [0, 3, -3]) { const m = E.mark(id, h, all, { x: right.x, y: right.y + d * px }, result); assert.ok(!m.off, `${what}: a line ${d} pixels off on a small phone`); assert.strictEqual(m.level, 'good', what); }
   }
 });
+
+test('a line that passes by a misread point is not blamed; the reading is', () => {
+  for (const id of IDS) for (let n = 1; n <= 100; n++) for (const size of [1.3, 0.7]) {
+    const h = made(id, n), rows = work(id, h, seeded(n + 13)), right = lineOf(id, rows, h), result = answer(id, h, right), last = rows[rows.length - 1], c = last.r.length - 1;
+    last.r[c] = Number((last.r[c] * size).toFixed(2)); if (!E.possible(id, last, h) || E.points(id, [last], h).some(q => !(q.x > 0 && q.y > 0))) continue;
+    const m = E.mark(id, h, rows, right, result), what = `${id} ${JSON.stringify(h)}`; assert.ok(m.wrote.length && !m.off, what); assert.notStrictEqual(m.level, 'good', what);
+    assert.ok(E.mark(id, h, rows, E.start(id, E.axes(id, rows, h)), result).off, what + ': not moved');
+  }
+});
+

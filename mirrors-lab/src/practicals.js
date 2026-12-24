@@ -96,7 +96,7 @@
   const start = (id, a) => (PRACTICALS[id].graph === 'level' ? { x: a.x / 2, y: a.y0 + (a.y - a.y0) * 0.05 } : { x: a.x * 0.75, y: a.y * 0.1 });
   /* Does the student's line lie away from the readings? A line through zero may be at most 8% of the height of the graph from the best one, at the last
      point. A level line may be as far off as a fair answer. The same rule as in the other labs. */
-  const CLOSE = 0.08;
+  const CLOSE = 0.08, LEAST = 3;   // the fewest readings that make a graph
   function away(id, rows, h, ring) {
     const p = PRACTICALS[id], L = drawn(id, ring), b = best(id, rows, h), a = axes(id, rows, h);
     if (p.graph === 'level') return !(Math.abs(L.y / b.y - 1) <= p.tol[1] / 100);
@@ -107,8 +107,10 @@
      image that was not sharp. math: the answers that follow neither from the student's drawing nor from the best one. wrong: the answers that were
      chosen wrongly. off: the student's line lies away from the readings. A right answer is "good" only when all four lists are empty and the line is laid. */
   function mark(id, h, rows, ring, result) {
-    const p = PRACTICALS[id], list = p.answers(h), off = away(id, rows, h, ring), wrong = list.filter(a => a.list && Number(result[a.id]) !== a.value).map(a => a.id), num = list.filter(a => !a.list), errors = list.map(a => (a.list ? null : (result[a.id] / a.value - 1) * 100)), worst = Math.max(...errors.map(e => (e == null ? 0 : Number.isFinite(e) ? Math.abs(e) : Infinity)));
+    const p = PRACTICALS[id], list = p.answers(h), wrong = list.filter(a => a.list && Number(result[a.id]) !== a.value).map(a => a.id), num = list.filter(a => !a.list), errors = list.map(a => (a.list ? null : (result[a.id] / a.value - 1) * 100)), worst = Math.max(...errors.map(e => (e == null ? 0 : Number.isFinite(e) ? Math.abs(e) : Infinity)));
     const cells = rows.flatMap((o, i) => o.r.map((v, n) => [i, n])), wrote = cells.filter(([i, n]) => Math.abs(rows[i].r[n] - rows[i].truth[n]) > p.read), wide = K.FOCUS[id] ? K.FOCUS[id][3] + 1e-9 : 0, blurred = wide ? cells.filter(([i, n]) => Math.abs(rows[i].blur[n]) > wide) : [];
+    // A line that passes by a misread or blurred point, close to all the others, is laid well
+    const bad = new Set([...wrote, ...blurred].map(q => q[0])), sound = rows.filter((o, i) => !bad.has(i)), off = away(id, rows, h, ring) && (sound.length < LEAST || away(id, sound, h, ring));
     const from = [drawn(id, ring), best(id, rows, h)], close = (a, v) => v > 0 && Math.abs(result[a.id] - v) <= 0.03 * (id === 'liquid' ? v - 1 : v) + 0.5 * 10 ** -a.digits;
     const math = num.filter(a => !from.some(L => close(a, a.from(L, h))) && !(a.own && close(a, a.own(result, h)))).map(a => a.id);
     return { errors, wrote, blurred, math, wrong, off, level: wrong.length || worst > p.tol[1] ? 'poor' : worst > p.tol[0] || wrote.length || blurred.length || math.length || off ? 'fair' : 'good' };
@@ -116,7 +118,7 @@
 
   // Can the graph be opened? Null when it can, otherwise the key of what is missing
   const takes = (id, v) => id !== 'half' || v < 38;   // half: at 45° no light leaves any of the blocks, which is there to be seen
-  const LEAST = 3, missing = rows => (rows.length < LEAST ? 'toastMore' : null);
+  const missing = rows => (rows.length < LEAST ? 'toastMore' : null);
   // Can a reading be taken? Null when it can, otherwise the key of what is in the way. A slightly blurred image may be read, and the feedback says so.
   const unready = s => (eyes(s.kind).some(e => !K.reachable(s, e)) ? (s.kind === 'half' ? 'toastTrapped' : 'toastFar') : K.FOCUS[s.kind] && eyes(s.kind).some(e => Math.abs(K.off(s, e)) > 10 * K.FOCUS[s.kind][3]) ? 'toastBlur' : null);
 

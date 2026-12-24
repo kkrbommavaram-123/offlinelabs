@@ -286,6 +286,15 @@ const DONE = {
       if (e.id === 'bars') e.result.k = Number(((b.steep + b.flat) / 2).toFixed(2));   // worked out from the student's own lines, which the scatter may move away from the hidden value
     } };
   },
+  pressure: () => {
+    const E = use('pressure-lab/src/practicals.js'), { PRACTICALS: P } = E;
+    return { list: Object.keys(P), real: true, fill: e => {   // every value of the list, read as a student reads it: levels to 0.1 cm, the cylinder to half a line
+      const p = P[e.id], h = e.h;
+      e.rows = p.list.map(x => { const s = p.setup(h); E.choose(e.id, s, x, h); E.finish(s); const o = E.row(e.id, s, x); o.r = o.truth.map((v, i) => (p.unit[i] === 'mL' ? Math.round(v / 5) * 5 : Number(v.toFixed(1)))); return o; });
+      const b = E.best(e.id, e.rows, h), a = E.axes(e.id, e.rows, h), x = Math.min(a.x, a.y / b.m) * 0.8;
+      e.line = [{ x, y: b.m * x }]; e.result = answers(p.answers(h)); e.passed = e.finished = true;
+    } };
+  },
   fluids: () => graphLab('fluids', (e, P, E, K) => P[e.id].list.map(x => {
     if (e.id === 'density') return { x, r: E.reading({ ...P.density.setup(e.h), piece: x }).map(v => Number(v.toFixed(1))), due: null };
     const { k, zero, rho, weight, volume, eta, T, fill, air } = e.h;

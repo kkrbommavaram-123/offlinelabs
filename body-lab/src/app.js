@@ -216,10 +216,15 @@
     const v = verdicts(), box = dom.examFeedback; box.className = 'feedback-box ' + v.kind;
     box.replaceChildren(el('p', { textContent: v.head, style: 'font-weight:600;margin-bottom:10px' }), ...v.lines.map(x => el('div', { className: 'verdict' }, el('b', { textContent: x.title }), ...x.out.map(o => el('span', { textContent: o })))), el('ul', {}, ...v.notes.map(n => el('li', { textContent: n }))));
   }
+  function brief(e) {   // the notebook on paper. The skin can have 39 rows, so there each line holds all the distances with the same answer
+    if (e.id !== 'skin') return e.rows.map((r, i) => cells(e, r, i)); const groups = new Map();
+    e.rows.forEach(r => { const k = r.w.place + ' ' + r.read; if (!groups.has(k)) groups.set(k, { r, gaps: new Set() }); groups.get(k).gaps.add(r.w.gap); });
+    return [...groups.values()].map(({ r, gaps }, i) => [String(i + 1), list([t('place.' + r.w.place), unit([...gaps].sort((a, b) => a - b).join(', '), 'mm')]), typed(r.read, 'look')]);
+  }
   function sheetData() {   // the finished practical for the printed sheet (shared/sheet.js)
     const e = state.exam, marks = E.mark(Object.assign({}, e, { answers: e.result }));
     return {
-      id: e.id, title: t('p.' + e.id), aim: t('aim.' + e.id), notes: [], graphs: prac().graph ? [dom.graph.toDataURL()] : [], tables: [{ heads: heads(e.id), rows: e.rows.map((r, i) => cells(e, r, i)) }],
+      id: e.id, title: t('p.' + e.id), aim: t('aim.' + e.id), notes: [], graphs: prac().graph ? [dom.graph.toDataURL()] : [], tables: [{ heads: heads(e.id), rows: brief(e) }],
       calc: t('calc.' + e.id).split('|').map(x => flow(x.trim())), results: marks.map(m => [[label(m.id), showGot(m)], [t('fbTrue'), showAnswer(m)]])
     };
   }

@@ -24,5 +24,6 @@
 - For the skin, the smallest distance is proved only when the next smaller one was tried too.
 - The reaction time may be 0.007 s off, so that two decimals are enough. Beats and breaths have to be exact, because they are counted.
 - A guess at the fingertip is right quite often, because there are only three possible values. It does not count as proved.
+- The printed notebook of the skin practical puts all distances with the same answer in one line. With 39 rows it would need two pages.
 - Looking at the other part of the same jar, at the other flask, or at the same trace needs no new waiting.
 - Questions that no reading can answer (`know` in `practicals.js`) are called right, not "proved".

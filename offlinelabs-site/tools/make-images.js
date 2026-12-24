@@ -300,6 +300,16 @@ const icon = (r, s) => fs.readFileSync(path.join(__dirname, 'icon.svg'), 'utf8')
     await q.waitForFunction(() => stretch.state.set.phase === 'done');
     await q.locator('.bench-wrapper').screenshot({ path: path.join(src, 'img', 'stretch.jpg'), type: 'jpeg', quality: 78 });
   }
+  // Liquid pressure: water runs through a pipe with a narrow part
+  {
+    const q = await b.newPage({ viewport: { width: 1290, height: 1000 }, deviceScaleFactor: 1.5 });
+    await q.goto(pathToFileURL(path.join(root, 'pressure-lab', 'dist', 'pressure-lab.html')).href + '#try-pipe');
+    await q.evaluate(() => { pressure.state.set.to = 90; pressure.state.set.look = 2; });
+    await q.addStyleTag({ content: '.topbar,.toast{visibility:hidden}' });
+    await q.click('#btnGo');
+    await q.waitForFunction(() => pressure.state.set.t > 4);
+    await q.locator('.bench-wrapper').screenshot({ path: path.join(src, 'img', 'pressure.jpg'), type: 'jpeg', quality: 78 });
+  }
   // Forces: a metre rule with 200 g on the left, level with 100 g twice as far from the pivot
   {
     const m = await b.newPage({ viewport: { width: 1290, height: 1000 }, deviceScaleFactor: 1.5 });

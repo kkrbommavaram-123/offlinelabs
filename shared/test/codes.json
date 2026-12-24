@@ -248,5 +248,9 @@
  "traits heights": { "code": "EZ2P5T59", "values": 3312464927 },
  "traits kinds": { "code": "KE2A96FQ", "values": 3312464927 },
  "environ air": { "code": "2JMAA3UN", "values": 2818704179 },
- "environ soil": { "code": "7L4R6ETZ", "values": 1245159578 }
+ "environ soil": { "code": "7L4R6ETZ", "values": 1245159578 },
+ "pressure depth": { "code": "U4CU749E", "values": 3014350068 },
+ "pressure utube": { "code": "NVL7PZPY", "values": 296510757 },
+ "pressure hare": { "code": "GJ4CAGQR", "values": 202476589 },
+ "pressure pipe": { "code": "JJZ78KSN", "values": 1559685097 }
 }

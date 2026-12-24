@@ -190,6 +190,16 @@ const LABS = {
     seeds: Object.assign({ n: 222 }, bottles('PQR', 'f.flask', ['live', 'bare', 'dead'], 'type.')),
     heat: Object.assign({ n: 223 }, bottles('PQR', 'f.flask', ['alive', 'boiled', 'mould'], 'type.')),
     yeast: { n: 224, set: [range('best', 'ask.yeast.best', '°C', 35, 42, 1)] }
+  } },
+  crystals: { dir: 'crystals-lab', practicals: {
+    way: { n: 136, set: [] },
+    excess: { n: 137, set: [{ at: 'c', label: 'H₂SO₄', unit: 'mol/L', list: [0.4, 0.55, 0.7, 0.8] }, range('y', 'ans.yield', '%', 60, 88, 1)] },
+    neutral: { n: 138, set: [range('V', 'ans.volume', 'mL', 18, 28, 0.1)] },
+    precip: { n: 139, set: [{ at: 'need', label: 'f.n', list: [3, 4, 5, 6], say: (w, v) => v + ' ×' }] },
+    clean: { n: 140, set: [{ at: 'what', label: 'f.sample', list: require('../crystals-lab/src/kernel.js').PURES, say: (w, v) => { const [k, pure] = v.split('-'); return `${w['s.' + (k === 'vitriol' ? 'copperSulfate' : k)]}, ${pure} %`; } }] },
+    melt: { n: 141, set: [{ at: 'X', label: 'ask.melt.who', list: ['naphthalene', 'acetanilide', 'benzoic', 'cinnamic', 'urea', 'salicylic'], text: 's.' }] },
+    double: { n: 142, set: [{ at: 'salt', label: 'f.salt', list: ['mohr', 'alum'], text: 's.' }, range('y', 'ans.yield', '%', 60, 88, 1)] },
+    oxalate: { n: 143, set: [range('m', 'FeCl₃', 'g', 3, 4.5, 0.1), range('y', 'ans.yield', '%', 60, 88, 1)] }
   } }
 };
 // What one lab needs to open a code: the same list without the words for the teacher

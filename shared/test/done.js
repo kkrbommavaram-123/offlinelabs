@@ -125,6 +125,22 @@ const DONE = {
       const own = p.own(e.h, e.rows); e.n = 1; e.passed = true; e.result = Object.fromEntries(p.ask(e.h).map(([q, a, truth, d]) => [q, typeof a === 'string' ? own[q].toFixed(d) : truth]));
     } };
   },
+  crystals: () => {   // the tests that settle every question
+    const E = use('crystals-lab/src/practicals.js'), K = use('crystals-lab/src/kernel.js'), { PRACTICALS: P } = E;
+    const near = (list, v) => [list[list.indexOf(v) - 1], v], vary = (key, list, more) => list.map(v => Object.assign({ [key]: v }, more));
+    const TESTS = {
+      way: () => K.TARGETS.map(target => ({ target, method: K.best(target) })), excess: h => vary('powder', near(K.POWDERS, K.least(h.c)), { step: 'stir' }).concat(vary('how', ['cool', 'dry'], { step: 'heat' }), { step: 'weigh', powder: K.least(h.c) }),
+      neutral: () => vary('see', ['before', 'after', 'salt'], { run: 'indicator' }).concat({ run: 'plain' }), precip: h => vary('with', K.WITHS, { do: 'mix' }).concat(vary('with', ['sulfate', 'carbonate'], { do: 'acid' }), vary('n', [h.need - 1, h.need], { do: 'wash' })),
+      clean: h => { const x = E.what(h), v = K.volumeFor(x.sample, x.pure); return vary('volume', near(K.IMPURE[x.sample].volumes, v), { step: 'hot' }).concat({ step: 'paper', volume: v }, vary('cool', ['ice', 'room'], { step: 'crystals', volume: v }), { step: 'weigh', volume: v, cool: 'ice' }); },
+      melt: h => E.tubes.flatMap(tube => vary('read', ['start', 'end'], { tube, rate: 'slow' })).concat(vary('tube', K.SUBSTANCES, { rate: 'slow', read: 'end' })),
+      double: h => vary('acid', ['with', 'without'], { step: 'colour' }).concat(vary('speed', ['slow', 'fast'], { step: 'size' }), vary('second', near(K.DOUBLE[h.salt].seconds, K.fits(h)), { step: 'weigh' })),
+      oxalate: () => [{ step: 'mix' }, ...vary('liquid', ['water', 'oxalate'], { step: 'dissolve' }), ...vary('place', ['dark', 'light'], { step: 'grow' }), { step: 'weigh' }]
+    };
+    return { list: Object.keys(P), last: 3, fill: e => {
+      e.rows = TESTS[e.id](e.h).map(w => E.row(e.id, e.h, w, E.truthOf(P[e.id].bench(e.h, w)))); e.passed = true;
+      e.result = Object.fromEntries(P[e.id].ask(e.h).map(([q, list, truth]) => [q, list ? truth : truth.toFixed(q === 'mass' ? 2 : 1)]));
+    } };
+  },
   mixtures: () => {   // the tests that settle every question
     const E = use('mixtures-lab/src/practicals.js'), K = use('mixtures-lab/src/kernel.js'), { PRACTICALS: P } = E;
     const paper = (h, spray) => ['front', 'low', 'high', ...h.mix.split('+')].map(read => Object.assign({}, spray, { read }));

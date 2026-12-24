@@ -17,7 +17,7 @@
                    { id, title, aim, notes, tables, graphs, calc, results }
        notes       lines above the tables, such as a diameter that was read once
        tables      [{ name, heads, rows }]
-       graphs      pictures of the student's graphs (canvas.toDataURL()), in the order of the tables; may be empty
+       graphs      pictures of the student's graphs (canvas.toDataURL()), in the order of the tables; may be empty. A graph without a table of its own has no caption
        calc        lines with the formulas;  results  one line for each answer: [[name, value], [name, value], ...]
        apparatus, care   only when they do not come from app.<id> and care.<id>
      Returns show(id): call it whenever the page is drawn, with the id of a practical that has been submitted, or null. */
@@ -49,7 +49,7 @@
       const obs = part('readings', ...lines(d.notes), el('div', 'tables', ...d.tables.map(table)));
       const picture = (src, n) => {
         const img = el('img'); img.alt = ''; img.src = src;
-        return el('figure', '', d.graphs.length > 1 && d.tables[n].name ? el('figcaption', '', d.tables[n].name) : null, img);
+        return el('figure', '', d.graphs.length > 1 && d.tables[n] && d.tables[n].name ? el('figcaption', '', d.tables[n].name) : null, img);
       };
       const graph = d.graphs.length ? part('graph', ...d.graphs.map(picture)) : null;
       return el('article', 'lab-sheet',

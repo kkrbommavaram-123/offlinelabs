@@ -11,7 +11,8 @@
   const state = { lang: I18N.saved(STR), mode: 'explore', set: null, exploreSet: null, exam: null, ledger: [] };
 
   // ---------- text ----------
-  const t = (key, vars) => I18N.text(STR, state.lang, key, vars).replace(/(\d) (?=(?:mm|cm|m|N|kg|g|s)(?![A-Za-z]))/g, '$1\u00a0');   // a number stays on one line with its unit
+  const t = (key, vars) => I18N.text(STR, state.lang, key, vars).replace(/(\d) (?=(?:mm|cm|m|N|kg|g|s)(?![A-Za-z]))/g, '$1\u00a0')   // a number stays on one line with its unit
+    .replace(/\u2066[^\u2066\u2069]{1,28}\u2069/g, f => f.replace(/ /g, '\u00a0'));   // and so does a formula inside Arabic: broken in two, it reads in the wrong order
   const showSheet = window.OfflineSheet.start({ t: (key, vars) => t(key, vars), data: () => sheetData() });
   const showTest = window.OfflineTest.start({   // a teacher's test (shared/testmode.js)
     name: 'forces', practicals: /*@UNKNOWNS@*/, t: (key, vars) => t(key, vars), exam: () => state.exam, data: () => sheetData(), notes: () => analyse().notes,
@@ -86,7 +87,7 @@
   function updateReadouts() {
     const s = state.set, N = x => x.toFixed(2) + ' N', g = x => D.minus(x.toFixed(1)) + ' g', done = s.phase === 'stopped';
     const v = {
-      lever: () => [K.moment(s.load, s.arm).toFixed(1) + ' N cm', D.minus(K.moment(s.eff, s.pos - s.cog).toFixed(1)) + ' N cm', '×' + (s.load / s.eff).toFixed(1)],
+      lever: () => [K.moment(s.load, s.arm).toFixed(1) + ' N cm', D.minus(K.moment(s.eff, s.pos - s.cog).toFixed(1)) + ' N cm', K.isLevel(s) ? '×' + (s.load / s.eff).toFixed(1) : '–'],
       card: () => { const c = K.centre(K.card(s).shape); return [String(s.hole), K.plumb(s).toFixed(1) + ' cm', '(' + c.x.toFixed(1) + ', ' + c.y.toFixed(1) + ') cm']; },
       knot: () => [K.between(s).toFixed(0) + '°', N(s.S), N(s.P + s.Q)], block: () => [N(K.press(s)), done ? N(K.limit(s)) : '–', done ? K.mu(s).toFixed(2) : '–'],
       slope: () => [N(s.W), N(K.along(s)), N(K.into(s))], beam: () => [g(K.inPan(s)), g(K.sum(s)), g(K.over(s))]
@@ -246,13 +247,7 @@
     if (kind() === 'card') { const [w, h] = [0, 1].map(n => Math.max(...K.card(state.set).shape.map(p => p[n]))); return { pts: [], a: { x0: -1, x: w + 1, y0: -0.6, y: h + 1, xl: 'x (cm)', yl: 'y (cm)' }, even: true, rows: all.map(q => ({ x: q.x, r: [q.y] })) }; }
     return { pts: all, a: { x0: 0, x: Math.max(F.size[0], ...all.map(q => q.x * 1.1)), y0: 0, y: Math.max(F.size[1], ...all.map(q => q.y * 1.1)), xl: F.names[0], yl: F.names[1] } };
   }
-  // Where the student's rings and lines start: never on the answer
-  function startLine() {
-    const a = graph().a, g = kindOf();
-    if (g === 'card') return [{ x: a.x * 0.8, y: a.y * 0.75 }];
-    if (g === 'arms') return state.exam.rows.map(() => ({ x: 1, y: 3.6 }));
-    return [{ x: 0, y: g === 'up' ? a.y * 0.6 : 0 }, { x: a.x * 0.75, y: a.y * 0.6 }];
-  }
+  const startLine = () => E.start(state.exam.id, graph().a, state.exam.rows.length);
   // even: one unit is as long upwards as along, as on squared paper; then the wider way gets some more room on both sides
   function plotBox(all, even) {
     const W = dom.plotCanvas.clientWidth, H = dom.plotCanvas.clientHeight, pad = { l: 52, r: 14, t: 12, b: 46 }, w = W - pad.l - pad.r, h = H - pad.t - pad.b, a = Object.assign({}, all);
@@ -395,22 +390,22 @@
   const withUnit = (x, a) => tie(x.toFixed(a.digits) + (a.unit ? ' ' + a.unit : ''));
   function analyse() {
     const e = state.exam, p = prac(), N = [], line = E.drawn(e.id, e.line), best = E.best(e.id, e.rows, e.h), unit = { lever: ' cm', card: ' cm', knot: '°', block: ' N', slope: ' N', beam: ' g' }[e.id], val = x => ltr(x.toFixed(e.id === 'knot' ? 0 : p.read < 0.1 ? 2 : 1) + unit);
-    const rows = p.answers(e.h).map(a => ({ a, got: e.result[a.id], err: (e.result[a.id] / a.value - 1) * 100 }));
-    e.rows.forEach((o, i) => { if (Math.abs(o.r[0] - o.truth) > p.read) N.push(t('fbWrote', { r: i + 1, a: val(o.truth), b: String(o.r[0]) })); });
-    rows.forEach(({ a, got }) => {
+    const mark = E.mark(e.id, e.h, e.rows, e.line, e.result), rows = p.answers(e.h).map((a, i) => ({ a, got: e.result[a.id], err: mark.errors[i] }));
+    mark.wrote.forEach(i => { const o = e.rows[i]; N.push(t('fbWrote', { r: i + 1, a: val(o.truth), b: String(o.r[0]) })); });
+    rows.forEach(({ a }) => {
       const own = a.from(line, e.h), top = a.from(best, e.h), q = t('ans.' + a.id, vars());
       if (own > 0 && top > 0) N.push(t(p.point ? 'fbLine' : 'fbDrawing', { q, a: ltr(withUnit(own, a)), b: ltr(withUnit(top, a)) }));
-      if (own > 0 && Math.abs(got / own - 1) > 0.03) N.push(t('fbMath', { q, m: ltr(withUnit(own, a)) }));
+      if (own > 0 && mark.math.includes(a.id)) N.push(t('fbMath', { q, m: ltr(withUnit(own, a)) }));
     });
     N.push(t('fact.' + e.id, vars())); N.push(t(e.pred.pick === p.right ? 'fbPredYes' : 'fbPredNo', { a: '“' + t('q.' + e.id + '.' + p.right) + '”' }));
     const guess = p.guess(e.h), said = x => ltr((x + ' ' + p.unit).trim());
     N.push(Math.abs(e.pred.guess / guess - 1) <= 0.02 ? t('fbPredYes', { a: said(sig(guess, 3)) }) : t('fbGuess', { a: said(sig(e.pred.guess, 4)), b: said(sig(guess, 3)) }));
     if (e.helped) N.push(t('fbHelped'));
-    return { rows, notes: N };
+    return { rows, notes: N, level: mark.level };
   }
   function renderFeedback() {
-    const r = analyse(), box = dom.examFeedback, worst = Math.max(...r.rows.map(x => Math.abs(x.err))), [good, fair] = prac().tol;
-    box.className = 'feedback-box ' + (worst <= good ? 'pass' : worst <= fair ? 'warn' : 'fail');
+    const r = analyse(), box = dom.examFeedback, good = r.level === 'good';
+    box.className = 'feedback-box ' + { good: 'pass', fair: 'warn', poor: 'fail' }[r.level];
     box.textContent = '';
     r.rows.forEach(({ a, got, err }) => {
       const g = el('div', { className: 'feedback-grid' });
@@ -418,7 +413,7 @@
       if (r.rows.length > 1) box.append(el('div', { className: 'which', textContent: t('ans.' + a.id, vars()) }));
       box.append(g);
     });
-    if (worst <= good) box.append(el('div', { textContent: t('fbGood', { n: good }) }));
+    if (good) box.append(el('div', { textContent: t('fbGood', { n: prac().tol[0] }) }));
     box.append(el('ul', {}, ...r.notes.map(n => el('li', { textContent: n }))));
   }
   // The finished practical for the printed sheet (shared/sheet.js)

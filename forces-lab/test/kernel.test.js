@@ -11,7 +11,7 @@ test('metre rule: 200 g at 15 cm is balanced by 100 g at 30 cm, and the heavier 
 });
 test('centre of gravity: a rectangle, a triangle, and an L-shape that has it outside the card', () => {
   const at = s => K.centre(K.SHAPES[s].shape); assert.deepStrictEqual(at('sheet'), { x: 6, y: 8 }); near(at('triangle').x, 19 / 3, 1e-9, 'x'); near(at('triangle').y, 5, 1e-9, 'y');
-  near(at('corner').x, (70 * 7 + 55 * 2.5) / 125, 1e-9, 'L x'); near(at('corner').y, (70 * 2.5 + 55 * 10.5) / 125, 1e-9, 'L y'); assert.ok(at('corner').x > 5 && at('corner').y > 5, 'outside');
+  near(at('corner').x, (42 * 7 + 39 * 1.5) / 81, 1e-9, 'L x'); near(at('corner').y, (42 * 1.5 + 39 * 9.5) / 81, 1e-9, 'L y'); assert.ok(at('corner').x > 3 + 1 && at('corner').y > 3 + 1, 'more than 1 cm outside both arms, so that it can be seen');
 });
 test('hanging card: hole, centre of gravity and mark lie on one line, and the lines meet at the centre', () => {
   for (const s in K.SHAPES) {

@@ -26,7 +26,7 @@
   const SHAPES = {
     triangle: { shape: [[0, 0], [15, 0], [4, 15]], holes: [[2.9, 8], [4.2, 13.2], [8.4, 8]] },
     sheet: { shape: [[0, 0], [12, 0], [12, 16], [0, 16]], holes: [[1.5, 15], [6, 15], [10.5, 15]] },
-    corner: { shape: [[0, 0], [14, 0], [14, 5], [5, 5], [5, 16], [0, 16]], holes: [[1, 10], [1, 15], [4, 15]] }
+    corner: { shape: [[0, 0], [14, 0], [14, 3], [3, 3], [3, 16], [0, 16]], holes: [[1, 9], [1, 12], [1.6, 15]] }
   };
   const card = m => (m.shape.holes ? m.shape : SHAPES[m.shape]);
   const crossing = (hole, c) => hole[0] + (c.x - hole[0]) * hole[1] / (hole[1] - c.y);   // where the line through both meets the lower edge

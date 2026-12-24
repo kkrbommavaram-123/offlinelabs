@@ -42,3 +42,35 @@ test('the set-up checks accept a correct set-up only', () => {
   assert.deepStrictEqual(at('lever', { cog: 49.7 }, [49.7, 49.8, 50, NaN]), [null, null, 'chkRule', 'chkEmpty']); assert.deepStrictEqual(at('card', { shape: [[0, 0], [14.2, 0]] }, [14.2, 14.5]), [null, 'chkRule']);
   assert.deepStrictEqual(at('knot', { show: 97 }, [97, 98, 103]), [null, null, 'chkAngle']); assert.deepStrictEqual(at('block', { block: 2.3 }, [2.3, 2.4]), [null, 'chkBalance']); assert.deepStrictEqual(at('beam', { rest: 9.5 }, [9.5, 10.5]), [null, 'chkPointer']); assert.deepStrictEqual(at('slope', { show: 23 }, [23, 27]), [null, 'chkAngle']);
 });
+
+// ---------- marking ----------
+// One student: careful readings, rings on the best line, answers worked out from them. The other arguments spoil one part of the work.
+function marked(id, n, { spoil = r => r, rings, answer = v => v } = {}) {
+  const p = P[id], h = p.make(seeded(n * 7919)), truth = list => list.map(x => ({ x, truth: E.reading(Object.assign(p.setup(h), { [p.field]: x })) }));
+  const rows = truth(p.list).map((o, i) => ({ ...o, r: [Number(spoil(Math.round(o.truth / STEP[id]) * STEP[id], i).toFixed(2))] })), a = p.range(rows, h), b = E.best(id, rows, h), on = x => ({ x, y: b.c + b.m * x });
+  const own = rings ? rings(a, rows) : { card: () => [b], arms: () => rows.map(o => E.arms(o).far) }[p.graph]?.() || [on(0), on(4)], line = E.drawn(id, own);
+  return E.mark(id, h, rows, own, Object.fromEntries(p.answers(h).map(q => [q.id, Number(answer(q.from(line, h), q, line).toFixed(q.digits))])));
+}
+const each = f => { for (const id in P) for (let n = 1; n <= 60; n++) f(id, n); };
+test('marking: careful work is good, and nothing in it is called wrong', () => each((id, n) => assert.deepStrictEqual((({ level, wrote, math }) => ({ level, wrote, math }))(marked(id, n)), { level: 'good', wrote: [], math: [] }, id + n)));
+test('marking: rings that nobody has moved are never good', () => each((id, n) => assert.notStrictEqual(marked(id, n, { rings: (a, rows) => E.start(id, a, rows.length) }).level, 'good', id + n)));
+test('marking: one reading that is a number off is named, and the work is not good', () => each((id, n) => { const m = marked(id, n, { spoil: (v, i) => (i === 2 ? v + (id === 'knot' ? 10 : 1) : v) }); assert.deepStrictEqual(m.wrote, [2], id + n); assert.notStrictEqual(m.level, 'good', id + n); }));
+test('marking: wrong arithmetic is named and is not good, even when it lands near the true value', () => {
+  const h = { X: 103, cog: 50 }, rows = E.ARMS.map(x => { const p = Number(K.needs({ load: 103, arm: x, eff: 100, cog: 50 }).toFixed(1)); return { x, truth: p, r: [p] }; }), rings = [{ x: 0, y: 0 }, { x: 20, y: 20.6 }];
+  const m = E.mark('lever', h, rows, rings, { X: 98 }); assert.deepStrictEqual([m.level, m.math], ['fair', ['X']]);
+});
+test('marking: an answer worked out from the readings is right, also when the ring stands a little off', () => {
+  const h = { mu: 0.4, block: 2 }, rows = E.PUT.map(x => ({ x, truth: 0.4 * (2 + x), r: [0.4 * (2 + x)] })), m = E.mark('block', h, rows, [{ x: 0, y: 0 }, { x: 5, y: 2.15 }], { mu: 0.4 });
+  assert.deepStrictEqual([m.level, m.math], ['good', []]);
+});
+test('marking: a line drawn 2 pixels off on a small phone is still good work', () => {
+  for (let n = 1; n <= 60; n++) for (const [s, e] of [[2, -2], [-2, 2]]) for (const id of ['lever', 'block', 'slope', 'beam']) {
+    const m = marked(id, n, { rings: (a, rows) => { const b = E.best(id, rows, P[id].make(seeded(n * 7919))), px = (a.y - a.y0) / 230, x = a.x * 0.75; return [{ x: 0, y: id === 'beam' ? b.c + s * px : 0 }, { x, y: b.c + b.m * x + e * px }]; } }); assert.strictEqual(m.level, 'good', id + n);
+  }
+});
+test('marking: a slope the wrong way up, or x and y in the wrong places, is never good', () => {
+  for (let n = 1; n <= 300; n++) {
+    assert.notStrictEqual(marked('lever', n, { answer: (v, q, L) => 100 / L.m }).level, 'good', 'lever ' + n);
+    assert.notStrictEqual(marked('card', n, { answer: (v, q, c) => (q.id === 'gx' ? c.y : c.x) }).level, 'good', 'card ' + n);
+  }
+});

@@ -22,19 +22,21 @@
 - For the card the lab draws a line from each hole, and the student puts one ring where they cross. For the knot the student closes a parallelogram drawn to scale for each pair of weights, and the mean diagonal counts.
 - The student's drawing is compared with the best one for the readings, and the arithmetic with the student's own drawing.
 - The feedback names each value written down wrongly.
-- Good and fair results: 6 and 12% for friction, 5 and 10% for the other five.
+- Good and fair results: 6 and 12% for friction, 7 and 14% for the beam balance, 5 and 10% for the other four. A line drawn 2 pixels off on a small phone changes the mass of one ball by up to 5%.
+- A result is "good" only when no reading was written down wrongly and the arithmetic follows from the student's drawing or from the best one (to 3% and the rounding). Otherwise it is "fair" at most.
+- The rings start outside every possible answer. X is never within 5 g of 100 g, and x and y of the card differ by more than 8%, so that a slope the wrong way up, or swapped answers, cannot pass as right.
 
 ## Where the numbers come from
 
-- Coefficients of friction of a wooden block, in Explore Mode: sandpaper 0.7, wood 0.4, glass 0.2, rollers 0.03. These are round values of a likely size, from general knowledge. Real surfaces differ widely. In Practical Mode the value is hidden, between 0.25 and 0.55.
-- Balls: wood 1.6 g, glass 5.2 g, steel 16.4 g. These are balls of about 16 mm in diameter.
+- Coefficients of friction of a wooden block, in Explore Mode: sandpaper 0.7, wood 0.4, glass 0.2, rollers 0.03. Wood on wood agrees with OpenStax University Physics 6.2 (0.5 at rest, 0.3 sliding) and the Engineering Toolbox (0.25 to 0.5), and rolling friction with an example of 0.02 at Vedantu. No source was found for wood on glass and wood on sandpaper: they are estimates. Real surfaces differ widely. In Practical Mode the value is hidden, between 0.25 and 0.55.
+- Balls: wood 1.6 g, glass 5.2 g, steel 16.4 g. These are balls of about 16 mm in diameter, worked out from the densities.
 - The other hidden values are chosen so that all readings stay on the scales.
 
 ## In the exam lists
 
 - CBSE Class 11 physics: beam balance, parallelogram law, limiting friction, roller on an inclined plane, and the activities on moments and on rolling friction. CBSE Class 9 science: the mechanical advantage of a lever.
 - WAEC, KCSE and Cambridge IGCSE: the principle of moments and the centre of gravity. WAEC also has the coefficient of friction and the force board.
-- These come from the project's table of exam practicals (December 2026). The syllabus documents were not opened again for this lab.
+- Checked in December 2026. Official documents: CBSE Physics XI and Science IX for 2026-27 (cbseacademic.nic.in; experiments 5, 6, 9, 10, activities 2 and 4; Class 9 practical 11), and Cambridge IGCSE 0625 for 2026 to 2028 (1.5.2 and 1.5.3). WAEC and KCSE only from copies on other sites (myschool.ng, advance-africa.com) and from WAEC's reports on the papers of 2017 and 2020 (waeconline.org.ng).
 - Rolling friction and the mechanical advantage of a lever are free work in Explore Mode, not guided practicals.
 
 ## Simplified

@@ -117,6 +117,11 @@ const LABS = {
     frequency: { n: 64, set: [{ at: 'group', label: 'pattern.groups', list: ['A', 'B', 'C', 'D'], text: 'who.' }] },
     shade: { n: 65, set: [range('half', 'ans.half', 'klx', 36, 52, 1)] }
   } },
+  photo: { dir: 'photo-lab', practicals: {   // the range of physics ends at 211, so these take numbers that were left free below 128
+    leaf: Object.assign({ n: 122 }, bottles('PQR', 'ans.plate', ['magnesium', 'zinc', 'copper', 'gold'], 'mat.')),
+    stop: { n: 123, set: [range('f0', 'ans.f0', '', 3.4, 4.7, 0.05)] },
+    bright: { n: 124, set: [range('D', 'ans.D', '', 22, 58, 1)] }
+  } },
   forces: { dir: 'forces-lab', practicals: {
     lever: { n: 90, set: [range('X', 'ans.X', 'g', 70, 145, 1)] },
     card: { n: 91, set: [] },

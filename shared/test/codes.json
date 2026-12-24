@@ -129,5 +129,8 @@
  "respire shade": { "code": "W3DUMG4V", "values": 3496868805 },
  "respire seeds": { "code": "5EVDLEAX", "values": 2326596807 },
  "respire heat": { "code": "WM27LDE5", "values": 2908527544 },
- "respire yeast": { "code": "GUM9N7LX", "values": 2119009759 }
+ "respire yeast": { "code": "GUM9N7LX", "values": 2119009759 },
+ "photo leaf": { "code": "8ZST9M7E", "values": 871488604 },
+ "photo stop": { "code": "T7UT9TXB", "values": 2080889590 },
+ "photo bright": { "code": "DHMZ5GNY", "values": 811915635 }
 }

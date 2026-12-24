@@ -100,6 +100,16 @@ const LOG = {
     if (await p.isVisible('#in1')) { await p.fill('#in0', '95.5'); await p.fill('#in1', '80'); await p.click('#btnLog'); } else await log(p);   // a water level under the starting one is refused
     assert.strictEqual(await p.evaluate(() => { window.dispatchEvent(new Event('pagehide')); return JSON.parse(history.state).work.exam.rows.length; }), 1, 'fluids: the reading was not logged');
   },
+  photo: async p => {   // a value is chosen, a leaf is watched or a voltage is raised until the current stops, and the reading goes into the table
+    await p.locator('#live .bob-btn').last().click();
+    if (await p.isVisible('#btnGo')) { await p.click('#btnGo'); await p.waitForFunction(() => photo.state.set.phase === 'done', null, { timeout: 15000 }); await p.click(await p.evaluate(() => (photo.E.reads(photo.state.set)[0] ? '#btnFalls' : '#btnStays'))); }
+    else {
+      const v = await p.evaluate(() => photo.E.reads(photo.state.set)[0].toFixed(2));
+      if (await p.locator('#in-V').count()) await p.locator('#in-V').evaluate((e, v) => { e.value = v; e.dispatchEvent(new Event('input')); }, v);
+      await p.fill('#in0', v); await p.click('#btnLog');
+    }
+    assert.strictEqual(await p.evaluate(() => { window.dispatchEvent(new Event('pagehide')); return JSON.parse(history.state).work.exam.rows.length; }), 1, 'photo: the reading was not logged');
+  },
   forces: async p => {   // a value is chosen, the bench is worked until its scale can be read, and the reading goes into the table
     await p.locator('#live .bob-btn').first().click();
     const kind = await p.evaluate(() => forces.state.set.kind);

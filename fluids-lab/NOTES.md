@@ -3,7 +3,7 @@
 `node fluids-lab/build.js` makes `dist/fluids-lab.html` (one offline file). `node --test fluids-lab/test/*.test.js` runs the tests.
 
 - `src/kernel.js`: the physics. What each scale shows, from the load, the volume, the radius or the time. No page code and no text.
-- `src/practicals.js`: the six practicals, their hidden values, the set-up checks, the best line and the answers. Messages are returned as keys.
+- `src/practicals.js`: the seven practicals, their hidden values, the set-up checks, the best line and the answers. Messages are returned as keys.
 - `src/draw.js`: the pictures, on a phone and on a wide screen, and the close-up of each scale.
 - `src/app.js`: the stopwatch, the controls, the graph and Practical Mode. It follows `rates-lab/src/app.js`.
 
@@ -15,14 +15,14 @@
 - **Tube.** h = 2T cos θ ÷ (ρ g r). The angle is 0 for water, soapy water, alcohol and the unknown liquid, and 140° for mercury, which goes down.
 - **Gas.** P × V stays the same at one temperature (Boyle). When it is warmed, P grows with the temperature in kelvin. P is the full pressure. Many real gauges show only what is above the pressure of the air, so the page says to add that.
 - **Heated gas.** At a steady pressure the volume grows in step with the temperature in kelvin (Charles). Dry air is shut in a narrow tube by a drop that can slide, in a water bath. The length of the air stands for its volume: L = L₂₀ × (t + 273) ÷ 293. The line meets the axis at −273 °C (more exactly −273.15 °C).
-- **Block on the balance and in the water.** Density = mass ÷ volume. The block sinks, so the water rises by its volume, and 1 mL is 1 cm³. This bench is only in Explore Mode and Discover; it has no practical yet.
+- **Block on the balance and in the water.** Density = mass ÷ volume. The block sinks, so the water rises by its volume, and 1 mL is 1 cm³. In Practical Mode five painted blocks of one hidden metal are used, and nobody is told their volumes. Start level and volumes come in halves of a mL, and the cylinder has a line for each mL. The slope of mass against volume is the density.
 
 ## How a practical is marked
 
 - Every graph is a straight line through zero, except the one of the heated gas. There the line is free, and its lower ring slides along the axis, where the length is zero.
 - The student's line is compared with the best line through the readings, and the arithmetic with the student's own line.
 - The feedback names each value written down wrongly, and each ball timed with a late start or stop.
-- Good and fair results: 6 and 12% for the spring and the tube, 8 and 16% for the density, 10 and 20% for the viscosity, 5 and 10% for the pressed gas, 6 and 12% for the heated gas. That one is wider because the line is drawn far beyond the points.
+- Good and fair results: 6 and 12% for the spring and the tube, 8 and 16% for the density, 10 and 20% for the viscosity, 5 and 10% for the pressed gas, 5 and 10% for the density of a metal, 6 and 12% for the heated gas. That one is wider because the line is drawn far beyond the points.
 
 ## Where the numbers come from
 
@@ -34,7 +34,7 @@
 
 ## In the CBSE syllabus
 
-Class 11 physics (2025-26 document): force constant of a helical spring, surface tension by capillary rise, viscosity from the terminal velocity of a sphere, pressure and volume of a gas, and the activity on detergent and surface tension. The 2026-27 document could not be opened. Upthrust is not on that list; it is taught in earlier classes and in many other countries. Charles's law is not on it either, so the CBSE page does not list it. WAEC asks that the gas laws are "verified using simple apparatus" and had this experiment in Physics Paper 3 of Nov/Dec 2012. The KCSE Form 3 list names Charles's law and absolute zero.
+Class 11 physics (2025-26 document): force constant of a helical spring, surface tension by capillary rise, viscosity from the terminal velocity of a sphere, pressure and volume of a gas, and the activity on detergent and surface tension. The 2026-27 document could not be opened. Upthrust is not on that list; it is taught in earlier classes and in many other countries. Charles's law and the density of a solid are not on it either, so the CBSE page does not list them. WAEC asks that the gas laws are "verified using simple apparatus" and had this experiment in Physics Paper 3 of Nov/Dec 2012. The KCSE Form 3 list names Charles's law and absolute zero. WAEC's list asks for density by "experimental determination for solids and liquids"; the KCSE and IGCSE lists have density too. Only a solid can be done here. The density of a liquid from its mass and volume is not built.
 
 ## Simplified
 
@@ -42,7 +42,7 @@ Class 11 physics (2025-26 document): force constant of a helical spring, surface
 - The unknown liquid in the tube has the density of water, so that T = 49 × h × r can be used.
 - On the upthrust bench the water level in the beaker does not rise when the block goes in. On the density bench it does.
 - The three gold puzzle blocks are solid, and the coat of paint has no mass. Density alone cannot tell gold from tungsten (19.25), so the page says that jewellers use other tests too.
-- The balance weighs without error. The thread takes up no room in the water.
+- The balance weighs without error. A block that was in the water can be weighed again without drying it; the page says to weigh first. The thread takes up no room in the water.
 - The spring has no weight of its own. The first reading is taken with the empty hanger, as at a real bench.
 - The water bath is at its new temperature at once, and the air with it. The page tells students to stir and wait at a real bench.
 - The trapped air is perfectly dry and never leaks, and the glass does not expand. Moist air would give too much expansion.

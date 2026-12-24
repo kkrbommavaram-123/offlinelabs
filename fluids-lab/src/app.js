@@ -90,13 +90,14 @@
 
   // ---------- controls under the bench ----------
   const seg = (list, now, f, cls = '') => el('div', { className: 'segmented ' + cls }, ...list.map(([v, name]) => { const b = el('button', { className: 'seg-btn' + (v === now ? ' active' : ''), textContent: name, onclick: () => f(v) }); b.setAttribute('aria-pressed', v === now); return b; }));
-  const label = (id, v) => ({ spring: [v, 'g'], float: [Math.round(Math.min(1, v) * 120) + (v > 1 ? ' ↓' : ''), 'cm³'], ball: [v, 'mm'], tube: [v, 'mm'], gas: [v, 'mL'], warm: [v, '°C'] }[id]);
+  const label = (id, v) => ({ spring: [v, 'g'], float: [Math.round(Math.min(1, v) * 120) + (v > 1 ? ' ↓' : ''), 'cm³'], ball: [v, 'mm'], tube: [v, 'mm'], gas: [v, 'mL'], warm: [v, '°C'], density: [v, t('colBlock')] }[id]);
   const choice = (big, small, on, f) => { const x = el('button', { className: 'bob-btn' + (on ? ' active' : ''), onclick: f }, el('b', { className: 'num', textContent: big }), small); x.setAttribute('aria-pressed', on); return x; };
   function renderControls() {
     const s = state.set, live = dom.live, id = exam() && state.exam.id; live.textContent = '';
     const row = (key, list) => live.append(el('div', {}, el('span', { className: 'flow-label', textContent: t(key) }), el('div', { className: 'bobs' }, ...list)));
     if (open()) {
-      if (id) row('do.' + id, prac().list.map(v => { const [big, small] = label(id, v); return choice(big, small, s[prac().field] === v, () => change(q => { q[prac().field] = v; })); }));
+      if (id) row('do.' + id, prac().list.map(v => { const [big, small] = label(id, v); return choice(big, small, s[prac().field] === v, () => change(q => { q[prac().field] = v; q.where = 'pan'; })); }));   // another block is weighed first, while it is dry
+      if (id === 'density') live.append(el('div', {}, el('span', { className: 'flow-label', textContent: t('propWhere') }), seg(['pan', 'water'].map(v => [v, t('where.' + v)]), s.where, v => change(q => { q.where = v; }), 'two')));
       if (s.kind === 'ball') live.append(el('div', { className: 'live-row' }, el('span', { className: 'flow-label', textContent: t('speed') }), seg([1, 2, 4].map(v => [v, ltr('×' + v)]), s.speed, v => { s.speed = v; renderControls(); }, 'three')));
     }
     show(dom.hint, open()); dom.hint.textContent = t('hint.' + s.kind); show(dom.real, open()); dom.real.textContent = t('real.' + s.kind);
@@ -116,11 +117,12 @@
     ball: { about: 'r (mm)', read: 'colTime', short: 't (s)', more: ['r² (mm²)', 'v (cm/s)'], work: q => [q.x.toFixed(2), q.y.toFixed(2)] },
     tube: { about: 'r (mm)', read: 'colHeight', short: 'h (cm)', more: ['1/r (1/mm)'], work: q => [q.x.toFixed(2)] },
     gas: { about: 'V (mL)', read: 'colPressure', short: 'P (kPa)', more: ['1/V (1/mL)'], work: q => [q.x.toFixed(4)] },
-    warm: { about: 't (°C)', read: 'colLong', short: 'L (cm)', more: [], work: () => [] }
+    warm: { about: 't (°C)', read: 'colLong', short: 'L (cm)', more: [], work: () => [] },
+    density: { about: 'colBlock', read: 'colMass', short: 'm (g)', second: 'colLevel', more: ['V₁ (mL)', 'V (cm³)'], work: (q, o) => [String(o.r[1]), q.x.toFixed(1)] }
   };
   function table(id) {
     const T = TABLE[id], p = P[id];
-    return { read: t(T.read), heads: [T.about, T.short, ...T.more].map(ltr), row: o => [String(T.name ? T.name(o) : o.x), String(o.r[0]), ...T.work(p.point(o, state.exam.h))] };
+    return { read: t(T.read), second: T.second && t(T.second), heads: [T.about === 'colBlock' ? t(T.about) : ltr(T.about), ...[T.short, ...T.more].map(ltr)], row: o => [String(T.name ? T.name(o) : o.x), String(o.r[0]), ...T.work(p.point(o, state.exam.h), o)] };
   }
   const cells = list => { const tr = el('tr'); list.forEach(c => tr.append(el('td', { className: /^[\d.–]/.test(c) ? 'num' : '', textContent: c }))); return tr; };
   function message(text, span) { const td = el('td', { colSpan: span, textContent: text }); td.style.textAlign = 'center'; td.style.color = 'var(--muted)'; return el('tr', {}, td); }
@@ -172,7 +174,7 @@
     const h = given || P[id].make(Math.random);
     state.exam = { id, run: Math.random(), h, step: 0, maxStep: 0, pred: null, checked: null, helped: false, passed: false, finished: false, rows: [], line: null, answers: {}, result: null };
     state.set = P[id].setup(h);
-    [dom.in0, dom.inCheck, dom.inGuess].forEach(e => { e.value = ''; });
+    [dom.in0, dom.in1, dom.inCheck, dom.inGuess].forEach(e => { e.value = ''; });
     document.querySelectorAll('input[name=pred]').forEach(r => { r.checked = false; });
   }
   const enough = () => !E.missing(state.exam.id, state.exam.rows);
@@ -208,10 +210,12 @@
     const e = state.exam, s = state.set, p = prac(), v = parseFloat(dom.in0.value), x = s[p.field];
     if (!p.list.includes(x)) { toast(t('toastChoose')); return; }
     if (s.kind === 'ball' && (s.on || !s.watch)) { toast(t('toastWatch')); return; }
-    if (!(v > 0)) { toast(t('toastNeed')); return; }
+    const two = !!TABLE[e.id].second, w = parseFloat(dom.in1.value);
+    if (!(v > 0) || (two && !(w > 0))) { toast(t('toastNeed')); return; }
+    if (two && w <= e.h.start) { toast(t('toastLevel', vars())); return; }   // the rise instead of the level
     if (e.rows.some(o => o.x === x)) { toast(t('toastSame')); return; }
-    e.rows.push({ x, r: [v], truth: s.kind === 'ball' ? s.watch : E.reading(s), due: s.kind === 'ball' ? E.reading(s) : null });
-    e.line = null; e.result = null; setLimit(); dom.in0.value = ''; if (s.kind === 'ball') again();
+    e.rows.push({ x, r: two ? [v, w] : [v], truth: s.kind === 'ball' ? s.watch : E.reading(s), due: s.kind === 'ball' ? E.reading(s) : null });
+    e.line = null; e.result = null; setLimit(); dom.in0.value = dom.in1.value = ''; if (s.kind === 'ball') again();
     everything(); toast(t('toastRow', { n: e.rows.length }));
   }
   function undo() { const e = state.exam; e.rows.pop(); e.line = null; e.result = null; setLimit(); everything(); }
@@ -298,7 +302,7 @@
   }
   function lineOf(L) { const m = L.length > 1 ? (L[1].y - L[0].y) / (L[1].x - L[0].x) : 0; return { m, c: L[0].y - m * L[0].x, x: L[0].x }; }
   function renderLineInfo() {
-    const L = state.exam.line, [p, q] = { spring: [1, 2], float: [1, 2], ball: [2, 2], tube: [2, 2], gas: [4, 0], warm: [0, 1] }[state.exam.id], pair = w => ltr('(' + minus(w.x.toFixed(p)) + ',\u00a0' + w.y.toFixed(q) + ')');
+    const L = state.exam.line, [p, q] = { spring: [1, 2], float: [1, 2], ball: [2, 2], tube: [2, 2], gas: [4, 0], warm: [0, 1], density: [1, 1] }[state.exam.id], pair = w => ltr('(' + minus(w.x.toFixed(p)) + ',\u00a0' + w.y.toFixed(q) + ')');
     dom.lineInfo.textContent = L ? t('linePoints', { a: pair(L[0]), b: pair(L[1]) }) : '';
   }
 
@@ -326,7 +330,7 @@
     document.querySelectorAll('#predQ input, #inGuess, #btnLock').forEach(x => { x.disabled = !!e.pred; });
 
     // 2 Configure
-    dom.schematic.innerHTML = { spring: D.ruled, float: D.newtons, ball: D.gauge, tube: D.meniscus, gas: D.dial, warm: D.thermo }[e.id](E.setupValue(e.id, e.h));
+    dom.schematic.innerHTML = { spring: D.ruled, float: D.newtons, ball: D.gauge, tube: D.meniscus, gas: D.dial, warm: D.thermo, density: D.cylinder }[e.id](E.setupValue(e.id, e.h));
     dom.cfgText.textContent = t('cfg.' + e.id); dom.btnAuto.textContent = t('btnReadIt');
     dom.labCheck.textContent = t('lbl.' + e.id); dom.inCheck.disabled = e.passed;
     renderCheck();
@@ -334,7 +338,7 @@
     // 3 Measure
     dom.measText.textContent = t('meas.' + e.id, vars());
     fillTable(dom.examHead, dom.examBody, T.heads, e.rows.map(T.row));
-    dom.lab0.textContent = T.read;
+    dom.lab0.textContent = T.read; dom.lab1.textContent = T.second || ''; show(dom.box1, !!T.second); dom.entry.classList.toggle('one', !T.second);
     dom.btnUndo.disabled = !e.rows.length;
     const left = p.need - e.rows.length, no = E.missing(e.id, e.rows), ok = left <= 0 && !no;
     dom.needNote.textContent = ok ? t('needDone') : left > 0 ? t('needMore', { n: left }) : t(no);
@@ -356,7 +360,7 @@
   }
 
   // ---------- marking ----------
-  const vars = () => { const h = state.exam.h; return { v: ltr((h.ask || 0) + (state.exam.id === 'warm' ? ' °C' : ' mL')), z: ltr((h.zero || h.weight || 0) + (h.zero ? ' cm' : ' N')), c: K.stokes({ ball: 'steel', thick: 'glycerine' }).toFixed(2) }; };
+  const vars = () => { const h = state.exam.h; return { v: ltr((h.ask || 0) + (state.exam.id === 'warm' ? ' °C' : ' mL')), z: ltr((h.zero || h.weight || h.start || 0) + (h.zero ? ' cm' : h.start ? ' mL' : ' N')), m: h.metal ? t('b.' + h.metal) : '', c: K.stokes({ ball: 'steel', thick: 'glycerine' }).toFixed(2) }; };
   function submit() {
     const e = state.exam, list = prac().answers(e.h);
     if (list.some(a => !(parseFloat(e.answers[a.id]) > 0))) { toast(t('toastAnswers')); return; }
@@ -365,17 +369,17 @@
   }
   const withUnit = (x, a) => tie(x.toFixed(a.digits) + (a.unit ? ' ' + a.unit : ''));
   function analyse() {
-    const e = state.exam, p = prac(), N = [], line = lineOf(e.line), best = E.bestLine(e.id, points()), unit = { spring: 'cm', float: 'N', ball: 's', tube: 'cm', gas: 'kPa', warm: 'cm' }[e.id], val = x => ltr(x.toFixed(e.id === 'gas' ? 0 : 2) + ' ' + unit);
+    const e = state.exam, p = prac(), N = [], line = lineOf(e.line), best = E.bestLine(e.id, points()), unit = { spring: 'cm', float: 'N', ball: 's', tube: 'cm', gas: 'kPa', warm: 'cm', density: ['g', 'mL'] }[e.id], each = (v, n) => (Array.isArray(v) ? v[n] : v), val = (x, n) => ltr(x.toFixed(e.id === 'gas' ? 0 : e.id === 'density' ? 1 : 2) + ' ' + each(unit, n));
     const rowsOf = f => e.rows.map((o, i) => [i + 1, o]).filter(([, o]) => f(o));
     const rows = p.answers(e.h).map(a => ({ a, got: e.result[a.id], err: (e.result[a.id] / a.value - 1) * 100 }));
     rowsOf(o => o.due && Math.abs(o.truth - o.due) > Math.max(0.35, 0.05 * o.due)).forEach(([i, o]) => N.push(t('fbBall', { r: i, a: val(o.truth), b: val(o.due) })));   // was the watch started and stopped at the marks?
-    rowsOf(o => Math.abs(o.r[0] - o.truth) > p.read).forEach(([i, o]) => N.push(t('fbWrote', { r: i, a: val(o.truth), b: String(o.r[0]) })));
+    rowsOf(() => true).forEach(([i, o]) => o.r.forEach((v, n) => { const is = each(o.truth, n); if (Math.abs(v - is) > each(p.read, n)) N.push(t('fbWrote', { r: i, a: val(is, n), b: String(v) })); }));
     rows.forEach(({ a, got }) => {
       const own = a.from(line, e.h), top = a.from(best, e.h), q = t('ans.' + a.id, vars());
       if (own > 0 && top > 0) N.push(t('fbLine', { q, a: ltr(withUnit(own, a)), b: ltr(withUnit(top, a)) }));
       if (own > 0 && Math.abs(got / own - 1) > 0.03) N.push(t('fbMath', { q, m: ltr(withUnit(own, a)) }));
     });
-    N.push(t('fact.' + e.id)); N.push(t(e.pred.pick === p.right ? 'fbPredYes' : 'fbPredNo', { a: '“' + t('q.' + e.id + '.' + p.right) + '”' }));
+    N.push(t('fact.' + e.id, vars())); N.push(t(e.pred.pick === p.right ? 'fbPredYes' : 'fbPredNo', { a: '“' + t('q.' + e.id + '.' + p.right) + '”' }));
     const guess = p.guess(e.h), said = x => ltr((x + ' ' + p.unit).trim());
     N.push(Math.abs(e.pred.guess / guess - 1) <= 0.02 ? t('fbPredYes', { a: said(sig(guess, 3)) }) : t('fbGuess', { a: said(sig(e.pred.guess, 4)), b: said(sig(guess, 3)) }));
     if (e.helped) N.push(t('fbHelped'));
@@ -439,7 +443,8 @@
     dom.stepper.addEventListener('click', e => { const b = e.target.closest('.step'); if (b && !b.disabled) goStep(Number(b.dataset.step)); });
     dom.btnLock.addEventListener('click', lock); dom.btnCheck.addEventListener('click', checkSetup); dom.btnAuto.addEventListener('click', helpSetup);
     dom.btnLog.addEventListener('click', logRow);
-    dom.in0.addEventListener('keydown', e => { if (e.key === 'Enter') logRow(); });
+    dom.in0.addEventListener('keydown', e => { if (e.key !== 'Enter') return; if (TABLE[state.exam.id].second && !dom.in1.value) dom.in1.focus(); else logRow(); });
+    dom.in1.addEventListener('keydown', e => { if (e.key === 'Enter') logRow(); });
     dom.inCheck.addEventListener('keydown', e => { if (e.key === 'Enter') checkSetup(); });
     dom.btnUndo.addEventListener('click', undo); dom.btnToPlot.addEventListener('click', toPlot);
     dom.btnToCalc.addEventListener('click', () => goStep(4)); dom.btnSubmit.addEventListener('click', submit);

@@ -1,16 +1,17 @@
-/* The six practicals: hidden values, set-ups, checks and answers. No page code and no text: messages are returned as keys of strings.json. */
+/* The seven practicals: hidden values, set-ups, checks and answers. No page code and no text: messages are returned as keys of strings.json. */
 (function (root) {
   const K = root.FluidKernel || require('./kernel.js');
   const between = (rnd, a, b, d) => Number((a + rnd() * (b - a)).toFixed(d));
+  const half = (rnd, a, b) => Math.round(between(rnd, a, b, 2) * 2) / 2;   // to the nearest half
   const pick = (rnd, list) => list[Math.floor(rnd() * list.length)];
-  const MASSES = [50, 100, 150, 200, 250, 300], DIPS = [0.25, 0.5, 0.75, 1, 1.6], BORES = [0.2, 0.25, 0.3, 0.4, 0.5], RADII = [1, 1.25, 1.5, 1.75, 2], VOLUMES = [20, 25, 30, 40, 50], BATHS = [5, 20, 35, 50, 65, 80], SIZES = [10, 15, 20, 30];
+  const MASSES = [50, 100, 150, 200, 250, 300], DIPS = [0.25, 0.5, 0.75, 1, 1.6], BORES = [0.2, 0.25, 0.3, 0.4, 0.5], RADII = [1, 1.25, 1.5, 1.75, 2], VOLUMES = [20, 25, 30, 40, 50], BATHS = [5, 20, 35, 50, 65, 80], SIZES = [10, 15, 20, 30], PIECES = [1, 2, 3, 4, 5];
 
   /* What is on the bench. kind: spring, float, ball, tube, gas, warm or density; the other names are explained in kernel.js.
-     paint: the block is painted gold, whatever it is made of.
+     paint: the block is painted, whatever it is made of: true for gold, or the name of a colour in draw.js.
      time: seconds since the ball was let go. watch: seconds on the stopwatch. on: the stopwatch runs. phase: ready, running, stopped */
   const bench = over => Object.assign({ kind: 'spring', spring: 'medium', way: 'one', mass: 100, zero: 10, block: 'aluminium', volume: 100, liquid: 'water', dip: 0, thick: 'glycerine', ball: 'steel', r: 1.5, wet: 'water', bore: 0.3, gasV: 50, t: 20, air: 12, bath: 20, metal: 'iron', size: 20, where: 'pan', paint: false, time: 0, watch: 0, on: false, phase: 'ready', speed: 1 }, over);
-  // What the scale on the bench shows
-  const reading = s => ({ spring: K.pointer, float: K.balance, ball: K.between, tube: K.climb, gas: K.pressure, warm: K.airLength }[s.kind](s));
+  // What the scale on the bench shows; for a block two values: the grams on the balance and the water level with the block in it
+  const reading = s => ({ spring: K.pointer, float: K.balance, ball: K.between, tube: K.climb, gas: K.pressure, warm: K.airLength, density: q => [K.mass(q), K.level({ ...q, where: 'water' })] }[s.kind](s));
 
   /* field: what the student changes from row to row, and list: the values. need: readings asked for. tol: percent errors for "good" and "fair".
      point(row, h): its place on the graph. Every line here goes through zero, except where line is 'axis':
@@ -59,6 +60,14 @@
       setup: h => bench({ kind: 'warm', air: h.air, bath: 20 }),
       point: o => ({ x: o.x, y: o.r[0] }), range: () => ({ x0: -300, x: 100, y0: 0, y: 20, xl: 't (°C)', yl: 'L (cm)' }),
       answers: h => [{ id: 'zero', value: -K.ZERO, unit: '°C', digits: 0, from: L => L.c / L.m }, { id: 'long', value: K.airLength({ air: h.air, bath: h.ask }), unit: 'cm', digits: 1, from: (L, h) => L.c + L.m * h.ask }], guess: () => 80, unit: 'mL'
+    },
+    // Five painted blocks of one metal. Their volumes are not told: the water has to show them.
+    density: {
+      kind: 'density', field: 'piece', list: PIECES, need: 5, right: 1, cfg: 'cylinder', tol: [5, 10], read: [0.6, 1.2],
+      make: rnd => ({ metal: pick(rnd, ['lead', 'copper', 'brass', 'iron', 'aluminium']), start: half(rnd, 41, 54), sizes: [[9, 12], [14, 17], [19, 22], [24, 26], [28, 31]].map(([a, b]) => half(rnd, a, b)) }),
+      setup: h => bench({ kind: 'density', metal: h.metal, start: h.start, sizes: h.sizes, piece: 1, paint: 'blue' }),
+      point: (o, h) => ({ x: o.r[1] - h.start, y: o.r[0] }), range: rows => ({ x0: 0, x: 35, y0: 0, y: round(rows.map(o => o.r[0]), [100, 200, 300, 400]), xl: 'V (cm³)', yl: 'm (g)' }),
+      answers: h => [{ id: 'dens', value: K.METALS[h.metal], unit: 'g/cm³', digits: 2, from: L => L.m }], guess: () => 2.7, unit: 'g/cm³'
     }
   };
   function round(list, steps) { const top = Math.max(0, ...list); return steps.find(v => v >= top) || 10 * Math.ceil(top / 10); }
@@ -67,11 +76,11 @@
   // Can the graph be drawn? Null when it can, otherwise the key of what is missing.
   const LEAST = 3, missing = (id, rows) => (rows.length < LEAST ? 'toastMore' : null);
   // Is the set-up right? Null when it is, otherwise the key of what to fix. `read` is the value the student typed.
-  const setupValue = (id, h) => ({ spring: h.zero, float: h.weight, ball: h.size, tube: h.show, gas: h.fill / 50, warm: h.show }[id]);
-  const NEAR = { spring: 0.06, float: 0.05, ball: 0.015, tube: 0.06, gas: 2.5, warm: 0.6 }, FIX = { spring: 'chkRuler', float: 'chkBalance', ball: 'chkGauge', tube: 'chkMeniscus', gas: 'chkDial', warm: 'chkThermo' };
+  const setupValue = (id, h) => ({ spring: h.zero, float: h.weight, ball: h.size, tube: h.show, gas: h.fill / 50, warm: h.show, density: h.start }[id]);
+  const NEAR = { spring: 0.06, float: 0.05, ball: 0.015, tube: 0.06, gas: 2.5, warm: 0.6, density: 0.6 }, FIX = { spring: 'chkRuler', float: 'chkBalance', ball: 'chkGauge', tube: 'chkMeniscus', gas: 'chkDial', warm: 'chkThermo', density: 'chkCylinder' };
   const check = (id, h, read) => (!(read >= 0) ? 'chkEmpty' : Math.abs(read - setupValue(id, h)) <= NEAR[id] + 1e-9 ? null : FIX[id]);
 
-  const api = { PRACTICALS, MASSES, DIPS, BORES, RADII, VOLUMES, BATHS, SIZES, LEAST, bench, reading, bestLine, missing, setupValue, check };
+  const api = { PRACTICALS, MASSES, DIPS, BORES, RADII, VOLUMES, BATHS, SIZES, PIECES, LEAST, bench, reading, bestLine, missing, setupValue, check };
   root.FluidPracticals = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -23,7 +23,7 @@
 
 - The calcium and magnesium salts of a detergent dissolve in water, those of soap do not ([RSC](https://edu.rsc.org/download?ac=508612)).
 - The detergent stands for the common soapless kind. A few detergents do weaken in very hard water, which is why the foam gets a little lower here too.
-- The hidden hardness may be off by 10 mg/L. No hidden water has 95 to 105 mg/L, because there 100 ÷ hardness and hardness ÷ 100 are too close to tell apart, and none has the hardness of a known water.
+- The hidden hardness may be off by 7 mg/L: readings that the notes accept lead at most 6 away. A student who uses plain proportion, and so forgets the soap for distilled water, lands within 7 only above about 230 mg/L. The feedback names the mistake there too. No hidden water has 95 to 105 mg/L, because there 100 ÷ hardness and hardness ÷ 100 are too close to tell apart, and none has the hardness of a known water.
 - The share of temporary hardness may be off by 2.5 points.
 - Both burette benches use 50 mL of water, so that volumes of soap can be compared straight away.
 - Hidden ranges are chosen so that the mistakes named in `slips` never give a right answer. `test/practicals.test.js` checks this.

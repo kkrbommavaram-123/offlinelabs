@@ -44,7 +44,7 @@
       ask: h => [['which', ['pair', 'sodium', 'minus'], 'pair'], ...XY.map(u => [u, ['hard', 'soft'], h[u]]), ['soda', ['falls', 'gas', 'stays'], 'falls'], ['bits', ['made', 'undone', 'chalk'], 'made']],
       own: () => ({}),
       proof(q, h, rows) {
-        if (q === 'bits') return null; const need = { which: ['calciumChloride', 'magnesiumSulfate', 'sodiumChloride', 'sodiumSulfate'], soda: ['calciumChloride'] }[q] || [q], test = q === 'soda' ? 'soda' : 'soap', open = need.find(salt => !has(rows, { salt, test }));
+        if (q === 'bits' || (q === 'soda' && has(rows, { salt: 'calciumNitrate', test: 'soda' }))) return null; const need = { which: ['calciumChloride', 'magnesiumSulfate', 'sodiumChloride', 'sodiumSulfate'], soda: ['calciumChloride'] }[q] || [q], test = q === 'soda' ? 'soda' : 'soap', open = need.find(salt => !has(rows, { salt, test }));
         return open ? { k: 'help.salt', salt: open, test } : null;
       },
       slips: () => []
@@ -52,12 +52,14 @@
     measure: {
       kind: 'soap', right: 0, cfg: 1, need: 5, graph: true, know: ['blank'], fields: [['water', [...KNOWN, 'X']]], make: rnd => ({ x: pick(rnd, XS), blank: between(rnd, 1, 1.8, 0.1), k: between(rnd, 0.036, 0.046, 0.002) }),
       bench: (h, w) => ({ kind: 'soap', hard: w.water === 'X' ? h.x : w.water, blank: h.blank, k: h.k }),
-      ask: h => [['x', 'mg/L', h.x, 0, 10], ['name', K.LEVELS, K.level(h.x)], ['mol', 'mmol/L', h.x / K.MOLAR, 2, 0.1], ['blank', ['lather', 'dirty', 'leak'], 'lather']],
+      ask: h => [['x', 'mg/L', h.x, 0, 7], ['name', K.LEVELS, K.level(h.x)], ['mol', 'mmol/L', h.x / K.MOLAR, 2, 0.1], ['blank', ['lather', 'dirty', 'leak'], 'lather']],
       own(h, rows) { const x = cross(line(rows), last(rows, { water: 'X' })); return { x, mol: x / K.MOLAR }; },
       proof(q, h, rows) {
         if (q === 'blank') return null; if (!has(rows, { water: 'X' })) return { k: 'help.x' };
         const open = [KNOWN.filter(v => v <= h.x).pop(), KNOWN.find(v => v > h.x)].find(v => !has(rows, { water: v })); return open == null ? null : { k: 'help.near', hard: open };
       },
+      // Plain proportion forgets the soap that distilled water needs. In very hard water this makes so little difference that the answer is right, but the student is told.
+      watch(h, rows, o) { const v = 300 * last(rows, { water: 'X' }) / last(rows, { water: 300 }); return Math.abs(v - o.x) > 3 ? [['x', v, 'slip.nought', 1]] : []; },
       slips(h, rows, o) { const V = last(rows, { water: 'X' }), z = last(rows, { water: 0 }), k = (last(rows, { water: 300 }) - z) / 300; return [['x', V, 'slip.volume', 0.3], ['x', V / k, 'slip.nought', 6], ['x', o.mol, 'slip.unit', 0.1], ['mol', o.x, 'slip.convert', 10], ['mol', K.MOLAR / o.x, 'slip.over', 0.04], ['mol', o.x / 1000, 'slip.grams', 0.02]]; }
     },
     soften: {
@@ -104,6 +106,7 @@
     const { id, h, answers } = exam, rows = kept(exam.rows), p = PRACTICALS[id], out = new Set(), named = new Set();
     // An answer that was worked out rightly from a wrong hardness is not a second mistake
     const marks = mark(exam).filter(m => m.right || !(id === 'measure' && follows(m.id, answers))), wrong = q => marks.some(m => m.id === q && !m.right);
+    if (p.watch) p.watch(h, rows, p.own(h, rows)).forEach(([q, v, k, tol]) => { if (near(Number(answers[q]), v, tol)) { out.add(k); named.add(q); } });   // told even when the answer is right
     p.slips(h, rows, p.own(h, rows)).forEach(([q, v, k, tol]) => { if (wrong(q) && !named.has(q) && near(Number(answers[q]), v, tol)) { out.add(k); named.add(q); } });
     marks.forEach(m => { if (!m.right && !m.num) out.add(REASON[id][m.id]); if (!m.right && m.num && !m.own && !named.has(m.id)) out.add(HOW[id][m.id]); });
     return [...out];

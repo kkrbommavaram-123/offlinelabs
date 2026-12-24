@@ -33,6 +33,9 @@
 
 ## Choices
 
+- Hydrogen is drawn as a small tube of the gas that burns at its mouth, not as a splint inside the jar: in pure hydrogen a splint goes out.
+- Two gases count as told apart only when the syringe or the balance can show the difference: more than twice the error that a reading may have. So shaking alone does not tell oxygen from hydrogen.
+- When every reading was accepted, a number that follows from them is right, also where it lies outside the usual limit.
 - P, Q and R are always three different gases, one lighter and one heavier than air. Any way that fills the whole jar counts.
 - Teacher test numbers 125, 126 and 127, which were free. With them all of 1 to 127 are taken. For the numbers above 127 see `CLAUDE.md`.
 - The printed sheet shows the drying readings as a table with one line for each mixture, because up to 50 readings do not fit on a page.

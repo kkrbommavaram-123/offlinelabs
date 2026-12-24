@@ -49,8 +49,9 @@
   const NEAR = { mass: 0.0011, syringe: 1.5, cylinder: 3, powder: 0.006 };   // how far a reading may be off
   const inst = b => INST[b.check], reading = b => ({ jar, dry, oxygen })[b.kind](b);
   const near = (i, read, truth) => (LOOKS[i] ? read === truth : Math.abs(read - truth) <= NEAR[i] + 1e-9);
+  const alike = (i, a, b) => (LOOKS[i] ? a === b : Math.abs(a - b) <= 2 * NEAR[i] + 1e-9);   // too close: one written number can be right for both
 
-  const api = { MOLE, SYRINGE, WATER, AIR, GASES, SHELF, WAYS, JAR, MIXES, SHELVES, DRYERS, DRY, ML, POWDER, STRENGTH, OXYGEN, TUBE, INST, LOOKS, NEAR, mass, kept, filled, passes, damp, each, volume, inst, reading, near };
+  const api = { MOLE, SYRINGE, WATER, AIR, GASES, SHELF, WAYS, JAR, MIXES, SHELVES, DRYERS, DRY, ML, POWDER, STRENGTH, OXYGEN, TUBE, INST, LOOKS, NEAR, mass, kept, filled, passes, damp, each, volume, inst, reading, near, alike };
   root.GasesKernel = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

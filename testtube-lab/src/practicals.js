@@ -77,9 +77,9 @@
   // ---------- what a tube shows ----------
   const PLAIN = { greyGreen: 'green', darkGreen: 'green', offWhite: 'white' };   // shades that a student may name simply
   /* Colours that books name differently: silver bromide is cream in Cambridge notes and pale yellow in Indian books, silver iodide yellow or pale yellow,
-     lead iodide yellow or bright yellow. What the student says fits when one of these is true. */
-  const ALSO = { 'solid.paleYellow': ['solid.cream', 'solid.yellow'], 'solid.yellow': ['solid.paleYellow', 'solid.brightYellow'], 'solid.brown': ['solid.redBrown'] };
-  const agrees = (set, say) => set.has(say) || (ALSO[say] || []).some(k => set.has(k));
+     lead iodide yellow or bright yellow. A dark blue or dark green liquid can be called blue or green. What the student says fits when one of these is true. */
+  const ALSO = { 'gone.blue': ['gone.darkBlue'], 'gone.green': ['gone.darkGreen'], 'solid.paleYellow': ['solid.cream', 'solid.yellow'], 'solid.yellow': ['solid.paleYellow', 'solid.brightYellow'], 'solid.brown': ['solid.redBrown'] };
+  const agrees = (set, say) => set.has(say) || (say === 'none' && set.has('none.last')) || (ALSO[say] || []).some(k => set.has(k));
   /* Everything that is true to say about a tube after these acts. `j` is the tube's own clearing point.
      `seen` gives the sign that the student really saw at the mouth, when the gas may have drifted away already. */
   function truths(salt, acts, j, seen) {
@@ -87,12 +87,13 @@
     if (what === 'gas') return truthsGas(id, acts, seen);
     if (what === 'food') return truthsFood(K.FOODS[id], acts, id);
     const t = K.tube(salt, j), start = K.look(t), gas = {}, true_ = new Set(), before = new Set();
-    let last = null, manganate = false, fizz = false;
-    const breathe = out => { Object.keys(out).forEach(g => { gas[g] = 1; }); if (out.CO2 || out.H2) fizz = true; };
-    const settled = () => K.look(t).solids.forEach(s => before.add(s.colour));
+    let last = null, manganate = false, fizz = false, was = '', moved = false;   // moved: the last step changed something that can be seen
+    const breathe = out => { Object.keys(out).forEach(g => { gas[g] = 1; }); if (out.CO2 || out.H2) fizz = moved = true; };
+    const picture = l => [l.liquid, l.haze, ...l.solids.map(s => s.id)].join();
+    const settled = () => { const l = K.look(t); l.solids.forEach(s => before.add(s.colour)); if (picture(l) !== was) moved = true; };
     settled();
     acts.forEach((a, n) => {
-      last = null;
+      last = null; was = picture(K.look(t)); moved = false;
       if (K.BOTTLES[a[0]]) { for (let i = 0; i < a[1]; i++) { breathe(K.add(t, a[0], 1)); settled(); } if (a[0] === 'kmno4') manganate = true; }
       else if (a[0] === 'warm') { breathe(K.warm(t)); settled(); }
       else if (a[0] === 'foil') breathe(K.dropFoil(t));
@@ -109,12 +110,14 @@
     const solids = list => list.forEach(s => true_.add('solid.' + (PLAIN[s.colour] || s.colour)));
     solids(l.solids); if (t.hot) { K.cool(t); solids(K.look(t).solids); }   // the tube cools while the student is looking
     if (l.haze) true_.add('haze');
-    if (!l.solids.length && [...before].length) true_.add('gone.' + l.liquid);
+    if (l.solids.some(s => s.slight)) true_.add('haze');   // so little that the tube only looks cloudy
+    if (!l.solids.length && [...before].length) true_.add('gone.' + (l.liquid === 'paleGreen' ? 'green' : l.liquid));
     if (fizz) true_.add('fizz');
     if (manganate) true_.add(l.liquid === 'purple' ? 'purple.stays' : l.liquid === 'brown' || l.liquid === 'yellowOrange' ? 'liquid.brown' : 'purple.gone');
-    if (l.liquid === 'brown' && !manganate) true_.add('liquid.brown');
+    if (!manganate && l.liquid !== start.liquid) { true_.add('liquid.changed'); if (l.liquid === 'brown' || l.liquid === 'yellowBrown') true_.add('liquid.brown'); }
     const quiet = !before.size && !l.haze && !fizz && l.liquid === start.liquid;
     if (last === 'none' || (quiet && ![...true_].some(k => /^(sign|flame|purple|liquid)/.test(k)))) true_.add('none');
+    else if (!moved && last === null) true_.add('none.last');   // it fizzed with the acid, and then the silver nitrate did nothing: "No change" is a fair note
     return true_;
   }
 
@@ -132,30 +135,35 @@
     if (t.r === 'benedict') return l.solids.length ? new Set(['food.brickRed']) : same('food.staysBlue');
     if (t.r === 'biuret') return l.liquid === 'violet' ? new Set(['food.violet']) : same('food.staysBlue');
     if (t.r === 'dcpip') return bleached ? new Set(['food.colourless']) : same('food.staysBlue');
-    if (t.r === 'ethanol' && t.water) return l.liquid === 'cloudyWhite' ? new Set(['food.cloudyWhite']) : id === 'milk' ? new Set(['none']) : same('food.clear');
+    if (t.r === 'ethanol') return l.liquid === 'cloudyWhite' ? new Set(['food.cloudyWhite']) : id === 'milk' ? new Set(['none']) : same('food.clear');   // also clear before the water goes in
     return new Set(['none']);
   }
 
   /* What a student can pick, in groups. "A white precipitate" and so on. */
   const SAY = {
-    solid: ['solid.white', 'solid.cream', 'solid.yellow', 'solid.brightYellow', 'solid.paleYellow', 'solid.green', 'solid.lightBlue', 'solid.redBrown', 'solid.brown', 'solid.black', 'solid.darkGrey', 'haze', 'gone.colourless', 'gone.darkBlue', 'gone.darkGreen'],
-    liquid: ['purple.gone', 'purple.stays', 'liquid.brown'],
+    solid: ['solid.white', 'solid.cream', 'solid.yellow', 'solid.brightYellow', 'solid.paleYellow', 'solid.green', 'solid.lightBlue', 'solid.redBrown', 'solid.brown', 'solid.black', 'solid.darkGrey', 'haze', 'gone.colourless', 'gone.blue', 'gone.darkBlue', 'gone.green', 'gone.darkGreen', 'gone.violet', 'gone.yellowBrown'],
+    liquid: ['purple.gone', 'purple.stays', 'liquid.brown', 'liquid.changed'],
     gas: ['fizz', 'sign.limewater.milky', 'sign.redLitmus.blue', 'sign.redLitmus.bleached', 'sign.blueLitmus.red', 'sign.blueLitmus.faintRed', 'sign.blueLitmus.redThenBleached', 'sign.manganatePaper.colourless', 'sign.litSplint.pop', 'sign.litSplint.out', 'sign.litSplint.brighter', 'sign.glowingSplint.relights', 'sign.ammoniaRod.whiteSmoke'],
     flame: ['flame.none', 'flame.yellow', 'flame.lilac', 'flame.red', 'flame.orangeRed', 'flame.lightGreen', 'flame.blueGreen'],
     food: ['food.blueBlack', 'food.orangeBrown', 'food.brickRed', 'food.violet', 'food.staysBlue', 'food.colourless', 'food.cloudyWhite', 'food.clear']
   };
   const ALL = ['none'].concat(Object.values(SAY).flat());
-  // The most telling true thing, to show beside a wrong observation. What was done last comes first.
+  // The most telling true thing, to show beside a wrong observation. What was done last comes first: after a step that did nothing, that is "No change", unless a solid or a colour is there to see.
   function best(set, acts) {
     const last = acts && acts.length ? acts[acts.length - 1][0] : '', find = r => ALL.slice().reverse().find(k => k !== 'none' && r.test(k) && set.has(k));
-    const first = last === 'hold' ? /^sign/ : last === 'flame' ? /^flame/ : /^h/.test(last) ? /^fizz/ : /^(solid|haze|gone)/;
-    return find(/^food/) || find(first) || find(/^(solid|haze|gone|purple|liquid)/) || find(/^(fizz|sign)/) || find(/^flame/) || 'none';
+    const first = last === 'hold' ? /^sign/ : last === 'flame' ? /^flame/ : /^h/.test(last) ? /^fizz/ : /^(solid|gone)/;
+    if (set.has('none.last') && !find(/^(solid|haze|purple|liquid\.brown)/)) return 'none';
+    return find(/^food/) || find(first) || find(/^(solid|gone|purple|liquid\.brown)/) || find(/^haze/) || find(/^(fizz|sign)/) || find(/^flame/) || (set.has('none') ? 'none' : find(/^liquid/)) || 'none';
   }
 
   // ---------- marking ----------
-  // Which salts still fit everything the student saw correctly.
+  /* Which salts still fit everything the student saw correctly. "The liquid changes colour" is true but says too little to rule anything out.
+     Dissolved chromium(III) is violet or green, and that is no proof of the negative ion beside it. */
+  const vague = { 'gone.green': 'gone.violet', 'gone.violet': 'gone.green' };
+  const allows = (s, set, say, still) => (say === 'none' && still ? set.has('none') : say === 'liquid.changed' || agrees(set, say) || (s.startsWith('Cr-') && set.has(vague[say])));
   function fitting(id, salt, rows, j) {
-    return PRACTICALS[id].rivals(salt).filter(s => s === salt || rows.every(r => !r.ok || r.faded || agrees(truths(s, r.acts, j), r.say)));
+    const still = rows.map(r => r.say === 'none' && truths(salt, r.acts, j).has('none'));   // nothing at all happened, so a rival may not have fizzed before
+    return PRACTICALS[id].rivals(salt).filter(s => s === salt || rows.every((r, i) => !r.ok || r.faded || allows(s, truths(s, r.acts, j), r.say, still[i])));
   }
   const half = { c: s => s.split('-')[0], a: s => s.split('-')[1], g: s => s.split('-')[1] };
   // Tests to suggest: the one that parts the true ion from the one the student chose, and rules out the most others.
@@ -164,7 +172,7 @@
     acid: [['hno3', 6], ['hold', 'limewater']], silver: [['hno3', 6], ['agno3', 5]], barium: [['hno3', 6], ['bano3', 5]], sulfite: [['hcl', 6], ['warm'], ['hold', 'manganatePaper']], nitrate: [['naoh', 25], ['foil'], ['warm'], ['hold', 'redLitmus']]
   };
   Object.keys(K.PROBES).forEach(p => { HELP[p] = [['start'], ['hold', p]]; });
-  const sign = (s, acts) => [...truths(s, acts, 0.5)].sort().join();
+  const sign = (s, acts) => [...truths(s, acts, 0.5)].filter(k => k !== 'liquid.changed' && k !== 'none.last').sort().join();
   // A solid that did not dissolve has to go into acid before a test for its positive ion.
   const solidFirst = (part, salt, h) => part === 'c' && h !== 'flame' && K.INSOLUBLE.includes(salt);
   function split(id, part, salt, left, got) {
@@ -205,7 +213,7 @@
       if (has('foil') && has('warm') && first('hno3', 'foil')) out.add('slip.nitric');
       if (id === 'salt' && has('foil') && has('warm') && c === 'NH4') out.add('slip.ammonium');
       if (id === 'salt' && has('kmno4') && (c === 'Fe2' || a === 'I')) out.add('slip.manganate');
-      if (r.say === 'none' && r.acts.some(x => x[0] === 'naoh' && x[1] >= 8) && ['Al', 'Zn', 'Pb', 'Cr'].includes(c)) out.add('slip.fast');
+      if (r.say === 'none' && !r.ok && r.acts.some(x => x[0] === 'naoh' && x[1] >= 8) && ['Al', 'Zn', 'Pb', 'Cr'].includes(c)) out.add('slip.fast');
       if (r.acts.some(x => x[0] === 'flame' && x[1])) out.add('slip.wire');
     });
     return [...out];
@@ -240,6 +248,8 @@
     });
     return { marks, notes };
   }
+  // The headline: praise only when the answers are right and proved and every line in the notes is true.
+  const grade = (exam, marks) => (!marks.every(m => m.right) ? 'not' : !marks.every(m => m.proved) ? 'some' : exam.rows.every(r => r.ok) ? 'all' : 'notes');
 
   // Ionic equations for the end of a practical. The same in every language.
   const EQUATION = {
@@ -252,7 +262,7 @@
     NH3: 'NH₄Cl + NaOH → NH₃ + NaCl + H₂O', CO2: 'CaCO₃ + 2HCl → CO₂ + CaCl₂ + H₂O', H2: 'Zn + 2HCl → H₂ + ZnCl₂', O2: '2H₂O₂ → O₂ + 2H₂O', SO2: 'Na₂SO₃ + 2HCl → SO₂ + 2NaCl + H₂O', Cl2: 'Cl₂ + H₂O ⇌ HCl + HClO', HCl: 'HCl + NH₃ → NH₄Cl'
   };
 
-  const api = { settle, COLOURED, MATCH, GAS_EQUATION, POSITIVE, NEGATIVE, PRACTICALS, LETTERS, KIT, COLOURS, missing, truths, agrees, SAY, ALL, best, fitting, split, solidFirst, slips, mark, HELP, EQUATION, half };
+  const api = { settle, COLOURED, MATCH, GAS_EQUATION, POSITIVE, NEGATIVE, PRACTICALS, LETTERS, KIT, COLOURS, missing, truths, agrees, SAY, ALL, best, fitting, split, solidFirst, slips, mark, grade, HELP, EQUATION, half };
   root.TubePracticals = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

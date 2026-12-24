@@ -5,7 +5,7 @@ const K = require('../src/kernel.js');
 const E = require('../src/practicals.js');
 function seeded(a) { return () => { a = (a * 16807) % 2147483647; return a / 2147483647; }; }
 // A row as the lab writes it: `say` is what the student picked; by default, the most telling true thing.
-const row = (exam, u, acts, say) => { const { salt, j } = exam.h[u], set = E.truths(salt, acts, j), truth = E.best(set, acts), s = say || truth; return { u, acts, say: s, ok: set.has(s), truth }; };
+const row = (exam, u, acts, say) => { const { salt, j } = exam.h[u], set = E.truths(salt, acts, j), truth = E.best(set, acts), s = say || truth; return { u, acts, say: s, ok: E.agrees(set, s), truth }; };
 const begin = (id, salts) => { const h = {}; salts.forEach((salt, i) => { h[E.LETTERS[i]] = { salt, j: 0.5 }; }); return { id, h, rows: [], answers: {} }; };
 const C = { alkali: [['naoh', 4]], plenty: [['naoh', 24]], nh3: [['ammonia', 24]], ki: [['ki', 5]], warm: [['naoh', 6], ['warm'], ['hold', 'redLitmus']], flame: [['flame', false]] };
 const FOOD = { starch: [['iodine', 4]], sugar: [['benedict', 5], ['warm']], protein: [['biuret', 5]], fat: [['ethanol', 6], ['shake'], ['water', 5]], vitaminC: [['dcpip', 3]] };
@@ -33,10 +33,10 @@ test('what a tube shows, in the words a student can pick', () => {
   says('Pb-NO3', [['hcl', 5], ['warm']], 'gone.colourless'); says('Pb-NO3', [['hcl', 5], ['warm']], 'solid.white');   // hot, and then cold again
   // everything true can be picked, and every pick can be true
   const met = new Set();
-  for (const s of K.SALTS) for (const acts of [...Object.values(C), ...Object.values(A), [['kmno4', 3]], [['naoh', 6], ['warm']], [['naoh', 14], ['foil'], ['warm']], [['naoh', 6], ['foil'], ['hold', 'litSplint']], [['agno3', 5]], [['hcl', 6], ['hold', 'blueLitmus']], [['hcl', 6], ['warm'], ['hold', 'blueLitmus']], [['hcl', 6], ['warm'], ['hold', 'ammoniaRod']], [['hcl', 6], ['hold', 'litSplint']], [['agno3', 20], ['naoh', 6]]]) E.truths(s, acts, 0.5).forEach(k => met.add(k));
+  for (const s of K.SALTS) for (const acts of [...Object.values(C), ...Object.values(A), [['kmno4', 3]], [['naoh', 6], ['warm']], [['naoh', 14], ['foil'], ['warm']], [['naoh', 6], ['foil'], ['hold', 'litSplint']], [['agno3', 5]], [['hcl', 6], ['hold', 'blueLitmus']], [['hcl', 6], ['warm'], ['hold', 'blueLitmus']], [['hcl', 6], ['warm'], ['hold', 'ammoniaRod']], [['hcl', 6], ['hold', 'litSplint']], [['agno3', 20], ['naoh', 6]], [['naoh', 6], ['hcl', 12]]]) E.truths(s, acts, 0.5).forEach(k => met.add(k));
   for (const g of K.GASES) for (const p in K.PROBES) E.truths('gas-' + g, [['start'], ['hold', p]], 0.5).forEach(k => met.add(k));
   for (const x of Object.keys(K.FOODS)) for (const acts of Object.values(FOOD)) E.truths('food-' + x, acts, 0.5).forEach(k => met.add(k));
-  const odd = [...met].filter(k => !E.ALL.includes(k) && !/^gone\./.test(k) ); assert.deepStrictEqual(odd, []);
+  const odd = [...met].filter(k => !E.ALL.includes(k) && !/^(none\.last|gone\.(brown|purple|yellowOrange))$/.test(k)); assert.deepStrictEqual(odd, []);
   assert.deepStrictEqual(E.ALL.filter(k => !met.has(k)), []);
 });
 
@@ -157,7 +157,7 @@ test('foods: slips give no proof, and are explained', () => {
   const slip = (f, acts, say) => { const x = begin('food', ['food-' + f]); x.answers.Astarch = true; x.rows = [row(x, 'A', acts, say)]; const m = E.mark(x); return [x.rows[0].say, m.marks[0].sheet.filter(q => q.proved).map(q => q.test).join(), ...m.notes]; };
   assert.deepStrictEqual(slip('glucose', [['benedict', 5]]), ['food.staysBlue', '', 'slip.benedict']);
   assert.deepStrictEqual(slip('sucrose', FOOD.sugar), ['food.staysBlue', 'sugar']);
-  assert.deepStrictEqual(slip('oil', [['ethanol', 5], ['water', 5]]), ['food.clear', '', 'slip.ethanol']); assert.deepStrictEqual(slip('oil', [['ethanol', 5], ['shake']]), ['none', '', 'slip.ethanol']);
+  assert.deepStrictEqual(slip('oil', [['ethanol', 5], ['water', 5]]), ['food.clear', '', 'slip.ethanol']); assert.deepStrictEqual(slip('oil', [['ethanol', 5], ['shake']]), ['food.clear', '', 'slip.ethanol']);
   assert.deepStrictEqual(slip('potato', [['dcpip', 9]], 'food.staysBlue'), ['food.staysBlue', '', 'slip.dcpip']); assert.deepStrictEqual(slip('potato', [['dcpip', 9]]), ['food.colourless', 'vitaminC']);
   assert.deepStrictEqual(slip('peanuts', FOOD.starch, 'food.orangeBrown'), ['food.orangeBrown', '', 'slip.peanuts']);
   const nut = begin('food', ['food-peanuts']); nut.rows = [row(nut, 'A', FOOD.starch)]; assert.deepStrictEqual(E.mark(nut).notes, ['slip.peanuts']);
@@ -179,4 +179,61 @@ test('a colour that another school book uses is not marked wrong, but proves les
   for (const [salt, acts, say] of [['Na-Cl', silver, 'solid.paleYellow'], ['Na-Br', silver, 'solid.yellow'], ['Na-I', silver, 'solid.cream'], ['Fe2-Cl', [['naoh', 5]], 'solid.brown']]) assert.ok(!E.agrees(after(salt, acts), say), salt + ' ' + say);
   const row = say => ({ u: 'A', acts: silver, say, ok: true }), fits = say => E.fitting('negative', 'Na-Br', [row(say)], 0.5);
   assert.deepStrictEqual(fits('solid.cream'), ['Na-Br']); assert.deepStrictEqual(fits('solid.paleYellow').sort(), ['Na-Br', 'Na-I']);
+});
+
+// ---------- the notes count, not only the answers ----------
+const FULL = { positive: [C.alkali, C.plenty, C.nh3, C.ki, C.warm], negative: Object.values(A), salt: [...Object.values(C), ...Object.values(A)], flame: [C.flame], gas: Object.keys(K.PROBES).map(p => [['start'], ['hold', p]]), food: Object.values(FOOD) };
+function answered(id, seed) {   // a careful student: every test on every sample, every note true, every answer right
+  const x = { id, h: E.PRACTICALS[id].make(seeded(seed)), rows: [], answers: {} };
+  Object.keys(x.h).forEach(u => {
+    const h = x.h[u], [c, a] = h.salt.split('-'), wet = id === 'salt' && K.INSOLUBLE.includes(h.salt) ? [['hno3', 8]] : []; h.j = seeded(seed + 1)();
+    FULL[id].forEach(q => x.rows.push(row(x, u, (q[0][0] === 'flame' ? [] : wet).concat(q)))); if (wet.length) Object.values(A).forEach(q => x.rows.push(row(x, u, q)));
+    if (id === 'food') K.FOOD_TESTS.forEach((n, i) => { if (K.FOODS[a][i]) x.answers[u + n] = true; }); else E.PRACTICALS[id].ask.forEach(k => { x.answers[u + k] = k === 'c' ? c : a; });
+  });
+  return x;
+}
+const headline = x => E.grade(x, E.mark(x).marks);
+
+test('one false note among right and proved answers is never praised', () => {
+  for (const id of Object.keys(E.PRACTICALS)) for (let i = 1; i < 25; i++) {
+    const x = answered(id, i * 7919), says = ['none', ...E.PRACTICALS[id].says.flatMap(g => E.SAY[g])]; assert.strictEqual(headline(x), 'all', id);
+    const r = x.rows[i % x.rows.length], { salt, j } = x.h[r.u], wrong = says.filter(k => !E.agrees(E.truths(salt, r.acts, j), k));
+    for (const say of wrong) { x.rows.push(Object.assign({}, r, { say, ok: false })); assert.strictEqual(headline(x), 'notes', id + ' ' + say); x.rows.pop(); }
+    const u = Object.keys(x.answers)[0], was = x.answers[u]; x.answers[u] = id === 'food' ? false : Object.values(E.PRACTICALS[id].list).flat().find(k => k !== was); assert.strictEqual(headline(x), 'not', id);
+    x.answers[u] = was; x.rows = []; assert.strictEqual(headline(x), 'some', id);
+  }
+});
+
+test('whatever is done to a tube, something true can be written down', () => {
+  const steps = [['warm'], ['foil']].concat(Object.keys(K.BOTTLES).flatMap(b => [[b, 4], [b, 25]])), picks = ['none', ...E.PRACTICALS.salt.says.flatMap(g => E.SAY[g])];
+  for (const s of ['Cr-SO4', 'Cr-Cl', 'Cu-SO4', 'Cu-CO3', 'Fe2-Cl', 'Fe3-NO3', 'Pb-NO3', 'Al-Cl', 'NH4-Br', 'Ca-CO3', 'Na-SO3', 'K-I', 'Ba-Cl']) for (const a of steps) for (const b of steps) for (const acts of [[a, b], [a, b, ['warm']]]) {
+    const set = E.truths(s, acts, 0.5), what = s + ' ' + JSON.stringify(acts);
+    assert.ok(picks.some(k => E.agrees(set, k)), what); assert.ok(E.agrees(set, E.best(set, acts)), what + ' says ' + E.best(set, acts));
+  }
+});
+
+test('notes that are true to the eye are accepted', () => {
+  const ok = (salt, acts, ...list) => list.forEach(k => assert.ok(E.agrees(E.truths(salt, acts, 0.5), k), salt + ' ' + JSON.stringify(acts) + ' ' + k)), not = (salt, acts, k) => assert.ok(!E.agrees(E.truths(salt, acts, 0.5), k), salt + ' ' + k);
+  const back = [['naoh', 6], ['hcl', 12]];   // the hydroxide forms, and acid dissolves it
+  ok('Cu-SO4', back, 'gone.blue'); ok('Fe2-SO4', back, 'gone.green'); ok('Fe3-Cl', back, 'gone.yellowBrown'); ok('Cr-SO4', back, 'gone.violet'); ok('Cr-Cl', back, 'gone.green'); not('Cu-SO4', back, 'gone.darkBlue'); not('Cu-SO4', back, 'none');
+  ok('Cu-SO4', C.nh3, 'gone.darkBlue', 'gone.blue'); ok('Cr-Cl', C.plenty, 'gone.darkGreen', 'gone.green'); not('Cu-SO4', C.nh3, 'gone.colourless');
+  ok('Cr-SO4', [['hcl', 6], ['warm']], 'liquid.changed'); ok('Fe2-SO4', [['hno3', 6], ['warm']], 'liquid.changed', 'liquid.brown'); not('Cr-SO4', [['hcl', 6]], 'liquid.changed'); not('Na-Cl', [['kmno4', 3]], 'liquid.changed');
+  ok('Ca-Cl', [['h2so4', 6]], 'haze', 'solid.white'); not('Ba-Cl', [['h2so4', 6]], 'haze');
+  // "No change" is fair when the last step did nothing, whatever happened before; it is wrong when the last step did something
+  ok('Na-CO3', A.silver, 'none', 'fizz'); ok('Na-CO3', A.barium, 'none'); ok('Ca-CO3', [['hno3', 8], ['ammonia', 5]], 'none'); not('Na-CO3', [['hno3', 6]], 'none'); not('Na-Cl', A.silver, 'none'); not('Al-NO3', C.plenty, 'none'); not('Al-NO3', [['ammonia', 5], ['naoh', 25]], 'none'); not('Na-CO3', A.acid, 'none');
+  ok('food-oil', [['ethanol', 5], ['shake']], 'food.clear', 'none'); not('food-oil', FOOD.fat, 'food.clear');
+});
+
+test('a colour of chromium, or only a change of colour, is no proof of the negative ion', () => {
+  const x = begin('salt', ['Cr-SO4']), left = rows => E.fitting('salt', 'Cr-SO4', rows, 0.5);
+  assert.deepStrictEqual(left([row(x, 'A', [['naoh', 6], ['hcl', 12]], 'gone.violet')]).sort(), ['Cr-Cl', 'Cr-NO3', 'Cr-SO4']);
+  assert.strictEqual(left([row(x, 'A', [['hcl', 6], ['warm']], 'liquid.changed')]).length, K.UNKNOWNS.length);
+});
+
+test('"No change" after a fizz is accepted, but proves no more than it did', () => {
+  const x = begin('negative', ['Na-CO3']), left = (salt, rows) => E.fitting('negative', salt, rows, 0.5).map(E.half.a).sort().join(), told = (salt, acts) => E.best(E.truths(salt, acts, 0.5), acts);
+  assert.strictEqual(told('Na-CO3', A.silver), 'none'); assert.strictEqual(told('Na-CO3', [['hno3', 6]]), 'fizz'); assert.strictEqual(told('Al-NO3', [['naoh', 5], ['ki', 5]]), 'solid.white');
+  assert.strictEqual(left('Na-CO3', [row(x, 'A', A.silver, 'none')]), 'CO3,NO3,SO3,SO4');
+  const y = begin('negative', ['Na-NO3']); assert.strictEqual(left('Na-NO3', [row(y, 'A', A.silver, 'none')]), 'NO3,SO3,SO4', 'nothing happened at all, so it is no carbonate');
+  const z = begin('positive', ['Al-NO3']); z.answers.Ac = 'Al'; z.rows = [row(z, 'A', [['naoh', 25], ['hcl', 0]], 'none')]; assert.deepStrictEqual(E.mark(z).notes, []);
 });

@@ -440,8 +440,8 @@
     const notes = []; e.rows.forEach((x, i) => { if (x.faded) notes.push(t('fbFaded', { r: i + 1 })); if (!x.ok) notes.push(t('fbRow', { r: i + 1, a: say(x.say), b: E.ALL.includes(x.truth) ? say(x.truth) : say('none') })); });
     m.notes.forEach(k => notes.push(t(k))); if (prac().kind === 'food') notes.push(t('fact.food')); notes.push(t(e.pred.pick === prac().right ? 'fbPredYes' : 'fbPredNo', { a: t('q.' + e.id + '.' + prac().right) }));
     if (e.named) notes.push(t('fbNamed')); if (e.helped) notes.push(t('fbHelped'));
-    const right = m.marks.every(x => x.right), all = right && m.marks.every(x => x.proved);
-    return { kind: all ? 'pass' : right ? 'warn' : 'fail', head: t(all ? 'fbAll' : right ? 'fbSome' : 'fbNot'), lines, notes };
+    const [kind, head] = { all: ['pass', 'fbAll'], notes: ['warn', 'fbNotes'], some: ['warn', 'fbSome'], not: ['fail', 'fbNot'] }[E.grade(e, m.marks)];
+    return { kind, head: t(head), lines, notes };
   }
   function renderFeedback() {
     const v = verdicts(), box = dom.examFeedback; box.className = 'feedback-box ' + v.kind;

@@ -182,6 +182,14 @@ const LABS = {
     dialysis: { n: 133, set: [{ at: 'need', label: 'ask.time', list: [4, 5, 6, 7], say: (w, v) => v * 30 + ' min' }] },
     emulsion: Object.assign({ n: 134 }, bottles('ABC', 'ansSample', ['soap', 'detergent', 'eggYolk', 'sugar', 'saltAdd'], 'agent.')),
     water: { n: 135, set: [{ at: 'best', label: 'ask.dose', unit: 'mg/L', list: [20, 30, 40, 50] }] }
+  } },
+  respire: { dir: 'respire-lab', practicals: {
+    starch: { n: 219, set: [] },
+    warm: { n: 220, set: [range('best', 'ask.warm.best', '°C', 28, 36, 2)] },
+    shade: { n: 221, set: [{ at: 'same', label: 'ask.shade.still', unit: 'cm', list: [30, 40, 50] }] },
+    seeds: Object.assign({ n: 222 }, bottles('PQR', 'f.flask', ['live', 'bare', 'dead'], 'type.')),
+    heat: Object.assign({ n: 223 }, bottles('PQR', 'f.flask', ['alive', 'boiled', 'mould'], 'type.')),
+    yeast: { n: 224, set: [range('best', 'ask.yeast.best', '°C', 35, 42, 1)] }
   } }
 };
 // What one lab needs to open a code: the same list without the words for the teacher

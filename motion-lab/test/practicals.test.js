@@ -40,6 +40,11 @@ test('the right answer from the readings is not good when the line was never lai
     assert.strictEqual(E.mark(id, h, rows, lineOf(id, rows, h, seeded(n)), own).off, false, `${id}: a line that was laid`);
   }
 });
+test('a line that rightly passes by one wrong reading is not blamed, but the reading is named', () => {
+  for (const id of IDS) for (let n = 1; n <= 100; n++) P[id].list.forEach((v, i) => {
+    const { h, rows, rings } = marked(id, n), all = rows.map((o, k) => (k === i ? { ...o, r: [o.r[0] * 0.8] } : o)), m = E.mark(id, h, all, rings, answer(id, h, rings)); assert.strictEqual(m.off, false, `${id}, reading ${i + 1}`); assert.deepStrictEqual(m.wrote, [i], id); assert.notStrictEqual(m.level, 'good', id);
+  });
+});
 test('one swing too few or too many is named with its number, and is never good', () => {   // swings faster than 0.42 s are too close to the error of a hand to be sure
   for (const id of COUNTED) for (const by of [-1, 1]) for (let n = 1; n <= 100; n++) { const N = E.TURNS[id], { m, rows } = marked(id, n, { stop: t => t * (N + by) / N }); assert.notStrictEqual(m.level, 'good', id); assert.ok(m.count.every(c => c[1] === N + by), id); rows.forEach((o, i) => assert.ok(m.count.some(c => c[0] === i) || o.due / N < 0.42, id)); assert.deepStrictEqual(m.late, []); }
 });

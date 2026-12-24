@@ -114,11 +114,15 @@
   // Where the rings start: so far from every possible answer that a line nobody has moved is never marked as good. Two rings start as a line that falls, and no graph of this lab falls. a: the axes
   const start = (id, a) => (PRACTICALS[id].graph === 'zero' ? [{ x: a.x * 0.75, y: a.y * 0.1 }] : [{ x: a.x * 0.12, y: a.y * 0.9 }, { x: a.x * 0.85, y: a.y * 0.15 }]);
 
-  /* Does the student's line lie away from the readings? It may be at most 8% of the height of the graph from the best one, at the first and the last point. */
+  /* Does the student's line lie away from the readings? It may be at most 8% of the height of the graph from the best one, at the first and the last point.
+     One reading may be a slip that the student rightly passed by, so a line close to the best one through the others is close enough. */
   const CLOSE = 0.08;
   function away(id, rows, h, rings) {
-    const a = axes(id, rows, h), L = drawn(id, rings), b = best(id, rows, h), xs = points(id, rows, h).map(q => q.x), gaps = [Math.min(...xs), Math.max(...xs)].map(x => Math.abs(L.c + L.m * x - b.c - b.m * x));
-    return !(Math.max(...gaps) <= CLOSE * (a.y - a.y0));
+    const a = axes(id, rows, h), L = drawn(id, rings), off = list => {
+      const b = best(id, list, h), xs = points(id, list, h).map(q => q.x), gaps = [Math.min(...xs), Math.max(...xs)].map(x => Math.abs(L.c + L.m * x - b.c - b.m * x));
+      return !(Math.max(...gaps) <= CLOSE * (a.y - a.y0));
+    };
+    return off(rows) && !(rows.length > LEAST && rows.some(o => !off(rows.filter(q => q !== o))));
   }
 
   /* The mark. result: the answers by id. wrote: the rows with a reading that is not what the lab showed. count: rows with a wrong number of swings, with that number.

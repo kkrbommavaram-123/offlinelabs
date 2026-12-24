@@ -102,3 +102,15 @@ test('strong acid and base: shares of what is left, what is salt and what is ext
   assert.deepStrictEqual(at(25), [0, 1, 0]);
   assert.deepStrictEqual(at(50), [0, 0.5, 0.5]);
 });
+
+test('good work needs two trials that agree, and an answer that follows from them', () => {
+  const T = (a, b, off = 0) => ({ init: a, fin: b, trueInit: a, trueFin: b - off }), right = { M: 0.1, Vm: 20, n1: 2, n2: 1 }, ok = (trials, r) => K.proved(trials, Object.assign({}, right, r), 2, 0.1, 10);
+  const good = [T(0.5, 21.3), T(0.2, 20.2), T(0.4, 20.45)];
+  assert.deepStrictEqual(K.concordantPair(good).slice(0, 2), [1, 2]);
+  assert.ok(ok(good)); assert.ok(ok([...good, T(0.1, 22)]), 'a bad trial after two good ones');
+  assert.ok(!ok([]), 'no trial at all'); assert.ok(!ok(good.slice(0, 2)), 'only one trial after the rough one'); assert.ok(!ok([T(0.2, 20.2), T(0.4, 20.4)]), 'the rough one does not count');
+  assert.ok(!ok([T(0.5, 21.3), T(0.2, 20.2), T(0.4, 20.8)]), 'two trials that do not agree');
+  assert.ok(!ok([T(0.5, 21.3, 20), T(0.2, 20.2, 20), T(0.4, 20.4, 20)]), 'readings that were never on the burette');
+  assert.ok(!ok(good, { Vm: 21, M: 0.0952 }), 'another volume'); assert.ok(!ok(good, { n1: 1 }), 'the wrong ratio'); assert.ok(!ok(good, { M: 0.09 }), 'another sum');
+  assert.ok(ok(good, { Vm: 20.03, M: 0.0999 }), 'the mean of both');
+});

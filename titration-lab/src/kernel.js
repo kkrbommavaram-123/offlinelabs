@@ -191,10 +191,29 @@
     return eqs.reduce((b, e) => (off(e) < off(b) ? e : b));
   }
 
+  // ---------- marking ----------
+  // The two latest trials that agree within 0.10 mL. The first trial is the rough one, so it never counts.
+  function concordantPair(trials) {
+    let best = null;
+    for (let i = 1; i < trials.length; i++) for (let j = i + 1; j < trials.length; j++) {
+      const d = Math.abs((trials[i].fin - trials[i].init) - (trials[j].fin - trials[j].init));
+      if (d <= 0.1 + 1e-9 && (!best || j > best[1] || (j === best[1] && d < best[2]))) best = [i, j, d];
+    }
+    return best;
+  }
+  /* Does the answer r = { M, Vm, n1, n2 } follow from the student's own trials? Two trials must agree, their readings must be true ones,
+     and V2, the ratio and the sum must fit them. n: moles in the burette for each mole in the flask */
+  function proved(trials, r, n, Ca, Va) {
+    const p = concordantPair(trials); if (!p) return false;
+    const mean = f => (f(trials[p[0]]) + f(trials[p[1]])) / 2, V = mean(x => x.fin - x.init), off = mean(x => (x.fin - x.init) - (x.trueFin - x.trueInit));
+    return Math.abs(off) <= 0.25 && Math.abs(r.Vm - V) <= 0.1 + 1e-9 && Math.abs(r.n1 / r.n2 - n) < 1e-9 && Math.abs(r.M / (r.n1 * Ca * Va / (r.n2 * r.Vm)) - 1) <= 0.005;
+  }
+
   const api = {
     KW, SUBSTANCES, SYSTEMS, INDICATORS,
     compose, alphas, charge, solvePH, flask, pH, localPH, slope,
-    equivalences, volumeAtPH, species, strongShares, indicatorBaseFraction, indicatorRGB, signalledEq
+    equivalences, volumeAtPH, species, strongShares, indicatorBaseFraction, indicatorRGB, signalledEq,
+    concordantPair, proved
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.TitrationKernel = api;

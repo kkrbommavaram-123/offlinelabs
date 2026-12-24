@@ -135,7 +135,7 @@
   "lblN1": "n₁ (flask solution)",
   "lblN2": "n₂ (burette solution)",
   "app.oxalic": "Burette, 10 mL pipette, conical flask, funnel, white tile, standard oxalic acid solution, sodium hydroxide solution, phenolphthalein",
-  "care.oxalic": "Rinse the burette with the solution it will hold|Take the funnel out and let air bubbles escape before the first reading|Read the bottom of the meniscus at eye level|Near the end point, add one drop at a time and swirl",
+  "care.oxalic": "Use a pipette filler, never your mouth|Rinse the burette with the solution it will hold|Take the funnel out and let air bubbles escape before the first reading|Read the bottom of the meniscus at eye level|Near the end point, add one drop at a time and swirl",
   "viva.oxalic.0.q": "What is a standard solution?",
   "viva.oxalic.0.a": "A solution whose concentration is known exactly.",
   "viva.oxalic.1.q": "Why is oxalic acid a good primary standard, while sodium hydroxide is not?",
@@ -147,7 +147,7 @@
   "viva.oxalic.4.q": "Why is the burette rinsed with its solution, but the flask only with water?",
   "viva.oxalic.4.a": "Water left in the burette would dilute the solution. Water in the flask does not change the number of moles of acid in it.",
   "app.carbonate": "Burette, 10 mL pipette, conical flask, funnel, white tile, standard sodium carbonate solution, hydrochloric acid, methyl orange",
-  "care.carbonate": "Rinse the burette with the solution it will hold|Take the funnel out and let air bubbles escape before the first reading|Read the bottom of the meniscus at eye level|Near the end point, add one drop at a time and swirl",
+  "care.carbonate": "Use a pipette filler, never your mouth|Rinse the burette with the solution it will hold|Take the funnel out and let air bubbles escape before the first reading|Read the bottom of the meniscus at eye level|Near the end point, add one drop at a time and swirl",
   "viva.carbonate.0.q": "Why is methyl orange used here and not phenolphthalein?",
   "viva.carbonate.0.a": "The reaction is complete near pH 4, where methyl orange changes colour. Phenolphthalein loses its colour near pH 8, when only half of the acid has been added.",
   "viva.carbonate.1.q": "How many moles of hydrochloric acid react with one mole of sodium carbonate?",
@@ -178,7 +178,8 @@
   "d.most.name": "Hidden acid",
   "d.most.task": "These three flasks look the same. Which one holds the most acid?",
   "d.most.hint": "Add base to each flask until the liquid turns pink. Write down how much each one needs.",
-  "d.most.why": "More acid needs more base to cancel it. This flask needed the most."
+  "d.most.why": "More acid needs more base to cancel it. This flask needed the most.",
+  "toastThree": "Do a rough trial and at least two careful ones first."
  },
  "hi": {
   "appTitle": "परिशुद्ध अनुमापन एवं pH बेंच",
@@ -316,7 +317,7 @@
   "lblN1": "n₁ (फ्लास्क विलयन)",
   "lblN2": "n₂ (ब्यूरेट विलयन)",
   "app.oxalic": "ब्यूरेट, 10 mL पिपेट, शंक्वाकार फ्लास्क, कीप, सफ़ेद टाइल, मानक ऑक्सैलिक अम्ल विलयन, सोडियम हाइड्रॉक्साइड विलयन, फ़ीनॉल्फ़्थैलीन",
-  "care.oxalic": "ब्यूरेट को उसी विलयन से धोएँ जो उसमें भरना है|पहला पाठ्यांक लेने से पहले कीप हटाएँ और हवा के बुलबुले निकाल दें|मेनिस्कस का निचला भाग आँख की सीध में पढ़ें|अंत्य बिंदु के पास एक-एक बूँद डालें और फ्लास्क हिलाते रहें",
+  "care.oxalic": "पिपेट फ़िलर लें, मुँह से कभी न खींचें|ब्यूरेट को उसी विलयन से धोएँ जो उसमें भरना है|पहला पाठ्यांक लेने से पहले कीप हटाएँ और हवा के बुलबुले निकाल दें|मेनिस्कस का निचला भाग आँख की सीध में पढ़ें|अंत्य बिंदु के पास एक-एक बूँद डालें और फ्लास्क हिलाते रहें",
   "viva.oxalic.0.q": "मानक विलयन क्या है?",
   "viva.oxalic.0.a": "वह विलयन जिसकी सांद्रता ठीक-ठीक ज्ञात हो।",
   "viva.oxalic.1.q": "ऑक्सैलिक अम्ल अच्छा प्राथमिक मानक है, पर सोडियम हाइड्रॉक्साइड नहीं। क्यों?",
@@ -328,7 +329,7 @@
   "viva.oxalic.4.q": "ब्यूरेट को उसके विलयन से धोते हैं, पर फ्लास्क को केवल पानी से। क्यों?",
   "viva.oxalic.4.a": "ब्यूरेट में बचा पानी विलयन को तनु कर देगा। फ्लास्क के पानी से उसमें अम्ल के मोलों की संख्या नहीं बदलती।",
   "app.carbonate": "ब्यूरेट, 10 mL पिपेट, शंक्वाकार फ्लास्क, कीप, सफ़ेद टाइल, मानक सोडियम कार्बोनेट विलयन, हाइड्रोक्लोरिक अम्ल, मेथिल ऑरेंज",
-  "care.carbonate": "ब्यूरेट को उसी विलयन से धोएँ जो उसमें भरना है|पहला पाठ्यांक लेने से पहले कीप हटाएँ और हवा के बुलबुले निकाल दें|मेनिस्कस का निचला भाग आँख की सीध में पढ़ें|अंत्य बिंदु के पास एक-एक बूँद डालें और फ्लास्क हिलाते रहें",
+  "care.carbonate": "पिपेट फ़िलर लें, मुँह से कभी न खींचें|ब्यूरेट को उसी विलयन से धोएँ जो उसमें भरना है|पहला पाठ्यांक लेने से पहले कीप हटाएँ और हवा के बुलबुले निकाल दें|मेनिस्कस का निचला भाग आँख की सीध में पढ़ें|अंत्य बिंदु के पास एक-एक बूँद डालें और फ्लास्क हिलाते रहें",
   "viva.carbonate.0.q": "यहाँ मेथिल ऑरेंज क्यों लेते हैं, फ़ीनॉल्फ़्थैलीन क्यों नहीं?",
   "viva.carbonate.0.a": "अभिक्रिया pH 4 के पास पूरी होती है, और मेथिल ऑरेंज वहीं रंग बदलता है। फ़ीनॉल्फ़्थैलीन का रंग pH 8 के पास ही उड़ जाता है, जब केवल आधा अम्ल डला होता है।",
   "viva.carbonate.1.q": "एक मोल सोडियम कार्बोनेट से कितने मोल हाइड्रोक्लोरिक अम्ल अभिक्रिया करता है?",
@@ -359,7 +360,8 @@
   "d.most.name": "छिपा हुआ अम्ल",
   "d.most.task": "ये तीनों फ्लास्क एक जैसे दिखते हैं। किसमें सबसे ज़्यादा अम्ल है?",
   "d.most.hint": "हर फ्लास्क में क्षार डालें, जब तक द्रव गुलाबी न हो जाए। लिखें कि किसमें कितना लगा।",
-  "d.most.why": "ज़्यादा अम्ल के लिए ज़्यादा क्षार चाहिए। इस फ्लास्क में सबसे ज़्यादा लगा।"
+  "d.most.why": "ज़्यादा अम्ल के लिए ज़्यादा क्षार चाहिए। इस फ्लास्क में सबसे ज़्यादा लगा।",
+  "toastThree": "पहले एक कच्चा और कम से कम दो सावधान प्रेक्षण लीजिए।"
  },
  "te": {
   "appTitle": "ఖచ్చితమైన టైట్రేషన్ & pH బెంచ్",
@@ -497,7 +499,7 @@
   "lblN1": "n₁ (ఫ్లాస్క్ ద్రావణం)",
   "lblN2": "n₂ (బ్యూరెట్ ద్రావణం)",
   "app.oxalic": "బ్యూరెట్, 10 mL పిపెట్, శంఖాకార ఫ్లాస్క్, గరాటు, తెల్లని టైల్, ప్రామాణిక ఆక్సాలిక్ ఆమ్ల ద్రావణం, సోడియం హైడ్రాక్సైడ్ ద్రావణం, ఫినాల్ఫ్తలీన్",
-  "care.oxalic": "బ్యూరెట్‌ను అందులో నింపబోయే ద్రావణంతోనే కడగండి|మొదటి రీడింగ్‌కు ముందు గరాటు తీసేసి, గాలి బుడగలు పోనివ్వండి|మెనిస్కస్ అడుగు భాగాన్ని కంటి ఎత్తులో చదవండి|అంత్య బిందువు దగ్గర ఒక్కో చుక్క వేస్తూ ఫ్లాస్క్‌ను తిప్పుతూ కలపండి",
+  "care.oxalic": "పిపెట్ ఫిల్లర్ వాడండి, నోటితో ఎప్పుడూ పీల్చకండి|బ్యూరెట్‌ను అందులో నింపబోయే ద్రావణంతోనే కడగండి|మొదటి రీడింగ్‌కు ముందు గరాటు తీసేసి, గాలి బుడగలు పోనివ్వండి|మెనిస్కస్ అడుగు భాగాన్ని కంటి ఎత్తులో చదవండి|అంత్య బిందువు దగ్గర ఒక్కో చుక్క వేస్తూ ఫ్లాస్క్‌ను తిప్పుతూ కలపండి",
   "viva.oxalic.0.q": "ప్రామాణిక ద్రావణం అంటే ఏమిటి?",
   "viva.oxalic.0.a": "గాఢత ఖచ్చితంగా తెలిసిన ద్రావణం.",
   "viva.oxalic.1.q": "ఆక్సాలిక్ ఆమ్లం మంచి ప్రాథమిక ప్రమాణం, కానీ సోడియం హైడ్రాక్సైడ్ కాదు. ఎందుకు?",
@@ -509,7 +511,7 @@
   "viva.oxalic.4.q": "బ్యూరెట్‌ను దాని ద్రావణంతో కడుగుతారు, ఫ్లాస్క్‌ను నీటితో మాత్రమే కడుగుతారు. ఎందుకు?",
   "viva.oxalic.4.a": "బ్యూరెట్‌లో మిగిలిన నీరు ద్రావణాన్ని విలీనం చేస్తుంది. ఫ్లాస్క్‌లోని నీరు అందులోని ఆమ్లం మోల్‌ల సంఖ్యను మార్చదు.",
   "app.carbonate": "బ్యూరెట్, 10 mL పిపెట్, శంఖాకార ఫ్లాస్క్, గరాటు, తెల్లని టైల్, ప్రామాణిక సోడియం కార్బొనేట్ ద్రావణం, హైడ్రోక్లోరిక్ ఆమ్లం, మిథైల్ ఆరెంజ్",
-  "care.carbonate": "బ్యూరెట్‌ను అందులో నింపబోయే ద్రావణంతోనే కడగండి|మొదటి రీడింగ్‌కు ముందు గరాటు తీసేసి, గాలి బుడగలు పోనివ్వండి|మెనిస్కస్ అడుగు భాగాన్ని కంటి ఎత్తులో చదవండి|అంత్య బిందువు దగ్గర ఒక్కో చుక్క వేస్తూ ఫ్లాస్క్‌ను తిప్పుతూ కలపండి",
+  "care.carbonate": "పిపెట్ ఫిల్లర్ వాడండి, నోటితో ఎప్పుడూ పీల్చకండి|బ్యూరెట్‌ను అందులో నింపబోయే ద్రావణంతోనే కడగండి|మొదటి రీడింగ్‌కు ముందు గరాటు తీసేసి, గాలి బుడగలు పోనివ్వండి|మెనిస్కస్ అడుగు భాగాన్ని కంటి ఎత్తులో చదవండి|అంత్య బిందువు దగ్గర ఒక్కో చుక్క వేస్తూ ఫ్లాస్క్‌ను తిప్పుతూ కలపండి",
   "viva.carbonate.0.q": "ఇక్కడ ఫినాల్ఫ్తలీన్ కాకుండా మిథైల్ ఆరెంజ్ ఎందుకు వాడతారు?",
   "viva.carbonate.0.a": "చర్య pH 4 దగ్గర పూర్తవుతుంది, మిథైల్ ఆరెంజ్ అక్కడే రంగు మారుతుంది. ఫినాల్ఫ్తలీన్ రంగు pH 8 దగ్గరే పోతుంది, అప్పటికి సగం ఆమ్లమే వేసి ఉంటాం.",
   "viva.carbonate.1.q": "ఒక మోల్ సోడియం కార్బొనేట్‌తో ఎన్ని మోల్‌ల హైడ్రోక్లోరిక్ ఆమ్లం చర్య జరుపుతుంది?",
@@ -540,7 +542,8 @@
   "d.most.name": "దాగిన ఆమ్లం",
   "d.most.task": "ఈ మూడు ఫ్లాస్క్‌లు ఒకేలా కనిపిస్తాయి. దేనిలో ఆమ్లం అత్యధికం?",
   "d.most.hint": "ద్రవం గులాబీగా మారే వరకు ప్రతి ఫ్లాస్క్‌లో క్షారం కలపండి. దేనికి ఎంత పట్టిందో రాసుకోండి.",
-  "d.most.why": "ఎక్కువ ఆమ్లానికి ఎక్కువ క్షారం కావాలి. ఈ ఫ్లాస్క్‌కు అన్నిటికంటే ఎక్కువ పట్టింది."
+  "d.most.why": "ఎక్కువ ఆమ్లానికి ఎక్కువ క్షారం కావాలి. ఈ ఫ్లాస్క్‌కు అన్నిటికంటే ఎక్కువ పట్టింది.",
+  "toastThree": "ముందు ఒక రఫ్ ట్రయల్, ఆ తర్వాత కనీసం రెండు జాగ్రత్తైన ట్రయల్స్ చేయండి."
  },
  "ta": {
   "appTitle": "துல்லியத் தரம் பார்த்தல் & pH மேடை",
@@ -678,7 +681,7 @@
   "lblN1": "n₁ (குடுவைக் கரைசல்)",
   "lblN2": "n₂ (பியூரெட் கரைசல்)",
   "app.oxalic": "பியூரெட், 10 mL பிப்பெட், கூம்புக் குடுவை, புனல், வெள்ளை ஓடு, திட்ட ஆக்சாலிக் அமிலக் கரைசல், சோடியம் ஹைட்ராக்சைடு கரைசல், பினாப்தலீன்",
-  "care.oxalic": "பியூரெட்டை அதில் நிரப்பப்போகும் கரைசலாலேயே கழுவவும்|முதல் அளவீட்டுக்கு முன் புனலை எடுத்துவிட்டு, காற்றுக் குமிழ்களை வெளியேற்றவும்|பிறைத்தளத்தின் அடிப்பகுதியைக் கண் மட்டத்தில் படிக்கவும்|முடிவு நிலைக்கு அருகில் ஒவ்வொரு துளியாகச் சேர்த்துக் குடுவையைச் சுழற்றவும்",
+  "care.oxalic": "பிப்பெட் நிரப்பியைப் பயன்படுத்தவும், வாயால் ஒருபோதும் உறிஞ்ச வேண்டாம்|பியூரெட்டை அதில் நிரப்பப்போகும் கரைசலாலேயே கழுவவும்|முதல் அளவீட்டுக்கு முன் புனலை எடுத்துவிட்டு, காற்றுக் குமிழ்களை வெளியேற்றவும்|பிறைத்தளத்தின் அடிப்பகுதியைக் கண் மட்டத்தில் படிக்கவும்|முடிவு நிலைக்கு அருகில் ஒவ்வொரு துளியாகச் சேர்த்துக் குடுவையைச் சுழற்றவும்",
   "viva.oxalic.0.q": "திட்டக் கரைசல் என்றால் என்ன?",
   "viva.oxalic.0.a": "செறிவு துல்லியமாகத் தெரிந்த கரைசல்.",
   "viva.oxalic.1.q": "ஆக்சாலிக் அமிலம் நல்ல முதல்நிலைத் திட்டப் பொருள், ஆனால் சோடியம் ஹைட்ராக்சைடு அப்படி இல்லை. ஏன்?",
@@ -690,7 +693,7 @@
   "viva.oxalic.4.q": "பியூரெட்டை அதன் கரைசலால் கழுவுகிறோம், குடுவையை நீரால் மட்டும் கழுவுகிறோம். ஏன்?",
   "viva.oxalic.4.a": "பியூரெட்டில் தங்கிய நீர் கரைசலை நீர்த்துப்போகச் செய்யும். குடுவையில் உள்ள நீர் அதிலுள்ள அமிலத்தின் மோல் எண்ணிக்கையை மாற்றாது.",
   "app.carbonate": "பியூரெட், 10 mL பிப்பெட், கூம்புக் குடுவை, புனல், வெள்ளை ஓடு, திட்டச் சோடியம் கார்பனேட் கரைசல், ஹைட்ரோகுளோரிக் அமிலம், மெத்தில் ஆரஞ்சு",
-  "care.carbonate": "பியூரெட்டை அதில் நிரப்பப்போகும் கரைசலாலேயே கழுவவும்|முதல் அளவீட்டுக்கு முன் புனலை எடுத்துவிட்டு, காற்றுக் குமிழ்களை வெளியேற்றவும்|பிறைத்தளத்தின் அடிப்பகுதியைக் கண் மட்டத்தில் படிக்கவும்|முடிவு நிலைக்கு அருகில் ஒவ்வொரு துளியாகச் சேர்த்துக் குடுவையைச் சுழற்றவும்",
+  "care.carbonate": "பிப்பெட் நிரப்பியைப் பயன்படுத்தவும், வாயால் ஒருபோதும் உறிஞ்ச வேண்டாம்|பியூரெட்டை அதில் நிரப்பப்போகும் கரைசலாலேயே கழுவவும்|முதல் அளவீட்டுக்கு முன் புனலை எடுத்துவிட்டு, காற்றுக் குமிழ்களை வெளியேற்றவும்|பிறைத்தளத்தின் அடிப்பகுதியைக் கண் மட்டத்தில் படிக்கவும்|முடிவு நிலைக்கு அருகில் ஒவ்வொரு துளியாகச் சேர்த்துக் குடுவையைச் சுழற்றவும்",
   "viva.carbonate.0.q": "இங்கு பினாப்தலீன் அல்லாமல் மெத்தில் ஆரஞ்சு ஏன் பயன்படுகிறது?",
   "viva.carbonate.0.a": "வினை pH 4 அருகில் முடிகிறது; மெத்தில் ஆரஞ்சு அங்கேதான் நிறம் மாறுகிறது. பினாப்தலீன் pH 8 அருகிலேயே நிறத்தை இழந்துவிடும், அப்போது பாதி அமிலமே சேர்க்கப்பட்டிருக்கும்.",
   "viva.carbonate.1.q": "ஒரு மோல் சோடியம் கார்பனேட்டுடன் எத்தனை மோல் ஹைட்ரோகுளோரிக் அமிலம் வினைபுரிகிறது?",
@@ -721,7 +724,8 @@
   "d.most.name": "மறைந்த அமிலம்",
   "d.most.task": "இந்த மூன்று குடுவைகளும் ஒரே மாதிரி தெரிகின்றன. எதில் அமிலம் மிக அதிகம்?",
   "d.most.hint": "நீர்மம் இளஞ்சிவப்பாகும் வரை ஒவ்வொரு குடுவையிலும் காரம் சேருங்கள். எதற்கு எவ்வளவு தேவை என்று எழுதுங்கள்.",
-  "d.most.why": "அதிக அமிலத்துக்கு அதிக காரம் தேவை. இந்தக் குடுவைக்கு மிக அதிகம் தேவைப்பட்டது."
+  "d.most.why": "அதிக அமிலத்துக்கு அதிக காரம் தேவை. இந்தக் குடுவைக்கு மிக அதிகம் தேவைப்பட்டது.",
+  "toastThree": "முதலில் ஒரு தோராயச் சோதனையும் குறைந்தது இரண்டு கவனமான சோதனைகளும் செய்யவும்."
  },
  "bn": {
   "appTitle": "নিখুঁত টাইট্রেশন ও pH বেঞ্চ",
@@ -859,7 +863,7 @@
   "lblN1": "n₁ (ফ্লাস্কের দ্রবণ)",
   "lblN2": "n₂ (বুরেটের দ্রবণ)",
   "app.oxalic": "বুরেট, 10 mL পিপেট, শঙ্কু আকৃতির ফ্লাস্ক, ফানেল, সাদা টাইল, প্রমাণ অক্সালিক অ্যাসিড দ্রবণ, সোডিয়াম হাইড্রক্সাইড দ্রবণ, ফেনলফথ্যালিন",
-  "care.oxalic": "বুরেটে যে দ্রবণ ভরবেন তা দিয়েই বুরেট ধুয়ে নিন|প্রথম পাঠের আগে ফানেল সরান এবং বাতাসের বুদবুদ বের করে দিন|মেনিস্কাসের নিচের প্রান্ত চোখ সমান রেখে পড়ুন|প্রান্তবিন্দুর কাছে এক ফোঁটা করে দিন এবং ফ্লাস্ক ঘুরিয়ে নাড়ুন",
+  "care.oxalic": "পিপেট ফিলার নিন, কখনও মুখ দিয়ে টানবেন না|বুরেটে যে দ্রবণ ভরবেন তা দিয়েই বুরেট ধুয়ে নিন|প্রথম পাঠের আগে ফানেল সরান এবং বাতাসের বুদবুদ বের করে দিন|মেনিস্কাসের নিচের প্রান্ত চোখ সমান রেখে পড়ুন|প্রান্তবিন্দুর কাছে এক ফোঁটা করে দিন এবং ফ্লাস্ক ঘুরিয়ে নাড়ুন",
   "viva.oxalic.0.q": "প্রমাণ দ্রবণ কী?",
   "viva.oxalic.0.a": "যে দ্রবণের ঘনমাত্রা নির্ভুলভাবে জানা।",
   "viva.oxalic.1.q": "অক্সালিক অ্যাসিড ভালো প্রাথমিক প্রমাণ পদার্থ, কিন্তু সোডিয়াম হাইড্রক্সাইড নয়। কেন?",
@@ -871,7 +875,7 @@
   "viva.oxalic.4.q": "বুরেট তার দ্রবণ দিয়ে ধোয়া হয়, কিন্তু ফ্লাস্ক শুধু জল দিয়ে। কেন?",
   "viva.oxalic.4.a": "বুরেটে থেকে যাওয়া জল দ্রবণকে লঘু করে দেবে। ফ্লাস্কের জল তাতে থাকা অ্যাসিডের মোল সংখ্যা বদলায় না।",
   "app.carbonate": "বুরেট, 10 mL পিপেট, শঙ্কু আকৃতির ফ্লাস্ক, ফানেল, সাদা টাইল, প্রমাণ সোডিয়াম কার্বনেট দ্রবণ, হাইড্রোক্লোরিক অ্যাসিড, মিথাইল অরেঞ্জ",
-  "care.carbonate": "বুরেটে যে দ্রবণ ভরবেন তা দিয়েই বুরেট ধুয়ে নিন|প্রথম পাঠের আগে ফানেল সরান এবং বাতাসের বুদবুদ বের করে দিন|মেনিস্কাসের নিচের প্রান্ত চোখ সমান রেখে পড়ুন|প্রান্তবিন্দুর কাছে এক ফোঁটা করে দিন এবং ফ্লাস্ক ঘুরিয়ে নাড়ুন",
+  "care.carbonate": "পিপেট ফিলার নিন, কখনও মুখ দিয়ে টানবেন না|বুরেটে যে দ্রবণ ভরবেন তা দিয়েই বুরেট ধুয়ে নিন|প্রথম পাঠের আগে ফানেল সরান এবং বাতাসের বুদবুদ বের করে দিন|মেনিস্কাসের নিচের প্রান্ত চোখ সমান রেখে পড়ুন|প্রান্তবিন্দুর কাছে এক ফোঁটা করে দিন এবং ফ্লাস্ক ঘুরিয়ে নাড়ুন",
   "viva.carbonate.0.q": "এখানে ফেনলফথ্যালিন নয়, মিথাইল অরেঞ্জ কেন?",
   "viva.carbonate.0.a": "বিক্রিয়া pH 4-এর কাছে সম্পূর্ণ হয়, আর মিথাইল অরেঞ্জ সেখানেই রং বদলায়। ফেনলফথ্যালিনের রং pH 8-এর কাছেই চলে যায়, যখন মাত্র অর্ধেক অ্যাসিড দেওয়া হয়েছে।",
   "viva.carbonate.1.q": "এক মোল সোডিয়াম কার্বনেটের সঙ্গে কত মোল হাইড্রোক্লোরিক অ্যাসিড বিক্রিয়া করে?",
@@ -902,7 +906,8 @@
   "d.most.name": "লুকোনো অ্যাসিড",
   "d.most.task": "এই তিনটি ফ্লাস্ক একই রকম দেখায়। কোনটিতে সবচেয়ে বেশি অ্যাসিড আছে?",
   "d.most.hint": "তরল গোলাপি না হওয়া পর্যন্ত প্রতিটি ফ্লাস্কে ক্ষার দিন। কোনটিতে কতটা লাগল লিখে রাখুন।",
-  "d.most.why": "বেশি অ্যাসিডের জন্য বেশি ক্ষার লাগে। এই ফ্লাস্কে সবচেয়ে বেশি লেগেছে।"
+  "d.most.why": "বেশি অ্যাসিডের জন্য বেশি ক্ষার লাগে। এই ফ্লাস্কে সবচেয়ে বেশি লেগেছে।",
+  "toastThree": "আগে একটি খসড়া ও অন্তত দুটি সাবধানী পর্যবেক্ষণ নিন।"
  },
  "ar": {
   "appTitle": "معايرة دقيقة ومنضدة قياس pH",
@@ -1040,7 +1045,7 @@
   "lblN1": "n₁ (محلول الدورق)",
   "lblN2": "n₂ (محلول السحاحة)",
   "app.oxalic": "سحاحة، ماصة 10 mL، دورق مخروطي، قمع، بلاطة بيضاء، محلول قياسي من حمض الأكساليك، محلول هيدروكسيد الصوديوم، فينولفثالين",
-  "care.oxalic": "اشطف السحاحة بالمحلول الذي ستملؤها به|أزل القمع ودع فقاعات الهواء تخرج قبل القراءة الأولى|اقرأ أسفل السطح الهلالي بمستوى العين|قرب نقطة النهاية أضف قطرة قطرة وحرّك الدورق حركة دائرية",
+  "care.oxalic": "استعمل مضخة الماصة ولا تسحب بالفم أبدًا|اشطف السحاحة بالمحلول الذي ستملؤها به|أزل القمع ودع فقاعات الهواء تخرج قبل القراءة الأولى|اقرأ أسفل السطح الهلالي بمستوى العين|قرب نقطة النهاية أضف قطرة قطرة وحرّك الدورق حركة دائرية",
   "viva.oxalic.0.q": "ما المحلول القياسي؟",
   "viva.oxalic.0.a": "محلول تركيزه معروف بدقة.",
   "viva.oxalic.1.q": "لماذا يصلح حمض الأكساليك مادة قياسية أولية ولا يصلح هيدروكسيد الصوديوم؟",
@@ -1052,7 +1057,7 @@
   "viva.oxalic.4.q": "لماذا تُشطف السحاحة بمحلولها، أما الدورق فبالماء فقط؟",
   "viva.oxalic.4.a": "الماء الباقي في السحاحة يخفف المحلول. أما الماء في الدورق فلا يغيّر عدد مولات الحمض فيه.",
   "app.carbonate": "سحاحة، ماصة 10 mL، دورق مخروطي، قمع، بلاطة بيضاء، محلول قياسي من كربونات الصوديوم، حمض الهيدروكلوريك، ميثيل برتقالي",
-  "care.carbonate": "اشطف السحاحة بالمحلول الذي ستملؤها به|أزل القمع ودع فقاعات الهواء تخرج قبل القراءة الأولى|اقرأ أسفل السطح الهلالي بمستوى العين|قرب نقطة النهاية أضف قطرة قطرة وحرّك الدورق حركة دائرية",
+  "care.carbonate": "استعمل مضخة الماصة ولا تسحب بالفم أبدًا|اشطف السحاحة بالمحلول الذي ستملؤها به|أزل القمع ودع فقاعات الهواء تخرج قبل القراءة الأولى|اقرأ أسفل السطح الهلالي بمستوى العين|قرب نقطة النهاية أضف قطرة قطرة وحرّك الدورق حركة دائرية",
   "viva.carbonate.0.q": "لماذا نستعمل هنا الميثيل البرتقالي وليس الفينولفثالين؟",
   "viva.carbonate.0.a": "يكتمل التفاعل قرب pH 4، وهناك يغيّر الميثيل البرتقالي لونه. أما الفينولفثالين فيفقد لونه قرب pH 8، أي عند إضافة نصف الحمض فقط.",
   "viva.carbonate.1.q": "كم مولًا من حمض الهيدروكلوريك يتفاعل مع مول واحد من كربونات الصوديوم؟",
@@ -1083,7 +1088,8 @@
   "d.most.name": "حمض مخفي",
   "d.most.task": "تبدو هذه الدوارق الثلاثة متشابهة. أيها فيه أكثر حمض؟",
   "d.most.hint": "أضف القاعدة إلى كل دورق حتى يصبح السائل ورديًا. اكتب كم احتاج كل منها.",
-  "d.most.why": "الحمض الأكثر يحتاج إلى قاعدة أكثر لمعادلته. هذا الدورق احتاج إلى أكبر كمية."
+  "d.most.why": "الحمض الأكثر يحتاج إلى قاعدة أكثر لمعادلته. هذا الدورق احتاج إلى أكبر كمية.",
+  "toastThree": "أجرِ أولًا محاولة تقريبية ومحاولتين دقيقتين على الأقل."
  },
  "es": {
   "appTitle": "Banco de titulación y pH de precisión",
@@ -1221,7 +1227,7 @@
   "lblN1": "n₁ (solución del matraz)",
   "lblN2": "n₂ (solución de la bureta)",
   "app.oxalic": "Bureta, pipeta de 10 mL, matraz cónico, embudo, azulejo blanco, solución patrón de ácido oxálico, solución de hidróxido de sodio, fenolftaleína",
-  "care.oxalic": "Enjuaga la bureta con la solución que va a contener|Quita el embudo y deja salir las burbujas de aire antes de la primera lectura|Lee el fondo del menisco a la altura de los ojos|Cerca del punto final, añade gota a gota y agita en círculos",
+  "care.oxalic": "Usa un aspirador de pipetas, nunca la boca|Enjuaga la bureta con la solución que va a contener|Quita el embudo y deja salir las burbujas de aire antes de la primera lectura|Lee el fondo del menisco a la altura de los ojos|Cerca del punto final, añade gota a gota y agita en círculos",
   "viva.oxalic.0.q": "¿Qué es una solución patrón?",
   "viva.oxalic.0.a": "Una solución cuya concentración se conoce con exactitud.",
   "viva.oxalic.1.q": "¿Por qué el ácido oxálico es un buen patrón primario y el hidróxido de sodio no?",
@@ -1233,7 +1239,7 @@
   "viva.oxalic.4.q": "¿Por qué la bureta se enjuaga con su solución y el matraz solo con agua?",
   "viva.oxalic.4.a": "El agua que quedara en la bureta diluiría la solución. El agua del matraz no cambia el número de moles de ácido que contiene.",
   "app.carbonate": "Bureta, pipeta de 10 mL, matraz cónico, embudo, azulejo blanco, solución patrón de carbonato de sodio, ácido clorhídrico, naranja de metilo",
-  "care.carbonate": "Enjuaga la bureta con la solución que va a contener|Quita el embudo y deja salir las burbujas de aire antes de la primera lectura|Lee el fondo del menisco a la altura de los ojos|Cerca del punto final, añade gota a gota y agita en círculos",
+  "care.carbonate": "Usa un aspirador de pipetas, nunca la boca|Enjuaga la bureta con la solución que va a contener|Quita el embudo y deja salir las burbujas de aire antes de la primera lectura|Lee el fondo del menisco a la altura de los ojos|Cerca del punto final, añade gota a gota y agita en círculos",
   "viva.carbonate.0.q": "¿Por qué se usa aquí naranja de metilo y no fenolftaleína?",
   "viva.carbonate.0.a": "La reacción se completa cerca de pH 4, donde cambia de color el naranja de metilo. La fenolftaleína pierde el color cerca de pH 8, cuando solo se ha añadido la mitad del ácido.",
   "viva.carbonate.1.q": "¿Cuántos moles de ácido clorhídrico reaccionan con un mol de carbonato de sodio?",
@@ -1264,7 +1270,8 @@
   "d.most.name": "Ácido escondido",
   "d.most.task": "Estos tres matraces parecen iguales. ¿Cuál contiene más ácido?",
   "d.most.hint": "Añade base a cada matraz hasta que el líquido se ponga rosa. Anota cuánta necesita cada uno.",
-  "d.most.why": "Más ácido necesita más base para anularse. Este matraz necesitó la mayor cantidad."
+  "d.most.why": "Más ácido necesita más base para anularse. Este matraz necesitó la mayor cantidad.",
+  "toastThree": "Haz primero un ensayo aproximado y al menos dos cuidadosos."
  },
  "fr": {
   "appTitle": "Titrage de précision et pH",
@@ -1402,7 +1409,7 @@
   "lblN1": "n₁ (solution de l'erlenmeyer)",
   "lblN2": "n₂ (solution de la burette)",
   "app.oxalic": "Burette, pipette de 10 mL, erlenmeyer, entonnoir, carreau blanc, solution étalon d'acide oxalique, solution d'hydroxyde de sodium, phénolphtaléine",
-  "care.oxalic": "Rincez la burette avec la solution qu'elle va contenir|Retirez l'entonnoir et laissez sortir les bulles d'air avant la première lecture|Lisez le bas du ménisque à hauteur des yeux|Près de la fin du titrage, versez goutte à goutte en agitant",
+  "care.oxalic": "Utilisez une poire à pipeter, jamais la bouche|Rincez la burette avec la solution qu'elle va contenir|Retirez l'entonnoir et laissez sortir les bulles d'air avant la première lecture|Lisez le bas du ménisque à hauteur des yeux|Près de la fin du titrage, versez goutte à goutte en agitant",
   "viva.oxalic.0.q": "Qu'est-ce qu'une solution étalon ?",
   "viva.oxalic.0.a": "Une solution dont la concentration est connue exactement.",
   "viva.oxalic.1.q": "Pourquoi l'acide oxalique est-il un bon étalon primaire, et pas l'hydroxyde de sodium ?",
@@ -1414,7 +1421,7 @@
   "viva.oxalic.4.q": "Pourquoi rince-t-on la burette avec sa solution, mais l'erlenmeyer seulement à l'eau ?",
   "viva.oxalic.4.a": "L'eau restée dans la burette diluerait la solution. L'eau de l'erlenmeyer ne change pas le nombre de moles d'acide qu'il contient.",
   "app.carbonate": "Burette, pipette de 10 mL, erlenmeyer, entonnoir, carreau blanc, solution étalon de carbonate de sodium, acide chlorhydrique, méthylorange",
-  "care.carbonate": "Rincez la burette avec la solution qu'elle va contenir|Retirez l'entonnoir et laissez sortir les bulles d'air avant la première lecture|Lisez le bas du ménisque à hauteur des yeux|Près de la fin du titrage, versez goutte à goutte en agitant",
+  "care.carbonate": "Utilisez une poire à pipeter, jamais la bouche|Rincez la burette avec la solution qu'elle va contenir|Retirez l'entonnoir et laissez sortir les bulles d'air avant la première lecture|Lisez le bas du ménisque à hauteur des yeux|Près de la fin du titrage, versez goutte à goutte en agitant",
   "viva.carbonate.0.q": "Pourquoi utilise-t-on ici le méthylorange et non la phénolphtaléine ?",
   "viva.carbonate.0.a": "La réaction est complète vers pH 4, là où le méthylorange change de couleur. La phénolphtaléine se décolore vers pH 8, quand on n'a versé que la moitié de l'acide.",
   "viva.carbonate.1.q": "Combien de moles d'acide chlorhydrique réagissent avec une mole de carbonate de sodium ?",
@@ -1445,7 +1452,8 @@
   "d.most.name": "Acide caché",
   "d.most.task": "Ces trois fioles se ressemblent. Laquelle contient le plus d'acide ?",
   "d.most.hint": "Ajoutez de la base dans chaque fiole jusqu'au rose. Notez la quantité qu'il faut à chacune.",
-  "d.most.why": "Plus d'acide demande plus de base pour l'annuler. C'est cette fiole qui en a demandé le plus."
+  "d.most.why": "Plus d'acide demande plus de base pour l'annuler. C'est cette fiole qui en a demandé le plus.",
+  "toastThree": "Faites d'abord un essai approché et au moins deux essais soignés."
  },
  "pt": {
   "appTitle": "Titulação de precisão e pH",
@@ -1583,7 +1591,7 @@
   "lblN1": "n₁ (solução do erlenmeyer)",
   "lblN2": "n₂ (solução da bureta)",
   "app.oxalic": "Bureta, pipeta de 10 mL, erlenmeyer, funil, azulejo branco, solução padrão de ácido oxálico, solução de hidróxido de sódio, fenolftaleína",
-  "care.oxalic": "Lave a bureta com a solução que ela vai conter|Tire o funil e deixe sair as bolhas de ar antes da primeira leitura|Leia a base do menisco na altura dos olhos|Perto do ponto final, junte uma gota de cada vez e agite em círculos",
+  "care.oxalic": "Use uma pera de pipetar, nunca a boca|Lave a bureta com a solução que ela vai conter|Tire o funil e deixe sair as bolhas de ar antes da primeira leitura|Leia a base do menisco na altura dos olhos|Perto do ponto final, junte uma gota de cada vez e agite em círculos",
   "viva.oxalic.0.q": "O que é uma solução padrão?",
   "viva.oxalic.0.a": "Uma solução cuja concentração é conhecida com exatidão.",
   "viva.oxalic.1.q": "Por que o ácido oxálico é um bom padrão primário e o hidróxido de sódio não?",
@@ -1595,7 +1603,7 @@
   "viva.oxalic.4.q": "Por que a bureta é lavada com a sua solução, mas o erlenmeyer só com água?",
   "viva.oxalic.4.a": "A água que ficasse na bureta diluiria a solução. A água no erlenmeyer não muda o número de mols de ácido que há nele.",
   "app.carbonate": "Bureta, pipeta de 10 mL, erlenmeyer, funil, azulejo branco, solução padrão de carbonato de sódio, ácido clorídrico, alaranjado de metila",
-  "care.carbonate": "Lave a bureta com a solução que ela vai conter|Tire o funil e deixe sair as bolhas de ar antes da primeira leitura|Leia a base do menisco na altura dos olhos|Perto do ponto final, junte uma gota de cada vez e agite em círculos",
+  "care.carbonate": "Use uma pera de pipetar, nunca a boca|Lave a bureta com a solução que ela vai conter|Tire o funil e deixe sair as bolhas de ar antes da primeira leitura|Leia a base do menisco na altura dos olhos|Perto do ponto final, junte uma gota de cada vez e agite em círculos",
   "viva.carbonate.0.q": "Por que se usa aqui alaranjado de metila e não fenolftaleína?",
   "viva.carbonate.0.a": "A reação se completa perto de pH 4, onde o alaranjado de metila muda de cor. A fenolftaleína perde a cor perto de pH 8, quando só metade do ácido foi adicionada.",
   "viva.carbonate.1.q": "Quantos mols de ácido clorídrico reagem com um mol de carbonato de sódio?",
@@ -1626,7 +1634,8 @@
   "d.most.name": "Ácido escondido",
   "d.most.task": "Estes três frascos parecem iguais. Qual tem mais ácido?",
   "d.most.hint": "Adicione base a cada frasco até o líquido ficar rosa. Anote quanto cada um precisa.",
-  "d.most.why": "Mais ácido precisa de mais base para ser anulado. Este frasco precisou da maior quantidade."
+  "d.most.why": "Mais ácido precisa de mais base para ser anulado. Este frasco precisou da maior quantidade.",
+  "toastThree": "Faça primeiro um ensaio aproximado e pelo menos dois cuidadosos."
  },
  "sw": {
   "appTitle": "Titresheni sahihi na pH",
@@ -1764,7 +1773,7 @@
   "lblN1": "n₁ (myeyusho wa chupa)",
   "lblN2": "n₂ (myeyusho wa bureti)",
   "app.oxalic": "Bureti, pipeti ya 10 mL, chupa ya koni, faneli, kigae cheupe, myeyusho sanifu wa asidi oksaliki, myeyusho wa hidroksidi ya sodiamu, fenolfthalini",
-  "care.oxalic": "Suuza bureti kwa myeyusho utakaowekwa ndani yake|Ondoa faneli na uache viputo vya hewa vitoke kabla ya kipimo cha kwanza|Soma sehemu ya chini ya meniski kwa usawa wa jicho|Karibu na pointi ya mwisho, ongeza tone moja moja huku ukizungusha chupa",
+  "care.oxalic": "Tumia kifyonzi cha pipeti, kamwe usitumie mdomo|Suuza bureti kwa myeyusho utakaowekwa ndani yake|Ondoa faneli na uache viputo vya hewa vitoke kabla ya kipimo cha kwanza|Soma sehemu ya chini ya meniski kwa usawa wa jicho|Karibu na pointi ya mwisho, ongeza tone moja moja huku ukizungusha chupa",
   "viva.oxalic.0.q": "Myeyusho sanifu ni nini?",
   "viva.oxalic.0.a": "Myeyusho ambao ukolezi wake unajulikana kwa usahihi.",
   "viva.oxalic.1.q": "Kwa nini asidi oksaliki ni kipimo sanifu cha msingi kizuri, lakini hidroksidi ya sodiamu si nzuri?",
@@ -1776,7 +1785,7 @@
   "viva.oxalic.4.q": "Kwa nini bureti husuuzwa kwa myeyusho wake, lakini chupa kwa maji tu?",
   "viva.oxalic.4.a": "Maji yaliyobaki kwenye bureti yangezimua myeyusho. Maji kwenye chupa hayabadilishi idadi ya moli za asidi zilizomo.",
   "app.carbonate": "Bureti, pipeti ya 10 mL, chupa ya koni, faneli, kigae cheupe, myeyusho sanifu wa kabonati ya sodiamu, asidi hidrokloriki, methili ya machungwa",
-  "care.carbonate": "Suuza bureti kwa myeyusho utakaowekwa ndani yake|Ondoa faneli na uache viputo vya hewa vitoke kabla ya kipimo cha kwanza|Soma sehemu ya chini ya meniski kwa usawa wa jicho|Karibu na pointi ya mwisho, ongeza tone moja moja huku ukizungusha chupa",
+  "care.carbonate": "Tumia kifyonzi cha pipeti, kamwe usitumie mdomo|Suuza bureti kwa myeyusho utakaowekwa ndani yake|Ondoa faneli na uache viputo vya hewa vitoke kabla ya kipimo cha kwanza|Soma sehemu ya chini ya meniski kwa usawa wa jicho|Karibu na pointi ya mwisho, ongeza tone moja moja huku ukizungusha chupa",
   "viva.carbonate.0.q": "Kwa nini hapa tunatumia methili ya machungwa na si fenolfthalini?",
   "viva.carbonate.0.a": "Mmenyuko hukamilika karibu na pH 4, na hapo ndipo methili ya machungwa hubadilika rangi. Fenolfthalini hupoteza rangi karibu na pH 8, wakati nusu tu ya asidi imeongezwa.",
   "viva.carbonate.1.q": "Moli ngapi za asidi hidrokloriki humenyuka na moli moja ya kabonati ya sodiamu?",
@@ -1807,6 +1816,7 @@
   "d.most.name": "Asidi iliyofichwa",
   "d.most.task": "Chupa hizi tatu zinafanana. Ipi ina asidi nyingi zaidi?",
   "d.most.hint": "Ongeza besi kwenye kila chupa hadi kimiminika kiwe waridi. Andika kiasi ambacho kila moja inahitaji.",
-  "d.most.why": "Asidi nyingi huhitaji besi nyingi ili kufutwa. Chupa hii ilihitaji nyingi zaidi."
+  "d.most.why": "Asidi nyingi huhitaji besi nyingi ili kufutwa. Chupa hii ilihitaji nyingi zaidi.",
+  "toastThree": "Fanya kwanza awamu ya kukadiria na angalau mbili za uangalifu."
  }
 }

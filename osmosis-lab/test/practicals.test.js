@@ -56,3 +56,9 @@ test('the answers are the ones in the books', () => each((id, h) => {
   if (id === 'size') { assert.strictEqual(a.ratio, 3); assert.ok(a.dist > 1.2 && a.dist < 3); assert.ok(a.half > 60 && a.half < 96); } if (id === 'speed') assert.strictEqual(a.times, 4);
   if (id === 'bag') assert.ok(Math.abs(a.gain - K.GAIN) < 0.1); if (id === 'strip') assert.ok(a.zero >= 0.24 && a.zero <= 0.42 && a.gain > 9 && a.gain < 20); if (id === 'stem') assert.deepStrictEqual([a.water, a.sugar], ['wood', 'bark']);
 }));
+test('a student who skipped a step hears that a test is missing, not that a reading was wrong', () => each((id, h) => {
+  if (id !== 'strip') return; const all = notes(id, h), few = all.filter(r => ![0.2, 0.3, 0.4].includes(r.w.c)), a = answers(id, h, all), own = P[id].own(h, few).zero; if (Math.abs(own - a.zero) <= 0.045) return;   // by chance the right number
+  let m = judge(id, h, few, { ...a, zero: String(Number(own.toFixed(3))) }).marks.find(k => k.id === 'zero'); assert.deepStrictEqual([m.right, m.own, m.gap, m.proved], [false, false, true, false]);
+  // With a wrong reading in the notes it is the reading that is to blame
+  const bad = all.map(r => (r.w.c === 0.2 ? E.row(id, h, r.w, r.n, r.read - 1.5) : r)), then = P[id].own(h, bad).zero; if (Math.abs(then - a.zero) <= 0.045) return; m = judge(id, h, bad, { ...a, zero: String(Number(then.toFixed(3))) }).marks.find(k => k.id === 'zero'); assert.deepStrictEqual([m.right, m.own, m.gap], [false, true, false]);
+}));

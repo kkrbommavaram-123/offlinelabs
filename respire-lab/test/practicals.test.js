@@ -49,3 +49,9 @@ test('the answers are the ones in the books', () => each((id, h) => {
   const a = Object.fromEntries(P[id].ask(h).map(([q, , truth]) => [q, truth])); if (id === 'warm') { assert.ok(a.best >= 24 && a.best <= 36); assert.ok(Math.abs(a.times - 2) < 0.3); assert.strictEqual(a.gas, 'oxygen'); }
   if (id === 'shade') assert.deepStrictEqual([a.purple, a.red, a.dark], ['takes', 'even', 'respires']); if (id === 'heat') assert.ok(a.rise >= 6 && a.rise <= 11); if (id === 'yeast') { assert.ok(a.best >= 35 && a.best <= 42); assert.deepStrictEqual([a.sugar, a.hot], ['hardly', 'killed']); }
 }));
+test('a student who skipped a step hears that a test is missing, not that a reading was wrong', () => each((id, h) => {
+  if (id !== 'warm') return; const all = notes(id, h), few = all.filter(r => ![20, 25, 30, 35, 40].includes(r.w.t)), a = answers(id, h, all), own = P[id].own(h, few).best; if (Math.abs(own - a.best) <= 4) return;   // by chance the right number
+  let m = judge(id, h, few, { ...a, best: String(Number(own.toFixed(0))) }).marks.find(k => k.id === 'best'); assert.deepStrictEqual([m.right, m.own, m.gap, m.proved], [false, false, true, false]);
+  // With a wrong reading in the notes it is the reading that is to blame
+  const bad = all.map(r => (r.w.t === 10 ? E.row(id, h, r.w, r.n, r.read + 200) : r)), then = P[id].own(h, bad).best; if (Math.abs(then - a.best) <= 4) return; m = judge(id, h, bad, { ...a, best: String(Number(then.toFixed(0))) }).marks.find(k => k.id === 'best'); assert.deepStrictEqual([m.right, m.own, m.gap], [false, true, false]);
+}));

@@ -477,7 +477,10 @@
   "fbTold": "The lab read the instruments for you.",
   "fbWrote": "You wrote {b}.",
   "fbFollows": "Your working is right, but it starts from a reading that was wrong or came too early.",
-  "fbRow": "Row {r}: you wrote {a}. The instrument showed {b}."
+  "fbGap": "Your working is right, but a test in between is missing.",
+  "fbRow": "Row {r}: you wrote {a}. The instrument showed {b}.",
+  "ask.dec1": "at least 1 decimal",
+  "ask.dec2": "at least 2 decimals"
  },
  "hi": {
   "appTitle": "परासरण और विसरण",
@@ -957,7 +960,10 @@
   "fbTold": "उपकरण आपके लिए प्रयोगशाला ने पढ़े।",
   "fbWrote": "आपने {b} लिखा।",
   "fbFollows": "आपकी गणना सही है, पर वह ऐसे पाठ्यांक से शुरू होती है जो गलत था या बहुत जल्दी लिया गया था।",
-  "fbRow": "पंक्ति {r}: आपने {a} लिखा। उपकरण ने {b} दिखाया।"
+  "fbGap": "आपकी गणना सही है, पर बीच की एक जाँच छूट गई है।",
+  "fbRow": "पंक्ति {r}: आपने {a} लिखा। उपकरण ने {b} दिखाया।",
+  "ask.dec1": "दशमलव के बाद कम से कम 1 अंक",
+  "ask.dec2": "दशमलव के बाद कम से कम 2 अंक"
  },
  "te": {
   "appTitle": "ద్రవాభిసరణ, వ్యాపనం",
@@ -1437,7 +1443,10 @@
   "fbTold": "పరికరాలను మీ కోసం ప్రయోగశాల చదివింది.",
   "fbWrote": "మీరు {b} అని రాశారు.",
   "fbFollows": "మీ లెక్క సరైనదే, కానీ అది తప్పైన లేదా మరీ ముందుగా తీసుకున్న రీడింగ్‌తో మొదలవుతుంది.",
-  "fbRow": "వరుస {r}: మీరు {a} అని రాశారు. పరికరం {b} చూపించింది."
+  "fbGap": "మీ లెక్క సరైనదే, కానీ మధ్యలో ఒక పరీక్ష తప్పిపోయింది.",
+  "fbRow": "వరుస {r}: మీరు {a} అని రాశారు. పరికరం {b} చూపించింది.",
+  "ask.dec1": "కనీసం 1 దశాంశం",
+  "ask.dec2": "కనీసం 2 దశాంశాలు"
  },
  "ta": {
   "appTitle": "சவ்வூடுபரவலும் விரவலும்",
@@ -1917,7 +1926,10 @@
   "fbTold": "உங்களுக்காக ஆய்வகமே கருவிகளைப் படித்தது.",
   "fbWrote": "நீங்கள் {b} என்று எழுதினீர்கள்.",
   "fbFollows": "உங்கள் கணக்கு சரி, ஆனால் அது தவறான அல்லது மிக முன்னதாக எடுத்த அளவீட்டிலிருந்து தொடங்குகிறது.",
-  "fbRow": "வரிசை {r}: நீங்கள் {a} என்று எழுதினீர்கள். கருவி {b} காட்டியது."
+  "fbGap": "உங்கள் கணக்கு சரி, ஆனால் இடையில் ஒரு சோதனை விடுபட்டுள்ளது.",
+  "fbRow": "வரிசை {r}: நீங்கள் {a} என்று எழுதினீர்கள். கருவி {b} காட்டியது.",
+  "ask.dec1": "குறைந்தது 1 தசம இடம்",
+  "ask.dec2": "குறைந்தது 2 தசம இடங்கள்"
  },
  "bn": {
   "appTitle": "অভিস্রবণ ও ব্যাপন",
@@ -2397,7 +2409,10 @@
   "fbTold": "আপনার হয়ে পরীক্ষাগারই যন্ত্রের পাঠ নিয়েছে।",
   "fbWrote": "আপনি লিখেছেন {b}।",
   "fbFollows": "আপনার হিসাব ঠিক, কিন্তু তা শুরু হয়েছে এমন একটি পাঠ থেকে যা ভুল ছিল বা খুব আগে নেওয়া হয়েছিল।",
-  "fbRow": "সারি {r}: আপনি লিখেছেন {a}। যন্ত্র দেখিয়েছিল {b}।"
+  "fbGap": "আপনার হিসাব ঠিক, কিন্তু মাঝের একটি পরীক্ষা বাদ পড়েছে।",
+  "fbRow": "সারি {r}: আপনি লিখেছেন {a}। যন্ত্র দেখিয়েছিল {b}।",
+  "ask.dec1": "দশমিকের পরে অন্তত 1 অঙ্ক",
+  "ask.dec2": "দশমিকের পরে অন্তত 2 অঙ্ক"
  },
  "ar": {
   "appTitle": "الأسموزية والانتشار",
@@ -2877,7 +2892,10 @@
   "fbTold": "المختبر هو الذي قرأ الأدوات لك.",
   "fbWrote": "كتبتَ {b}.",
   "fbFollows": "حسابك صحيح، لكنه يبدأ من قراءة خاطئة أو مأخوذة قبل الأوان.",
-  "fbRow": "السطر {r}: كتبتَ {a}. وأظهرت الأداة {b}."
+  "fbGap": "حسابك صحيح، لكن ينقصه اختبار في الوسط.",
+  "fbRow": "السطر {r}: كتبتَ {a}. وأظهرت الأداة {b}.",
+  "ask.dec1": "منازل عشرية: 1 على الأقل",
+  "ask.dec2": "منازل عشرية: 2 على الأقل"
  },
  "es": {
   "appTitle": "Ósmosis y difusión",
@@ -3357,7 +3375,10 @@
   "fbTold": "El laboratorio leyó los instrumentos por ti.",
   "fbWrote": "Escribiste {b}.",
   "fbFollows": "Tu cálculo está bien, pero parte de una lectura equivocada o tomada demasiado pronto.",
-  "fbRow": "Fila {r}: escribiste {a}. El instrumento marcaba {b}."
+  "fbGap": "Tu cálculo está bien, pero falta una prueba intermedia.",
+  "fbRow": "Fila {r}: escribiste {a}. El instrumento marcaba {b}.",
+  "ask.dec1": "al menos 1 decimal",
+  "ask.dec2": "al menos 2 decimales"
  },
  "fr": {
   "appTitle": "Osmose et diffusion",
@@ -3837,7 +3858,10 @@
   "fbTold": "Le laboratoire a lu les instruments pour vous.",
   "fbWrote": "Vous avez écrit {b}.",
   "fbFollows": "Votre calcul est bon, mais il part d’une mesure fausse ou prise trop tôt.",
-  "fbRow": "Ligne {r} : vous avez écrit {a}. L’instrument indiquait {b}."
+  "fbGap": "Votre calcul est bon, mais il manque un essai entre les deux.",
+  "fbRow": "Ligne {r} : vous avez écrit {a}. L’instrument indiquait {b}.",
+  "ask.dec1": "au moins 1 décimale",
+  "ask.dec2": "au moins 2 décimales"
  },
  "pt": {
   "appTitle": "Osmose e difusão",
@@ -4317,7 +4341,10 @@
   "fbTold": "O laboratório leu os instrumentos para você.",
   "fbWrote": "Você escreveu {b}.",
   "fbFollows": "Sua conta está certa, mas parte de uma leitura errada ou feita cedo demais.",
-  "fbRow": "Linha {r}: você escreveu {a}. O instrumento mostrava {b}."
+  "fbGap": "Sua conta está certa, mas falta um teste no meio.",
+  "fbRow": "Linha {r}: você escreveu {a}. O instrumento mostrava {b}.",
+  "ask.dec1": "pelo menos 1 casa decimal",
+  "ask.dec2": "pelo menos 2 casas decimais"
  },
  "sw": {
   "appTitle": "Osmosisi na usambaaji",
@@ -4387,7 +4414,7 @@
   "go.bag": "Ning’iniza mfuko ndani ya bika",
   "go.pores": "Subiri, kisha jaribu",
   "go.strip": "Weka kipande ndani ya myeyusho",
-  "go.cup": "Subiri saa 3",
+  "go.cup": "Subiri kwa saa 3",
   "go.stem": "Subiri na uangalie",
   "hint.cube": "Michemraba ina alkali kidogo na kiashiria ambacho ni cha pinki kwenye alkali. Asidi huondoa rangi hiyo.",
   "hint.race": "Chagua mchemraba, halijoto na asidi. Saa husimama pinki ya mwisho inapoisha.",
@@ -4797,6 +4824,9 @@
   "fbTold": "Maabara ilikusomea vifaa.",
   "fbWrote": "Uliandika {b}.",
   "fbFollows": "Hesabu yako ni sahihi, lakini inaanza na kipimo kisicho sahihi au kilichochukuliwa mapema mno.",
-  "fbRow": "Safu ya {r}: uliandika {a}. Kifaa kilionyesha {b}."
+  "fbGap": "Hesabu yako ni sahihi, lakini jaribio moja la katikati linakosekana.",
+  "fbRow": "Safu ya {r}: uliandika {a}. Kifaa kilionyesha {b}.",
+  "ask.dec1": "angalau desimali 1",
+  "ask.dec2": "angalau desimali 2"
  }
 }

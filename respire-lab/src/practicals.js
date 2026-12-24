@@ -88,12 +88,12 @@
   function row(id, h, w, n, read) { const b = PRACTICALS[id].bench(h, w, n), truth = K.reading(b); return { w: Object.assign({}, w), n, read, truth, ok: truth != null && K.near(K.INST[b.kind], read, truth) }; }
 
   /* exam: { id, h, rows, answers }. Returns one mark for each question: { id, num, unit, digits, truth, got, right, proved, help, know, own }.
-     own: the number is wrong, but it follows from what the student wrote down. */
+     own: the number is wrong, but it follows from what the student wrote down, and a reading in the notes was wrong.  gap: it follows from right readings, but one in between is missing. */
   function mark(exam) {
-    const { id, h, rows, answers } = exam, p = PRACTICALS[id], own = p.own(h, rows);
+    const { id, h, rows, answers } = exam, p = PRACTICALS[id], own = p.own(h, rows), clean = p.own(h, rows.filter(r => r.ok));
     return p.ask(h).map(([q, a, truth, digits, tol]) => {
-      const num = typeof a === 'string', got = answers[q], help = p.proof(q, h, rows), right = num ? near(Number(got), truth, tol()) : got === truth;
-      return { id: q, num, unit: num ? a : '', digits: num ? digits : 0, truth, got, right, proved: !help, help, know: !!p.know && p.know.includes(q), own: num && !right && near(Number(got), own[q], tol()) };
+      const num = typeof a === 'string', got = answers[q], help = p.proof(q, h, rows), right = num ? near(Number(got), truth, tol()) : got === truth, follows = num && !right && near(Number(got), own[q], tol());
+      return { id: q, num, unit: num ? a : '', digits: num ? digits : 0, truth, got, right, proved: !help, help, know: !!p.know && p.know.includes(q), own: follows && !near(clean[q], own[q], 1e-6), gap: follows && near(clean[q], own[q], 1e-6) };
     });
   }
   const grade = (exam, marks) => (!marks.every(m => m.right) ? 'not' : !marks.every(m => m.proved) ? 'some' : exam.rows.every(r => r.ok) ? 'all' : 'notes');
@@ -108,7 +108,7 @@
     p.slips(h, rows, p.own(h, rows)).forEach(([q, v, k, tol]) => { if (wrong(q) && near(Number(answers[q]), v, tol)) { out.add(k); named.add(q); } });
     marks.forEach(m => { if (!m.num && !m.right && REASON[id][m.id]) out.add(REASON[id][m.id]); });
     // A wrong number that none of these mistakes explains, and that does not follow from the notes: say how it is worked out
-    Object.entries({ times: 'slip.upside', rate: 'slip.rate', rise: 'slip.days' }).forEach(([q, k]) => { if (!named.has(q) && marks.some(m => m.id === q && !m.right && !m.own)) out.add(k); });
+    Object.entries({ times: 'slip.upside', rate: 'slip.rate', rise: 'slip.days' }).forEach(([q, k]) => { if (!named.has(q) && marks.some(m => m.id === q && !m.right && !m.own && !m.gap)) out.add(k); });
     if (id === 'shade' && wrong('still')) out.add('slip.still'); if ((id === 'warm' || id === 'yeast') && wrong('best') && !out.has('slip.hottest')) out.add('slip.top');
     return [...out];
   }

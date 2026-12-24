@@ -128,7 +128,7 @@
   function mark(exam) {
     const { id, h, rows, answers } = exam, p = PRACTICALS[id], own = p.own(h, rows), clean = p.own(h, rows.filter(r => r.ok));
     return p.ask(h).map(([q, a, truth, digits, tol]) => {
-      const num = typeof a === 'string', got = answers[q], right = num ? near(Number(got), truth, tol()) : got === truth, help = p.proof(q, h, rows), follows = num && !right && near(Number(got), own[q], Math.min(tol(), 0.3));
+      const num = typeof a === 'string', got = answers[q], right = num ? near(Number(got), truth, tol()) : got === truth, help = p.proof(q, h, rows), follows = num && !right && near(Number(got), own[q], Math.min(tol(), digits ? 0.3 : 0.5));
       return { id: q, num, unit: num ? a : '', digits: num ? digits : 0, truth, got, right, proved: !help, help, know: !!p.know && p.know.includes(q), own: follows && !near(clean[q], own[q], 1e-6), gap: follows && near(clean[q], own[q], 1e-6) };
     });
   }

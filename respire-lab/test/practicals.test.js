@@ -55,3 +55,9 @@ test('a student who skipped a step hears that a test is missing, not that a read
   // With a wrong reading in the notes it is the reading that is to blame
   const bad = all.map(r => (r.w.t === 10 ? E.row(id, h, r.w, r.n, r.read + 200) : r)), then = P[id].own(h, bad).best; if (Math.abs(then - a.best) <= 4) return; m = judge(id, h, bad, { ...a, best: String(Number(then.toFixed(0))) }).marks.find(k => k.id === 'best'); assert.deepStrictEqual([m.right, m.own, m.gap], [false, true, false]);
 }));
+test('working that follows from the notes is never blamed, whatever is missing or misread', () => each((id, h, rnd) => {
+  const all = notes(id, h), rows = rnd() < 0.5 ? all.filter(() => rnd() > 0.25) : all.map(r => (typeof r.read === 'number' && rnd() < 0.15 ? E.row(id, h, r.w, r.n, Number((r.read * (0.7 + 0.6 * rnd()) + 1).toFixed(Number.isInteger(r.truth) ? 0 : 1))) : r)), own = P[id].own(h, rows);
+  const a = Object.fromEntries(P[id].ask(h).map(([q, l, truth, d]) => [q, typeof l === 'string' ? String(Number((Number.isFinite(own[q]) ? own[q] : truth).toFixed(d))) : truth])), x = judge(id, h, rows, a), numbers = P[id].slips(h, rows, own).map(([, , k]) => k);
+  for (const m of x.marks) if (m.num && !m.right) { assert.ok(m.own || m.gap, id + m.id + JSON.stringify([own[m.id], m.truth])); if (rows.every(r => r.ok)) assert.ok(m.gap && !m.own, id + m.id); }
+  if (x.marks.filter(m => m.num && !m.right).length) assert.deepStrictEqual(x.slips.filter(k => numbers.includes(k) || k.startsWith('how.')), [], id);
+}, 600));

@@ -104,8 +104,8 @@
   };
   // Mistakes behind a wrong answer. Each is told once.
   function slips(exam) {
-    const { id, h, rows, answers } = exam, p = PRACTICALS[id], out = new Set(), named = new Set(), marks = mark(exam), wrong = q => marks.some(m => m.id === q && !m.right);
-    p.slips(h, rows, p.own(h, rows)).forEach(([q, v, k, tol]) => { if (wrong(q) && near(Number(answers[q]), v, tol)) { out.add(k); named.add(q); } });
+    const { id, h, rows, answers } = exam, p = PRACTICALS[id], out = new Set(), named = new Set(), marks = mark(exam), wrong = q => marks.some(m => m.id === q && !m.right), open = q => marks.some(m => m.id === q && !m.right && !m.own && !m.gap);   // open: wrong, and the notes do not explain it
+    p.slips(h, rows, p.own(h, rows)).forEach(([q, v, k, tol]) => { if (open(q) && near(Number(answers[q]), v, tol)) { out.add(k); named.add(q); } });
     marks.forEach(m => { if (!m.num && !m.right && REASON[id][m.id]) out.add(REASON[id][m.id]); });
     // A wrong number that none of these mistakes explains, and that does not follow from the notes: say how it is worked out
     Object.entries({ times: 'slip.upside', rate: 'slip.rate', rise: 'slip.days' }).forEach(([q, k]) => { if (!named.has(q) && marks.some(m => m.id === q && !m.right && !m.own && !m.gap)) out.add(k); });

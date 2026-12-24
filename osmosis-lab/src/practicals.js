@@ -120,8 +120,8 @@
   };
   // Mistakes behind a wrong answer. Each is told once.
   function slips(exam) {
-    const { id, h, rows, answers } = exam, p = PRACTICALS[id], out = new Set(), marks = mark(exam), wrong = q => marks.some(m => m.id === q && !m.right);
-    p.slips(h, rows, p.own(h, rows)).forEach(([q, v, k, tol]) => { if (wrong(q) && near(Number(answers[q]), v, tol)) out.add(k); });
+    const { id, h, rows, answers } = exam, p = PRACTICALS[id], out = new Set(), marks = mark(exam), wrong = q => marks.some(m => m.id === q && !m.right), open = q => marks.some(m => m.id === q && !m.right && !m.own && !m.gap);   // open: wrong, and the notes do not explain it
+    p.slips(h, rows, p.own(h, rows)).forEach(([q, v, k, tol]) => { if (open(q) && near(Number(answers[q]), v, tol)) out.add(k); });
     marks.forEach(m => { if (m.num && !m.right && m.truth && near(Number(m.got), -m.truth, Math.abs(m.truth) * 0.06)) out.add('slip.minus'); });
     marks.forEach(m => { if (!m.num && !m.right && REASON[id][m.id]) out.add(REASON[id][m.id]); });
     if (id === 'strip' && wrong('zero')) out.add('slip.zero');

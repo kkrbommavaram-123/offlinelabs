@@ -1,0 +1,116 @@
+/* The six practicals: hidden values, set-ups, checks and answers. No page code and no text: messages are returned as keys of strings.json. */
+(function (root) {
+  const K = root.ForceKernel || require('./kernel.js');
+  const between = (rnd, a, b, d) => Number((a + rnd() * (b - a)).toFixed(d));
+  const pick = (make, ok) => { let v = make(); for (let n = 0; n < 50 && !ok(v); n++) v = make(); return v; };
+  const ARMS = [10, 15, 20, 25, 30], HOLES = [1, 2, 3, 4, 5], PAIRS = [[2.5, 2.5], [2, 3], [3, 3], [3, 3.5], [4, 4]], PUT = [0, 1, 2, 3, 4, 5], ANGLES = [10, 15, 20, 25, 30, 35, 40], COUNTS = [0, 1, 2, 3, 4, 5];
+  const none = () => K.WEIGHTS.map(() => false);
+
+  /* What is on the bench. kind: lever, card, knot, block, slope or beam; the other names are explained in kernel.js.
+     X: the mass on the left is hidden. pair: number of a pair of loads in PAIRS. plain: the surface is covered, so that it cannot be told by its look.
+     time: seconds since the pull began. phase: ready, running, stopped */
+  const bench = over => Object.assign({ kind: 'lever', load: 100, arm: 20, eff: 100, pos: 80, cog: 50, shape: 'triangle', hole: 1, P: 3, Q: 3, S: 4, pair: null, base: 'wood', block: 2, put: 0, plain: false, phase: 'ready', time: 0, W: 5, angle: 20, box: 20, ball: 'glass', n: 0, used: none(), rest: 10 }, over);
+  const setPair = s => { if (s.pair != null) [s.P, s.Q] = PAIRS[s.pair]; return s; };
+  // What the scale shows once the bench is worked properly
+  const reading = s => ({ lever: K.needs, card: K.plumb, knot: q => K.between(setPair({ ...q })), block: K.limit, slope: K.along, beam: q => Number(K.inPan(q).toFixed(1)) }[s.kind](s));
+
+  /* field: what the student changes from row to row, and list: the values. need: readings asked for. tol: percent errors for "good" and "fair".
+     graph: zero (a line through zero), up (a free line; its first end slides on the upright axis), card (one ring on a drawing of the card)
+     or arms (a drawing to scale for each reading, with a ring for the far corner).
+     point(row, h): its place on a line graph. from(line, h): the answer that the drawing gives.
+     read: how far a reading may be from the scale before the lab speaks up */
+  const PRACTICALS = {
+    lever: {
+      kind: 'lever', field: 'arm', list: ARMS, need: 5, right: 2, cfg: 'rule', graph: 'zero', tol: [5, 10], read: 0.25,
+      // not near 100 g: there a slope the wrong way up gives nearly the same answer
+      make: rnd => ({ X: pick(() => between(rnd, 70, 145, 0), X => Math.abs(X - 100) > 5), cog: between(rnd, 48.6, 51.4, 1) }),
+      setup: h => bench({ X: true, load: h.X, cog: h.cog, arm: ARMS[0], eff: 100, pos: 80 }),
+      point: (o, h) => ({ x: o.x, y: o.r[0] - h.cog }), range: () => ({ x0: 0, x: 35, y0: 0, y: 50, xl: 'a (cm)', yl: 'b (cm)' }),
+      answers: h => [{ id: 'X', value: h.X, unit: 'g', digits: 0, from: L => 100 * L.m }], guess: () => 30, unit: 'cm'
+    },
+    card: {
+      kind: 'card', field: 'hole', list: HOLES, need: 3, right: 1, cfg: 'edge', graph: 'card', tol: [5, 10], read: 0.25,
+      // x and y differ, so that an answer with both in the wrong places is seen
+      make: rnd => { const shape = pick(() => { const w = between(rnd, 13, 15, 1); return [[0, 0], [w, 0], [w, between(rnd, 4, 6, 1)], [between(rnd, 4, 9, 1), between(rnd, 15, 16.5, 1)], [0, between(rnd, 9, 11, 1)]]; }, q => { const c = K.centre(q); return Math.abs(c.x / c.y - 1) > 0.08; }); return { shape, holes: K.drill(shape) }; },
+      setup: h => bench({ kind: 'card', shape: { shape: h.shape, holes: h.holes }, hole: 1 }),
+      range: (rows, h) => ({ x0: -1, x: h.shape[1][0] + 1, y0: -0.6, y: 17, xl: 'x (cm)', yl: 'y (cm)' }),
+      answers: h => { const c = K.centre(h.shape); return [{ id: 'gx', value: c.x, unit: 'cm', digits: 1, from: q => q.x }, { id: 'gy', value: c.y, unit: 'cm', digits: 1, from: q => q.y }]; }, guess: () => 6, unit: 'cm'
+    },
+    knot: {
+      kind: 'knot', field: 'pair', list: [0, 1, 2, 3, 4], need: 3, right: 0, cfg: 'angle', graph: 'arms', tol: [5, 10], read: 2.6,
+      make: rnd => ({ S: between(rnd, 3.2, 4.4, 2), show: between(rnd, 42, 128, 0) }),
+      setup: h => bench({ kind: 'knot', S: h.S, pair: 0, P: PAIRS[0][0], Q: PAIRS[0][1] }),
+      range: () => ({ x0: -3, x: 5.2, y0: -0.2, y: 4.4, xl: 'P (N)', yl: '' }),
+      answers: h => [{ id: 'S', value: h.S, unit: 'N', digits: 2, from: q => q.R }], guess: () => 5, unit: 'N'
+    },
+    block: {
+      kind: 'block', field: 'put', list: PUT, need: 5, right: 1, cfg: 'balance', graph: 'zero', tol: [6, 12], read: 0.09,
+      make: rnd => ({ mu: between(rnd, 0.25, 0.55, 2), block: between(rnd, 1.5, 3, 1) }),
+      setup: h => bench({ kind: 'block', mu: h.mu, block: h.block, put: 0 }),
+      point: (o, h) => ({ x: o.x + h.block, y: o.r[0] }), range: () => ({ x0: 0, x: 9, y0: 0, y: 5, xl: 'R (N)', yl: 'F (N)' }),
+      answers: h => [{ id: 'mu', value: h.mu, unit: '', digits: 2, from: L => L.m }], guess: () => 3, unit: 'N'
+    },
+    slope: {
+      kind: 'slope', field: 'angle', list: ANGLES, need: 5, right: 1, cfg: 'angle', graph: 'zero', tol: [5, 10], read: 0.09,
+      make: rnd => ({ W: between(rnd, 3.5, 6.5, 1), show: between(rnd, 11, 43, 0) }),
+      setup: h => bench({ kind: 'slope', W: h.W, angle: ANGLES[0] }),
+      point: o => ({ x: Math.sin(o.x * K.RAD), y: o.r[0] }), range: () => ({ x0: 0, x: 0.7, y0: 0, y: 5, xl: 'sin θ', yl: 'F (N)' }),
+      answers: h => [{ id: 'W', value: h.W, unit: 'N', digits: 1, from: L => L.m }], guess: () => 5, unit: 'N'
+    },
+    beam: {
+      kind: 'beam', field: 'n', list: COUNTS, need: 4, right: 1, cfg: 'pointer', graph: 'up', tol: [7, 14], read: 0.12,
+      make: rnd => ({ box: between(rnd, 18, 32, 1), one: between(rnd, 4.5, 8, 1), rest: Math.round(between(rnd, 8, 12, 2) * 2) / 2 }),
+      setup: h => bench({ kind: 'beam', box: h.box, one: h.one, rest: h.rest, n: 0 }),
+      point: o => ({ x: o.x, y: o.r[0] }), range: rows => ({ x0: 0, x: 5.5, y0: 0, y: Math.max(40, Math.ceil((Math.max(0, ...rows.map(o => o.r[0])) + 2) / 10) * 10), xl: 'n', yl: 'm (g)' }),
+      answers: h => [{ id: 'box', value: h.box, unit: 'g', digits: 1, from: L => L.c }, { id: 'one', value: h.one, unit: 'g', digits: 1, from: L => L.m }], guess: () => 36, unit: 'g'
+    }
+  };
+
+  // The two sides of the drawing for one reading of the knot: P along the lower line, Q at the angle that was read
+  const arms = o => { const [P, Q] = PAIRS[o.x], a = o.r[0] * K.RAD; return { p: { x: P, y: 0 }, q: { x: Q * Math.cos(a), y: Q * Math.sin(a) }, far: { x: P + Q * Math.cos(a), y: Q * Math.sin(a) } }; };
+  const mean = list => list.reduce((a, v) => a + v, 0) / list.length;
+  // The best that can be drawn from the readings, and what the student's rings and lines say, both in the form that from() takes
+  function best(id, rows, h) {
+    const p = PRACTICALS[id];
+    if (p.graph === 'card') return K.meet(rows.map(o => [h.holes[o.x - 1], o.r[0]]));
+    if (p.graph === 'arms') return { R: mean(rows.map(o => { const f = arms(o).far; return Math.hypot(f.x, f.y); })) };
+    return (p.graph === 'zero' ? K.fitZero : K.fitLine)(rows.map(o => p.point(o, h)));
+  }
+  function drawn(id, rings) {
+    const g = PRACTICALS[id].graph;
+    if (g === 'card') return { x: rings[0].x, y: rings[0].y };
+    if (g === 'arms') return { R: mean(rings.map(q => Math.hypot(q.x, q.y))) };
+    const m = (rings[1].y - rings[0].y) / (rings[1].x - rings[0].x); return { m, c: rings[0].y - m * rings[0].x };
+  }
+
+  /* Where the student's rings start: so far from every possible answer that a ring nobody has moved is never marked as good.
+     a: the axes of the graph */
+  function start(id, a, count) {
+    const g = PRACTICALS[id].graph;
+    if (g === 'card') return [{ x: a.x * 0.8, y: a.y * 0.75 }];
+    if (g === 'arms') return Array.from({ length: count }, () => ({ x: -1, y: 1.5 }));
+    return g === 'up' ? [{ x: 0, y: a.y * 0.9 }, { x: a.x * 0.75, y: a.y * 0.9 }] : [{ x: 0, y: 0 }, { x: a.x * 0.75, y: a.y * 0.15 }];
+  }
+  /* The mark. result: the answers by id. wrote: the rows whose reading is not what the scale showed. math: the answers that follow
+     neither from the student's drawing nor from the best one. A right answer is "good" only when both lists are empty. */
+  function mark(id, h, rows, rings, result) {
+    const p = PRACTICALS[id], from = [drawn(id, rings), best(id, rows, h)], errors = p.answers(h).map(a => (result[a.id] / a.value - 1) * 100), worst = Math.max(...errors.map(Math.abs));
+    const wrote = rows.map((o, i) => i).filter(i => Math.abs(rows[i].r[0] - rows[i].truth) > p.read);
+    const follows = (a, L) => { const v = a.from(L, h); return v > 0 && Math.abs(result[a.id] - v) <= 0.03 * v + 0.5 * 10 ** -a.digits; };
+    const math = p.answers(h).filter(a => !from.some(L => follows(a, L))).map(a => a.id);
+    return { errors, wrote, math, level: worst > p.tol[1] ? 'poor' : worst > p.tol[0] || wrote.length || math.length ? 'fair' : 'good' };
+  }
+
+  // Can the graph be drawn? Null when it can, otherwise the key of what is missing.
+  const LEAST = 3, missing = (id, rows) => (rows.length < LEAST ? 'toastMore' : null);
+  // Has the bench been worked properly, so that its scale can be read? Null when it has, otherwise the key of what to do.
+  const unready = s => (s.kind === 'lever' && !K.isLevel(s) ? 'toastTilt' : s.kind === 'beam' && !K.isEven(s) ? 'toastEven' : s.kind === 'block' && s.phase !== 'stopped' ? 'toastPull' : null);
+  // Is the set-up right? Null when it is, otherwise the key of what to fix. `read` is the value the student typed.
+  const setupValue = (id, h) => ({ lever: h.cog, card: h.shape && h.shape[1][0], knot: h.show, block: h.block, slope: h.show, beam: h.rest }[id]);
+  const NEAR = { lever: 0.11, card: 0.11, knot: 1.1, block: 0.06, slope: 1.1, beam: 0.3 }, FIX = { lever: 'chkRule', card: 'chkRule', knot: 'chkAngle', block: 'chkBalance', slope: 'chkAngle', beam: 'chkPointer' };
+  const check = (id, h, read) => (!(read >= 0) ? 'chkEmpty' : Math.abs(read - setupValue(id, h)) <= NEAR[id] + 1e-9 ? null : FIX[id]);
+
+  const api = { PRACTICALS, ARMS, HOLES, PAIRS, PUT, ANGLES, COUNTS, LEAST, none, bench, setPair, reading, arms, best, drawn, start, mark, missing, unready, setupValue, check };
+  root.ForcePracticals = api;
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+})(typeof window !== 'undefined' ? window : globalThis);

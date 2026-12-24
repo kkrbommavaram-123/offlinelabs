@@ -115,6 +115,14 @@ const LABS = {
     frequency: { n: 64, set: [{ at: 'group', label: 'pattern.groups', list: ['A', 'B', 'C', 'D'], text: 'who.' }] },
     shade: { n: 65, set: [range('half', 'ans.half', 'klx', 36, 52, 1)] }
   } },
+  forces: { dir: 'forces-lab', practicals: {
+    lever: { n: 90, set: [range('X', 'ans.X', 'g', 70, 145, 1)] },
+    card: { n: 91, set: [] },
+    knot: { n: 92, set: [range('S', 'ans.S', 'N', 3.2, 4.4, 0.05)] },
+    block: { n: 93, set: [range('mu', 'ans.mu', '', 0.25, 0.55, 0.01), range('block', 'lbl.block', 'N', 1.5, 3, 0.1)] },
+    slope: { n: 94, set: [range('W', 'ans.W', 'N', 3.5, 6.5, 0.1)] },
+    beam: { n: 95, set: [range('box', 'ans.box', 'g', 18, 32, 0.5), range('one', 'ans.one', 'g', 4.5, 8, 0.1)] }
+  } },
   meters: { dir: 'meters-lab', practicals: {
     length: { n: 68, set: [range('ohm', 'ans.ohm', 'Ω', 4, 8, 0.1)] },
     cell: { n: 69, set: [range('emf', 'ans.emf', 'V', 1.4, 1.6, 0.01), range('r', 'ans.r', 'Ω', 0.7, 1.6, 0.1)] },

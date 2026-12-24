@@ -146,6 +146,15 @@ const icon = (r, s) => fs.readFileSync(path.join(__dirname, 'icon.svg'), 'utf8')
     await f.waitForTimeout(300);
     await f.locator('.bench-wrapper').screenshot({ path: path.join(src, 'img', 'fluids.jpg'), type: 'jpeg', quality: 78 });
   }
+  // Forces: a metre rule with 200 g on the left, level with 100 g twice as far from the pivot
+  {
+    const m = await b.newPage({ viewport: { width: 1290, height: 1000 }, deviceScaleFactor: 1.5 });
+    await m.goto(pathToFileURL(path.join(root, 'forces-lab', 'dist', 'forces-lab.html')).href);
+    await m.selectOption('#selLoad', '200'); await m.selectOption('#selArm', '20'); await m.locator('#inPos').fill('90');
+    await m.addStyleTag({ content: '.topbar,.toast{visibility:hidden}' });
+    await m.waitForTimeout(1500);
+    await m.locator('.bench-wrapper').screenshot({ path: path.join(src, 'img', 'forces.jpg'), type: 'jpeg', quality: 78 });
+  }
   // The heat bench with a sample half frozen
   {
     const z = await b.newPage({ viewport: { width: 1290, height: 1000 }, deviceScaleFactor: 1.5 });

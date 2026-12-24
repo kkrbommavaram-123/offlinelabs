@@ -75,6 +75,15 @@ const LOG = {
     if (await p.isVisible('#in1')) { await p.fill('#in0', '95.5'); await p.fill('#in1', '80'); await p.click('#btnLog'); } else await log(p);   // a water level under the starting one is refused
     assert.strictEqual(await p.evaluate(() => { window.dispatchEvent(new Event('pagehide')); return JSON.parse(history.state).work.exam.rows.length; }), 1, 'fluids: the reading was not logged');
   },
+  forces: async p => {   // a value is chosen, the bench is worked until its scale can be read, and the reading goes into the table
+    await p.locator('#live .bob-btn').first().click();
+    const kind = await p.evaluate(() => forces.state.set.kind);
+    if (kind === 'lever') await p.locator('#inPos').evaluate(e => { e.value = forces.K.needs(forces.state.set).toFixed(1); e.dispatchEvent(new Event('input')); });
+    if (kind === 'block') { await p.click('#btnGo'); await p.waitForFunction(() => forces.state.set.phase === 'stopped'); }
+    if (kind === 'beam') for (const i of await p.evaluate(() => forces.K.weigh(forces.K.inPan(forces.state.set)).flatMap((on, i) => (on ? [i] : [])))) await p.locator('#live .bobs').nth(1).locator('button').nth(i).click();
+    await p.fill('#in0', await p.evaluate(() => String(forces.E.reading(forces.state.set).toFixed(1)))); await p.click('#btnLog');
+    assert.strictEqual(await p.evaluate(() => { window.dispatchEvent(new Event('pagehide')); return JSON.parse(history.state).work.exam.rows.length; }), 1, 'forces: the reading was not logged');
+  },
   meters: async p => {   // a value is chosen, a hidden part is tried both ways round, and the reading goes into the table
     await p.locator('#live .bob-btn').first().click();
     if (await p.isVisible('#selObs')) { await p.waitForTimeout(150); await p.click('#btnSwap'); await p.waitForTimeout(150); await p.selectOption('#selObs', { index: 1 }); await p.click('#btnLog'); } else await log(p);

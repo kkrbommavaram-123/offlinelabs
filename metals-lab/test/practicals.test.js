@@ -130,3 +130,8 @@ test('heating: a new colour in the flame proves nothing about a gas until the tu
   note(x, { stuff: 'A', check: 'cold' }); assert.deepStrictEqual(E.mark(x)[4].help, { k: 'help.cool', a: 'B' }); note(x, { stuff: 'B', check: 'cold' }); assert.strictEqual(E.grade(x, E.mark(x)), 'all');
   x.answers = Object.assign({}, x.answers, { B: 'gas' }); assert.deepStrictEqual(E.slips(x), ['slip.heat']);
 });
+test('the same litmus test counts once, whatever tool was chosen before', () => {
+  const p = E.PRACTICALS.bases, h = p.make(() => 0.4), test = K.TESTS.find(x => K.paper({ test: x })), other = K.TESTS.find(x => !K.paper({ test: x }));
+  const rows = K.TOOLS.map(tool => E.row('bases', h, { bottle: 'P', test, tool }, 'none')); assert.ok(rows.every(r => E.same(r.w, rows[0].w)));
+  const apart = K.TOOLS.map(tool => JSON.stringify(E.row('bases', h, { bottle: 'P', test: other, tool }, 'fizz').w)); assert.strictEqual(new Set(apart).size, K.TOOLS.length);
+});

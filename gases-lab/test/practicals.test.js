@@ -52,7 +52,12 @@ test('dry: litmus with chlorine does not tell calcium chloride from glass beads,
   assert.ok(!of('A')); rows.push(E.row('dry', h, { mix: 'ammonium', dryer: 'A', check: 'litmus' }, 'same')); assert.ok(of('A'));
 });
 test('oxygen: every strength comes out right, from two readings only', () => { for (let i = 0; i <= 25; i++) for (const e of [-1, 0, 1]) { const h = { c: Number((0.3 + 0.02 * i).toFixed(2)) }, w = [10, 20].map(ml => ({ ml, powder: 0.5, check: 'volume' })), rows = w.map(x => E.row('oxygen', h, x, Math.round(K.reading(E.run('oxygen', h, x))) + e)), a = { ...answers('oxygen', h, notes('oxygen', h)), per: E.slope(rows).toFixed(1), conc: (E.slope(rows) / 12).toFixed(2) }, m = judge('oxygen', h, rows, a).marks; assert.ok(m[0].right && m[1].right && m[0].proved && m[1].proved, h.c + ' ' + e); } });
-test('oxygen: right working from an earlier mistake is said to follow, and gets no second reason', () => { const h = { c: 0.5 }, rows = notes('oxygen', h), x = judge('oxygen', h, rows, { ...answers('oxygen', h, rows), per: '9', conc: '0.75' }); assert.ok(x.marks[1].own && !x.marks[1].right); assert.deepStrictEqual(x.slips, ['slip.per']); });
+test('oxygen: right working from an earlier mistake is said to follow, and gets no second reason', () => { const h = { c: 0.5 }, rows = notes('oxygen', h), x = judge('oxygen', h, rows, { ...answers('oxygen', h, rows), per: '9', conc: '0.75' }); assert.ok(x.marks[1].own === 'first' && !x.marks[1].right); assert.deepStrictEqual(x.slips, ['slip.per']); });
+test('oxygen: only a student with a wrong reading is sent back to the readings', () => {
+  const h = { c: 0.72 }, rows = notes('oxygen', h), a = answers('oxygen', h, rows), own = (rows, a) => judge('oxygen', h, rows, a).marks[1].own;
+  assert.strictEqual(own(rows, { ...a, per: '43.2', conc: '3.6' }), 'first');   // every reading is right, and the first answer is the whole volume
+  const off = rows.map(r => (r.w.check === 'volume' ? E.row('oxygen', h, r.w, r.read * 1.5) : r)), b = answers('oxygen', h, off); assert.strictEqual(own(off, b), 'notes');
+});
 test('jar: taking the mass of air away is named also for oxygen, where it comes close to another mistake', () => {
   const h = { P: 'oxygen', Q: 'ammonia', R: 'hydrogen' }, rows = notes('jar', h), a = answers('jar', h, rows);
   for (const molar of ['2.88', '2.9', '3']) assert.deepStrictEqual(judge('jar', h, rows, { ...a, molar }).slips, ['slip.air'], molar);

@@ -59,7 +59,7 @@
         const open = [KNOWN.filter(v => v <= h.x).pop(), KNOWN.find(v => v > h.x)].find(v => !has(rows, { water: v })); return open == null ? null : { k: 'help.near', hard: open };
       },
       // Plain proportion forgets the soap that distilled water needs. In very hard water this makes so little difference that the answer is right, but the student is told.
-      watch(h, rows, o) { const v = 300 * last(rows, { water: 'X' }) / last(rows, { water: 300 }); return Math.abs(v - o.x) > 3 ? [['x', v, 'slip.nought', 1]] : []; },
+      watch(h, rows, o) { const v = 300 * last(rows, { water: 'X' }) / last(rows, { water: 300 }); return Math.abs(v - o.x) > 3 ? [['x', v, 'slip.nought', 0.5]] : []; },
       slips(h, rows, o) { const V = last(rows, { water: 'X' }), z = last(rows, { water: 0 }), k = (last(rows, { water: 300 }) - z) / 300; return [['x', V, 'slip.volume', 0.3], ['x', V / k, 'slip.nought', 6], ['x', o.mol, 'slip.unit', 0.1], ['mol', o.x, 'slip.convert', 10], ['mol', K.MOLAR / o.x, 'slip.over', 0.04], ['mol', o.x / 1000, 'slip.grams', 0.02]]; }
     },
     soften: {

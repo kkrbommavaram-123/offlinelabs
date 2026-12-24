@@ -18,7 +18,7 @@ add('pick', 'noRows', 'appTitle', 'o.none', 'o.pale', 'o.dim.sol', 'o.clear.sol'
 list('x.', K.SAMPLES); list('type.', K.TYPES); list('test.', [...K.TESTS, 'silver', 'colour', ...K.CHECKS]); list('mixture.', K.MIXTURES); list('method.', K.METHODS); list('spray.', ['bare', 'ammonia', 'dmg', 'ninhydrin']); list('read.', ['front', 'low', 'high']);
 for (const k of PAPERS) if (k !== 'ions') list('s.', Object.keys(K.PAPER[k].rf)); list('s.', K.SOLS); list('what.', ['iron', 'starch']); list('water.', ['boil', 'cold']); list('look.', K.LOOKS); list('trough.', ['fresh', 'same']); list('agent.', ['nothing', ...AGENTS]); list('oil.', OILS); list('step.', K.STEPS);
 list('num.', ['mm', 'min', 'NTU']); list('lblRead.', ['mm', 'min', 'NTU']); list('love.', ['philic', 'phobic']); list('keeps.', ['sol', 'ions', 'both']); list('a.', ['yes', 'no']);
-list('why.', [...K.TESTS, ...K.MIXTURES, ...PAPERS, 'iron', 'ironCold', 'starch', 'starchCold', 'smell', 'germs', 'same.soon', 'sand.none']); list('no.', K.METHODS);
+list('why.', [...K.TESTS, ...K.MIXTURES, ...PAPERS, 'iron', 'ironCold', 'starch', 'starchCold', 'smell', 'germs', 'same.soon', 'sand.none', 'sand.far']); list('no.', K.METHODS);
 list('ask.', ['low', 'high', 'rf', 'iron', 'starch', 'time', 'change', 'stays', 'agent', 'times', 'dose', 'smell', 'germs']);
 for (const kind of KINDS) add('p.' + kind, 'real.' + kind);
 for (const id in P) { ['aim.', 'q.', 'cfg.', 'fact.', 'meas.'].forEach(x => add(x + id)); [0, 1, 2].forEach(i => add(`q.${id}.${i}`, `cfg.${id}.${i}`)); add(`cfg.${id}.no`); P[id].says.forEach(k => add('o.' + k)); add(...require('../../shared/sheet.js').keys(id)); }

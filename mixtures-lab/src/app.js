@@ -101,7 +101,7 @@
     if (s.kind === 'tell') return t('why.' + s.test); if (s.kind === 'split') return t(K.split(s)[0] === 'part.still' ? (s.mixture === 'oilWater' && s.method === 'extract' ? 'no.oilWater' : 'no.' + s.method) : 'why.' + s.mixture); if (s.kind === 'emulsion') return t(s.agent === 'nothing' ? 'why.bare' : K.holds(s.agent) ? 'why.holds' : 'why.lets');
     if (s.kind === 'sol') return s.look === 'drops' ? t(K.sol(s)[0] === 'flakes' ? 'why.phobic' : s.water === 'cold' && s.what !== 'ready' ? 'why.' + s.what + 'Cold' : 'why.philic') : t(s.what === 'ready' ? 'why.beam' : 'why.' + s.what + (s.water === 'cold' ? 'Cold' : ''));
     if (s.kind === 'dialysis') return t(s.test === 'colour' ? 'why.bag' : s.water === 'same' ? (s.n < 3 ? 'why.same.soon' : 'why.same') : K.dialysis(s)[0] === 'none' ? 'why.clean' : 'why.fresh');
-    if (s.kind === 'water') return t(s.test === 'smell' && s.step === 'chlorine' ? 'why.pool' : s.test !== 'ntu' ? 'why.' + s.test : s.step !== 'stand' ? (s.dose ? 'why.sand' : 'why.sand.none') : s.dose < s.best ? 'why.less' : s.dose > s.best ? 'why.more' : 'why.dose'); return t('why.' + s.kind);
+    if (s.kind === 'water') return t(s.test === 'smell' && s.step === 'chlorine' ? 'why.pool' : s.test !== 'ntu' ? 'why.' + s.test : s.step !== 'stand' ? (!s.dose ? 'why.sand.none' : Math.abs(s.dose - s.best) > s.best / 2 ? 'why.sand.far' : 'why.sand') : s.dose < s.best ? 'why.less' : s.dose > s.best ? 'why.more' : 'why.dose'); return t('why.' + s.kind);
   }
 
   // ---------- panels ----------

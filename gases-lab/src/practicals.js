@@ -83,14 +83,14 @@
   function row(id, h, w, read) { const b = run(id, h, w), truth = K.reading(b); return { w: Object.assign({}, w), read, truth, ok: K.near(K.inst(b), read, truth) }; }
 
   /* exam: { id, h, rows, answers }. Returns one mark for each question: { id, num, unit, digits, truth, got, right, proved, help, know, own }.
-     own: the number is wrong, but it follows from what the student wrote down.
+     own: the number is wrong, but it follows from what the student wrote down: 'notes' from the readings, 'first' from another answer.
      When every reading was near enough to be accepted, a number that follows from them is right. */
   function mark(exam) {
     const { id, h, answers } = exam, rows = kept(exam.rows), p = PRACTICALS[id], own = p.own(h, rows, answers);
     return p.ask(h).map(([q, a, truth, x, tol]) => {
       const num = typeof a === 'string', got = answers[q], help = p.proof(q, h, rows, answers), from = [].concat(num ? own[q] : []), follows = v => near(Number(got), v, tol / 2);
       const right = num ? near(Number(got), truth, tol) || (!help && rows.every(r => r.ok) && follows(from[0])) : (x || [truth]).includes(got);
-      return { id: q, num, unit: num ? a : '', digits: num ? x : 0, truth: !num && right ? got : truth, got, right, proved: !help, help, know: p.know.includes(q), own: num && !right && from.some(follows) };
+      return { id: q, num, unit: num ? a : '', digits: num ? x : 0, truth: !num && right ? got : truth, got, right, proved: !help, help, know: p.know.includes(q), own: num && !right && (follows(from[0]) ? 'notes' : from.some(follows) && 'first') };
     });
   }
   const grade = (exam, marks) => (!marks.every(m => m.right) ? 'not' : !marks.every(m => m.proved) ? 'some' : kept(exam.rows).every(r => r.ok) ? 'all' : 'notes');

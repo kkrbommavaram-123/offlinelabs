@@ -50,7 +50,7 @@ An answer counts as proved only when the student's own right notes leave no othe
 
 ## Planned next
 
-Five practicals with a balance and a thermometer: mass before and after a reaction, the share of oxygen in air, water in crystals, the formula of an oxide, and the heat of a displacement.
+Practicals with a balance and a thermometer: mass before and after a reaction, the share of oxygen in air, water in crystals and other changes on heating, the formula of an oxide, and the heat of a displacement and of a fuel.
 
 ## Languages
 

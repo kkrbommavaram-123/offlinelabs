@@ -159,5 +159,14 @@
  "growth crawl": { "code": "WJ9BD73X", "values": 3312464927 },
  "growth touch": { "code": "YT26JQ79", "values": 1761312890 },
  "growth side": { "code": "NALNLZ88", "values": 3526589598 },
- "growth warm": { "code": "XZ9GYYXR", "values": 1454163626 }
+ "growth warm": { "code": "XZ9GYYXR", "values": 1454163626 },
+ "body pulse": { "code": "4ZQ5R23T", "values": 4227697687 },
+ "body air": { "code": "LR8KJ2WJ", "values": 2201518934 },
+ "body breath": { "code": "3JS2N4NC", "values": 3312464927 },
+ "body jar": { "code": "6PH7AHJH", "values": 3334419282 },
+ "body urine": { "code": "CXDHW2C7", "values": 3312464927 },
+ "body ruler": { "code": "3S62USLS", "values": 3312464927 },
+ "body eye": { "code": "PN54DLLR", "values": 1084230508 },
+ "body skin": { "code": "ZZKP6LTB", "values": 3312464927 },
+ "body knee": { "code": "R9H7PV8R", "values": 1378443672 }
 }

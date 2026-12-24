@@ -271,6 +271,12 @@ const SOLVE = {
     coat: async p => { await refused(p, async () => {}, 'no current'); for (const i of [0, 1, 2]) { await p.click(`.row-liquid .chip >> nth=${i}`); await refused(p, () => flowed(p), 'solution ' + i); } await p.click('.row-liquid .chip >> nth=3'); await flowed(p); },
     blue: async p => { await refused(p, () => flowed(p), 'carbon'); await p.click('.row-pair .chip >> nth=1'); await flowed(p); }
   },
+  gases: {
+    float: async p => { await refused(p, async () => {}, 'no gas yet'); await refused(p, () => caught(p), 'over water'); await p.click('.row-check .chip >> nth=4'); await refused(p, () => caught(p), 'mouth up'); await p.click('.row-check .chip >> nth=5'); await caught(p); },
+    heavy: async p => { await caught(p); return (await p.innerText('#seen')).includes('whole jar') ? 1 : 0; },
+    dew: async p => { for (const i of [0, 1, 3, 4]) { await p.click(`.row-dryer .chip >> nth=${i}`); await refused(p, () => caught(p), 'tube ' + i); } await p.click('.row-dryer .chip >> nth=2'); await caught(p); },
+    double: async p => { await refused(p, () => caught(p), '10 mL'); await p.click('.row-powder .chip >> nth=1'); await refused(p, () => caught(p), 'more powder'); await p.click('.row-ml .chip >> nth=3'); await caught(p); }
+  },
   catalyst: {
     quick: async p => {
       const clock = async s => { await p.click('#btnGo'); await p.waitForTimeout(s * 1000); await p.click('#btnGo'); };
@@ -311,6 +317,7 @@ async function sprout(p) { await p.click('#btnGo'); await p.waitForFunction(() =
 async function tipped(p) { await p.click('#btnGo'); await p.waitForFunction(() => !equilibrium.state.free.busy, null, { timeout: 9000 }); await p.waitForTimeout(300); }
 async function shaken(p) { await p.click('#btnGo'); await p.waitForFunction(() => !hardwater.state.free.busy, null, { timeout: 9000 }); await p.waitForTimeout(300); }
 async function flowed(p) { await p.click('#btnGo'); await p.waitForFunction(() => !electrodes.state.free.busy, null, { timeout: 9000 }); await p.waitForTimeout(300); }
+async function caught(p) { await p.click('#btnGo'); await p.waitForFunction(() => !gases.state.free.busy, null, { timeout: 9000 }); await p.waitForTimeout(300); }
 async function electrodesSeen(p) { return (await p.innerText('#seen')).includes('bleached') ? 1 : 0; }
 async function mixed(p) { await p.click('#btnGo'); await p.waitForFunction(() => !catalyst.state.free.busy, null, { timeout: 9000 }); await p.waitForTimeout(400); }
 async function react(p) { await p.click('#btnGo'); await p.waitForFunction(() => metals.state.free.phase === 'done', null, { timeout: 9000 }); }

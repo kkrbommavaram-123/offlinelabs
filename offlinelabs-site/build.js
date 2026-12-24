@@ -39,6 +39,8 @@ const LABS = {
     about: 'Free offline simulator of photosynthesis and respiration in ten languages. Test variegated leaves for starch, find the best temperature for Elodea and for yeast, read hydrogencarbonate indicator, and show that germinating seeds give off carbon dioxide and heat.' },
   quadrat: { dir: 'quadrat-lab', mark: 'm²',
     about: 'Free offline quadrat simulator in ten languages. Count plants in squares drawn by lot, find the population density and the percentage frequency as in the CBSE Class XII biology practicals, and follow a transect from shade into sun.' },
+  environ: { dir: 'environ-lab', mark: '%',
+    about: 'Free offline simulator for ecology fieldwork in ten languages. Read a wet and dry bulb hygrometer, a cup anemometer and a light meter in two places, compare how much water sand, loam and clay hold, test the pH of soil, and lower a Secchi disc into three waters.' },
   pendulum: { dir: 'pendulum-lab', mark: 'T²',
     about: "Free offline pendulum simulator in ten languages. Measure the bob with vernier callipers, time its swings, find g and the length of a second's pendulum, and try the same swing on the Moon, Mars and Jupiter." },
   sound: { dir: 'sound-lab', mark: 'Hz',

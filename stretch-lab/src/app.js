@@ -78,7 +78,7 @@
   const READ = { wire: ['outForce', 'outStretch', 'outStress'], end: ['outForce', 'outSag'], middle: ['outForce', 'outSag'] };
   function updateReadouts() {
     const s = state.set, list = s.kind === 'wire' ? [(K.G * s.M).toFixed(1) + ' N', K.stretch(s).toFixed(2) + ' mm', K.stress(s).toFixed(0) + ' MPa'] : [(K.G * s.M / 1000).toFixed(2) + ' N', K.sag(s).toFixed(2) + ' cm'];
-    dom.readouts.querySelectorAll('output').forEach((o, n) => { const q = tie(list[n] ?? ''); if (o.textContent !== q) o.textContent = q; });
+    dom.readouts.querySelectorAll('output').forEach((o, n) => { const q = tie(list[n] == null ? '' : list[n]); if (o.textContent !== q) o.textContent = q; });
   }
 
   // ---------- controls under the bench ----------
@@ -95,7 +95,7 @@
   }
   function renderControls() {
     const s = state.set, id = exam() && state.exam.id, held = dom.live.contains(document.activeElement) && document.activeElement.id; dom.live.textContent = '';
-    if (open() && id) { const at = state.exam.at ?? prac().list[0]; row(t('do.' + id), prac().list.map(v => choice(String(v), UNITS[id], at === v, () => { state.exam.at = v; E.choose(id, s, v, state.exam.h); paused = false; renderControls(); wake(); }))); }
+    if (open() && id) { const at = state.exam.at == null ? prac().list[0] : state.exam.at; row(t('do.' + id), prac().list.map(v => choice(String(v), UNITS[id], at === v, () => { state.exam.at = v; E.choose(id, s, v, state.exam.h); paused = false; renderControls(); wake(); }))); }
     if (!exam()) { const [by, top, big] = SPAN[s.kind]; slider('inSet', t('do.' + s.kind), 0, top, by, big, () => s.to, v => { E.aim(s, v); paused = false; }); }
     if (open() && s.kind === 'wire') { slider('inScrew', t('screw'), 0, 10, 0.01, 0.1, () => s.m, v => E.turn(s, v)); dom.live.lastChild.id = 'screwBox'; }
     show(dom.hint, open()); dom.hint.textContent = t('hint.' + (id || s.kind)); show(dom.real, open()); dom.real.textContent = t('real.' + s.kind);
@@ -200,7 +200,7 @@
   }
   function logRow() {
     const e = state.exam, s = state.set, no = E.unready(s); if (no) { toast(t(no)); return; }
-    const r = inputs.slice(0, prac().names.length).map(q => parseFloat(q.value)), x = e.at ?? prac().list[0];
+    const r = inputs.slice(0, prac().names.length).map(q => parseFloat(q.value)), x = e.at == null ? prac().list[0] : e.at;
     if (!r.every(v => v >= 0)) { toast(t('toastNeed')); return; }
     if (e.rows.some(q => q.x === x)) { toast(t('toastSame')); return; }
     inputs.forEach(q => { q.value = ''; }); e.rows.push(E.row(e.id, s, x, r)); e.line = null; e.result = null; setLimit();

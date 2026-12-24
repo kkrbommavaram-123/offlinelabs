@@ -77,6 +77,11 @@ const LOG = {
     if (await p.isVisible('#selRead')) { await p.selectOption('#selRead', { index: 1 }); await p.click('#btnLog'); } else await log(p);
     assert.strictEqual(await p.evaluate(() => { window.dispatchEvent(new Event('pagehide')); return JSON.parse(history.state).work.exam.rows.length; }), 1, 'hardwater: the reading was not written down');
   },
+  electrodes: async p => {   // a short wait, and then a number or what was seen
+    await p.click('#btnGo'); await p.waitForFunction(() => !electrodes.state.exam.busy, null, { timeout: 9000 });
+    if (await p.isVisible('#selRead')) { await p.selectOption('#selRead', { index: 1 }); await p.click('#btnLog'); } else await log(p);
+    assert.strictEqual(await p.evaluate(() => { window.dispatchEvent(new Event('pagehide')); return JSON.parse(history.state).work.exam.rows.length; }), 1, 'electrodes: the reading was not written down');
+  },
   catalyst: async p => {   // a clock that is stopped, or the waiting, and then a number or what was seen
     await p.click('#btnGo'); if (await p.isEnabled('#btnGo')) { await p.waitForTimeout(300); await p.click('#btnGo'); } await p.waitForFunction(() => !catalyst.state.exam.busy, null, { timeout: 9000 });
     if (await p.isVisible('#selRead')) { await p.selectOption('#selRead', { index: 1 }); await p.click('#btnLog'); } else await log(p);

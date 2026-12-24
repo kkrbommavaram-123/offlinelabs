@@ -79,5 +79,11 @@
  "meters convert": { "code": "BM52BVX3", "values": 3651875335 },
  "meters thermo": { "code": "E954LQ7U", "values": 3280989098 },
  "meters light": { "code": "44FBWEBP", "values": 740115624 },
- "meters parts": { "code": "94ANTNJG", "values": 870003321 }
+ "meters parts": { "code": "94ANTNJG", "values": 870003321 },
+ "metals order": { "code": "HMMHVHMX", "values": 3741437952 },
+ "metals acid": { "code": "LD9J3GM2", "values": 1583973771 },
+ "metals ph": { "code": "F56A3KUK", "values": 3450932295 },
+ "metals rust": { "code": "A3WYWP44", "values": 3312464927 },
+ "metals types": { "code": "Z76LHRRZ", "values": 3312464927 },
+ "metals halogen": { "code": "7JALBMMV", "values": 2807689947 }
 }

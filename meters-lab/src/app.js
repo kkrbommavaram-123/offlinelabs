@@ -406,25 +406,26 @@
   function analyse() {
     const e = state.exam, p = prac(), N = [], line = e.line && lineOf(e.line), best = line && E.bestLine(e.id, points());
     const rows = p.answers(e.h).map(a => ({ a, got: e.result[a.id], err: (e.result[a.id] / a.value - 1) * 100 }));
-    e.rows.forEach((o, i) => o.r.forEach((v, n) => {
-      const is = o.truth[n]; if (plain()) { if (v !== E.SIGN[is]) N.push(t('fbSaw', { r: o.x, a: '“' + t('saw.' + E.SIGN[is]) + '”' })); return; }
-      const [unit, d] = UNITS[e.id][n]; if (Math.abs(v - is) > (p.read[n] || 0.025 * is)) N.push(t('fbWrote', { r: i + 1, a: ltr((is.toFixed(d) + ' ' + unit).trim()), b: String(v) }));
-    }));
-    rows.forEach(({ a, got }) => {
+    E.misread(e.id, e.rows).forEach(([i, n]) => {
+      const o = e.rows[i], is = o.truth[n]; if (plain()) { N.push(t('fbSaw', { r: o.x, a: '“' + t('saw.' + E.SIGN[is]) + '”' })); return; }
+      const [unit, d] = UNITS[e.id][n]; N.push(t('fbWrote', { r: i + 1, a: ltr((is.toFixed(d) + ' ' + unit).trim()), b: String(o.r[n]) }));
+    });
+    const slips = E.slips(e.id, e.h, e.rows, line, e.result);
+    rows.forEach(({ a }) => {
       const own = a.from(line, e.h, e.rows), top = a.table ? null : a.from(best, e.h, e.rows), q = t('ans.' + a.id, vars());
       if (own > 0 && top > 0) N.push(t('fbLine', { q, a: ltr(withUnit(own, a)), b: ltr(withUnit(top, a)) }));
-      if (own > 0 && Math.abs(got / own - 1) > 0.03) N.push(t(a.table ? 'fbTable' : 'fbMath', { q, m: ltr(withUnit(own, a)) }));
+      if (slips.includes(a.id)) N.push(t(a.table ? 'fbTable' : 'fbMath', { q, m: ltr(withUnit(own, a)) }));
     });
     N.push(t('fact.' + e.id, vars())); N.push(t(e.pred.pick === p.right ? 'fbPredYes' : 'fbPredNo', { a: '“' + t('q.' + e.id + '.' + p.right) + '”' }));
     const guess = p.guess(e.h), said = x => ltr((x + ' ' + p.unit).trim());
     N.push(Math.abs(e.pred.guess / guess - 1) <= 0.02 ? t('fbPredYes', { a: said(sig(guess, 3)) }) : t('fbGuess', { a: said(sig(e.pred.guess, 4)), b: said(sig(guess, 3)) }));
     if (e.helped) N.push(t('fbHelped'));
     const names = plain() ? E.TUBES.map((b, i) => ({ b, got: e.result[b], is: e.h.order[i] })) : [];
-    return { rows, names, wrong: names.filter(n => n.got !== n.is).length, notes: N };
+    return { rows, names, mark: E.mark(e.id, e.h, e.rows, line, e.result), notes: N };
   }
   function renderFeedback() {
-    const r = analyse(), box = dom.examFeedback, worst = Math.max(...r.rows.map(x => Math.abs(x.err))), [good, fair] = prac().tol, pass = worst <= good && !r.wrong;
-    box.className = 'feedback-box ' + (pass ? 'pass' : worst <= fair && !r.wrong ? 'warn' : 'fail');
+    const r = analyse(), box = dom.examFeedback, good = prac().tol[0], pass = r.mark === 'pass';
+    box.className = 'feedback-box ' + r.mark;
     box.textContent = '';
     const grid = (name, list) => box.append(el('div', { className: 'which', textContent: name }), el('div', { className: 'feedback-grid' }, ...list.map(([n, v]) => el('div', {}, el('div', { textContent: n }), el('strong', { className: 'num', textContent: v })))));
     r.names.forEach(n => grid(t('colPart') + ' ' + n.b, [[t('fbTrue'), t('part.' + n.is)], [t('fbCalc'), t('part.' + n.got)], ['', n.got === n.is ? '✓' : '✗']]));

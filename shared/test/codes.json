@@ -85,5 +85,12 @@
  "metals ph": { "code": "F56A3KUK", "values": 3450932295 },
  "metals rust": { "code": "A3WYWP44", "values": 3312464927 },
  "metals types": { "code": "Z76LHRRZ", "values": 3312464927 },
- "metals halogen": { "code": "7JALBMMV", "values": 2807689947 }
+ "metals halogen": { "code": "7JALBMMV", "values": 2807689947 },
+ "magnets map": { "code": "PKC7MXSA", "values": 3158770710 },
+ "magnets wire": { "code": "P7JNAK58", "values": 354054036 },
+ "magnets pull": { "code": "PGZBDNTH", "values": 1409779455 },
+ "magnets force": { "code": "9DL833WD", "values": 4083156084 },
+ "magnets push": { "code": "GG4WMZ7C", "values": 228593929 },
+ "magnets choke": { "code": "PRZPDGBR", "values": 4095678262 },
+ "magnets charge": { "code": "LNRR88UU", "values": 2346848458 }
 }

@@ -43,6 +43,8 @@ const LABS = {
     about: 'Free offline simulator of springs, liquids and gases in ten languages. Find a spring constant, the density of a liquid from its upthrust, a viscosity with falling balls, a surface tension by capillary rise and the pressure of a gas with Boyle\'s law.' },
   forces: { dir: 'forces-lab', mark: 'N·m',
     about: 'Free offline simulator of forces and moments in ten languages. Balance a metre rule, find a centre of gravity with a plumb line, use the parallelogram of forces, measure a coefficient of friction, hold a roller on a slope and weigh with a beam balance.' },
+  magnets: { dir: 'magnets-lab', mark: 'N S',
+    about: 'Free offline simulator of magnets and electromagnetism in ten languages. Draw field lines with a compass, measure the pull of an electromagnet and the force on a wire, push a magnet through a coil, compare direct and alternating current in an inductor and test charges with an electroscope.' },
   heat: { dir: 'heat-lab', mark: '°C',
     about: 'Free offline heat simulator in ten languages. Plot the cooling curve of hot water, find a freezing point, measure the specific heat of a metal by the method of mixtures, and find the heat of neutralisation of an acid.' },
   redox: { dir: 'redox-lab', mark: 'e⁻',

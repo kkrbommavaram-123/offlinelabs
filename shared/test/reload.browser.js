@@ -84,6 +84,15 @@ const LOG = {
     await p.fill('#in0', await p.evaluate(() => String(forces.E.reading(forces.state.set).toFixed(1)))); await p.click('#btnLog');
     assert.strictEqual(await p.evaluate(() => { window.dispatchEvent(new Event('pagehide')); return JSON.parse(history.state).work.exam.rows.length; }), 1, 'forces: the reading was not logged');
   },
+  magnets: async p => {   // the compass is turned, a ball is brought near, a plate is pulled off or a scale is read, and a row goes into the table
+    const id = await p.evaluate(() => magnets.state.exam.id), rows = () => p.evaluate(() => { window.dispatchEvent(new Event('pagehide')); return JSON.parse(history.state).work.exam.rows.length; });
+    if (id === 'map') await p.locator('#inTurn').evaluate(e => { e.value = Math.round(magnets.K.settle(magnets.state.set)); e.dispatchEvent(new Event('input')); });
+    else await p.locator('#live .bob-btn').first().click();
+    if (await p.isVisible('#btnGo')) { await p.click('#btnGo'); if (id !== 'charge') await p.waitForFunction(() => magnets.state.set.phase === 'stopped'); }
+    if (id === 'charge') await p.selectOption('#selObs', { index: 1 });
+    else if (id !== 'map') { const r = await p.evaluate(() => magnets.E.truth(magnets.state.exam.id, magnets.state.set).map(v => v.toFixed(2))); await p.fill('#in0', r[0]); if (r[1]) await p.fill('#in1', r[1]); }
+    await p.click('#btnLog'); assert.strictEqual(await rows(), 1, 'magnets: the row was not logged');
+  },
   meters: async p => {   // a value is chosen, a hidden part is tried both ways round, and the reading goes into the table
     await p.locator('#live .bob-btn').first().click();
     if (await p.isVisible('#selObs')) { await p.waitForTimeout(150); await p.click('#btnSwap'); await p.waitForTimeout(150); await p.selectOption('#selObs', { index: 1 }); await p.click('#btnLog'); } else await log(p);

@@ -131,6 +131,17 @@ const DONE = {
       e.result = answers(p.answers(e.h)); e.passed = e.finished = true;
     } };
   },
+  magnets: () => {
+    const E = use('magnets-lab/src/practicals.js'), K = use('magnets-lab/src/kernel.js'), { PRACTICALS: P } = E;
+    return { list: Object.keys(P), real: true, fill: e => {   // the readings are the true ones, rounded as a student reads them
+      const p = P[e.id], h = e.h, s = p.setup(h);
+      if (e.id === 'map') { e.rows = []; while (!K.home(s)) { s.turn = K.settle(s); const d = K.next(s); s.dots.push(d); e.rows.push({ x: e.rows.length + 2, r: [0], truth: [0], p: d }); } e.set = s; }
+      else if (e.id === 'charge') e.rows = E.BALLS.flatMap(b => E.KNOWN.map(known => { const truth = E.truth(e.id, { ...s, ball: h[b], Q: K.SIGN[known] * h.leaf / K.OPEN }); return { x: b, known, r: truth, truth }; }));
+      else e.rows = p.list.map(x => { const q = Object.assign(p.setup(h), { [p.field]: x }); q.time = K.limit(q) || 0; const r = E.truth(e.id, q).map(v => Number(v.toFixed({ wire: 0, pull: 1 }[e.id] ?? 2))); return { x, r, truth: r }; });
+      if (e.id !== 'charge') { const b = E.best(e.id, e.rows, h), a = p.range(e.rows, h); e.line = p.graph === 'map' ? [{ x: 0, y: b.y }] : [b.m, b.m2].slice(0, p.lines || 1).map(m => { const x = Math.min(a.x * 0.8, a.y * 0.8 / m); return { x, y: m * x }; }); }
+      e.result = answers(p.answers(h)); e.passed = e.finished = true;
+    } };
+  },
   plants: () => graphLab('plants', (e, P, E, K) => {
     const h = e.h, p = P[e.id];
     if (e.id === 'light') return p.list.map(m => ({ m, r: [Math.round(5 * Math.min(h.cap, h.k * 1000 / m / m))] }));

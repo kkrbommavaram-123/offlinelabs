@@ -34,6 +34,7 @@
     let a = 0, b = run.length, depth = 0;
     // Brackets around the whole run belong to the sentence, not to the run.
     if (run[0] === '(' && run[b - 1] === ')' && ![...run].slice(0, -1).some(c => (depth += (c === '(') - (c === ')')) === 0)) { a++; b--; }
+    while (/\s×$/.test(run.slice(a, b))) b = a + run.slice(a, b).replace(/\s+×$/, '').length;   // "0.1 ×" before an Arabic word: the sign stands between the two
     const count = c => run.slice(a, b).split(c).length - 1;
     while (run[a] === '(' && count('(') > count(')')) a++;
     while (run[b - 1] === ')' && count(')') > count('(')) b--;

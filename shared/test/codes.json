@@ -115,5 +115,13 @@
  "osmosis pores": { "code": "XKGS7ZLD", "values": 2823836894 },
  "osmosis strip": { "code": "UXDSAP7Q", "values": 820882817 },
  "osmosis cup": { "code": "96BYWJ9T", "values": 2694056062 },
- "osmosis stem": { "code": "8FXHRUT6", "values": 2311197579 }
+ "osmosis stem": { "code": "8FXHRUT6", "values": 2311197579 },
+ "crystals way": { "code": "WFHZAHJH", "values": 3312464927 },
+ "crystals excess": { "code": "EX364G52", "values": 928281686 },
+ "crystals neutral": { "code": "Y6NFT4HS", "values": 669054303 },
+ "crystals precip": { "code": "JMEWSWXJ", "values": 3824498371 },
+ "crystals clean": { "code": "KFVWP6ZZ", "values": 3621320143 },
+ "crystals melt": { "code": "3KR5QB3J", "values": 350608571 },
+ "crystals double": { "code": "49V44UFG", "values": 3210418650 },
+ "crystals oxalate": { "code": "5NWGSYX6", "values": 627529675 }
 }

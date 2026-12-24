@@ -356,6 +356,7 @@
       if (own > 0 && mark.math.includes(a.id)) N.push(t('fbMath', { q, m: ltr(withUnit(own, a)) }));
     });
     if (mark.off && !N.includes(t('fbSlope'))) N.push(t('fbLineOff'));
+    if (mark.gap) N.push(t('fbGap'));
     if (mark.bias) N.push(t('fbBias', { a: ltr(Math.max(0.1, Math.abs(mark.bias)).toFixed(1) + ' cm') }));
     if (mark.choice) N.push(t('fbFits', vars()));
     N.push(t('fact.' + e.id, vars())); N.push(t(e.pred.pick === p.right ? 'fbPredYes' : 'fbPredNo', { a: '“' + t('q.' + e.id + '.' + p.right) + '”' }));

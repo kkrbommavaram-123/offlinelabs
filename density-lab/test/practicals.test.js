@@ -88,8 +88,8 @@ test('bars: the uncertainty may be rounded to one digit, as many schools ask', (
 test('bars: the slope of one line given as k is named and never good', () => {
   for (let n = 1; n <= 500; n++) { const { h, rows, rings, result } = marked('bars', n), L = E.drawn('bars', rings); for (const one of [L.steep, L.flat]) for (const d of [2, 3]) { if (Math.abs(one - (L.steep + L.flat) / 2) < 0.018) continue; const m = E.mark('bars', h, rows, rings, { ...result, k: Number(one.toFixed(d)) }, axesOf('bars', rows)); assert.ok(m.single, `${n} ${one}`); assert.ok(!m.math.includes('k')); assert.notStrictEqual(m.level, 'good'); } }
 });
-test('bars: a line that misses a bar by more than 1 cm is always named', () => {
-  for (let n = 1; n <= 300; n++) { const { h, rows } = marked('bars', n), a = axesOf('bars', rows), o = rows[4], rings = [o.r[0] + o.r[1], o.r[0] - o.r[1]].map(y => ({ x: 120, y })), far = E.misses(rows, rings[0].y / 120, 1).concat(E.misses(rows, rings[1].y / 120, 1)), m = E.mark('bars', h, rows, rings, answer('bars', h, rows, rings), a); far.forEach(x => assert.ok(m.missed.some(q => q[1] === x), `${n} H ${x}`)); }
+test('bars: a line that misses a bar by more than 1.3 cm is always named', () => {
+  for (let n = 1; n <= 300; n++) { const { h, rows } = marked('bars', n), a = axesOf('bars', rows), o = rows[4], rings = [o.r[0] + o.r[1], o.r[0] - o.r[1]].map(y => ({ x: 120, y })), far = E.misses(rows, rings[0].y / 120, 1.3).concat(E.misses(rows, rings[1].y / 120, 1.3)), m = E.mark('bars', h, rows, rings, answer('bars', h, rows, rings), a); far.forEach(x => assert.ok(m.missed.some(q => q[1] === x), `${n} H ${x}`)); }
 });
 test('solid: lengths that are all 0.1 cm too long or too short are explained, and careful ones are not', () => {
   for (let n = 1; n <= 300; n++) { assert.strictEqual(marked('solid', n).m.bias, 0, String(n)); for (const d of [0.1, -0.1]) { const m = marked('solid', n, (r, x, h, o) => [0, 1, 2].map(i => o.truth[i] + d).concat(r[3])).m; assert.ok(Math.sign(m.bias) === Math.sign(d) && Math.abs(Math.abs(m.bias) - 0.1) < 0.01); assert.deepStrictEqual(m.wrote, []); } }
@@ -111,5 +111,20 @@ test('one misread value: a line that rightly passes it by is not blamed, and the
   for (const id of ['liquid', 'solid']) for (let n = 1; n <= 100; n++) for (let bad = 0; bad < 5; bad++) for (const f of [0.6, 1.5]) {
     const h = made(id, n), five = P[id].list.slice(0, 5), clean = work(id, h, () => 0.5, undefined, five), rows = clean.map(o => ({ ...o, r: o.r.slice() })), y = rows[bad].r.length - 1; if (rows[bad].truth[y] < 0.3) continue; rows[bad].r[y] = Number((rows[bad].r[y] * f).toFixed(2));
     const rings = linesOf(id, clean, () => 0.5), m = E.mark(id, h, rows, rings, answer(id, h, clean, rings)); assert.deepStrictEqual([m.off, m.level, m.wrote.length], [false, 'fair', 1], `${id} ${n} ${bad} ${f}`);
+  }
+});
+test('a line near every point, but tilted so far that its answer is not even fair, is seen; one within 2% of the graph is not blamed', () => {
+  let seen = 0; for (const id of ['liquid', 'solid']) for (let n = 1; n <= 200; n++) for (const d of [0.07, -0.07, 0.019, -0.019]) {
+    const { h, rows } = marked(id, n), a = E.axes(id, rows), b = E.best(id, rows), xs = E.points(id, rows).map(q => q.x), x = Math.min(...xs), w = Math.max(...xs), up = d * (a.y - a.y0), one = P[id].rings === 1;
+    const L = one ? { m: b.m + up / w, c: 0 } : { m: b.m + 2 * up / (w - x), c: b.c - up * (w + x) / (w - x) }, rings = (one ? [w] : [x, w]).map(v => ({ x: v, y: L.c + L.m * v })), m = E.mark(id, h, rows, rings, answer(id, h, rows, linesOf(id, rows, () => 0.5)));
+    if (Math.abs(d) < 0.02) assert.strictEqual(m.off, false, `${id} ${n} ${d}`); else if (P[id].answers(h).some((q, i) => [q.value, q.from(b)].every(v => !(Math.abs(q.from(L) / v - 1) <= 1.4 * P[id].tol[i][1] / 100)))) { seen++; assert.ok(m.off && m.level !== 'good', `${id} ${n} ${d}`); }
+  }
+  assert.ok(seen > 100, String(seen));
+});
+test('bars: two lines on top of each other are never good, also when the right numbers are typed; careful lines are not blamed', () => {
+  for (let n = 1; n <= 500; n++) {
+    const { h, rows, m } = marked('bars', n), a = axesOf('bars', rows), L = E.best('bars', rows), mid = (L.steep + L.flat) / 2, half = (L.steep - L.flat) / 2, result = answer('bars', h, rows, linesOf('bars', rows, () => 0.5));
+    const at = w => E.mark('bars', h, rows, [mid + w * half, mid - w * half].map(k => ({ x: 110, y: 110 * k })), result, a); assert.strictEqual(m.gap, false, String(n));
+    assert.deepStrictEqual([at(0).gap, at(0).level], [true, 'fair'], String(n)); assert.deepStrictEqual([at(0.8).gap, at(0.8).level], [false, 'good'], String(n));
   }
 });

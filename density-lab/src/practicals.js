@@ -75,13 +75,19 @@
   // Where the rings start: so far from every possible answer that lines nobody has moved are never marked as good. a: the axes
   const start = (id, a) => { const at = (x, y) => ({ x: a.x * x, y: a.y0 + (a.y - a.y0) * y }), n = PRACTICALS[id].rings; return n === 'bars' ? [at(0.5, 0.93), at(0.92, 0.07)] : n === 1 ? [at(0.75, 0.1)] : [at(0.2, 0.9), at(0.8, 0.9)]; };
 
-  /* Does the student's line lie away from the readings? It may be at most 8% of the height of the graph from the best one, at the first and the last point. The two lines of the error bars are checked by the bars that they miss.
-     Without this rule, work with rings that nobody has moved would be "good" when the answer is worked out from the readings.
+  /* Does the student's line lie away from the readings? It may be at most 8% of the height of the graph from the best one, at the first and the last point. The two lines of the error bars are checked in mark(), by the bars that they miss and by the gap between them.
+     The answer that the line gives must also be at least "fair", beside the best line's answer or the true one.
+     A line within 2% of that height is always close enough (FINE): a finger on a small phone hardly lays it better.
+     Without these rules, work with rings that nobody has moved would be "good" when the answer is worked out from the readings.
      One reading may be a slip that the student rightly passed by, so a line close to the best one through the others is close enough. */
-  const CLOSE = 0.08;
-  function away(id, rows, rings) {
+  const FINE = 0.02, CLOSE = 0.08;
+  function away(id, rows, h, rings) {
     if (PRACTICALS[id].rings === 'bars') return false; const a = axes(id, rows), L = drawn(id, rings);
-    const off = list => { const xs = points(id, list).map(q => q.x), b = best(id, list); return !([Math.min(...xs), Math.max(...xs)].every(x => Math.abs(L.c + L.m * x - b.c - b.m * x) <= CLOSE * (a.y - a.y0))); };
+    const off = list => {
+      const xs = points(id, list).map(q => q.x), b = best(id, list);
+      const far = PRACTICALS[id].answers(h).some((q, i) => [q.value, q.from(b)].every(v => !(Math.abs(q.from(L) / v - 1) <= PRACTICALS[id].tol[i][1] / 100)));
+      return !([Math.min(...xs), Math.max(...xs)].every(x => Math.abs(L.c + L.m * x - b.c - b.m * x) <= (far ? FINE : CLOSE) * (a.y - a.y0)));
+    };
     return off(rows) && !(rows.length > LEAST && rows.some(o => !off(rows.filter(q => q !== o))));
   }
 
@@ -98,7 +104,7 @@
   /* The mark. swap: the rows in which two readings stand in each other's place. wrote: the other readings that are not what the lab showed, as [row, place].
      wide: the rows with the whole spread in place of half of it. math: the answers that follow neither from the student's line nor from the best one. choice: the answer from a list is wrong.
      single: the slope of one line was given as k. bias: how far the lengths are off on average, when they are all off to one side.
-     off: the student's line lies away from the readings. missed: the bars that each of the two lines misses, as [which line, height]. "Good" needs all lists to be empty. */
+     off: the student's line lies away from the readings. missed: the bars that each of the two lines misses, as [which line, height]. gap: the two lines lie so close together that the Δk between them is not even fair. "Good" needs all lists to be empty. */
   function mark(id, h, rows, rings, result, a) {
     const p = PRACTICALS[id], list = p.answers(h, rows), plain = list.filter(q => !q.list), errors = list.map(q => (q.list ? null : (result[q.id] / q.value - 1) * 100));
     const off = (o, i, j = i) => Math.abs(o.r[i] - o.truth[j]) > p.read[j], swap = [], wrote = [], wide = [];
@@ -107,17 +113,18 @@
       if (pair) swap.push([n, ...bad]); else bad.forEach(i => (id === 'bars' && i === 1 && Math.abs(o.r[1] - 2 * o.truth[1]) <= p.read[1] ? wide.push(n) : wrote.push([n, i])));
     });
     const own = drawn(id, rings), from = [own, best(id, rows)], math = plain.filter(q => !from.some(L => { const v = q.from(L); return v > 0 && (Math.abs(result[q.id] - v) <= (q.near || 0.03 * v + 0.5 * 10 ** -q.digits + (q.sum || 0)) || rounded(q, result[q.id], v)); })).map(q => q.id);
-    const missed = []; let choice = false, single = false, bias = 0;
+    const missed = []; let gap = false, choice = false, single = false, bias = 0;
     if (id === 'solid') { const all = rows.flatMap(o => [0, 1, 2].filter(i => !off(o, i)).map(i => o.r[i] - o.truth[i])), mean = all.reduce((s, v) => s + v, 0) / (all.length || 1); if (Math.abs(mean) >= 0.06) bias = mean; }
     if (id === 'bars') {
       if (math.includes('k') && [own.steep, own.flat].some(m => Math.abs(result.k - m) <= 0.0055)) { single = true; math.splice(math.indexOf('k'), 1); }
-      const slack = 0.006 * (a ? a.y : 160); [own.steep, own.flat].forEach((m, i) => misses(rows, m, slack).forEach(x => missed.push([i, x])));
+      const slack = 0.008 * (a ? a.y : 160); [own.steep, own.flat].forEach((m, i) => misses(rows, m, slack).forEach(x => missed.push([i, x])));
+      const q = list[1], b = q.from(best(id, rows)); gap = b > 0 && [q.value, b].every(v => q.from(own) < Math.max(0.2 * v, v * (1 - p.tol[1][1] / 100) - 2 * q.hand));
       const c = claim(h), k = result.k, d = result.dk, right = list[2].value, mine = k > 0 && d > 0 ? Math.abs(c - k) <= d + 1e-9 ? 'yes' : 'no' : right; choice = result.fits !== right && result.fits !== mine;
     }
     // An answer rounded to two digits counts as the number that it was rounded from: 1.3 for 1.26 is not 3% wrong
     const exact = list.map((q, i) => { if (q.list) return null; const v = from.map(L => q.from(L)).find(x => x > 0 && rounded(q, result[q.id], x)); return v ? Math.min(Math.abs(errors[i]), Math.abs(v / q.value - 1) * 100) : errors[i]; });
-    const within = n => exact.every((e, i) => e == null || Math.abs(e) <= p.tol[i][n] + 100 * (n + 1) * (list[i].hand || 0) / list[i].value), far = away(id, rows, rings), clean = !far && !swap.length && !wrote.length && !wide.length && !math.length && !missed.length && !choice && !single;
-    return { errors, swap, wrote, wide, math, missed, choice, single, bias, off: far, level: !within(1) ? 'poor' : !within(0) || !clean ? 'fair' : 'good' };
+    const within = n => exact.every((e, i) => e == null || Math.abs(e) <= p.tol[i][n] + 100 * (n + 1) * (list[i].hand || 0) / list[i].value), far = away(id, rows, h, rings), clean = !far && !gap && !swap.length && !wrote.length && !wide.length && !math.length && !missed.length && !choice && !single;
+    return { errors, swap, wrote, wide, math, missed, gap, choice, single, bias, off: far, level: !within(1) ? 'poor' : !within(0) || !clean ? 'fair' : 'good' };
   }
 
   // Can the graph be opened? Null when it can, otherwise the key of what is missing

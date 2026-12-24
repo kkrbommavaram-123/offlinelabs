@@ -35,7 +35,17 @@ test('flasks: living seeds and seeds without potash need one test, dead seeds ne
   if (id !== 'seeds') return; const all = notes(id, h), a = answers(id, h, all), one = (type, t) => { const u = 'PQR'.split('').find(x => h[x] === type); return judge(id, h, all.filter(r => r.w.flask === u && (!t || r.w.test === t)), a).marks.find(m => m.id === u).proved; };
   assert.deepStrictEqual([one('live', 'level'), one('live', 'lime'), one('bare', 'lime'), one('bare', 'level'), one('dead', 'level'), one('dead', 'lime'), one('dead')], [true, false, true, false, false, false, true]);
 }, 6));
+test('heat: an earlier day, or another flask, is never taken for the rise in 3 days', () => each((id, h) => {
+  if (id !== 'heat') return; const rows = notes(id, h), a = answers(id, h, rows), at = (type, day) => rows.find(r => h[r.w.flask] === type && r.w.day === day).read;
+  for (const [type, day] of [['alive', 1], ['alive', 2], ['mould', 3], ['boiled', 3]]) { const v = judge(id, h, rows, { ...a, rise: String(at(type, day) - at(type, 0)) }); assert.strictEqual(v.grade, 'not', type + day + JSON.stringify(h)); assert.ok(v.slips.includes('slip.days')); }
+}, 300));
+test('water plant: no single temperature is right for every plant', () => { for (let t = 10; t <= 45; t++) assert.ok([24, 30, 36].some(best => Math.abs(best - t) > 4), t + ' °C'); });
+test('a wrong ratio or rate always gets a reason', () => each((id, h) => {
+  const rows = notes(id, h), a = answers(id, h, rows), read = w => rows.find(r => Object.keys(w).every(k => r.w[k] === w[k])).read;
+  const wrong = { warm: () => [['times', read({ t: 20 }) - read({ t: 10 })], ['times', 0.5], ['times', 3]], yeast: () => [['rate', read({ t: 30, food: 'none' }) / 10], ['rate', read({ t: 30, food: 'sugar' })], ['rate', read({ t: 30, food: 'sugar' }) / 60]] }[id];
+  for (const [q, v] of wrong ? wrong() : []) { const x = judge(id, h, rows, { ...a, [q]: v.toFixed(2) }), m = x.marks.find(m => m.id === q); if (!m.right) assert.ok(x.slips.length, id + q + v); }
+}, 40));
 test('the answers are the ones in the books', () => each((id, h) => {
-  const a = Object.fromEntries(P[id].ask(h).map(([q, , truth]) => [q, truth])); if (id === 'warm') { assert.ok(a.best >= 28 && a.best <= 36); assert.ok(Math.abs(a.times - 2) < 0.2); assert.strictEqual(a.gas, 'oxygen'); }
+  const a = Object.fromEntries(P[id].ask(h).map(([q, , truth]) => [q, truth])); if (id === 'warm') { assert.ok(a.best >= 24 && a.best <= 36); assert.ok(Math.abs(a.times - 2) < 0.3); assert.strictEqual(a.gas, 'oxygen'); }
   if (id === 'shade') assert.deepStrictEqual([a.purple, a.red, a.dark], ['takes', 'even', 'respires']); if (id === 'heat') assert.ok(a.rise >= 6 && a.rise <= 11); if (id === 'yeast') { assert.ok(a.best >= 35 && a.best <= 42); assert.deepStrictEqual([a.sugar, a.hot], ['hardly', 'killed']); }
 }));

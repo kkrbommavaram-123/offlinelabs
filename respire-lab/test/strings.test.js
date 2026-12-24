@@ -41,6 +41,10 @@ test('every language is complete and matches English', () => {
     }
   }
 });
+test('goggles for potassium hydroxide are called protective in every language', () => {
+  const word = { en: 'goggles', hi: 'सुरक्षा चश्मा', te: 'రక్షణ కళ్లద్దాలు', ta: 'பாதுகாப்புக் கண்ணாடி', bn: 'নিরাপত্তা চশমা', ar: 'نظارات واقية', es: 'gafas de protección', fr: 'lunettes de protection', pt: 'óculos de proteção', sw: 'miwani ya kinga' };
+  for (const code in S) for (const k of ['real.leaf', 'real.flask', 'care.starch', 'care.seeds']) assert.ok(S[code][k].includes(word[code]), code + ' ' + k);
+});
 test('things that must look different have different names in every language', () => {
   for (const code in S) {
     const t = S[code], unlike = keys => { const v = keys.map(k => t[k].toLowerCase()); v.forEach((x, i) => assert.strictEqual(v.indexOf(x), i, `${code}: ${keys[i]} and ${keys[v.indexOf(x)]} are both ${x}`)); };

@@ -185,7 +185,7 @@ const LABS = {
   } },
   respire: { dir: 'respire-lab', practicals: {
     starch: { n: 219, set: [] },
-    warm: { n: 220, set: [range('best', 'ask.warm.best', '°C', 28, 36, 2)] },
+    warm: { n: 220, set: [range('best', 'ask.warm.best', '°C', 24, 36, 2)] },
     shade: { n: 221, set: [{ at: 'same', label: 'ask.shade.still', unit: 'cm', list: [30, 40, 50] }] },
     seeds: Object.assign({ n: 222 }, bottles('PQR', 'f.flask', ['live', 'bare', 'dead'], 'type.')),
     heat: Object.assign({ n: 223 }, bottles('PQR', 'f.flask', ['alive', 'boiled', 'mould'], 'type.')),

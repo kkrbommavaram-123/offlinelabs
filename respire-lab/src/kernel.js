@@ -25,7 +25,7 @@
   // ---------- seeds ----------
   const SEEDS = ['live', 'bare', 'dead'];        // sprouting seeds with potash;  sprouting seeds without it;  boiled seeds with potash
   const FLASKS = ['alive', 'boiled', 'mould'];   // sprouting;  boiled and rinsed with disinfectant;  boiled, but not rinsed
-  const GROWS = { alive: [0, 0.64, 0.87, 1], boiled: [0, 0, 0, 0], mould: [0, 0, 0.35, 0.8] };   // how far the flask has warmed up on each day
+  const GROWS = { alive: [0, 0.4, 0.72, 1], boiled: [0, 0, 0, 0], mould: [0, 0, 0.3, 0.7] };   // how far the flask has warmed up on each day
   const heat = (b, day = b.day) => b.room + b.rise * GROWS[b.type][day] * (b.n ? 1 : 0);
 
   // ---------- what can be seen ----------

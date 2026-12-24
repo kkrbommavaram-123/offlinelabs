@@ -26,7 +26,7 @@
       slips: () => []
     },
     warm: {
-      kind: 'warm', right: 1, cfg: 0, need: 6, graph: true, know: ['hot', 'gas'], fields: [['t', WARM]], make: rnd => ({ best: between(rnd, 28, 36, 1), top: between(rnd, 40, 64, 1) }),
+      kind: 'warm', right: 1, cfg: 0, need: 6, graph: true, know: ['hot', 'gas'], fields: [['t', WARM]], make: rnd => ({ best: between(rnd, 24, 36, 1), top: between(rnd, 40, 64, 1) }),
       bench: (h, w, n) => ({ kind: 'warm', t: w.t, best: h.best, top: h.top, n }),
       ask(h) { const v = t => half(K.gas({ t, best: h.best, top: h.top, n: 1 })); return [['best', '°C', h.best, 0, abs(4)], ['times', '', v(20) / v(10), 1, abs(0.25)], ['hot', ['enzymes', 'dim', 'dry'], 'enzymes'], ['gas', ['oxygen', 'carbon', 'nitrogen'], 'oxygen']]; },
       own(h, rows) { const p = points('warm', rows), m = p.reduce((a, x) => (a && a[1] >= x[1] ? a : x), null); return { best: m ? m[0] : NaN, times: last(rows, { t: 20 }) / last(rows, { t: 10 }) }; },
@@ -104,9 +104,11 @@
   };
   // Mistakes behind a wrong answer. Each is told once.
   function slips(exam) {
-    const { id, h, rows, answers } = exam, p = PRACTICALS[id], out = new Set(), marks = mark(exam), wrong = q => marks.some(m => m.id === q && !m.right);
-    p.slips(h, rows, p.own(h, rows)).forEach(([q, v, k, tol]) => { if (wrong(q) && near(Number(answers[q]), v, tol)) out.add(k); });
+    const { id, h, rows, answers } = exam, p = PRACTICALS[id], out = new Set(), named = new Set(), marks = mark(exam), wrong = q => marks.some(m => m.id === q && !m.right);
+    p.slips(h, rows, p.own(h, rows)).forEach(([q, v, k, tol]) => { if (wrong(q) && near(Number(answers[q]), v, tol)) { out.add(k); named.add(q); } });
     marks.forEach(m => { if (!m.num && !m.right && REASON[id][m.id]) out.add(REASON[id][m.id]); });
+    // A wrong number that none of these mistakes explains, and that does not follow from the notes: say how it is worked out
+    Object.entries({ times: 'slip.upside', rate: 'slip.rate', rise: 'slip.days' }).forEach(([q, k]) => { if (!named.has(q) && marks.some(m => m.id === q && !m.right && !m.own)) out.add(k); });
     if (id === 'shade' && wrong('still')) out.add('slip.still'); if ((id === 'warm' || id === 'yeast') && wrong('best') && !out.has('slip.hottest')) out.add('slip.top');
     return [...out];
   }

@@ -26,7 +26,7 @@ test('water rises only for living seeds with potash, and only living seeds witho
 });
 test('living seeds warm their flask from the first day, mould needs longer, clean dead seeds stay cool', () => {
   const at = (type, day) => see({ kind: 'thermos', type, day, room: 20, rise: 8 }); for (const t of K.FLASKS) assert.strictEqual(at(t, 0), 20);
-  assert.deepStrictEqual([1, 2, 3].map(d => at('boiled', d)), [20, 20, 20]); assert.strictEqual(at('alive', 3), 28); assert.ok(at('alive', 1) >= 24 && at('alive', 1) < at('alive', 2) && at('alive', 2) < 28); assert.strictEqual(at('mould', 1), 20); assert.ok(at('mould', 2) > 21 && at('mould', 3) > at('mould', 2) && at('mould', 3) < 28);
+  assert.deepStrictEqual([1, 2, 3].map(d => at('boiled', d)), [20, 20, 20]); assert.strictEqual(at('alive', 3), 28); assert.ok(at('alive', 1) >= 23 && at('alive', 1) < at('alive', 2) && at('alive', 2) < 28); assert.strictEqual(at('mould', 1), 20); assert.ok(at('mould', 2) > 21 && at('mould', 3) > at('mould', 2) && at('mould', 3) < 28);
 });
 test('yeast: warmth helps, 60 °C kills, and without sugar there is hardly any gas', () => {
   for (const best of [35, 38, 42]) { const at = (t, food) => see({ kind: 'yeast', t, food, best, top: 40 }); assert.ok(at(10, 'sugar') < at(20, 'sugar') && at(20, 'sugar') < at(30, 'sugar') && at(30, 'sugar') < 40); assert.ok(at(60, 'sugar') < 0.05 * 40); for (const t of [10, 20, 30, 40, 50, 60]) close(at(t, 'none') / at(t, 'sugar'), 0.05, 1e-9); }

@@ -71,6 +71,15 @@ const DONE = {
       e.line = 20.08; e.result = answers(P[e.id].answers(e.h, e.mass)); e.passed = e.finished = true;
     } };
   },
+  problems: () => {
+    const { PRACTICALS: P } = use('problems-lab/src/practicals.js'), K = use('problems-lab/src/kernel.js'), { flaskOf } = use('problems-lab/src/practicals.js');
+    return { list: Object.keys(P), fill: e => {
+      const p = P[e.id]; e.mass = p.weigh || 0; p.choose.forEach(c => { e.choice[c.id] = c.ok[0]; });
+      const exact = K.exact(flaskOf(e.id, e.h, e.mass, e.choice)), at = start => [start, ...exact.map(x => start + Math.round(x * 20) / 20 + 0.05)].map(x => Number(x.toFixed(2)));
+      e.rows = [0.5, 0.4, 0.6].map((start, i) => { const r = at(start); if (!i) r[r.length - 1] += 0.5; return { r, truth: r, exact, early: false, bare: false }; });
+      e.lines = exact.map(x => Number(x.toFixed(2))); e.result = answers(p.answers(e.h, e.mass)); e.passed = e.finished = true;
+    } };
+  },
   salt: () => {
     const K = use('salt-lab/src/kernel.js'), { PRACTICALS: P } = use('salt-lab/src/practicals.js');
     return { list: Object.keys(P), fill: e => {

@@ -64,6 +64,24 @@
   }
   const bestLine = (id, pts) => (id === 'melt' ? (l => ({ m: 0, c: l.reduce((a, q) => a + q.y, 0) / l.length, x: 0 }))(level(pts).best) : Object.assign({ x: 0 }, PRACTICALS[id].line === 'start' ? K.fitZero(pts) : K.fit(pts)));
 
+  // ---------- the student's own line ----------
+  // What the student's rings say, in the form that from() takes
+  function drawn(id, L) { if (L.length < 2) return { m: 0, c: L[0].y, x: L[0].x }; const m = (L[1].y - L[0].y) / (L[1].x - L[0].x); return { m, c: L[0].y - m * L[0].x, x: L[0].x }; }
+  /* Where the rings start: so far from every possible answer that a line nobody has moved is never taken for one that was laid. */
+  function start(id, rows, h) {
+    const a = PRACTICALS[id].range(rows, h), at = (x, y) => ({ x: a.x0 + (a.x - a.x0) * x, y: a.y0 + (a.y - a.y0) * y }), w = PRACTICALS[id].line;
+    return w === 'flat' ? [at(0.5, 0.1)] : w === 'start' ? [{ x: 0, y: 0 }, at(0.75, 0.08)] : [at(0.2, 0.1), at(0.8, 0.1)];
+  }
+  /* Does the student's line lie away from the readings? A sloping line may be at most 8% of the height of the graph from the best one, at the first and
+     the last point. A level line may be as far from the right temperature as a fair answer. */
+  const CLOSE = 0.08;
+  function away(id, rows, h, rings) {
+    const p = PRACTICALS[id], pts = rows.map(o => p.point(o, h)), L = drawn(id, rings), b = bestLine(id, pts);
+    if (p.line === 'flat') return p.answers(h).some(q => !(Math.abs(q.from(L, { h, rows }) / q.from(b, { h, rows }) - 1) <= p.tol[1] / 100));
+    const a = p.range(rows, h), xs = pts.map(q => q.x), gaps = [Math.min(...xs), Math.max(...xs)].map(x => Math.abs(L.c + L.m * x - b.c - b.m * x));
+    return !(Math.max(...gaps) <= CLOSE * (a.y - a.y0));
+  }
+
   // Can the graph be drawn? Null when it can, otherwise the key of what is missing.
   const LEAST = 3;
   function missing(id, rows, h) {
@@ -80,7 +98,7 @@
     return off <= { thermo: 0.3, weigh: 0.15, moles: 0.0004 }[p.cfg] + 1e-9 ? null : { thermo: 'chkThermo', weigh: 'chkWeigh', moles: 'chkMoles' }[p.cfg];
   }
 
-  const api = { PRACTICALS, WATERS, PURE, METALS, MASSES, STRENGTHS, BENCH, LEAST, bench, level, bestLine, missing, setupValue, check };
+  const api = { PRACTICALS, WATERS, PURE, METALS, MASSES, STRENGTHS, BENCH, LEAST, bench, level, bestLine, drawn, start, away, missing, setupValue, check };
   root.HeatPracticals = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

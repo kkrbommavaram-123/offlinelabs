@@ -20,6 +20,7 @@
 - In the slow practicals the clock shows minutes with one decimal, so the student can type what it shows.
 - The feedback names each reading taken more than 0.4 °C below the highest temperature, and each value written down wrongly. Then it compares the student's line with the best line, and the arithmetic with the student's own line.
 - The graph of the freezing point opens only when three readings are level and a later one is lower. The end of the curve is level too, at the temperature of the room, so only a level part before a later fall counts.
+- "Good" also needs the student's own line, even when the answer is worked out from the readings without it. A sloping line may be at most 8% of the height of the graph from the best one, at the first and the last point. The level line may be as far from the right temperature as a fair answer. `start()` puts the rings far from every possible answer, so work with rings that were never moved is never "good". `shared/test/lines.test.js` checks this for any hidden values.
 
 ## Where the numbers come from
 

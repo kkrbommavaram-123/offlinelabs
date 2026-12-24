@@ -8,6 +8,7 @@
   const pick = (rnd, list) => list[Math.floor(rnd() * list.length)], some = (rnd, from, to, step) => Math.round((from + Math.floor(rnd() * (Math.round((to - from) / step) + 1)) * step) * 100) / 100;
   const texts = list => list.map(String), what = h => ({ sample: h.what.split('-')[0], pure: Number(h.what.split('-')[1]) }), tubes = ['A', 'B'];
   const PLACES = ['paper', 'liquid', 'crystals'];
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   /* right: the right prediction.  cfg: the right choice in the set-up.  need: rows before the end can be reached.
      fields(h, w): what can be chosen, which may hang on what is chosen already.
      ask(h): the questions at the end, as [id, list of answers, right answer]. Without a list the student types a number: the third entry is the
@@ -142,7 +143,7 @@
     if (rows.some(r => !r.ok && r.unit === 'mL' && Math.abs(r.v + r.truth - 2 * Math.floor(r.truth) - 1) < 0.11)) out.add('slip.down'); return [...out];
   }
 
-  const api = { PRACTICALS, what, tubes, purest, share, full, truthOf, row, suspects, mark, grade, slips, number };
+  const api = { PRACTICALS, same, what, tubes, purest, share, full, truthOf, row, suspects, mark, grade, slips, number };
   root.CrystalsPracticals = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

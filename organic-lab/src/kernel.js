@@ -33,7 +33,7 @@
     mix: { ethanoicAcid: ['mix.one'], hcl: ['mix.one'], ethanol: ['mix.one'], water: ['mix.one'], naoh: ['mix.one'], oil: ['mix.two'], hexane: ['mix.two'], hexene: ['mix.two'] },
     bicarb: { ethanoicAcid: ['fizz'], benzoicAcid: ['fizz'], hcl: ['fizz'] }, mg: { ethanoicAcid: ['fizz'], hcl: ['fizz'] }, cuo: { ethanoicAcid: ['turn.blue'], hcl: ['turn.blue'] },
     br: { hexane: ['top.orange', 'none'], hexene: ['fade.orange'], cyclohexene: ['fade.orange'], phenol: ['solid.white', 'fade.orange'], aniline: ['solid.white', 'fade.orange'], ethanal: ['none', 'fade.orange'], benzaldehyde: ['none', 'fade.orange'] },
-    mno4: { hexene: ['fade.purple'], ethanol: ['fade.purple'] }, burn: { hexane: ['flame.yellow'], hexene: ['flame.yellow'], ethanol: ['flame.blue'] },
+    mno4: { hexene: ['fade.purple'], ethanol: ['fade.purple'] }, burn: { hexane: ['flame.little', 'flame.yellow'], hexene: ['flame.yellow'], ethanol: ['flame.blue'] },
     baeyer: { cyclohexene: ['solid.brown', 'fade.purple'], phenol: ['solid.brown', 'fade.purple'], ethanal: ['solid.brown', 'fade.purple'], benzaldehyde: ['solid.brown', 'fade.purple'], aniline: ['solid.brown', 'fade.purple'], ethanol: ['none', 'solid.brown', 'fade.purple'] },
     ceric: { ethanol: ['turn.red'], phenol: ['solid.brown'], aniline: ['solid.brown'] }, ferric: { phenol: ['turn.violet'], aniline: ['none', 'solid.brown'] },
     dnp: { ethanal: ['solid.orange'], benzaldehyde: ['solid.orange'], propanone: ['solid.orange'] }, tollens: { ethanal: ['mirror'], benzaldehyde: ['mirror'] },

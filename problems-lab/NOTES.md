@@ -27,7 +27,7 @@ At least three trials. The first one is the rough one and never counts. Two othe
 
 - Exam lists: WAEC Chemistry syllabus (copy at myschoolgist); KCSE Chemistry syllabus (copy at blogs.ubc.ca/dadaab), which has the dichromate titration but does not use the word basicity.
 - Hydrates of sodium carbonate, and that washing soda loses water in dry air: Wikipedia, "Sodium carbonate".
-- Solubility of calcium hydroxide (0.189, 0.182, 0.173, 0.160 and 0.141 g in 100 mL at 0, 10, 20, 30 and 40 °C): Wikipedia "Solubility table" and ChemicalBook.
+- Solubility of calcium hydroxide (0.189, 0.182, 0.173, 0.160 and 0.141 g in 100 mL at 0, 10, 20, 30 and 40 °C): Wikipedia "Solubility table". Other tables give about 1.65 g/L at 20 °C. No mark depends on it, because the lab compares with its own value.
 - pKa values: Truman State University and LibreTexts, table E1. Lactic acid (3.86): Wikipedia.
 - Two end points of a carbonate mixture: NPTEL.
 - Back titration of calcium carbonate: Royal Society of Chemistry (1.0 to 1.5 g, 50 mL of 1.00 mol/L HCl).

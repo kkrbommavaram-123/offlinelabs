@@ -52,7 +52,8 @@
   }
   // What a row of the notebook is about, in words
   const didText = (id, x) => (id === 'tell' ? t('ansSample', { u: x.sample }) + ': ' + low(name('test', x.test)) : list(P[id].fields(state.exam.h, x).map(([f], i) => (f === 'dose' ? t('f.dose') + ' ' + name(f, x[f]) : i ? low(name(f, x[f])) : name(f, x[f])))));
-  const say = r => (r.say === 'num' ? amount(r.v, r.unit) : t('o.' + r.say));
+  const seen = (k, sol) => t('o.' + k + (sol && (k === 'dim' || k === 'clear') ? '.sol' : ''));   // the bench of the sols has no stripes
+  const say = r => (r.say === 'num' ? amount(r.v, r.unit) : seen(r.say, r.w.what));
 
   // ---------- the bench ----------
   const LENGTH = { tell: 4, split: 5, dyes: 5, ions: 5, amino: 5, sol: 6, dialysis: 5, emulsion: 5, water: 6 }, GO = { dyes: 'go.run', ions: 'go.run', amino: 'go.run', tell: 'go.test', emulsion: 'go.shake' };
@@ -93,14 +94,14 @@
   // What can be seen now, in words, and the reason
   const smells = s => s.test === 'smell';   // a picture cannot show a smell, so the lab always tells it
   function seenNow(s) {
-    if (cur().phase !== 'done') return []; const unit = K.unit(s); if (!unit) return [t('o.' + [...K.truths(s)][0])]; if (!K.seenOn(s) && unit === 'mm') return [t('o.pale')];
+    if (cur().phase !== 'done') return []; const unit = K.unit(s); if (!unit) return [seen([...K.truths(s)][0], s.kind === 'sol')]; if (!K.seenOn(s) && unit === 'mm') return [t('o.pale')];
     return [t('num.' + unit, { v: ltr(K.value(s).toFixed(1) + '\u00a0' + unit) })];
   }
   function why(s) {
     if (s.kind === 'tell') return t('why.' + s.test); if (s.kind === 'split') return t(K.split(s)[0] === 'part.still' ? (s.mixture === 'oilWater' && s.method === 'extract' ? 'no.oilWater' : 'no.' + s.method) : 'why.' + s.mixture); if (s.kind === 'emulsion') return t(s.agent === 'nothing' ? 'why.bare' : K.holds(s.agent) ? 'why.holds' : 'why.lets');
     if (s.kind === 'sol') return s.look === 'drops' ? t(K.sol(s)[0] === 'flakes' ? 'why.phobic' : s.water === 'cold' && s.what !== 'ready' ? 'why.' + s.what + 'Cold' : 'why.philic') : t(s.what === 'ready' ? 'why.beam' : 'why.' + s.what + (s.water === 'cold' ? 'Cold' : ''));
-    if (s.kind === 'dialysis') return t(s.test === 'colour' ? 'why.bag' : s.water === 'same' ? 'why.same' : K.dialysis(s)[0] === 'none' ? 'why.clean' : 'why.fresh');
-    if (s.kind === 'water') return t(s.test === 'smell' && s.step === 'chlorine' ? 'why.pool' : s.test !== 'ntu' ? 'why.' + s.test : s.step !== 'stand' ? 'why.sand' : s.dose < s.best ? 'why.less' : s.dose > s.best ? 'why.more' : 'why.dose'); return t('why.' + s.kind);
+    if (s.kind === 'dialysis') return t(s.test === 'colour' ? 'why.bag' : s.water === 'same' ? (s.n < 3 ? 'why.same.soon' : 'why.same') : K.dialysis(s)[0] === 'none' ? 'why.clean' : 'why.fresh');
+    if (s.kind === 'water') return t(s.test === 'smell' && s.step === 'chlorine' ? 'why.pool' : s.test !== 'ntu' ? 'why.' + s.test : s.step !== 'stand' ? (!s.dose ? 'why.sand.none' : Math.abs(s.dose - s.best) > s.best / 2 ? 'why.sand.far' : 'why.sand') : s.dose < s.best ? 'why.less' : s.dose > s.best ? 'why.more' : 'why.dose'); return t('why.' + s.kind);
   }
 
   // ---------- panels ----------
@@ -132,7 +133,7 @@
   function renderEntry() {
     const e = state.exam; show(dom.entry, exam() && e.step === 2); if (!exam()) return; const s = bench(), scales = K.unit(s);
     show(dom.selObs, !scales); show(dom.numObs, scales); show(dom.tellBox, !scales); dom.lblSaw.textContent = t(scales ? 'lblRead.' + scales : 'lblSaw'); dom.lblSaw.htmlFor = scales ? 'numObs' : 'selObs';
-    dom.selObs.replaceChildren(new Option(t('pick'), ''), new Option(t('o.none'), 'none'), ...prac().says.map(k => new Option(t('o.' + k), k))); if (scales) dom.numObs.value = e.obs; else dom.selObs.value = e.obs;
+    dom.selObs.replaceChildren(new Option(t('pick'), ''), new Option(t('o.none'), 'none'), ...prac().says.map(k => new Option(seen(k, e.id === 'sol'), k))); if (scales) dom.numObs.value = e.obs; else dom.selObs.value = e.obs;
     dom.doing.textContent = didText(e.id, e.w); dom.chkNames.checked = e.told;
   }
   function everything() { renderBench(); renderEntry(); renderExam(); }
@@ -225,7 +226,7 @@
       const out = m.right ? [t(m.proved ? 'fbProved' : 'fbLucky')] : [t('fbWrong', { b: answerText(e.id, m.id, m.got) }), m.proved ? t('fbCheck') : null]; if (!m.proved) out.push(helpText(m));
       const was = hidden(e.id, m.id), ask = askText(e.id, m.id, true); return { title: ask + (/[?؟]$/.test(ask) ? ' ' : ': ') + cap(answerText(e.id, m.id, m.truth)) + (was ? ' (' + low(was) + ')' : ''), out: out.filter(Boolean), eq: equationsOf(e.id, e.h, m.id) };
     });
-    const notes = []; e.rows.forEach((r, i) => { if (!r.ok) notes.push(r.say === 'num' ? t('fbRead', { r: i + 1, a: say(r), b: amount(r.unit === 'mm' ? Math.round(r.truth) : r.truth, r.unit) }) : t('fbRow', { r: i + 1, a: say(r), b: t('o.' + r.truth) })); });
+    const notes = []; e.rows.forEach((r, i) => { if (!r.ok) notes.push(r.say === 'num' ? t('fbRead', { r: i + 1, a: say(r), b: amount(r.unit === 'mm' ? Math.round(r.truth) : r.truth, r.unit) }) : t('fbRow', { r: i + 1, a: say(r), b: seen(r.truth, r.w.what) })); });
     E.slips(x).forEach(k => notes.push(t(k))); notes.push(t('fact.' + e.id)); notes.push(t(e.pred.pick === prac().right ? 'fbPredYes' : 'fbPredNo', { a: t('q.' + e.id + '.' + prac().right) }));
     if (e.told) notes.push(t('fbTold')); if (e.helped) notes.push(t('fbHelped'));
     const [kind, head] = { all: ['pass', 'fbAll'], notes: ['warn', 'fbNotes'], some: ['warn', 'fbSome'], not: ['fail', 'fbNot'] }[E.grade(x, marks)];

@@ -18,7 +18,7 @@ const KINDS = ['blue', 'flash', 'gas', 'scale', 'foam', 'discs', 'wash'], OWN = 
 ['kind.', 'hint.', 'real.', 'go.'].forEach(x => list(x, KINDS)); for (const f in OWN) list(f + '.', OWN[f]);
 list('f.', ['v', 't', 'min', 'p', 'powder', 'see', 'tube', 'tissue', 'n', 'state', 'box', 'soap', 'size', 'speed']); add('count', 'box', 'sample', 'flaskX', 'powderU', 'help.start', 'help.minute', 'help.foam');
 list('read.', ['time', 'gas', 'mass', 'foam', 'shade', 'look']); list('say.', K.SPLINT); list('type.', K.POWDERS);
-list('why.', ['early', 'blue', 'flash', ...['good', 'poor', 'inert', 'none', 'mass'].map(x => 'gas.' + x), ...['start', 'go', 'end'].map(x => 'scale.' + x), ...['fresh', 'boiled', 'flares', 'glows'].map(x => 'foam.' + x), 'discs.fresh', 'discs.boiled', ...['plain', 'cold', 'best', 'hot'].map(x => 'wash.' + x)]);
+list('why.', ['early', 'blue', 'flash', ...['good', 'poor', 'inert', 'none', 'mass', 'same'].map(x => 'gas.' + x), ...['start', 'go', 'end'].map(x => 'scale.' + x), ...['fresh', 'boiled', 'flares', 'glows'].map(x => 'foam.' + x), 'discs.fresh', 'discs.boiled', ...['plain', 'cold', 'best', 'hot'].map(x => 'wash.' + x)]);
 Object.keys(P).filter(id => P[id].graph).forEach(id => add('graph.' + id)); ['help.', 'why.', 'ask.'].forEach(x => used.delete(x));
 for (const id in P) {
   ['p.', 'aim.', 'q.', 'cfg.', 'meas.', 'calc.', 'fact.'].forEach(x => add(x + id)); [0, 1, 2].forEach(i => add(`q.${id}.${i}`, `cfg.${id}.${i}`)); add(`cfg.${id}.no`);

@@ -85,7 +85,7 @@
   function why(b) {
     if (!b.n) return null;
     return t('why.' + b.kind + '.' + {
-      red: () => { const l = K.redLook(b); return l === 'same' ? (b.add === 'water' ? 'water' : 'alone') : l === 'darker' ? b.add : l; },
+      red: () => { const l = K.redLook(b); return l === 'same' ? (b.add === 'water' ? 'water' : 'alone') : l === 'darker' ? b.add : l === 'solid' && b.tube !== 'red' ? 'brown' : l; },
       cobalt: () => (b.add === 'none' ? (b.t < 20 ? 'cold' : b.t > 20 ? 'hot' : 'room') : b.add),
       ph: () => (!b.g ? b.liquid : (b.liquid === 'acid' && b.solid === 'ethanoate') || (b.liquid === 'base' && b.solid === 'ammonium') ? b.solid : 'none'),
       ester: () => (b.flask === 'blank' ? 'blank' : b.day >= 7 ? (b.flask === 'one' ? 'still' : b.flask) : b.day ? 'go' : 'start'),
@@ -171,7 +171,7 @@
   function logRow() {
     const e = state.exam, look = !!looks(now()), v = (look ? dom.selRead : dom.inRead).value.trim();
     if (e.busy) { toast(t('toastWait')); return; } if (!e.n) { toast(t('toastDo')); return; } if (v === '' || (!look && !Number.isFinite(Number(v)))) { toast(t(look ? 'toastSee' : 'toastRead')); return; }
-    const row = E.row(e.id, e.h, e.w, look ? v : Number(v)); if (e.rows.some(r => E.same([r.w, r.read], [row.w, row.read]))) { toast(t('toastSame')); return; }
+    const row = E.row(e.id, e.h, e.w, look ? v : Number(v)); if (E.kept(e.rows).some(r => E.same([r.w, r.read], [row.w, row.read]))) { toast(t('toastSame')); return; }
     e.rows.push(row); dom.inRead.value = ''; dom.selRead.value = ''; e.result = null; setLimit(); everything(); toast(t('toastRow', { n: e.rows.length }));
   }
   function undo() { const e = state.exam; e.rows.pop(); e.result = null; setLimit(); everything(); }

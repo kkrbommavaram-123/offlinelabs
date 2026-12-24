@@ -97,7 +97,10 @@
   // The test for this gas at one place of the jar
   function spot(c, x, y, gas, yes, time) {
     const { test, litmus } = K.GASES[gas]; if (test === 'litmus') strips(c, x - 12, y - 11, 11, 22, yes ? litmus : 'same', 1);
-    else { line(c, [[x - 34, y + 8], [x - 12, y + 2]], '#c99a5c', 5); line(c, [[x - 17, y + 3.4], [x - 11, y + 1.6]], '#3a2a20', 5); const f = 1 + 0.1 * Math.sin(time * 15 + y); if (yes) { oval(c, x - 11, y - 5, 6.5, 13 * f, gas === 'hydrogen' ? '#ff9a3c' : '#f39a22'); oval(c, x - 11, y - 2, 3.4, 7 * f, '#fff0a8'); } else disc(c, x - 11, y + 1.4, 3.6, gas === 'hydrogen' ? '#5b6b70' : '#ff7a2c'); }
+    else if (gas === 'hydrogen') {   // hydrogen burns only where it meets air: a small tube of it is held to a flame
+      box(c, x - 19, y - 14, 13, 21, [6, 6, 1, 1], yes ? tint(gas, 1) : 'rgba(255,255,255,.16)'); c.beginPath(); c.roundRect(x - 19, y - 14, 13, 21, [6, 6, 1, 1]); stroke(c, GLASS, 1.8);
+      if (yes) { const f = 1 + 0.1 * Math.sin(time * 15 + y); oval(c, x - 12.5, y + 10, 8.5 * f, 4.5, '#ff9a3c'); oval(c, x - 12.5, y + 9, 4.6, 2.4, '#fff0a8'); }
+    } else { line(c, [[x - 34, y + 8], [x - 12, y + 2]], '#c99a5c', 5); line(c, [[x - 17, y + 3.4], [x - 11, y + 1.6]], '#3a2a20', 5); const f = 1 + 0.1 * Math.sin(time * 15 + y); if (yes) { oval(c, x - 11, y - 5, 6.5, 13 * f, '#f39a22'); oval(c, x - 11, y - 2, 3.4, 7 * f, '#fff0a8'); } else disc(c, x - 11, y + 1.4, 3.6, '#ff7a2c'); }
     tick(c, x + 17, y, yes);
   }
 

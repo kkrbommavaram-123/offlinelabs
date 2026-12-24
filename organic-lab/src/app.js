@@ -78,7 +78,7 @@
   function why(s) {
     if (s.kind === 'soap') return t(s.with === 'water' ? 'why.oil' : 'why.soap') + (s.with === 'naoh' && s.look === 'salt' ? ' ' + t('why.salt') : '');
     if (s.kind === 'dye') return t(s.naph === 'water' ? 'why.naph' : { 3: 'why.cold', 15: 'why.cool', 30: 'why.warm' }[s.temp]) + (s.look === 'damp' ? ' ' + t('why.damp') : '');
-    return t('why.' + s.test);
+    return t('why.' + s.test + ({ hexane: '.alkane', hexene: '.alkene' }[s.test === 'burn' && s.sample] || ''));
   }
 
   // ---------- panels ----------

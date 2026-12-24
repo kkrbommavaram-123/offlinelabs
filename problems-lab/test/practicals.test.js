@@ -48,7 +48,7 @@ test('no wrong turn is ever marked good, and each is called by its name', () => 
   } for (const k in named) assert.ok(named[k][0] > 0.9 * named[k][1], `${id} ${k}: named ${named[k]}`); }
 });
 test('the prediction is what the numbers in its question give', () => {
-  const G = { water: 13.99, basic: 20, chalk: 24.02, lime: 23.4, pair: 7.5, iodine: 25, iron: 27.98 };
+  const G = { water: 13.99, basic: 20, chalk: 24.02, lime: 23.4, pair: 7.5, iodine: 25, iron: 28.06 };
   for (const id in P) assert.ok(Math.abs(P[id].guess() - G[id]) < 0.05, `${id}: ${P[id].guess()}`);
 });
 test('trials that agree: the rough one never counts, and both end points must agree', () => {

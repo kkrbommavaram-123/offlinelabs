@@ -46,6 +46,15 @@ test('every wrong number gets a reason, or is said to follow from the notes', ()
 }, 10));
 test('clean: three waters that can be told apart by eye', () => only('clean', h => { const f = ['P', 'Q', 'R'].map(u => K.reading(E.run('clean', h, { water: u, wash: 'soap' }))).sort((a, b) => a - b); assert.ok(f[1] - f[0] > 1 && f[2] - f[1] > 1); }));
 test('measure: water X is never close to a limit between two names', () => { for (const x of E.XS) { assert.ok([60, 120, 180].every(l => Math.abs(x - l) > 10), x); assert.ok(!E.KNOWN.includes(x)); assert.strictEqual(K.level(x - 10), K.level(x + 10)); } });
+test('measure: plain proportion forgets the soap for distilled water, and is named even when it comes close', () => {
+  for (const x of E.XS) for (const blank of [1, 1.4, 1.8]) for (const k of [0.036, 0.046]) {
+    const h = { x, blank, k }, rows = notes('measure', h), read = w => rows.find(r => r.w.water === w).read, v = 300 * read('X') / read(300), far = Math.abs(v - x) > 7.5, r = judge('measure', h, rows, { ...answers('measure', h, rows), x: v.toFixed(0) });
+    if (Math.abs(v - P.measure.own(h, rows).x) > 3) assert.ok(r.slips.includes('slip.nought'), JSON.stringify(h)); if (far) assert.ok(!r.marks[0].right); if (x < 170) assert.ok(!r.marks[0].right, JSON.stringify(h));
+  }
+});
+test('ions: either calcium salt shows what washing soda does', () => only('ions', h => {
+  for (const salt of ['calciumChloride', 'calciumNitrate', 'sodiumChloride', 'magnesiumSulfate']) { const v = judge('ions', h, notes('ions', h).filter(r => r.w.salt === salt), {}); assert.strictEqual(v.marks.find(m => m.id === 'soda').proved, salt.startsWith('calcium'), salt); }
+}, 4));
 test('soften: boiling tells the three kinds of water apart', () => only('soften', h => {
   const v = (u, how) => K.reading(E.run('soften', h, { water: u, how })); for (const u of ['A', 'B', 'C']) { const drop = v(u, 'none') - v(u, 'boil'), rest = v(u, 'boil') - E.BLANK; assert.strictEqual(h[u], drop < 0.1 ? 'perm' : rest < 1 ? 'temp' : 'both'); if (h[u] === 'both') assert.ok(drop > 3 && rest > 3); assert.ok(Math.abs(v(u, 'filter') - v(u, 'none')) < 1e-9 && v(u, 'soda') < 3.1); }
 }));

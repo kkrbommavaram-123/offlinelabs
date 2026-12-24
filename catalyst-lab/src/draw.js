@@ -96,18 +96,18 @@
   // ---------- gas under water ----------
   function gasBench(c, g, b, time) {
     const D = g.desk, wide = g.w > 500, x = wide ? 128 : 70, X = wide ? 330 : 212, q = b.n ? 1 : b.busy ? b.q : 0, weigh = b.kind === 'gas' && b.see === 'mass', disks = b.kind === 'discs', most = disks ? 40 : 100, H = 196, v = weigh ? 0 : K.shown(b, q), sec = K.oxygen ? (b.see === 'hour' ? 3600 : 60) : 60;
-    const live = !b.busy ? 0 : disks ? Math.min(1, K.discs(b) / 25) : b.k > 0 ? Math.min(1, b.k * Math.exp(-b.k * sec * q) * (b.see === 'hour' ? 60 : 30) + 0.12) : 0, some = q > 0;
+    const live = !b.busy ? 0 : disks ? Math.min(1, K.discs(b) / 25) : b.k > 0 ? Math.min(1, b.k * Math.exp(-b.k * sec * q) * (b.see === 'hour' ? 60 : 30) + 0.12) : 0, some = q > 0, grain = { poor: '#9c4a2c', inert: '#c3ced1' }[b.look] || '#2b2a2c';   // look: which powder it is, when it is no secret
     card(c, x - 62, D - 206, 124, 204);
     flask(c, x, D - 4, 112, 142, 44, 'rgba(206,228,236,.75)', () => {
       if (disks) { if (b.name !== 'X') for (let i = 0; i < b.n0; i++) { const s = SPOT[i * 5 + 4], px = x - 44 + (i % 6) * 17.5, py = D - 10 - Math.floor(i / 6) * 9; oval(c, px, py, 9, 4, b.boiled ? '#d8c79a' : '#e6cf86'); oval(c, px, py - 1.6, 9, 3.6, b.boiled ? '#e8dcb8' : '#f6e9b4'); } }
-      else if (some && !b.empty) for (let i = 0; i < 70; i++) { const s = SPOT[i]; disc(c, x + s.u * 46, D - 8 - s.v * 5, 1.8, '#2b2a2c'); }
+      else if (some && !b.empty) for (let i = 0; i < 70; i++) { const s = SPOT[i]; disc(c, x + s.u * 46, D - 8 - s.v * 5, 1.8, grain); }
       bubbles(c, x, 88, D - 10, 36, Math.round(46 * live), time);
     });
     if (disks && b.name === 'X') sleeve(c, x, D - 62, 118, 58);
-    if (!disks && !some && !b.empty) { oval(c, x + 44, D + 14, 24, 7, '#f7f3e4'); for (let i = 0; i < 40; i++) { const s = SPOT[i + 9]; disc(c, x + 44 + s.u * 14, D + 12 - s.v * 6 * (1 - Math.abs(s.u)), 1.8, '#2b2a2c'); } }   // the powder waits on a watch glass
-    label(c, b.name || (disks ? String(b.n0) : ''), x, disks || some ? D + 26 : D - 176, 60); label(c, 'H₂O₂', x, D - 78, 60);
-    if (weigh) { const ready = q >= 1, top = balance(c, X + (wide ? 20 : 30), D, 156, ready ? K.shown(b, 1).toFixed(2) + ' g' : '0.00 g'), px = X + (wide ? 20 : 30); oval(c, px, top - 3, 40, 7, '#e8f1f3'); oval(c, px, top - 5, 36, 5, '#ffffff'); if (ready) for (let i = 0; i < 60; i++) { const s = SPOT[i]; disc(c, px + s.u * 22, top - 6 - s.v * 8 * (1 - Math.abs(s.u)), 2, '#2b2a2c'); }
-      if (b.busy) { const fy = top - 150; poly(c, [[px - 34, fy], [px + 34, fy], [px + 4, fy + 46], [px + 4, fy + 78], [px - 4, fy + 78], [px - 4, fy + 46]], 'rgba(240,248,250,.9)'); poly(c, [[px - 28, fy + 2], [px + 28, fy + 2], [px, fy + 42]], '#fffdf2'); for (let i = 0; i < 40; i++) { const s = SPOT[i + 20]; disc(c, px + s.u * 10, fy + 26 + s.v * 8, 1.8, '#2b2a2c'); } const p = (time * 1.6) % 1; disc(c, px, fy + 80 + p * 50, 2.6, '#8fc4d8'); } return; }
+    if (!disks && !some && !b.empty) { oval(c, x + 44, D + 14, 24, 7, '#f7f3e4'); for (let i = 0; i < 40; i++) { const s = SPOT[i + 9]; disc(c, x + 44 + s.u * 14, D + 12 - s.v * 6 * (1 - Math.abs(s.u)), 1.8, grain); } }   // the powder waits on a watch glass
+    label(c, b.name || (disks ? String(b.n0) : ''), x, D + 26, 60); label(c, 'H₂O₂', x, D - 78, 60);
+    if (weigh) { const ready = q >= 1, top = balance(c, X + (wide ? 20 : 30), D, 156, ready ? K.shown(b, 1).toFixed(2) + ' g' : '0.00 g'), px = X + (wide ? 20 : 30); oval(c, px, top - 3, 40, 7, '#e8f1f3'); oval(c, px, top - 5, 36, 5, '#ffffff'); if (ready && !b.empty) for (let i = 0; i < 60; i++) { const s = SPOT[i]; disc(c, px + s.u * 22, top - 6 - s.v * 8 * (1 - Math.abs(s.u)), 2, grain); }
+      if (b.busy) { const fy = top - 150; poly(c, [[px - 34, fy], [px + 34, fy], [px + 4, fy + 46], [px + 4, fy + 78], [px - 4, fy + 78], [px - 4, fy + 46]], 'rgba(240,248,250,.9)'); poly(c, [[px - 28, fy + 2], [px + 28, fy + 2], [px, fy + 42]], '#fffdf2'); if (!b.empty) for (let i = 0; i < 40; i++) { const s = SPOT[i + 20]; disc(c, px + s.u * 10, fy + 26 + s.v * 8, 1.8, grain); } const p = (time * 1.6) % 1; disc(c, px, fy + 80 + p * 50, 2.6, '#8fc4d8'); } return; }
     // trough, cylinder on its head, and the tube between them
     const base = D - 4, tw = wide ? 190 : 150, wl = 58, cw = 40, cy = base - 26 - H, k = H / most, lvl = cy + 8 + v * k * 0.94; const pipe = [[x, D - 148], [x, D - 184], [X - 56, D - 184], [X - 56, D - 18], [X, D - 18], [X, D - 32]];
     oval(c, X + 4, D, tw * 0.52, 7, 'rgba(0,0,0,.28)'); box(c, X - tw / 2, base - 74, tw, 74, 5, 'rgba(236,246,248,.55)'); box(c, X - tw / 2 + 2, base - wl, tw - 4, wl - 2, 4, 'rgba(120,186,206,.55)');

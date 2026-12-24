@@ -110,21 +110,9 @@ const LOG = {
     if (await p.isVisible('#selRead')) { await p.selectOption('#selRead', { index: 1 }); await p.click('#btnLog'); } else await log(p);
     assert.strictEqual(await p.evaluate(() => { window.dispatchEvent(new Event('pagehide')); return JSON.parse(history.state).work.exam.rows.length; }), 1, 'catalyst: the reading was not written down');
   },
-  crystals: async p => {   // one test, and what was seen or read
-    await p.click('#btnGo'); await p.waitForFunction(() => crystals.state.exam.phase === 'done', null, { timeout: 9000 });
-    if (await p.locator('#numObs').isVisible()) await p.fill('#numObs', '40'); else await p.selectOption('#selObs', { index: 2 }); await p.click('#btnLog');
-    assert.strictEqual(await p.evaluate(() => { window.dispatchEvent(new Event('pagehide')); return JSON.parse(history.state).work.exam.rows.length; }), 1, 'crystals: the test was not written down');
-  },
-  mixtures: async p => {   // one test, and what was seen
-    await p.click('#btnGo'); await p.waitForFunction(() => mixtures.state.exam.phase === 'done', null, { timeout: 9000 });
-    if (await p.locator('#numObs').isVisible()) await p.fill('#numObs', '40'); else await p.selectOption('#selObs', { index: 2 }); await p.click('#btnLog');
-    assert.strictEqual(await p.evaluate(() => { window.dispatchEvent(new Event('pagehide')); return JSON.parse(history.state).work.exam.rows.length; }), 1, 'mixtures: the test was not written down');
-  },
-  organic: async p => {   // one test, and what was seen
-    await p.click('#btnGo'); await p.waitForFunction(() => organic.state.exam.phase === 'done', null, { timeout: 9000 });
-    await p.selectOption('#selObs', { index: 2 }); await p.click('#btnLog');
-    assert.strictEqual(await p.evaluate(() => { window.dispatchEvent(new Event('pagehide')); return JSON.parse(history.state).work.exam.rows.length; }), 1, 'organic: the test was not written down');
-  },
+  crystals: async p => { await p.click('#btnGo'); await p.waitForFunction(() => crystals.state.exam.phase === 'done', null, { timeout: 9000 }); await twice(p, 'crystals'); },
+  mixtures: async p => { await p.click('#btnGo'); await p.waitForFunction(() => mixtures.state.exam.phase === 'done', null, { timeout: 9000 }); await twice(p, 'mixtures'); },
+  organic: async p => { await p.click('#btnGo'); await p.waitForFunction(() => organic.state.exam.phase === 'done', null, { timeout: 9000 }); await twice(p, 'organic'); },
   rates: async p => {   // the clock is started and stopped, and the reading goes into the table
     if (await p.locator('#live .bob-btn').count()) await p.locator('#live .bob-btn').last().click();
     await p.click('#btnGo'); await p.waitForTimeout(300); await p.click('#btnGo'); await log(p);
@@ -267,6 +255,14 @@ const LOG = {
     if (await p.isVisible('#in0')) await log(p);
   }
 };
+// What was seen or read, then something else, then the first once more: two rows. The crystals lab once stopped at the first row, and no practical could be finished.
+async function twice(p, lab) {
+  const rows = () => p.evaluate(() => { window.dispatchEvent(new Event('pagehide')); return JSON.parse(history.state).work.exam.rows.length; });
+  for (const [i, n] of [[0, 1], [1, 2], [0, 2]]) {
+    if (await p.isVisible('#numObs')) await p.fill('#numObs', String(40 + i)); else await p.selectOption('#selObs', { index: 2 - i });
+    await p.click('#btnLog'); assert.strictEqual(await rows(), n, `${lab}: ${n === 1 ? 'the test was not written down' : i ? 'no second row was written down' : 'the same row was written down again'}`);
+  }
+}
 async function log(p) { await type(p, '#entry input[type=number]'); await p.click('#btnLog'); }
 async function type(p, where) {
   let n = 0;

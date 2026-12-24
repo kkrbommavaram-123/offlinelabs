@@ -93,6 +93,8 @@
  "organic food": { "code": "KG3QC2VZ", "values": 3467234824 },
  "organic soap": { "code": "ZF7PBJB2", "values": 1440953859 },
  "organic dye": { "code": "P8RK7FNG", "values": 2540839344 },
+ "metals bases": { "code": "CG4Q2J5W", "values": 2322537731 },
+ "metals heating": { "code": "4SBQE85F", "values": 2424750142 },
  "weigh mass": { "code": "ZA95D73X", "values": 546066377 },
  "weigh air": { "code": "TJP5LWVQ", "values": 500887651 },
  "weigh crystal": { "code": "NT4U4QNU", "values": 3578226682 },

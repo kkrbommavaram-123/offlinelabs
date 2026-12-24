@@ -80,3 +80,14 @@ test('the electroscope: a leaf that falls is watched to the end, one that stays 
   const run = lamp => { const s = E.bench({ kind: 'leaf', lamp }); E.begin(s); assert.strictEqual(E.unready(s), 'toastWait'); let n = 0; while (s.phase === 'go') { E.step(s, 1 / 60); n++; } return [Math.round(n / 60), s.q, s]; };
   assert.deepStrictEqual(run(365).slice(0, 2), [E.WATCH, 1]); const [t, q, s] = run(254); assert.ok(t >= 3 && t <= 8); assert.strictEqual(q, 0); E.reset(s); assert.deepStrictEqual([s.phase, s.q, s.t], ['rest', 1, 0]);
 });
+test('stop: the voltage that the feedback names is the first one at which the meter shows zero', () => {
+  for (let n = 68; n <= 94; n++) for (const x of K.LINES) { const s = E.bench({ kind: 'cell', phi: 0.05 * n * K.HE, lam: x, full: 30 }), v = E.reads(s)[0]; s.V = v; assert.strictEqual(K.meter(s), 0, `${n} ${x}`); s.V = Number((v - 0.01).toFixed(2)); assert.ok(v === 0 || K.meter(s) > 0, `${n} ${x}: zero before ${v}`); }
+});
+test('bright: a forgotten dark current is named also when the distance is rounded to a whole cm', () => {
+  for (let n = 1; n <= 500; n++) { const { h, rows, rings, result } = marked('bright', n), L = E.drawn('bright', rings), D = Math.round(100 / Math.sqrt(E.seen(h) / L.m)), m = E.mark('bright', h, rows, rings, { D }); assert.deepStrictEqual(m.math, [], `${n} ${D}`); if (result.D - D > 0.6) { assert.ok(m.dark, `${n} ${D} ${result.D}`); assert.notStrictEqual(m.level, 'good'); }
+    const right = E.mark('bright', h, rows, rings, { D: Math.round(result.D) }); assert.deepStrictEqual([right.level, right.dark], ['good', false], String(n)); }
+});
+test('stop: a hand that is about 1% of the paper beside the best line is mostly good', () => {
+  const rnd = seeded(4711), bell = () => Math.sqrt(-2 * Math.log(1 - rnd())) * Math.cos(2 * Math.PI * rnd()); let good = 0;
+  for (let n = 1; n <= 1000; n++) { const h = made('stop', n), rows = work('stop', h), L = E.best('stop', rows, h), rings = [5, 8.4].map(x => ({ x, y: L.c + L.m * x + 0.01 * 2.5 * bell() })); good += E.mark('stop', h, rows, rings, answer('stop', h, E.drawn('stop', rings))).level === 'good'; } assert.ok(good > 880, String(good));
+});

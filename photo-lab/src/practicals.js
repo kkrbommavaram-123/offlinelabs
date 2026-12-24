@@ -17,7 +17,7 @@
   const finish = s => { if (s.kind === 'leaf') { begin(s); step(s, 1e3); } return s; };   // all at once, for the tests
 
   // What the student writes down, in this order. For the electroscope: 1 when the leaf falls, otherwise 0
-  const reads = s => (s.kind === 'leaf' ? [K.falls(s) ? 1 : 0] : s.kind === 'cell' ? [K.two(K.stop(s))] : [K.meter(s)]);
+  const reads = s => (s.kind === 'leaf' ? [K.falls(s) ? 1 : 0] : s.kind === 'cell' ? [K.zero(s)] : [K.meter(s)]);
 
   /* list: what the student changes from row to row. need: readings asked for. tol: percent errors for "good" and "fair" of each answer. cfg: the picture of the set-up.
      read: how far each reading may be from the truth before the lab speaks up. digits: of each reading. names: their signs. point(o, h): the place of a row on the graph.
@@ -32,7 +32,7 @@
     },
     // The light with the frequency f0 just sets electrons free. The slope of the line is h ÷ e.
     stop: {
-      kind: 'cell', list: K.LINES, need: 4, right: 1, cfg: 'wave', tol: [[3, 6], [4, 8]], read: [0.04], digits: [2], names: ['Vₛ'], unit: ['V'], rings: 2,
+      kind: 'cell', list: K.LINES, need: 4, right: 1, cfg: 'wave', tol: [[4, 8], [5, 10]], read: [0.04], digits: [2], names: ['Vₛ'], unit: ['V'], rings: 2,
       make: rnd => ({ f0: Number((0.05 * between(rnd, 68, 94, 0)).toFixed(2)), full: between(rnd, 18, 30, 1), show: pick(rnd, [500, 600, 400, 480, 625]) }),
       setup: h => bench({ kind: 'cell', phi: h.f0 * K.HE, mat: 'secret', lam: K.LINES[0], full: h.full }),
       point: o => ({ x: K.wave(o.x), y: o.r[0] }), range: () => ({ x0: 3, x: 9, y: 2.5, sx: 1, sy: 0.5, xl: 'f (10¹⁴ Hz)', yl: 'Vₛ (V)' }),
@@ -78,7 +78,8 @@
       return { errors: list.map(() => null), wrote, over, math, dark, wrong, level: wrong.length > 1 ? 'poor' : wrong.length || wrote.length ? 'fair' : 'good' };
     }
     const errors = list.map(q => (result[q.id] / q.value - 1) * 100), from = [drawn(id, rings), best(id, rows, h)].filter(L => L.m > 0);
-    if (id === 'bright' && from.some(L => { const v = 100 / Math.sqrt(seen(h) / L.m); return Math.abs(result.D / v - 1) <= 0.006 && Math.abs(errors[0]) > 1.5; })) dark = true;
+    // With the dark current left in, D comes out too small by v. The answer may be rounded to a whole cm, but then the right one must not round to the same number.
+    if (id === 'bright' && from.some(L => { const D = result.D, v = 100 / Math.sqrt(seen(h) / L.m), right = p.answers(h)[0].from(L), full = Number.isInteger(D), room = full ? 0.51 : 0; return Math.abs(D - v) <= Math.max(room, 0.006 * v) && right - D > Math.max(room, 0.015 * right); })) dark = true;
     else list.forEach(q => { if (!from.some(L => { const v = q.from(L); return v > 0 && (Math.abs(result[q.id] - v) <= 0.03 * v || short(result[q.id], v)); })) math.push(q.id); });
     // An answer rounded to two digits counts as the number that it was rounded from: 3.5 for 3.45 is not wrong
     const exact = list.map((q, i) => { const v = from.map(L => q.from(L)).find(x => x > 0 && short(result[q.id], x)); return v ? Math.min(Math.abs(errors[i]), Math.abs(v / q.value - 1) * 100) : Math.abs(errors[i]); });

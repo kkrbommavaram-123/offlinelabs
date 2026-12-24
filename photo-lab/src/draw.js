@@ -84,7 +84,7 @@
     const on = s.phase === 'go', y = V.y + V.h * 0.74, [light, dark] = PLATE[s.mat], u = (s.t * 0.9) % 1, frees = K.frees(s), W = V.w; c.fillStyle = '#171040'; c.fillRect(V.x, V.y, W, V.h);
     c.fillStyle = lin(c, 0, y, 0, V.y + V.h, [light, dark]); c.fillRect(V.x, y, W, V.h); for (let i = 0; i < 9; i++) electron(c, V.x + 12 + i * W / 9, y + 15 + (i % 2) * 16, 4.5);
     if (s.lamp === 'white') { const cols = ['#ff4b3e', '#ffd23d', '#55e07a', '#4f7dff', '#8f5bff']; cols.forEach((q, i) => box(c, V.x + 14 + i * 14, V.y + 10, 14, 12, 0, q)); } else text(c, 'λ = ' + s.lamp + ' nm', V.x + W / 2, V.y + 17, 18, '#ffe9a8');
-    const lit = on || s.phase === 'done'; if (!lit) return; const ends = [0.24, 0.5, 0.76];
+    if (s.pane && !on) box(c, V.x, V.y + 34 + (y - V.y - 34) * 0.5, W, 7, 0, 'rgba(180,240,235,.8)'); if (!on) return; const ends = [0.24, 0.5, 0.76];
     ends.forEach((q, i) => { const X = V.x + W * q, col = s.lamp === 'white' ? ['#ff4b3e', '#55e07a', '#8f5bff'][i] : colour(s.lamp), Y0 = V.y + 34, stopAt = K.through(s) ? y : Y0 + (y - Y0) * 0.5; ripple(c, X - 34, Y0, X - 34 + 34 * (stopAt - Y0) / (y - Y0), stopAt, col, s.lamp === 'white' ? [24, 19, 15][i] : 4 + s.lamp / 32); });
     if (s.pane) { const m = V.y + 34 + (y - V.y - 34) * 0.5; box(c, V.x, m, W, 7, 0, 'rgba(180,240,235,.8)'); }
     if (frees) ends.forEach((q, i) => { const X = V.x + W * q + 5, v = (u + i / 3) % 1, up = s.charge < 0 ? v * (y - V.y - 40) : 26 * 4 * v * (1 - v); electron(c, X + v * 22, y - 5 - up, 6); });

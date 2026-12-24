@@ -25,10 +25,13 @@
   const far = s => s.k * 1e4 / (s.d * s.d) + s.dark;
   const two = x => Number(x.toFixed(2)), meter = s => two(s.kind === 'lamp' ? far(s) : current(s));   // the meter shows 0.01 nA
 
+  // The lowest voltage of the knob, in steps of 0.01 V, at which the meter shows no current any more
+  function zero(s) { let n = Math.max(0, Math.round(100 * stop(s)) - 3); while (meter({ ...s, V: n / 100 }) > 0) n++; return n / 100; }
+
   const fitZero = p => ({ m: p.reduce((a, q) => a + q.x * q.y, 0) / p.reduce((a, q) => a + q.x * q.x, 0), c: 0 });   // the line through zero closest to the points
   function fit(p) { const n = p.length, X = p.reduce((a, q) => a + q.x, 0) / n, Y = p.reduce((a, q) => a + q.y, 0) / n, m = p.reduce((a, q) => a + (q.x - X) * (q.y - Y), 0) / p.reduce((a, q) => a + (q.x - X) ** 2, 0); return { m, c: Y - m * X }; }
 
-  const api = { HC, HE, C, METAL, CATHODE, LAMPS, LINES, RED, PANE, TAU, clamp, energy, wave, top, through, frees, falls, charge, stop, current, far, two, meter, fitZero, fit };
+  const api = { HC, HE, C, METAL, CATHODE, LAMPS, LINES, RED, PANE, TAU, clamp, energy, wave, top, through, frees, falls, charge, stop, current, far, two, meter, zero, fitZero, fit };
   root.PhotoKernel = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -89,6 +89,13 @@ const LOG = {
     await p.fill('#in0', await p.evaluate(() => String(forces.E.reading(forces.state.set).toFixed(1)))); await p.click('#btnLog');
     assert.strictEqual(await p.evaluate(() => { window.dispatchEvent(new Event('pagehide')); return JSON.parse(history.state).work.exam.rows.length; }), 1, 'forces: the reading was not logged');
   },
+  motion: async p => {   // a value is chosen, the thing is let go, the watch is worked where there is one, and the reading goes into the table
+    await p.locator('#live .bob-btn').first().click(); await p.locator('#live .film .bob-btn').last().click();
+    const id = await p.evaluate(() => motion.state.exam.id), timed = await p.evaluate(id => motion.E.timed(id), id); await p.click('#btnGo');
+    if (timed) { if (id !== 'ramp') await p.click('#btnWatch'); await p.waitForTimeout(300); await p.click('#btnWatch'); } else await p.waitForFunction(() => motion.state.set.phase === 'done');
+    await p.fill('#in0', await p.evaluate(() => motion.E.reads(motion.state.set).toFixed(2))); await p.click('#btnLog');
+    assert.strictEqual(await p.evaluate(() => { window.dispatchEvent(new Event('pagehide')); return JSON.parse(history.state).work.exam.rows.length; }), 1, 'motion ' + id + ': the reading was not logged');
+  },
   meters: async p => {   // a value is chosen, a hidden part is tried both ways round, and the reading goes into the table
     await p.locator('#live .bob-btn').first().click();
     if (await p.isVisible('#selObs')) { await p.waitForTimeout(150); await p.click('#btnSwap'); await p.waitForTimeout(150); await p.selectOption('#selObs', { index: 1 }); await p.click('#btnLog'); } else await log(p);

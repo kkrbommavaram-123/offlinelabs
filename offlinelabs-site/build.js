@@ -35,6 +35,8 @@ const LABS = {
     about: 'Free offline plant biology simulator in ten languages. Measure photosynthesis with a lamp and a water plant, water uptake with a potometer, the respiration of germinating seeds, the lowest temperature for germination and the Rf of leaf pigments.' },
   quadrat: { dir: 'quadrat-lab', mark: 'm²',
     about: 'Free offline quadrat simulator in ten languages. Count plants in squares drawn by lot, find the population density and the percentage frequency as in the CBSE Class XII biology practicals, and follow a transect from shade into sun.' },
+  motion: { dir: 'motion-lab', mark: 'v / t',
+    about: "Free offline simulator of motion and oscillation in ten languages. Draw distance-time and speed-time graphs, read a ticker tape, test Newton's second law, fire a spring gun, and time a loaded spring, a floating test tube, a bung on a string and a rule that rocks on a pipe." },
   pendulum: { dir: 'pendulum-lab', mark: 'T²',
     about: "Free offline pendulum simulator in ten languages. Measure the bob with vernier callipers, time its swings, find g and the length of a second's pendulum, and try the same swing on the Moon, Mars and Jupiter." },
   sound: { dir: 'sound-lab', mark: 'Hz',

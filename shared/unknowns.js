@@ -123,6 +123,18 @@ const LABS = {
     slope: { n: 94, set: [range('W', 'ans.W', 'N', 3.5, 6.5, 0.1)] },
     beam: { n: 95, set: [range('box', 'ans.box', 'g', 18, 32, 0.5), range('one', 'ans.one', 'g', 4.5, 8, 0.1)] }
   } },
+  motion: { dir: 'motion-lab', practicals: {
+    ramp: { n: 179, set: [range('slope', 'propSlope', '°', 1.4, 2.6, 0.02)] },
+    ticker: { n: 180, set: [range('a', 'ans.a', '', 0.5, 1.2, 0.02)] },
+    trolley: { n: 181, set: [range('M', 'ans.M', '', 0.6, 1.1, 0.01)] },
+    shot: { n: 182, set: [range('v', 'ans.v', '', 3.2, 4.6, 0.02)] },
+    double: { n: 183, set: [range('keep', 'ans.keep', '', 78, 92, 1)] },
+    drop: { n: 184, set: [range('d', 'lbl.drop', '', 1.8, 3, 0.02)] },
+    spring: { n: 185, set: [range('k', 'ans.k', '', 14, 28, 0.1)] },
+    tube: { n: 186, set: [range('rho', 'ans.rho', '', 0.8, 1.25, 0.01)] },
+    whirl: { n: 187, set: [range('bung', 'ans.bung', '', 16, 28, 0.1)] },
+    rule: { n: 188, set: [range('w', 'lbl.rule', '', 0.5, 0.8, 0.01)] }
+  } },
   meters: { dir: 'meters-lab', practicals: {
     length: { n: 68, set: [range('ohm', 'ans.ohm', 'Ω', 4, 8, 0.1)] },
     cell: { n: 69, set: [range('emf', 'ans.emf', 'V', 1.4, 1.6, 0.01), range('r', 'ans.r', 'Ω', 0.7, 1.6, 0.1)] },

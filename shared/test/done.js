@@ -149,6 +149,15 @@ const DONE = {
       e.result = answers(p.answers(e.h)); e.passed = e.finished = true;
     } };
   },
+  motion: () => {
+    const E = use('motion-lab/src/practicals.js'), { PRACTICALS: P } = E;
+    return { list: Object.keys(P), real: true, fill: e => {   // the watch is stopped at the right moment, and the readings are rounded as a student reads them
+      const p = P[e.id], h = e.h;
+      e.rows = p.list.map(x => { const s = p.setup(h); s[p.field] = x; s.phase = 'done'; if (E.timed(e.id)) s.watch.sum = Number(E.due(s).toFixed(2)); const o = E.row(e.id, s); o.r = o.truth.map(v => Number(v.toFixed(p.digits))); return o; });
+      const b = E.best(e.id, e.rows, h), a = E.axes(e.id, e.rows, h), on = q => { const x = Math.min(a.x, (a.y - b.c) / b.m) * q; return { x, y: b.c + b.m * x }; };
+      e.line = p.graph === 'zero' ? [on(0.8)] : [on(0.1), on(0.8)]; e.result = answers(p.answers(h)); e.passed = e.finished = true;
+    } };
+  },
   plants: () => graphLab('plants', (e, P, E, K) => {
     const h = e.h, p = P[e.id];
     if (e.id === 'light') return p.list.map(m => ({ m, r: [Math.round(5 * Math.min(h.cap, h.k * 1000 / m / m))] }));

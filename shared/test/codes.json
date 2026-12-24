@@ -100,5 +100,15 @@
  "weigh crystal": { "code": "NT4U4QNU", "values": 3578226682 },
  "weigh oxide": { "code": "QUKAC2RN", "values": 2106618565 },
  "weigh swap": { "code": "KRUCLKXF", "values": 2528398093 },
- "weigh fuel": { "code": "R32BCXL5", "values": 1549132531 }
+ "weigh fuel": { "code": "R32BCXL5", "values": 1549132531 },
+ "motion ramp": { "code": "YAUG39M8", "values": 3538759330 },
+ "motion ticker": { "code": "HQNB38K7", "values": 3542669532 },
+ "motion trolley": { "code": "KHLRVULZ", "values": 3838556441 },
+ "motion shot": { "code": "TNW2KERR", "values": 4091202863 },
+ "motion double": { "code": "FUPEE7LC", "values": 189189274 },
+ "motion drop": { "code": "YK622T22", "values": 1516806286 },
+ "motion spring": { "code": "4T87DALN", "values": 1954180217 },
+ "motion tube": { "code": "PBHM3HCX", "values": 2174125374 },
+ "motion whirl": { "code": "3MM8S5AV", "values": 3488206804 },
+ "motion rule": { "code": "2DLCYBUG", "values": 1005787347 }
 }

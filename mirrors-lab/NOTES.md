@@ -31,7 +31,8 @@ All lenses and mirrors follow the laws for thin lenses and for rays close to the
 - The greatest error of 2,000 simulated careful students in each practical was 0.75% (`liquid`) to 4.7% (`slit`), always inside "good".
 - Until the first reading the bench shows the set-up that the text describes, with the same value on its scale (`scene` in `src/practicals.js`).
 - A reading that cannot be worked out, such as a ray at 90°, is refused at once. Other wrong readings are taken and named in the feedback.
-- The ring starts far from every possible answer, so a ring that nobody has moved is never marked as good.
+- The ring starts far from every possible answer, so a ring that nobody has moved is never marked as good, even when the answer is worked out from the readings without it.
+- "Good" also needs the student's own line (`away()` in `practicals.js`). A line through zero may be at most 8% of the height of the graph from the best one at the last point. A level line may be as far off as a fair answer. The other labs use the same rule.
 
 ## Where the numbers and facts come from
 

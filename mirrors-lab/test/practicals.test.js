@@ -76,3 +76,16 @@ test('a reading that cannot be worked out is refused, a wrong one is not', () =>
   assert.strictEqual(ok('pair', [made('pair', 3).zero]), false);
   for (const id of IDS) for (const o of work(id, made(id, 5), seeded(6))) assert.ok(E.possible(id, o, made(id, 5)), id);
 });
+
+test('"good" needs a line that the student laid, also when the answers come from the readings', () => {
+  for (const id of IDS) for (let n = 1; n <= 200; n++) {
+    const h = made(id, n), all = work(id, h, seeded(n + 11)), right = lineOf(id, all, h), result = answer(id, h, right), what = `${id} ${JSON.stringify(h)}`;
+    // the ring where the lab puts it, also with fewer readings: any that follow each other and are enough for the graph
+    for (let from = 0; from < all.length; from++) for (let to = from + E.LEAST; to <= all.length; to++) {
+      const rows = all.slice(from, to), m = E.mark(id, h, rows, E.start(id, E.axes(id, rows, h)), result);
+      assert.ok(m.off && m.level !== 'good', `${what}: not moved, readings ${from + 1} to ${to}`);
+    }
+    const a = E.axes(id, all, h), px = (a.y - a.y0) / 230;
+    for (const d of [0, 3, -3]) { const m = E.mark(id, h, all, { x: right.x, y: right.y + d * px }, result); assert.ok(!m.off, `${what}: a line ${d} pixels off on a small phone`); assert.strictEqual(m.level, 'good', what); }
+  }
+});

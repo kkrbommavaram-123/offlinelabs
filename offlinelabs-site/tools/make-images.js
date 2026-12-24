@@ -118,6 +118,14 @@ const icon = (r, s) => fs.readFileSync(path.join(__dirname, 'icon.svg'), 'utf8')
     await x.waitForTimeout(600);
     await x.locator('.bench-wrapper').screenshot({ path: path.join(src, 'img', 'problems.jpg'), type: 'jpeg', quality: 78 });
   }
+  // Hard water and soap: foam in distilled water, white bits with a calcium salt
+  {
+    const x = await b.newPage({ viewport: { width: 1290, height: 1000 }, deviceScaleFactor: 1.5 });
+    await x.goto(pathToFileURL(path.join(root, 'hardwater-lab', 'dist', 'hardwater-lab.html')).href); await x.selectOption('#selKind', 'salts'); await x.evaluate(() => Object.assign(hardwater.state.free.w.salts, { salt: 'calciumChloride', test: 'soap' })); await x.dispatchEvent('#langSelect', 'change');
+    await x.click('#btnGo'); await x.waitForFunction(() => hardwater.state.free.n === 1);
+    await x.addStyleTag({ content: '.topbar,.toast{visibility:hidden}' });
+    await x.locator('#bench').screenshot({ path: path.join(src, 'img', 'hardwater.jpg'), type: 'jpeg', quality: 78 });
+  }
   // Chemical equilibrium: a mixture of pink and blue cobalt ions
   {
     const x = await b.newPage({ viewport: { width: 1290, height: 1000 }, deviceScaleFactor: 1.5 });

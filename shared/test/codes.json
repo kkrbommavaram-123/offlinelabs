@@ -149,5 +149,10 @@
  "catalyst loss": { "code": "WU4TKTH3", "values": 972699549 },
  "catalyst tissue": { "code": "GUZBPGXX", "values": 521303059 },
  "catalyst discs": { "code": "GBL3PRB4", "values": 3965892506 },
- "catalyst wash": { "code": "GQRXSPUP", "values": 3830241846 }
+ "catalyst wash": { "code": "GQRXSPUP", "values": 3830241846 },
+ "equilibrium iron": { "code": "EVCA6QA2", "values": 2963716131 },
+ "equilibrium cobalt": { "code": "7ZZCRHXV", "values": 955650662 },
+ "equilibrium common": { "code": "HHFQ4VJR", "values": 1382858787 },
+ "equilibrium ester": { "code": "KJ3465MB", "values": 2111930298 },
+ "equilibrium reverse": { "code": "8X93V5D7", "values": 3312464927 }
 }

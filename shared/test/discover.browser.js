@@ -212,6 +212,12 @@ const SOLVE = {
     foam: async p => { await refused(p, () => test(p), 'water'); await p.click('#live [data-v=naoh]'); await refused(p, () => test(p), 'not long enough'); await p.click('#live [data-v="30"]'); await test(p); },
     bright: async p => { await refused(p, () => test(p), 'a warm beaker'); await p.click('#live [data-v="15"]'); await refused(p, () => test(p), 'a cool beaker'); await p.click('#live [data-v="3"]'); await test(p); }
   },
+  equilibrium: {
+    mood: async p => { await refused(p, () => tipped(p), 'ice water'); await p.click('.row-t .chip:has-text("30")'); await refused(p, () => tipped(p), 'warm water'); await p.click('.row-add .chip >> nth=1'); await tipped(p); },
+    fade: async p => { await refused(p, async () => {}, 'no drops'); await refused(p, () => tipped(p), 'water'); await p.click('.row-add .chip >> nth=0'); await refused(p, () => tipped(p), 'more iron'); await p.click('.row-add .chip >> nth=2'); await tipped(p); },
+    return: async p => { await p.click('.row-stage .chip >> nth=2'); await tipped(p); return (await p.innerText('#seen')).trim() === 'Blue' ? 1 : 0; },
+    softer: async p => { await p.click('.row-g .chip:has-text("2")'); await tipped(p); return parseFloat(/([\d.]+)\s*$/.exec(await p.innerText('#seen'))[1]); }
+  },
   catalyst: {
     quick: async p => {
       const clock = async s => { await p.click('#btnGo'); await p.waitForTimeout(s * 1000); await p.click('#btnGo'); };
@@ -245,6 +251,7 @@ const SOLVE = {
 async function weigh(p, times = 1) { for (let i = 0; i < times; i++) { await p.click('#btnGo'); await p.waitForFunction(() => !weigh.state.free.busy, null, { timeout: 9000 }); } }
 async function soak(p) { await p.click('#btnGo'); await p.waitForFunction(() => !osmosis.state.free.busy, null, { timeout: 9000 }); await p.waitForTimeout(400); }
 async function live(p) { await p.click('#btnGo'); await p.waitForFunction(() => !respire.state.free.busy, null, { timeout: 9000 }); await p.waitForTimeout(400); }
+async function tipped(p) { await p.click('#btnGo'); await p.waitForFunction(() => !equilibrium.state.free.busy, null, { timeout: 9000 }); await p.waitForTimeout(300); }
 async function mixed(p) { await p.click('#btnGo'); await p.waitForFunction(() => !catalyst.state.free.busy, null, { timeout: 9000 }); await p.waitForTimeout(400); }
 async function react(p) { await p.click('#btnGo'); await p.waitForFunction(() => metals.state.free.phase === 'done', null, { timeout: 9000 }); }
 async function test(p) { await p.click('#btnGo'); await p.waitForFunction(() => organic.state.free.phase === 'done', null, { timeout: 9000 }); }

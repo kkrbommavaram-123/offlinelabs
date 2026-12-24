@@ -141,6 +141,14 @@ const DONE = {
       const own = p.own(e.h, e.rows); e.n = 1; e.passed = true; e.result = Object.fromEntries(p.ask(e.h).map(([q, a, truth, d]) => [q, typeof a === 'string' ? own[q].toFixed(d) : truth]));
     } };
   },
+  equilibrium: () => {   // every reading of a careful student
+    const E = use('equilibrium-lab/src/practicals.js'), K = use('equilibrium-lab/src/kernel.js'), { PRACTICALS: P } = E;
+    return { list: Object.keys(P), last: 3, fill: e => {
+      const p = P[e.id], setups = p.fields.reduce((all, [f, list]) => all.flatMap(w => list.map(v => Object.assign({}, w, { [f]: v }))), [{}]);
+      e.rows = setups.map(w => { const v = K.reading(E.run(e.id, e.h, w)); return E.row(e.id, e.h, w, typeof v === 'number' ? Number(v.toFixed(2)) : v); });
+      const own = p.own(e.h, e.rows); e.passed = true; e.result = Object.fromEntries(p.ask(e.h).map(([q, a, truth, d]) => [q, typeof a === 'string' ? own[q].toFixed(d) : truth]));
+    } };
+  },
   catalyst: () => {   // every reading of a careful student, who stops each clock in time
     const E = use('catalyst-lab/src/practicals.js'), K = use('catalyst-lab/src/kernel.js'), { PRACTICALS: P } = E;
     return { list: Object.keys(P), last: 3, fill: e => {

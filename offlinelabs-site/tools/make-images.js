@@ -190,7 +190,7 @@ const icon = (r, s) => fs.readFileSync(path.join(__dirname, 'icon.svg'), 'utf8')
     await q.waitForTimeout(300);
     await q.locator('.bench-wrapper').screenshot({ path: path.join(src, 'img', 'quadrat.jpg'), type: 'jpeg', quality: 78 });
   }
-  // Measuring the environment: water runs through loam
+  // Measuring the environment: the dry and the wet thermometer
   {
     const v = await b.newPage({ viewport: { width: 1290, height: 1000 }, deviceScaleFactor: 1.5 });
     await v.goto(pathToFileURL(path.join(root, 'environ-lab', 'dist', 'environ-lab.html')).href);

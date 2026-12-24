@@ -255,6 +255,12 @@ const LABS = {
     common: Object.assign({ n: 160 }, bottles('PQR', 'f.solid', ['ethanoate', 'ammonium', 'salt'], 'type.')),
     ester: { n: 161, set: [range('k', 'ask.ester.k', '', 2.4, 5, 0.1)] },
     reverse: { n: 162, set: [] }
+  } },
+  hardwater: { dir: 'hardwater-lab', practicals: {
+    clean: Object.assign({ n: 163 }, bottles('PQR', 'f.water', ['least', 'medium', 'most'], 'a.')),
+    ions: { n: 164, set: ['X', 'Y'].map(u => ({ at: u, label: 'f.salt', unit: u, list: ['hard', 'soft'], text: 'a.' })) },
+    measure: { n: 165, set: [{ at: 'x', label: 'ask.measure.x', unit: 'mg/L', list: require('../hardwater-lab/src/practicals.js').XS }] },
+    soften: Object.assign({ n: 166 }, bottles('ABC', 'f.water', ['temp', 'perm', 'both'], 'type.'))
   } }
 };
 // What one lab needs to open a code: the same list without the words for the teacher

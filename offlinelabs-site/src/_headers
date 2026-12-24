@@ -8,4 +8,4 @@
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=()
-# offlinelabs-site/build.js adds a line here for each download file.
+# offlinelabs-site/build.js adds the rules for the download files here.

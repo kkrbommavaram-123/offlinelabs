@@ -92,7 +92,7 @@
     eye: {
       kind: 'eye', right: 0, cfg: 0, need: 5, know: ['nerve', 'both'], graph: { wide: 12, step: 2, big: 2, tick: 10, x: 'cm', y: 'cm' }, fields: [['eye', ['right', 'left']], ['gap', CARDS]], make: rnd => ({ f: between(rnd, 3.3, 3.9, 0.1) }),
       bench: (h, w, n) => ({ kind: 'eye', eye: w.eye, gap: w.gap, f: h.f, n }),
-      ask: h => [['times', '', h.f, 1, abs(0.12)], ['mm', 'mm', MM / h.f, 1, abs(0.17)], ['nerve', ['nerve', 'lens', 'pupil'], 'nerve'], ['both', ['other', 'moves', 'tiny'], 'other']],
+      ask: h => [['times', '', h.f, 1, abs(0.12)], ['mm', 'mm', MM / h.f, 1, abs(0.21)], ['nerve', ['nerve', 'lens', 'pupil'], 'nerve'], ['both', ['other', 'moves', 'tiny'], 'other']],
       own(h, rows) { const far = rows.reduce((a, r) => (a && a.w.gap >= r.w.gap ? a : r), null), f = far ? far.read / far.w.gap : NaN; return { times: f, mm: MM / f }; },
       proof(q, h, rows) { return q === 'nerve' || q === 'both' ? null : good(rows, {}).some(r => r.w.gap >= 10) ? null : { k: 'help.card' }; },
       slips: h => [['times', 1 / h.f, 'slip.turned', 0.03], ['mm', MM * h.f, 'slip.turned', 2]]

@@ -37,6 +37,8 @@ const LABS = {
     about: 'Free offline simulator of osmosis and diffusion in ten languages. Time acid in agar cubes, weigh dialysis bags and potato strips in sugar solution, test what passes through visking tubing, read a potato osmometer, and do the dye and ringing experiments with a stem.' },
   respire: { dir: 'respire-lab', mark: 'CO₂',
     about: 'Free offline simulator of photosynthesis and respiration in ten languages. Test variegated leaves for starch, find the best temperature for Elodea and for yeast, read hydrogencarbonate indicator, and show that germinating seeds give off carbon dioxide and heat.' },
+  body: { dir: 'body-lab', mark: '72',
+    about: 'Free offline simulator of the human body in ten languages. Investigate pulse rate and recovery after exercise, breathed-in and breathed-out air with limewater, a spirometer trace, a bell jar model of the chest, tests for urea, glucose, protein and bile salts in model urine, reaction time with a falling ruler, the blind spot, two-point discrimination and the knee jerk reflex.' },
   quadrat: { dir: 'quadrat-lab', mark: 'm²',
     about: 'Free offline quadrat simulator in ten languages. Count plants in squares drawn by lot, find the population density and the percentage frequency as in the CBSE Class XII biology practicals, and follow a transect from shade into sun.' },
   pendulum: { dir: 'pendulum-lab', mark: 'T²',

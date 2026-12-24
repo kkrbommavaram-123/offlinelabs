@@ -189,9 +189,9 @@
     dom.calcText.replaceChildren(...t('calc.' + e.id).split('|').map(x => el('span', { className: 'calc-line', textContent: flow(x.trim()) }))); drawGraph();
     if (dom.answers.dataset.run !== String(e.run) + state.lang) {   // the boxes stay while the student types
       dom.answers.dataset.run = String(e.run) + state.lang;
-      dom.answers.replaceChildren(...ask.map(([q, a]) => {
+      dom.answers.replaceChildren(...ask.map(([q, a, , digits]) => {
         const id = 'ans-' + q, num = typeof a === 'string', x = num ? el('input', { className: 'input-ctrl', id, type: 'number', step: 'any' }) : el('select', { className: 'input-ctrl', id }, new Option(t('pick'), ''), ...a.map(v => new Option(choice(q, v), v)));
-        x.oninput = () => { e.answers[q] = x.value; }; return el('div', { className: 'field' }, el('label', { className: 'field-label', htmlFor: id, textContent: label(q) + (num && a ? ' (' + ltr(a) + ')' : '') }), x);
+        x.oninput = () => { e.answers[q] = x.value; }; return el('div', { className: 'field' }, el('label', { className: 'field-label', htmlFor: id, textContent: label(q) + (num && a ? ' (' + ltr(a) + ')' : '') + (num && digits ? ' (' + t(digits > 2 ? 'ask.dec2' : 'ask.dec1') + ')' : '') }), x);
       }));
     }
     ask.forEach(([q]) => { const x = document.getElementById('ans-' + q); if (x !== document.activeElement) x.value = e.answers[q] == null ? '' : e.answers[q]; });

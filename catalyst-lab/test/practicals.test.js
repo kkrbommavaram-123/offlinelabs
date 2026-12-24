@@ -25,7 +25,7 @@ test('the help leads to a full proof', () => each((id, h) => {
   const all = notes(id, h), a = answers(id, h, all), rows = []; let v, n = 0;
   while ((v = judge(id, h, rows, a)).grade === 'some' && n++ < 12) {
     const x = v.marks.find(m => !m.proved).help, add = w => { const r = all.find(q => !rows.includes(q) && Object.keys(w).every(k => q.w[k] === w[k])); assert.ok(r, id + JSON.stringify(x)); rows.push(r); }, f = P[id].fields[0][0];
-    if (x.k === 'help.x') add({ [f]: 'X' }); else if (x.k === 'help.pair') { add({ [f]: 10 }); const other = all.find(q => q.w[f] === 20 || (f === 'n' && q.w[f] === 4)); rows.push(other); if (f === 'n') add({ n: 8 }); }
+    if (x.k === 'help.x') add({ [f]: 'X' }); else if (x.k === 'help.pair') { assert.strictEqual(x.b, 2 * x.a); [x.a, x.b].forEach(v => { assert.ok(P[id].fields[0][1].includes(v), id + v); if (!rows.some(r => r.w[f] === v)) add({ [f]: v }); }); }
     else if (x.k === 'help.three') add({}); else if (x.k === 'help.gas') add({ p: x.u, see: x.w }); else if (x.k === 'help.mass') add({ p: 'PQR'.split('').find(u => h[u] === 'good'), see: 'mass' });
     else if (x.k === 'help.minute') add({ t: x.t }); else if (x.k === 'help.splint') add({ tube: K.TISSUES.find(u => u !== h.boiled), see: 'splint' }); else if (x.k === 'help.foam') add({ tube: x.u, see: 'foam' });
     else if (x.k === 'help.both') ['A', 'B'].forEach(box => { if (!rows.some(r => r.w.box === box && r.w.t === x.t)) add({ box, t: x.t }); }); else if (x.k === 'help.wash') add({ box: x.u, t: x.t }); else assert.fail(x.k);
@@ -51,7 +51,8 @@ test('every wrong number gets a reason, or is said to follow from the notes', ()
   const rows = notes(id, h), a = answers(id, h, rows); for (const [q, unit, right] of P[id].ask(h)) if (typeof unit === 'string') for (const f of [0.3, 0.7, 1.4, 4]) { const x = judge(id, h, rows, { ...a, [q]: String(right * f) }); assert.ok(x.grade === 'not' && x.slips.length, id + q + f); }
 }, 10));
 test('iodide: the strength of X follows from three volumes and X, and never from the wrong side of the division', () => only('iodide', h => {
-  const all = notes('iodide', h), rows = all.filter(r => [5, 15, 25, 'X'].includes(r.w.v)), v = judge('iodide', h, rows, { c: P.iodide.own(h, rows).c.toFixed(3), twice: 'double', job: 'eats' }); assert.ok(v.marks[0].right && v.marks[0].proved && !v.marks[1].proved);
+  const all = notes('iodide', h), rows = all.filter(r => [5, 15, 25, 'X'].includes(r.w.v)), two = all.filter(r => [10, 15, 'X'].includes(r.w.v)), v = judge('iodide', h, rows, { c: P.iodide.own(h, rows).c.toFixed(3), twice: 'double', job: 'eats' }); assert.ok(v.marks[0].right && v.marks[0].proved && v.marks[1].proved);   // three points on a line through zero also show what twice as much does
+  const w = judge('iodide', h, two, { twice: 'double' }); assert.ok(!w.marks[1].proved && w.marks[1].help.k === 'help.pair');
 }));
 test('tissue: the tallest foam is not the best enzyme for each gram, unless it is said why', () => only('tissue', h => {
   const f = u => K.foam(P.tissue.bench(h, { tube: u, see: 'foam' })); assert.strictEqual(f(h.boiled), 0); K.TISSUES.forEach(u => { if (u !== h.boiled) assert.ok(f(u) >= 14 && f(u) <= 60, u + f(u)); });

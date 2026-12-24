@@ -54,5 +54,21 @@ test('iron: a bottle is not proved by the red tube alone when two bottles look t
 test('cobalt: X stands between two baths whose shades can be told apart', () => only('cobalt', h => {
   const v = t => K.blue({ t, add: 'none' }), low = E.WARM.filter(t => t <= h.x).pop(), high = E.WARM.find(t => t > h.x); assert.ok(v(high) - v(low) > 1, h.x + ' ' + (v(high) - v(low)));
 }));
+test('ester: two days that give the same prove the end, also before day 7', () => {
+  let all = 0, fine = 0;
+  only('ester', (h, rnd) => {
+    const rows = [E.row('ester', h, { flask: 'blank', day: 0 }, K.reading(E.run('ester', h, { flask: 'blank', day: 0 })))];
+    for (const flask of ['one', 'two', 'three']) { let before = NaN; for (const day of [1, 2, 4, 7, 10]) { const v = Math.round((K.reading(E.run('ester', h, { flask, day })) + 0.06 * rnd() - 0.03) * 20) / 20; rows.push(E.row('ester', h, { flask, day }, v)); if (Math.abs(v - before) <= 0.051) break; before = v; } }
+    all++; if (judge('ester', h, rows, answers('ester', h, rows)).grade === 'all') fine++;
+    const early = rows.filter(r => r.w.flask === 'blank' || r.w.day <= 2); assert.ok(!judge('ester', h, early, {}).marks[0].proved);   // but not while it still changes
+  }, 400); assert.ok(fine > 0.97 * all, `${fine} of ${all}`);
+});
+test('cobalt: any two baths around X will do when the line between them leads to it', () => {
+  let all = 0, right = 0;
+  only('cobalt', h => {
+    const rows = notes('cobalt', h).filter(r => (r.w.add === 'none' && [0, 20, 40, 60, 80, 'X'].includes(r.w.t)) || r.w.t === 20), v = judge('cobalt', h, rows, answers('cobalt', h, rows)), x = v.marks.find(m => m.id === 'x'); all++; if (x.right) { right++; assert.ok(x.proved, JSON.stringify(h)); }
+    const cold = rows.filter(r => r.w.t === 'X' || r.w.t <= h.x), y = judge('cobalt', h, cold, {}).marks.find(m => m.id === 'x'); assert.strictEqual(y.help.k, 'help.near');   // all on one side: no line leads to X
+  }, 400); assert.ok(right > 0.97 * all, `${right} of ${all}`);
+});
 test('reverse: copper and chromate are always there, and one or two changes cannot be undone', () => only('reverse', h => { const l = Object.values(h); assert.ok(l.includes('copper') && l.includes('chromate') && new Set(l).size === 4); const n = l.filter(x => !K.undone(x)).length; assert.ok(n >= 1 && n <= 2); }));
 test('ester: one filling of the burette is enough, and the last two tubes agree', () => only('ester', h => { for (const flask of E.FLASKS) for (const day of E.DAYS) { const v = K.titre({ flask, day, k: h.k, blank: h.blank }); assert.ok(v > 0.9 && v < 49, flask + day + v); } for (const f of ['one', 'two', 'three']) assert.ok(Math.abs(K.titre({ ...h, flask: f, day: 7 }) - K.titre({ ...h, flask: f, day: 10 })) < 0.05); }));

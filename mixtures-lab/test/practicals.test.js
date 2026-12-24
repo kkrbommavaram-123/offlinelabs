@@ -80,7 +80,7 @@ test('a test that comes out the same for both proves nothing', () => {
 test('each typical mistake is wrong, and gets its own advice', () => {
   const t = begin('tell', { A: 'starch', B: 'salt', C: 'soil', D: 'sugar' }); assert.deepStrictEqual(slip(t, { A: 'solution' }), ['slip.beam']); assert.deepStrictEqual(slip(t, { A: 'suspension' }), ['slip.settle']); assert.deepStrictEqual(slip(t, { B: 'suspension' }), ['slip.filter']);
   const s = begin('split', {}); for (const [q, v, k] of [['amSalt', 'filter', 'dissolve'], ['oilWater', 'filter', 'paper'], ['oilWater', 'extract', 'oil'], ['chalkWater', 'extract', 'extract'], ['nuts', 'funnel', 'funnel'], ['chalkWater', 'sublime', 'heat']]) assert.deepStrictEqual(slip(s, { [q]: v }), ['slip.' + k]);
-  const l = begin('sol', { P: 'ironSol', Q: 'gumSol' }); assert.deepStrictEqual(slip(l, { P: 'philic' }), ['slip.phobic']); assert.deepStrictEqual(slip(l, { iron: 'cold' }), ['slip.cold']);
+  const l = begin('sol', { P: 'ironSol', Q: 'gumSol' }); assert.deepStrictEqual(slip(l, { P: 'philic' }), ['slip.phobic']); assert.deepStrictEqual(slip(l, { iron: 'cold' }), []); note(l, { what: 'iron', water: 'cold', look: 'beam' }); assert.deepStrictEqual(slip(l, { iron: 'cold' }), ['slip.cold']);   // the advice speaks of what was seen in cold water
   const d = begin('dialysis', { need: 5 }); assert.deepStrictEqual(slip(d, { time: '4' }), ['slip.early']); assert.deepStrictEqual(slip(d, { time: '7' }), ['slip.late']); assert.deepStrictEqual(slip(d, { change: 'no', stays: 'both' }), ['slip.same', 'slip.bag']);
   const w = begin('water', { best: 30 }); assert.deepStrictEqual(slip(w, { dose: '60' }), ['slip.more']); assert.deepStrictEqual(slip(w, { dose: '20' }), ['slip.less']); assert.deepStrictEqual(slip(w, { smell: 'sand', germs: 'carbon' }), ['slip.smell', 'slip.germs']);
 });
@@ -91,6 +91,23 @@ test('Rf: swapped spots, the wrong spot and a fraction upside down are found for
     assert.ok(!right(x, 'rf', rf[a].toFixed(2))); assert.deepStrictEqual(slip(x, { rf: rf[a].toFixed(2) }), ['slip.lower']);
     if (b !== 'Fe') { assert.ok(!right(x, 'rf', (1 / rf[b]).toFixed(2))); assert.deepStrictEqual(slip(x, { rf: (1 / rf[b]).toFixed(2) }), ['slip.turned']); }   // for iron both ways are close to 1
   }
+});
+
+test('clear liquid over sand is a right note, but it does not prove a solution or hide the sand', () => {
+  const x = begin('tell', { A: 'sand', B: 'salt', C: 'milk', D: 'sugar' }); note(x, { sample: 'A', test: 'look' }, 'clear'); assert.ok(x.rows[0].ok); assert.ok(!proved(x).A);
+  note(x, { sample: 'A', test: 'look' }, 'grains'); assert.ok(proved(x).A);
+});
+
+test('a distance typed as Rf, and times from two oils, get their own advice', () => {
+  const x = begin('dyes', { mix: K.pairs('dyes')[0].join('+'), front: 86 }); for (const mm of ['12', '35', '60']) assert.deepStrictEqual(slip(x, { rf: mm }), ['slip.distance']);
+  many('emulsion', 100, h => {
+    const y = begin('emulsion', h), a = E.bestTime(h), b = K.apart({ kind: 'emulsion', agent: 'nothing', oil: 'castor', speed: h.speed }), v = a / b; if (right(y, 'times', v.toFixed(1))) return;
+    assert.ok(!slip(y, { times: v.toFixed(1) }).includes('slip.oils')); ['mustard', 'castor'].forEach(oil => note(y, { agent: 'nothing', oil })); assert.deepStrictEqual(slip(y, { times: v.toFixed(1) }), ['slip.oils']);
+  });
+});
+
+test('without alum most of the fine mud runs through the sand; with the best dose the water is clear', () => {
+  for (const best of [20, 30, 40]) { const at = dose => K.value({ kind: 'water', best, dose, step: 'sand', test: 'ntu' }), stand = K.value({ kind: 'water', best, dose: 0, step: 'stand', test: 'ntu' }); assert.ok(at(0) > stand / 2 && at(0) < stand, `${at(0)} of ${stand}`); assert.ok(at(best) < 5); assert.ok(at(best) < at(best - 10) && at(best) < at(best + 10)); }
 });
 
 test('how many times longer: subtracting, dividing the wrong way and no sum at all are found', () => {

@@ -11,7 +11,7 @@
      In Practical Mode the exam holds all of these itself, and w is one set of choices. */
   const WS = { blue: { v: 15, t: 20 }, flash: { v: 20 }, gas: { powder: 'good', see: 'minute' }, scale: { size: 'small', t: 2 }, foam: { tissue: 'liver', state: 'fresh', see: 'foam' }, discs: { n: 6, state: 'fresh' }, wash: { soap: 'bio', t: 40 } };
   const FREE = {   // Explore Mode: what the choices mean
-    blue: w => ({ v: w.v, c: K.BLUE.stock, t: w.t }), flash: w => ({ v: w.v, f: 1 }), gas: w => ({ see: w.see, top: 80, k: { good: 0.03, poor: 0.002, inert: 0, none: 0 }[w.powder], empty: w.powder === 'none' }),
+    blue: w => ({ v: w.v, c: K.BLUE.stock, t: w.t }), flash: w => ({ v: w.v, f: 1 }), gas: w => ({ see: w.see, top: 80, k: { good: 0.03, poor: 0.002, inert: 0, none: 0 }[w.powder], empty: w.powder === 'none', look: w.powder }),
     scale: w => ({ size: w.size, t: w.t, start: 221.4, lost: 0.88, k: w.size === 'small' ? 0.9 : 0.45 }), foam: w => ({ tissue: w.tissue, boiled: w.state === 'boiled', see: w.see, per: { liver: 70, muscle: 4, potato: 10, leaf: 18 }[w.tissue], g: { liver: 0.5, muscle: 4, potato: 5, leaf: 2 }[w.tissue] }),
     discs: w => ({ n0: w.n, a: 2, boiled: w.state === 'boiled' }), wash: w => ({ bio: w.soap === 'bio', best: 50, t: w.t })
   };
@@ -54,7 +54,7 @@
   const CLOCK = { gas: (q, w) => (w.see === 'hour' ? [Math.round(60 * q), 'min'] : w.see === 'minute' ? [Math.round(60 * q), 's'] : null), scale: (q, w) => [(cur().at + (w.t - cur().at) * q).toFixed(1), 'min'], foam: q => [Math.round(60 * q), 's'], discs: q => [(5 * q).toFixed(1), 'min'], wash: q => [Math.round(20 * q), 'min'] };   // the time that it stands for
   function bench() {   // everything the picture and the science need to know
     const c = cur(), x = w(), name = x.v === 'X' || x.n === 'X' ? 'X' : x.p || x.box || x.tag || '';   // tag: a puzzle hides what is inside
-    return Object.assign(exam() ? prac().bench(state.exam.h, x) : { kind: kind(), ...FREE[kind()](x) }, { n: c.n, time: c.time, from: c.at, q: c.q, busy: c.busy, name, secret: exam() || !!x.tag });
+    return Object.assign(exam() ? prac().bench(state.exam.h, x) : { kind: kind(), ...FREE[kind()](x) }, { n: c.n, time: c.time, from: c.at, q: c.q, busy: c.busy, name, secret: exam() || !!x.tag }, exam() || x.tag ? { look: null } : {});
   }
   const now = () => K.inst(bench());   // the instrument to read
   const calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -91,7 +91,7 @@
   // The reason in words, for Explore Mode
   function why(b) {
     if (!b.n) return null; if (E.TIMED[b.kind]) return t(K.offTime(b) < 0 ? 'why.early' : 'why.' + b.kind); const x = w();
-    return t({ gas: () => 'why.gas.' + (b.see === 'mass' && !b.empty ? 'mass' : x.powder), scale: () => 'why.scale.' + (!b.t ? 'start' : b.lost - K.loss(b, b.t) < 0.01 ? 'end' : 'go'), foam: () => 'why.foam.' + (b.see === 'splint' ? K.splint(b) : x.state), discs: () => 'why.discs.' + x.state, wash: () => 'why.wash.' + (!b.bio ? 'plain' : b.t < b.best - 5 ? 'cold' : b.t > b.best + 5 ? 'hot' : 'best') }[b.kind]());
+    return t({ gas: () => 'why.gas.' + (b.see === 'mass' && !b.empty ? (b.k ? 'mass' : 'same') : x.powder), scale: () => 'why.scale.' + (!b.t ? 'start' : b.lost - K.loss(b, b.t) < 0.01 ? 'end' : 'go'), foam: () => 'why.foam.' + (b.see === 'splint' ? K.splint(b) : x.state), discs: () => 'why.discs.' + x.state, wash: () => 'why.wash.' + (!b.bio ? 'plain' : b.t < b.best - 5 ? 'cold' : b.t > b.best + 5 ? 'hot' : 'best') }[b.kind]());
   }
 
   // ---------- panels ----------
@@ -175,7 +175,7 @@
   function logRow() {
     const e = state.exam, look = now() === 'look', v = (look ? dom.selRead : dom.inRead).value.trim();
     if (e.busy) { toast(t(timed() ? 'toastStop' : 'toastWait')); return; } if (!e.n) { toast(t('toastDo')); return; } if (v === '' || (!look && !Number.isFinite(Number(v)))) { toast(t(look ? 'toastSee' : 'toastRead')); return; }
-    const row = E.row(e.id, e.h, e.w, look ? v : Number(v), timed() ? e.time : undefined); if (e.rows.some(r => E.same([r.w, r.time, r.read], [row.w, row.time, row.read]))) { toast(t('toastSame')); return; }
+    const row = E.row(e.id, e.h, e.w, look ? v : Number(v), timed() ? e.time : undefined); if (E.kept(e.rows).some(r => E.same([r.w, r.time, r.read], [row.w, row.time, row.read]))) { toast(t('toastSame')); return; }
     e.rows.push(row); dom.inRead.value = ''; dom.selRead.value = ''; e.result = null; setLimit(); everything(); toast(t('toastRow', { n: e.rows.length }));
   }
   function undo() { const e = state.exam; e.rows.pop(); e.result = null; setLimit(); everything(); }
@@ -224,7 +224,7 @@
   }
   const rated = id => !!E.TIMED[P[id].kind], heads = id => ['#', t('colDid'), t('colRead'), ...(rated(id) ? [ltr('1000/t')] : [])], instOf = (e, r) => K.inst(E.run(e.id, e.h, r.w));
   const cells = (e, r, i) => [String(i + 1), didText(e.id, r), typed(r.read, instOf(e, r)), ...(rated(e.id) ? [r.read > 0 ? (1000 / r.read).toFixed(1) : '–'] : [])];
-  function helpText(h) { return t('helpWith', { h: h.k === 'help.minute' && !h.t ? t('help.start') : t(h.k, { u: h.k === 'help.foam' ? '' : h.u, t: h.t, w: h.k === 'help.foam' ? low(t('tissue.' + h.u)) : h.w && low(t('see.' + h.w)) }) }); }
+  function helpText(h) { return t('helpWith', { h: h.k === 'help.minute' && !h.t ? t('help.start') : t(h.k, { a: h.a, b: h.b, u: h.k === 'help.foam' ? '' : h.u, t: h.t, w: h.k === 'help.foam' ? low(t('tissue.' + h.u)) : h.w && low(t('see.' + h.w)) }) }); }
   function verdicts() {
     const e = state.exam, x = Object.assign({}, e, { answers: e.result }), marks = E.mark(x), kept = E.kept(e.rows);
     const lines = marks.map(m => {

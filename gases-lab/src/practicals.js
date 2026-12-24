@@ -14,8 +14,8 @@
   /* Which test is still needed to know what is behind letter u? Null when the right notes leave only one thing of the list.
      f: the field with the letter.  tests: choices for the other fields, in the order in which they are suggested.  make(x, test): the bench with thing x */
   function tell(truth, rows, f, u, list, tests, make) {
-    const seen = (x, w) => K.reading(make(x, w)), open = list.filter(x => tests.every(w => !has(rows, { [f]: u, ...w }) || seen(x, w) === seen(truth, w))).filter(x => x !== truth);
-    return open.length ? { k: 'help.test', ...tests.find(w => open.some(x => seen(x, w) !== seen(truth, w))), [f]: u } : null;
+    const alike = (x, w) => { const b = make(truth, w); return K.alike(K.inst(b), K.reading(make(x, w)), K.reading(b)); }, open = list.filter(x => x !== truth && tests.every(w => !has(rows, { [f]: u, ...w }) || alike(x, w)));
+    return open.length ? { k: 'help.test', ...tests.find(w => open.some(x => !alike(x, w))), [f]: u } : null;
   }
   const first = (rows, list) => { const w = list.find(w => !has(rows, w)); return w ? { k: 'help.test', ...w } : null; };   // the first reading of a list that is still missing
   const heaviest = h => PQR.reduce((a, u) => (K.GASES[h[u]].m > K.GASES[h[a]].m ? u : a)), jarOf = (gas, check) => ({ kind: 'jar', gas, check });
@@ -83,12 +83,14 @@
   function row(id, h, w, read) { const b = run(id, h, w), truth = K.reading(b); return { w: Object.assign({}, w), read, truth, ok: K.near(K.inst(b), read, truth) }; }
 
   /* exam: { id, h, rows, answers }. Returns one mark for each question: { id, num, unit, digits, truth, got, right, proved, help, know, own }.
-     own: the number is wrong, but it follows from what the student wrote down. */
+     own: the number is wrong, but it follows from what the student wrote down: 'notes' from the readings, 'first' from another answer.
+     When every reading was near enough to be accepted, a number that follows from them is right. */
   function mark(exam) {
     const { id, h, answers } = exam, rows = kept(exam.rows), p = PRACTICALS[id], own = p.own(h, rows, answers);
     return p.ask(h).map(([q, a, truth, x, tol]) => {
-      const num = typeof a === 'string', got = answers[q], help = p.proof(q, h, rows, answers), right = num ? near(Number(got), truth, tol) : (x || [truth]).includes(got);
-      return { id: q, num, unit: num ? a : '', digits: num ? x : 0, truth: !num && right ? got : truth, got, right, proved: !help, help, know: p.know.includes(q), own: num && !right && [].concat(own[q]).some(v => near(Number(got), v, tol / 2)) };
+      const num = typeof a === 'string', got = answers[q], help = p.proof(q, h, rows, answers), from = [].concat(num ? own[q] : []), follows = v => near(Number(got), v, tol / 2);
+      const right = num ? near(Number(got), truth, tol) || (!help && rows.every(r => r.ok) && follows(from[0])) : (x || [truth]).includes(got);
+      return { id: q, num, unit: num ? a : '', digits: num ? x : 0, truth: !num && right ? got : truth, got, right, proved: !help, help, know: p.know.includes(q), own: num && !right && (follows(from[0]) ? 'notes' : from.some(follows) && 'first') };
     });
   }
   const grade = (exam, marks) => (!marks.every(m => m.right) ? 'not' : !marks.every(m => m.proved) ? 'some' : kept(exam.rows).every(r => r.ok) ? 'all' : 'notes');
@@ -103,7 +105,8 @@
   function slips(exam) {
     const { id, h, answers } = exam, rows = kept(exam.rows), p = PRACTICALS[id], out = new Set(), named = new Set();
     const marks = mark(exam), wrong = q => marks.some(m => m.id === q && !m.right && !m.own);
-    p.slips(h, rows, p.own(h, rows, answers)).forEach(([q, v, k, tol]) => { if (wrong(q) && !named.has(q) && near(Number(answers[q]), v, tol)) { out.add(k); named.add(q); } });
+    const off = ([q, v]) => Math.abs(Number(answers[q]) - v);   // two mistakes can give numbers that lie close together: the nearest one is told
+    p.slips(h, rows, p.own(h, rows, answers)).filter(s => wrong(s[0]) && near(off(s), 0, s[3])).sort((a, b) => off(a) - off(b)).forEach(([q, , k]) => { if (!named.has(q)) { out.add(k); named.add(q); } });
     marks.forEach(m => { if (!m.right && !m.num) out.add(REASON[id][m.id]); if (!m.right && m.num && !m.own && !named.has(m.id)) out.add(HOW[id][m.id]); });
     return [...out];
   }

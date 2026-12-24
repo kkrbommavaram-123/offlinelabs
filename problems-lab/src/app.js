@@ -136,7 +136,7 @@
     if (exam()) return;
     const ends = K.exact(s), part = clamp(s.added / ends[ends.length - 1], 0, 1) * 100;
     dom.segDone.style.width = part.toFixed(1) + '%'; put(dom.segDone, part >= 12 ? part.toFixed(0) + '%' : '');
-    put(dom.exactNote, two() ? t('exactTwo', { a: ltr(f2(ends[0]) + ' mL'), b: ltr(f2(ends[1]) + ' mL') }) : t('exactAt', { a: ltr(f2(ends[0]) + ' mL') }));
+    put(dom.exactNote, two() ? t('exactTwo', { a: ltr(f2(ends[0]) + ' mL'), b: ltr(f2(ends[1]) + ' mL') }) : t(ends[0] > 50 ? 'exactFar' : 'exactAt', { a: ltr(f2(ends[0]) + ' mL') }));
     put(dom.flaskNote, t(noteFor(s, ends)));
   }
   // One line on what the flask shows now. The first that fits wins.

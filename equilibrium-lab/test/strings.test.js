@@ -17,7 +17,7 @@ add('pick', 'noRows', 'appTitle', 'helpWith', 'bathX', 'nothing', 'dayN', 'sampl
 const KINDS = ['red', 'cobalt', 'ph', 'ester', 'change'], OWN = { tube: K.TUBES, liquid: ['acid', 'base'], flask: E.FLASKS, thing: Object.keys(K.CHANGES), stage: K.STAGES, add: ['none', 'acid', 'water'] };
 ['kind.', 'hint.', 'real.'].forEach(x => list(x, KINDS)); list('go.', KINDS.slice(0, 4)); for (const f in OWN) list(f + '.', OWN[f]);
 list('f.', ['tube', 'add', 't', 'liquid', 'solid', 'g', 'flask', 'day', 'thing', 'stage']); list('read.', ['red', 'shade', 'ph', 'titre', 'colour']); for (const i in K.LOOKS) list(`say.${i}.`, K.LOOKS[i]); list('type.', [...K.BOTTLES, ...K.SALTS]);
-list('why.red.', ['water', 'alone', 'iron', 'thio', 'turns', 'solid']); list('why.cobalt.', ['cold', 'hot', 'room', 'acid', 'water']); list('why.ph.', ['acid', 'base', 'ethanoate', 'ammonium', 'none']); list('why.ester.', ['blank', 'start', 'go', 'still', 'two', 'three']); add('why.change.start'); for (const x of OWN.thing) list(`why.change.${x}.`, ['there', 'back']);
+list('why.red.', ['water', 'alone', 'iron', 'thio', 'turns', 'solid', 'brown']); list('why.cobalt.', ['cold', 'hot', 'room', 'acid', 'water']); list('why.ph.', ['acid', 'base', 'ethanoate', 'ammonium', 'none']); list('why.ester.', ['blank', 'start', 'go', 'still', 'two', 'three']); add('why.change.start'); for (const x of OWN.thing) list(`why.change.${x}.`, ['there', 'back']);
 Object.keys(P).filter(id => P[id].graph).forEach(id => add('graph.' + id));
 for (const id in P) {
   ['p.', 'aim.', 'q.', 'cfg.', 'meas.', 'calc.', 'fact.'].forEach(x => add(x + id)); [0, 1, 2].forEach(i => add(`q.${id}.${i}`, `cfg.${id}.${i}`)); add(`cfg.${id}.no`);

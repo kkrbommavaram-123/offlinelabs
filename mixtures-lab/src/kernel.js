@@ -7,8 +7,8 @@
   const TYPE = { salt: 'solution', sugar: 'solution', alum: 'solution', starch: 'colloid', milk: 'colloid', eggWhite: 'colloid', soil: 'suspension', chalk: 'suspension', sand: 'suspension' };
   const TYPES = ['solution', 'colloid', 'suspension'], SAMPLES = Object.keys(TYPE), TESTS = ['look', 'beam', 'filter', 'stand'];
   /* What can be seen. The first key is the clearest one, the others are true as well: thin starch or egg white can look almost clear,
-     and grains of sand may or may not cross the beam while they sink. */
-  const LOOK = { salt: ['clear'], sugar: ['clear'], alum: ['clear'], starch: ['dim', 'clear'], milk: ['dim'], eggWhite: ['dim', 'clear'], soil: ['dim', 'grains'], chalk: ['dim', 'grains'], sand: ['grains'] };
+     and grains of sand may or may not cross the beam while they sink. The liquid over sand is clear as well (truths), but this alone would hide the sand. */
+  const LOOK = { salt: ['clear'], sugar: ['clear'], alum: ['clear'], starch: ['dim', 'clear'], milk: ['dim'], eggWhite: ['dim', 'clear'], soil: ['dim', 'grains'], chalk: ['dim', 'grains'], sand: ['grains', 'sinks'] };
   function see(sample, test) {
     const type = TYPE[sample];
     if (test === 'look') return LOOK[sample];
@@ -43,7 +43,7 @@
   function sol(s) {
     const made = s.what === 'ready' ? s.sol : s.water === 'boil' ? s.what + 'Sol' : s.what + 'Cold';
     if (made === 'ironCold') return s.look === 'see' ? ['yellow'] : s.look === 'beam' ? ['beam.none'] : ['none'];
-    if (made === 'starchCold') return s.look === 'beam' ? ['beam.path', 'beam.none'] : s.look === 'drops' ? ['sinks', 'none'] : ['sinks'];   // the salt changes nothing here
+    if (made === 'starchCold') return s.look === 'beam' ? ['beam.path', 'beam.none'] : s.look === 'drops' ? ['sinks', 'none'] : ['sinks', 'dim'];   // the salt changes nothing here
     if (s.look === 'beam') return ['beam.path'];
     if (s.look === 'drops') return PHOBIC[made] ? ['flakes'] : ['none'];
     return made === 'ironSol' ? ['red'] : made === 'aluminiumSol' ? ['dim'] : ['dim', 'clear'];
@@ -76,7 +76,8 @@
   const DOSES = [0, 10, 20, 30, 40, 50, 60], STEPS = ['stand', 'sand', 'carbon', 'chlorine'], CHECKS = ['ntu', 'smell', 'germs'], RAW = 80, LEAST = 4;
   function cloud(s) {   // in NTU: too little alum leaves mud, too much holds the grains apart again
     const d = s.dose, b = s.best, t = d <= b ? LEAST + (RAW - LEAST) * Math.pow((b - d) / b, 1.5) : Math.min(0.9 * RAW, LEAST + 0.06 * Math.pow(d - b, 2));
-    return Math.round(t * (s.step === 'stand' ? 1 : 0.1) * 10) / 10;
+    const fine = Math.min(1, Math.abs(d - b) / b);   // sand holds back flakes, but most of the fine mud that made no flakes runs through
+    return Math.round(t * (s.step === 'stand' ? 1 : 0.1 + 0.6 * fine) * 10) / 10;
   }
   function water(s) {
     if (s.test === 'smell') return { stand: ['smell.mud'], sand: ['smell.mud'], carbon: ['smell.none'], chlorine: ['smell.pool', 'smell.none'] }[s.step];
@@ -89,7 +90,7 @@
   const value = b => (isPaper(b.kind) ? travel(b) : b.kind === 'emulsion' ? apart(b) : cloud(b));
   // How far off a reading may be: the ruler is read by eye; the clock and the meter show digits, which may be rounded
   const near = b => (isPaper(b.kind) ? 1.51 : Math.max(0.051, 0.03 * value(b)));
-  const truths = b => new Set(unit(b) ? [] : b.kind === 'tell' ? see(b.sample, b.test) : { split, sol, dialysis, water }[b.kind](b));
+  const truths = b => new Set(unit(b) ? [] : b.kind === 'tell' ? see(b.sample, b.test).concat(b.sample === 'sand' && b.test === 'look' ? ['clear'] : []) : { split, sol, dialysis, water }[b.kind](b));
   const LAKE = 'Al³⁺ + 3H₂O → Al(OH)₃ + 3H⁺';
   function equation(b) {
     if (isPaper(b.kind)) { if (b.read === 'front' || !seenOn(b)) return null; const d = travel(b); return `Rf = ${d.toFixed(1)} mm ÷ ${b.front.toFixed(1)} mm = ${(d / b.front).toFixed(2)}`; }

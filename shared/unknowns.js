@@ -151,7 +151,6 @@ const LABS = {
     bases: Object.assign({ n: 86 }, { differ: true, set: [...'PQR'].map(u => ({ at: u, label: 'ansBottle', unit: u, list: ['hcl', 'naoh', 'nacl'], say: (w, v) => w[{ hcl: 'acid.hcl', naoh: 'sm.naoh', nacl: 'b.nacl' }[v]] })) }),
     heating: Object.assign({ n: 87 }, bottles('ABCD', 'f.stuff', ['wax', 'iodine', 'znO', 'vitriol', 'manganate', 'malachite'], 'u.'))
   } },
-  // 88 and 89 are free.
   organic: { dir: 'organic-lab', practicals: {
     acid: Object.assign({ n: 100 }, bottles('ABCD', 'ansSample', ['ethanoicAcid', 'hcl', 'ethanol', 'water', 'naoh', 'oil'], 'x.')),
     family: Object.assign({ n: 101 }, bottles('ABCD', 'ansSample', ['hexane', 'hexene', 'ethanol', 'ethanoicAcid'], 'x.')),

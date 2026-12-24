@@ -20,5 +20,6 @@
 - The part that senses the light counts as proved only with the whole seedling, the cap and the collar.
 - While a dish waits in Practical Mode, a lid hides whether it turns. The cut root tip is not drawn there either.
 - Looking at another part of the same seedling, at another gap, or at another place in the same film needs no new waiting.
+- The growth of the root is a sum of eight readings. It may be 0.9 mm off, or up to 2 mm if it follows from the notes and every reading in them is right. A student who forgets one gap is then never right.
 - Questions that no reading can answer (`know` in `practicals.js`) are called right, not "proved".
 - Wind and damp air at a potometer are in the lab `plants`. This lab has only the temperature.

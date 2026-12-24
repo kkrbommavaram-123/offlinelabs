@@ -67,6 +67,29 @@
   // The best line through the points, of the kind that this practical draws
   const bestLine = (id, pts) => ({ start: K.fitZero, free: K.fit, corner: K.fitCorner })[PRACTICALS[id].line](pts);
 
+  // ---------- the student's own line ----------
+  // What the student's rings say, in the form that from() takes
+  function drawn(id, L) { if (L.length < 2) return { m: L[0].y / L[0].x, c: 0, x: L[0].x, y: L[0].y }; const m = (L[1].y - L[0].y) / (L[1].x - L[0].x); return { m, c: L[0].y - m * L[0].x, x: L[0].x }; }
+  /* Where the rings start: so far from every possible answer that a line nobody has moved is never taken for one that was laid. */
+  function start(id, rows, h) {
+    const a = PRACTICALS[id].range(rows, h), at = (x, y) => ({ x: a.x0 + (a.x - a.x0) * x, y: a.y0 + (a.y - a.y0) * y }), w = PRACTICALS[id].line;
+    return w === 'corner' ? [at(0.9, 0.1)] : w === 'start' ? [{ x: 0, y: 0 }, at(0.75, 0.06)] : [at(0.2, 0.9), at(0.8, 0.9)];
+  }
+  /* Does the student's line lie away from the readings? A sloping line may be at most 8% of the height of the graph from the best one, at the first and
+     the last point. The ring at the corner may be as far off as a fair answer.
+     One reading may be a slip that the student rightly passed by, so a line close to the best one through the others is close enough. */
+  const CLOSE = 0.08;
+  function away(id, rows, h, rings) {
+    const p = PRACTICALS[id], L = drawn(id, rings), a = p.range(rows, h);
+    const off = list => {
+      const pts = list.map(o => p.point(o, h)), b = bestLine(id, pts), xs = pts.map(q => q.x);
+      if (p.line === 'corner') return p.answers(h).some(q => !(Math.abs(q.from(L, h) / q.from(b, h) - 1) <= p.tol[1] / 100));
+      const gaps = [Math.min(...xs), Math.max(...xs)].map(x => Math.abs(L.c + L.m * x - b.c - b.m * x));
+      return !(Math.max(...gaps) <= CLOSE * (a.y - a.y0));
+    };
+    return off(rows) && !(rows.length > LEAST && rows.some(o => !off(rows.filter(q => q !== o))));
+  }
+
   // Can the graph be drawn? Null when it can, otherwise the key of what is missing.
   const LEAST = 3;
   function missing(id, rows) {
@@ -80,7 +103,7 @@
   const NEAR = { light: h => 0.02 * 1000 / (h.ask * h.ask), shoot: () => 1, seed: h => 0.012 * K.holds(h.r), sprout: () => 0, leaf: () => 0.6 }, WRONG = { light: 'chkLamp', shoot: 'chkGrid', seed: 'chkBore', sprout: 'chkCount', leaf: 'chkStrip' };
   function check(id, h, read) { if (!(read > 0)) return 'chkEmpty'; return Math.abs(read - setupValue(id, h)) <= NEAR[id](h) + 1e-9 ? null : WRONG[id]; }
 
-  const api = { PRACTICALS, WAYS, MASSES, WARM, LEAVES, BENCH, LEAST, bench, inLeaf, squares, bestLine, missing, setupValue, check };
+  const api = { PRACTICALS, WAYS, MASSES, WARM, LEAVES, BENCH, LEAST, bench, inLeaf, squares, bestLine, drawn, start, away, missing, setupValue, check };
   root.PlantPracticals = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -9,6 +9,7 @@ const show = s => I.isolate(s, 'ar').replace(/\u2066/g, '[').replace(/\u2069/g, 
 test('signs and Greek letters belong to the run', () => {
   assert.strictEqual(show('المقاومة 100 Ω.'), 'المقاومة [100 Ω].');
   assert.strictEqual(show('زاوية 35° هنا'), 'زاوية [35°] هنا');
+  assert.strictEqual(show('درجة الحرارة (°C)'), 'درجة الحرارة ([°C])');
   assert.strictEqual(show('ρ = R × π d² ÷ 4 L'), '[ρ = R × π d² ÷ 4 L]');
   assert.strictEqual(show('g = 4π² × L ÷ T²، لأي نقطة'), '[g = 4π² × L ÷ T²]، لأي نقطة');
   assert.strictEqual(show('0.05 mL'), '[0.05 mL]');

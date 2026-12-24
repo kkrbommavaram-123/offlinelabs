@@ -73,6 +73,27 @@
   function round(list, steps) { const top = Math.max(0, ...list); return steps.find(v => v >= top) || 10 * Math.ceil(top / 10); }
   const bestLine = (id, pts) => (PRACTICALS[id].line ? K.fitLine : K.fitZero)(pts);
 
+  // ---------- the student's own line ----------
+  // What the student's rings say, in the form that from() takes
+  function drawn(id, L) { const m = (L[1].y - L[0].y) / (L[1].x - L[0].x); return { m, c: L[0].y - m * L[0].x, x: L[0].x }; }
+  /* Where the rings start: so far from every possible answer that a line nobody has moved is never taken for one that was laid. */
+  function start(id, rows, h) {
+    const p = PRACTICALS[id], a = p.range(rows, h);
+    return p.line === 'axis' ? [{ x: a.x0 / 3, y: 0 }, { x: a.x * 0.6, y: a.y * 0.2 }] : [{ x: 0, y: 0 }, { x: a.x * 0.75, y: a.y * 0.08 }];
+  }
+  /* Does the student's line lie away from the readings? It may be at most 8% of the height of the graph from the best one, at the first and the last point.
+     One reading may be a slip that the student rightly passed by, so a line close to the best one through the others is close enough. */
+  const CLOSE = 0.08;
+  function away(id, rows, h, rings) {
+    const p = PRACTICALS[id], L = drawn(id, rings), a = p.range(rows, h);
+    const off = list => {
+      const pts = list.map(o => p.point(o, h)), b = bestLine(id, pts), xs = pts.map(q => q.x);
+      const gaps = [Math.min(...xs), Math.max(...xs)].map(x => Math.abs(L.c + L.m * x - b.c - b.m * x));
+      return !(Math.max(...gaps) <= CLOSE * (a.y - a.y0));
+    };
+    return off(rows) && !(rows.length > LEAST && rows.some(o => !off(rows.filter(q => q !== o))));
+  }
+
   // Can the graph be drawn? Null when it can, otherwise the key of what is missing.
   const LEAST = 3, missing = (id, rows) => (rows.length < LEAST ? 'toastMore' : null);
   // Is the set-up right? Null when it is, otherwise the key of what to fix. `read` is the value the student typed.
@@ -80,7 +101,7 @@
   const NEAR = { spring: 0.06, float: 0.05, ball: 0.015, tube: 0.06, gas: 2.5, warm: 0.6, density: 0.6 }, FIX = { spring: 'chkRuler', float: 'chkBalance', ball: 'chkGauge', tube: 'chkMeniscus', gas: 'chkDial', warm: 'chkThermo', density: 'chkCylinder' };
   const check = (id, h, read) => (!(read >= 0) ? 'chkEmpty' : Math.abs(read - setupValue(id, h)) <= NEAR[id] + 1e-9 ? null : FIX[id]);
 
-  const api = { PRACTICALS, MASSES, DIPS, BORES, RADII, VOLUMES, BATHS, SIZES, PIECES, LEAST, bench, reading, bestLine, missing, setupValue, check };
+  const api = { PRACTICALS, MASSES, DIPS, BORES, RADII, VOLUMES, BATHS, SIZES, PIECES, LEAST, bench, reading, bestLine, drawn, start, away, missing, setupValue, check };
   root.FluidPracticals = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

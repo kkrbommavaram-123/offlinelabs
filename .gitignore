@@ -23,6 +23,7 @@ plants-lab/dist/
 osmosis-lab/dist/
 respire-lab/dist/
 body-lab/dist/
+growth-lab/dist/
 quadrat-lab/dist/
 electro-lab/dist/
 meters-lab/dist/
@@ -35,3 +36,4 @@ mixtures-lab/dist/
 crystals-lab/dist/
 problems-lab/dist/
 catalyst-lab/dist/
+equilibrium-lab/dist/

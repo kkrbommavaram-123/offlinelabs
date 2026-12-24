@@ -1155,7 +1155,7 @@
   "toastAnswers": "पहले हर एक का उत्तर चुनें।",
   "toastCopied": "प्रयोग पत्रक कॉपी हो गया।",
   "toastCopyFailed": "यहाँ कॉपी नहीं हो सका। परिणाम चुनकर स्वयं कॉपी कीजिए।",
-  "d.safe": "असली प्रयोगशाला में चश्मा पहनें और शिक्षक के साथ काम करें। घर पर रसायनों को कभी न चखें और न मिलाएँ।"
+  "d.safe": "असली प्रयोगशाला में सुरक्षा चश्मा पहनें और शिक्षक के साथ काम करें। घर पर रसायनों को कभी न चखें और न मिलाएँ।"
  },
  "te": {
   "appTitle": "లవణాల తయారీ, శుద్ధి",
@@ -4003,7 +4003,7 @@
   "needMore": "Ensayos que debes anotar antes de seguir: {n}.",
   "needDone": "Ya puedes seguir. Más ensayos pueden demostrar más.",
   "toastReady": "Listo. Empieza a probar.",
-  "toastAuto": "Elegido por ti. Mira por qué y luego comprueba el montaje.",
+  "toastAuto": "Elegido en tu lugar. Mira por qué y luego comprueba el montaje.",
   "toastDo": "Haz primero el ensayo.",
   "toastSame": "Eso ya lo has anotado.",
   "chkEmpty": "Elige primero una respuesta.",
@@ -5161,7 +5161,7 @@
   "needMore": "Testes que você precisa anotar antes de seguir: {n}.",
   "needDone": "Já dá para seguir. Mais testes podem comprovar mais.",
   "toastReady": "Pronto. Comece a testar.",
-  "toastAuto": "Escolhido por você. Veja o motivo e depois confira a montagem.",
+  "toastAuto": "Escolhido no seu lugar. Veja o motivo e depois confira a montagem.",
   "toastDo": "Faça o teste primeiro.",
   "toastSame": "Você já anotou isso.",
   "chkEmpty": "Escolha uma resposta primeiro.",

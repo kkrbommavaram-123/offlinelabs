@@ -1455,7 +1455,7 @@
   "slideScale": "Deslizar la escala",
   "tabReadings": "Tus lecturas",
   "toastReady": "Listo. Ahora toma lecturas.",
-  "toastAuto": "Hecho por ti. Mira cómo se lee y luego comprueba el montaje.",
+  "toastAuto": "Hecho en tu lugar. Mira cómo se lee y luego comprueba el montaje.",
   "fbScale": "Regla: tu mayor error de lectura fue de {n} cm.",
   "fbLine": "{q}: tu recta da {a}. La mejor recta para tus puntos da {b}.",
   "fbMath": "{q}: revisa el cálculo. Tu recta da {m}.",

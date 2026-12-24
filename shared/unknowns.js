@@ -202,6 +202,17 @@ const LABS = {
     heat: Object.assign({ n: 223 }, bottles('PQR', 'f.flask', ['alive', 'boiled', 'mould'], 'type.')),
     yeast: { n: 224, set: [range('best', 'ask.yeast.best', '°C', 35, 42, 1)] }
   } },
+  body: { dir: 'body-lab', practicals: {
+    pulse: { n: 232, set: [{ at: 'rest', label: 'when.rest', list: [16, 17, 18, 19, 20], say: (w, v) => 4 * v + ' /min' }, range('back', 'ask.pulse.back', 'min', 4, 6, 1)] },
+    air: { n: 233, set: [{ at: 'out', label: 'ask.air.out', list: ['P', 'Q'], say: (w, v) => v }, { at: 'm', label: 'ask.air.milky', list: [6, 8, 10] }] },
+    breath: { n: 234, set: [] },
+    jar: Object.assign({ n: 235 }, bottles('PQR', 'f.jar', ['tight', 'hole', 'blocked'], 'type.')),
+    urine: { n: 236, set: [] },
+    ruler: { n: 237, set: [] },
+    eye: { n: 238, set: [range('f', 'ask.eye.times', '', 4.3, 4.9, 0.1)] },
+    skin: { n: 239, set: [] },
+    knee: Object.assign({ n: 240 }, bottles('PQRS', 'f.spot', ['thigh', 'cap', 'below', 'shin'], 'spot.'))
+  } },
   growth: { dir: 'growth-lab', practicals: {
     tip: { n: 225, set: [range('a', 'read.angle', '', 30, 54, 1)] },
     down: Object.assign({ n: 226 }, bottles('PQR', 'f.dish', ['still', 'turn', 'cut'], 'type.')),

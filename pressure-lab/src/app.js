@@ -82,7 +82,7 @@
       depth: () => { const q = K.arms(s); return [cm(K.under(s)), pa(K.push(s.rho, K.under(s))), cm(q.b - q.a)]; }, utube: () => { const q = K.columns(s); return [cm(q.L - q.A), cm(q.W - q.A)]; }, hare: () => { const q = K.climb(s); return [cm(q.one), cm(q.two), pa(q.thin)]; },
       holes: () => [on ? fast(K.jet(s)) : '–', on ? cm(K.lands(s)) : '–'], pipe: () => { const q = K.levels(s); return [fast(q.v1), fast(q.v2), pa((q.H1 - q.H2) * K.PA)]; }, balls: () => [cm(K.gap(s))]
     }[s.kind]();
-    dom.readouts.querySelectorAll('output').forEach((o, n) => { const q = tie(list[n] ?? ''); if (o.textContent !== q) o.textContent = q; });
+    dom.readouts.querySelectorAll('output').forEach((o, n) => { const q = tie(list[n] == null ? '' : list[n]); if (o.textContent !== q) o.textContent = q; });
   }
 
   // ---------- controls under the bench ----------
@@ -101,7 +101,7 @@
   function renderLook() { dom.live.querySelectorAll('.look button').forEach((b, i) => { b.classList.toggle('active', i === state.set.look); b.setAttribute('aria-pressed', i === state.set.look); }); }
   function renderControls() {
     const s = state.set, id = exam() && state.exam.id, held = dom.live.contains(document.activeElement) && document.activeElement.id; dom.live.textContent = '';
-    if (open() && id) { const at = state.exam.at ?? prac().list[0]; row(t('do.' + id), prac().list.map(v => choice(String(v), UNITS[id], at === v, () => { state.exam.at = v; E.choose(id, s, v, state.exam.h); paused = false; renderControls(); wake(); }))); }
+    if (open() && id) { const at = state.exam.at == null ? prac().list[0] : state.exam.at; row(t('do.' + id), prac().list.map(v => choice(String(v), UNITS[id], at === v, () => { state.exam.at = v; E.choose(id, s, v, state.exam.h); paused = false; renderControls(); wake(); }))); }
     if (!exam()) { if (s.kind === 'holes') row(t('do.holes'), [5, 10, 15, 20, 25].map(v => choice(String(v), 'cm', s.d === v, () => change(q => { E.aim(q, v); })))); else { const [by, top, big] = SPAN[s.kind]; slider('inSet', t(s.kind === 'pipe' ? 'flow' : 'do.' + s.kind), by, top, by, big, () => s.to, v => { E.aim(s, v); paused = false; }); } }
     if (open() && names().length) { row(t('look'), names().map((n, i) => choice(n, null, s.look === i, () => look(i)))); dom.live.lastChild.className = 'look'; }
     show(dom.hint, open()); dom.hint.textContent = t('hint.' + s.kind); show(dom.real, open()); dom.real.textContent = t('real.' + s.kind);
@@ -210,7 +210,7 @@
   }
   function logRow() {
     const e = state.exam, s = state.set, no = E.unready(s); if (no) { toast(t(no)); return; }
-    const r = inputs.slice(0, prac().names.length).map(q => parseFloat(q.value)), x = e.at ?? prac().list[0];
+    const r = inputs.slice(0, prac().names.length).map(q => parseFloat(q.value)), x = e.at == null ? prac().list[0] : e.at;
     if (!r.every(v => v >= 0)) { toast(t('toastNeed')); return; }
     if (e.rows.some(q => q.x === x)) { toast(t('toastSame')); return; }
     inputs.forEach(q => { q.value = ''; }); s.look = 0; e.rows.push(E.row(e.id, s, x, r)); e.line = null; e.result = null; setLimit();

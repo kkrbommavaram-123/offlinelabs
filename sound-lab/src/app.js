@@ -306,7 +306,7 @@
   }
 
   // ---------- graph ----------
-  const points = () => state.exam.rows.map(prac().point).filter(Boolean);
+  const points = () => E.points(state.exam.id, state.exam.rows);
   const theUnknown = () => { const o = state.exam.rows.find(q => q.unknown); return o ? P.speed.point(o).y : null; };   // the wave of the unknown fork, in cm
   function graph() {
     if (exam()) { const pts = points(); return { pts, a: prac().range(pts) }; }
@@ -314,10 +314,7 @@
     const pts = state.ledger.map(r => ({ x: 1000 / r.f, y: r.L })), most = Math.max(4, ...pts.map(p => p.x));
     return { pts, a: { x0: 0, x: Math.ceil(most * 1.05), y0: 0, y: 120, xl: 'T = 1/f (ms)', yl: 'L (cm)' } };
   }
-  function startLine() {
-    const a = graph().a, at = (x, y) => ({ x: a.x0 + (a.x - a.x0) * x, y: a.y0 + (a.y - a.y0) * y });
-    return [at(0.15, 0.3), at(0.8, 0.45)];
-  }
+  const startLine = () => E.start(state.exam.id, state.exam.rows, state.exam.h);
   function plotBox(a) {
     const W = dom.plotCanvas.clientWidth, H = dom.plotCanvas.clientHeight, pad = { l: 52, r: 14, t: 12, b: 46 }, w = W - pad.l - pad.r, h = H - pad.t - pad.b;
     return { a, W, H, pad, w, h, X: v => pad.l + (v - a.x0) / (a.x - a.x0) * w, Y: v => pad.t + h - (v - a.y0) / (a.y - a.y0) * h, toX: q => a.x0 + (q - pad.l) / w * (a.x - a.x0), toY: q => a.y0 + (pad.t + h - q) / h * (a.y - a.y0) };
@@ -387,7 +384,7 @@
       else if ((ev.key === 'Enter' || ev.key === ' ') && L.length > 1) { ev.preventDefault(); lineEnd = 1 - lineEnd; drawPlot(); }
     });
   }
-  function lineOf(L) { const m = L.length > 1 ? (L[1].y - L[0].y) / (L[1].x - L[0].x) : 0; return { m, c: L[0].y - m * L[0].x }; }
+  const lineOf = E.drawn;
   function renderLineInfo() {
     const L = state.exam.line, digits = { end: 2, modes: 0 }[state.exam.id], pair = w => ltr('(' + w.x.toFixed(2) + ', ' + w.y.toFixed(digits == null ? 1 : digits) + ')');
     dom.lineInfo.textContent = L ? t('linePoints', { a: pair(L[0]), b: pair(L[1]) }) : '';
@@ -457,7 +454,7 @@
   }
   const withUnit = (x, a) => x.toFixed(a.digits) + (a.unit ? ' ' + a.unit : '');
   function analyse() {
-    const e = state.exam, p = prac(), N = [], line = lineOf(e.line), notes = e.id === 'modes', best = K.fit(points());
+    const e = state.exam, p = prac(), N = [], line = lineOf(e.line), notes = e.id === 'modes', best = K.fit(points()), off = E.away(e.id, e.rows, e.h, e.line);
     const rowsOf = f => e.rows.map((o, i) => [i + 1, o]).filter(([, o]) => f(o)), most = f => Math.max(...e.rows.map(f));
     const rows = p.answers(e.h).map(a => ({ a, got: e.result[a.id], err: (e.result[a.id] / a.value - 1) * 100 }));
     if (notes) {
@@ -477,24 +474,25 @@
     rows.forEach(({ a, got }) => {
       const own = a.from(line, e), top = a.from(best, e);
       if (own > 0 && top > 0) N.push(t('fbLine', { q: t('ans.' + a.id), a: ltr(withUnit(own, a)), b: ltr(withUnit(top, a)) }));
-      if (own > 0 && !E.agrees(got, a.any ? [own, a.from(E.fromZero(line, e.line, points()), e)] : [own], a.id === 'k' ? 0.04 : 0.015)) N.push(t('fbMath', { q: t('ans.' + a.id), m: ltr(withUnit(own, a)) }));
+      if (own > 0 && !E.agrees(got, a.any ? [own, a.from(E.fromZero(line, e.line, points()), e)] : [own], a.id === 'k' ? 0.04 : 0.015) && !(off && Math.abs(got / top - 1) <= 0.05)) N.push(t('fbMath', { q: t('ans.' + a.id), m: ltr(withUnit(own, a)) }));
     });
+    if (off) N.push(t('fbLineOff'));
     N.push(t('fact.' + e.id, e.id === 'speed' ? { t: ltr(e.h.t + ' °C'), a: ltr(K.dry(e.h.t).toFixed(0) + ' m/s') } : null));
     N.push(t(e.pred.pick === p.right ? 'fbPredYes' : 'fbPredNo', { a: t('q.' + e.id + '.' + p.right) }));
     N.push(t('fbGuess', { a: ltr(sig(e.pred.guess, 4) + ' ' + p.unit), b: ltr(sig(p.guess(e.h), 3) + ' ' + p.unit) }));
     if (e.helped) N.push(t('fbHelped'));
-    return { rows, notes: N };
+    return { rows, notes: N, off };
   }
   function renderFeedback() {
-    const r = analyse(), box = dom.examFeedback, worst = Math.max(...r.rows.map(x => Math.abs(x.err))), [good, fair] = prac().tol;
-    box.className = 'feedback-box ' + (worst <= good ? 'pass' : worst <= fair ? 'warn' : 'fail');
+    const r = analyse(), box = dom.examFeedback, worst = Math.max(...r.rows.map(x => Math.abs(x.err))), [good, fair] = prac().tol, ok = worst <= good && !r.off;
+    box.className = 'feedback-box ' + (ok ? 'pass' : worst <= fair ? 'warn' : 'fail');
     box.textContent = '';
     r.rows.forEach(({ a, got, err }) => {
       const g = el('div', { className: 'feedback-grid' });
       [[t('fbTrue'), withUnit(a.value, a)], [t('fbCalc'), withUnit(got, a)], [t('fbErr'), (err >= 0 ? '+' : '−') + Math.abs(err).toFixed(1) + '%']].forEach(([n, v]) => g.append(el('div', {}, el('div', { textContent: n }), el('strong', { className: 'num', textContent: v }))));
       box.append(g);
     });
-    if (worst <= good) box.append(el('div', { textContent: t('fbGood', { n: good }) }));
+    if (ok) box.append(el('div', { textContent: t('fbGood', { n: good }) }));
     box.append(el('ul', {}, ...r.notes.map(n => el('li', { textContent: n }))));
   }
   // The finished practical for the printed sheet (shared/sheet.js)

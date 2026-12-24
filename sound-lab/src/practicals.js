@@ -70,6 +70,31 @@
   // Can the graph be drawn? Null when it can, otherwise the key of what is missing. LEAST counts points on the graph.
   const LEAST = 3;
   const missing = (p, rows) => (rows.filter(o => p.point(o)).length < LEAST ? 'toastMore' : p.known && !rows.some(o => o.unknown) ? 'toastUnknown' : null);
+  // ---------- the student's own line ----------
+  // What the student's rings say, in the form that from() takes
+  function drawn(L) { const m = L.length > 1 ? (L[1].y - L[0].y) / (L[1].x - L[0].x) : 0; return { m, c: L[0].y - m * L[0].x }; }
+  const points = (id, rows) => rows.map(PRACTICALS[id].point).filter(Boolean);
+  /* Where the rings start: so far from every possible answer that a line nobody has moved is never taken for one that was laid. */
+  function start(id, rows, h) {
+    const a = PRACTICALS[id].range(points(id, rows)), at = (x, y) => ({ x: a.x0 + (a.x - a.x0) * x, y: a.y0 + (a.y - a.y0) * y });
+    return [at(0.2, 0.9), at(0.8, 0.1)];
+  }
+  /* Does the student's line lie away from the readings? It may be at most 8% of the height of the graph from the best one, at the first and the last point.
+     The answer that the line gives must also be at least "fair", beside the best line's answer or the true one.
+     A line within 2% of that height is always close enough (FINE): a finger on a small phone hardly lays it better.
+     One reading may be a slip that the student rightly passed by, so a line close to the best one through the others is close enough. */
+  const FINE = 0.02, CLOSE = 0.08;
+  function away(id, rows, h, rings) {
+    const p = PRACTICALS[id], L = drawn(rings), all = points(id, rows), a = p.range(all), e = { h, rows, read: h.level };
+    const off = pts => {
+      const b = K.fit(pts), xs = pts.map(q => q.x);
+      const far = p.answers(h).some(q => [q.value, q.from(b, e)].every(v => !(Math.abs(q.from(L, e) / v - 1) <= p.tol[1] / 100)));
+      const gaps = [Math.min(...xs), Math.max(...xs)].map(x => Math.abs(L.c + L.m * x - b.c - b.m * x));
+      return !(Math.max(...gaps) <= (far ? FINE : CLOSE) * (a.y - a.y0));
+    };
+    return off(all) && !(all.length > LEAST && all.some(o => !off(all.filter(q => q !== o))));
+  }
+
   // Is the set-up right? Null when it is, otherwise the key of what to fix. `read` is the value the student typed.
   function check(p, h, s, read) {
     if (p.cfg === 'zero') return Math.abs(s.shift) <= 0.1 + 1e-9 ? null : 'chkZero';
@@ -86,7 +111,7 @@
   }
   const agrees = (got, list, share) => { const own = list.filter(v => v > 0); return got >= Math.min(...own) * (1 - share) && got <= Math.max(...own) * (1 + share); };
 
-  const api = { PRACTICALS, fromZero, agrees, FORKS, TUBES, LOW, HIGH, NOTES, LEAST, stand, systemOf, reading, loudPlaces, loudNote, longer, missing, check };
+  const api = { PRACTICALS, fromZero, agrees, FORKS, TUBES, LOW, HIGH, NOTES, LEAST, stand, systemOf, reading, loudPlaces, loudNote, longer, missing, points, drawn, start, away, check };
   root.SoundPracticals = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

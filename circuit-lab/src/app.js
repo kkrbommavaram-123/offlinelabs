@@ -649,21 +649,19 @@
   }
 
   // ---------- graph ----------
-  function nice(x) { const p = Math.pow(10, Math.floor(Math.log10(x))); return [1, 2, 3, 5, 6, 10].map(m => m * p).find(v => v >= x * 0.999); }
   const points = s => state.exam.rows[s].map(o => P[state.exam.id].point(o.r, s));
+  const readings = () => state.exam.rows.map(rows => rows.map(o => o.r));
   function axes() {   // the range of the graph on screen, in graph units
     if (!exam()) {
       const pr = pairOf(state.bench.meters);
       if (!pr) return null;
       return { x: K.METERS[state.bench.meters[pr[0]]].max, y: K.METERS[state.bench.meters[pr[1]]].max, xl: 'I (' + K.METERS[state.bench.meters[pr[0]]].unit + ')', yl: 'V (V)' };
     }
-    const e = state.exam, all = P[e.id].stages.flatMap((_, s) => (e.id === 'diode' && s ? [] : points(s)));
-    const mx = Math.max(0, ...all.map(q => q.x)), my = Math.max(0, ...all.map(q => q.y));
-    if (e.id === 'bridge') return { x: nice(Math.max(0.2, mx)), y: nice(Math.max(1, my)), xl: '1 / R (1/Ω)', yl: 'l₁ / l₂' };
-    if (e.id === 'diode') return { x: 1, y: 30, xl: 'V (V)', yl: 'I (mA)', reverse: e.rows[1].length || e.stage === 1 ? { x: 30, y: nice(Math.max(10, ...points(1).map(q => q.y))) } : null };
-    return { x: 0.6, y: 3, xl: 'I (A)', yl: 'V (V)' };
+    const e = state.exam, a = E.axes(e.id, readings());
+    if (e.id === 'diode') a.reverse = e.rows[1].length || e.stage === 1 ? { x: 30, y: E.nice(Math.max(10, ...points(1).map(q => q.y))) } : null;
+    return a;
   }
-  const startLine = s => { const a = axes(); return P[state.exam.id].ruled && s >= P[state.exam.id].ruled ? null : [{ x: a.x * 0.2, y: a.y * 0.3 }, { x: a.x * 0.8, y: a.y * 0.55 }]; };
+  const startLine = s => E.start(state.exam.id, readings(), state.exam.h, s);
   function plotBox() {
     const a = axes(), W = dom.plotCanvas.clientWidth, H = dom.plotCanvas.clientHeight, pad = { l: 46, r: 14, t: 12, b: 46 };
     if (!a) return null;
@@ -762,13 +760,12 @@
       else if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); lineEnd = 1 - lineEnd; drawPlot(); }
     });
   }
-  function lineOf(L) { if (!L) return null; const m = (L[1].y - L[0].y) / (L[1].x - L[0].x); return { m, c: L[0].y - m * L[0].x }; }
   function renderLineInfo() {
     const e = state.exam, L = e.lines[e.lineTab], a = axes();
     if (!L || !a) { dom.lineInfo.textContent = ''; return; }
     const p = q => ltr('(' + sig(q.x) + ', ' + sig(q.y) + ')');
     dom.lineInfo.textContent = t('lineInfo', { a: p(L[0]), b: p(L[1]), axes: ltr(a.xl + ', ' + a.yl) });
-    const m = lineOf(L);
+    const m = E.drawn(L);
     if (e.id === 'diode') { const x = -m.c / m.m; if (x > 0 && x < 1) dom.lineInfo.textContent += ' ' + t('lineKnee', { v: x.toFixed(2) }); }
   }
 
@@ -868,7 +865,8 @@
     renderExam();
   }
   function analyse() {
-    const e = state.exam, p = P[e.id], lines = e.lines.map(lineOf), out = { rows: [], notes: [] }, N = out.notes;
+    const e = state.exam, p = P[e.id], lines = e.lines.map(E.drawn), out = { rows: [], notes: [] }, N = out.notes;
+    const off = e.lines.map((L, s) => E.away(e.id, readings(), e.h, L, s)), best = p.stages.map((_, s) => E.bestLine(e.id, readings()[s], s));
     p.answers(e.h).forEach(a => out.rows.push({ a, got: e.result[a.id], err: (e.result[a.id] / a.value - 1) * 100 }));
     // How well the scales were read, in small divisions
     const div = e.id === 'bridge' ? null : p.meters(0);
@@ -889,9 +887,11 @@
       if (e.id === 'diode') pts = pts.filter(q => q.y >= 8);
       const f = K.fit(pts);
       const flat = e.id === 'diode' && !(lines[s].m > 0 && f && f.m > 0);   // a level line never meets the voltage axis
-      if (f && pts.length > 2 && !flat) N.push(e.id === 'diode' ? t('fbKnee', { a: (-lines[s].c / lines[s].m).toFixed(2), b: (-f.c / f.m).toFixed(2) }) : t('fbLine', { s: t('stage.' + e.id + '.' + p.stages[s]), a: lines[s].m.toFixed(2), b: f.m.toFixed(2) }));
+      if (f && pts.length > 2 && !flat) N.push(e.id === 'diode' ? t('fbKnee', { a: (-lines[s].c / lines[s].m).toFixed(2).replace('-', '−'), b: (-f.c / f.m).toFixed(2) }) : t('fbLine', { s: t('stage.' + e.id + '.' + p.stages[s]), a: ltr(lines[s].m.toFixed(2).replace('-', '−')), b: f.m.toFixed(2) }));
     });
-    out.rows.forEach(({ a, got }) => { const own = a.from(lines, e.dia, e.rows.map(q => q.map(o => o.r))); if (own > 0 && Math.abs(got / own - 1) > 0.02) N.push(t(a.table ? 'fbMathTable' : 'fbMath', { m: own.toFixed(a.digits) + ' ' + a.unit })); });
+    off.forEach((x, s) => { if (x) N.push((off.length > 1 ? t('stage.' + e.id + '.' + p.stages[s]) + ': ' : '') + t('fbLineOff')); });
+    out.off = off.some(Boolean);
+    out.rows.forEach(({ a, got }) => { const own = a.from(lines, e.dia, readings()), top = a.from(best, e.dia, readings()); if (own > 0 && Math.abs(got / own - 1) > 0.02 && !(out.off && Math.abs(got / top - 1) <= 0.05)) N.push(t(a.table ? 'fbMathTable' : 'fbMath', { m: own.toFixed(a.digits) + ' ' + a.unit })); });
     if (p.gauge) e.dia.forEach((d, s) => { const real = e.h.diameter[s] * 1000; if (Math.abs(d - real) > 0.006) N.push(t('fbDia', { s: t('stage.resistivity.' + p.stages[s]), a: d.toFixed(2), b: real.toFixed(2) })); });
     if (e.id === 'diode') N.push(t(e.result.mat === e.h.model ? 'fbMatYes' : 'fbMatNo', { m: t('mat.' + e.h.model) }), t('fbReverse'));
     N.push(t(e.pred.pick === p.right ? 'fbPredYes' : 'fbPredNo', { a: t('q.' + e.id + '.' + p.right) }));
@@ -903,7 +903,7 @@
     return out;
   }
   function renderFeedback() {
-    const r = analyse(), box = dom.examFeedback, worst = Math.max(...r.rows.map(x => Math.abs(x.err))), e = state.exam, verdict = E.verdict(e.id, e.h, worst, e.result.mat);
+    const r = analyse(), box = dom.examFeedback, worst = Math.max(...r.rows.map(x => Math.abs(x.err))), e = state.exam, verdict = E.verdict(e.id, e.h, worst, e.result.mat, r.off);
     box.className = 'feedback-box ' + verdict;
     box.textContent = '';
     r.rows.forEach(({ a, got, err }) => {

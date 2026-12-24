@@ -22,6 +22,7 @@ A fork's sound is not saved. After a reload everything is quiet, and the water, 
 - A struck fork fades to 37% in 20 seconds, and always starts equally loud.
 - The room is at 32 dB. The meter is at most 0.12 dB unsteady. Real rooms are much noisier.
 - Feedback wording changes at 3% and 6% error, and at 10% and 20% for the end correction, which is a small difference between large lengths. This is not the CBSE marking scheme.
+- "Good" also needs the student's own line, even when the answer is worked out from the readings without it. A sloping line may be at most 8% of the height of the graph from the best one, at the first and the last point. The answer that the line gives must also be at least "fair", beside the best line's answer or the true one, because a line near every point can still be tilted too far. A line within 2% of that height is always close enough, because a finger on a small phone hardly lays it better. A line that is close to the best one through all the readings but one is fine too, because a student may rightly pass by a slip. `start()` puts the rings far from the readings, so work with rings that were never moved is never "good". `shared/test/lines.test.js` checks this for any hidden values.
 
 ## Left out
 

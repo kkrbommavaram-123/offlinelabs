@@ -34,6 +34,7 @@ g = 9.8 N/kg everywhere. The tests follow the bodies step by step under their fo
 - Good and fair results: 8 and 16% for `ramp`; 7 and 14% for `spring` and `tube`; 6 and 12% for `ticker`, `whirl` and `rule`; 4 and 8% for `trolley`; 3 and 6% for `shot`, `double` and `drop`. A result is "good" only when none of these mistakes was made.
 - 1,000 simulated careful students in each practical, who start and stop the watch with a scatter of 0.08 s, got "good" in the six practicals without counting, except for up to 3 in 1,000 on the ramp. In `spring`, `tube`, `whirl` and `rule` 0.4 to 2.5% got only "fair", never "poor", because a hand on a watch can slip.
 - One swing too few in a very fast swing (less than 0.42 s) is not always named, because it cannot be told from a hand that was 0.3 s off. The answer is still not "good".
+- "Good" also needs the student's own line, even when the answer is worked out from the readings without it. The line may be at most 8% of the height of the graph from the best one, at the first and the last point.
 - The rings start far from every possible answer, so rings that nobody has moved are never marked as good.
 
 ## Where the numbers and facts come from

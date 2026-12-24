@@ -25,13 +25,20 @@ for (const id of IDS) test(id + ': careful work is good', () => {
   for (let n = 1; n <= 300; n++) {
     const { h, rows, m } = marked(id, n), a = E.axes(id, rows, h), on = (q, x, y) => assert.ok(q.x >= 0 && q.x <= x && q.y >= 0 && q.y <= y, `${id}: off the graph ${q.x}, ${q.y}`); assert.ok(rows.length >= P[id].need);
     E.points(id, rows, h).forEach(q => on(q, a.x, a.y)); if (P[id].first) P[id].first(rows, h).forEach(q => on(q, a.x, P[id].firstRange().y));
-    assert.deepStrictEqual([m.wrote, m.count, m.late, m.math], [[], [], [], []], `${id} ${JSON.stringify(h)}`); assert.notStrictEqual(m.level, 'poor'); if (m.level !== 'good') fair++;
+    assert.deepStrictEqual([m.wrote, m.count, m.late, m.math, m.off], [[], [], [], [], false], `${id} ${JSON.stringify(h)}`); assert.notStrictEqual(m.level, 'poor'); if (m.level !== 'good') fair++;
     assert.strictEqual(E.check(id, h, E.setupValue(id, h)), null);
   }
   assert.ok(fair <= (E.timed(id) || P[id].graph === 'free' ? 6 : 0), `${id}: only fair in ${fair} of 300`);   // a stopwatch in the hand is not exact, and two rings can miss in opposite ways
 });
 test('rings that nobody has moved are never good or fair', () => {
   for (const id of IDS) for (let n = 1; n <= 300; n++) { const h = made(id, n), rows = work(id, h, seeded(n + 5)), rings = E.start(id, E.axes(id, rows, h)); assert.strictEqual(E.mark(id, h, rows, rings, answer(id, h, rings)).level, 'poor', id); }
+});
+test('the right answer from the readings is not good when the line was never laid, and the feedback says so', () => {
+  for (const id of IDS) for (let n = 1; n <= 200; n++) for (let from = 0; from <= P[id].list.length - E.LEAST; from++) for (const to of [from + E.LEAST, P[id].list.length]) {   // also with three readings from any part of the list
+    const h = made(id, n), rows = work(id, h, seeded(n + 5)).slice(from, to), a = E.axes(id, rows, h), own = Object.fromEntries(P[id].answers(h).map(q => [q.id, Number(q.from(E.best(id, rows, h), h).toFixed(q.digits))])), m = E.mark(id, h, rows, E.start(id, a), own);
+    assert.notStrictEqual(m.level, 'good', id); assert.deepStrictEqual([m.off, m.math], [true, []], id);
+    assert.strictEqual(E.mark(id, h, rows, lineOf(id, rows, h, seeded(n)), own).off, false, `${id}: a line that was laid`);
+  }
 });
 test('one swing too few or too many is named with its number, and is never good', () => {   // swings faster than 0.42 s are too close to the error of a hand to be sure
   for (const id of COUNTED) for (const by of [-1, 1]) for (let n = 1; n <= 100; n++) { const N = E.TURNS[id], { m, rows } = marked(id, n, { stop: t => t * (N + by) / N }); assert.notStrictEqual(m.level, 'good', id); assert.ok(m.count.every(c => c[1] === N + by), id); rows.forEach((o, i) => assert.ok(m.count.some(c => c[0] === i) || o.due / N < 0.42, id)); assert.deepStrictEqual(m.late, []); }

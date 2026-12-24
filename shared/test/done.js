@@ -131,6 +131,21 @@ const DONE = {
       e.result = Object.fromEntries(p.answers(e.h).map(a => [a.id, Number(a.from(b, e.h, e.rows).toFixed(a.digits))])); e.passed = e.finished = true;
     } };
   },
+  meters: () => {
+    const E = use('meters-lab/src/practicals.js'), K = use('meters-lab/src/kernel.js'), { PRACTICALS: P } = E;
+    return { list: Object.keys(P), real: true, fill: e => {
+      const p = P[e.id], h = e.h; if (e.id === 'convert') h.add = K.seriesFor(h);
+      const round = { length: [2], cell: [3, 2], potent: [1, 1], bridge: [1], galv: [1, 0], convert: [1, 2], thermo: [1, 3], light: [2] }[e.id];
+      e.rows = p.list.map((x, i) => {
+        const s = Object.assign(p.setup(h), { [p.field]: x }); if (e.id === 'parts') return { x, box: 5, r: [E.SIGN[h.order[i]]], truth: [h.order[i]] };
+        if (e.id === 'bridge') s.box = [5, 7, 10, 2][i]; const truth = p.truth(s); return { x, box: s.box, r: truth.map((v, n) => Number(v.toFixed(round[n]))), truth };
+      });
+      const b = p.point && E.bestLine(e.id, E.points(e.id, e.rows, h)), a = p.range && p.range(e.rows, h), on = q => { const x = a.x0 + (a.x - a.x0) * q; return { x, y: b.c + b.m * x }; };
+      e.line = b ? [on(p.line === 'free' ? 0.2 : 0), on(0.7)] : null;
+      e.result = Object.fromEntries(p.answers(h).map(q => [q.id, Number((q.from(b, h, e.rows) || q.value).toPrecision(4))])); if (e.id === 'parts') E.TUBES.forEach((t, i) => { e.result[t] = h.order[i]; });
+      e.passed = e.finished = true;
+    } };
+  },
   electro: () => graphLab('electro', (e, P, E, K) => {
     const h = e.h, p = P[e.id];
     if (e.id === 'cell') return p.list.map(m => ({ m, r: [Number((K.E0.copper - K.E0[h.left] - 0.0296 * Math.log10(m / h.cr)).toFixed(3))] }));

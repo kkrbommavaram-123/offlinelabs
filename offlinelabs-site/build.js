@@ -11,6 +11,7 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const { execFileSync } = require('child_process');
+const { codeOf } = require('../shared/build.js');
 
 const here = __dirname;
 const src = path.join(here, 'src');
@@ -22,6 +23,8 @@ const LABS = {
     about: 'Free offline acid-base titration simulator for CBSE Class XI practicals, in ten languages. Read the burette, watch the indicator, plot pH and work out percent error.' },
   circuits: { dir: 'circuit-lab', mark: 'Ω',
     about: "Free offline circuit simulator in ten languages. Wire cells, resistors and meters by touch, read the scales, and do the CBSE practicals on Ohm's law, resistivity, the metre bridge and the p-n junction diode." },
+  meters: { dir: 'meters-lab', mark: 'V A',
+    about: 'Free offline electricity simulator in ten languages. Find the e.m.f. and internal resistance of a cell, use a potentiometer, a metre bridge and a multimeter, turn a galvanometer into a voltmeter and test a thermistor and an LDR, as in the CBSE Class XII physics practicals.' },
   optics: { dir: 'optics-lab', mark: 'λ',
     about: 'Free offline optical bench simulator in ten languages. Slide lenses, mirrors and a screen to find the sharp image, trace rays through a glass slab and a prism, and do five CBSE light practicals.' },
   microscope: { dir: 'microscope-lab', mark: 'µm',
@@ -88,7 +91,7 @@ for (const id of ready) {
   const { dir, mark, about } = LABS[id], { url, file } = catalog[id];
   const lab = fs.readFileSync(labPath(id, 'dist', dir + '.html'), 'utf8');
   // A practical must survive a reload (shared/save.js), so a lab that does not keep it cannot go live.
-  if (!lab.includes('OfflineSave.start(')) throw new Error(`build: ${dir} does not keep a practical after a reload. See "Lab" in the README.`);
+  if (!codeOf(lab).includes('OfflineSave.start(')) throw new Error(`build: ${dir} does not keep a practical after a reload. See "Lab" in the README.`);
   const brandFind = `<div class="brand-icon">${mark}</div>`;
   const headCommon = `  <meta name="description" content="${about}" />\n  <meta name="theme-color" content="#083f4b" />\n`;
 

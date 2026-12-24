@@ -123,5 +123,12 @@
  "crystals clean": { "code": "KFVWP6ZZ", "values": 3621320143 },
  "crystals melt": { "code": "3KR5QB3J", "values": 350608571 },
  "crystals double": { "code": "49V44UFG", "values": 3210418650 },
- "crystals oxalate": { "code": "5NWGSYX6", "values": 627529675 }
+ "crystals oxalate": { "code": "5NWGSYX6", "values": 627529675 },
+ "problems water": { "code": "KV5AZCVN", "values": 4135562438 },
+ "problems basic": { "code": "Q788HLFF", "values": 2154743113 },
+ "problems chalk": { "code": "NXCD783G", "values": 2629315313 },
+ "problems lime": { "code": "W6NXUPEJ", "values": 1102273231 },
+ "problems pair": { "code": "JAHVST6G", "values": 2705762327 },
+ "problems iodine": { "code": "C3C6MXSA", "values": 3697789579 },
+ "problems iron": { "code": "P4ZTFY38", "values": 1239122900 }
 }

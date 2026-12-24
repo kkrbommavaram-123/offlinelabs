@@ -31,6 +31,10 @@ const LOG = {
     await p.click('#btnOneMl'); await log(p);
     assert.strictEqual(await p.evaluate(() => { window.dispatchEvent(new Event('pagehide')); return JSON.parse(history.state).work.exam.rows.length; }), 1, 'redox: the trial was not logged');
   },
+  problems: async p => {   // something from the burette, the second indicator where there are two end points, then the readings
+    await p.click('#btnOneMl'); if (await p.isVisible('#inMid')) await p.click('#btnAdd'); await log(p);
+    assert.strictEqual(await p.evaluate(() => { window.dispatchEvent(new Event('pagehide')); return JSON.parse(history.state).work.exam.rows.length; }), 1, 'problems: the trial was not logged');
+  },
   testtube: async p => {   // one test on a fresh sample, and what was seen
     await p.locator('#takes button').first().click();
     if (await p.isVisible('#btnStart')) { await p.click('#btnStart'); await p.waitForTimeout(3500); }

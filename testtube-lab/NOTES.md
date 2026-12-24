@@ -27,15 +27,19 @@ A card in Explore Mode (`TRIES` in `src/app.js`). A tap takes the salt into an e
 - Every tube keeps a list of what was done to it (`acts`). The same acts are replayed on every other salt it could be. An ion is **proved** when no other ion fits all the correct observations. Any set of gas tests that passes the set-up check can name all seven gases (tested for all 128 sets). This gives "right, but not proved" for a lucky guess, and it needs no list of accepted methods.
 - For foods, each nutrient is proved on its own: the notes must rule out the same food with that nutrient the other way round. So "stays blue" is needed to prove that something is absent.
 - What was seen and what it means are marked apart. A wrong observation proves nothing, and the results say what the tube showed.
+- The headline (`grade` in `src/practicals.js`) praises only when every answer is right and proved and every line in the notes is true. With one false line it says that something in the notes is wrong.
+- Because every line counts, a true line can always be written: whatever is done to a salt, at least one choice on the list is true (tested). "No change" is right when the last step changed nothing that can be seen, even if it fizzed with the acid before. It then rules out only what the last step rules out.
+- "The liquid changes colour" is always too vague to prove anything. Dissolved chromium(III) is violet or green, and that is not taken as proof of the negative ion.
 - The suggested test is the one that parts the true ion from the ion that was chosen. A test checks that following the advice always ends in proof, for all 46 unknown salts.
 - The lab does not name the colours unless the student asks for it, and the results say so. This is for students who cannot tell the colours apart.
 - Drops are recorded as "a few" (up to 8) or "plenty", not as a number.
-- Books name some colours differently, so more than one name is right: silver bromide is cream (Cambridge) or pale yellow (NCERT), silver iodide yellow or pale yellow, lead iodide yellow or bright yellow, iron(III) hydroxide red-brown or brown. "Pale yellow" fits both bromide and iodide, so it does not prove either.
+- Books name some colours differently, so more than one name is right: silver bromide is cream (Cambridge) or pale yellow (NCERT), silver iodide yellow or pale yellow, lead iodide yellow or bright yellow, iron(III) hydroxide red-brown or brown. Chromium(III) in plenty of sodium hydroxide is dark green (RSC) or green (exam boards), and the dark blue of copper(II) in ammonia may be called blue. A trace of calcium sulfate or silver sulfate may be called a white precipitate or faintly cloudy. "Pale yellow" fits both bromide and iodide, so it does not prove either.
 - Paler or greyer shades can be named simply: grey-green and dark green count as green, off-white as white.
 
 ## Where the results come from
 
 - Ions, gases and flames: the notes for qualitative analysis in Cambridge IGCSE Chemistry 0620 (2026 to 2028). Lead, and everything about the wrong bottles, comes from general chemistry and two reviews in December 2026.
+- Violet chromium(III) sulfate turns green when it is heated: Chemguide. Acid first and then silver nitrate, so that carbonate gives no solid: Chemguide and RSC Education.
 - Foods: general knowledge. The food tests are named in Cambridge IGCSE Biology 0610.
 
 ## Settings and guesses to confirm

@@ -17,6 +17,8 @@ const salt = id => [{ at: 'salt', label: 'appTitle', list: SALTS()[id].salts }];
 const tubes = (letters, label, list, text) => ({ differ: true, set: [...letters].map(u => ({ at: u + '.of', label, unit: u, list, text })) });
 // Metals, solids and bottles with a letter on them: the letter itself is the hidden value.
 const bottles = (letters, label, list, text) => ({ differ: true, set: [...letters].map(u => ({ at: u, label, unit: u, list, text })) });
+// The two dyes or metal ions on lane X
+const pairsOf = kind => require('../mixtures-lab/src/kernel.js').pairs(kind).map(p => p.join('+'));
 const saltWords = (w, s, code) => { const [c, a] = s.split('-'), name = w.salt.replace('{c}', w['i.' + c]).replace('{a}', w['i.' + a]); return code === 'fr' ? name.replace(/ de (?=[aeiou])/i, ' d’') : name; };
 const LABS = {
   titration: { dir: 'titration-lab', practicals: {
@@ -161,6 +163,16 @@ const LABS = {
     food: Object.assign({ n: 104 }, bottles('ABCD', 'ansSample', ['glucose', 'sucrose', 'starch', 'eggWhite', 'glycine'], 'x.')),
     soap: { n: 105, set: [{ at: 'need', label: 'f.min', unit: 'min', list: [10, 20, 30] }] },
     dye: { n: 106, set: [range('m', 'x.aniline', 'g', 1.6, 2.4, 0.1), range('y', 'ans.yield', '%', 70, 88, 1)] }
+  } },
+  mixtures: { dir: 'mixtures-lab', practicals: {
+    tell: Object.assign({ n: 128 }, bottles('ABCD', 'ansSample', ['salt', 'sugar', 'alum', 'starch', 'milk', 'eggWhite', 'soil', 'chalk', 'sand'], 'x.')),
+    split: { n: 129, set: [] },
+    dyes: { n: 130, set: [{ at: 'mix', label: 'p.dyes', list: pairsOf('dyes'), say: (w, v) => v.split('+').map(k => w['s.' + k]).join(' + ') }] },
+    ions: { n: 131, set: [{ at: 'mix', label: 'p.ions', list: pairsOf('ions'), say: (w, v) => v.split('+').map(k => ({ Ni: 'Ni²⁺', Co: 'Co²⁺', Cu: 'Cu²⁺', Fe: 'Fe³⁺' }[k])).join(' + ') }] },
+    sol: Object.assign({ n: 132 }, bottles('PQ', 'ansSample', ['ironSol', 'aluminiumSol', 'starchSol', 'gumSol', 'gelatinSol'], 's.')),
+    dialysis: { n: 133, set: [{ at: 'need', label: 'ask.time', list: [4, 5, 6, 7], say: (w, v) => v * 30 + ' min' }] },
+    emulsion: Object.assign({ n: 134 }, bottles('ABC', 'ansSample', ['soap', 'detergent', 'eggYolk', 'sugar', 'saltAdd'], 'agent.')),
+    water: { n: 135, set: [{ at: 'best', label: 'ask.dose', unit: 'mg/L', list: [20, 30, 40, 50] }] }
   } }
 };
 // What one lab needs to open a code: the same list without the words for the teacher

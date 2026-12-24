@@ -17,7 +17,14 @@ for (const id in STEP) test(id + ': careful readings give the answer', () => {
   }
 });
 test('needles stay on their scales in every practical', () => {
-  for (let n = 1; n <= 200; n++) for (const id of ['length', 'cell', 'galv', 'convert']) { const p = P[id], h = p.make(seeded(n * 7919)); p.list.forEach(x => K.meters(Object.assign(p.setup(h), { [p.field]: x })).forEach(m => assert.ok(m.value >= m.min - 1e-9 && m.value <= m.max * 1.06, `${id} ${JSON.stringify(h)} ${x}: ${m.value} ${m.unit}`))); }
+  for (let n = 1; n <= 200; n++) for (const id of ['length', 'cell', 'galv', 'convert']) { const p = P[id], h = p.make(seeded(n * 7919)); p.list.forEach(x => K.meters(Object.assign(p.setup(h), { [p.field]: x })).forEach(m => assert.ok(m.value >= m.min - 1e-9 && m.value <= m.max + 1e-9, `${id} ${JSON.stringify(h)} ${x}: ${m.value} ${m.unit}`))); }
+});
+test('needles stay on their scales while the benches are explored', () => {
+  const on = over => K.meters(E.bench(over)).forEach(m => assert.ok(m.value >= m.min - 1e-9 && m.value <= m.max + 1e-9, JSON.stringify(over)));
+  for (const wire in K.WIRES) for (const rheo of [2, 4, 9]) for (const at of [0, 50, 100]) on({ wire, rheo, at });
+  for (const cell in K.CELLS) for (const load of [0, 3, 5, 10, 20]) on({ kind: 'cell', cell, load });
+  for (const high of E.HIGH) on({ kind: 'galv', high });
+  for (const push of E.PUSH) { on({ kind: 'convert', push }); on({ kind: 'convert', way: 'amps', top: 30, push }); }
 });
 test('the set-up checks accept a correct set-up only', () => {
   const at = (id, h, list) => list.map(x => E.check(id, h, x));

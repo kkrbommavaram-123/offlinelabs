@@ -31,7 +31,7 @@
 
   /* ---------- a long wire with a sliding contact ----------
      length: the wire carries a steady current, and the voltmeter sits between its start and the contact at `at` cm */
-  const WIRES = { thick: 2, medium: 4.5, thin: 8 };                                                // ohms of 100 cm
+  const WIRES = { thick: 2.6, medium: 4.5, thin: 8 };                                                // ohms of 100 cm
   const wireOhm = s => s.ohm || WIRES[s.wire];
   const DRIVER = { emf: 3, ohm: 0.4 };
   function wire(s) {
@@ -42,7 +42,7 @@
   }
 
   // ---------- a cell and its internal resistance ---------- load: ohms, 0 when nothing is connected
-  const CELLS = { fresh: { emf: 1.55, r: 0.4 }, old: { emf: 1.45, r: 3 }, series: { emf: 3.1, r: 0.8 }, parallel: { emf: 1.55, r: 0.2 } };
+  const CELLS = { fresh: { emf: 1.5, r: 0.4 }, old: { emf: 1.45, r: 3 }, series: { emf: 3, r: 0.8 }, parallel: { emf: 1.5, r: 0.2 } };
   const cellOf = s => (s.emf ? { emf: s.emf, r: s.r } : CELLS[s.cell]);
   function cell(s) {
     const { emf, r } = cellOf(s), list = [{ a: 1, b: 0, ohm: r, emf }, { a: 1, b: 0, ohm: VOLT.ohm }];

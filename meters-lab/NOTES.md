@@ -30,6 +30,7 @@ They were chosen from the CBSE Class 12 physics list 2026-27, Cambridge IGCSE, W
 - Parts have typical values that we chose; nothing was measured on real parts. They are constants in `src/kernel.js` and `src/practicals.js`.
 - The label of the galvanometer in "voltmeter" gives a figure of merit that is a few per cent wrong on purpose, so that calibration has a point.
 - The bands for good and fair work are our choice.
+- The knob of the supply stops at 0.9 of the wanted range, so that no needle leaves its scale (see `VERIFICATION.md`).
 
 ## Languages
 

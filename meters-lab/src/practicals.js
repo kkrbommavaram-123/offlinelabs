@@ -4,7 +4,7 @@
   const between = (rnd, a, b, d) => Number((a + rnd() * (b - a)).toFixed(d));
   const pick = (rnd, list) => list[Math.floor(rnd() * list.length)];
   const mean = list => list.reduce((a, b) => a + b, 0) / list.length;
-  const PLACES = [10, 20, 40, 60, 80, 100], LOADS = [1, 1.5, 2, 3, 5, 10], RHEO = [0.5, 2, 4, 6, 9], BOXES = [1, 2, 3, 5, 7, 10, 15], HIGH = [3, 3.5, 4, 5, 6, 8], PUSH = [0.2, 0.4, 0.6, 0.8, 1], BATHS = [10, 20, 30, 40, 50, 60, 70, 80], FAR = [10, 15, 20, 30, 40, 60];
+  const PLACES = [10, 20, 40, 60, 80, 100], LOADS = [1, 1.5, 2, 3, 5, 10], RHEO = [0.5, 2, 4, 6, 9], BOXES = [1, 2, 3, 5, 7, 10, 15], HIGH = [3, 3.5, 4, 5, 6, 8], PUSH = [0.2, 0.4, 0.6, 0.8, 0.9], BATHS = [10, 20, 30, 40, 50, 60, 70, 80], FAR = [10, 15, 20, 30, 40, 60];
   const OHMS = [220, 330, 470, 680, 1000, 1500, 2200, 3300, 4700, 6800], KINDS = ['resistor', 'capacitor', 'diode', 'led'], TUBES = ['A', 'B', 'C', 'D'];
 
   /* What is on the bench. at: the contact on the wire, cm; the other names are explained in kernel.js.
@@ -65,6 +65,7 @@
       answers: h => [{ id: 'G', value: h.G, unit: 'Ω', digits: 0, table: true, from: (L, q, rows) => mean(rows.map(byHalf)) }, { id: 'fom', value: h.k, unit: 'µA', digits: 1, from: L => 1000 * K.SUPPLY * L.m }], guess: () => 100, unit: 'Ω'
     },
     // What the label says about the galvanometer is a little wrong, so the finished voltmeter has to be compared with a good one.
+    // The knob stops at 0.9 of the wanted range: with a needle that shows 5% too much, all of it would lie beyond the scale.
     convert: {
       kind: 'convert', field: 'push', list: PUSH, need: 5, right: 0, tol: [3, 6], read: [0.6, null],
       make: rnd => ({ G: between(rnd, 60, 110, 0), k: between(rnd, 18, 25, 0), top: pick(rnd, [1.5, 3, 6, 15]), amps: pick(rnd, [30, 60, 150]), real: pick(rnd, [1, -1]) * between(rnd, 0.03, 0.05, 3) + 1 }),

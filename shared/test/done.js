@@ -117,6 +117,14 @@ const DONE = {
       const own = p.own(e.h, e.rows); e.n = 1; e.passed = true; e.result = Object.fromEntries(p.ask(e.h).map(([q, a, truth, d]) => [q, typeof a === 'string' ? own[q].toFixed(d) : truth]));
     } };
   },
+  respire: () => {   // every reading of a careful student
+    const E = use('respire-lab/src/practicals.js'), K = use('respire-lab/src/kernel.js'), { PRACTICALS: P } = E;
+    return { list: Object.keys(P), last: 3, fill: e => {
+      const p = P[e.id], setups = p.fields.reduce((all, [f, list]) => all.flatMap(w => list.map(v => Object.assign({}, w, { [f]: v }))), [{}]);
+      e.rows = setups.map(w => { const v = K.reading(p.bench(e.h, w, 1)); return E.row(e.id, e.h, w, 1, typeof v === 'number' ? Math.round(v * 2) / 2 : v); });
+      const own = p.own(e.h, e.rows); e.n = 1; e.passed = true; e.result = Object.fromEntries(p.ask(e.h).map(([q, a, truth, d]) => [q, typeof a === 'string' ? own[q].toFixed(d) : truth]));
+    } };
+  },
   crystals: () => {   // the tests that settle every question
     const E = use('crystals-lab/src/practicals.js'), K = use('crystals-lab/src/kernel.js'), { PRACTICALS: P } = E;
     const near = (list, v) => [list[list.indexOf(v) - 1], v], vary = (key, list, more) => list.map(v => Object.assign({ [key]: v }, more));

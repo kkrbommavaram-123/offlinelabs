@@ -1,0 +1,98 @@
+// The seven practicals and their marking. Run: node --test organic-lab/test/*.test.js
+const test = require('node:test');
+const assert = require('node:assert');
+const K = require('../src/kernel.js');
+const E = require('../src/practicals.js');
+const { PRACTICALS: P } = E;
+function seeded(a) { return () => { a = (a * 16807) % 2147483647; return a / 2147483647; }; }
+const TUBES = Object.keys(P).filter(id => P[id].tube);
+const begin = (id, h) => ({ id, h, rows: [], answers: Object.fromEntries(P[id].ask(h).map(([q, , truth]) => [q, String(truth)])) });
+const note = (x, w, say) => x.rows.push(E.row(x.id, x.h, w, say === undefined ? E.truthOf(P[x.id].bench(x.h, w)) : say));
+const all = (p, h) => p.fields(h).reduce((list, [name, values]) => list.flatMap(w => values.map(v => Object.assign({}, w, { [name]: v }))), [{}]);
+const proved = x => Object.fromEntries(E.mark(x).map(m => [m.id, m.proved]));
+
+test('hidden values are fair, and every right answer can be chosen', () => {
+  for (const id in P) for (let i = 1; i < 500; i++) {
+    const h = P[id].make(seeded(i * 7919)), v = E.letters(h).map(u => h[u]);
+    assert.strictEqual(new Set(v).size, v.length, id);
+    if (id === 'acid') assert.ok(v.includes('ethanoicAcid')); if (id === 'groups') assert.strictEqual(new Set(v.map(s => K.GROUP[s])).size, 3);
+    if (id === 'dye') assert.ok(h.m >= 1.6 && h.m <= 2.4 && h.y >= 70 && h.y <= 88 && Math.abs(h.m * 10 - Math.round(h.m * 10)) < 1e-9);
+    for (const [q, list, truth] of P[id].ask(h)) assert.ok(list ? list.includes(truth) : truth > 0, id + ' ' + q);
+  }
+});
+
+test('everything that a bench can show can be written down, and the other way round', () => {
+  for (const id in P) {
+    const p = P[id], met = new Set();
+    for (let i = 1; i < 200; i++) { const h = p.make(seeded(i * 104729)); for (const w of all(p, h)) { const b = p.bench(h, w); if (E.weighs(b)) continue; const t = K.truths(b); t.forEach(k => { assert.ok(k === 'none' || p.says.includes(k), id + ' ' + k); met.add(k); }); assert.ok(t.has(E.truthOf(b))); } }
+    assert.deepStrictEqual(p.says.filter(k => !met.has(k)), [], id);
+  }
+});
+
+test('a careful student proves everything, and without notes nothing is proved', () => {
+  for (const id in P) for (let i = 1; i < 60; i++) {
+    const h = P[id].make(seeded(i * 7919)), x = begin(id, h);
+    assert.ok(Object.values(proved(x)).every(v => !v), id);
+    all(P[id], h).forEach(w => note(x, w));
+    const marks = E.mark(x); marks.forEach(m => assert.ok(m.right && m.proved && !m.help, `${id} ${JSON.stringify(h)} ${m.id}`));
+    assert.strictEqual(E.grade(x, marks), 'all'); assert.deepStrictEqual(E.slips(x), []);
+  }
+});
+
+test('the advice always ends in proof', () => {
+  for (let i = 1; i < 80; i++) for (const id of TUBES) {
+    const h = P[id].make(seeded(i * 7919)), x = begin(id, h); let n = 0;
+    for (let m; (m = E.mark(x).find(q => !q.proved)); n++) { assert.ok(m.help && n < 12, id + ' ' + JSON.stringify(h)); note(x, { sample: m.help.u, test: m.help.test }); }
+  }
+  for (const need of [10, 20, 30]) {
+    const x = begin('soap', { need }), at = (w, min, look) => note(x, { with: w, min, look }), help = Object.fromEntries(E.mark(x).map(m => [m.id, m.help]));
+    at('water', help.alkali.n, 'drop'); at('naoh', help.alkali.n, 'drop'); assert.deepStrictEqual(proved(x), { alkali: true, time: false, salt: false });
+    at('naoh', help.time.a, 'drop'); assert.deepStrictEqual(proved(x), { alkali: true, time: true, salt: false }); at('naoh', help.salt.n, 'salt'); at('naoh', help.salt.n, 'shake'); assert.deepStrictEqual(proved(x), { alkali: true, time: true, salt: true });
+  }
+  const x = begin('dye', { m: 2, y: 80 }); K.TEMPS.forEach(temp => note(x, { temp, naph: 'naoh', look: 'see' })); assert.deepStrictEqual(proved(x), { temp: true, naph: false, yield: false });
+  note(x, { temp: 15, naph: 'water', look: 'see' }); note(x, { temp: 3, naph: 'naoh', look: 'dry' }); assert.deepStrictEqual(proved(x), { temp: true, naph: true, yield: true });
+});
+
+test('a wrong note proves nothing', () => {
+  const x = begin('family', { A: 'hexane', B: 'hexene', C: 'ethanol', D: 'ethanoicAcid' });
+  note(x, { sample: 'A', test: 'br' }, 'fade.orange'); assert.ok(!x.rows[0].ok); assert.strictEqual(x.rows[0].truth, 'top.orange'); assert.ok(!proved(x).A); assert.deepStrictEqual(E.slips(x), ['slip.layer']);
+});
+
+test('what can go either way proves nothing, and both notes are right', () => {
+  const h = { P: 'ethanal', Q: 'ethanol', R: 'aniline' };
+  for (const say of ['none', 'fade.orange']) { const x = begin('groups', h); note(x, { sample: 'P', test: 'br' }, say); assert.ok(x.rows[0].ok); assert.ok(!proved(x).P); }
+  // Cold permanganate alone does not show an alkene
+  const y = begin('groups', { P: 'cyclohexene', Q: 'ethanol', R: 'aniline' }); note(y, { sample: 'P', test: 'baeyer' }); assert.ok(!proved(y).P); note(y, { sample: 'P', test: 'br' }, 'fade.orange'); assert.ok(!proved(y).P);
+});
+
+test('different ways to the same answer all count', () => {
+  const h = { A: 'hexane', B: 'hexene', C: 'ethanol', D: 'ethanoicAcid' };
+  const ways = [[['B', 'br'], ['D', 'bicarb'], ['C', 'mix']], [['A', 'burn'], ['A', 'br'], ['B', 'br'], ['C', 'burn']], [['A', 'mix'], ['B', 'mix'], ['B', 'mno4'], ['C', 'mno4']]];
+  for (const way of ways) { const x = begin('family', h); way.forEach(([sample, t]) => note(x, { sample, test: t })); assert.ok(Object.values(proved(x)).every(Boolean), JSON.stringify(way) + JSON.stringify(proved(x))); }
+  // An aldehyde by its mirror alone; a ketone needs the orange solid and no mirror
+  const g = begin('groups', { P: 'benzaldehyde', Q: 'propanone', R: 'phenol' }); note(g, { sample: 'P', test: 'tollens' }); note(g, { sample: 'Q', test: 'dnp' }); assert.deepStrictEqual(proved(g), { P: true, Q: false, R: false });
+  note(g, { sample: 'Q', test: 'tollens' }); note(g, { sample: 'R', test: 'ferric' }); assert.deepStrictEqual(proved(g), { P: true, Q: true, R: true });
+});
+
+test('the elements are proved one by one, not by knowing the list of compounds', () => {
+  const x = begin('elements', { P: 'chloroacetanilide', Q: 'thiourea' });
+  note(x, { sample: 'P', test: 'silver' }); assert.ok(proved(x).Px && !proved(x).Pn && !proved(x).Ps); note(x, { sample: 'P', test: 'iron' }); assert.ok(proved(x).Pn && !proved(x).Ps); note(x, { sample: 'P', test: 'prusside' }); assert.ok(proved(x).Ps);
+  // A yellow solid can be bromide or iodide, until ammonia is added
+  const y = begin('elements', { P: 'bromoacetanilide', Q: 'iodoform' }); note(y, { sample: 'P', test: 'silver' }, 'solid.yellow'); assert.ok(y.rows[0].ok && !proved(y).Px); note(y, { sample: 'P', test: 'ammonia' }); assert.ok(proved(y).Px);
+});
+
+test('the yield: a close answer counts, and each slip gets its own advice', () => {
+  const h = { m: 2, y: 80 }, x = begin('dye', h), of = v => { x.answers.yield = v; return E.mark(x).find(m => m.id === 'yield').right; };
+  for (const v of ['80', '80.1', '81.4', '78.6', '80 %', '80,0', ' 80']) assert.ok(of(v), v); for (const v of ['76', '84', '0.8', '', 'eighty', '-80']) assert.ok(!of(v), v);
+  const dry = K.dry({ m: 2, y: 80, temp: 3, naph: 'naoh' }), slip = v => { of(String(v)); return E.slips(x); };
+  assert.deepStrictEqual(slip(108), ['slip.damp']); assert.deepStrictEqual(slip((dry / 2 * 100).toFixed(0)), ['slip.mole']); assert.deepStrictEqual(slip((2 / dry * 100).toFixed(0)), ['slip.mole']); assert.deepStrictEqual(slip(125), ['slip.turned']); assert.deepStrictEqual(slip(0.8), ['slip.hundred']); assert.deepStrictEqual(slip(150), ['slip.over']);
+});
+
+test('a slip never speaks to a student whose answer is right, and never twice for the same yield', () => {
+  for (let i = 1; i < 200; i++) { const h = P.dye.make(seeded(i * 7919)), x = begin('dye', h); for (let v = Math.ceil(K.percent(h) - 1.4); v < K.percent(h) + 1.4; v++) { x.answers.yield = String(v); assert.deepStrictEqual(E.slips(x), []); } for (let v = 1; v < 400; v += 3) { x.answers.yield = String(v); assert.ok(E.slips(x).length < 2); } }
+});
+
+test('the balance is read to a hundredth of a gram', () => {
+  const x = begin('dye', { m: 2, y: 80 }), w = { temp: 3, naph: 'naoh', look: 'dry' }, g = K.weigh(P.dye.bench(x.h, w));
+  note(x, w, g); note(x, w, g + 0.01); note(x, w, g + 0.1); assert.deepStrictEqual(x.rows.map(r => r.ok), [true, true, false]); assert.strictEqual(x.rows[2].truth, g);
+});

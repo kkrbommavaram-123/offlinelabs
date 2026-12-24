@@ -58,5 +58,8 @@ test('the answers are the ones in the books', () => each((id, h) => {
 }));
 test('a wrong reading is named, and the working that follows from it is praised', () => {
   const h = { field: 'P', open: { dry: 30, wet: 22, turns: 60, light: 70000 }, trees: { dry: 25, wet: 23, turns: 8, light: 3000 } }, rows = notes('air', h).map(r => (r.w.place === 'P' && r.w.what === 'wet' ? E.row('air', h, r.w, 1, 24) : r)), a = { ...answers('air', h, notes('air', h)), humP: String(K.table(30, 6)) };
-  const x = judge('air', h, rows, a), m = x.marks.find(k => k.id === 'humP'); assert.ok(!m.right && m.own); assert.ok(!x.slips.some(s => s.startsWith('how.'))); assert.strictEqual(rows.filter(r => !r.ok).length, 1);
+  const x = judge('air', h, rows, a), m = x.marks.find(k => k.id === 'humP'); assert.ok(!m.right && m.own); assert.ok(!x.slips.some(s => s.startsWith('how.') || s === 'slip.row')); assert.strictEqual(rows.filter(r => !r.ok).length, 1);
+});
+test('a student whose working follows from a wrong reading never hears that the working was wrong', () => {
+  const rnd = seeded(77); for (let i = 0; i < 400; i++) { const h = P.air.make(rnd), all = notes('air', h), u = i % 2 ? 'P' : 'Q'; for (const off of [-2, -1, 1, 2]) { const rows = all.map(r => (r.w.place === u && r.w.what === 'wet' ? E.row('air', h, r.w, 1, r.read + off) : r)), x = judge('air', h, rows, { ...answers('air', h, all), ['hum' + u]: String(P.air.own(h, rows)['hum' + u]) }); if (x.marks.find(m => m.id === 'hum' + u).own) assert.ok(!x.slips.includes('slip.row')); } }
 });

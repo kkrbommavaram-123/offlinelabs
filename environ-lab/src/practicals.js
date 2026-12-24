@@ -62,8 +62,8 @@
   const grade = (exam, marks) => (!marks.every(m => m.right) ? 'not' : !marks.every(m => m.proved) ? 'some' : exam.rows.every(r => r.ok) ? 'all' : 'notes');
   // Mistakes behind a wrong answer. Each is told once. A wrong choice always has its reason: slip.<practical>.<question>, or slip.type for the three soils.
   function slips(exam) {
-    const { id, h, rows, answers } = exam, p = PRACTICALS[id], out = new Set(), named = new Set(), marks = mark(exam), wrong = q => marks.some(m => m.id === q && !m.right);
-    p.slips(h, rows, p.own(h, rows)).forEach(([q, v, k, tol]) => { if (wrong(q) && !named.has(q) && near(Number(answers[q]), v, tol)) { out.add(k); named.add(q); } });
+    const { id, h, rows, answers } = exam, p = PRACTICALS[id], out = new Set(), named = new Set(), marks = mark(exam), open = q => marks.some(m => m.id === q && !m.right && !m.own);   // wrong, and the notes do not explain it
+    p.slips(h, rows, p.own(h, rows)).forEach(([q, v, k, tol]) => { if (open(q) && !named.has(q) && near(Number(answers[q]), v, tol)) { out.add(k); named.add(q); } });
     marks.forEach(m => { if (!m.num && !m.right) out.add(PQR.includes(m.id) ? 'slip.type' : 'slip.' + id + '.' + m.id); });
     // Any other wrong number that does not follow from the notes: say how it is worked out
     marks.forEach(m => { if (m.num && !m.right && !m.own && !named.has(m.id)) out.add('how.' + id + '.' + (m.id.startsWith('hum') ? 'hum' : m.id)); });

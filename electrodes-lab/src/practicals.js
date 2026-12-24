@@ -45,7 +45,7 @@
       own: () => ({}),
       proof(q, h, rows) {
         if (q === 'why') return null; if (XYZ.includes(q)) return tell(inside(h, q), rows, 'liquid', q, q === 'Z' ? BLUE : CLEAR, ['splint', 'litmus', 'seeP', 'paper', 'seeM', 'flame'], (liquid, check) => ({ kind: 'gases', liquid, check }));
-        if (q === 'left') return first(rows, [{ liquid: 'brine', check: 'paper' }]); const open = ['brine', 'weak'].find(liquid => !K.AT_PLUS.some(check => has(rows, { liquid, check }))); return open ? { k: 'help.test', liquid: open, check: 'splint' } : null;
+        if (q === 'left') return ['X', 'Y'].some(u => inside(h, u) === 'brine' && has(rows, { liquid: u, check: 'paper' })) ? null : first(rows, [{ liquid: 'brine', check: 'paper' }]); const open = ['brine', 'weak'].find(liquid => !K.AT_PLUS.some(check => has(rows, { liquid, check }))); return open ? { k: 'help.test', liquid: open, check: 'splint' } : null;
       },
       slips: () => []
     },
@@ -53,10 +53,11 @@
       kind: 'copper', right: 2, cfg: 1, need: 9, know: ['mud'], fields: [['pair', K.PAIRS], ['check', K.COPPERS]], make: rnd => ({ amps: between(rnd, 1.2, 1.8, 0.05), pure: between(rnd, 80, 95, 1) }),
       bench: (h, w) => ({ kind: 'copper', pair: w.pair, check: w.check, amps: h.amps, pure: h.pure / 100 }),
       ask: h => [['gain', 'g', K.settled(h), 2, 0.02], ['gas', ['oxygen', 'chlorine', 'hydrogen'], 'oxygen'], ['loss', ['equal', 'none', 'double'], 'equal'], ['blue', ['feeds', 'idle', 'back'], 'feeds'], ['pure', '%', h.pure, 0, 1.5], ['mud', ['noble', 'eager', 'soot'], 'noble']],
-      own: (h, rows) => ({ gain: last(rows, { pair: 'copper', check: 'gain' }) - K.START, pure: 100 * (last(rows, { pair: 'raw', check: 'gain' }) - K.START) / (K.START - last(rows, { pair: 'raw', check: 'lost' })) }),
+      // The same copper settles with every pair, so the last reading of any pair will do
+      own: (h, rows) => ({ gain: last(rows, { check: 'gain' }) - K.START, pure: 100 * (last(rows, { pair: 'raw', check: 'gain' }) - K.START) / (K.START - last(rows, { pair: 'raw', check: 'lost' })) }),
       proof(q, h, rows) {
         const w = (pair, check) => ({ pair, check });
-        return first(rows, { gain: [w('copper', 'gain')], gas: [w('carbon', 'seen')], loss: [w('copper', 'lost'), w('copper', 'gain')], blue: [w('carbon', 'blue'), w('copper', 'blue')], pure: [w('raw', 'lost'), w('raw', 'gain')], mud: [] }[q]);
+        return first(rows, { gain: has(rows, { check: 'gain' }) ? [] : [w('copper', 'gain')], gas: [w('carbon', 'seen')], loss: [w('copper', 'lost'), w('copper', 'gain')], blue: [w('carbon', 'blue'), w('copper', 'blue')], pure: [w('raw', 'lost'), w('raw', 'gain')], mud: [] }[q]);
       },
       slips(h, rows, o) { const l = last(rows, { pair: 'raw', check: 'lost' }), g = last(rows, { pair: 'raw', check: 'gain' }); return [['gain', o.gain + K.START, 'slip.end', 0.02], ['pure', 1e4 / o.pure, 'slip.upside', 2], ['pure', 100 - o.pure, 'slip.rest', 1.5], ['pure', 100 * l / g, 'slip.masses', 1], ['pure', 100 * g / l, 'slip.masses', 1], ['pure', o.pure / 100, 'slip.hundred', 0.02]]; }
     }

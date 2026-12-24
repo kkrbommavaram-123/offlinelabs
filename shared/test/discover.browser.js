@@ -103,6 +103,12 @@ const SOLVE = {
     plant: async p => { await p.click('[data-cat=gas]'); await p.click('[data-test=warmNaOH]'); return seen(p, /^smell of ammonia/im); },
     blue: async p => { await refused(p, () => p.click('[data-test=flame]'), 'the flame test'); await p.click('[data-test=heat]'); }
   },
+  density: {
+    top: async p => { await range(p, 0, 40); return -(await p.evaluate(() => density.K.mass(density.state.set))); },
+    same: async p => { await refused(p, async () => {}, 'water'); await refused(p, () => p.selectOption('#selMat', 'oil'), 'as many millilitres'); await refused(p, () => range(p, 0, 54), 'too much oil'); await range(p, 0, 50); },
+    twice: async p => { await refused(p, async () => {}, 'the same block'); await refused(p, async () => { await range(p, 0, 4.2); await range(p, 1, 4.3); }, 'two new sides'); await range(p, 0, 3); await refused(p, () => range(p, 1, 5), 'a side that is too short'); await range(p, 1, 6); },
+    bounce: async (p, tested) => { await p.click('#btnGo'); await until('the last bounce', tested, () => p.waitForTimeout(200), 80); return p.evaluate(() => density.K.mean(density.state.set.tops)); }
+  },
   fluids: {
     low: async p => { await refused(p, () => p.selectOption('#selWay', 'series'), 'two medium springs'); await refused(p, async () => { await p.selectOption('#selWay', 'parallel'); await p.selectOption('#selSpring', 'soft'); }, 'springs side by side'); await p.selectOption('#selWay', 'series'); },
     push: async (p, tested) => { await p.selectOption('#selDip', '0.5'); await p.waitForTimeout(400); assert.ok(!await tested(), 'half a block is not a test'); await p.selectOption('#selDip', '1'); await until('the block under', tested, () => p.waitForTimeout(100)); return -await read(p, 2); },

@@ -45,6 +45,8 @@ const LABS = {
     about: 'Free offline resonance tube simulator in ten languages. Strike a tuning fork, move the water, find the loud places and measure the speed of sound, the end correction and the frequency of an unknown fork.' },
   fluids: { dir: 'fluids-lab', mark: 'N/m',
     about: 'Free offline simulator of springs, liquids and gases in ten languages. Find a spring constant, the density of a liquid from its upthrust, a viscosity with falling balls, a surface tension by capillary rise and the pressure of a gas with Boyle\'s law.' },
+  density: { dir: 'density-lab', mark: 'm/V',
+    about: 'Free offline simulator of density and error bars in ten languages. Weigh a liquid in a measuring cylinder, measure a block with a ruler, drop a ball five times from each height, and draw a graph with error bars and its steepest and shallowest lines.' },
   forces: { dir: 'forces-lab', mark: 'N·m',
     about: 'Free offline simulator of forces and moments in ten languages. Balance a metre rule, find a centre of gravity with a plumb line, use the parallelogram of forces, measure a coefficient of friction, hold a roller on a slope and weigh with a beam balance.' },
   heat: { dir: 'heat-lab', mark: '°C',

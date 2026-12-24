@@ -129,5 +129,8 @@
  "respire shade": { "code": "W3DUMG4V", "values": 3496868805 },
  "respire seeds": { "code": "5EVDLEAX", "values": 2326596807 },
  "respire heat": { "code": "WM27LDE5", "values": 2908527544 },
- "respire yeast": { "code": "GUM9N7LX", "values": 2119009759 }
+ "respire yeast": { "code": "GUM9N7LX", "values": 2119009759 },
+ "density liquid": { "code": "4F2UMDXC", "values": 647715983 },
+ "density solid": { "code": "BAJXN6M4", "values": 3154080187 },
+ "density bars": { "code": "D9EA3RTA", "values": 1005787347 }
 }

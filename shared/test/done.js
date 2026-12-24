@@ -182,6 +182,17 @@ const DONE = {
     if (e.id === 'mix') return [50, 100, 150, 200, 250].slice(0, P[e.id].need).map(m => Object.assign(one(m), { r: [Number((room + (hot - room) * m * K.METALS[e.h.metal] / (m * K.METALS[e.h.metal] + e.h.water * 4.18 + 38)).toFixed(1))] }));
     return [0.4, 0.8, 1.2, 1.6, 2].map(m => Object.assign(one(m), { r: [Number((room + m * 0.025 * 57000 / 209).toFixed(1))] }));
   }),
+  density: () => {
+    const E = use('density-lab/src/practicals.js'), { PRACTICALS: P } = E;
+    return { list: Object.keys(P), real: true, fill: e => {   // every value of the list, read as a student reads it: volumes to 0.5 cm³, all else to one digit after the point
+      const p = P[e.id], h = e.h; if (e.id === 'bars') e.by = 10;
+      e.rows = p.list.map(x => { const s = p.setup(h); E.choose(e.id, s, x, h); E.finish(s); const o = E.row(e.id, s, x); o.r = o.truth.map((v, i) => Number(v.toFixed(p.digits[i]))); return o; });
+      if (e.id === 'bars') while (E.paper(e.rows, e.by)) e.by *= 2;
+      const b = E.best(e.id, e.rows), a = E.axes(e.id, e.rows, e.by), on = (m, c, q) => ({ x: a.x * q, y: c + m * a.x * q });
+      e.line = e.id === 'bars' ? [on(b.steep, 0, 0.5), on(b.flat, 0, 0.92)] : p.rings === 1 ? [on(b.m, 0, 0.7)] : [on(b.m, b.c, 0.1), on(b.m, b.c, 0.8)];
+      e.result = answers(p.answers(h, e.rows)); e.passed = e.finished = true;
+    } };
+  },
   fluids: () => graphLab('fluids', (e, P, E, K) => P[e.id].list.map(x => {
     if (e.id === 'density') return { x, r: E.reading({ ...P.density.setup(e.h), piece: x }).map(v => Number(v.toFixed(1))), due: null };
     const { k, zero, rho, weight, volume, eta, T, fill, air } = e.h;

@@ -1,0 +1,52 @@
+# Density and error bars: notes
+
+`node density-lab/build.js` makes `dist/density-lab.html` (one offline file). `node --test density-lab/test/*.test.js` runs the tests.
+
+- `src/kernel.js`: the physics of the three benches, and the lines through zero and through the bars. No page code and no text.
+- `src/practicals.js`: the benches in time, the three practicals, their hidden values, the set-up checks and the marking. Messages are returned as keys.
+- `src/draw.js`: the pictures, the window with the curved surface and the rulers, on a phone and on a wide screen.
+- `src/app.js`: the controls, the graph, the puzzles and Practical Mode.
+
+The density of an irregular solid by displacement of water is not here: it is the practical `density` of `fluids-lab`.
+
+## The physics
+
+- **Liquid**: the balance shows the cylinder and the liquid, m = m₀ + ρ V. The practical draws m against V, so the start of the line is the empty cylinder. The surface climbs the glass at the edge; it is read at its lowest point. The curve is drawn larger than it is.
+- **Block**: m = ρ l b h. Sides to 0.1 cm.
+- **Ball**: it bounces back to h = k H, and each of the five drops is off by up to 5 cm, evenly spread. The camera reads whole centimetres.
+- Explore Mode, in g/cm³: alcohol 0.79, cooking oil 0.92, water 1.00, salt water 1.15, glycerine 1.26; wood 0.6, acrylic 1.18, glass 2.5, aluminium 2.7, iron 7.9. Balls: old tennis ball 0.45, new tennis ball 0.55, hard rubber ball 0.80 of the height.
+
+Left out: the drag of the air on the ball, the change of k with the speed, and the thin film of liquid that stays on the glass.
+
+## Error bars
+
+- The point is the mean h of five drops. The bar goes from h − Δh to h + Δh, and Δh is half of the spread (highest minus lowest, divided by 2). Some courses use other rules, such as the standard deviation.
+- Two lines through zero that still pass through every bar: the steepest and the shallowest. k is half-way between their slopes and Δk is half of the difference.
+- The label at the end gives a value for k. It agrees when it lies between k − Δk and k + Δk. It is chosen well inside or well outside.
+- The scatter of a practical is drawn again until the true line passes through all five bars with room to spare and the two slopes differ by at least 0.048. A real ball gives no such promise.
+
+## How a practical is marked
+
+- All three have five steps: predict, read one scale (or work out one Δh), take readings, draw the graph, work out the answer.
+- Good and fair: 3 and 6% for `liquid`, 4 and 8% for `solid`, 5 and 10% for k, 20 and 40% for Δk. A result is "good" only when the readings and the arithmetic are right too. An answer rounded to two digits is right.
+- Named mistakes: V and m in each other's place, a number written down wrongly, the whole spread in place of half of it, a line that misses a bar, a scale on which the bars do not fit or use less than half of the paper, an answer that does not follow from the lines, and a wrong comparison with the label.
+- Rings that were never moved are never "good".
+- Hidden values: the liquid 0.79 to 1.26 g/cm³, the block 0.5 to 2.9 g/cm³, the ball 0.50 to 0.80. The lab names neither the liquid nor the material.
+- Test numbers: 89, 113 and 121, numbers that were left free below 128, because the range for physics (170 to 211) is used up.
+
+## Where the numbers and facts come from
+
+- The mass of the empty cylinder, then more and more liquid; a ruler for a regular solid: WJEC, "Determination of the density of liquids and solids".
+- Choice of scales and error bars that go from the lowest to the highest value: CBSE Class 11 physics activity, "To plot a graph for a given set of data, with proper choice of scales and error bars".
+- Steepest and shallowest line within the bars, half of the difference as the uncertainty: savemyexams.com, on uncertainties and graphs for A level physics.
+- A new tennis ball falls from 254 cm and must come back to between 135 and 147 cm: Rules of Tennis, as given by Wikipedia, "Tennis ball".
+- Not from a source: the old tennis ball (0.45), the rubber ball (0.80), the scatter of 5 cm, and the sizes on the benches.
+
+## In the exam lists
+
+- Cambridge IGCSE and KCSE: `liquid` and `solid`. CBSE Class 11: `bars` (activity: graph with a proper choice of scales and error bars).
+- The names come from the list of practicals for this project. They were not compared with the official syllabuses.
+
+## Languages
+
+All texts except English are machine drafts. No native speaker or science teacher has read them. In Arabic, a formula is one left-to-right piece: the marks U+2066 and U+2069 in `strings.json` do that.

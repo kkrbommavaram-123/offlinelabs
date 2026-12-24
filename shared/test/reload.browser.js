@@ -94,6 +94,12 @@ const LOG = {
     await log(p);
     assert.strictEqual(await p.evaluate(() => { window.dispatchEvent(new Event('pagehide')); return JSON.parse(history.state).work.exam.rows.length; }), 1, 'quadrat: the square was not logged');
   },
+  density: async p => {   // a value is chosen, a ball drops five times, and all readings go into the table
+    await p.locator('#live .bob-btn').last().click(); if (await p.isVisible('#btnGo')) await p.click('#btnGo');
+    await p.waitForFunction(() => density.state.set.phase === 'done', null, { timeout: 15000 });
+    const all = await p.evaluate(() => density.E.reads(density.state.set).map(v => v.toFixed(1))); for (let i = 0; i < all.length; i++) await p.fill('#in' + i, all[i]); await p.click('#btnLog');
+    assert.strictEqual(await p.evaluate(() => { window.dispatchEvent(new Event('pagehide')); return JSON.parse(history.state).work.exam.rows.length; }), 1, 'density: the reading was not logged');
+  },
   fluids: async p => {   // a value is chosen, a ball is timed if there is one, and the reading goes into the table
     await p.locator('#live .bob-btn').last().click();
     if (await p.isVisible('#btnGo')) { await p.click('#btnGo'); await p.waitForTimeout(100); await p.click('#btnGo'); await p.waitForTimeout(300); await p.click('#btnGo'); }

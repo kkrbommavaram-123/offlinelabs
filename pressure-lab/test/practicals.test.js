@@ -39,6 +39,15 @@ test('a right answer from the readings is only fair while the ring is not moved,
     }
   }
 });
+test('one misread value: a line that rightly passes it by is not blamed, and the reading is named', () => {
+  for (const id of IDS) for (let n = 1; n <= 100; n++) {
+    const h = made(id, n), all = work(id, h, () => 0.5), rings = lineOf(id, all, h, () => 0.5);
+    all.forEach((o, k) => o.r.forEach((_, i) => {
+      const rows = all.map(q => ({ ...q, r: q.r.slice() })); rows[k].r[i] += P[id].unit[i] === 'mL' ? 100 : 5;
+      const m = E.mark(id, h, rows, rings, answer(id, h, rings)); assert.ok(!m.off, `${id} ${n}: reading ${k + 1}, place ${i}`); assert.ok(m.wrote.length + m.swap.length > 0, id); assert.notStrictEqual(m.level, 'good', id);
+    }));
+  }
+});
 test('two readings in each other’s place are named as such', () => {
   for (const [id, i, j] of [['depth', 0, 1], ['utube', 1, 2], ['utube', 0, 1], ['hare', 0, 1], ['pipe', 1, 2]]) for (let n = 1; n <= 100; n++) {
     let k = 0; const { m } = marked(id, n, r => { if (k++ !== 4) return r; const q = r.slice(); [q[i], q[j]] = [q[j], q[i]]; return q; }); assert.deepStrictEqual([m.swap, m.wrote], [[[4, i, j]], []], id); assert.notStrictEqual(m.level, 'good', id);

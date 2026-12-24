@@ -77,9 +77,13 @@
   // Where the ring starts: so far from every possible answer that a line nobody has moved is never marked as good. a: the axes
   const start = (id, a) => [{ x: a.x * 0.75, y: a.y * 0.1 }];
 
-  // Does the student's line lie away from the points? It may be at most this part of the height of the graph from the best one, at the last point
-  const NEAR = 0.08;
-  function away(id, rows, h, rings) { const far = Math.max(...points(id, rows, h).map(q => q.x)); return !(Math.abs(drawn(id, rings).m - best(id, rows, h).m) * far <= NEAR * axes(id, rows, h).y); }
+  // Does the student's line lie away from the points? It may be at most this part of the height of the graph from the best one, at the last point.
+  // One reading may be a slip that the student rightly passed by, so a line close to the best one through the others is close enough
+  const NEAR = 0.08, LEAST = 3;   // LEAST: the readings that the graph needs
+  function away(id, rows, h, rings) {
+    const m = drawn(id, rings).m, top = axes(id, rows, h).y, off = list => !(Math.abs(m - best(id, list, h).m) * Math.max(...points(id, list, h).map(q => q.x)) <= NEAR * top);
+    return off(rows) && !(rows.length > LEAST && rows.some(o => !off(rows.filter(q => q !== o))));
+  }
 
   /* The mark. swap: the rows in which two readings stand in each other's place. wrote: the other readings that are not what the lab showed, as [row, place].
      math: the answers that follow neither from the student's line nor from the best one. off: the line lies away from the points.
@@ -97,7 +101,7 @@
   }
 
   // Can the graph be opened? Null when it can, otherwise the key of what is missing
-  const LEAST = 3, missing = rows => (rows.length < LEAST ? 'toastMore' : null);
+  const missing = rows => (rows.length < LEAST ? 'toastMore' : null);
   // Can a reading be taken? Null when it can, otherwise the key of what is in the way
   const unready = s => (s.phase === 'rest' ? 'toastRun' : s.phase === 'go' ? 'toastWait' : null);
 

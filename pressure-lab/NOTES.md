@@ -25,7 +25,7 @@ Left out: friction, surface tension, the stiffness of the rubber skin and the sm
 - All four have five steps: predict, read one scale, take readings, lay a line through zero, work out the answer.
 - Good and fair: 3 and 6% for the density and the relative densities, 4 and 8% for the speed. A result is "good" only when the line, the readings and the arithmetic are right too.
 - Named mistakes: two readings in each other's place, a number written down wrongly, a line that does not fit the points, and an answer that does not follow from the line.
-- The line counts as right when it is at most 8% of the height of the graph away from the best line, at the last point. A ring that was never moved is always further away, so the result is "fair" at most, also when the answer comes from the readings alone.
+- The line counts as right when it is at most 8% of the height of the graph away from the best line, at the last point. One misread value may be left out for this, so a line that rightly passes it by is not blamed. (The misread value itself still makes the result "fair" at most.) A ring that was never moved is always further away, so the result is "fair" at most, also when the answer comes from the readings alone.
 - Hidden values: density 800 to 1250 kg/m³, relative density 0.78 to 0.94 in the U-tube and 1.05 to 1.30 with Hare's apparatus, narrow part 7.0 to 9.0 mm. Common salt in water reaches only about 1.20, so the liquid in Hare's apparatus is called unknown and not a salt solution.
 
 ## Where the numbers and facts come from

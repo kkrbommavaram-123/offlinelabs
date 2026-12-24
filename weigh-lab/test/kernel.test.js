@@ -59,3 +59,9 @@ test('a can of water catches a part of the heat, and less without a shield', () 
   close(rise(b) * 150 * 4.18 / 1000 / (1367 / 46.1), 0.58, 0.01); assert.ok(rise({ ...b, shield: 'no' }) < rise(b)); close(at(b, 0, 'mass') - at(b, 1, 'mass'), 1, 0.001);
 });
 test('only liquids with water turn the test colours', () => { assert.deepStrictEqual(K.WET, { water: true, lemon: true, oil: false }); });
+test('the highest temperature stays in the lens, which shows 5 °C on each side', () => {
+  for (const metal of Object.keys(K.SWAP)) for (const c of [0.2, 0.4, 0.5]) { const b = { kind: 'cup', metal, c, vol: 50, room: 21, n: 1 }, s = K.shown(b); assert.ok(s.top - s.temp <= 2.5 + 1e-9 && s.top > s.temp, metal + c); }
+});
+test('magnesium is called an oxide only when all of it has burnt', () => {
+  for (const lid of ['lift', 'shut', 'off']) for (let n = 0; n <= 6; n++) assert.strictEqual(K.oxidised({ lid, n }) === 1, lid !== 'shut' && n >= (lid === 'off' ? 3 : 4), lid + n);
+});

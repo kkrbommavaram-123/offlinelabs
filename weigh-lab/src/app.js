@@ -9,7 +9,7 @@
   /* What stands on a bench: kind; w: the choices, for each kind; n: steps done; q: how far the next step has gone; busy: it is going on.
      In Practical Mode the exam holds w, n, q and busy itself. */
   const WS = { flask: { mix: 'soda', neck: 'open' }, jar: { wool: 'damp' }, crystal: { salt: 'vitriol', flame: 'gentle' }, ribbon: { lid: 'lift' }, cup: { metal: 'Zn', c: 0.4 }, burner: { fuel: 'ethanol', shield: 'yes' }, drop: { test: 'sulfate', liquid: 'water' } };
-  const SIZE = { flask: { salt: 1, total: 170.4 }, jar: { air: 90 }, crystal: { mass: 3, pot: 21.36 }, ribbon: { mass: 1, pot: 21.36 }, cup: { vol: 50, room: 21 }, burner: { water: 150, room: 21, lamp: 80.25, burnt: 1 }, drop: {} };   // Explore Mode
+  const SIZE = { flask: { salt: 1, total: 170.4 }, jar: { air: 75 }, crystal: { mass: 3, pot: 21.36 }, ribbon: { mass: 1, pot: 21.36 }, cup: { vol: 50, room: 21 }, burner: { water: 150, room: 21, lamp: 80.25, burnt: 1 }, drop: {} };   // Explore Mode
   const fresh = kind => ({ kind, w: JSON.parse(JSON.stringify(WS)), n: 0, q: 0, busy: false, secret: '' });
   const state = { lang: I18N.saved(STR), mode: 'explore', free: fresh('flask'), exam: null };
   const exam = () => state.mode === 'exam', prac = () => P[state.exam.id], cur = () => (exam() ? state.exam : state.free), kind = () => (exam() ? prac().kind : state.free.kind), w = () => (exam() ? state.exam.w : state.free.w[state.free.kind]);

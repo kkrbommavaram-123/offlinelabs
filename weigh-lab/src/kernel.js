@@ -10,8 +10,9 @@
   const GAS = M.CO2 / M.Na2CO3;   // g of carbon dioxide from 1 g of sodium carbonate
   const flask = b => b.total - (b.n && b.mix === 'soda' && b.neck === 'open' ? b.salt * GAS : 0);
 
-  // ---------- jar: the volume of the gas. Damp iron takes all the oxygen in five days. ----------
-  const OXYGEN = 0.209, TAKEN = [0, 0.42, 0.7, 0.88, 0.97, 1, 1, 1];
+  // ---------- jar: the volume of the gas. Damp iron takes all the oxygen in four days. ----------
+  // Every day before that takes more than one mark of the scale, so two equal readings really mean the end
+  const OXYGEN = 0.209, TAKEN = [0, 0.42, 0.7, 0.89, 1, 1, 1, 1];
   const jar = b => b.air * (1 - (b.wool === 'damp' ? OXYGEN * TAKEN[b.n] : 0));
 
   // ---------- crucible with crystals ----------
@@ -24,14 +25,15 @@
   // ---------- crucible with magnesium ----------
   const RATIO = M.O / M.Mg, BURNS = { lift: [0, 0, 0.66, 0.93, 1, 1, 1], shut: [0, 0, 0.1, 0.17, 0.22, 0.26, 0.3], off: [0, 0, 0.8, 1, 1, 1, 1] };   // the part of the magnesium that has burnt
   const SMOKE = 0.14;             // the part of the oxide that flies away as white smoke when the lid is off
-  const ribbon = b => { if (b.n === 0) return b.pot; const f = BURNS[b.lid][b.n]; return b.pot + b.mass * (1 - f) + b.mass * f * (1 + RATIO) * (b.lid === 'off' ? 1 - SMOKE : 1); };
+  const oxidised = b => BURNS[b.lid][b.n];
+  const ribbon = b => { if (b.n === 0) return b.pot; const f = oxidised(b); return b.pot + b.mass * (1 - f) + b.mass * f * (1 + RATIO) * (b.lid === 'off' ? 1 - SMOKE : 1); };
 
   // ---------- cup ----------
   // Heat given out by 1 mol of the metal, kJ, from standard enthalpies of formation of the ions: Cu²⁺ +64.8, Zn²⁺ −153.9, Fe²⁺ −89.1, Mg²⁺ −466.9
   const SWAP = { Zn: 218.7, Fe: 153.9, Mg: 531.7 }, KEPT = 0.94;   // KEPT: what a foam cup with a lid keeps until the highest temperature
   const peak = b => b.room + KEPT * SWAP[b.metal] * b.c / C;   // kJ/mol times mol/L is J in each cm³, and 1 cm³ weighs 1 g
-  // The temperature while the bench runs, q from 0 to 1: up in the first third, then slowly down
-  const warm = (b, q) => { const top = peak(b) - b.room; return b.room + top * (q < 0.36 ? Math.sin(Math.PI / 2 * q / 0.36) : 1 - 0.1 * (q - 0.36) / 0.64); };
+  // The temperature while the bench runs, q from 0 to 1: up in the first third, then slowly down, by 2.5 °C at most, so that the mark at the top stays in the lens
+  const warm = (b, q) => { const top = peak(b) - b.room; return b.room + (q < 0.36 ? top * Math.sin(Math.PI / 2 * q / 0.36) : top - Math.min(2.5, 0.1 * top) * (q - 0.36) / 0.64); };
 
   // ---------- burner ----------
   // burns: heat of combustion, kJ/mol (data books)
@@ -53,7 +55,7 @@
   // The reading that belongs in the notes. After the reaction in the cup, that is the highest temperature.
   function reading(b, inst) { const r = shown(b), v = inst === 'temp' && b.kind === 'cup' && b.n ? r.top : r[inst]; return inst === 'mass' ? Math.round(v * 100) / 100 : v; }
   const INST = { flask: ['mass'], jar: ['vol'], crystal: ['mass'], ribbon: ['mass'], cup: ['temp'], burner: ['mass', 'temp'], drop: [] };
-  const NEAR = { mass: 0.005, temp: 0.6, vol: 1 };   // how far a reading may be off
+  const NEAR = { mass: 0.005, temp: 0.6, vol: 0.6 };   // how far a reading may be off
   const near = (inst, read, truth) => Math.abs(read - truth) <= NEAR[inst] + 1e-9;
 
   function equation(b) {
@@ -64,7 +66,7 @@
     return WET[b.liquid] ? (b.test === 'sulfate' ? 'CuSO₄ + 5H₂O → CuSO₄·5H₂O' : 'CoCl₂ + 6H₂O → CoCl₂·6H₂O') : null;
   }
 
-  const api = { M, C, LAST, GAS, OXYGEN, SALTS, part, SWAP, KEPT, peak, warm, FUELS, CAUGHT, rise, TESTS, WET, shown, reading, INST, NEAR, near, equation };
+  const api = { M, C, LAST, GAS, OXYGEN, SALTS, part, oxidised, SWAP, KEPT, peak, warm, FUELS, CAUGHT, rise, TESTS, WET, shown, reading, INST, NEAR, near, equation };
   root.WeighKernel = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

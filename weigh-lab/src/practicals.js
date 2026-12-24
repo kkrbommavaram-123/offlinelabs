@@ -13,7 +13,7 @@
      work(h, r): the answers from the readings r, in the order of slots.
      ask: [id, unit, digits, tolerance] for a number, [id, list, right answer] for a choice.  uses: the slots that prove it.
      minus: the question that may also be answered with a minus sign, as ΔH.
-     slips(h, r, a): numbers that a common mistake gives: [id, value, key]. */
+     slips(h, r, a): numbers that a common mistake gives: [id, value, key, how near (3% if left out)]. */
   const PRACTICALS = {
     mass: {
       kind: 'flask', right: 0, cfg: 1, need: 4, fields: [['mix', ['soda', 'barium']], ['neck', ['closed', 'open']]],
@@ -23,11 +23,11 @@
       slots: [[0, 'mass', { mix: 'soda', neck: 'open' }], [1, 'mass', { mix: 'soda', neck: 'open' }], [0, 'mass', { mix: 'soda', neck: 'closed' }], [1, 'mass', { mix: 'soda', neck: 'closed' }], [0, 'mass', { mix: 'barium', neck: 'closed' }], [1, 'mass', { mix: 'barium', neck: 'closed' }]],
       work: (h, r) => ({ gone: r[0] - r[1] }), ask: [['gone', 'g', 2, abs(0.02)], ['shut', ['same', 'less', 'more'], 'same'], ['why', ['gasOut', 'destroyed', 'warmLess'], 'gasOut']], uses: { gone: [0, 1], shut: [2, 3, 4, 5], why: [0, 1, 2, 3] }, slips: () => []
     },
-    air: {
-      kind: 'jar', right: 1, cfg: 0, need: 3, fields: [], make: rnd => ({ air: between(rnd, 82, 98, 1) }), bench: (h, w, n) => ({ kind: 'jar', wool: 'damp', air: h.air, n }),
+    air: {   // well below 100 cm³ at the start, or the volume used up would look like the percentage
+      kind: 'jar', right: 1, cfg: 0, need: 3, fields: [], make: rnd => ({ air: between(rnd, 60, 80, 1) }), bench: (h, w, n) => ({ kind: 'jar', wool: 'damp', air: h.air, n }),
       slots: [[0, 'vol'], ['end', 'vol']], work: (h, r) => ({ used: r[0] - r[1], share: 100 * (r[0] - r[1]) / r[0] }),
-      ask: [['used', 'cm³', 0, abs(2.6)], ['share', '%', 0, abs(3)], ['left', ['nitrogen', 'oxygen', 'co2'], 'nitrogen']], uses: { used: [0, 1], share: [0, 1], left: [0, 1] },
-      slips: (h, r) => [['share', 100 * r[1] / r[0], 'slip.left'], ['share', 100 * (r[0] - r[1]) / r[1], 'slip.start']]
+      ask: [['used', 'cm³', 0, abs(1.7)], ['share', '%', 0, abs(2.5)], ['left', ['nitrogen', 'oxygen', 'co2'], 'nitrogen']], uses: { used: [0, 1], share: [0, 1], left: [0, 1] },
+      slips: (h, r) => [['share', r[0] - r[1], 'slip.volume', 1.1], ['share', 100 * r[1] / r[0], 'slip.left'], ['share', 100 * (r[0] - r[1]) / r[1], 'slip.start']]
     },
     crystal: {
       kind: 'crystal', right: 2, cfg: 2, need: 4, fields: [], make: rnd => ({ salt: pick(rnd, Object.keys(K.SALTS)), mass: between(rnd, 2.5, 4.5, 0.05), pot: between(rnd, 18, 26, 0.01) }), bench: (h, w, n) => Object.assign({ kind: 'crystal', flame: 'gentle', n }, h),
@@ -93,7 +93,7 @@
   // Mistakes behind a wrong answer. Each is told once.
   function slips(exam) {
     const { id, h, rows, answers } = exam, p = PRACTICALS[id], out = new Set(), marks = mark(exam), best = solution(id, h), wrong = q => marks.some(m => m.id === q && !m.right);
-    p.slips(h, truly(id, h), best).forEach(([q, v, k]) => { if (wrong(q) && near(Number(answers[q]), v, Math.abs(v) * 0.03)) out.add(k); });
+    p.slips(h, truly(id, h), best).forEach(([q, v, k, tol]) => { if (wrong(q) && near(Number(answers[q]), v, tol || Math.abs(v) * 0.03)) out.add(k); });
     marks.forEach(m => { if (m.num && !m.right && near(Number(m.got), -m.truth, Math.abs(m.truth) * 0.05)) out.add('slip.minus'); });
     if (id === 'mass' && (wrong('shut') || wrong('why'))) out.add('slip.matter'); if (id === 'swap' && wrong('way')) out.add('slip.way'); if (id === 'fuel' && wrong('lost')) out.add('slip.lost'); if (id === 'air' && wrong('left')) out.add('slip.nitrogen'); if (id === 'oxide' && wrong('formula')) out.add('slip.ratio');
     if (p.slots.some(s => s[0] === 'end') && rows.length && !rows.some(r => steady(id, h, r.n))) out.add(p.kind === 'jar' ? 'slip.early' : 'slip.wet');

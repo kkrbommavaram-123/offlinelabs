@@ -29,6 +29,14 @@ test('whoever stops too early proves nothing, and hears that the change was stil
   if (!P[id].slots.some(s => s[0] === 'end')) return; let n = 0; while (!E.steady(id, h, n)) n++;
   const rows = notes(id, h).filter(r => r.n < n), v = judge(id, h, rows, answers(id, h, notes(id, h))); assert.strictEqual(v.grade, 'some'); assert.ok(v.slips.includes(id === 'air' ? 'slip.early' : 'slip.wet'));
 }));
+test('the share of oxygen: reading to whole marks and stopping at two equal readings is right, for every volume at the start', () => {
+  for (let air = 60; air <= 80; air++) for (const step of [1, 0.5]) {
+    const h = { air }, rows = []; let n = -1;
+    do { n++; const v = K.reading(P.air.bench(h, {}, n), 'vol'); rows.push(E.row('air', h, {}, n, 'vol', Math.round(v / step) * step)); } while (n < 1 || rows[n].read !== rows[n - 1].read);
+    const a = answers('air', h, rows), v = judge('air', h, rows, a); assert.strictEqual(v.grade, 'all', air + ' ' + step); assert.deepStrictEqual(v.slips, []); assert.ok(a.share >= 19 && a.share <= 23, a.share);
+    const mixed = judge('air', h, rows, { ...a, share: a.used }); assert.strictEqual(mixed.grade, 'not', 'cm³ written as the percentage, ' + air); assert.ok(mixed.slips.includes('slip.volume'));
+  }
+});
 test('right answers without the readings are not proved', () => each((id, h) => {
   const all = notes(id, h), a = answers(id, h, all); assert.strictEqual(judge(id, h, all.filter(r => r.n > 0), a).grade, 'some'); assert.strictEqual(judge(id, h, [], a).grade, 'some');
 }));

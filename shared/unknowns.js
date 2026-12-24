@@ -144,7 +144,7 @@ const LABS = {
   } },
   weigh: { dir: 'weigh-lab', practicals: {
     mass: { n: 107, set: [range('salt', 'Na₂CO₃', 'g', 0.5, 1, 0.05)] },
-    air: { n: 108, set: [range('air', 'read.vol', '', 82, 98, 1)] },
+    air: { n: 108, set: [range('air', 'read.vol', '', 60, 80, 1)] },
     crystal: { n: 109, set: [{ at: 'salt', label: 'f.salt', list: ['vitriol', 'epsom', 'barium'], text: 'salt.' }, range('mass', 'f.salt', 'g', 2.5, 4.5, 0.05)] },
     oxide: { n: 110, set: [range('mass', 'metal.Mg', 'g', 0.72, 1.32, 0.02)] },
     swap: { n: 111, set: [{ at: 'metal', label: 'f.metal', list: ['Zn', 'Fe'], text: 'metal.' }, { at: 'c', label: 'CuSO₄', unit: 'mol/L', list: [0.4, 0.5] }] },

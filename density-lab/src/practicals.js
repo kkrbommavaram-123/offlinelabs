@@ -75,6 +75,14 @@
   // Where the rings start: so far from every possible answer that lines nobody has moved are never marked as good. a: the axes
   const start = (id, a) => { const at = (x, y) => ({ x: a.x * x, y: a.y0 + (a.y - a.y0) * y }), n = PRACTICALS[id].rings; return n === 'bars' ? [at(0.5, 0.93), at(0.92, 0.07)] : n === 1 ? [at(0.75, 0.1)] : [at(0.2, 0.9), at(0.8, 0.9)]; };
 
+  /* Does the student's line lie away from the readings? It may be at most 8% of the height of the graph from the best one, at the first and the last point. The two lines of the error bars are checked by the bars that they miss.
+     Without this rule, work with rings that nobody has moved would be "good" when the answer is worked out from the readings. */
+  const CLOSE = 0.08;
+  function away(id, rows, rings) {
+    if (PRACTICALS[id].rings === 'bars') return false; const a = axes(id, rows), xs = points(id, rows).map(q => q.x), L = drawn(id, rings), b = best(id, rows);
+    return !([Math.min(...xs), Math.max(...xs)].every(x => Math.abs(L.c + L.m * x - b.c - b.m * x) <= CLOSE * (a.y - a.y0)));
+  }
+
   // The scale up the side of the paper: null when it is right, otherwise what is wrong with it. Every bar must fit, and the bars must use more than half of the paper.
   function paper(rows, by) { const top = Math.max(...rows.map(o => o.r[0] + o.r[1])), low = SCALES.find(v => v * HIGH >= top); return by == null ? 'chkScaleNone' : by * HIGH < top ? 'chkScaleSmall' : by > (low || SCALES[SCALES.length - 1]) ? 'chkScaleBig' : null; }
   // The bars that a line misses. slack: as much as a careful hand may be beside them
@@ -88,7 +96,7 @@
   /* The mark. swap: the rows in which two readings stand in each other's place. wrote: the other readings that are not what the lab showed, as [row, place].
      wide: the rows with the whole spread in place of half of it. math: the answers that follow neither from the student's line nor from the best one. choice: the answer from a list is wrong.
      single: the slope of one line was given as k. bias: how far the lengths are off on average, when they are all off to one side.
-     missed: the bars that each of the two lines misses, as [which line, height]. "Good" needs all lists to be empty. */
+     off: the student's line lies away from the readings. missed: the bars that each of the two lines misses, as [which line, height]. "Good" needs all lists to be empty. */
   function mark(id, h, rows, rings, result, a) {
     const p = PRACTICALS[id], list = p.answers(h, rows), plain = list.filter(q => !q.list), errors = list.map(q => (q.list ? null : (result[q.id] / q.value - 1) * 100));
     const off = (o, i, j = i) => Math.abs(o.r[i] - o.truth[j]) > p.read[j], swap = [], wrote = [], wide = [];
@@ -106,8 +114,8 @@
     }
     // An answer rounded to two digits counts as the number that it was rounded from: 1.3 for 1.26 is not 3% wrong
     const exact = list.map((q, i) => { if (q.list) return null; const v = from.map(L => q.from(L)).find(x => x > 0 && rounded(q, result[q.id], x)); return v ? Math.min(Math.abs(errors[i]), Math.abs(v / q.value - 1) * 100) : errors[i]; });
-    const within = n => exact.every((e, i) => e == null || Math.abs(e) <= p.tol[i][n] + 100 * (n + 1) * (list[i].hand || 0) / list[i].value), clean = !swap.length && !wrote.length && !wide.length && !math.length && !missed.length && !choice && !single;
-    return { errors, swap, wrote, wide, math, missed, choice, single, bias, level: !within(1) ? 'poor' : !within(0) || !clean ? 'fair' : 'good' };
+    const within = n => exact.every((e, i) => e == null || Math.abs(e) <= p.tol[i][n] + 100 * (n + 1) * (list[i].hand || 0) / list[i].value), far = away(id, rows, rings), clean = !far && !swap.length && !wrote.length && !wide.length && !math.length && !missed.length && !choice && !single;
+    return { errors, swap, wrote, wide, math, missed, choice, single, bias, off: far, level: !within(1) ? 'poor' : !within(0) || !clean ? 'fair' : 'good' };
   }
 
   // Can the graph be opened? Null when it can, otherwise the key of what is missing
@@ -124,7 +132,7 @@
     return Math.abs(read - v) <= 0.06 ? null : Math.abs(read - 2 * v) <= 0.06 ? 'chkWhole' : 'chkHalf';
   }
 
-  const api = { PRACTICALS, KINDS, LEAST, HEIGHTS, SCALES, ACROSS, HIGH, FALL, bench, chance, begin, step, reset, finish, reads, choose, row, points, axes, best, drawn, start, paper, misses, mark, missing, unready, setupValue, check, claim, whole };
+  const api = { PRACTICALS, KINDS, LEAST, HEIGHTS, SCALES, ACROSS, HIGH, FALL, bench, chance, begin, step, reset, finish, reads, choose, row, points, axes, best, drawn, start, away, paper, misses, mark, missing, unready, setupValue, check, claim, whole };
   root.DensityPracticals = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

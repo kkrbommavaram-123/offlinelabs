@@ -98,3 +98,12 @@ test('the best bouncer has the highest mean in nearly every try, at any height o
   const app = require('fs').readFileSync(require('path').join(__dirname, '../src/app.js'), 'utf8'), low = Number(/'do\.bars', (\d+),/.exec(app)[1]), mix = JSON.parse(/id: 'bounce', mix: (\[[^\]]*\])/.exec(app)[1]), rnd = seeded(77); let ok = 0;
   for (let n = 0; n < 4000; n++) { const m = mix.map(k => K.mean(K.tops(k, low, E.chance(rnd)))); ok += m[0] > m[1] && m[0] > m[2]; } assert.ok(ok / 4000 > 0.97, String(ok / 4000));
 });
+test('rings that nobody has moved are seen and never good, also when the answer is worked out from the readings', () => {
+  for (const id of ['liquid', 'solid']) for (let n = 1; n <= 300; n++) {
+    const { h, rows, rings } = marked(id, n), right = part => answer(id, h, part, linesOf(id, part, () => 0.5));
+    // also with fewer readings: any that follow each other and are enough for the graph
+    for (let from = 0; from < rows.length; from++) for (let to = from + 3; to <= rows.length; to++) { const part = rows.slice(from, to), m = E.mark(id, h, part, E.start(id, E.axes(id, part)), right(part)); assert.ok(m.off, `${id} ${n} ${from} ${to}`); assert.notStrictEqual(m.level, 'good', `${id} ${n}`); }
+    // a line that was laid well is not blamed, also 2 pixels off on a small phone
+    const a = E.axes(id, rows); for (const d of [0, 2, -2]) assert.strictEqual(E.mark(id, h, rows, rings.map((q, i) => (i === rings.length - 1 ? { x: q.x, y: q.y + d * (a.y - a.y0) / 230 } : q)), right(rows)).off, false, `${id} ${n} ${d}`);
+  }
+});

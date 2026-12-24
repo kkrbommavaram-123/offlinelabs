@@ -31,6 +31,7 @@ const read = async (p, n) => parseFloat((await p.locator('#readouts output').nth
 const slide = (p, v) => p.locator('#inPos').evaluate((e, v) => { e.value = v; e.dispatchEvent(new Event('input')); }, v);   // the mass on the metre rule
 const fast = p => p.click('#live .seg-btn >> nth=2');   // the highest speed of the clock
 const run = async (p, tested, wait = 300) => { await fast(p); await p.click('#btnGo'); await until('the end of the run', tested, () => p.waitForTimeout(100), wait); };
+const film = p => p.click('#live .film .bob-btn >> nth=2'), rests = p => p.waitForFunction(() => motion.state.set.phase === 'done');   // the motion lab: its highest speed, and the end of the run
 const solved = p => async () => { await p.click('#btnPuzzle'); return p.locator('.told.good').count(); };
 const swing = async p => { await p.click('#live .seg-btn >> nth=2'); await p.click('#btnGo'); };
 
@@ -127,6 +128,19 @@ const SOLVE = {
     slip: async (p, tested) => { await p.click('#btnGo'); await until('the slip', tested, () => p.waitForTimeout(100)); return -await read(p, 1); },
     steep: async p => { await refused(p, async () => {}, 'a steep slope'); await refused(p, () => p.selectOption('#selAngle', '10'), 'a slope that is too gentle'); await p.selectOption('#selAngle', '20'); },
     middle: async p => { for (const n of [2, 3]) { await p.selectOption('#selHole', String(n)); await until('the card at rest', async () => (await state(p)).seen.length === n, () => p.waitForTimeout(100)); } return 2; }
+  },
+  motion: {
+    race: async (p, tested) => { await film(p); await p.click('#btnGo'); await until('the end of the slope', tested, () => p.waitForTimeout(100)); return -await p.evaluate(() => motion.state.set.watch.sum); },
+    steady: async (p, tested) => { await film(p); await p.click('#btnGo'); await until('the end of the tape', tested, () => p.waitForTimeout(100)); return -await p.evaluate(() => { const { K, state } = motion; return Math.abs(K.strip(state.set, 1) - K.strip(state.set, K.HOOK)); }); },
+    coin: async p => {
+      const pull = async v => { await p.locator('#inPull').evaluate((e, v) => { e.value = v; e.dispatchEvent(new Event('input')); }, v); await film(p); await p.click('#btnGo'); await rests(p); };
+      await refused(p, async () => {}, 'no pull'); await refused(p, () => pull(2), 'a slow pull'); await refused(p, () => pull(4), 'a pull that drags the coin along'); await pull(15);
+    },
+    far: async p => {
+      const fire = async v => { await p.locator('#inTurn').evaluate((e, v) => { e.value = v; e.dispatchEvent(new Event('input')); }, v); await film(p); await p.click('#btnGo'); await rests(p); };
+      await refused(p, () => fire(20), 'a flat shot'); await refused(p, () => fire(70), 'a steep shot'); await fire(44);
+    },
+    long: async p => { const roll = async () => { await film(p); await p.click('#btnGo'); await rests(p); }; await refused(p, roll, 'a steep board'); await p.selectOption('#selRight', '5'); await roll(); }
   },
   mirrors: {
     gem: async (p, tested) => { await p.locator('.slide .btn').last().click(); await p.locator('.slide .btn').last().click(); await until('the lamp turned', tested, () => p.waitForTimeout(50)); return p.evaluate(() => mirrors.state.set.n); },

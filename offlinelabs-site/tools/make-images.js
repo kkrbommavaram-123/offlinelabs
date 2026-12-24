@@ -72,6 +72,17 @@ const icon = (r, s) => fs.readFileSync(path.join(__dirname, 'icon.svg'), 'utf8')
   await w.addStyleTag({ content: '.topbar,.shot-flag{visibility:hidden}.watch .btn{opacity:1!important}' });
   await w.waitForTimeout(300);
   await w.locator('.bench-wrapper').screenshot({ path: path.join(src, 'img', 'pendulum.jpg'), type: 'jpeg', quality: 78 });
+  // Motion and oscillation: a ball on its way down the slope, with its place at every half second
+  {
+    const q = await b.newPage({ viewport: { width: 1290, height: 1000 }, deviceScaleFactor: 1.5 });
+    await q.goto(pathToFileURL(path.join(root, 'motion-lab', 'dist', 'motion-lab.html')).href + '#try-ramp');
+    await q.addStyleTag({ content: '.topbar,.toast{visibility:hidden}' });
+    await q.click('#btnGo');
+    await q.waitForTimeout(3000);
+    await q.click('#btnPause');
+    await q.waitForTimeout(300);
+    await q.locator('.bench-wrapper').screenshot({ path: path.join(src, 'img', 'motion.jpg'), type: 'jpeg', quality: 78 });
+  }
   // Vernier callipers closed on a glass marble
   {
     const q = await b.newPage({ viewport: { width: 1290, height: 1000 }, deviceScaleFactor: 1.5 });

@@ -109,6 +109,14 @@ const icon = (r, s) => fs.readFileSync(path.join(__dirname, 'icon.svg'), 'utf8')
     await x.waitForTimeout(600);
     await x.locator('.bench-wrapper').screenshot({ path: path.join(src, 'img', 'problems.jpg'), type: 'jpeg', quality: 78 });
   }
+  // Chemical equilibrium: a mixture of pink and blue cobalt ions
+  {
+    const x = await b.newPage({ viewport: { width: 1290, height: 1000 }, deviceScaleFactor: 1.5 });
+    await x.goto(pathToFileURL(path.join(root, 'equilibrium-lab', 'dist', 'equilibrium-lab.html')).href); await x.selectOption('#selKind', 'cobalt'); await x.click('.row-t .chip:has-text("30")');
+    await x.click('#btnGo'); await x.waitForFunction(() => equilibrium.state.free.n === 1);
+    await x.addStyleTag({ content: '.topbar,.toast{visibility:hidden}' });
+    await x.locator('#bench').screenshot({ path: path.join(src, 'img', 'equilibrium.jpg'), type: 'jpeg', quality: 78 });
+  }
   // Catalysts, clocks and enzymes: foam from liver
   {
     const x = await b.newPage({ viewport: { width: 1290, height: 1000 }, deviceScaleFactor: 1.5 });

@@ -108,6 +108,15 @@ const DONE = {
       const best = E.solution(e.id, e.h, true); e.passed = true; e.result = Object.fromEntries(p.ask.map(([q, a, d]) => [q, typeof a === 'string' ? best[q].toFixed(d) : d]));
     } };
   },
+  osmosis: () => {   // every reading of a careful student
+    const E = use('osmosis-lab/src/practicals.js'), K = use('osmosis-lab/src/kernel.js'), { PRACTICALS: P } = E;
+    return { list: Object.keys(P), last: 3, fill: e => {
+      const p = P[e.id], early = p.kind === 'bag' || p.kind === 'cup', half = p.kind === 'cube' || p.kind === 'cup';
+      const setups = p.fields.reduce((all, [f, list]) => all.flatMap(w => list.map(v => Object.assign({}, w, { [f]: v }))), [{}]);
+      e.rows = setups.flatMap(w => (early ? [0, 1] : [1]).map(n => { const v = K.reading(p.bench(e.h, w, n)); return E.row(e.id, e.h, w, n, half ? Math.round(v * 2) / 2 : v); }));
+      const own = p.own(e.h, e.rows); e.n = 1; e.passed = true; e.result = Object.fromEntries(p.ask(e.h).map(([q, a, truth, d]) => [q, typeof a === 'string' ? own[q].toFixed(d) : truth]));
+    } };
+  },
   organic: () => {   // the tests that settle every question: for the bottles all of them, for soap and dye the ones a careful student needs
     const E = use('organic-lab/src/practicals.js'), K = use('organic-lab/src/kernel.js'), { PRACTICALS: P } = E;
     return { list: Object.keys(P), last: 3, fill: e => {

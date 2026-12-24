@@ -15,7 +15,7 @@
 
 - **Reagents and collection.** [Doc Brown](https://fmea.docbrown.info/page13/ChemicalTests/GasPreparation.htm), [RSC](https://edu.rsc.org/resources/generating-collecting-and-testing-gases/693.article).
 - **Ammonia.** Dried over quicklime, collected with the mouth of the jar down, and not dried with sulfuric acid, because they react ([WAEC marking scheme](https://waeconline.org.ng/e-learning/Chemistry/chem226nq5.html)). Calcium chloride forms CaCl₂·8NH₃ with it.
-- **Solubility.** g in 100 g of water at 20 °C from Kaye and Laby ([table](https://www.wiredchemist.com/chemistry/data/solubilities-gases)), turned into mL with 24 055 mL/mol. `test/kernel.test.js` repeats the sum. For hydrogen chloride 72 g in 100 g.
+- **Solubility.** g in 100 g of water at 20 °C from Kaye and Laby ([table](https://www.wiredchemist.com/chemistry/data/solubilities-gases)), turned into mL with 24 055 mL/mol. `test/kernel.test.js` repeats the sum. The value for hydrogen chloride (72 g in 100 g) was not found in a source that we opened. It decides nothing: all of the gas dissolves from 5 mL per mL of water up.
 - **Weighing a gas.** Closed syringe, plunger pinned out, balance set to zero ([RSC](https://edu.rsc.org/experiments/determining-relative-molecular-mass-by-weighing-gases/832.article)). With an empty syringe of the same size, the push of the air is the same both times.
 - **Molar volume.** 24 000 mL at room temperature, as in Cambridge IGCSE. Air 28.96 g/mol.
 - **Oxygen.** 2H₂O₂ → 2H₂O + O₂, so 1 mL of a 1 mol/L solution gives 12 mL.

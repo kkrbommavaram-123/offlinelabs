@@ -48,6 +48,11 @@ const LOG = {
     if (await p.isVisible('#selRead')) { await p.selectOption('#selRead', { index: 1 }); await p.click('#btnLog'); } else await log(p);
     assert.strictEqual(await p.evaluate(() => { window.dispatchEvent(new Event('pagehide')); return JSON.parse(history.state).work.exam.rows.length; }), 1, 'osmosis: the reading was not written down');
   },
+  mixtures: async p => {   // one test, and what was seen
+    await p.click('#btnGo'); await p.waitForFunction(() => mixtures.state.exam.phase === 'done', null, { timeout: 9000 });
+    if (await p.locator('#numObs').isVisible()) await p.fill('#numObs', '40'); else await p.selectOption('#selObs', { index: 2 }); await p.click('#btnLog');
+    assert.strictEqual(await p.evaluate(() => { window.dispatchEvent(new Event('pagehide')); return JSON.parse(history.state).work.exam.rows.length; }), 1, 'mixtures: the test was not written down');
+  },
   organic: async p => {   // one test, and what was seen
     await p.click('#btnGo'); await p.waitForFunction(() => organic.state.exam.phase === 'done', null, { timeout: 9000 });
     await p.selectOption('#selObs', { index: 2 }); await p.click('#btnLog');

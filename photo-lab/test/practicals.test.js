@@ -91,3 +91,12 @@ test('stop: a hand that is about 1% of the paper beside the best line is mostly 
   const rnd = seeded(4711), bell = () => Math.sqrt(-2 * Math.log(1 - rnd())) * Math.cos(2 * Math.PI * rnd()); let good = 0;
   for (let n = 1; n <= 1000; n++) { const h = made('stop', n), rows = work('stop', h), L = E.best('stop', rows, h), rings = [5, 8.4].map(x => ({ x, y: L.c + L.m * x + 0.01 * 2.5 * bell() })); good += E.mark('stop', h, rows, rings, answer('stop', h, E.drawn('stop', rings))).level === 'good'; } assert.ok(good > 880, String(good));
 });
+test('rings that nobody has moved are seen and never good, also when the answer is worked out from the readings', () => {
+  for (const id of GRAPHS) for (let n = 1; n <= 300; n++) {
+    const { h, rows, rings } = marked(id, n), right = part => answer(id, h, E.best(id, part, h));
+    // also with fewer readings: any that follow each other and are enough for the graph
+    for (let from = 0; from < rows.length; from++) for (let to = from + 3; to <= rows.length; to++) { const part = rows.slice(from, to), m = E.mark(id, h, part, E.start(id, E.axes(id, part, h)), right(part)); assert.ok(m.off, `${id} ${n} ${from} ${to}`); assert.notStrictEqual(m.level, 'good', `${id} ${n}`); }
+    // a line that was laid well is not blamed, also 2 pixels off on a small phone
+    const a = E.axes(id, rows, h); for (const d of [0, 2, -2]) assert.strictEqual(E.mark(id, h, rows, rings.map((q, i) => (i === rings.length - 1 ? { x: q.x, y: q.y + d * (a.y - a.y0) / 230 } : q)), right(rows)).off, false, `${id} ${n} ${d}`);
+  }
+});

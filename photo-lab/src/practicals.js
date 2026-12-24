@@ -62,6 +62,14 @@
   // Where the rings start: so far from every possible answer that a line nobody has moved is never marked as good
   const start = (id, a) => { const at = (x, y) => ({ x: a.x0 + (a.x - a.x0) * x, y: a.y0 + (a.y - a.y0) * y }); return PRACTICALS[id].rings === 1 ? [at(0.7, 0.1)] : [at(0.2, 0.75), at(0.8, 0.85)]; };
 
+  /* Does the student's line lie away from the readings? It may be at most 8% of the height of the graph from the best one, at the first and the last point.
+     Without this rule, work with rings that nobody has moved would be "good" when the answer is worked out from the readings. */
+  const CLOSE = 0.08;
+  function away(id, rows, h, rings) {
+    if (!PRACTICALS[id].rings) return false; const a = axes(id, rows, h), xs = points(id, rows, h).map(q => q.x), L = drawn(id, rings), b = best(id, rows, h);
+    return !([Math.min(...xs), Math.max(...xs)].every(x => Math.abs(L.c + L.m * x - b.c - b.m * x) <= CLOSE * (a.y - a.y0)));
+  }
+
   // Is x the value v, rounded to two digits?
   const short = (x, v) => { const u = 10 ** (Math.floor(Math.log10(v)) - 1); return Math.abs(x / u - Math.round(x / u)) < 1e-6 && Math.abs(x - v) <= 0.55 * u; };
 
@@ -69,13 +77,13 @@
   function limits(rows, p, key = 'truth') { let low = 0, high = 99; rows.filter(o => o.x[0] === p).forEach(o => { const e = K.energy(Number(o.x.slice(1))); if (o[key][0]) high = Math.min(high, e); else low = Math.max(low, e); }); return { low, high, left: METALS.filter(m => K.METAL[m] > low && K.METAL[m] < high) }; }
 
   /* The mark. wrote: the readings that are not what the lab showed, as [row, place]. over: the rows in which the voltage was turned further than needed.
-     math: the answers that follow neither from the student's line nor from the best one. dark: the dark current was left in. wrong: the plates with the wrong metal. "Good" needs all lists to be empty. */
+     math: the answers that follow neither from the student's line nor from the best one. dark: the dark current was left in. off: the student's line lies away from the readings. wrong: the plates with the wrong metal. "Good" needs all lists to be empty. */
   function mark(id, h, rows, rings, result) {
     const p = PRACTICALS[id], list = p.answers(h), wrote = [], over = [], math = [], wrong = []; let dark = false;
     rows.forEach((o, n) => { if (id === 'stop' && o.V > o.truth[0] + p.read[0] && Math.abs(o.r[0] - o.V) <= 0.011) over.push(n); else o.r.forEach((v, i) => { if (Math.abs(v - o.truth[i]) > p.read[i] + 1e-9) wrote.push([n, i]); }); });
     if (id === 'leaf') {
       list.forEach(q => { if (result[q.id] !== q.value) wrong.push(q.id); });
-      return { errors: list.map(() => null), wrote, over, math, dark, wrong, level: wrong.length > 1 ? 'poor' : wrong.length || wrote.length ? 'fair' : 'good' };
+      return { errors: list.map(() => null), wrote, over, math, dark, off: false, wrong, level: wrong.length > 1 ? 'poor' : wrong.length || wrote.length ? 'fair' : 'good' };
     }
     const errors = list.map(q => (result[q.id] / q.value - 1) * 100), from = [drawn(id, rings), best(id, rows, h)].filter(L => L.m > 0);
     // With the dark current left in, D comes out too small by v. The answer may be rounded to a whole cm, but then the right one must not round to the same number.
@@ -83,8 +91,8 @@
     else list.forEach(q => { if (!from.some(L => { const v = q.from(L); return v > 0 && (Math.abs(result[q.id] - v) <= 0.03 * v || short(result[q.id], v)); })) math.push(q.id); });
     // An answer rounded to two digits counts as the number that it was rounded from: 3.5 for 3.45 is not wrong
     const exact = list.map((q, i) => { const v = from.map(L => q.from(L)).find(x => x > 0 && short(result[q.id], x)); return v ? Math.min(Math.abs(errors[i]), Math.abs(v / q.value - 1) * 100) : Math.abs(errors[i]); });
-    const within = n => exact.every((e, i) => e <= p.tol[i][n]), clean = !wrote.length && !over.length && !math.length && !dark;
-    return { errors, wrote, over, math, dark, wrong, level: !within(1) ? 'poor' : !within(0) || !clean ? 'fair' : 'good' };
+    const within = n => exact.every((e, i) => e <= p.tol[i][n]), off = away(id, rows, h, rings), clean = !wrote.length && !over.length && !math.length && !dark && !off;
+    return { errors, wrote, over, math, dark, off, wrong, level: !within(1) ? 'poor' : !within(0) || !clean ? 'fair' : 'good' };
   }
 
   // Can the next step be opened? Null when it can, otherwise the key of what is missing. For the electroscope the tests must leave one metal for each plate.
@@ -102,7 +110,7 @@
     return id === 'leaf' ? 'chkEnergy' : [0.1, 10, 100, 1000].some(q => Math.abs(read / v / q - 1) <= 0.015) ? 'chkTen' : 'chkFreq';
   }
 
-  const api = { PRACTICALS, KINDS, METALS, PLATES, WATCH, bench, begin, step, reset, finish, reads, choose, row, points, axes, best, drawn, start, limits, open, mark, missing, unready, seen, setupValue, check };
+  const api = { PRACTICALS, KINDS, METALS, PLATES, WATCH, bench, begin, step, reset, finish, reads, choose, row, points, axes, best, drawn, start, away, limits, open, mark, missing, unready, seen, setupValue, check };
   root.PhotoPracticals = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

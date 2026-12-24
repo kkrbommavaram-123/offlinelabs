@@ -134,6 +134,13 @@ const DONE = {
       const own = p.own(e.h, e.rows); e.n = 1; e.passed = true; e.result = Object.fromEntries(p.ask(e.h).map(([q, a, truth, d]) => [q, typeof a === 'string' ? own[q].toFixed(d) : truth]));
     } };
   },
+  slides: () => {   // everything that a careful student can see
+    const E = use('slides-lab/src/practicals.js'), K = use('slides-lab/src/kernel.js'), { PRACTICALS: P } = E;
+    return { list: Object.keys(P), last: 3, fill: e => {
+      const p = P[e.id], setups = p.fields.reduce((all, [f, list]) => all.flatMap(w => list.map(v => Object.assign({}, w, { [f]: v }))), [{}]);
+      e.rows = setups.map(w => E.row(e.id, e.h, w, K.reading(p.bench(e.h, w)))); e.passed = true; e.result = Object.fromEntries(p.ask(e.h).map(([q, a, truth]) => [q, typeof a === 'string' ? String(truth) : truth]));
+    } };
+  },
   body: () => {   // every reading of a careful student
     const E = use('body-lab/src/practicals.js'), K = use('body-lab/src/kernel.js'), { PRACTICALS: P } = E;
     return { list: Object.keys(P), last: 3, fill: e => {

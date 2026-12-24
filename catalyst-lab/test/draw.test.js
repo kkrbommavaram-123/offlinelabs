@@ -23,7 +23,8 @@ test('before a run, the picture gives nothing away about the hidden values', () 
 
 test('after a run, different readings give different pictures', () => {
   for (const id of ['powder', 'loss', 'tissue', 'discs', 'wash']) for (const w of choices(P[id])) {
-    const seen = new Map(); for (const h of hidden(id)) { const r = K.reading({ ...P[id].bench(h, w), n: 1 }), key = typeof r === 'number' ? r.toFixed(2) : r; seen.set(key, picture(id, h, w, { n: 1 })); }
+    const seen = new Map(); for (const h of hidden(id)) { const r = K.reading({ ...P[id].bench(h, w), n: 1 }), old = typeof r === 'number' && [...seen.keys()].find(x => Math.abs(x - r) < (id === 'wash' ? 0.1 : 0.005)), key = old || old === 0 ? old : r;   // two shades that differ by less than 0.1 look alike
+      seen.set(key, picture(id, h, w, { n: 1 })); }
     assert.strictEqual(new Set(seen.values()).size, seen.size, `${id} ${JSON.stringify(w)}`);
   }
 });

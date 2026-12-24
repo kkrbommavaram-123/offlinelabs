@@ -19,7 +19,8 @@
 
 - The student stops the clock. A run that was stopped too early, or later than 1 s or 6% after the change, is named in the feedback and does not count as a good reading.
 - On a phone the clock can run five times faster, for the slow runs.
-- "Dark powders": all three look alike in Practical Mode, although iron(III) oxide is red-brown. Otherwise the colour would give the answer away.
+- An egg stain without enzymes: a little better up to 50 °C, then a little worse, because hot water cooks the egg. How much is a guess.
+- "Dark powders": all three look alike in Practical Mode and in the puzzle, although iron(III) oxide is red-brown. Otherwise the colour would give the answer away.
 - Enzymes and catalysts are "not used up". Real catalase is slowly damaged by strong peroxide; the lab does not mention it.
 - Questions that no reading can answer (`know` in `practicals.js`) are called right, not "proved".
 - Hidden ranges are chosen so that the mistakes named in `slips` never give a right answer. `test/practicals.test.js` checks this.

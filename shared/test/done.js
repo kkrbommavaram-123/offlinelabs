@@ -155,7 +155,10 @@ const DONE = {
       const p = P[e.id], h = e.h;
       e.rows = p.list.map(x => { const s = p.setup(h); s[p.field] = x; if (p.put) p.put(s, x, h); return s; }).filter(s => E.unready(s) !== 'toastTrapped').map(s => { const o = E.row(e.id, E.settle(s)); o.r = o.truth.map(v => Number(v.toFixed({ angle: 0, tape: 0, fine: 2 }[p.cfg] ?? 1))); return o; });
       const b = E.best(e.id, e.rows, h), a = E.axes(e.id, e.rows, h), x = p.graph === 'level' ? a.x / 2 : Math.min(a.x * 0.8, a.y * 0.8 / b.m);
-      e.line = { x, y: p.graph === 'level' ? b.y : b.m * x }; e.result = answers(p.answers(h)); e.passed = e.finished = true;
+      e.line = { x, y: p.graph === 'level' ? b.y : b.m * x };
+      // The answers follow from the line, as a student works them out. They must be good for the value that the teacher chose.
+      e.result = Object.fromEntries(p.answers(h).map(q => [q.id, q.list ? q.value : Number(q.from(b, h).toFixed(q.digits))])); e.passed = e.finished = true;
+      const level = E.mark(e.id, h, e.rows, e.line, e.result).level; if (level !== 'good') throw new Error(`mirrors ${e.id}: the readings give a ${level} result for ${JSON.stringify(h)}`);
     } };
   },
   plants: () => graphLab('plants', (e, P, E, K) => {

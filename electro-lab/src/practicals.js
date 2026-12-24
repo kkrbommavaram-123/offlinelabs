@@ -59,6 +59,35 @@
     return { start: K.fitZero, free: K.fit, step: K.fitStep }[PRACTICALS[id].line](pts);
   }
 
+  // ---------- the student's own line ----------
+  // What the student's rings say, in the form that from() takes
+  function drawn(id, L) {
+    if (L.length < 2) return { m: 0, c: L[0].y, x: L[0].x, y: L[0].y };
+    if (PRACTICALS[id].line === 'curve') { const [p, q] = L[0].x <= L[1].x ? L : [L[1], L[0]]; return { m: 0, c: 0, x1: p.x, y1: p.y, x2: q.x, y2: q.y }; }
+    const m = (L[1].y - L[0].y) / (L[1].x - L[0].x); return { m, c: L[0].y - m * L[0].x, x: L[0].x };
+  }
+  /* Where the rings start: so far from every possible answer that a line nobody has moved is never taken for one that was laid. */
+  function start(id, rows, h) {
+    const a = PRACTICALS[id].range(rows, h), at = (x, y) => ({ x: a.x0 + (a.x - a.x0) * x, y: a.y0 + (a.y - a.y0) * y }), w = PRACTICALS[id].line;
+    if (w === 'curve') { const f = K.smooth(rows.map(o => PRACTICALS[id].point(o, h))); return [0.1, 0.5].map(q => ({ x: a.x * q, y: f(a.x * q) })); }
+    return w === 'step' ? [at(0.8, 0.45)] : w === 'start' ? [{ x: 0, y: 0 }, at(0.75, 0.08)] : [at(0.2, 0.15), at(0.85, 0.85)];
+  }
+  /* Does the student's line lie away from the readings? A sloping line may be at most 8% of the height of the graph from the best one, at the first and
+     the last point. The ring at the jump may be as far off as a fair answer, and so may the height of each ring on the curve.
+     One reading may be a slip that the student rightly passed by, so a line close to the best one through the others is close enough. */
+  const CLOSE = 0.08;
+  function away(id, rows, h, rings) {
+    const p = PRACTICALS[id], L = drawn(id, rings), a = p.range(rows, h), far = (v, w, tol) => !(Math.abs(v / w - 1) <= tol[1] / 100);
+    const off = list => {
+      const pts = list.map(o => p.point(o, h)), b = bestLine(id, pts, h), xs = pts.map(q => q.x);
+      if (p.line === 'curve') return far(L.y1, b.y1, p.tol) || far(L.y2, b.y2, p.tol);
+      if (p.line === 'step') return p.answers(h).some(q => far(q.from(L, h), q.from(b, h), q.tol || p.tol));
+      const gaps = [Math.min(...xs), Math.max(...xs)].map(x => Math.abs(L.c + L.m * x - b.c - b.m * x));
+      return !(Math.max(...gaps) <= CLOSE * (a.y - a.y0));
+    };
+    return off(rows) && !(rows.length > LEAST && rows.some(o => !off(rows.filter(q => q !== o))));
+  }
+
   // Can the graph be drawn? Null when it can, otherwise the key of what is missing.
   const LEAST = 3;
   function missing(id, rows) {
@@ -71,7 +100,7 @@
   const NEAR = { cell: h => 0.011 * h.ask / h.cr, plate: () => 0.03, water: () => 0.3, distil: () => 0.3, crystal: () => 0.01 }, WRONG = { cell: 'chkRatio', plate: 'chkAmmeter', water: 'chkBurette', distil: 'chkThermo', crystal: 'chkTenfold' };
   function check(id, h, read) { if (!(read > 0)) return 'chkEmpty'; return Math.abs(read - setupValue(id, h)) <= NEAR[id](h) + 1e-9 ? null : WRONG[id]; }
 
-  const api = { PRACTICALS, STRENGTHS, PLATE, GAS, MASSES, AMPS, BENCH, LEAST, bench, bestLine, missing, setupValue, check };
+  const api = { PRACTICALS, STRENGTHS, PLATE, GAS, MASSES, AMPS, BENCH, LEAST, bench, bestLine, drawn, start, away, missing, setupValue, check };
   root.ElectroPracticals = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

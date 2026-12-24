@@ -8,6 +8,7 @@
 
 - **Agar cubes.** Acid minus alkali spreads like one substance, and the colour ends where both are equal. Diffusion coefficient 0.0024 mm²/s at 20 °C: hydrochloric acid in water has 0.0033 at 25 °C and infinite dilution (from the mobilities of its ions); dilute acid, 20 °C, 2% agar and the slower sodium hydroxide make it smaller. With the recipe of Practical Biology (0.1 mol/L acid, 0.01 mol/L alkali, 5 minutes) the acid gets about 2 mm in. Warmth: D goes with T divided by the viscosity of water, so 40 °C is 1.64 times as fast as 20 °C.
 - The pink part has round corners, because acid reaches them from two sides. The lab asks students to treat it as a cube, as school sheets do.
+- After 5 minutes the 5 mm cube is all clear in 11 of the 12 set-ups, because the acid from all sides has met in the middle. So the question whether the acid gets equally far speaks only of the 10 mm and the 20 mm cube.
 - **Dialysis bags.** 14% in 30 minutes for each mol/L of difference. Class results for 1.0 mol/L in water lie around 11 to 17%.
 - Sucrose does pass dialysis tubing (its cut-off lies at 12,000 to 14,000, sucrose has 342), only more slowly than water. So the lab says "much more slowly than water" and never "not at all".
 - **Potato strips.** An exponential curve through zero at 0.24 to 0.42 mol/L, +10 to +17% in water and −10 to −16% in 1.0 mol/L after an hour. Strips left overnight change by 20% and more.

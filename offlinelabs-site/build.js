@@ -122,13 +122,14 @@ const HOME_LINKS = '  <link rel="manifest" href="/manifest.webmanifest" />\n' +
   '  <link rel="icon" href="/icons/favicon-48.png" sizes="48x48" />\n' +
   '  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />\n</head>';
 const WORKER = '  <script>if (\'serviceWorker\' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register(\'/sw.js\').catch(function () {});</script>\n</body>';
-// The host drops ".html" from addresses, so the saved file name is set here. The star covers both forms.
+// The host drops ".html" from addresses, so the saved file name is set here. One rule names every page: ":splat" is what the star stands for.
+// Not one rule for each file: Cloudflare allows 100 in all, and "offlinelabs-heat*" would also name "offlinelabs-heat-transfer".
 // no-transform keeps the host from adding its analytics script to a file that must work without internet.
-const saveAs = file => `${file.replace(/\.html$/, '')}*\n  Content-Disposition: attachment; filename="${path.basename(file)}"\n` +
+const saveAs = (address, name, clear = '') => `/download/${address}\n${clear}  Content-Disposition: attachment; filename="${name}"\n` +
   '  Cache-Control: public, max-age=0, must-revalidate, no-transform\n';
 
 const sizes = {}, bundled = {};
-let headers = fs.readFileSync(path.join(src, '_headers'), 'utf8');
+let headers = fs.readFileSync(path.join(src, '_headers'), 'utf8') + saveAs('offlinelabs-*', 'offlinelabs-:splat.html');
 for (const id of ready) {
   const { dir, mark, about } = LABS[id], { url, file } = catalog[id];
   const lab = fs.readFileSync(labPath(id, 'dist', dir + '.html'), 'utf8');
@@ -156,7 +157,6 @@ for (const id of ready) {
   fs.writeFileSync(path.join(out, file), dl);
   bundled[id] = { html: inject(lab, [['</head>', headCommon + '</head>']]), mark, home: brandFind, url, file };
   sizes[id] = Math.ceil(Buffer.byteLength(dl) / 1024 / 5) * 5;
-  headers += saveAs(file);
   console.log(id, 'page', (Buffer.byteLength(web) / 1024).toFixed(1), 'KB; download', (Buffer.byteLength(dl) / 1024).toFixed(1), 'KB');
 }
 
@@ -170,7 +170,6 @@ const TEACHERS = '/teachers/', teachers = {};
   fs.mkdirSync(path.join(out, TEACHERS), { recursive: true });
   fs.writeFileSync(path.join(out, TEACHERS, 'index.html'), inject(html, [['</head>', top + `  <link rel="canonical" href="https://offlinelabs.org${TEACHERS}" />\n` + HOME_LINKS], home('/'), ['</body>', WORKER]]));
   fs.writeFileSync(path.join(out, file), inject(html, [['</head>', top + '</head>'], home('https://offlinelabs.org/')]));
-  headers += saveAs(file);
   const save = /<a class="btn" href="\/download\/[^>]*><\/a>/.exec(html)[0];   // nothing to download inside the Kiwix file
   Object.assign(teachers, { html: inject(html, [['</head>', top + '</head>'], [save, ''], ['href="/first-lesson/"', 'href="../first-lesson/index.html"']]), mark: '✓', home: icon, url: TEACHERS, file });
 }
@@ -221,10 +220,12 @@ console.log('all labs ZIP', MB(packages.zip), 'MB; Kiwix', MB(packages.zim), 'MB
 for (const code in strings) for (const key of ['offline.all1', 'offline.kiwix2'])
   strings[code][key] = strings[code][key].replace('{count}', ready.length).replace('{zip}', MB(packages.zip)).replace('{zim}', MB(packages.zim));
 writeI18n();
-for (const [file, name] of [['offlinelabs-all-labs.zip', 'offlinelabs-all-labs.zip'], ['offlinelabs.zim', `offlinelabs.org_mul_all_${packages.month}.zim`]])
-  headers += `/download/${file}\n  Content-Disposition: attachment; filename="${name}"\n  Cache-Control: public, max-age=0, must-revalidate, no-transform\n`;
+// "!" takes away what the rule for the pages has set for the ZIP file
+headers += saveAs('offlinelabs-all-labs.zip', 'offlinelabs-all-labs.zip', '  ! Content-Disposition\n  ! Cache-Control\n') + saveAs('offlinelabs.zim', `offlinelabs.org_mul_all_${packages.month}.zim`);
 const site = makePages(strings, options);
-for (const { id } of reading.list) { fs.writeFileSync(path.join(out, reading.file(id)), site.readFile(id, 'alone')); headers += saveAs(reading.file(id)); }
+for (const { id } of reading.list) fs.writeFileSync(path.join(out, reading.file(id)), site.readFile(id, 'alone'));
+for (const file of fs.readdirSync(path.join(out, 'download')))
+  if (!/^offlinelabs-.+\.html$|^offlinelabs-all-labs\.zip$|^offlinelabs\.zim$/.test(file)) throw new Error(`build: no rule in _headers names the download ${file}`);
 fs.writeFileSync(path.join(out, '_headers'), headers);
 fs.rmSync(path.join(out, 'read'), { recursive: true });   // build inputs, not served
 for (const url in site.pages) {

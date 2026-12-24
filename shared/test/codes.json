@@ -93,11 +93,11 @@
  "organic food": { "code": "KG3QC2VZ", "values": 3467234824 },
  "organic soap": { "code": "ZF7PBJB2", "values": 1440953859 },
  "organic dye": { "code": "P8RK7FNG", "values": 2540839344 },
- "magnets map": { "code": "PKC7MXSA", "values": 3158770710 },
- "magnets wire": { "code": "P7JNAK58", "values": 354054036 },
- "magnets pull": { "code": "PGZBDNTH", "values": 1409779455 },
- "magnets force": { "code": "9DL833WD", "values": 4083156084 },
- "magnets push": { "code": "GG4WMZ7C", "values": 228593929 },
- "magnets choke": { "code": "PRZPDGBR", "values": 4095678262 },
- "magnets charge": { "code": "LNRR88UU", "values": 2346848458 }
+ "magnets map": { "code": "9CWT257W", "values": 3158770710 },
+ "magnets wire": { "code": "7DWZWK4P", "values": 354054036 },
+ "magnets pull": { "code": "LXGJ8JK2", "values": 1409779455 },
+ "magnets force": { "code": "GNLDX492", "values": 4083156084 },
+ "magnets push": { "code": "L7CBX87Y", "values": 228593929 },
+ "magnets choke": { "code": "76JQXAAM", "values": 4095678262 },
+ "magnets charge": { "code": "YMKLP75N", "values": 2346848458 }
 }

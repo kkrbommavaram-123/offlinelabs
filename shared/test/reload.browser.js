@@ -93,7 +93,7 @@ const LOG = {
     const id = await p.evaluate(() => magnets.state.exam.id), rows = () => p.evaluate(() => { window.dispatchEvent(new Event('pagehide')); return JSON.parse(history.state).work.exam.rows.length; });
     if (id === 'map') await p.locator('#inTurn').evaluate(e => { e.value = Math.round(magnets.K.settle(magnets.state.set)); e.dispatchEvent(new Event('input')); });
     else await p.locator('#live .bob-btn').first().click();
-    if (await p.isVisible('#btnGo')) { await p.click('#btnGo'); if (id !== 'charge') await p.waitForFunction(() => magnets.state.set.phase === 'stopped'); }
+    if (await p.isVisible('#btnGo')) { await p.click('#btnGo'); if (id !== 'charge') await p.waitForFunction(() => magnets.state.set.phase === 'stopped', null, { timeout: 15000 }); }   // the slowest magnet needs 6 s
     if (id === 'charge') await p.selectOption('#selObs', { index: 1 });
     else if (id !== 'map') { const r = await p.evaluate(() => magnets.E.truth(magnets.state.exam.id, magnets.state.set).map(v => v.toFixed(2))); await p.fill('#in0', r[0]); if (r[1]) await p.fill('#in1', r[1]); }
     await p.click('#btnLog'); assert.strictEqual(await rows(), 1, 'magnets: the row was not logged');

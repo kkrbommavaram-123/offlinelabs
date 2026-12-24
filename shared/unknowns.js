@@ -136,13 +136,13 @@ const LABS = {
   } },
   // 77 to 79 are free.
   magnets: { dir: 'magnets-lab', practicals: {
-    map: { n: 107, set: [range('high', 'ans.high', '', 3.5, 5.5, 0.1), { at: 'north', label: 'ans.north', list: ['A', 'B'] }] },
-    wire: { n: 108, set: [range('earth', 'ans.earth', '', 25, 42, 1)] },
-    pull: { n: 109, set: [range('W', 'lbl.pull', '', 3, 6, 0.1)] },
-    force: { n: 110, set: [range('B', 'ans.B', '', 60, 140, 1)] },
-    push: { n: 111, set: [range('N', 'ans.N', '', 250, 600, 10)] },
-    choke: { n: 112, set: [range('R', 'ans.R', '', 8, 14, 0.1), range('mH', 'ans.mH', '', 50, 90, 1)] },
-    charge: { n: 113, set: ['P', 'Q', 'R', 'S'].map(at => ({ at, label: 'colBall', unit: at, list: ['pos', 'neg', 'none'], text: 'ch.' })) }
+    map: { n: 114, set: [range('high', 'ans.high', '', 3.5, 5.5, 0.1), { at: 'north', label: 'ans.north', list: ['A', 'B'] }] },
+    wire: { n: 115, set: [range('earth', 'ans.earth', '', 25, 42, 1)] },
+    pull: { n: 116, set: [range('W', 'lbl.pull', '', 3, 6, 0.1)] },
+    force: { n: 117, set: [range('B', 'ans.B', '', 60, 140, 1)] },
+    push: { n: 118, set: [range('N', 'ans.N', '', 250, 600, 10)] },
+    choke: { n: 119, set: [range('R', 'ans.R', '', 8, 14, 0.1), range('mH', 'ans.mH', '', 50, 90, 1)] },
+    charge: { n: 120, set: ['P', 'Q', 'R', 'S'].map(at => ({ at, label: 'colBall', unit: at, list: ['pos', 'neg', 'none'], text: 'ch.' })) }
   } },
   metals: { dir: 'metals-lab', practicals: {
     order: Object.assign({ n: 80 }, bottles('ABCD', 'ansMetal', ['Mg', 'Al', 'Zn', 'Fe', 'Cu', 'Ag'], 'm.')),

@@ -93,6 +93,8 @@
  "organic food": { "code": "KG3QC2VZ", "values": 3467234824 },
  "organic soap": { "code": "ZF7PBJB2", "values": 1440953859 },
  "organic dye": { "code": "P8RK7FNG", "values": 2540839344 },
+ "metals bases": { "code": "CG4Q2J5W", "values": 2322537731 },
+ "metals heating": { "code": "4SBQE85F", "values": 2424750142 },
  "magnets map": { "code": "9CWT257W", "values": 3158770710 },
  "magnets wire": { "code": "7DWZWK4P", "values": 354054036 },
  "magnets pull": { "code": "LXGJ8JK2", "values": 1409779455 },

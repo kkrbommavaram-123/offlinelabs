@@ -8,7 +8,7 @@
   document.querySelectorAll('[id]').forEach(e => { dom[e.id] = e; });
   /* What stands on a bench: kind; w: the choices, for each kind; q: how far the reaction has gone, 0 to 1; phase: ready, running or done.
      secret: in a puzzle, the letter of a sample that must not be named. In Practical Mode the exam holds w, q and phase itself. */
-  const WS = { strip: { metal: 'Zn', salt: 'Cu', rubbed: 'yes' }, water: { metal: 'Ca', by: 'cold' }, solid: { solid: 'CuCO3', acid: 'h2so4', tool: 'limewater' }, ph: { sample: 'lemon', ind: 'universal' }, rust: { nail: 'wet' }, type: { r: 'nails' }, halo: { salt: 'I', water: 'Cl', hexane: 'yes' } };
+  const WS = { strip: { metal: 'Zn', salt: 'Cu', rubbed: 'yes' }, water: { metal: 'Ca', by: 'cold' }, solid: { solid: 'CuCO3', acid: 'h2so4', tool: 'limewater' }, pair: { bottle: 'naoh', test: 'zinc', tool: 'litSplint' }, ph: { sample: 'lemon', ind: 'universal' }, rust: { nail: 'wet' }, heat: { stuff: 'vitriol', check: 'hot' }, type: { r: 'nails' }, halo: { salt: 'I', water: 'Cl', hexane: 'yes' } };
   const fresh = kind => ({ kind, w: JSON.parse(JSON.stringify(WS)), q: 0, phase: 'ready', secret: '' });
   const state = { lang: I18N.saved(STR), mode: 'explore', free: fresh('strip'), exam: null };
   const exam = () => state.mode === 'exam', prac = () => P[state.exam.id], cur = () => (exam() ? state.exam : state.free), kind = () => (exam() ? prac().kind : state.free.kind), w = () => (exam() ? state.exam.w : state.free.w[state.free.kind]);
@@ -29,42 +29,45 @@
   const show = (e, on) => e.classList.toggle('hidden', !on), list = a => a.join(rtl() ? '، ' : ', '), cap = s => s.charAt(0).toLocaleUpperCase(state.lang) + s.slice(1), low = s => s.charAt(0).toLocaleLowerCase(state.lang) + s.slice(1);   // a name inside a sentence
 
   // ---------- names ----------
-  const SALT = { Mg: 'MgSO₄', Al: 'Al₂(SO₄)₃', Zn: 'ZnSO₄', Fe: 'FeSO₄', Cu: 'CuSO₄', Ag: 'AgNO₃', H: 'HCl' }, HAL = { Cl: 'Cl₂', Br: 'Br₂', I: 'I₂' }, ACID = { h2so4: 'H₂SO₄', hcl: 'HCl' };
+  const SALT = { Mg: 'MgSO₄', Al: 'Al₂(SO₄)₃', Zn: 'ZnSO₄', Fe: 'FeSO₄', Cu: 'CuSO₄', Ag: 'AgNO₃', H: 'HCl' }, HAL = { Cl: 'Cl₂', Br: 'Br₂', I: 'I₂' }, ACID = { h2so4: 'H₂SO₄', hcl: 'HCl' }, BOTTLE = { hcl: ['HCl', 'acid.hcl'], naoh: ['NaOH', 'sm.naoh'], nacl: ['NaCl', 'b.nacl'] }, TEST = { litmusRed: ['', 'ind.litmusRed'], litmusBlue: ['', 'ind.litmusBlue'], zinc: ['Zn', 'test.zinc'], carbonate: ['Na₂CO₃', 'x.Na2CO3'] };
   const REACTANTS = { lime: ['', 'CaO + H₂O'], ferrous: ['', 'FeSO₄'], nails: ['CuSO₄', 'Fe + CuSO₄'], barium: ['Na₂SO₄', '+ BaCl₂'] };
   const letter = v => /^[A-DP-R]$/.test(v), METALS = K.ORDER.filter(m => m !== 'H');
   // What the student chooses on each bench of Explore Mode. In Practical Mode the practical says so itself.
   const FIELDS = {
-    strip: [['metal', K.STRIPS], ['salt', [...K.STRIPS, 'H']], ['rubbed', ['yes', 'no']]], water: [['metal', Object.keys(K.WATER)], ['by', ['cold', 'steam']]], solid: [['solid', Object.keys(K.SOLIDS)], ['acid', ['h2so4', 'hcl']], ['tool', K.TOOLS]],
-    ph: [['sample', Object.keys(K.SAMPLES)], ['ind', Object.keys(K.INDICATORS)]], rust: [['nail', K.NAILS]], type: [['r', Object.keys(K.REACTIONS)]], halo: [['salt', K.HALOGENS], ['water', K.HALOGENS], ['hexane', ['no', 'yes']]]
+    strip: [['metal', K.STRIPS], ['salt', [...K.STRIPS, 'H']], ['rubbed', ['yes', 'no']]], water: [['metal', Object.keys(K.WATER)], ['by', ['cold', 'steam']]], solid: [['solid', Object.keys(K.SOLIDS)], ['acid', ['h2so4', 'hcl']], ['tool', K.TOOLS]], pair: [['bottle', K.BOTTLES], ['test', K.TESTS], ['tool', K.TOOLS]],
+    ph: [['sample', Object.keys(K.SAMPLES)], ['ind', Object.keys(K.INDICATORS)]], rust: [['nail', K.NAILS]], heat: [['stuff', Object.keys(K.STUFF)], ['check', K.CHECKS]], type: [['r', Object.keys(K.REACTIONS)]], halo: [['salt', K.HALOGENS], ['water', K.HALOGENS], ['hexane', ['no', 'yes']]]
   };
-  const fields = () => (exam() ? prac().fields(state.exam.h) : FIELDS[kind()]);
+  const paper = () => kind() === 'pair' && K.paper(w());   // litmus paper: there is no gas to test
+  const fields = () => (exam() ? prac().fields(state.exam.h, w()) : FIELDS[kind()].filter(([f]) => f !== 'tool' || !paper()));
   /* The two lines on a chip: a formula or a letter, and a name in words */
   function chip(field, v) {
-    if (exam() && letter(v) && !(kind() === 'halo' && field === 'water') && !(field === 'nail')) return kind() === 'type' ? [v, t('r.' + state.exam.h[v])] : [v, ''];
+    if (exam() && letter(v) && !(kind() === 'halo' && field === 'water') && !(field === 'nail')) return kind() === 'type' ? [v, t('r.' + state.exam.h[v])] : field === 'stuff' ? [v, t('u.' + state.exam.h[v])] : [v, ''];
     return {
       metal: () => [v, t('m.' + v)], salt: () => (kind() === 'halo' ? ['K' + v, t('k.' + v)] : [v === 'H' ? 'HCl' : SALT[v], t(v === 'H' ? 'acid.hcl' : 's.' + v)]), rubbed: () => ['', t('rubbed.' + v)], by: () => ['', t('by.' + v)],
-      solid: () => [K.pretty(v), t('x.' + v)], acid: () => [ACID[v], t('acid.' + v)], tool: () => ['', t('tool.' + v)], sample: () => ['', t('sm.' + v)], ind: () => ['', t('ind.' + v)], nail: () => [String(K.NAILS.indexOf(v) + 1), t('nail.' + v)],
-      r: () => ['', t('r.' + v)], water: () => [HAL[v], t('hw.' + v)], hexane: () => ['', t('hexane.' + v)]
+      bottle: () => [BOTTLE[v][0], t(BOTTLE[v][1])], test: () => [TEST[v][0], t(TEST[v][1])], solid: () => [K.pretty(v), t('x.' + v)], acid: () => [ACID[v], t('acid.' + v)], tool: () => ['', t('tool.' + v)], sample: () => ['', t('sm.' + v)], ind: () => ['', t('ind.' + v)], nail: () => [String(K.NAILS.indexOf(v) + 1), t('nail.' + v)],
+      stuff: () => ['', t('u.' + v)], check: () => ['', t('check.' + v)], r: () => ['', t('r.' + v)], water: () => [HAL[v], t('hw.' + v)], hexane: () => ['', t('hexane.' + v)]
     }[field]();
   }
   // What a row of the notebook is about, in words
   function didText(id, x) {
     if (id === 'order') return x.salt === 'H' ? t('did.acid', { a: x.metal }) : t('did.strip', { a: x.metal, b: x.salt });
     if (id === 'acid') return list([t('ansSolid', { u: x.solid }), low(t('acid.h2so4'))].concat(x.tool === 'none' ? [] : low(t('tool.' + x.tool))));
-    if (id === 'ph') return t('ansSample', { u: x.sample }); if (id === 'rust') return (K.NAILS.indexOf(x.nail) + 1) + ': ' + t('nail.' + x.nail); if (id === 'types') return x.r + ': ' + t('r.' + state.exam.h[x.r]);
+    if (id === 'bases') return list([t('ansBottle', { u: x.bottle }), low(t(TEST[x.test][1]))].concat(K.paper(x) || x.tool === 'none' ? [] : low(t('tool.' + x.tool))));
+    if (id === 'ph') return t('ansSample', { u: x.sample }); if (id === 'rust') return (K.NAILS.indexOf(x.nail) + 1) + ': ' + t('nail.' + x.nail); if (id === 'heating') return x.stuff + ': ' + list([t('u.' + state.exam.h[x.stuff]), low(t('check.' + x.check))]); if (id === 'types') return x.r + ': ' + t('r.' + state.exam.h[x.r]);
     return list([t('ansBottle', { u: x.salt }), low(t('hw.' + x.water))].concat(x.hexane === 'yes' ? t('hexane.yes') : []));
   }
   const say = k => (k.startsWith('ph.') ? ltr('pH\u00a0' + k.slice(3)) : t('o.' + k));
 
   // ---------- the bench ----------
-  const BENCH = { strip: { go: 'dip', len: 5, min: s => (s.salt === 'H' ? 5 : 30) }, water: { go: 'start', len: 5 }, solid: { go: 'acid', len: 5, min: () => 5 }, ph: { go: 'drop', len: 1.8 }, rust: { go: 'week', len: 5 }, type: { go: 'start', len: 6 }, halo: { go: 'mix', len: 3.5 } };
+  const BENCH = { strip: { go: 'dip', len: 5, min: s => (s.salt === 'H' ? 5 : 30) }, water: { go: 'start', len: 5 }, solid: { go: 'acid', len: 5, min: () => 5 }, pair: { go: 'start', len: 5, min: () => 5 }, ph: { go: 'drop', len: 1.8 }, rust: { go: 'week', len: 5 }, heat: { go: 'heat', len: 6 }, type: { go: 'start', len: 6 }, halo: { go: 'mix', len: 3.5 } };
+  const how = () => (paper() ? BENCH.ph : BENCH[kind()]);
   // Everything the picture and the chemistry need to know
   function bench() {
     const c = cur(), k = kind(), x = w(), s = exam() ? prac().bench(state.exam.h, x) : Object.assign({ kind: k }, x, x.rubbed ? { rubbed: x.rubbed === 'yes' } : {}, x.hexane ? { hexane: x.hexane === 'yes' } : {});
     Object.assign(s, { q: c.q, phase: c.phase });
-    const on = c.phase !== 'ready', hide = exam() || state.free.secret, name = { strip: () => (exam() ? x.metal : s.metal), solid: () => (exam() ? x.solid : hide || K.pretty(s.solid)), ph: () => (exam() ? x.sample : hide || ''), halo: () => (exam() ? x.salt : 'K' + s.salt) }[k];
+    const on = c.phase !== 'ready', hide = exam() || state.free.secret, name = { strip: () => (exam() ? x.metal : s.metal), solid: () => (exam() ? x.solid : hide || K.pretty(s.solid)), ph: () => (exam() ? x.sample : hide || ''), pair: () => (exam() ? x.bottle : BOTTLE[s.bottle][0]), halo: () => (exam() ? x.salt : 'K' + s.salt) }[k];
     const liquid = exam() && letter(x.salt) ? x.salt + ' (aq)' : SALT[s.salt];
-    s.tags = { strip: () => [liquid, on ? name() + ' + ' + liquid : liquid], solid: () => [name() + (on ? ' + ' + ACID[s.acid] : '')], ph: () => [name()], halo: () => [name(), on ? name() + ' + ' + HAL[s.water] : name()], water: () => [s.metal], type: () => REACTANTS[s.r].map((v, i) => (on || i === 0 || !/nails|barium/.test(s.r) ? v : s.r === 'nails' ? 'CuSO₄' : 'BaCl₂')), rust: () => [] }[k]();
+    s.tags = { strip: () => [liquid, on ? name() + ' + ' + liquid : liquid], solid: () => [name() + (on ? ' + ' + ACID[s.acid] : '')], ph: () => [name()], pair: () => [paper() ? name() : TEST[s.test][0] + (on ? ' + ' + name() : '')], halo: () => [name(), on ? name() + ' + ' + HAL[s.water] : name()], water: () => [s.metal], type: () => REACTANTS[s.r].map((v, i) => (on || i === 0 || !/nails|barium/.test(s.r) ? v : s.r === 'nails' ? 'CuSO₄' : 'BaCl₂')), rust: () => [], heat: () => [exam() ? x.stuff : ''] }[k]();
     return s;
   }
   const barred = () => kind() === 'water' && K.water(bench()).never;   // potassium, sodium and calcium are never put into steam
@@ -81,11 +84,11 @@
   function wake() { if (!asked) { asked = true; last = performance.now(); requestAnimationFrame(tick); } }
   function tick(now) {
     const dt = Math.min(0.1, Math.max(0, (now - last) / 1000)), c = cur(); last = now; clock += dt;
-    if (c.phase === 'running') { c.q = Math.min(1, c.q + dt / (calm ? 0.4 : BENCH[kind()].len)); if (c.q >= 1) { c.phase = 'done'; renderBench(); } }
+    if (c.phase === 'running') { c.q = Math.min(1, c.q + dt / (calm ? 0.4 : how().len)); if (c.q >= 1) { c.phase = 'done'; renderBench(); } }
     if (roomFor !== scene) { roomFor = scene; D.room(bg, scene); }
     ctx.clearRect(0, 0, scene.w, scene.h); const s = bench(); D.bench(ctx, scene, s, calm ? 1 : clock);
-    const min = BENCH[kind()].min; if (min && c.phase !== 'ready') D.pill(ctx, scene.mid, scene.desk + 37, Math.round(min(s) * c.q) + ' min');
-    if (c.phase === 'running' || (!calm && c.phase === 'done' && !document.hidden && /strip|water|solid|type/.test(kind()))) requestAnimationFrame(tick); else asked = false;   // bubbles and flames keep moving
+    const min = how().min; if (min && c.phase !== 'ready') D.pill(ctx, scene.mid, scene.desk + 37, Math.round(min(s) * c.q) + ' min');
+    if (c.phase === 'running' || (!calm && c.phase === 'done' && !document.hidden && /strip|water|solid|pair|heat|type/.test(kind()))) requestAnimationFrame(tick); else asked = false;   // bubbles and flames keep moving
   }
   function go() { const c = cur(); if (c.phase === 'running' || barred()) return; c.q = 0; c.phase = 'running'; if (exam()) state.exam.obs = ''; everything(); if (dom.bench.getBoundingClientRect().top < 0) window.scrollTo({ top: Math.max(0, dom.bench.getBoundingClientRect().top + window.scrollY - 60), behavior: calm ? 'auto' : 'smooth' }); }   // on a phone the bench may be out of sight
   function choose(field, v) {   // another choice: a clean start. Six nails stand side by side, so there the week stays over.
@@ -99,8 +102,9 @@
     if (s.kind === 'strip') { const r = K.strip(s); return s.metal === 'Al' && !s.rubbed && K.above('Al', s.salt) ? t('why.skin') : r.odd ? t('why.odd') : s.metal === s.salt ? t('why.same') : s.salt === 'H' ? say2(r.on ? 'why.acidOn' : 'why.acidOff', m(s.metal), '') : say2(r.on ? 'why.on' : 'why.off', m(s.metal), m(s.salt)); }
     if (s.kind === 'water') { const r = K.water(s); return t('w.' + r.id); }
     if (s.kind === 'solid') return s.solid === 'Cu' ? say2('why.acidOff', m('Cu'), '') : t('rule.' + K.solid(s).sort);
+    if (s.kind === 'pair') return t(s.bottle === 'nacl' ? 'why.saltwater' : K.paper(s) ? 'slip.litmus' : s.bottle === 'hcl' ? 'rule.' + K.pair(s).sort : s.test === 'zinc' ? 'why.zincate' : 'why.noGas');
     if (s.kind === 'ph') { const p = K.SAMPLES[s.sample]; return ltr('pH\u00a0' + p) + ': ' + low(t('n.' + K.nature(p))); }
-    if (s.kind === 'rust') return t('why.' + s.nail); if (s.kind === 'type') return t('ty.' + K.REACTIONS[s.r].type) + '. ' + t('tyWhy.' + K.REACTIONS[s.r].type);
+    if (s.kind === 'heat') return t('why.' + s.stuff); if (s.kind === 'rust') return t('why.' + s.nail); if (s.kind === 'type') return t('ty.' + K.REACTIONS[s.r].type) + '. ' + t('tyWhy.' + K.REACTIONS[s.r].type);
     const r = K.halo(s); return (s.water === s.salt ? t('why.halSame') : say2(r.on ? 'why.halOn' : 'why.halOff', t('h.' + s.water), t('h.' + s.salt))) + (r.on || s.water === 'Cl' ? '' : ' ' + t('why.halOwn'));
   }
 
@@ -123,7 +127,7 @@
     const held = [...dom.live.querySelectorAll('button')].indexOf(document.activeElement);   // for students who use the keyboard
     dom.live.replaceChildren(...fields().map(([f, v]) => chips(label(f), v, x[f], q => choose(f, q), q => chip(f, q))));
     dom.live.querySelectorAll('button').forEach((b, i) => { b.disabled = busy; if (i === held) b.focus({ preventScroll: true }); });
-    dom.btnGo.textContent = t(c.phase === 'done' && k !== 'rust' ? 'btnAgain' : 'go.' + BENCH[k].go); dom.btnGo.disabled = busy || barred();
+    dom.btnGo.textContent = t(c.phase === 'done' && k !== 'rust' ? 'btnAgain' : 'go.' + how().go); dom.btnGo.disabled = busy || barred();
     dom.hint.textContent = barred() ? t('never', { m: low(t('m.' + s.metal)) }) : busy ? t('hintWait') : c.phase === 'done' ? t(exam() ? 'hintWrite' : 'hintDone') : t('hint.' + k);
     dom.real.textContent = t('real.' + k);
     // Explore Mode says what happened. In Practical Mode the student looks, unless they ask to be told.
@@ -133,7 +137,7 @@
   }
   function renderEntry() {
     const e = state.exam; show(dom.entry, exam() && e.step === 2); if (!exam()) return;
-    dom.selObs.replaceChildren(new Option(t('pick'), ''), ...(e.id === 'ph' || e.id === 'rust' ? [] : [new Option(say('none'), 'none')]), ...prac().says.map(k => new Option(say(k), k))); dom.selObs.value = e.obs;
+    dom.selObs.replaceChildren(new Option(t('pick'), ''), ...(/^(ph|rust|heating)$/.test(e.id) ? [] : [new Option(say('none'), 'none')]), ...prac().says.map(k => new Option(say(k), k))); dom.selObs.value = e.obs;
     dom.doing.textContent = didText(e.id, e.w); dom.chkNames.checked = e.told;
   }
   function everything() { renderBench(); renderEntry(); renderExam(); }
@@ -165,8 +169,8 @@
   function submit() { const e = state.exam; if (prac().ask(e.h).some(([q]) => !e.answers[q])) { toast(t('toastAnswers')); return; } e.result = Object.assign({}, e.answers); renderExam(); }
 
   // The questions at the end, their answers, and what was hidden, in words
-  const ASK = { order: q => t('rank.' + q), acid: u => t('ansSolid', { u }), ph: q => (q === 'low' ? t('ask.low') : t('ansSample', { u: q })), rust: q => t('ask.' + q), types: u => t('ansReaction', { u }), halogen: u => t('ansBottle', { u }) };
-  const ANSWER = { order: v => t('ansMetal', { u: v }), acid: v => t('sort.' + v), ph: v => (letter(v) ? t('ansSample', { u: v }) : t('n.' + v)), rust: v => t('a.' + v), types: v => t('ty.' + v), halogen: v => t('k.' + v) };
+  const ASK = { order: q => t('rank.' + q), acid: u => t('ansSolid', { u }), bases: q => (letter(q) ? t('ansBottle', { u: q }) : t('ask.' + q)), ph: q => (q === 'low' ? t('ask.low') : t('ansSample', { u: q })), rust: q => t('ask.' + q), types: u => t('ansReaction', { u }), heating: q => (letter(q) ? q + ': ' + t('u.' + state.exam.h[q]) : t('ask.new')), halogen: u => t('ansBottle', { u }) };
+  const ANSWER = { order: v => t('ansMetal', { u: v }), acid: v => t('sort.' + v), bases: v => t(BOTTLE[v] ? BOTTLE[v][1] : 'a.' + v), ph: v => (letter(v) ? t('ansSample', { u: v }) : t('n.' + v)), rust: v => t('a.' + v), types: v => t('ty.' + v), heating: v => t((K.WAYS.includes(v) ? 'way.' : 'a.') + v), halogen: v => t('k.' + v) };
   const HIDDEN = { order: (q, v) => v && t('m.' + state.exam.h[v]), acid: q => t('x.' + state.exam.h[q]), ph: (q, v) => t('sm.' + state.exam.h[q === 'low' ? v : q]) + ', ' + ltr('pH\u00a0' + K.SAMPLES[state.exam.h[q === 'low' ? v : q]]), types: q => t('r.' + state.exam.h[q]) };
   function renderExam() {
     const ex = exam(), e = state.exam; show(dom.panelExam, ex); if (!e) return;
@@ -200,7 +204,8 @@
     showSheet(e.result ? e.id : null); showTest();
   }
   function equationOf(id, h, q) {   // an equation that belongs to an answer
-    if (id === 'acid') return K.equation({ kind: 'solid', solid: h[q], acid: 'h2so4' }); if (id === 'types') return K.REACTIONS[h[q]].eq;
+    if (id === 'acid') return K.equation({ kind: 'solid', solid: h[q], acid: 'h2so4' }); if (id === 'types') return K.REACTIONS[h[q]].eq; if (id === 'heating') return h[q] ? K.STUFF[h[q]].eq || null : null;
+    if (id === 'bases') return h[q] === 'hcl' ? K.equation({ kind: 'pair', bottle: 'hcl', test: 'carbonate' }) : h[q] === 'naoh' ? K.equation({ kind: 'pair', bottle: 'naoh', test: 'zinc' }) : null;
     if (id === 'order') { const line = E.ranking(h), i = Number(q) - 1; return line[i + 1] ? K.equation({ kind: 'strip', metal: h[line[i]], salt: h[line[i + 1]], rubbed: true }) : null; }
     if (id === 'halogen') return h[q] === 'Cl' ? null : K.equation({ kind: 'halo', water: 'Cl', salt: h[q] }); return id === 'rust' && q === 'air' ? K.equation({ kind: 'rust', nail: 'wet' }) : null;
   }

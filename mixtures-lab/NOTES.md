@@ -37,7 +37,7 @@ An answer counts as proved only when the student's own right notes leave no othe
 
 - Guesses of our own: the Rf value of cobalt, all times of the emulsions, the curve of the cloudiness, how little chloride silver nitrate shows, and how fast the bag lets ions through.
 - A run on paper takes seconds here, and 20 to 60 minutes in a real lab. Real spots smear.
-- Lead and cadmium, which some manuals use, are left out because they are poisonous.
+- Lead and cadmium, which some manuals use, are left out, because their salts are very poisonous. Nickel and cobalt salts are harmful too, so the lab asks for gloves and never calls them safe.
 - Ammonium chloride breaks up into two gases and forms again on cold glass. School books call this sublimation, and so do we; the viva answer explains the difference.
 - The machine oil and the castor oil only differ in time. Linseed oil is left out.
 - Counting germs on plates is only for a school with the right training. Here it is a picture.

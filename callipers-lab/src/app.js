@@ -205,6 +205,7 @@
     const e = state.exam, s = state.set, no = E.unfit(e.id, e.at) || E.unready(s); if (no) { toast(t(no)); return; }
     const r = [dom.in0, dom.in1].slice(0, asks(s).length).map(q => parseFloat(q.value));
     if (!r.every(v => v >= 0)) { toast(t('toastNeed')); return; }
+    if (s.kind === 'vernier' && r[1] === 10) { toast(t('toastTen')); return; }   // 10 meets only together with 0
     if (e.rows.some(o => o.g === e.at.g && o.i === e.at.i)) { toast(t('toastSame')); return; }
     e.rows.push(E.row(e.id, e.at, s, r)); clearEntry(); e.result = null; setLimit();
     const all = prac().groups.flatMap((G, g) => Array.from({ length: G.n }, (_, i) => ({ g, i }))), left = all.filter(a => !e.rows.some(o => o.g === a.g && o.i === a.i)), next = left.find(a => a.g === e.at.g) || left[0]; if (next) { e.at = { ...e.at, ...next }; lay(); }   // on to the next place

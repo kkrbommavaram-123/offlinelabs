@@ -51,7 +51,7 @@
       groups: [{ q: 'D', n: 3, kind: 'vernier', ...dual }, { q: 'L', n: 3, kind: 'vernier', ...dual }],
       make: rnd => ({ D: between(rnd, 1.8, 3.2, 2), L: between(rnd, 4, 8, 2), z: zeros(rnd), o: [around(rnd, 3), around(rnd, 3)] }),
       scene: (h, g, i) => ({ kind: 'vernier', item: g ? 'bar' : 'rod', wide: h.D, size: at(h, g ? 'L' : 'D', g, i) }),
-      answers: h => [length('D', 0, 'cm', h.D), length('L', 1, 'cm', h.L), { id: 'V', value: K.tube(h.D, h.L), unit: 'cm³', digits: 1, tol: [3, 6], from: (m, a) => K.tube(a ? a.D : m[0], a ? a.L : m[1]), traps: (m, a) => [['trap.radius', 4 * K.tube(a.D, a.L)]] }]
+      answers: h => [length('D', 0, 'cm', h.D), length('L', 1, 'cm', h.L), { id: 'V', value: K.tube(h.D, h.L), unit: 'cm³', digits: 1, slack: 0.6, tol: [5, 8], from: (m, a) => K.tube(a ? a.D : m[0], a ? a.L : m[1]), traps: (m, a) => [['trap.radius', 4 * K.tube(a.D, a.L)]] }]
     },
     beaker: {
       cfg: 'vernier', unit: 'cm', right: 1, guess: () => 40 * Math.PI, said: 'cm³',

@@ -33,6 +33,7 @@
   }
 
   // ---------- the window with the scales close up. V: where it stands ----------
+  const CLEAR = 5;   // the newest line stands this far from the edge of the thimble or the disc, so that it can be seen as soon as it is passed
   const VIEWS = {
     vernier(c, V, s) {
       const px = 268, v = E.shown(s), from = v - 0.34, X = q => V.x + (q - from) * px, y = V.y + 66; c.fillStyle = '#fff2cf'; c.fillRect(V.x, V.y, V.w, 66); c.fillStyle = '#dfe9ec'; c.fillRect(V.x, y, V.w, V.h);
@@ -42,14 +43,14 @@
     },
     screw(c, V, s) {
       const px = 34, v = E.shown(s), edge = V.x + 212, y = V.y + V.h / 2, m = s.pitch, N = m * 100, now = E.reads(s)[1], far = 12.4; c.fillStyle = lin(c, 0, V.y + 12, 0, V.y + V.h - 12, ['#b9c7cb', '#f7fbfb', '#dfe9ec', '#93a5ab']); c.fillRect(V.x, V.y + 12, 230, V.h - 24);
-      tick(c, V.x, y, edge, y, 2); for (let i = 0; i * m <= v + 1e-9; i++) { const x = edge + (i * m - v) * px - 0.7, whole = i * m % 1 === 0; if (x < V.x + 4) continue; tick(c, x, y, x, y + (whole ? -16 : 14), 1.7); if (whole && i * m % 5 === 0) text(c, i * m, K.clamp(x, V.x + 9, edge - 9), y - 28, 19, INK); }
+      tick(c, V.x, y, edge, y, 2); for (let i = 0; i * m <= v + 1e-9; i++) { const x = edge - CLEAR + (i * m - v) * px, whole = i * m % 1 === 0; if (x < V.x + 4) continue; tick(c, x, y, x, y + (whole ? -16 : 14), 1.7); if (whole && i * m % 5 === 0) text(c, i * m, K.clamp(x, V.x + 9, edge - 9), y - 28, 19, INK); }
       c.fillStyle = lin(c, 0, V.y, 0, V.y + V.h, ['#8fa3aa', '#f3f8f8', '#dbe6e8', '#8fa3aa']); c.beginPath(); c.moveTo(edge, V.y + 9); c.lineTo(edge + 66, V.y); c.lineTo(V.x + V.w, V.y); c.lineTo(V.x + V.w, V.y + V.h); c.lineTo(edge + 66, V.y + V.h); c.lineTo(edge, V.y + V.h - 9); c.closePath(); c.fill(); tick(c, edge, V.y + 9, edge, V.y + V.h - 9, 1.6);
       for (let n = now - 5; n <= now + 5; n++) { const q = (n % N + N) % N, Y = y - (n - now) * far; tick(c, edge, Y, edge + (q % 5 ? 20 : 32), Y, 1.5); if (q % 5 === 0 && Y > V.y + 6 && Y < V.y + V.h - 6) text(c, q, edge + 48, Y, 18, INK); }
       box(c, edge + 72, V.y - 2, 3, V.h + 4, 0, '#5c7078'); text(c, 'mm', V.x + 18, V.y + V.h - 24, 14, '#46606a'); text(c, '0.01 mm', edge + 118, y + 40, 14, '#46606a');
     },
     sphere(c, V, s) {   // the disc hides the line that it has not passed yet
       const v = E.shown(s), now = E.reads(s)[1], px = 24, y = V.y + 62, x = V.x + 150, far = 13; c.fillStyle = '#eef6f3'; c.fillRect(V.x, V.y, V.w, V.h); c.fillStyle = '#fff2cf'; c.fillRect(x - 56, V.y, 56, V.h);
-      for (let i = 0; i <= 15; i++) { const Y = y + (v - i) * px + (i <= v + 1e-9 ? 0.9 : 0); if (Y < V.y - 9 || Y > V.y + V.h + 9 || (Y < y && Y > y - 38)) continue; tick(c, x, Y, x - 22, Y, 1.6); text(c, i, x - 38, Y > y && Y < y + 10 ? y + 10 : Y, 17, INK); }
+      for (let i = 0; i <= 15; i++) { const Y = y + (v - i) * px + (i <= v + 1e-9 ? CLEAR : 0); if (Y < V.y - 9 || Y > V.y + V.h + 9 || (Y < y && Y > y - 38)) continue; tick(c, x, Y, x - 22, Y, 1.6); text(c, i, x - 38, Y > y && Y < y + 10 ? y + 10 : Y, 17, INK); }
       c.fillStyle = lin(c, 0, y - 38, 0, y, ['#f7fbfb', '#dbe6e8', '#a9b9be']); c.fillRect(V.x, y - 38, V.w, 38); tick(c, V.x, y, V.x + V.w, y, 2); tick(c, V.x, y - 38, V.x + V.w, y - 38, 1);
       for (let n = now - 12; n <= now + 18; n++) { const q = (n % 100 + 100) % 100, X = x + (n - now) * far; if (X < V.x || X > V.x + V.w) continue; tick(c, X, y, X, y - (q % 5 ? 10 : 16), 1.5); if (q % 5 === 0) text(c, q, X, y - 26, 16, INK); }
       line(c, [[x, y - 50], [x, y - 40]], PINK, 3); line(c, [[x, y + 1], [x, V.y + V.h]], PINK, 1.6); text(c, 'mm', x - 76, V.y + V.h - 14, 14, '#46606a'); text(c, '0.01 mm', x + 60, y + 18, 14, '#46606a');
@@ -71,11 +72,11 @@
     c.save(); c.beginPath(); c.roundRect(V.x, V.y, V.w, V.h, 8); c.clip(); VIEWS[s.kind](c, V, s); c.restore();
   }
 
-  // ---------- the callipers. x, y: the fixed jaw at the top edge of the beam; px: units for 1 cm; down, up: how long the jaws are ----------
-  function callipers(c, x, y, px, open, down, up) {
+  // ---------- the callipers. x, y: the fixed jaw at the top edge of the beam; px: units for 1 cm; down, up: how long the jaws are; back: turned over, so no numbers ----------
+  function callipers(c, x, y, px, open, down, up, back) {
     const X = x + open * px, end = x + 15 * px + 8, steel = lin(c, 0, y, 0, y + 24, STEEL); metal(c, end - 4, y + 9, 4 + open * px, 5, 1);
     area(c, [[x, y], [x, y - up], [x + 9, y - up + 10], [x + 13, y]], '#c3d0d3', '#5c7078'); area(c, [[X, y], [X, y - up], [X - 9, y - up + 10], [X - 13, y]], '#a9b9be', '#5c7078');
-    box(c, x - 24, y, end - x + 24, 24, 2, steel); for (let i = 0; i <= 150; i++) if (px > 14 || i % 5 === 0) tick(c, x + i * px / 10, y + 24, x + i * px / 10, y + (i % 10 ? i % 5 ? 19 : 17 : 13), i % 10 ? 0.4 : 0.9); if (px > 14) for (let i = 0; i <= 15; i++) if (i * px > open * px + 58 || i * px < open * px - 2) text(c, i, x + i * px, y + 8, 9, INK);
+    box(c, x - 24, y, end - x + 24, 24, 2, steel); for (let i = 0; i <= 150; i++) if (px > 14 || i % 5 === 0) tick(c, x + i * px / 10, y + 24, x + i * px / 10, y + (i % 10 ? i % 5 ? 19 : 17 : 13), i % 10 ? 0.4 : 0.9); if (px > 14 && !back) for (let i = 0; i <= 15; i++) if (i * px > open * px + 58 || i * px < open * px - 2) text(c, i, x + i * px, y + 8, 9, INK);
     area(c, [[x, y + 20], [x, y + 24 + down], [x - 7, y + 24 + down], [x - 24, y + 34], [x - 24, y + 1]], lin(c, x - 24, 0, x, 0, ['#93a5ab', '#e4edef', '#a9b9be']), '#5c7078');
     area(c, [[X, y + 20], [X, y + 24 + down], [X + 7, y + 24 + down], [X + 24, y + 36], [X + 54, y + 36], [X + 54, y - 3], [X, y - 3]], lin(c, X, 0, X + 54, 0, ['#b9c7cb', '#f3f8f8', '#93a5ab']), '#41535a');
     box(c, X + 3, y + 10, 46, 14, 2, '#fff2cf'); for (let i = 0; i <= 10; i++) tick(c, X + i * px * 0.09, y + 24, X + i * px * 0.09, y + (i % 5 ? 28 : 31), 0.7); disc(c, X + 27, y + 2, 5, '#5c7078');
@@ -91,7 +92,7 @@
       if (s.item === 'cup') {
         const { D, H, wall } = s.cup || E.CUP;
         if (s.tool === 'rod') { const px = 8.5, rim = B - H * px - 4, x = 170; shade(c, x + D * px / 2, B + 3, 60); beaker(c, x, B, D, H, wall, px); c.save(); c.translate(x + 16, rim - 15 * px - 8); c.rotate(Math.PI / 2); callipers(c, 0, 0, px, s.open, 42, 18); c.restore(); return; }
-        const px = 15, inn = s.tool === 'in', x = inn ? 80 : 84, rim = B - H * px - 4; shade(c, x + D * px / 2, B + 3, 80); beaker(c, x, B, D, H, wall, px); c.save(); if (inn) { c.translate(0, 2 * rim - 8); c.scale(1, -1); callipers(c, x, rim - 4, px, s.open, 48, 24); } else callipers(c, x - wall * px, rim - 32, px, s.open, 52, 18); c.restore(); return;
+        const px = 15, inn = s.tool === 'in', x = inn ? 80 : 84, rim = B - H * px - 4; shade(c, x + D * px / 2, B + 3, 80); beaker(c, x, B, D, H, wall, px); c.save(); if (inn) { c.translate(0, 2 * rim - 8); c.scale(1, -1); callipers(c, x, rim - 4, px, s.open, 48, 24, true); } else callipers(c, x - wall * px, rim - 32, px, s.open, 52, 18); c.restore(); return;
       }
       const px = 21, x = 48, y = B - 196, w = s.size * px, down = 74, bar = s.item === 'bar', t = bar ? s.wide * px : w, base = y + 24 + Math.max(down - 8, t + 8); shade(c, 160, B + 3, 130);
       if (!E.free(s)) {

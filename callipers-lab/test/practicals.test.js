@@ -71,6 +71,6 @@ test('lens: the mean of the three sides is written to 0.1 cm like the ruler, and
     assert.deepStrictEqual(E.mark('lens', h, rows, { ...a, R: a.l ** 2 / (a.h / 10) + a.h / 20 }).math.map(x => x.slice(0, 2)), [['R', 'trap.six']]);
   }
 });
-test('a rounded answer is still right: R to 1 cm, the film to 0.1 nm, the sheet to 0.1 cm³', () => {
-  for (const [id, q, d] of [['lens', 'R', 0], ['oil', 'nm', 1], ['lamina', 'Vs', 1]]) for (const h of cases(id, 100)) { const rows = work(id, h), a = answers(id, h, rows), m = E.mark(id, h, rows, { ...a, [q]: Number(a[q].toFixed(d)) }); assert.deepStrictEqual([m.level, m.math], ['good', []], id); }
+test('a rounded answer is still right: the cylinder to 1 cm³, R to 1 cm, the film to 0.1 nm, the sheet to 0.1 cm³', () => {
+  for (const [id, q, d] of [['rod', 'V', 0], ['lens', 'R', 0], ['oil', 'nm', 1], ['lamina', 'Vs', 1]]) for (const h of cases(id, 100)) { const rows = work(id, h), a = answers(id, h, rows), m = E.mark(id, h, rows, { ...a, [q]: Number(a[q].toFixed(d)) }); assert.deepStrictEqual([m.level, m.math], ['good', []], id); }
 });

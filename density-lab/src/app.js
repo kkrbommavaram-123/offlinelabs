@@ -94,7 +94,7 @@
   }
   function renderControls() {
     const s = state.set, id = exam() && state.exam.id, held = dom.live.contains(document.activeElement) && document.activeElement.id; dom.live.textContent = '';
-    if (open() && id) { const at = state.exam.at ?? prac().list[0]; row(t('do.' + id), prac().list.map(v => choice(String(v), id === 'liquid' && !v ? t('empty') : UNITS[id] || '', at === v, () => { state.exam.at = v; E.choose(id, s, v, state.exam.h); paused = false; renderControls(); wake(); }))); }
+    if (open() && id) { const at = state.exam.at == null ? prac().list[0] : state.exam.at; row(t('do.' + id), prac().list.map(v => choice(String(v), id === 'liquid' && !v ? t('empty') : UNITS[id] || '', at === v, () => { state.exam.at = v; E.choose(id, s, v, state.exam.h); paused = false; renderControls(); wake(); }))); }
     if (!exam()) SLIDES[s.kind].forEach(([q, words, low, high, by, big]) => slider('in-' + q, t(words), low, high, by, big, () => s[q], v => { if (s[q] === v) return; s[q] = v; E.reset(s); paused = false; }));
     show(dom.hint, open()); dom.hint.textContent = t('hint.' + (id || s.kind)); show(dom.real, open()); dom.real.textContent = t('real.' + s.kind);
     show(dom.entry, exam() && state.exam.step === 2); show(dom.readouts, !exam()); show(dom.btnRecord, !exam());
@@ -194,7 +194,7 @@
   }
   function logRow() {
     const e = state.exam, s = state.set, no = E.unready(s); if (no) { toast(t(no)); return; }
-    const r = inputs.slice(0, prac().names.length).map(q => parseFloat(q.value)), x = e.at ?? prac().list[0];
+    const r = inputs.slice(0, prac().names.length).map(q => parseFloat(q.value)), x = e.at == null ? prac().list[0] : e.at;
     if (!r.every(v => v >= 0)) { toast(t('toastNeed')); return; }
     if (e.rows.some(q => q.x === x)) { toast(t('toastSame')); return; }
     inputs.forEach(q => { q.value = ''; }); e.rows.push(E.row(e.id, s, x, r)); e.line = null; e.result = null; setLimit();

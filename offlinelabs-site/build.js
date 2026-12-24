@@ -29,6 +29,8 @@ const LABS = {
     about: 'Free offline optical bench simulator in ten languages. Slide lenses, mirrors and a screen to find the sharp image, trace rays through a glass slab and a prism, and do five CBSE light practicals.' },
   microscope: { dir: 'microscope-lab', mark: 'µm',
     about: 'Free offline light microscope simulator in ten languages. Focus on ten slides, name the parts, measure cells with an eyepiece scale, and do practicals on stomata, plasmolysis, mitosis and pollen.' },
+  slides: { dir: 'slides-lab', mark: '400×',
+    about: 'Free offline collection of 25 prepared microscope slides in ten languages. Identify parenchyma, collenchyma and sclerenchyma, striped, smooth and cardiac muscle, sections of dicot and monocot roots, stems and leaves, budding Hydra, Paramecium, Spirogyra and bread mould, stages of meiosis, testis, ovary, blastula and pollen tubes, Entamoeba, malaria parasites, Ascaris eggs and ringworm.' },
   electro: { dir: 'electro-lab', mark: 'H₂',
     about: 'Free offline chemistry simulator in ten languages. Measure the voltage of a cell and how it changes with concentration, find a metal by electroplating, split water into hydrogen and oxygen, distil a mixture and grow crystals from a hot solution.' },
   plants: { dir: 'plants-lab', mark: 'O₂',

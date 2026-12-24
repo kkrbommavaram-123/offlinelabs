@@ -209,7 +209,7 @@
       partAt(x, y) { const p = local(x, y); return s.bubbles.some(b => Math.hypot(p[0] - b.x, p[1] - b.y) < b.r) ? 'bubble' : s.part(...p); },
       within(x, y, r) { const p = local(x, y); return (s.items || s.cells).filter(c => Math.hypot(c.x - p[0], c.y - p[1]) <= r); } });
   }
-  const api = { slide, PHASES, hash, TYPES: Object.keys(MAKE) };
+  const api = { slide, PHASES, hash, TYPES: Object.keys(MAKE), MAKE, tools: { bell, lim, patch, bubbles, mesh, inPoly, nearest } };   // slides-lab adds its own slides to MAKE
   root.ScopeSlides = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

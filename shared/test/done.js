@@ -269,6 +269,18 @@ const DONE = {
       e.result = answers(p.answers(e.h)); e.passed = e.finished = true;
     } };
   },
+  transfer: () => {
+    const E = use('transfer-lab/src/practicals.js'), K = use('transfer-lab/src/kernel.js'), { PRACTICALS: P } = E;
+    return { list: Object.keys(P), real: true, fill: e => {   // the readings are the true ones, rounded as a student reads them
+      const p = P[e.id], h = e.h;
+      e.rows = p.list.map(x => {
+        const s = Object.assign(p.setup(h), { [p.field]: x }); if (e.id === 'dew') s.T = h.dew + (x === 'came' ? -K.EDGE : K.EDGE); else s.time = K.limit(s);
+        const r = E.truth(e.id, s).map(v => Number(v.toFixed(e.id === 'face' ? 2 : 1))); return { x, r, truth: r };
+      });
+      const b = E.best(e.id, e.rows, h), a = p.range(e.rows, h); e.line = p.graph === 'curve' ? [b] : [{ x: 0, y: 0 }, { x: a.x * 0.7, y: b.m * a.x * 0.7 }];
+      e.result = answers(p.answers(h)); e.passed = e.finished = true;
+    } };
+  },
   plants: () => graphLab('plants', (e, P, E, K) => {
     const h = e.h, p = P[e.id];
     if (e.id === 'light') return p.list.map(m => ({ m, r: [Math.round(5 * Math.min(h.cap, h.k * 1000 / m / m))] }));

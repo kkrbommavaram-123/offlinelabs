@@ -81,6 +81,8 @@ const LABS = {
     about: 'Free offline chemical equilibrium simulator in ten languages. Shift the iron thiocyanate and cobalt chloride equilibria, see the common-ion effect on pH, find an equilibrium constant by titration, and test which changes can be undone.' },
   hardwater: { dir: 'hardwater-lab', mark: 'Ca²⁺',
     about: 'Free offline hard water simulator in ten languages. Shake soap and detergent with soft and hard water, find the ions that make scum, measure hardness by titration with soap solution, and compare boiling, washing soda, ion exchange and distilling.' },
+  electrodes: { dir: 'electrodes-lab', mark: '+ −',
+    about: 'Free offline electrolysis simulator in ten languages. Melt lead bromide and other solids until a lamp lights, test the gases from brine, acid and copper salts, and compare carbon with copper electrodes on a balance.' },
   salt: { dir: 'salt-lab', mark: 'Mⁿ⁺',
     about: 'Free offline salt analysis simulator in ten languages. Test 53 salts with acids, flames, borax beads and the six group reagents, and find the anion and the cation of an unknown salt as in the CBSE Class XI and XII practicals.' },
   kitchen: { dir: 'kitchen-lab', mark: 'H₂O',

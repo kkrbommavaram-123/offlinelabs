@@ -26,6 +26,7 @@
 - A result is "good" only when no reading was written down wrongly and the arithmetic follows from the student's drawing or from the best one (to 3% and the rounding). Otherwise it is "fair" at most.
 - Electroscope: a ball is proved positive or negative only by a leaf that rises, and proved to be without charge only by a leaf that falls with both charges. Right names without that proof are "fair". At least one ball of each kind is always there.
 - The rings start outside every possible answer, so a ring that nobody has moved is never marked as good.
+- The student's own drawing must lie close to the readings too, also when the answer is worked out from the readings without it. "Close" means at most 8% of the height of the graph away: for a line at the first and the last point, for the field line at its top. A line may also lie close to the readings that are left when the misread ones are taken out; those are named anyway. So work with rings that were never moved is never "good".
 
 ## Where the numbers and facts come from
 

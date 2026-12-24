@@ -166,6 +166,16 @@ const LOG = {
     await p.fill('#in0', await p.evaluate(() => String(forces.E.reading(forces.state.set).toFixed(1)))); await p.click('#btnLog');
     assert.strictEqual(await p.evaluate(() => { window.dispatchEvent(new Event('pagehide')); return JSON.parse(history.state).work.exam.rows.length; }), 1, 'forces: the reading was not logged');
   },
+  mirrors: async p => {   // a value is chosen, every image is made sharp, and both readings go into the table
+    const id = await p.evaluate(() => mirrors.state.exam.id), eyes = await p.evaluate(() => (mirrors.K.EYES[mirrors.state.set.kind] || []).length);
+    await p.locator('#live .bob-btn').first().click();
+    for (let n = 0; n < Math.max(1, eyes); n++) {
+      if (eyes) await p.locator('#live > div').nth(1).locator('.bob-btn').nth(n).click();
+      if (await p.isVisible('#inPlace')) await p.locator('#inPlace').evaluate(e => { e.value = mirrors.K.target(mirrors.state.set); e.dispatchEvent(new Event('input')); });
+      await p.fill('#in' + n, await p.evaluate(() => mirrors.K.reads(mirrors.state.set).toFixed(2)));
+    }
+    await p.click('#btnLog'); assert.strictEqual(await p.evaluate(() => { window.dispatchEvent(new Event('pagehide')); return JSON.parse(history.state).work.exam.rows.length; }), 1, 'mirrors ' + id + ': the row was not logged');
+  },
   magnets: async p => {   // the compass is turned, a ball is brought near, a plate is pulled off or a scale is read, and a row goes into the table
     const id = await p.evaluate(() => magnets.state.exam.id), rows = () => p.evaluate(() => { window.dispatchEvent(new Event('pagehide')); return JSON.parse(history.state).work.exam.rows.length; });
     if (id === 'map') await p.locator('#inTurn').evaluate(e => { e.value = Math.round(magnets.K.settle(magnets.state.set)); e.dispatchEvent(new Event('input')); });

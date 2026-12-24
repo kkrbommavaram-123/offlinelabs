@@ -125,6 +125,17 @@ const LABS = {
     slope: { n: 94, set: [range('W', 'ans.W', 'N', 3.5, 6.5, 0.1)] },
     beam: { n: 95, set: [range('box', 'ans.box', 'g', 18, 32, 0.5), range('one', 'ans.one', 'g', 4.5, 8, 0.1)] }
   } },
+  mirrors: { dir: 'mirrors-lab', practicals: {
+    plane: { n: 170, set: [range('d', 'propD', 'cm', 3.5, 7.5, 0.1)] },
+    half: { n: 171, set: [range('n', 'ans.n', '', 1.45, 1.62, 0.01)] },
+    depth: { n: 172, set: [range('n', 'ans.n', '', 1.48, 1.66, 0.01)] },
+    convex: { n: 173, set: [range('f', 'ans.fm', '', 10, 16, 0.1)] },
+    concave: { n: 174, set: [range('f', 'ans.fl', '', 16, 24, 0.1)] },
+    liquid: { n: 175, set: [range('n', 'ans.n', '', 1.33, 1.48, 0.01)] },
+    pool: { n: 176, set: [range('n', 'ans.n', '', 1.33, 1.48, 0.01)] },
+    pair: { n: 177, set: [range('f', 'ans.fx', '', 15, 28, 0.1), { at: 'pick', label: 'propLens', unit: 'cm', list: [10, 15, 20, 30, -60] }] },
+    slit: { n: 178, set: [range('nm', 'ans.nm', '', 510, 670, 1)] }
+  } },
   callipers: { dir: 'callipers-lab', practicals: {
     rod: { n: 199, set: [range('D', 'ans.D', '', 1.8, 3.2, 0.01)] },
     beaker: { n: 200, set: [range('D', 'ans.Di', '', 4.5, 6.5, 0.01)] },

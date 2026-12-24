@@ -27,6 +27,8 @@ const LABS = {
     about: 'Free offline electricity simulator in ten languages. Find the e.m.f. and internal resistance of a cell, use a potentiometer, a metre bridge and a multimeter, turn a galvanometer into a voltmeter and test a thermistor and an LDR, as in the CBSE Class XII physics practicals.' },
   optics: { dir: 'optics-lab', mark: 'λ',
     about: 'Free offline optical bench simulator in ten languages. Slide lenses, mirrors and a screen to find the sharp image, trace rays through a glass slab and a prism, and do five CBSE light practicals.' },
+  mirrors: { dir: 'mirrors-lab', mark: '∠ r',
+    about: 'Free offline simulator of mirrors, glass blocks and lenses in ten languages. Find the image behind a plane mirror, a critical angle, a real and an apparent depth, the focal length of a convex mirror and a concave lens, the refractive index of a liquid, and the wavelength of a laser at a thin slit.' },
   microscope: { dir: 'microscope-lab', mark: 'µm',
     about: 'Free offline light microscope simulator in ten languages. Focus on ten slides, name the parts, measure cells with an eyepiece scale, and do practicals on stomata, plasmolysis, mitosis and pollen.' },
   slides: { dir: 'slides-lab', mark: '400×',

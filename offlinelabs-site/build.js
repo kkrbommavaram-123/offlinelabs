@@ -53,6 +53,8 @@ const LABS = {
     about: 'Free offline heat simulator in ten languages. Plot the cooling curve of hot water, find a freezing point, measure the specific heat of a metal by the method of mixtures, and find the heat of neutralisation of an acid.' },
   redox: { dir: 'redox-lab', mark: 'e⁻',
     about: "Free offline permanganate titration simulator in ten languages. Weigh a standard, warm the flask, stop at the first pink that stays, and do the CBSE Class XII practicals with oxalic acid and Mohr's salt." },
+  problems: { dir: 'problems-lab', mark: 'n=?',
+    about: 'Free offline titration problems in ten languages. Find the water of crystallisation in washing soda, the basicity of an acid, the purity of limestone by back titration, the solubility of calcium hydroxide, two salts with two indicators, iodine with thiosulfate and iron with dichromate.' },
   testtube: { dir: 'testtube-lab', mark: 'Cu²⁺',
     about: 'Free offline test-tube bench in ten languages. Find the ions in an unknown salt with drops, flames and gases, name a gas with litmus, limewater and a splint, and test food for starch, sugar, protein, fat and vitamin C.' },
   metals: { dir: 'metals-lab', mark: 'Fe²⁺',

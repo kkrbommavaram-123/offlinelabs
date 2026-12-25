@@ -116,6 +116,8 @@ const LABS = {
     about: 'Free offline plants and soil lab for children aged 8 to 14, in ten languages. Find the day a bean comes up at four temperatures, compare plants grown in light and dark, measure the water leaves drink, pour water through four soils and bury things to see what rots.' },
   balance: { dir: 'balance-lab', mark: 'N',
     about: 'Free offline forces lab for children aged 8 to 14, in ten languages. Balance a seesaw, lift a box with one to four ropes, pull a cart up ramps, find which surface grips best and measure how far a block slides.' },
+  push: { dir: 'push-lab', mark: '⇄',
+    about: 'Free offline lab about pushes and pulls for children aged 8 to 14, in ten languages. Find out what a magnet pulls, count paper clips through cards, load a foil boat until it sinks, time falls with four parachutes and measure how far a rubber band car rolls.' },
   sky: { dir: 'sky-lab', mark: '☀︎',
     about: "Free offline Earth and space lab for children aged 8 to 15, in ten languages. Measure a stick's shadow through the day, follow the noon Sun through the year, tilt the Earth, watch the Moon change and make eclipses." },
   glow: { dir: 'glow-lab', mark: '♪',

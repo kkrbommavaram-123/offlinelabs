@@ -173,7 +173,7 @@ ${bundle ? '' : `<section class="band offline"><div class="wrap">${el('h2', 'off
     main: head('young.title', 'young.lead') + `<section class="band"><div class="wrap">
 ${young.filter(y => labs[y.lab].ready).map(y => feature(y.lab) + group('young.activities', y.activities.map(([id, hash]) => row('young.' + id, y.lab, `young.${id}.text`, 'btn.openLab', hash)))).join('')}
 <section class="group" id="puzzles">${el('h2', 'young.puzzles')}${el('p', 'young.puzzles.text')}<ol class="rows">${puzzles.map(([id, first]) => row('lab.' + id, id, 'puzzle.' + id, 'btn.openLab', '#discover-' + first)).join('')}</ol></section>
-<div class="prose">${el('h2', 'young.how')}<ul>${['young.how1', 'young.how2', 'young.how3', 'young.how4'].map(k => el('li', k)).join('')}</ul>${el('p', 'young.source', 'class="small"')}${el('p', 'young.source2', 'class="small"')}${el('p', 'young.source3', 'class="small"')}${el('p', 'young.source4', 'class="small"')}${el('p', 'young.source5', 'class="small"')}</div>
+<div class="prose">${el('h2', 'young.how')}<ul>${['young.how1', 'young.how2', 'young.how3', 'young.how4'].map(k => el('li', k)).join('')}</ul>${el('p', 'young.source', 'class="small"')}${el('p', 'young.source2', 'class="small"')}${el('p', 'young.source3', 'class="small"')}${el('p', 'young.source4', 'class="small"')}${el('p', 'young.source5', 'class="small"')}${el('p', 'young.source6', 'class="small"')}</div>
 </div></section>` + board(young.map(y => y.lab).filter(id => !labs[id].ready), 'young.planned', 'labs.plannedText')
   });
 
@@ -247,6 +247,7 @@ ${el('h2', 'about.salt')}<ul>${['about.salt1', 'about.salt2', 'about.salt3'].map
 ${el('h2', 'about.kitchen')}<ul>${['about.kitchen1', 'about.kitchen2', 'about.kitchen3'].map(k => el('li', k)).join('')}</ul>
 ${el('h2', 'about.garden')}<ul>${['about.garden1', 'about.garden2', 'about.garden3'].map(k => el('li', k)).join('')}</ul>
 ${el('h2', 'about.balance')}<ul>${['about.balance1', 'about.balance2', 'about.balance3'].map(k => el('li', k)).join('')}</ul>
+${el('h2', 'about.push')}<ul>${['about.push1', 'about.push2', 'about.push3'].map(k => el('li', k)).join('')}</ul>
 ${el('h2', 'about.sky')}<ul>${['about.sky1', 'about.sky2', 'about.sky3'].map(k => el('li', k)).join('')}</ul>
 ${el('h2', 'about.glow')}<ul>${['about.glow1', 'about.glow2', 'about.glow3'].map(k => el('li', k)).join('')}</ul>
 ${el('h2', 'about.chance')}<ul>${['about.chance1', 'about.chance2', 'about.chance3'].map(k => el('li', k)).join('')}</ul>

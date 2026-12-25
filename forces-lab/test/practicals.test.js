@@ -63,6 +63,10 @@ test('marking: three readings are enough to see that nobody has moved the rings'
   }
 });
 test('knot: one ring of five that nobody has moved is seen', () => { for (let n = 1; n <= 60; n++) for (let i = 0; i < 5; i++) { const m = untouched('knot', n, (a, rows) => rows.map((o, k) => (k === i ? E.start('knot', a, 5)[k] : E.arms(o).far))); assert.deepStrictEqual([m.level, m.off], ['fair', true], n + ' ring ' + i); } });
+test('knot: the feedback can name the rings that are off, and only those', () => {
+  for (let n = 1; n <= 60; n++) { const h = P.knot.make(seeded(n * 7919)), rows = work('knot', h, P.knot.list), a = P.knot.range(rows, h), begin = E.start('knot', a, 5), at = off => rows.map((o, k) => (off.includes(k) ? begin[k] : E.arms(o).far)); for (const off of [[0], [3], [1, 4], [0, 1, 2, 3, 4]]) assert.deepStrictEqual(E.astray('knot', h, rows, at(off)), off); }
+  assert.deepStrictEqual(E.astray('card', {}, [], []), []);
+});
 test('marking: one reading that is a number off is named, and the work is not good', () => each((id, n) => { const m = marked(id, n, { spoil: (v, i) => (i === 2 ? v + (id === 'knot' ? 10 : 1) : v) }); assert.deepStrictEqual(m.wrote, [2], id + n); assert.notStrictEqual(m.level, 'good', id + n); }));
 test('marking: wrong arithmetic is named and is not good, even when it lands near the true value', () => {
   const h = { X: 103, cog: 50 }, rows = E.ARMS.map(x => { const p = Number(K.needs({ load: 103, arm: x, eff: 100, cog: 50 }).toFixed(1)); return { x, truth: p, r: [p] }; }), rings = [{ x: 0, y: 0 }, { x: 20, y: 20.6 }];

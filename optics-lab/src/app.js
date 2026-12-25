@@ -431,6 +431,7 @@
   function renderLineInfo() {
     const e = state.exam, L = e.lines[e.lineTab], a = graph().a;
     if (!L) { dom.lineInfo.textContent = ''; return; }
+    dom.lineInfo.style.setProperty('--more', L.length < 2 ? 0 : 1);   // room for the longest text (shared/lab.css)
     const q = E.drawn(L), pair = w => ltr('(' + w.x.toFixed(3) + ', ' + w.y.toFixed(3) + ')');
     if (L.length < 2) dom.lineInfo.textContent = t('lineLevel', { a: ltr(q.c.toFixed(1) + (e.id === 'prism' ? '°' : ' cm')) });
     else if (e.id === 'slab') dom.lineInfo.textContent = t('linePoints', { a: pair(L[0]), b: pair(L[1]) });

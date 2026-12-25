@@ -324,6 +324,7 @@
   }
   function renderLineInfo() {
     const L = state.exam.line, g = kindOf(), [p, q] = { lever: [1, 1], card: [1, 1], knot: [2, 2], block: [2, 2], slope: [3, 2], beam: [1, 1] }[state.exam.id], pair = w => ltr('(' + minus(w.x.toFixed(p)) + ',\u00a0' + w.y.toFixed(q) + ')');
+    dom.lineInfo.style.setProperty('--more', state.exam.id === 'knot' ? 1 : 0);   // room for the longest text (shared/lab.css)
     dom.lineInfo.textContent = !L ? '' : g === 'arms' ? t('ringSides', { a: ltr(L.map(w => Math.hypot(w.x, w.y).toFixed(2) + ' N').join(', ')) }) : g === 'card' ? t('ringAt', { a: pair(L[0]) }) : t('linePoints', { a: pair(L[0]), b: pair(L[1]) });
   }
 

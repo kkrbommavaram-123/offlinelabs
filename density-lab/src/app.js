@@ -275,6 +275,7 @@
   }
   function renderLineInfo() {
     const e = state.exam, [p, q] = { liquid: [1, 1], solid: [1, 1], bars: [2, 2] }[e.id], pair = r => ltr('(' + r.x.toFixed(p) + ',\u00a0' + r.y.toFixed(q) + ')'), w = e.line;
+    dom.lineInfo.style.setProperty('--more', e.id === 'bars' ? 2 : 0);   // room for the longest text (shared/lab.css)
     show(dom.lineInfo, !!w); dom.lineInfo.textContent = !w ? '' : t(e.id === 'bars' ? 'linesPoints' : 'linePoints', { a: w.length > 1 ? pair(w[0]) : ltr('(0,\u00a00)'), b: pair(w[w.length - 1]) });
   }
 

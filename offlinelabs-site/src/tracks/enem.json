@@ -1,0 +1,27 @@
+{
+  "id": "enem",
+  "kind": "country",
+  "check": true,
+  "groups": [
+    { "id": "motion", "practicals": [["cbse.motiongraphs", "motion", "ramp"], ["tracks.inertia", "motion", "#try-coin"], ["cbse.secondlaw", "motion", "trolley"], ["tracks.circular", "motion", "whirl"], ["cbse.friction", "forces", "block"], ["tracks.moments", "forces", "lever"], ["tracks.gravity", "forces", "card"], ["tracks.depthpressure", "pressure", "depth"], ["tracks.upthrust", "fluids", "float"]] },
+    { "id": "energy", "practicals": [["cbse.heightspeed", "motion", "drop"]] },
+    { "id": "electric", "practicals": [["tracks.rubbing", "magnets", "charge"], ["cbse.ohm", "circuits", "ohm"], ["cbse.resistivity", "circuits", "resistivity"], ["cbse.series", "circuits", "series"], ["cbse.mend", "meters", "#try-fix"], ["tracks.currentheat", "transfer", "joule"], ["tracks.fieldlines", "magnets", "map"]] },
+    { "id": "waves", "practicals": [["igcse.pendulum", "pendulum", "second"], ["cbse.slinky", "waves", "pulse"], ["tracks.ripplespeed", "waves", "ripple"], ["tracks.ripplegap", "waves", "gap"], ["tracks.reflection", "mirrors", "plane"], ["cbse.slab", "optics", "slab"], ["cbse.lens", "optics", "lens"], ["cbse.mirror", "optics", "mirror"]] },
+    { "id": "heat", "practicals": [["cbse.specific", "heat", "mix"], ["tracks.fusion", "transfer", "ice"], ["tracks.conductors", "transfer", "rods"], ["cbse.bimetal", "transfer", "#try-strip"], ["cbse.boyle", "fluids", "gas"], ["tracks.charles", "fluids", "warm"]] },
+    { "id": "change", "practicals": [["tracks.heating", "metals", "heating"]] },
+    { "id": "formulas", "practicals": [["cbse.masslaw", "weigh", "mass"], ["tracks.mgoxide", "weigh", "oxide"]] },
+    { "id": "materials", "practicals": [["cbse.separate", "mixtures", "split"], ["tracks.distil", "electro", "distil"], ["tracks.melting", "heat", "melt"]] },
+    { "id": "water", "practicals": [["tracks.solubility", "electro", "crystal"], ["cbse.tellapart", "mixtures", "tell"], ["tracks.plantdye", "metals", "#try-ph"], ["spain.titration", "titration"]] },
+    { "id": "power", "practicals": [["cbse.neutral", "heat", "neut"], ["topic.oxidation", "redox"], ["tracks.cell", "electro", "cell"], ["tracks.products", "electrodes", "gases"], ["tracks.faraday", "electro", "plate"]] },
+    { "id": "speed", "practicals": [["cbse.thiosulphate", "rates", "conc"], ["cbse.thiotemp", "rates", "temp"], ["tracks.catalyst", "catalyst", "powder"]] },
+    { "id": "balance", "practicals": [["cbse.cobaltshift", "equilibrium", "cobalt"], ["cbse.phsamples", "metals", "ph"]] },
+    { "id": "carbon", "practicals": [["cbse.groups", "organic", "groups"], ["tracks.biotests", "organic", "food"], ["tracks.enzyme", "rates", "starch"], ["tracks.soap", "organic", "soap"]] },
+    { "id": "society", "practicals": [["tracks.watertreat", "mixtures", "water"]] },
+    { "id": "daily", "practicals": [["tracks.fuelheat", "weigh", "fuel"]] },
+    { "id": "cells", "practicals": [["topic.cells", "microscope", "#slide-onion"], ["cbse.plasmolysis", "microscope", "plasmolysis"], ["cbse.mitosis", "microscope", "mitosis"], ["tracks.lightgas", "plants", "light"], ["cbse.respiration", "plants", "seed"], ["cbse.musclefibres", "slides", "muscle"], ["tracks.leafsection", "slides", "leaf"]] },
+    { "id": "heredity", "practicals": [["cbse.mendel", "traits", "peas"], ["cbse.pedigree", "traits", "family"]] },
+    { "id": "identity", "practicals": [["tracks.lowlife", "slides", "multiply"], ["tracks.breathing", "body", "breath"], ["tracks.reflex", "body", "knee"]] },
+    { "id": "ecology", "practicals": [["cbse.density", "quadrat", "density"], ["tracks.fieldtools", "environ", "air"]] },
+    { "id": "health", "practicals": [["tracks.pulse", "body", "pulse"], ["cbse.parasites", "slides", "germs"]] }
+  ]
+}

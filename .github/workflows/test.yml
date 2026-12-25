@@ -28,6 +28,7 @@ jobs:
       fail-fast: false   # one failure must not hide the results of the others
       matrix:
         include:
+          - { name: languages, run: node offlinelabs-site/test/languages.browser.js }
           - { name: reload, run: node shared/test/reload.browser.js }
           - { name: sheets, run: node shared/test/sheet.browser.js }
           # If the puzzles get slow again, cut them into more parts: 1/4, 2/4, 3/4, 4/4. Every part must be listed.
@@ -36,7 +37,7 @@ jobs:
           - { name: puzzles 3/3, run: node shared/test/discover.browser.js 3/3 }
           - { name: teacher tests, run: node shared/test/testmode.browser.js }
           - { name: finish, run: node shared/test/finish.browser.js }
-          - { name: lesson and reading, run: node offlinelabs-site/test/lesson.browser.js && node offlinelabs-site/test/reading.browser.js && node offlinelabs-site/test/languages.browser.js }
+          - { name: lesson and reading, run: node offlinelabs-site/test/lesson.browser.js && node offlinelabs-site/test/reading.browser.js }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

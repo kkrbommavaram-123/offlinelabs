@@ -229,6 +229,7 @@ test('formulas and units stay on one line', () => {
   assert.strictEqual(line(tie('It is ½ × m × v². Lift it 5 cm, to 1 m/s.')), 'It is ½_×_m_×_v². Lift it 5_cm, to 1_m/s.');
   assert.strictEqual(line(tie('6 CO₂ + 6 H₂O → C₆H₁₂O₆ + 6 O₂. The oxygen')), '6_CO₂_+_6_H₂O →_C₆H₁₂O₆_+_6_O₂. The oxygen');
   assert.strictEqual(line(tie('from + to −, 50 minutes, 5 A, 20 °C')), 'from + to −, 50 minutes, 5_A, 20_°C');
+  assert.strictEqual(line(tie('from 3 mT, 60 W, 34 kΩ and 4.9 eV to 25 lux')), 'from 3_mT, 60_W, 34_kΩ and 4.9_eV to 25_lux');
   assert.strictEqual(line(tie('« Et la pression ? »')), '«_Et la pression_?_»');
   assert.strictEqual(line(tie('Sugar and vitamin C')), 'Sugar and vitamin_C');
   assert.strictEqual(line(tie('A field 0.45 mm wide has π × 0.225² = 0.159 mm². It is 3.7² ÷ 81.')), 'A field 0.45_mm wide has π_×_0.225²_=_0.159_mm². It is 3.7²_÷_81.');

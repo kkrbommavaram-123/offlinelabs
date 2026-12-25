@@ -8,7 +8,7 @@ const list = JSON.parse(fs.readFileSync(path.join(dir, 'pages.json'), 'utf8'));
 
 // A number stays on one line with its unit, and so does a short formula, e.g. "T = 2π√(L ÷ g)": in Arabic, a formula that is
 // broken over two lines cannot be read. One with more than 24 characters may be broken in front of "=" or "→".
-const NB = '\u00a0', UNIT = '(?:°C|k?Pa|k?g(?:/(?:c?m³|mol))?|m?L|k?J(?:/mol)?|k?Hz|V|A|Ω|N|[ckmnµ]?m[²³]?|HCl|klx|m²/s|m/s²?|s|m?mol(?:/L)?|(?:[A-Z][a-z]?[₀-₉]*)*[₀-₉][A-Za-z₀-₉]*[²³]?[⁺⁻]?|[A-Z][a-z]?[²³]?⁺)';
+const NB = '\u00a0', UNIT = '(?:°C|[kMG]?Pa|k?g(?:/(?:c?m³|mol))?|m?L|k?J(?:/mol)?|k?Hz|[mk]?V|[mµn]?A|[kM]?Ω|[kM]?N|[mµ]?T|[mkM]?W|eV|dB|cd|K|[ckmnµ]?m[²³]?|HCl|klx|lux|m²/s|m/s²?|s|m?mol(?:/L)?|(?:[A-Z][a-z]?[₀-₉]*)*[₀-₉][A-Za-z₀-₉]*[²³]?[⁺⁻]?|[A-Z][a-z]?[²³]?⁺)';
 const UNITS = new RegExp(`([\\d⁰-⁹]) (?=${UNIT}(?![\\p{L}\\d]))`, 'gu'), SIGN = /^[÷×=+−→]$/, END = /[.,;:?،؟।]+$/;
 const PIECE = new RegExp(`^(?:\\d+/[a-z]|e\\^\\S+|pH|[(√]*(?:−?[\\d.]*\\d(?:%|[⁰¹²³⁴-⁹⁻]+)?|½|\\d*π|ΔH|[\\d½π√(]*\\[?(?:[A-Za-zλρη][²³]?){1,2}|[A-Z][a-z]?\\(OH\\)[₀-₉]|\\d*(?:[A-Z][a-z]?[₀-₉²³⁺⁻]*)+|e⁻)[)\\]]*)(?:${NB}${UNIT})?$`);
 function tie(text) {

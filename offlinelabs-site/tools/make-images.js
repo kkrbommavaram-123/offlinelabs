@@ -270,6 +270,16 @@ const icon = (r, s) => fs.readFileSync(path.join(__dirname, 'icon.svg'), 'utf8')
     await f.waitForTimeout(300);
     await f.locator('.bench-wrapper').screenshot({ path: path.join(src, 'img', 'fluids.jpg'), type: 'jpeg', quality: 78 });
   }
+  // Photoelectric effect: an ultraviolet lamp on a zinc plate, and the leaf on its way down
+  {
+    const q = await b.newPage({ viewport: { width: 1290, height: 1000 }, deviceScaleFactor: 1.5 });
+    await q.goto(pathToFileURL(path.join(root, 'photo-lab', 'dist', 'photo-lab.html')).href + '#try-leaf');
+    await q.addStyleTag({ content: '.topbar,.toast{visibility:hidden}' });
+    await q.locator('#live .bob-btn').nth(4).click();
+    await q.click('#btnGo');
+    await q.waitForFunction(() => window.photo.state.set.q < 0.75);
+    await q.locator('.bench-wrapper').screenshot({ path: path.join(src, 'img', 'photo.jpg'), type: 'jpeg', quality: 78 });
+  }
   // Density: a measuring cylinder with 65 mL of cooking oil on the balance
   {
     const q = await b.newPage({ viewport: { width: 1290, height: 1000 }, deviceScaleFactor: 1.5 });
@@ -289,6 +299,16 @@ const icon = (r, s) => fs.readFileSync(path.join(__dirname, 'icon.svg'), 'utf8')
     await q.click('#btnGo');
     await q.waitForFunction(() => stretch.state.set.phase === 'done');
     await q.locator('.bench-wrapper').screenshot({ path: path.join(src, 'img', 'stretch.jpg'), type: 'jpeg', quality: 78 });
+  }
+  // Liquid pressure: water runs through a pipe with a narrow part
+  {
+    const q = await b.newPage({ viewport: { width: 1290, height: 1000 }, deviceScaleFactor: 1.5 });
+    await q.goto(pathToFileURL(path.join(root, 'pressure-lab', 'dist', 'pressure-lab.html')).href + '#try-pipe');
+    await q.evaluate(() => { pressure.state.set.to = 90; pressure.state.set.look = 2; });
+    await q.addStyleTag({ content: '.topbar,.toast{visibility:hidden}' });
+    await q.click('#btnGo');
+    await q.waitForFunction(() => pressure.state.set.t > 4);
+    await q.locator('.bench-wrapper').screenshot({ path: path.join(src, 'img', 'pressure.jpg'), type: 'jpeg', quality: 78 });
   }
   // Forces: a metre rule with 200 g on the left, level with 100 g twice as far from the pivot
   {

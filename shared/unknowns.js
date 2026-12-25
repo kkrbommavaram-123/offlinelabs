@@ -89,6 +89,12 @@ const LABS = {
     warm: { n: 66, set: [range('air', 'propAir', 'cm', 12, 15.5, 0.1), { at: 'ask', label: 'propTemp', unit: '°C', list: [12, 28, 42, 58, 72] }] },
     density: { n: 67, set: [{ at: 'metal', label: 'propMetal', list: ['lead', 'copper', 'brass', 'iron', 'aluminium'], text: 'b.' }] }
   } },
+  pressure: { dir: 'pressure-lab', practicals: {
+    depth: { n: 205, set: [range('rho', 'ans.rho', '', 800, 1250, 5)] },
+    utube: { n: 206, set: [range('rd', 'ans.rd', '', 0.78, 0.94, 0.01)] },
+    hare: { n: 207, set: [range('rd', 'ans.rd', '', 1.05, 1.3, 0.01)] },
+    pipe: { n: 208, set: [range('thin', 'lbl.pipe', '', 7, 9, 0.1)] }
+  } },
   plants: { dir: 'plants-lab', practicals: {
     light: { n: 47, set: [range('cap', 'ans.cap', 'mm³', 7, 13, 0.1)] },
     // damp air, still air, wind: the amount of water decides which
@@ -116,6 +122,11 @@ const LABS = {
     density: { n: 63, set: [range('d', 'ans.dens', '/m²', 6, 14, 0.5), { at: 'who', label: 'propWho', list: ['A', 'B', 'C', 'D'], text: 'who.' }] },
     frequency: { n: 64, set: [{ at: 'group', label: 'pattern.groups', list: ['A', 'B', 'C', 'D'], text: 'who.' }] },
     shade: { n: 65, set: [range('half', 'ans.half', 'klx', 36, 52, 1)] }
+  } },
+  photo: { dir: 'photo-lab', practicals: {   // the range of physics ends at 211, so these take numbers that were left free below 128
+    leaf: Object.assign({ n: 122 }, bottles('PQR', 'ans.plate', ['magnesium', 'zinc', 'copper', 'gold'], 'mat.')),
+    stop: { n: 123, set: [range('f0', 'ans.f0', '', 3.4, 4.7, 0.05)] },
+    bright: { n: 124, set: [range('D', 'ans.D', '', 22, 58, 1)] }
   } },
   density: { dir: 'density-lab', practicals: {   // the range of physics is full, so these take numbers that were left free below 128
     liquid: { n: 89, set: [range('rho', 'ans.rho', '', 0.79, 1.26, 0.01)] },

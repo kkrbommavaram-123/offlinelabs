@@ -162,6 +162,14 @@ const icon = (r, s) => fs.readFileSync(path.join(__dirname, 'icon.svg'), 'utf8')
     await x.addStyleTag({ content: '.topbar,.toast{visibility:hidden}' });
     await x.locator('#bench').screenshot({ path: path.join(src, 'img', 'gases.jpg'), type: 'jpeg', quality: 78 });
   }
+  // Plan an experiment: four beakers of hot water that are not alike
+  {
+    const x = await b.newPage({ viewport: { width: 1290, height: 1000 }, deviceScaleFactor: 1.5 });
+    await x.goto(pathToFileURL(path.join(root, 'plan-lab', 'dist', 'plan-lab.html')).href);
+    await x.click('#btnGo'); await x.waitForFunction(() => plan.state.free.n === 1);
+    await x.addStyleTag({ content: '.topbar,.toast{visibility:hidden}' });
+    await x.locator('#bench').screenshot({ path: path.join(src, 'img', 'plan.jpg'), type: 'jpeg', quality: 78 });
+  }
   // Chemical equilibrium: a mixture of pink and blue cobalt ions
   {
     const x = await b.newPage({ viewport: { width: 1290, height: 1000 }, deviceScaleFactor: 1.5 });
@@ -279,6 +287,16 @@ const icon = (r, s) => fs.readFileSync(path.join(__dirname, 'icon.svg'), 'utf8')
     await q.click('#btnGo');
     await q.waitForFunction(() => window.photo.state.set.q < 0.75);
     await q.locator('.bench-wrapper').screenshot({ path: path.join(src, 'img', 'photo.jpg'), type: 'jpeg', quality: 78 });
+  }
+  // Electronics: the full wave of a bridge rectifier on the oscilloscope, with a small capacitor
+  {
+    const q = await b.newPage({ viewport: { width: 1290, height: 1000 }, deviceScaleFactor: 1.5 });
+    await q.goto(pathToFileURL(path.join(root, 'electronics-lab', 'dist', 'electronics-lab.html')).href + '#try-rect');
+    await q.addStyleTag({ content: '.topbar,.toast{visibility:hidden}' });
+    await q.locator('#live .bobs').nth(0).locator('button').nth(2).click();
+    await q.locator('#live .bobs').nth(1).locator('button').nth(1).click();
+    await q.waitForTimeout(300);
+    await q.locator('.bench-wrapper').screenshot({ path: path.join(src, 'img', 'electronics.jpg'), type: 'jpeg', quality: 78 });
   }
   // Density: a measuring cylinder with 65 mL of cooking oil on the balance
   {
@@ -398,6 +416,15 @@ const icon = (r, s) => fs.readFileSync(path.join(__dirname, 'icon.svg'), 'utf8')
   await z.waitForTimeout(3000);
   await z.addStyleTag({ content: '.topbar,.toast,#live{visibility:hidden}.bench-wrapper{position:relative!important;border-radius:0!important}.bench-wrapper *{border-radius:0!important}' });
   await z.locator('.bench-wrapper').screenshot({ path: path.join(src, 'img', 'chance.jpg'), type: 'jpeg', quality: 78 });
+  // Pushes and pulls: paper clips hang under a magnet
+  {
+    const x = await b.newPage({ viewport: { width: 1290, height: 1000 }, deviceScaleFactor: 1.5, reducedMotion: 'reduce' });
+    await x.goto(pathToFileURL(path.join(root, 'push-lab', 'dist', 'push-lab.html')).href + '#try-cards');
+    await x.locator('#live .btn-primary').click();
+    await x.waitForTimeout(500);
+    await x.addStyleTag({ content: '.topbar,.toast,#live{visibility:hidden}.bench-wrapper{position:relative!important;border-radius:0!important}.bench-wrapper *{border-radius:0!important}' });
+    await x.locator('.bench-wrapper').screenshot({ path: path.join(src, 'img', 'push.jpg'), type: 'jpeg', quality: 78 });
+  }
   // Light, shadows and sound: a cat close to the torch and its big shadow
   {
     const x = await b.newPage({ viewport: { width: 1290, height: 1000 }, deviceScaleFactor: 1.5, reducedMotion: 'reduce' });

@@ -182,7 +182,7 @@
 
   // ---------- Practical Mode ----------
   function newExam(id, given) {
-    const h = given || P[id].make(Math.random);
+    const own = given || P[id].make(Math.random), h = P[id].settle ? P[id].settle(own) : own;
     state.exam = { id, run: Math.random(), h, step: 0, maxStep: 0, pred: null, checked: null, helped: false, passed: false, finished: false, rows: [], line: null, answers: {}, result: null };
     state.set = P[id].setup(h);
     [dom.in0, dom.in1, dom.inCheck, dom.inGuess, dom.selObs].forEach(e => { e.value = ''; });
@@ -313,6 +313,7 @@
   }
   function renderLineInfo() {
     const e = state.exam, [p, q] = { map: [1, 2], wire: [2, 1], pull: [2, 1], force: [3, 1], push: [2, 3], choke: [2, 1], charge: [0, 0] }[e.id], pair = w => ltr('(' + minus(w.x.toFixed(p)) + ',\u00a0' + w.y.toFixed(q) + ')');
+    dom.lineInfo.style.setProperty('--more', prac().lines ? 2 : 0);   // room for the longest text (shared/lab.css)
     dom.lineInfo.textContent = !e.line || prac().graph === 'none' ? '' : mapped() ? t('ringAt', { a: pair(e.line[0]) }) : e.line.map((w, n) => (prac().lines ? ltr(n ? 'AC' : 'DC') + ': ' : '') + t('linePoints', { a: pair({ x: 0, y: 0 }), b: pair(w) })).join(' ');
   }
   // The compass on the paper goes where the finger is; in the practical it turns round the last dot
@@ -394,7 +395,7 @@
   const withUnit = (x, a) => (a.list ? named(a, x) : tie(x.toFixed(a.digits) + (a.unit ? ' ' + a.unit : '')));
   function analyse() {
     const e = state.exam, p = prac(), N = [], charge = e.id === 'charge', line = charge ? null : E.drawn(e.id, e.line), best = charge ? null : E.best(e.id, e.rows, e.h), val = x => ltr({ wire: () => x.toFixed(0) + '°', pull: () => x.toFixed(1) + ' N', force: () => x.toFixed(2) + ' g', push: () => x.toFixed(2) + ' V', choke: () => x.toFixed(2) + ' A' }[e.id]());
-    const mark = E.mark(e.id, e.h, e.rows, e.line, e.result), rows = p.answers(e.h).map((a, i) => ({ a, got: e.result[a.id], err: mark.errors[i] }));
+    const mark = E.mark(e.id, e.h, e.rows, e.line, e.result, e.answers), rows = p.answers(e.h).map((a, i) => ({ a, got: e.result[a.id], err: mark.errors[i] }));
     mark.wrote.forEach(([i, n]) => { const o = e.rows[i]; N.push(e.id === 'map' ? t('fbOff', { r: i + 2 }) : charge ? t('fbSaw', { r: i + 1, a: t('saw.' + o.truth[0]), b: t('saw.' + o.r[0]) }) : t('fbWrote', { r: i + 1, a: val(o.truth[n]), b: String(o.r[n]) })); });
     mark.bare.forEach(b => N.push(t('fbBare', { b })));
     mark.off.forEach(n => N.push((p.lines ? ltr(n ? 'AC' : 'DC') + ': ' : '') + t(mapped() ? 'fbRingOff' : 'fbLineOff')));

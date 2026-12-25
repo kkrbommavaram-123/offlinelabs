@@ -29,6 +29,7 @@ test('a times sign before a word stands between the number and the word', () => 
 test('a number keeps its unit on the same line, and signs keep their spaces', () => {
   assert.strictEqual(I.isolate('قطرة (0.05 mL)', 'ar'), 'قطرة (\u20660.05\u00a0mL\u2069)');
   assert.strictEqual(I.isolate('100 × 24', 'ar'), '\u2066100 × 24\u2069');   // the labs cut their formulas at " × "
+  assert.strictEqual(show('الجهد Vₚ للمصدر'), 'الجهد [Vₚ] للمصدر');   // a letter below the line belongs to its symbol
   assert.strictEqual(I.isolate('5 mL', 'en'), '5 mL');
   assert.strictEqual(I.plain({ en: { x: '5 mL' }, ar: { x: 'نحو 5 mL' } }, 'ar', 'x'), 'نحو 5 mL');   // the browser tab gets ordinary spaces
 });
@@ -44,6 +45,13 @@ test('a formula with an Arabic word in it goes from right to left as a whole', (
   assert.strictEqual(show('الضوء 50% = x₁ + (50 − y₁) ÷ الميل'), 'الضوء [50%] = [x₁] + [(50 − y₁)] ÷ الميل');
   assert.strictEqual(show('الميل = (y₂ − y₁) ÷ (x₂ − x₁) لنقطتين'), 'الميل = [(y₂ − y₁) ÷ (x₂ − x₁)] لنقطتين');   // no word among the signs: one piece
   assert.strictEqual(show('لدينا v = f × λ. إذن'), 'لدينا [v = f × λ]. إذن');
+});
+
+test('two sentences, and two lines of a list, never become one piece', () => {
+  // As one piece, "1. OR" would stand as "OR .1" for a reader who goes from right to left: the rule of OR would seem to belong to AND
+  assert.strictEqual(show('AND: الخرج 1. OR: عكس NOR.'), '[AND]: الخرج [1]. [OR]: عكس [NOR].');
+  assert.strictEqual(show('عكس AND.|NOR: عكس OR'), 'عكس [AND].|[NOR]: عكس [OR]');
+  assert.strictEqual(show('الجهد 0.05 V. 1000 mA = 1 A.'), 'الجهد [0.05 V]. [1000 mA = 1 A].');
 });
 
 test('a bracket goes with its partner', () => {

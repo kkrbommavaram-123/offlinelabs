@@ -209,6 +209,13 @@ const DONE = {
       const own = p.own(e.h, e.rows); e.passed = true; e.result = Object.fromEntries(p.ask(e.h).map(([q, a, truth, d]) => [q, typeof a === 'string' ? [].concat(own[q])[0].toFixed(d) : truth]));
     } };
   },
+  plan: () => {   // a sound plan, and every reading of a careful student
+    const E = use('plan-lab/src/practicals.js'), K = use('plan-lab/src/kernel.js'), { PRACTICALS: P } = E;
+    return { list: Object.keys(P), last: 3, fill: e => {
+      const plan = K.sound(e.id), c = K.carry(e.id, e.h, plan); Object.assign(e, { plan, first: plan, n: 1, sel: c.runs[0].key, passed: true, rows: c.runs.map(r => E.row(e.id, e.h, plan, r.key, r.read.map(v => (typeof v === 'number' && !Number.isInteger(v) ? Number(v.toFixed(r.inst[0] === 'bubble' || r.inst[0] === 'dough' ? 0 : 3)) : v)))) });
+      e.result = Object.fromEntries(P[e.id].ask.map(([q, a, d]) => [q, typeof a === 'string' ? E.number(e.id, e.h, plan, e.rows).toFixed(d) : a[0]]));
+    } };
+  },
   catalyst: () => {   // every reading of a careful student, who stops each clock in time
     const E = use('catalyst-lab/src/practicals.js'), K = use('catalyst-lab/src/kernel.js'), { PRACTICALS: P } = E;
     return { list: Object.keys(P), last: 3, fill: e => {
@@ -338,6 +345,16 @@ const DONE = {
       e.line = p.rings ? (p.rings === 1 ? [on(0.7)] : [on(0.35), on(0.8)]) : null; e.result = answers(p.answers(h)); e.passed = e.finished = true;
     } };
   },
+  electronics: () => {
+    const E = use('electronics-lab/src/practicals.js'), { PRACTICALS: P } = E;
+    return { list: Object.keys(P), real: true, fill: e => {   // every value of the list, read as a student reads it from the meters and from the squares of the screen
+      const p = P[e.id], h = e.h, s = p.setup(h);
+      e.rows = p.list.map(x => { E.choose(e.id, s, x, h); E.finish(s); if (e.id === 'rect') { s.vdiv = [1, 2, 5].find(v => E.shows(s)[0] <= 4 * v); s.tdiv = 2; } const o = E.row(e.id, s, x); o.r = o.truth.map((v, i) => Number(v.toFixed(p.digits[i]))); return o; });
+      const b = E.best(e.id, e.rows, h), a = E.axes(e.id, e.rows, h), end = b && Math.min(a.x, (a.y - b.c) / b.m);   // x stands on the upright scale where the line is steep
+      e.line = !b ? null : E.steep(e.id) ? [0.1, 0.9].map(q => { const y = a.y0 + (a.y - a.y0) * q; return { x: b.c + b.m * y, y }; }) : (p.line === 'zero' ? [0.8] : [0.1, 0.8]).map(q => ({ x: end * q, y: b.c + b.m * end * q }));
+      e.result = answers(E.answers(e.id, h)); e.passed = e.finished = true;
+    } };
+  },
   motion: () => {
     const E = use('motion-lab/src/practicals.js'), { PRACTICALS: P } = E;
     return { list: Object.keys(P), real: true, fill: e => {   // the watch is stopped at the right moment, and the readings are rounded as a student reads them
@@ -425,15 +442,22 @@ const DONE = {
     return p.list.map(m => ({ m, r: [Number(K.begins('nitrate', m * 10).toFixed(1))] }));
   })
 };
+// Where the rings of the best line through the rows of e lie: one ring for a level, a top, a corner or a jump, and two for a line or a curve.
+// All of them lie inside the graph, however steep the line is.
+function rings(E, e) {
+  const p = E.PRACTICALS[e.id], b = E.bestLine(e.id, e.rows.map(o => p.point(o, e.h)), e.h), a = p.range(e.rows, e.h), on = x => ({ x, y: b.c + b.m * x });
+  const shape = { flat: () => [{ x: a.x / 3, y: b.c }], top: () => [{ x: b.x, y: a.y * 0.8 }], corner: () => [{ x: b.x, y: b.y }], step: () => [{ x: b.x, y: b.y }], curve: () => [{ x: b.x1, y: b.y1 }, { x: b.x2, y: b.y2 }], start: () => [{ x: 0, y: 0 }, on(Math.min(a.x * 0.6, a.y * 0.8 / b.m))], axis: () => [{ x: b.x, y: 0 }, on(a.x * 0.6)] }[p.line || 'start'];
+  if (shape) return shape();
+  const edge = [a.y0, a.y].map(y => (y - b.c) / b.m).sort((p, q) => p - q), from = Math.max(a.x0, edge[0]), to = Math.min(a.x, edge[1]);   // where the line comes into the graph and leaves it
+  return [on(from + (to - from) * 0.2), on(from + (to - from) * 0.8)];
+}
 function graphLab(id, rowsOf) {
   const E = use(id + '-lab/src/practicals.js'), K = use(id + '-lab/src/kernel.js'), { PRACTICALS: P } = E;
   return { list: Object.keys(P), real: true, fill: e => {   // real: the readings are the true ones, so the line has to give the answer
     e.rows = rowsOf(e, P, E, K).map(o => Object.assign({ truth: id === 'fluids' && o.r.length < 2 ? o.r[0] : o.r }, o));
-    const pts = e.rows.map(o => P[e.id].point(o, e.h)), b = E.bestLine(e.id, pts, e.h), a = P[e.id].range(e.rows, e.h), on = x => ({ x, y: b.c + b.m * x });
-    // One ring for a level, a top, a corner or a jump, and two for a line or a curve
-    e.line = { flat: () => [{ x: a.x / 3, y: b.c }], top: () => [{ x: b.x, y: a.y * 0.8 }], corner: () => [{ x: b.x, y: b.y }], step: () => [{ x: b.x, y: b.y }], curve: () => [{ x: b.x1, y: b.y1 }, { x: b.x2, y: b.y2 }], start: () => [{ x: 0, y: 0 }, on(a.x * 0.6)], axis: () => [{ x: b.x, y: 0 }, on(a.x * 0.6)] }[P[e.id].line] || [on(a.x0 + (a.x - a.x0) * 0.2), on(a.x0 + (a.x - a.x0) * 0.8)];
-    e.line = typeof e.line === 'function' ? e.line() : e.line;
+    e.line = rings(E, e);
     e.result = answers(P[e.id].answers(e.h)); e.passed = e.finished = true;
   } };
 }
 module.exports = DONE;
+module.exports.rings = rings;

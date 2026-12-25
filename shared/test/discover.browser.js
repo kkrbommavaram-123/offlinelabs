@@ -115,6 +115,15 @@ const SOLVE = {
     plant: async p => { await p.click('[data-cat=gas]'); await p.click('[data-test=warmNaOH]'); return seen(p, /^smell of ammonia/im); },
     blue: async p => { await refused(p, () => p.click('[data-test=flame]'), 'the flame test'); await p.click('[data-test=heat]'); }
   },
+  electronics: {
+    off: async p => { const press = n => p.locator('#live .bob-btn').nth(n).click(); await refused(p, async () => {}, 'both switches off'); await refused(p, () => press(0), 'one switch'); await press(1); },
+    both: async (p, tested) => {   // 0: lit by one switch alone, 1: only by both, and the exclusive one goes out again: the answer is the box that needs both
+      const press = n => p.locator('#live .bob-btn').nth(n).click(), lit = () => p.evaluate(() => electronics.K.logic(electronics.state.set)); await press(0); assert.ok(!await tested(), 'one switch is not a test'); const one = await lit(); await press(1); const two = await lit(); return two - one;
+    },
+    flat: async p => { const press = (row, n) => p.locator('#live .bobs').nth(row).locator('button').nth(n).click(); await refused(p, async () => {}, 'no diode'); await refused(p, () => press(0, 1), 'half of the wave'); await refused(p, () => press(0, 2), 'no capacitor'); await refused(p, () => press(1, 1), 'a small capacitor'); await press(1, 2); },
+    ten: async p => { await refused(p, async () => {}, 'too small a current'); await refused(p, () => range(p, 0, 100), 'too large a current'); await range(p, 0, await p.evaluate(() => { const s = electronics.state.set; return [...Array(101).keys()].find(ib => electronics.K.collector({ ...s, ib }) >= 9.9); })); },
+    slow: async p => { const press = (row, n) => p.locator('#live .bobs').nth(row).locator('button').nth(n).click(); await refused(p, async () => {}, 'the first parts'); await refused(p, () => press(1, 2), 'the small capacitor'); await press(2, 2); }
+  },
   photo: {
     fall: async p => { const shine = async () => { await p.click('#btnGo'); await p.waitForFunction(() => photo.state.set.phase === 'done', null, { timeout: 15000 }); }, lamp = n => p.locator('#live .bob-btn').nth(n).click(); await refused(p, async () => {}, 'a lamp that is off'); await refused(p, shine, 'white light'); await refused(p, async () => { await lamp(1); await shine(); }, 'a weak ultraviolet lamp'); await lamp(4); await shine(); },
     two: async p => { const shine = async () => { await p.click('#btnGo'); await p.waitForFunction(() => photo.state.set.phase === 'done', null, { timeout: 15000 }); }, press = n => p.locator('#live .bob-btn').nth(n).click(); await refused(p, shine, 'both faults'); await refused(p, async () => { await press(5); await shine(); }, 'the glass'); await press(7); await shine(); },
@@ -354,6 +363,12 @@ const SOLVE = {
     dew: async p => { for (const i of [0, 1, 3, 4]) { await p.click(`.row-dryer .chip >> nth=${i}`); await refused(p, () => caught(p), 'tube ' + i); } await p.click('.row-dryer .chip >> nth=2'); await caught(p); },
     double: async p => { await refused(p, () => caught(p), '10 mL'); await p.click('.row-powder .chip >> nth=1'); await refused(p, () => caught(p), 'more powder'); await p.click('.row-ml .chip >> nth=3'); await caught(p); }
   },
+  plan: {
+    fair: async p => { await refused(p, async () => {}, 'nothing changed'); await refused(p, () => carried(p), 'different volumes'); await p.click('.row-keep .chip:has-text("volume")'); await refused(p, async () => {}, 'not done yet'); await carried(p); },
+    salty: async p => { await carried(p); return -await p.evaluate(() => { const r = plan.K.carry('dough', plan.state.free.h, plan.state.free.plan).runs[0].read; return r[1] - r[0]; }); },
+    blue: async p => { await refused(p, async () => {}, 'a white powder'); await p.click('.plan-list .chip:has-text("all the water")'); await refused(p, () => carried(p), 'no crystals yet'); await p.click('.row-steps .chip:has-text("at the edge")'); await carried(p); },
+    dark: async p => { await refused(p, async () => {}, 'dark'); await p.click('.row-circuit .chip:has-text("all in one loop")'); await refused(p, () => carried(p), 'all in one loop'); await p.click('.row-circuit .chip:has-text("Ammeter in one loop")'); await carried(p); }
+  },
   catalyst: {
     quick: async p => {
       const clock = async s => { await p.click('#btnGo'); await p.waitForTimeout(s * 1000); await p.click('#btnGo'); };
@@ -397,6 +412,7 @@ async function tipped(p) { await p.click('#btnGo'); await p.waitForFunction(() =
 async function shaken(p) { await p.click('#btnGo'); await p.waitForFunction(() => !hardwater.state.free.busy, null, { timeout: 9000 }); await p.waitForTimeout(300); }
 async function flowed(p) { await p.click('#btnGo'); await p.waitForFunction(() => !electrodes.state.free.busy, null, { timeout: 9000 }); await p.waitForTimeout(300); }
 async function caught(p) { await p.click('#btnGo'); await p.waitForFunction(() => !gases.state.free.busy, null, { timeout: 9000 }); await p.waitForTimeout(300); }
+async function carried(p) { await p.click('#btnGo'); await p.waitForFunction(() => !plan.state.free.busy, null, { timeout: 9000 }); await p.waitForTimeout(300); }
 async function electrodesSeen(p) { return (await p.innerText('#seen')).includes('bleached') ? 1 : 0; }
 async function mixed(p) { await p.click('#btnGo'); await p.waitForFunction(() => !catalyst.state.free.busy, null, { timeout: 9000 }); await p.waitForTimeout(400); }
 async function react(p) { await p.click('#btnGo'); await p.waitForFunction(() => metals.state.free.phase === 'done', null, { timeout: 9000 }); }

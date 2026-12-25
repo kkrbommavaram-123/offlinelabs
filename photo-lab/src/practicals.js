@@ -41,7 +41,7 @@
     // seen: what the meter shows with the lamp at the hidden distance D
     bright: {
       kind: 'lamp', list: AT, need: 4, right: 1, cfg: 'meter', tol: [[3, 6]], read: [0.02], digits: [2], names: ['I'], unit: ['nA'], rings: 1,
-      make: rnd => ({ D: between(rnd, 22, 58, 0), k: between(rnd, 0.8, 1.6, 2), dark: between(rnd, 0.4, 1.7, 1) }),
+      make: rnd => ({ D: between(rnd, 22, 58, 0), k: between(rnd, 0.8, 1.6, 2), dark: between(rnd, 1, 1.9, 1) }),
       setup: h => bench({ kind: 'lamp', mat: 'secret', d: AT[0], k: h.k, dark: h.dark }),
       point: (o, h) => ({ x: 1e4 / (o.x * o.x), y: o.r[0] - h.dark }), range: (rows, pts) => ({ x0: 0, x: 30, y: tall(pts.map(q => q.y), [20, 25, 30, 40, 50]), sx: 5, xl: '1/d² (1/m²)', yl: 'I − I₀ (nA)' }),
       answers: h => [{ id: 'D', value: h.D, unit: 'cm', digits: 1, from: L => 100 / Math.sqrt((seen(h) - h.dark) / L.m) }], guess: () => 3, said: 'nA'
@@ -96,11 +96,19 @@
     const errors = list.map(q => (result[q.id] / q.value - 1) * 100), from = [drawn(id, rings), best(id, rows, h)].filter(L => L.m > 0);
     // With the dark current left in, D comes out too small by v. The answer may be rounded to a whole cm, but then the right one must not round to the same number.
     if (id === 'bright' && from.some(L => { const D = result.D, v = 100 / Math.sqrt(seen(h) / L.m), right = p.answers(h)[0].from(L), full = Number.isInteger(D), room = full ? 0.51 : 0; return Math.abs(D - v) <= Math.max(room, 0.006 * v) && right - D > Math.max(room, 0.015 * right); })) dark = true;
+    // The same mistake on both sides: D from one row of the table, with the raw current there and the raw current of the hidden lamp. Such an answer lies between d and the right D, and follows from no line
+    else if (id === 'bright' && raw(h, rows, from.map(list[0].from), result.D)) dark = true;
     else list.forEach(q => { if (!from.some(L => { const v = q.from(L); return v > 0 && (Math.abs(result[q.id] - v) <= 0.03 * v || short(result[q.id], v)); })) math.push(q.id); });
     // An answer rounded to two digits counts as the number that it was rounded from: 3.5 for 3.45 is not wrong
     const exact = list.map((q, i) => { const v = from.map(L => q.from(L)).find(x => x > 0 && short(result[q.id], x)); return v ? Math.min(Math.abs(errors[i]), Math.abs(v / q.value - 1) * 100) : Math.abs(errors[i]); });
     const within = n => exact.every((e, i) => e <= p.tol[i][n]), off = away(id, rows, h, rings), clean = !wrote.length && !over.length && !math.length && !dark && !off;
     return { errors, wrote, over, math, dark, off, wrong, level: !within(1) ? 'poor' : !within(0) || !clean ? 'fair' : 'good' };
+  }
+
+  // Was D worked out from the raw currents, D = d x root(I at d / I at D)? right: the answers that the lines give
+  function raw(h, rows, right, D) {
+    const room = Number.isInteger(D) ? 0.51 : 0.06, near = (v, wide) => Math.abs(D - v) <= wide;
+    return !right.some(v => near(v, Math.max(room, 0.015 * v))) && rows.some(o => near(o.x * Math.sqrt(o.r[0] / seen(h)), room));
   }
 
   // Can the next step be opened? Null when it can, otherwise the key of what is missing. For the electroscope the tests must leave one metal for each plate.

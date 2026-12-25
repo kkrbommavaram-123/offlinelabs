@@ -21,14 +21,14 @@
      put(s, v, h): what changes on the bench with the field, when it is more than the field itself. An answer with a list is chosen, not measured. */
   const PRACTICALS = {
     plane: {
-      field: 'x', list: [2, 4, 6, 8, 10], need: 5, right: 1, cfg: 'angle', graph: 'zero', tol: [6, 12], read: 1.1,
+      field: 'x', list: [2, 4, 6, 8, 10], need: 5, right: 1, cfg: 'angle', graph: 'zero', tol: [6, 12], read: 1.6,
       make: rnd => ({ d: between(rnd, 3.5, 7.5, 1), g: between(rnd, 37, 43, 0) }), setup: h => bench({ kind: 'plane', d: h.d, x: 2 }),
       point: o => ({ x: Math.tan(o.r[1] * K.RAD), y: o.x }), range: rows => ({ x0: 0, x: tall(rows.map(o => 1.05 * Math.tan(o.r[1] * K.RAD)), [1.6, 2, 2.5, 3.2]), y0: 0, y: 12, xl: 'tan r', yl: 'x (cm)' }),
       answers: h => [{ id: 'behind', value: h.d, unit: 'cm', digits: 1, from: L => L.m }], guess: () => 4, unit: 'm'
     },
     half: {
-      field: 'i', list: [10, 15, 20, 25, 30, 35, 45], need: 5, right: 1, cfg: 'angle', graph: 'zero', tol: [4, 8], read: 1.1,
-      make: rnd => ({ n: between(rnd, 1.45, 1.62, 2), zero: between(rnd, 1, 4, 0) }), setup: h => bench({ kind: 'half', n: h.n, zero: h.zero, i: 10 }),
+      field: 'i', list: [10, 15, 20, 25, 30, 35, 45], need: 5, right: 1, cfg: 'angle', graph: 'zero', tol: [4, 8], read: 1.6,
+      make: rnd => ({ n: between(rnd, 1.45, 1.62, 2), zero: between(rnd, 3, 6, 0) }), setup: h => bench({ kind: 'half', n: h.n, zero: h.zero, i: 10 }),
       point: (o, h) => ({ x: Math.sin(o.x * K.RAD), y: Math.sin((o.r[0] - h.zero) * K.RAD) }), range: () => ({ x0: 0, x: 0.7, y0: 0, y: 1, xl: 'sin i', yl: 'sin r' }),
       answers: h => [{ id: 'n', value: h.n, unit: '', digits: 2, from: L => L.m }, { id: 'crit', value: K.critical(h.n), unit: '°', digits: 1, from: L => (L.m > 1 ? K.critical(L.m) : NaN), own: r => (r.n > 1 ? K.critical(r.n) : NaN) }], guess: () => 0.6, unit: ''
     },
@@ -40,7 +40,7 @@
     },
     convex: {
       field: 'u', list: [24, 26, 28, 30, 33], need: 5, right: 0, cfg: 'rule', graph: 'level', tol: [5, 10], read: 0.11,
-      make: rnd => ({ f: between(rnd, 10, 16, 1), gap: between(rnd, 0.3, 0.9, 1) }), setup: h => bench({ kind: 'convex', R: 2 * h.f, gap: h.gap, u: 24, at: { mirror: 60, pin: 70 } }),
+      make: rnd => ({ f: between(rnd, 10, 16, 1), gap: between(rnd, 1.4, 2.2, 1) }), setup: h => bench({ kind: 'convex', R: 2 * h.f, gap: h.gap, u: 24, at: { mirror: 60, pin: 70 } }),
       point: (o, h, i) => ({ x: i + 1, y: o.r[1] - o.r[0] - h.gap }), range: rows => ({ x0: 0, x: Math.max(6, rows.length + 1), y0: 10, y: 40, xl: '#', yl: 'R (cm)' }),
       answers: h => [{ id: 'fm', value: h.f, unit: 'cm', digits: 1, from: L => L.y / 2 }], guess: () => 15, unit: 'cm'
     },
@@ -52,7 +52,7 @@
     },
     liquid: {
       field: 'R', list: [10, 12, 15, 18, 22], need: 5, right: 0, cfg: 'rule', graph: 'zero', tol: [2, 4], read: 0.11,
-      make: rnd => ({ n: between(rnd, 1.33, 1.48, 2), half: between(rnd, 0.3, 0.9, 1) }), setup: h => bench({ kind: 'liquid', n: h.n, half: h.half, R: 10, at: { dry: 25, wet: 25 } }),
+      make: rnd => ({ n: between(rnd, 1.33, 1.48, 2), half: between(rnd, 0.7, 1.2, 1) }), setup: h => bench({ kind: 'liquid', n: h.n, half: h.half, R: 10, at: { dry: 25, wet: 25 } }),
       point: (o, h) => ({ x: 1 / o.x, y: 1 / (o.r[0] - h.half) - 1 / (o.r[1] - h.half) }), range: () => ({ x0: 0, x: 0.12, y0: 0, y: 0.06, xl: '1/R (cm⁻¹)', yl: '1/f₁ − 1/F (cm⁻¹)' }),
       answers: h => [{ id: 'n', value: h.n, unit: '', digits: 2, from: L => 1 + L.m }], guess: () => 20, unit: 'cm'
     },
@@ -69,7 +69,7 @@
       answers: h => [{ id: 'fx', value: h.f, unit: 'cm', digits: 1, from: L => 100 / L.y }, { id: 'pick', value: h.pick, list: LENSES }], guess: () => 10, unit: 'cm'
     },
     slit: {
-      field: 'a', list: [0.08, 0.1, 0.15, 0.2, 0.3], need: 5, right: 2, cfg: 'tape', graph: 'zero', tol: [6, 12], read: 1.05,
+      field: 'a', list: [0.08, 0.1, 0.15, 0.2, 0.3], need: 5, right: 2, cfg: 'tape', graph: 'zero', tol: [6, 12], read: 1.6,
       make: rnd => ({ nm: between(rnd, 510, 670, 0), D: between(rnd, 1.8, 2.5, 2), mid: between(rnd, 45, 55, 0) }), setup: h => bench({ kind: 'slit', nm: h.nm, D: h.D, mid: h.mid, a: 0.08 }),
       point: o => ({ x: 1 / o.x, y: o.r[1] - o.r[0] }), range: () => ({ x0: 0, x: 14, y0: 0, y: 50, xl: '1/a (mm⁻¹)', yl: 'w (mm)' }),
       answers: h => [{ id: 'nm', value: h.nm, unit: 'nm', digits: 0, from: (L, g) => L.m / (2 * g.D) * 1000 }], guess: () => 20, unit: 'mm'
@@ -107,18 +107,22 @@
 
   // Is x the value v, rounded to two figures?
   const short = (x, v) => { const u = 10 ** (Math.floor(Math.log10(v)) - 1); return Math.abs(x / u - Math.round(x / u)) < 1e-6 && Math.abs(x - v) <= 0.55 * u; };
+  // How many figures were typed? 1.30 has three. The zeros at the end of 1100 do not count: it may be a rounded 1127
+  const figures = text => { const s = String(text).split(/e/i)[0], d = s.replace(/\D/g, '').replace(/^0+/, ''); return (/[.,]/.test(s) ? d : d.replace(/0+$/, '')).length; };
   /* The mark. result: the answers by id. wrote: the readings that are not what the scale showed, as [row, column]. blurred: the readings of an
      image that was not sharp. math: the answers that follow neither from the student's drawing nor from the best one. wrong: the answers that were
      chosen wrongly. off: the student's line lies away from the readings. A right answer is "good" only when all these lists are empty and the line is laid.
      coarse: the answers that only the rounding to two figures took out of "good". */
-  function mark(id, h, rows, ring, result) {
+  function mark(id, h, rows, ring, result, typed = {}) {
+    const brief = (a, v) => short(result[a.id], v) && !(parseFloat(typed[a.id]) === result[a.id] && figures(typed[a.id]) > 2);   // 1.30 is not rounded to two figures, 1.3 is
+    const exact = (a, v) => Number(Number(v).toPrecision(3)) === result[a.id];   // 330 for 330.3 is right to three figures
     const p = PRACTICALS[id], list = p.answers(h), wrong = list.filter(a => a.list && Number(result[a.id]) !== a.value).map(a => a.id), num = list.filter(a => !a.list), errors = list.map(a => (a.list ? null : (result[a.id] / a.value - 1) * 100)), worst = Math.max(...errors.map(e => (e == null ? 0 : Number.isFinite(e) ? Math.abs(e) : Infinity)));
     const cells = rows.flatMap((o, i) => o.r.map((v, n) => [i, n])), wrote = cells.filter(([i, n]) => Math.abs(rows[i].r[n] - rows[i].truth[n]) > p.read), wide = K.FOCUS[id] ? K.FOCUS[id][3] + 1e-9 : 0, blurred = wide ? cells.filter(([i, n]) => Math.abs(rows[i].blur[n]) > wide) : [];
     // A line that passes by a misread or blurred point, close to all the others, is laid well
     const bad = new Set([...wrote, ...blurred].map(q => q[0])), sound = rows.filter((o, i) => !bad.has(i)), off = away(id, rows, h, ring) && (sound.length < LEAST || away(id, sound, h, ring));
-    const from = [drawn(id, ring), best(id, rows, h)], close = (a, v) => v > 0 && (Math.abs(result[a.id] - v) <= 0.03 * (id === 'liquid' ? v - 1 : v) + 0.5 * 10 ** -a.digits || short(result[a.id], v));
+    const from = [drawn(id, ring), best(id, rows, h)], close = (a, v) => v > 0 && (Math.abs(result[a.id] - v) <= 0.03 * (id === 'liquid' ? v - 1 : v) + 0.5 * 10 ** -a.digits || brief(a, v));
     const math = num.filter(a => !from.some(L => close(a, a.from(L, h))) && !(a.own && close(a, a.own(result, h)))).map(a => a.id);
-    const coarse = num.filter(a => Math.abs(result[a.id] / a.value - 1) * 100 > p.tol[0] && from.some(L => { const v = a.from(L, h); return v > 0 && short(result[a.id], v) && Math.abs(v / a.value - 1) * 100 <= p.tol[0]; })).map(a => a.id);
+    const coarse = num.filter(a => Math.abs(result[a.id] / a.value - 1) * 100 > p.tol[0] && !from.some(L => exact(a, a.from(L, h))) && from.some(L => { const v = a.from(L, h); return v > 0 && brief(a, v) && Math.abs(v / a.value - 1) * 100 <= p.tol[0]; })).map(a => a.id);
     return { errors, wrote, blurred, math, coarse, wrong, off, level: wrong.length || worst > p.tol[1] ? 'poor' : worst > p.tol[0] || wrote.length || blurred.length || math.length || off ? 'fair' : 'good' };
   }
 

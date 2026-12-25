@@ -1,6 +1,6 @@
 // Test mode: what a teacher can set in each practical. Used only in Node, by the builds of the labs and of the teacher's page.
 // Rules, because codes that teachers have already written down must keep working:
-//  - `n` is part of every code. Never change or reuse one; a new practical takes the next free number (at most 255) from the range of its subject: see CLAUDE.md.
+//  - `n` is part of every code. Never change or reuse one; 1 to 255 are all used. A new practical takes the next free number from the range of its subject: see CLAUDE.md.
 //  - Never change `from`, `to`, `step` or `list` of a practical that is live. Give it a new `n` instead.
 // name: key of the practical's name, when it is not p.<id>
 // set: the values the teacher chooses. An empty list means that the code alone decides the hidden values.
@@ -11,12 +11,15 @@
 // differ: true when no two of the values may be the same. All of them then have the same list.
 // A value that others hang on (the metal decides the salt, say): the lab's own settle(h) brings those into line.
 const range = (at, label, unit, from, to, step) => ({ at, label, unit, from, to, step });
+const steps = (from, to, step) => Array.from({ length: Math.round((to - from) / step) + 1 }, (_, i) => Number((from + i * step).toFixed(6)));   // for a range with a gap in it
 const SALTS = () => require('../salt-lab/src/practicals.js').PRACTICALS;
 const salt = id => [{ at: 'salt', label: 'appTitle', list: SALTS()[id].salts }];
 // Test tubes: what is in tube A, B, C ... The practical makes the salt from it (settle in testtube-lab/src/practicals.js).
 const tubes = (letters, label, list, text) => ({ differ: true, set: [...letters].map(u => ({ at: u + '.of', label, unit: u, list, text })) });
 // Metals, solids and bottles with a letter on them: the letter itself is the hidden value.
 const bottles = (letters, label, list, text) => ({ differ: true, set: [...letters].map(u => ({ at: u, label, unit: u, list, text })) });
+// The closed chips and circuits of the electronics lab. A circuit is named by the single gate that does the same work, as the student names it
+const chipsOf = list => ({ differ: true, set: ['P', 'Q', 'R'].map(u => ({ at: u, label: 'propGate', unit: u, list, say: (w, v) => (require('../electronics-lab/src/kernel.js').NET[v] || { same: v }).same.toUpperCase() })) });
 // The two dyes or metal ions on lane X
 const pairsOf = kind => require('../mixtures-lab/src/kernel.js').pairs(kind).map(p => p.join('+'));
 const saltWords = (w, s, code) => { const [c, a] = s.split('-'), name = w.salt.replace('{c}', w['i.' + c]).replace('{a}', w['i.' + a]); return code === 'fr' ? name.replace(/ de (?=[aeiou])/i, ' d’') : name; };
@@ -90,9 +93,9 @@ const LABS = {
     density: { n: 67, set: [{ at: 'metal', label: 'propMetal', list: ['lead', 'copper', 'brass', 'iron', 'aluminium'], text: 'b.' }] }
   } },
   pressure: { dir: 'pressure-lab', practicals: {
-    depth: { n: 205, set: [range('rho', 'ans.rho', '', 800, 1250, 5)] },
-    utube: { n: 206, set: [range('rd', 'ans.rd', '', 0.78, 0.94, 0.01)] },
-    hare: { n: 207, set: [range('rd', 'ans.rd', '', 1.05, 1.3, 0.01)] },
+    depth: { n: 205, set: [{ at: 'rho', label: 'ans.rho', unit: '', list: steps(800, 1250, 5).filter(v => Math.abs(v - 1000) >= 40) }] },
+    utube: { n: 206, set: [range('rd', 'ans.rd', '', 0.78, 0.9, 0.01)] },
+    hare: { n: 207, set: [range('rd', 'ans.rd', '', 1.15, 1.3, 0.01)] },
     pipe: { n: 208, set: [range('thin', 'lbl.pipe', '', 7, 9, 0.1)] }
   } },
   plants: { dir: 'plants-lab', practicals: {
@@ -129,8 +132,8 @@ const LABS = {
     bright: { n: 124, set: [range('D', 'ans.D', '', 22, 58, 1)] }
   } },
   density: { dir: 'density-lab', practicals: {   // the range of physics is full, so these take numbers that were left free below 128
-    liquid: { n: 89, set: [range('rho', 'ans.rho', '', 0.79, 1.26, 0.01)] },
-    solid: { n: 113, set: [range('rho', 'ans.dens', '', 0.5, 2.9, 0.05)] },
+    liquid: { n: 89, set: [{ at: 'rho', label: 'ans.rho', unit: '', list: steps(0.79, 1.26, 0.01).filter(v => Math.abs(v - 1) >= 0.0799) }] },
+    solid: { n: 113, set: [{ at: 'rho', label: 'ans.dens', unit: '', list: steps(0.5, 2.9, 0.05).filter(v => Math.abs(v - 1) >= 0.0799) }] },
     bars: { n: 121, set: [range('k', 'ans.k', '', 0.5, 0.8, 0.01)] }
   } },
   waves: { dir: 'waves-lab', practicals: {
@@ -140,7 +143,7 @@ const LABS = {
     mains: { n: 192, set: [range('hz', 'ans.hz', '', 47, 53, 0.1)] },
     loops: { n: 193, set: [range('mu', 'ans.mu', '', 1, 2.4, 0.01)] },
     ripple: { n: 194, set: [range('mag', 'lbl.ripple', '', 13, 20, 0.1)] },
-    bounce: { n: 195, set: [range('zero', 'lbl.bounce', '', 84, 96, 1)] },
+    bounce: { n: 195, set: [{ at: 'zero', label: 'lbl.bounce', unit: '', list: [82, 83, 84, 85, 86, 94, 95, 96, 97, 98] }] },
     shallow: { n: 196, set: [range('h2', 'propShallow', 'mm', 1.5, 3.5, 0.1)] },
     gap: { n: 197, set: [range('f', 'do.ripple', 'Hz', 13, 17, 1)] },
     echo: { n: 198, set: [range('ten', 'lbl.echo', '', 600, 800, 1)] }
@@ -161,8 +164,8 @@ const LABS = {
   } },
   motion: { dir: 'motion-lab', practicals: {
     ramp: { n: 179, set: [range('slope', 'propSlope', '°', 1.4, 2.6, 0.02)] },
-    ticker: { n: 180, set: [range('a', 'ans.a', '', 0.5, 1.2, 0.02)] },
-    trolley: { n: 181, set: [range('M', 'ans.M', '', 0.6, 1.1, 0.01)] },
+    ticker: { n: 180, set: [range('a', 'ans.a', '', 0.6, 0.9, 0.02)] },
+    trolley: { n: 181, set: [range('M', 'ans.M', '', 1.1, 1.5, 0.01)] },
     shot: { n: 182, set: [range('v', 'ans.v', '', 3.2, 4.6, 0.02)] },
     double: { n: 183, set: [range('keep', 'ans.keep', '', 78, 92, 1)] },
     drop: { n: 184, set: [range('d', 'lbl.drop', '', 1.8, 3, 0.02)] },
@@ -183,10 +186,10 @@ const LABS = {
     slit: { n: 178, set: [range('nm', 'ans.nm', '', 510, 670, 1)] }
   } },
   callipers: { dir: 'callipers-lab', practicals: {
-    rod: { n: 199, set: [range('D', 'ans.D', '', 1.8, 3.2, 0.01)] },
+    rod: { n: 199, set: [range('D', 'ans.D', '', 2.2, 3.4, 0.01)] },
     beaker: { n: 200, set: [range('D', 'ans.Di', '', 4.5, 6.5, 0.01)] },
     wire: { n: 201, set: [range('d', 'ans.d', '', 0.4, 1.2, 0.01)] },
-    lamina: { n: 202, set: [range('t', 'ans.t', '', 0.8, 2.5, 0.01)] },
+    lamina: { n: 202, set: [range('t', 'ans.t', '', 1.2, 2.5, 0.01)] },
     lens: { n: 203, set: [range('R', 'ans.R', '', 15, 30, 0.1)] },
     oil: { n: 204, set: [range('t', 'ans.nm', '', 1.7, 2.3, 0.1)] }
   } },
@@ -207,16 +210,16 @@ const LABS = {
     pull: { n: 116, set: [range('W', 'lbl.pull', '', 3, 6, 0.1)] },
     force: { n: 117, set: [range('B', 'ans.B', '', 60, 140, 1)] },
     push: { n: 118, set: [range('N', 'ans.N', '', 250, 600, 10)] },
-    choke: { n: 119, set: [range('R', 'ans.R', '', 8, 14, 0.1), range('mH', 'ans.mH', '', 50, 90, 1)] },
+    choke: { n: 119, set: [range('R', 'ans.R', '', 9, 14, 0.1), range('mH', 'ans.mH', '', 50, 80, 1)] },
     charge: { n: 120, set: ['P', 'Q', 'R', 'S'].map(at => ({ at, label: 'colBall', unit: at, list: ['pos', 'neg', 'none'], text: 'ch.' })) }
   } },
   transfer: { dir: 'transfer-lab', practicals: {
-    elec: { n: 77, set: [range('c', 'ans.c', '', 1.9, 4.2, 0.05), range('I', 'propAmps', 'A', 2, 3, 0.05)] },
+    elec: { n: 77, set: [range('c', 'ans.c', '', 1.9, 3.9, 0.05), range('I', 'propAmps', 'A', 2, 3, 0.05)] },
     joule: { n: 78, set: [range('R', 'ans.R', '', 2, 5.5, 0.1)] },
     ice: { n: 79, set: [] }, steam: { n: 96, set: [] },
     dew: { n: 97, set: [range('dew', 'ans.dew', '', 10, 20, 0.5)] },
-    rods: { n: 98, set: [range('kX', 'ans.k', '', 130, 330, 5)] },
-    face: { n: 99, set: [range('part', 'ans.part', '', 25, 85, 1)] }
+    rods: { n: 98, set: [{ at: 'kX', label: 'ans.k', unit: '', list: steps(130, 330, 5).filter(k => k <= 200 || k >= 260) }] },
+    face: { n: 99, set: [range('part', 'ans.part', '', 25, 60, 1)] }
   } },
   metals: { dir: 'metals-lab', practicals: {
     order: Object.assign({ n: 80 }, bottles('ABCD', 'ansMetal', ['Mg', 'Al', 'Zn', 'Fe', 'Cu', 'Ag'], 'm.')),
@@ -347,6 +350,17 @@ const LABS = {
     ester: { n: 161, set: [range('k', 'ask.ester.k', '', 2.4, 5, 0.1)] },
     reverse: { n: 162, set: [] }
   } },
+  electronics: { dir: 'electronics-lab', practicals: {   // the first numbers above 255: physics takes 256 to 340
+    zener: { n: 256, set: [range('vz', 'ans.vz', 'V', 5.6, 8.6, 0.1)] },
+    input: { n: 257, set: [{ at: 'pin', label: 'lbl.input', list: [1, 2, 3] }] },
+    output: { n: 258, set: [range('beta', 'ans.beta', '', 100, 190, 5), range('va', 'V (Early)', 'V', 40, 80, 5)] },
+    gain: { n: 259, set: [range('beta', 'ans.beta', '', 80, 220, 2)] },
+    rect: { n: 260, set: [range('f', 'ans.f', 'Hz', 64, 95, 1), range('top', 'Vₚ', 'V', 5, 7.8, 0.2)] },
+    gates: Object.assign({ n: 261 }, chipsOf(['and', 'or', 'nand', 'nor', 'xor'])),
+    morgan: Object.assign({ n: 262 }, chipsOf(['nn', 'no', 'na', 'nr'])),
+    charge: { n: 263, set: [range('C', 'ans.C', 'µF', 180, 400, 10), { at: 'R', label: 'lbl.charge', unit: 'kΩ', list: [68, 82, 100] }] },
+    accap: { n: 264, set: [range('f', 'ans.freq', 'Hz', 64, 95, 1), range('X', 'ans.X', 'µF', 1.6, 8.8, 0.1)] }
+  } },
   hardwater: { dir: 'hardwater-lab', practicals: {
     clean: Object.assign({ n: 163 }, bottles('PQR', 'f.water', ['least', 'medium', 'most'], 'a.')),
     ions: { n: 164, set: ['X', 'Y'].map(u => ({ at: u, label: 'f.salt', unit: u, list: ['hard', 'soft'], text: 'a.' })) },
@@ -362,6 +376,14 @@ const LABS = {
     jar: Object.assign({ n: 125 }, bottles('PQR', 'f.gas', require('../gases-lab/src/kernel.js').SHELF, 'gas.')),
     dry: Object.assign({ n: 126 }, bottles('ABC', 'f.dryer', ['lime', 'chloride', 'beads'], 'dryer.')),
     oxygen: { n: 127, set: [range('c', 'ask.oxygen.conc', 'mol/L', 0.3, 0.8, 0.02)] }
+  } },
+  plan: { dir: 'plan-lab', practicals: {
+    cool: { n: 340, set: [range('room', 'set.room', '°C', 18, 30, 1)] },
+    lamp: { n: 339, set: [range('amps', 'set.amps', 'A', 0.3, 0.6, 0.01)] },
+    solub: { n: 341, set: [{ at: 'salt', label: 'set.salt', list: ['chloride', 'ammonium', 'nitrate'], text: 'salt.' }, { at: 't', label: 'set.t', unit: '°C', list: [40, 50, 60] }] },
+    make: { n: 342, set: [range('y', 'ask.make.yield', '%', 60, 88, 1)] },
+    wind: { n: 426, set: [range('base', 'set.base', 'mm', 40, 56, 1)] },
+    dough: { n: 427, set: [range('rise', 'set.rise', '%', 90, 130, 2)] }
   } }
 };
 // What one lab needs to open a code: the same list without the words for the teacher

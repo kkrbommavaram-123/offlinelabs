@@ -1,12 +1,12 @@
 # Putting offlinelabs.org live: GitHub + Cloudflare Pages + GoDaddy
 
-The plan: the code lives in a private GitHub repository called `offlinelabs`. Cloudflare watches the repository, builds the site and serves it. Every push to `main` updates the live site within a minute or two. GoDaddy stays the place where the domain is registered, but its DNS moves to Cloudflare.
+The plan: the code lives in a public GitHub repository called `offlinelabs`. Cloudflare watches the repository, builds the site and serves it. Every push to `main` updates the live site within a minute or two. GoDaddy stays the place where the domain is registered, but its DNS moves to Cloudflare.
 
 You do steps 2 to 5 yourself, because they need your own logins. Never send anyone your passwords; the sites ask you directly.
 
 ## 1. Repository (done)
 
-The private repository `kkrbommavaram-123/offlinelabs` holds `titration-lab/` and `circuit-lab/` (the labs) and `offlinelabs-site/` (the website). The build needs only Node.js, with no packages to install.
+The public repository `kkrbommavaram-123/offlinelabs` holds `titration-lab/` and `circuit-lab/` (the labs) and `offlinelabs-site/` (the website). The build needs only Node.js, with no packages to install.
 
 ## 2. Cloudflare account and domain
 
@@ -48,6 +48,10 @@ Cloudflare's newer dashboard creates a **Worker** (not a classic Pages project) 
 ## Updating the site later
 
 Change the files in the repository and push to `main`. Cloudflare rebuilds the site automatically. Phones that already saved the site pick up the new version the next time they are online.
+
+## If the site no longer updates
+
+A commit on `main` that Cloudflare builds has the check "Workers Builds: offlinelabs" on GitHub. If new commits lack it, open the `offlinelabs` Worker → **Settings** → **Builds**. When "Git repository" shows only **Connect**, the link is lost: connect `kkrbommavaram-123/offlinelabs` again with the values of step 4 and the production branch `main`. Then push a commit to `main`, because connecting alone starts no build.
 
 ## Check after it is live
 

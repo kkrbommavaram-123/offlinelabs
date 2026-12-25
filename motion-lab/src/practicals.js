@@ -44,15 +44,15 @@
     },
     ticker: {
       field: 'piece', list: [1, 2, 3, 4, 5, 6, 7, 8], need: 6, right: 0, cfg: 'dots', graph: 'free', tol: [6, 12], read: 0.11, digits: 1,
-      make: rnd => ({ a: between(rnd, 0.5, 1.2, 2), u: between(rnd, 0.15, 0.4, 2), gaps: 4 + Math.floor(rnd() * 3), hz: rnd() < 0.5 ? 50 : 100 }), setup: h => bench({ kind: 'ticker', a: h.a, u: h.u, ...tape(h) }),
+      make: rnd => ({ a: between(rnd, 0.6, 0.9, 2), u: between(rnd, 0.35, 0.5, 2), gaps: 5 + Math.floor(rnd() * 2), hz: rnd() < 0.5 ? 50 : 100 }), setup: h => bench({ kind: 'ticker', a: h.a, u: h.u, ...tape(h) }),
       point: (o, h) => ({ x: (o.x - 0.5) * time(h), y: o.r[0] / 100 / time(h) }), range: (rows, h) => ({ x0: 0, x: 1, y0: 0, y: tall(rows.map(o => 1.05 * o.r[0] / 100 / time(h)), [1, 1.5, 2]), xl: 't (s)', yl: 'v (m/s)' }),
       first: (rows, h) => { const by = rows.slice().sort((a, b) => a.x - b.x), out = [{ x: 0, y: 0 }]; by.every((o, i) => o.x === i + 1 && out.push({ x: o.x * time(h), y: out[i].y + o.r[0] / 100 })); return out; }, firstRange: () => ({ y: 1, yl: 's (m)' }),
       answers: h => [{ id: 'a', value: h.a, unit: 'm/s²', digits: 2, from: L => L.m }], guess: () => 0.5, unit: 'm/s'
     },
     trolley: {
       field: 'm', list: [20, 40, 60, 80, 100], need: 5, right: 0, cfg: 'rule', graph: 'free', tol: [4, 8], read: 0.11, digits: 1,
-      make: rnd => ({ M: between(rnd, 0.6, 1.1, 2), f: between(rnd, 0.04, 0.1, 2), D: between(rnd, 70, 95, 1) }), setup: h => bench({ kind: 'trolley', M: h.M, f: h.f, D: h.D, m: 20 }),
-      point: (o, h) => ({ x: (K.CARD * 10 / o.r[0]) ** 2 / (h.D / 50), y: o.x * 0.0098 }), range: rows => ({ x0: 0, x: tall(rows.map(o => 0.0103 * o.x / 0.6), [1, 1.2, 1.6, 1.8]), y0: 0, y: 1.2, xl: 'a (m/s²)', yl: 'F (N)' }),
+      make: rnd => ({ M: between(rnd, 1.1, 1.5, 2), f: between(rnd, 0.04, 0.1, 2), D: between(rnd, 70, 95, 1) }), setup: h => bench({ kind: 'trolley', M: h.M, f: h.f, D: h.D, m: 20 }),
+      point: (o, h) => ({ x: (K.CARD * 10 / o.r[0]) ** 2 / (h.D / 50), y: o.x * 0.0098 }), range: (rows, h) => ({ x0: 0, x: tall(rows.map(o => 1.05 * (K.CARD * 10 / o.r[0]) ** 2 / (h.D / 50)), [1, 1.2, 1.6, 1.8]), y0: 0, y: 1.2, xl: 'a (m/s²)', yl: 'F (N)' }),
       answers: h => [{ id: 'M', value: h.M, unit: 'kg', digits: 2, from: L => L.m }], guess: () => 1, unit: 'm/s²'
     },
     shot: {
@@ -75,7 +75,7 @@
     },
     spring: {
       field: 'load', list: [50, 100, 150, 200, 250], need: 5, right: 2, cfg: 'gram', graph: 'free', tol: [7, 14], read: 0.06, digits: 2,
-      make: rnd => ({ k: between(rnd, 14, 28, 1), hang: between(rnd, 40, 60, 0), own: between(rnd, 15, 40, 0) }), setup: h => bench({ kind: 'spring', k: h.k, hang: h.hang, own: h.own, load: 50 }),
+      make: rnd => ({ k: between(rnd, 14, 28, 1), hang: between(rnd, 40, 55, 0), own: between(rnd, 75, 95, 0) }), setup: h => bench({ kind: 'spring', k: h.k, hang: h.hang, own: h.own, load: 50 }),
       point: (o, h) => ({ x: (o.x + h.hang) / 1000, y: (o.r[0] / TURNS.spring) ** 2 }), range: () => ({ x0: 0, x: 0.35, y0: 0, y: 1, xl: 'm (kg)', yl: 'T² (s²)' }),
       answers: h => [{ id: 'k', value: h.k, unit: 'N/m', digits: 1, from: L => FOUR / L.m }], guess: () => 2, unit: 's'
     },
@@ -130,6 +130,8 @@
 
   // Is x the value v, rounded to two figures?
   const short = (x, v) => { const u = 10 ** (Math.floor(Math.log10(v)) - 1); return Math.abs(x / u - Math.round(x / u)) < 1e-6 && Math.abs(x - v) <= 0.55 * u; };
+  // How many figures were typed? 1.30 has three. The zeros at the end of 1100 do not count: it may be a rounded 1127
+  const figures = text => { const s = String(text).split(/e/i)[0], d = s.replace(/\D/g, '').replace(/^0+/, ''); return (/[.,]/.test(s) ? d : d.replace(/0+$/, '')).length; };
   /* The mark. result: the answers by id. wrote: the rows with a reading that is not what the lab showed. count: rows with a wrong number of swings, with that number.
      late: rows where the watch was started or stopped at the wrong moment. math: the answers that follow neither from the student's line, exact or as printed, nor from the best one.
      by: how many seconds the watch was stopped too late on average, or null. Only for the ramp, where the watch starts by itself, so that a slow hand is not balanced.
@@ -137,13 +139,15 @@
      off: the student's line does not lie close to the points. A right answer is "good" only when the first four lists are empty and the line was laid.
      coarse: the answers that only the rounding to two figures took out of "good". */
   const LATE = 0.35, SLOW = 0.1;
-  function mark(id, h, rows, rings, result) {
+  function mark(id, h, rows, rings, result, typed = {}) {
+    const brief = (a, v) => short(result[a.id], v) && !(parseFloat(typed[a.id]) === result[a.id] && figures(typed[a.id]) > 2);   // 1.30 is not rounded to two figures, 1.3 is
+    const exact = (a, v) => Number(Number(v).toPrecision(3)) === result[a.id];   // 330 for 330.3 is right to three figures
     const p = PRACTICALS[id], list = p.answers(h), errors = list.map(a => (result[a.id] / a.value - 1) * 100), worst = Math.max(...errors.map(e => (Number.isFinite(e) ? Math.abs(e) : Infinity)));
     const pick = f => rows.map((o, i) => (f(o) ? i : -1)).filter(i => i >= 0), wrote = pick(o => Math.abs(o.r[0] - o.truth[0]) > p.read), n = TURNS[id];
     const swings = o => o.truth[0] / o.due * n, miss = o => n && Math.abs(swings(o) - n) >= 0.6 && Math.abs(o.truth[0] - o.due) > 0.3, count = pick(miss).map(i => [i, Math.round(swings(rows[i]))]), late = pick(o => o.due && !miss(o) && Math.abs(o.truth[0] - o.due) > LATE);
     const steady = id !== 'ramp' ? [] : late.length * 2 < rows.length ? rows.filter((o, i) => !late.includes(i)) : rows, mean = steady.length < LEAST ? 0 : steady.reduce((a, o) => a + o.truth[0] - o.due, 0) / steady.length;
-    const from = [drawn(id, rings), drawn(id, printed(id, rings)), best(id, rows, h)], math = list.filter(a => !from.some(L => { const v = a.from(L, h); return v > 0 && (Math.abs(result[a.id] - v) <= 0.02 * v + 0.5 * 10 ** -a.digits || short(result[a.id], v)); })).map(a => a.id);
-    const off = away(id, rows, h, rings), coarse = list.filter(a => Math.abs(result[a.id] / a.value - 1) * 100 > p.tol[0] && from.some(L => { const v = a.from(L, h); return v > 0 && short(result[a.id], v) && Math.abs(v / a.value - 1) * 100 <= p.tol[0]; })).map(a => a.id);
+    const from = [drawn(id, rings), drawn(id, printed(id, rings)), best(id, rows, h)], math = list.filter(a => !from.some(L => { const v = a.from(L, h); return v > 0 && (Math.abs(result[a.id] - v) <= 0.02 * v + 0.5 * 10 ** -a.digits || brief(a, v)); })).map(a => a.id);
+    const off = away(id, rows, h, rings), coarse = list.filter(a => Math.abs(result[a.id] / a.value - 1) * 100 > p.tol[0] && !from.some(L => exact(a, a.from(L, h))) && from.some(L => { const v = a.from(L, h); return v > 0 && brief(a, v) && Math.abs(v / a.value - 1) * 100 <= p.tol[0]; })).map(a => a.id);
     return { errors, wrote, count, late, math, coarse, off, by: Math.abs(mean) > (worst > p.tol[0] ? SLOW / 2 : SLOW) ? mean : null, level: worst > p.tol[1] ? 'poor' : worst > p.tol[0] || wrote.length || count.length || late.length || math.length || off ? 'fair' : 'good' };
   }
 

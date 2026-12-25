@@ -387,7 +387,7 @@
   const withUnit = (x, a) => tie(x.toFixed(a.digits) + (a.unit === '%' ? '' : ' ') + a.unit);
   function analyse() {
     const e = state.exam, p = prac(), N = [], line = E.drawn(e.id, e.line), best = E.best(e.id, e.rows, e.h), unit = TABLE[e.id].short.match(/\((.*)\)/)[1], val = x => ltr(x.toFixed(p.digits) + ' ' + unit);
-    const mark = E.mark(e.id, e.h, e.rows, e.line, e.result), rows = p.answers(e.h).map((a, i) => ({ a, got: e.result[a.id], err: mark.errors[i] }));
+    const mark = E.mark(e.id, e.h, e.rows, e.line, e.result, e.answers), rows = p.answers(e.h).map((a, i) => ({ a, got: e.result[a.id], err: mark.errors[i] }));
     mark.wrote.forEach(i => N.push(t('fbWrote', { r: i + 1, a: val(e.rows[i].truth[0]), b: String(e.rows[i].r[0]) })));
     mark.count.forEach(([i, n]) => N.push(t('fbCount', { r: i + 1, a: n, n: E.TURNS[e.id] })));
     mark.late.forEach(i => N.push(t('fbLate', { r: i + 1, a: val(e.rows[i].truth[0]), b: val(e.rows[i].due) })));

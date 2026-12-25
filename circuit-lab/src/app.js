@@ -763,6 +763,7 @@
   function renderLineInfo() {
     const e = state.exam, L = e.lines[e.lineTab], a = axes();
     if (!L || !a) { dom.lineInfo.textContent = ''; return; }
+    dom.lineInfo.style.setProperty('--more', e.id === 'diode' ? 2 : 1);   // room for the longest text (shared/lab.css)
     const p = q => ltr('(' + sig(q.x) + ', ' + sig(q.y) + ')');
     dom.lineInfo.textContent = t('lineInfo', { a: p(L[0]), b: p(L[1]), axes: ltr(a.xl + ', ' + a.yl) });
     const m = E.drawn(L);
@@ -1078,4 +1079,5 @@
   new ResizeObserver(resize).observe(dom.bench);
   new ResizeObserver(() => { drawPlot(); drawGauge(); }).observe(dom.panelPlot);
   if (document.fonts && document.fonts.load) document.fonts.load('600 14px "OL Barlow"').then(resize, () => {});
+  window.circuits = { state, K, E, get result() { return result; } };   // for the browser checks
 })();

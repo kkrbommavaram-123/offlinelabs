@@ -39,7 +39,7 @@
 
   // ---------- the practicals ----------
   /* groups: what is measured. q: its symbol; n: how many readings; kind: the bench; zero: z has to be taken away; need: how many of them at least, if not two; near: how far a reading may be off before the lab speaks up
-     answers: from(m, a): the value that the means m of the readings give, or the typed answers a before it. tol: percent errors for "good" and "fair"; near: or this far off, in its own unit; slack: how far the arithmetic may be off, so that a rounded answer passes
+     answers: from(m, a): the value that the means m of the readings give, or the typed answers a before it. tol: percent errors for "good" and "fair"; near: or this far off, in its own unit; whole: an answer may also be rounded to whole steps of this
      traps(m, a, z): what typical mistakes give */
   const dual = { zero: true, near: 0.0101 };
   const length = (id, g, unit, value, near = [0.0151, 0.031], digits = 2) => ({ id, value, unit, digits, near, from: m => m[g], traps: (m, a, z) => (z ? [['trap.z', m[g] + z], ['trap.sign', m[g] + 2 * z]] : []) });
@@ -49,44 +49,44 @@
     rod: {
       cfg: 'vernier', unit: 'cm', right: 1, guess: () => 5 * Math.PI, said: 'cm³',
       groups: [{ q: 'D', n: 3, kind: 'vernier', ...dual }, { q: 'L', n: 3, kind: 'vernier', ...dual }],
-      make: rnd => ({ D: between(rnd, 1.8, 3.2, 2), L: between(rnd, 4, 8, 2), z: zeros(rnd), o: [around(rnd, 3), around(rnd, 3)] }),
+      make: rnd => ({ D: between(rnd, 2.2, 3.4, 2), L: between(rnd, 4, 8, 2), z: zeros(rnd), o: [around(rnd, 3), around(rnd, 3)] }),
       scene: (h, g, i) => ({ kind: 'vernier', item: g ? 'bar' : 'rod', wide: h.D, size: at(h, g ? 'L' : 'D', g, i) }),
-      answers: h => [length('D', 0, 'cm', h.D), length('L', 1, 'cm', h.L), { id: 'V', value: K.tube(h.D, h.L), unit: 'cm³', digits: 1, slack: 0.6, tol: [5, 8], from: (m, a) => K.tube(a ? a.D : m[0], a ? a.L : m[1]), traps: (m, a) => [['trap.radius', 4 * K.tube(a.D, a.L)]] }]
+      answers: h => [length('D', 0, 'cm', h.D), length('L', 1, 'cm', h.L), { id: 'V', value: K.tube(h.D, h.L), unit: 'cm³', digits: 1, whole: 1, tol: [5, 8], from: (m, a) => K.tube(a ? a.D : m[0], a ? a.L : m[1]), traps: (m, a) => [['trap.radius', 4 * K.tube(a.D, a.L)]] }]
     },
     beaker: {
       cfg: 'vernier', unit: 'cm', right: 1, guess: () => 40 * Math.PI, said: 'cm³',
       groups: [{ q: 'D', n: 3, kind: 'vernier', tools: ['out', 'in', 'rod'], tool: 'in', ...dual }, { q: 'h', n: 3, kind: 'vernier', tools: ['out', 'in', 'rod'], tool: 'rod', ...dual }],
-      make: rnd => ({ D: between(rnd, 4.5, 6.5, 2), H: between(rnd, 6, 9.5, 2), wall: between(rnd, 0.15, 0.3, 2), z: zeros(rnd), o: [around(rnd, 3), around(rnd, 3)] }),
+      make: rnd => ({ D: between(rnd, 4.5, 6.5, 2), H: between(rnd, 7, 9.5, 2), wall: between(rnd, 0.15, 0.3, 2), z: zeros(rnd), o: [around(rnd, 3), around(rnd, 3)] }),
       scene: (h, g, i, tool) => ({ kind: 'vernier', item: 'cup', cup: { D: h.D, H: h.H, wall: h.wall }, tool: tool || 'out', size: g && tool === 'rod' ? at(h, 'H', 1, i) : tidy(at(h, 'D', 0, i) + (tool === 'in' ? 0 : 2 * h.wall)) }),
       answers: h => [length('Di', 0, 'cm', h.D), length('H', 1, 'cm', h.H), { id: 'Vb', value: K.tube(h.D, h.H), unit: 'cm³', digits: 0, tol: [3, 6], from: (m, a) => K.tube(a ? a.Di : m[0], a ? a.H : m[1]), traps: (m, a) => [['trap.radius', 4 * K.tube(a.Di, a.H)]] }]
     },
     wire: {
       cfg: 'screw', unit: 'mm', pitch: 1, right: 1, guess: () => 2.45, said: 'mm',
       groups: [{ q: 'd', n: 6, kind: 'screw', ...dual }, { q: 't', n: 3, kind: 'screw', ...dual }],
-      make: rnd => ({ d: between(rnd, 0.4, 1.2, 2), t: between(rnd, 0.15, 0.6, 2), z: zeros(rnd), o: [around(rnd, 6), around(rnd, 3)] }),
+      make: rnd => ({ d: between(rnd, 0.4, 1.2, 2), t: between(rnd, 0.15, 0.35, 2), z: zeros(rnd), o: [around(rnd, 6), around(rnd, 3)] }),
       scene: (h, g, i) => ({ kind: 'screw', item: g ? 'sheet' : 'wire', pitch: 1, size: at(h, g ? 't' : 'd', g, i) }),
       answers: h => [length('d', 0, 'mm', h.d), length('s', 1, 'mm', h.t)]
     },
     lamina: {
       cfg: 'screw', unit: 'mm', pitch: 0.5, right: 2, guess: () => 2, said: 'cm³',
       groups: [{ q: 't', n: 5, kind: 'screw', ...dual }, { q: 'A', n: 1, kind: 'squares', near: 1.01 }],
-      make: rnd => ({ t: between(rnd, 0.8, 2.5, 2), shape: outline(rnd), z: zeros(rnd), o: [around(rnd, 5), [0]] }),
+      make: rnd => ({ t: between(rnd, 1.2, 2.5, 2), shape: outline(rnd), z: zeros(rnd), o: [around(rnd, 5), [0]] }),
       scene: (h, g, i) => (g ? { kind: 'squares', shape: h.shape, cell: 1 } : { kind: 'screw', item: 'plate', pitch: 0.5, size: at(h, 't', 0, i) }),
-      answers: h => [length('t', 0, 'mm', h.t), { id: 'Vs', value: K.area(h.shape) * h.t / 10, unit: 'cm³', digits: 2, slack: 0.06, tol: [6, 10], from: (m, a) => m[1] * (a ? a.t : m[0]) / 10, traps: (m, a) => [['trap.unit', m[1] * a.t], ['trap.unit', m[1] * a.t / 100], ['trap.unit', m[1] * a.t * 10]] }]
+      answers: h => [length('t', 0, 'mm', h.t), { id: 'Vs', value: K.area(h.shape) * h.t / 10, unit: 'cm³', digits: 2, whole: 0.1, tol: [6, 10], from: (m, a) => m[1] * (a ? a.t : m[0]) / 10, traps: (m, a) => [['trap.unit', m[1] * a.t], ['trap.unit', m[1] * a.t / 100], ['trap.unit', m[1] * a.t * 10]] }]
     },
     lens: {
       cfg: 'sphere', unit: 'mm', flat: true, right: 1, guess: () => 2.25, said: 'mm',
       groups: [{ q: 'h', n: 5, kind: 'sphere', ...dual }, { q: 'l', n: 3, kind: 'side', near: 0.11, d: 1, need: 3 }],
       make: rnd => ({ R: between(rnd, 15, 30, 1), l: between(rnd, 4.2, 5.4, 1), z: between(rnd, 3.5, 6.5, 2), o: [around(rnd, 5), around(rnd, 3)] }),
       scene: (h, g, i) => (g ? { kind: 'side', l: at(h, 'l', 1, i, 1), n: i } : { kind: 'sphere', item: 'lens', size: tidy(K.rise(h.R, h.l) + h.o[0][i] / 100) }),
-      answers: h => [length('h', 0, 'mm', K.rise(h.R, h.l), [0.0201, 0.041]), length('l', 1, 'cm', h.l, [0.061, 0.15], 1), { id: 'R', value: h.R, unit: 'cm', digits: 1, slack: 0.6, tol: [4, 8], from: (m, a) => K.radius(a ? a.h : m[0], a ? a.l : m[1]), traps: (m, a) => [['trap.unit', a.l ** 2 / 6 / a.h + a.h / 2], ['trap.unit', a.l ** 2 / 6 / a.h], ['trap.unit', K.radius(a.h, a.l) * 10], ['trap.six', a.l ** 2 / (a.h / 5) + a.h / 20], ['trap.six', a.l ** 2 / (a.h / 10) + a.h / 20], ['trap.six', a.l * a.l / 6 * a.h / 10 + a.h / 20]] }]
+      answers: h => [length('h', 0, 'mm', K.rise(h.R, h.l), [0.0201, 0.041]), length('l', 1, 'cm', h.l, [0.061, 0.15], 1), { id: 'R', value: h.R, unit: 'cm', digits: 1, whole: 1, tol: [4, 8], from: (m, a) => K.radius(a ? a.h : m[0], a ? a.l : m[1]), traps: (m, a) => [['trap.unit', a.l ** 2 / 6 / a.h + a.h / 2], ['trap.unit', a.l ** 2 / 6 / a.h], ['trap.unit', K.radius(a.h, a.l) * 10], ['trap.unit', a.l ** 2 / 6 / (a.h / 10) + a.h / 2], ['trap.six', a.l ** 2 / (a.h / 5) + a.h / 20], ['trap.six', a.l ** 2 / (a.h / 10) + a.h / 20], ['trap.six', a.l * a.l / 6 * a.h / 10 + a.h / 20]] }]
     },
     oil: {
       cfg: 'eye', unit: 'mm', flat: true, right: 2, guess: () => 2, said: 'nm',
       groups: [{ q: 'd', n: 2, kind: 'film', zero: true, near: 0.0101 }, { q: 'D', n: 3, kind: 'film', near: 0.11, d: 1 }],
       make: rnd => ({ d: between(rnd, 0.42, 0.56, 2), t: between(rnd, 1.7, 2.3, 1), z: between(rnd, 0.08, 0.2, 2), o: [around(rnd, 2), around(rnd, 3).map(v => 3 * v)] }),
       scene: (h, g, i) => ({ kind: 'film', show: g ? 'patch' : 'drop', turn: i, d: at(h, 'd', 0, g ? 0 : i), P: tidy(K.spread(h.d, h.t) + h.o[1][g ? i : 0] / 10, 1) }),
-      answers: h => [length('dd', 0, 'mm', h.d, [0.0101, 0.021]), length('P', 1, 'cm', K.spread(h.d, h.t), [0.25, 0.5], 1), { id: 'nm', value: h.t, unit: 'nm', digits: 2, slack: 0.06, tol: [8, 16], from: (m, a) => K.film(a ? a.dd : m[0], a ? a.P : m[1]), traps: (m, a) => { const v = K.film(a.dd, a.P); return [['trap.radius', 8 * v], ['trap.radius', v / 4], ['trap.radius', 2 * v], ...[100, 10, 0.1, 0.01, 1e-3, 1e-6].map(k => ['trap.unit', k * v])]; } }]
+      answers: h => [length('dd', 0, 'mm', h.d, [0.0101, 0.021]), length('P', 1, 'cm', K.spread(h.d, h.t), [0.25, 0.5], 1), { id: 'nm', value: h.t, unit: 'nm', digits: 2, whole: 0.1, tol: [8, 16], from: (m, a) => K.film(a ? a.dd : m[0], a ? a.P : m[1]), traps: (m, a) => { const v = K.film(a.dd, a.P); return [['trap.radius', 8 * v], ['trap.radius', v / 4], ['trap.radius', 2 * v], ...[100, 10, 0.1, 0.01, 1e-3, 1e-6].map(k => ['trap.unit', k * v])]; } }]
     }
   };
   // An outline that can be counted without doubt: no square is about half covered, and the count comes close to the true area
@@ -118,21 +118,25 @@
 
   // Is x the value v, rounded to two figures?
   const short = (x, v) => { const u = 10 ** (Math.floor(Math.log10(v)) - 1); return Math.abs(x / u - Math.round(x / u)) < 1e-6 && Math.abs(x - v) <= 0.55 * u; };
+  // How many figures were typed? 1.30 has three. The zeros at the end of 1100 do not count: it may be a rounded 1127
+  const figures = text => { const s = String(text).split(/e/i)[0], d = s.replace(/\D/g, '').replace(/^0+/, ''); return (/[.,]/.test(s) ? d : d.replace(/0+$/, '')).length; };
   /* The mark. wrote: rows with a reading that is not what the lab showed; half: rows where a line of 0.5 mm was missed; outer: rows with the wrong jaws
      math: the answers that do not follow from the student's readings (or typed answers), with the key of the mistake if it is a known one: [id, key or null, what the readings give]
      coarse: the answers that only the rounding to two figures took out of "good".
      An answer is as good as its error allows, and the whole is "good" only when the other lists are empty. */
-  const close = (x, v, a) => Math.abs(x - v) <= Math.max(a.near ? 0 : 0.015 * v, a.slack || 0.6 * 10 ** -a.digits) || (!a.near && short(x, v));
-  function mark(id, h, rows, result) {
+  function mark(id, h, rows, result, typed = {}) {
+    const brief = (a, v) => short(result[a.id], v) && !(parseFloat(typed[a.id]) === result[a.id] && figures(typed[a.id]) > 2);   // 1.30 is not rounded to two figures, 1.3 is
+    const exact = (a, v) => Number(Number(v).toPrecision(3)) === result[a.id];   // 330 for 330.3 is right to three figures
+    const close = (a, v) => { const x = result[a.id]; return Math.abs(x - v) <= Math.max(a.near ? 0 : 0.015 * v, 0.6 * 10 ** -a.digits) || (!!a.whole && Math.abs(x / a.whole - Math.round(x / a.whole)) < 1e-6 && Math.abs(x - v) <= 0.6 * a.whole) || (!a.near && brief(a, v)); };
     const p = PRACTICALS[id], list = p.answers(h), m = means(id, h, rows), pickRows = f => rows.map((o, i) => (f(o) ? i : -1)).filter(i => i >= 0), off = o => Math.abs(total(id, o) - total(id, o, o.truth));
     const half = pickRows(o => p.groups[o.g].kind === 'screw' && p.pitch === 0.5 && Math.abs(off(o) - 0.5) < 0.011), wrote = pickRows(o => off(o) > p.groups[o.g].near).filter(i => !half.includes(i)), outer = pickRows(o => { const G = p.groups[o.g]; return G.tools && o.tool !== G.tool; });
     const errors = list.map(a => (result[a.id] / a.value - 1) * 100), math = [];
     const levels = list.map((a, i) => { const e = a.near ? Math.abs(result[a.id] - a.value) : Math.abs(errors[i]), [good, fair] = a.near || a.tol; return e <= good ? 0 : e <= fair ? 1 : 2; });
     for (const a of list) {
-      const x = result[a.id], own = a.from(m), next = a.near ? own : a.from(m, result); if (close(x, own, a) || close(x, next, a)) continue;
-      const trap = a.traps(m, result, a.near && p.groups[list.indexOf(a)] && p.groups[list.indexOf(a)].zero ? h.z : 0).find(([, v]) => v > 0 && close(x, v, a)); math.push([a.id, trap ? trap[0] : null, next > 0 ? next : own]);
+      const own = a.from(m), next = a.near ? own : a.from(m, result); if (close(a, own) || close(a, next)) continue;
+      const trap = a.traps(m, result, a.near && p.groups[list.indexOf(a)] && p.groups[list.indexOf(a)].zero ? h.z : 0).find(([, v]) => v > 0 && close(a, v)); math.push([a.id, trap ? trap[0] : null, next > 0 ? next : own]);
     }
-    const coarse = list.filter((a, i) => levels[i] && !a.near && [a.from(m), a.from(m, result)].some(v => v > 0 && short(result[a.id], v) && Math.abs(v / a.value - 1) * 100 <= a.tol[0])).map(a => a.id);
+    const coarse = list.filter((a, i) => levels[i] && !a.near && ![a.from(m), a.from(m, result)].some(v => exact(a, v)) && [a.from(m), a.from(m, result)].some(v => v > 0 && brief(a, v) && Math.abs(v / a.value - 1) * 100 <= a.tol[0])).map(a => a.id);
     const worst = Math.max(...levels), slips = wrote.length + half.length + outer.length + math.length;
     return { errors, wrote, half, outer, math, coarse, level: worst === 2 ? 'poor' : worst || slips ? 'fair' : 'good' };
   }

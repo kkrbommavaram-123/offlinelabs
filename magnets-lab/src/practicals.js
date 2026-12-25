@@ -1,7 +1,7 @@
 /* The seven practicals: hidden values, set-ups, checks and answers. No page code and no text: messages are returned as keys of strings.json. */
 (function (root) {
   const K = root.MagnetKernel || require('./kernel.js');
-  const between = (rnd, a, b, d) => Number((a + rnd() * (b - a)).toFixed(d)), one = (rnd, list) => list[Math.floor(rnd() * list.length)];
+  const between = (rnd, a, b, d) => Number((a + rnd() * (b - a)).toFixed(d)), one = (rnd, list) => list[Math.floor(rnd() * list.length)], pick = (make, ok) => { for (;;) { const v = make(); if (ok(v)) return v; } };
   const AMPS = [1, 2, 3, 4, 5], PULLS = [0.5, 1, 1.5, 2, 2.5], SPEEDS = [0.1, 0.2, 0.3, 0.4, 0.5], VOLTS = [2, 4, 6, 8, 10], BALLS = ['P', 'Q', 'R', 'S'], SAYS = ['rises', 'falls', 'same'], CHARGES = ['pos', 'neg', 'none'], KNOWN = ['neg', 'pos'];
 
   /* What is on the bench. kind: paper, wire, coil, pull, force, push, choke or scope; the other names are explained in kernel.js.
@@ -35,6 +35,8 @@
     pull: {
       kind: 'pull', field: 'I', list: PULLS, need: 5, right: 2, cfg: 'newton', graph: 'zero', tol: [5, 10], read: 0.11,
       make: rnd => ({ k: between(rnd, 1, 1.5, 2), W: between(rnd, 3, 6, 1) }),
+      // The load must not be held at a current of the list, or a student who only looks at the nearest row would be right. k gives way, because a teacher may have set W.
+      settle(h) { const ks = Array.from({ length: 51 }, (_, i) => Number((1 + i / 100).toFixed(2))).filter(k => PULLS.every(I => Math.abs(Math.log(Math.sqrt(h.W / k) / I)) >= 0.068)); return { ...h, k: ks.reduce((a, k) => (Math.abs(k - h.k) < Math.abs(a - h.k) ? k : a), ks[0]) }; },
       setup: h => bench({ kind: 'pull', k: h.k, I: PULLS[0] }),
       point: o => ({ x: o.x * o.x, y: o.r[0] }), range: () => ({ x0: 0, x: 7, y0: 0, y: 12, xl: 'I² (A²)', yl: 'F (N)' }),
       answers: h => [{ id: 'hold', value: Math.sqrt(h.W / h.k), unit: 'A', digits: 2, from: (L, g) => Math.sqrt(g.W / L.m) }], guess: () => 18, unit: 'N'
@@ -55,7 +57,7 @@
     },
     choke: {
       kind: 'choke', field: 'V', list: VOLTS, need: 5, right: 1, cfg: 'hertz', graph: 'zero', lines: 2, tol: [7, 14], read: 0.011,
-      make: rnd => ({ R: between(rnd, 8, 14, 1), mH: between(rnd, 50, 90, 0), f: between(rnd, 45, 60, 0) }),
+      make: rnd => ({ R: between(rnd, 9, 14, 1), mH: between(rnd, 50, 80, 0), f: pick(() => between(rnd, 44, 60, 0), f => Math.abs(f - 50) >= 3) }),   // R so large that Z alone does not give L, and never the usual 50 Hz
       setup: h => bench({ kind: 'choke', R: h.R, mH: h.mH, f: h.f, V: VOLTS[0] }),
       truth: s => ['dc', 'ac'].map(supply => K.current({ ...s, supply })),
       point: o => o.r.map(I => ({ x: I, y: o.x })), range: () => ({ x0: 0, x: 1.4, y0: 0, y: 12, xl: 'I (A)', yl: 'V (V)' }),
@@ -106,21 +108,25 @@
 
   // Is x the value v, rounded to two figures?
   const short = (x, v) => { const u = 10 ** (Math.floor(Math.log10(v)) - 1); return Math.abs(x / u - Math.round(x / u)) < 1e-6 && Math.abs(x - v) <= 0.55 * u; };
+  // How many figures were typed? 1.30 has three. The zeros at the end of 1100 do not count: it may be a rounded 1127
+  const figures = text => { const s = String(text).split(/e/i)[0], d = s.replace(/\D/g, '').replace(/^0+/, ''); return (/[.,]/.test(s) ? d : d.replace(/0+$/, '')).length; };
   /* The mark. result: the answers by id. wrote: the readings that are not what the scale showed, as [row, column]. math: the answers that
      follow neither from the student's drawing nor from the best one. wrong: the answers that were chosen wrongly. bare: the balls that are named
      rightly, but that no row proves. off: the rings that do not lie close to the readings. A right answer is "good" only when all five
      lists are empty. coarse: the answers that only the rounding to two figures took out of "good". */
-  function mark(id, h, rows, rings, result) {
+  function mark(id, h, rows, rings, result, typed = {}) {
+    const brief = (a, v) => short(result[a.id], v) && !(parseFloat(typed[a.id]) === result[a.id] && figures(typed[a.id]) > 2);   // 1.30 is not rounded to two figures, 1.3 is
+    const exact = (a, v) => Number(Number(v).toPrecision(3)) === result[a.id];   // 330 for 330.3 is right to three figures
     const p = PRACTICALS[id], list = p.answers(h), wrong = list.filter(a => a.list && result[a.id] !== a.value).map(a => a.id), num = list.filter(a => !a.list), errors = list.map(a => (a.list ? null : (result[a.id] / a.value - 1) * 100)), worst = Math.max(0, ...errors.map(Math.abs));
     if (id === 'charge') {
       const wrote = rows.flatMap((o, i) => (o.r[0] === o.truth[0] ? [] : [[i, 0]])), bare = list.filter(a => a.value === result[a.id] && !proved(rows, a.id, a.value)).map(a => a.id);
       return { errors, wrote, math: [], coarse: [], wrong, bare, off: [], level: wrong.length ? 'poor' : wrote.length || bare.length ? 'fair' : 'good' };
     }
     const from = [drawn(id, rings), best(id, rows, h)], wrote = rows.flatMap((o, i) => o.r.map((v, n) => [i, n])).filter(([i, n]) => Math.abs(id === 'map' ? rows[i].r[n] : rows[i].r[n] - rows[i].truth[n]) > p.read);
-    const close = (a, v) => v > 0 && (Math.abs(result[a.id] - v) <= 0.03 * v + 0.5 * 10 ** -a.digits || short(result[a.id], v)), math = num.filter(a => !from.some(L => close(a, a.from(L, h))) && !(a.own && close(a, a.own(result, h)))).map(a => a.id);
+    const close = (a, v) => v > 0 && (Math.abs(result[a.id] - v) <= 0.03 * v + 0.5 * 10 ** -a.digits || brief(a, v)), math = num.filter(a => !from.some(L => close(a, a.from(L, h))) && !(a.own && close(a, a.own(result, h)))).map(a => a.id);
     // A line that rightly passes a misread point by is no mistake: the point is named, and the line may fit the other readings.
     const rest = p.point ? rows.filter((o, i) => !wrote.some(w => w[0] === i)) : [], still = rest.length ? away(id, h, rest, rings) : null, off = away(id, h, rows, rings).filter(i => !still || still.includes(i));
-    const coarse = num.filter(a => Math.abs(result[a.id] / a.value - 1) * 100 > p.tol[0] && from.some(L => { const v = a.from(L, h); return v > 0 && short(result[a.id], v) && Math.abs(v / a.value - 1) * 100 <= p.tol[0]; })).map(a => a.id);
+    const coarse = num.filter(a => Math.abs(result[a.id] / a.value - 1) * 100 > p.tol[0] && !from.some(L => exact(a, a.from(L, h))) && from.some(L => { const v = a.from(L, h); return v > 0 && brief(a, v) && Math.abs(v / a.value - 1) * 100 <= p.tol[0]; })).map(a => a.id);
     return { errors, wrote, math, coarse, wrong, bare: [], off, level: wrong.length || worst > p.tol[1] ? 'poor' : worst > p.tol[0] || wrote.length || math.length || off.length ? 'fair' : 'good' };
   }
   // Only a leaf that rises proves a charge. A leaf that falls for both charges of the electroscope proves that there is none.

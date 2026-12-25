@@ -31,8 +31,8 @@
   const PRACTICALS = {
     wire: {
       kind: 'wire', list: [0, 0.5, 1, 1.5, 2, 2.5, 3], need: 6, right: 1, cfg: 'screw', tol: [4, 8], read: [0.015], digits: [2], names: ['x'], unit: ['mm'], rings: 2,
-      make: rnd => ({ Y: between(rnd, 20, 42, 0) * 5, d: between(rnd, 0.45, 0.65, 2), x0: between(rnd, 1, 2.5, 2) }), setup: h => bench({ kind: 'wire', Y: h.Y, metal: 'secret', d: h.d, L: WIRE, x0: h.x0, to: 0 }),
-      point: o => ({ x: o.x, y: o.r[0] }), range: rows => ({ x: 3.5, ...tight(rows.map(o => o.r[0]), 1), xl: 'm (kg)', yl: 'x (mm)' }),
+      make: rnd => ({ Y: between(rnd, 20, 42, 0) * 5, d: between(rnd, 0.59, 0.69, 2), x0: between(rnd, 1, 2.5, 2) }), setup: h => bench({ kind: 'wire', Y: h.Y, metal: 'secret', d: h.d, L: WIRE, x0: h.x0, to: 0 }),
+      point: o => ({ x: o.x, y: o.r[0] }), range: rows => ({ x: 3.5, ...tight(rows.map(o => o.r[0]), 0.5), xl: 'm (kg)', yl: 'x (mm)' }),
       answers: h => [{ id: 'Y', value: h.Y, unit: 'GPa', digits: 0, from: L => up(L, m => K.G * WIRE / (K.face(h.d) * m)) }], guess: () => 1, said: 'mm'
     },
     end: {
@@ -42,9 +42,9 @@
       answers: h => [{ id: 'stone', value: h.stone, unit: 'g', digits: 0, from: L => up(L, m => sunk(h) / m) }], guess: () => 6, said: 'cm'
     },
     middle: {
-      kind: 'middle', list: [0, 100, 200, 300, 400, 500, 600], need: 6, right: 2, cfg: 'screw', tol: [4, 8], read: [0.11], digits: [1], names: ['y'], unit: ['cm'], rings: 2,
-      make: rnd => ({ Y: between(rnd, 9, 14, 1), d: between(rnd, 3.8, 4.4, 2), z: between(rnd, 2, 4, 1) }), setup: h => bench({ kind: 'middle', Y: h.Y, d: h.d, z: h.z, mat: 'secret', L: SPAN, to: 0 }),
-      point: o => ({ x: o.x * K.G / 1000, y: o.r[0] }), range: rows => ({ x: 7, ...tight(rows.map(o => o.r[0]), 1), xl: 'F (N)', yl: 'y (cm)' }),
+      kind: 'middle', list: [0, 100, 200, 300, 400, 600, 800], need: 6, right: 2, cfg: 'screw', tol: [4, 8], read: [0.11], digits: [1], names: ['y'], unit: ['cm'], rings: 2,
+      make: rnd => ({ Y: between(rnd, 9, 14, 1), d: between(rnd, 4.3, 4.7, 2), z: between(rnd, 2, 4, 1) }), setup: h => bench({ kind: 'middle', Y: h.Y, d: h.d, z: h.z, mat: 'secret', L: SPAN, to: 0 }),
+      point: o => ({ x: o.x * K.G / 1000, y: o.r[0] }), range: rows => ({ x: 9, ...tight(rows.map(o => o.r[0]), 0.5), xl: 'F (N)', yl: 'y (cm)' }),
       answers: h => [{ id: 'E', value: h.Y, unit: 'GPa', digits: 1, from: L => up(L, m => BAR / (h.d ** 3 * m)) }], guess: () => 7.5, said: 'cm'
     },
     span: {
@@ -87,20 +87,24 @@
   }
   // Is x the value v, rounded to two digits?
   const short = (x, v) => { const u = 10 ** (Math.floor(Math.log10(v)) - 1); return Math.abs(x / u - Math.round(x / u)) < 1e-9 && Math.abs(x - v) <= 0.55 * u; };
+  // How many figures were typed? 1.30 has three. The zeros at the end of 1100 do not count: it may be a rounded 1127
+  const figures = text => { const s = String(text).split(/e/i)[0], d = s.replace(/\D/g, '').replace(/^0+/, ''); return (/[.,]/.test(s) ? d : d.replace(/0+$/, '')).length; };
 
   /* The mark. swap: the rows in which two readings stand in each other's place. wrote: the other readings that are not what the lab showed, as [row, place].
      math: the answers that follow neither from the student's line nor from the best one. off: the student's line does not lie close to the points.
      round: the working is right, and only the rounding to two digits took the answer out of "good". A right answer is "good" only when the three lists are empty and the line lies close to the points. */
-  function mark(id, h, rows, rings, result) {
+  function mark(id, h, rows, rings, result, typed = {}) {
+    const brief = (a, v) => short(result[a.id], v) && !(parseFloat(typed[a.id]) === result[a.id] && figures(typed[a.id]) > 2);   // 1.30 is not rounded to two figures, 1.3 is
+    const exact = (a, v) => Number(Number(v).toPrecision(3)) === result[a.id];   // 330 for 330.3 is right to three figures
     const p = PRACTICALS[id], list = p.answers(h), errors = list.map(a => (result[a.id] / a.value - 1) * 100), worst = Math.max(...errors.map(e => (Number.isFinite(e) ? Math.abs(e) : Infinity)));
     const off = (o, i, j = i) => Math.abs(o.r[i] - o.truth[j]) > p.read[j], swap = [], wrote = [];
     rows.forEach((o, n) => {
       const bad = o.r.map((_, i) => i).filter(i => off(o, i)), pair = bad.length === 2 && !off(o, bad[0], bad[1]) && !off(o, bad[1], bad[0]);
       if (pair) swap.push([n, ...bad]); else bad.forEach(i => wrote.push([n, i]));
     });
-    const from = [drawn(id, rings), best(id, rows, h)], math = list.filter(a => !from.some(L => { const v = a.from(L, h); return v > 0 && (Math.abs(result[a.id] - v) <= 0.03 * v + 0.5 * 10 ** -a.digits || short(result[a.id], v)); })).map(a => a.id);
+    const from = [drawn(id, rings), best(id, rows, h)], math = list.filter(a => !from.some(L => { const v = a.from(L, h); return v > 0 && (Math.abs(result[a.id] - v) <= 0.03 * v + 0.5 * 10 ** -a.digits || brief(a, v)); })).map(a => a.id);
     const apart = away(id, rows, h, rings);
-    const round = worst > p.tol[0] && list.some(b => from.some(L => { const v = b.from(L, h); return v > 0 && short(result[b.id], v) && Math.abs(v / b.value - 1) * 100 <= p.tol[0]; }));
+    const round = worst > p.tol[0] && list.some(b => !from.some(L => exact(b, b.from(L, h))) && from.some(L => { const v = b.from(L, h); return v > 0 && brief(b, v) && Math.abs(v / b.value - 1) * 100 <= p.tol[0]; }));
     return { errors, swap, wrote, math, off: apart, round, level: worst > p.tol[1] ? 'poor' : worst > p.tol[0] || swap.length || wrote.length || math.length || apart ? 'fair' : 'good' };
   }
 

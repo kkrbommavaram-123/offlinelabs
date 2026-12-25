@@ -17,7 +17,7 @@ function work(id, h, slip = r => r, tool) {
 // The answers of a student who calculates with the own readings and rounds every value
 function answers(id, h, rows) { const m = E.means(id, h, rows), a = {}; for (const q of P[id].answers(h)) a[q.id] = Number(q.from(m, q.near ? undefined : a).toFixed(q.digits)); return a; }
 const ENDS = {   // the smallest and the largest hidden values
-  rod: [{ D: 1.8, L: 4 }, { D: 3.2, L: 8 }], beaker: [{ D: 4.5, H: 6, wall: 0.15 }, { D: 6.5, H: 9.5, wall: 0.3 }], wire: [{ d: 0.4, t: 0.15 }, { d: 1.2, t: 0.6 }], lamina: [{ t: 0.8 }, { t: 2.5 }],
+  rod: [{ D: 2.2, L: 4 }, { D: 3.4, L: 8 }], beaker: [{ D: 4.5, H: 7, wall: 0.15 }, { D: 6.5, H: 9.5, wall: 0.3 }], wire: [{ d: 0.4, t: 0.15 }, { d: 1.2, t: 0.35 }], lamina: [{ t: 1.2 }, { t: 2.5 }],
   lens: [{ R: 15, l: 5.4, z: 6.5 }, { R: 30, l: 4.2, z: 3.5 }], oil: [{ d: 0.42, t: 2.3, z: 0.08 }, { d: 0.56, t: 1.7, z: 0.2 }]
 };
 const cases = function* (id, many) { for (let n = 1; n <= many; n++) yield made(id, n); for (const over of ENDS[id]) for (const z of over.z ? [over.z] : [-0.05, 0.06]) yield { ...made(id, 9), ...over, z }; };
@@ -84,4 +84,16 @@ test('a calculated answer rounded to two figures is right, an answer 12% off is 
 });
 test('a rounded answer is still right: the cylinder to 1 cm³, R to 1 cm, the film to 0.1 nm, the sheet to 0.1 cm³', () => {
   for (const [id, q, d] of [['rod', 'V', 0], ['lens', 'R', 0], ['oil', 'nm', 1], ['lamina', 'Vs', 1]]) for (const h of cases(id, 100)) { const rows = work(id, h), a = answers(id, h, rows), m = E.mark(id, h, rows, { ...a, [q]: Number(a[q].toFixed(d)) }); assert.deepStrictEqual([m.level, m.math], ['good', []], id); }
+});
+test('a wrong formula is never good by luck, for any hidden values', () => {
+  const ways = {   // the radius not squared, D and the length in each other's place, the thickness left out or divided by
+    rod: ['V', a => Math.PI * a.D / 2 * a.L, a => Math.PI * a.L ** 2 / 4 * a.D], beaker: ['Vb', a => Math.PI * a.Di / 2 * a.H, a => Math.PI * a.H ** 2 / 4 * a.Di], lamina: ['Vs', (a, m) => m[1] / 10, (a, m) => m[1] / a.t / 10]
+  };
+  for (const id in ways) for (const h of cases(id, 300)) { const rows = work(id, h), a = answers(id, h, rows), m = E.means(id, h, rows), [q, ...list] = ways[id]; for (const f of list) assert.notStrictEqual(E.mark(id, h, rows, { ...a, [q]: Number(f(a, m).toPrecision(3)) }).level, 'good', `${id} ${JSON.stringify(h)}`); }
+  for (const h of cases('wire', 300)) { const rows = work('wire', h), a = answers('wire', h, rows); assert.strictEqual(E.mark('wire', h, rows, { d: a.s, s: a.d }).level, 'poor', JSON.stringify(h)); }
+});
+test('lens: h ÷ 2 left in mm is named, unless it changes R by less than the rounding', () => {
+  let seen = 0;
+  for (const h of cases('lens', 300)) { const rows = work('lens', h), a = answers('lens', h, rows), R = Number((a.l ** 2 / 6 / (a.h / 10) + a.h / 2).toFixed(1)), m = E.mark('lens', h, rows, { ...a, R }); if (R % 1 && 0.45 * a.h > 0.018 * h.R) { seen++; assert.deepStrictEqual(m.math.map(x => x.slice(0, 2)), [['R', 'trap.unit']], JSON.stringify(h)); assert.notStrictEqual(m.level, 'good'); } }
+  assert.ok(seen > 200, String(seen));
 });

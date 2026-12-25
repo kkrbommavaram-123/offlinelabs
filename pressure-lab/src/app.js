@@ -173,7 +173,7 @@
   // ---------- Practical Mode ----------
   const inputs = [dom.in0, dom.in1, dom.in2];
   function newExam(id, given) {
-    const h = given || P[id].make(Math.random);
+    const own = given || P[id].make(Math.random), h = P[id].settle ? P[id].settle(own) : own;
     state.exam = { id, run: Math.random(), h, step: 0, maxStep: 0, pred: null, checked: null, helped: false, passed: false, finished: false, at: null, rows: [], line: null, answers: {}, result: null };
     state.set = P[id].setup(h); paused = false;
     [...inputs, dom.inCheck, dom.inGuess].forEach(e => { e.value = ''; });
@@ -356,14 +356,14 @@
   const withUnit = (x, a) => tie((x.toFixed(a.digits) + ' ' + a.unit).trim());
   function analyse() {
     const e = state.exam, p = prac(), N = [], line = E.drawn(e.id, e.line), best = E.best(e.id, e.rows, e.h), val = (i, x) => ltr(p.names[i] + ' = ' + x + ' ' + p.unit[i]);
-    const mark = E.mark(e.id, e.h, e.rows, e.line, e.result), rows = p.answers(e.h).map((a, i) => ({ a, got: e.result[a.id], err: mark.errors[i] }));
+    const mark = E.mark(e.id, e.h, e.rows, e.line, e.result, e.answers), rows = p.answers(e.h).map((a, i) => ({ a, got: e.result[a.id], err: mark.errors[i] }));
     mark.swap.forEach(([n, i, j]) => N.push(t('fbSwap', { r: n + 1, a: ltr(p.names[i]), b: ltr(p.names[j]) })));
     mark.wrote.forEach(([n, i]) => N.push(t('fbWrote', { r: n + 1, a: val(i, e.rows[n].truth[i].toFixed(p.digits[i])), b: val(i, e.rows[n].r[i]) })));
     rows.forEach(({ a }) => {
       const own = a.from(line, e.h), top = a.from(best, e.h), q = titled(a);
       if (own > 0 && top > 0) N.push(t('fbLine', { q, a: ltr(withUnit(own, a)), b: ltr(withUnit(top, a)) })); else N.push(t('fbSlope'));
       if (own > 0 && mark.off) N.push(t('fbLineOff'));
-      if (own > 0 && mark.math.includes(a.id)) N.push(t('fbMath', { q, m: ltr(withUnit(own, a)) }));
+      if (own > 0 && mark.math.includes(a.id)) N.push(mark.raw ? t('fbRaw', { q, ...vars() }) : t('fbMath', { q, m: ltr(withUnit(own, a)) }));
       if (mark.coarse.includes(a.id)) N.push(t('fbRound', { q }));
     });
     N.push(t('fact.' + e.id, vars())); N.push(t(e.pred.pick === p.right ? 'fbPredYes' : 'fbPredNo', { a: '“' + t('q.' + e.id + '.' + p.right) + '”' }));

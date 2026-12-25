@@ -370,13 +370,13 @@
   const withUnit = (x, a) => tie(x.toFixed(a.digits) + (a.unit ? ' ' + a.unit : ''));
   function analyse() {
     const e = state.exam, p = prac(), N = [], line = E.drawn(e.id, e.line), best = E.best(e.id, e.rows, e.h), val = x => ltr(e.id === 'rods' ? x.toFixed(1) + ' cm' : e.id === 'face' ? x.toFixed(2) + ' mV' : x.toFixed(1) + ' °C');
-    const mark = E.mark(e.id, e.h, e.rows, e.line, e.result), rows = p.answers(e.h).map((a, i) => ({ a, got: e.result[a.id], err: mark.errors[i] }));
+    const mark = E.mark(e.id, e.h, e.rows, e.line, e.result, e.answers), rows = p.answers(e.h).map((a, i) => ({ a, got: e.result[a.id], err: mark.errors[i] }));
     mark.wrote.forEach(([i, n]) => { const o = e.rows[i]; N.push(t('fbWrote', { r: i + 1, a: val(o.truth[n]), b: String(o.r[n]) })); });
     mark.late.forEach(i => N.push(t('fbLate', { r: i + 1 })));
     rows.forEach(({ a }) => {
       const own = a.from(line, e.h, e.rows), top = a.from(best, e.h, e.rows), q = t('ans.' + a.id, vars());
       if (own > 0 && top > 0) N.push(t(p.point ? 'fbLine' : 'fbRing', { q, a: ltr(withUnit(own, a)), b: ltr(withUnit(top, a)) }));
-      if (own > 0 && mark.math.includes(a.id)) N.push(t('fbMath', { q, m: ltr(withUnit(own, a)) }));
+      if (own > 0 && mark.math.includes(a.id)) N.push(mark.raw ? t('fbRaw', { q, ...vars() }) : t('fbMath', { q, m: ltr(withUnit(own, a)) }));
       if (mark.coarse.includes(a.id)) N.push(t('fbRound', { q }));
     });
     if (mark.off) N.push(t(p.point ? 'fbLineOff' : 'fbRingOff'));

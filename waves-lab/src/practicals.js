@@ -2,6 +2,7 @@
 (function (root) {
   const K = root.WavesKernel || require('./kernel.js');
   const between = (rnd, a, b, d) => Number((a + rnd() * (b - a)).toFixed(d));
+  const one = (rnd, list) => list[Math.floor(rnd() * list.length)];
   const KINDS = ['pulse', 'wire', 'mains', 'loops', 'ripple', 'bounce', 'shallow', 'gap', 'echo'];
 
   /* What is on the bench. The names are explained in kernel.js.
@@ -28,7 +29,8 @@
      cfg: the scale that is read in the set-up. point(o, h): the place of a row on the graph. from(L, h): the answer that the line y = m x gives.
      read: how far a reading may be from the truth before the lab speaks up. digits: of a reading. All ten graphs are lines through zero. */
   const FORK = 256, CM = 100;   // FORK: for the practical with changing loads
-  const UNSEEN = [...Array(35).keys()].map(k => 23 + k).filter(v => v % 10);   // angles for the answer of bounce: none of them can be chosen on the bench
+  const UNSEEN = [...Array(35).keys()].map(k => 23 + k).filter(v => v % 10 && Math.abs(v - 45) > 1);   // angles for the answer of bounce: none of them can be chosen on the bench, and none is so close to 45° that 90° − u is right too
+  const CROOKED = [82, 83, 84, 85, 86, 94, 95, 96, 97, 98];   // what the crooked protractor shows on the normal: so far from 90 that the answer is wrong when it is forgotten
   const PRACTICALS = {
     pulse: {
       field: 'n', list: [2, 4, 6, 8, 10], need: 5, right: 1, cfg: 'tape', tol: [5, 10], read: 0.06, digits: 2,
@@ -68,7 +70,7 @@
     },
     bounce: {
       field: 'i', list: [10, 20, 30, 40, 50, 60], need: 5, right: 1, cfg: 'deg', tol: [4, 8], read: 1.05, digits: 0,
-      make: rnd => ({ zero: between(rnd, 84, 96, 0), u: UNSEEN[Math.floor(rnd() * UNSEEN.length)] }), setup: h => bench({ kind: 'bounce', zero: h.zero, i: 10 }),
+      make: rnd => ({ zero: one(rnd, CROOKED), u: one(rnd, UNSEEN) }), setup: h => bench({ kind: 'bounce', zero: h.zero, i: 10 }),
       point: (o, h) => ({ x: o.x, y: o.r[0] - h.zero }), range: () => ({ x: 70, y: 70, xl: 'i (°)', yl: 'r (°)' }),
       answers: h => [{ id: 'r', value: h.u, unit: '°', digits: 1, from: (L, g) => L.m * g.u }], guess: () => 60, unit: '°'
     },
@@ -80,7 +82,7 @@
     },
     gap: {
       field: 'a', list: [2, 2.5, 3, 4, 5], need: 5, right: 0, cfg: 'deg', tol: [5, 10], read: 1.05, digits: 0,
-      make: rnd => ({ zero: between(rnd, 84, 96, 0), f: between(rnd, 13, 17, 0) }), setup: h => bench({ kind: 'gap', zero: h.zero, f: h.f, a: 2 }),
+      make: rnd => ({ zero: one(rnd, CROOKED), f: between(rnd, 13, 17, 0) }), setup: h => bench({ kind: 'gap', zero: h.zero, f: h.f, a: 2 }),
       point: (o, h) => ({ x: 1 / o.x, y: K.sin(o.r[0] - h.zero) }), range: () => ({ x: 0.6, y: 1, xl: '1/a (1/cm)', yl: 'sin θ' }),
       answers: h => [{ id: 'l', value: K.wave(8, h.f), unit: 'cm', digits: 2, from: L => L.m }], guess: () => 30, unit: '°'
     },

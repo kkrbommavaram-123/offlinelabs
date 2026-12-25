@@ -76,6 +76,7 @@ test('a calculated answer rounded to two figures is right, an answer 12% off is 
     const rows = work(id, h), a = answers(id, h, rows), m = E.means(id, h, rows);
     for (const q of P[id].answers(h).filter(x => !x.near)) {
       const v = q.from(m, a), got = Number(v.toPrecision(2)), math = x => E.mark(id, h, rows, { ...a, [q.id]: x }).math.map(w => w[0]); assert.ok(!math(got).includes(q.id), `${id} ${q.id}: ${got} for ${v}`);
+      const rough = [got, v].map(x => Math.abs(x / q.value - 1) * 100 <= q.tol[0]); if (rough[1]) assert.strictEqual(E.mark(id, h, rows, { ...a, [q.id]: got }).coarse.includes(q.id), !rough[0], `${id} ${q.id}: ${got} for ${v}`);   // the rounding alone is named when it costs the "good"
       for (const x of [1.12 * v, 0.88 * v].map(y => Number(y.toPrecision(2)))) if (Math.abs(x - v) > 10 ** -q.digits) { seen++; assert.ok(math(x).includes(q.id), `${id} ${q.id}: ${x} for ${v}`); }
     }
   }

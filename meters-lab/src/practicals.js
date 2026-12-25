@@ -32,7 +32,7 @@
       make: rnd => ({ ohm: between(rnd, 4, 8, 1), amps: between(rnd, 0.2, 0.34, 2) }),
       setup: h => bench({ ohm: h.ohm, amps: h.amps, at: 0 }), first: () => ({ at: 100 }), setting: h => h.amps, near: 0.006, fix: 'chkDial',
       truth: s => [K.wire(s).volts], point: o => ({ x: o.x, y: o.r[0] }), range: () => ({ x0: 0, x: 100, y0: 0, y: 3, xl: 'L (cm)', yl: 'V (V)' }),
-      answers: h => [{ id: 'k', value: h.ohm * h.amps * 10, unit: 'mV/cm', digits: 1, from: L => 1000 * L.m }, { id: 'ohm', value: h.ohm, unit: 'Ω', digits: 2, from: (L, h) => 100 * L.m / h.amps }], guess: () => 0.6, unit: 'V'
+      answers: h => [{ id: 'k', value: h.ohm * h.amps * 10, unit: 'mV/cm', digits: 1, from: L => 1000 * L.m }, { id: 'ohm', value: h.ohm, unit: 'Ω', digits: 2, from: (L, h) => 100 * L.m / h.amps, own: (r, h) => r.k / 10 / h.amps }], guess: () => 0.6, unit: 'V'
     },
     cell: {
       kind: 'cell', field: 'load', list: LOADS, need: 5, right: 2, tol: [8, 16], read: [0.03, 0.04], line: 'axis',
@@ -71,14 +71,14 @@
       make: rnd => ({ G: between(rnd, 60, 110, 0), k: between(rnd, 18, 25, 0), top: pick(rnd, [1.5, 3, 6, 15]), amps: pick(rnd, [30, 60, 150]), real: pick(rnd, [1, -1]) * between(rnd, 0.03, 0.05, 3) + 1 }),
       setup: h => bench({ kind: 'convert', G: h.G, k: h.k, top: h.top, add: h.add || K.seriesFor(h), real: h.real, push: h.add ? 0.6 : 0 }), setting: h => K.seriesFor(h), near: null, fix: 'chkSeries',
       truth: s => { const c = K.convert(s); return [c.div, c.real]; }, point: o => ({ x: o.r[0], y: o.r[1] }), range: (rows, h) => ({ x0: 0, x: 35, y0: 0, y: h.top * 1.2, xl: 'θ', yl: 'V (V)' }),
-      answers: h => [{ id: 'top', value: 30 * h.k * h.real * 1e-6 * ((h.add || K.seriesFor(h)) + h.G), unit: 'V', digits: 2, from: L => 30 * L.m }, { id: 'shunt', value: K.shuntFor(h, h.amps / 1000), unit: 'Ω', digits: 2, table: true, from: (L, h) => K.shuntFor(h, h.amps / 1000) }], guess: () => 5900, unit: 'Ω'
+      answers: h => [{ id: 'top', value: 30 * h.k * h.real * 1e-6 * ((h.add || K.seriesFor(h)) + h.G), unit: 'V', digits: 2, label: h.top, from: L => 30 * L.m }, { id: 'shunt', value: K.shuntFor(h, h.amps / 1000), unit: 'Ω', digits: 2, table: true, from: (L, h) => K.shuntFor(h, h.amps / 1000) }], guess: () => 5900, unit: 'Ω'
     },
     thermo: {
       kind: 'thermo', field: 'bath', list: BATHS, need: 6, right: 1, tol: [6, 12], read: [0.3, null], line: 'axis',
       make: rnd => ({ R0: between(rnd, 80, 120, 0), alpha: between(rnd, 0.0038, 0.0044, 5), lead: between(rnd, 0.4, 1.2, 1), cup: between(rnd, 22, 68, 0) }),
       setup: h => bench({ kind: 'thermo', R0: h.R0, alpha: h.alpha, lead: h.lead, bath: 20 }), first: () => ({ touch: true }), setting: h => h.lead, near: 0.05, fix: 'chkLead',
       truth: s => [K.coil(s) + s.lead, Number(K.thermistor(s.bath).toPrecision(3))], point: (o, h) => ({ x: o.x, y: o.r[0] - h.lead }), range: (rows, h) => { const low = 10 * Math.floor(h.R0 / 10) - 10; return { x0: 0, x: 100, y0: low, y: low + 70, xl: 't (°C)', yl: 'R (Ω)' }; },
-      answers: h => [{ id: 'R0', value: h.R0, unit: 'Ω', digits: 1, from: L => L.c }, { id: 'alpha', value: h.alpha * 1000, unit: '×10⁻³ /°C', digits: 2, from: L => 1000 * L.m / L.c }, { id: 'cup', value: h.cup, unit: '°C', digits: 1, table: true, slip: 0.06, from: (L, h, rows) => fromTable(rows, cupShows(h)) }], guess: () => 60, unit: 'Ω'
+      answers: h => [{ id: 'R0', value: h.R0, unit: 'Ω', digits: 1, from: L => L.c }, { id: 'alpha', value: h.alpha * 1000, unit: '×10⁻³ /°C', digits: 2, from: L => 1000 * L.m / L.c, own: (r, h, L) => 1000 * L.m / r.R0 }, { id: 'cup', value: h.cup, unit: '°C', digits: 1, table: true, slip: 0.06, from: (L, h, rows) => fromTable(rows, cupShows(h)) }], guess: () => 60, unit: 'Ω'
     },
     // The light falls with the square of the distance d, and R grows with a power of d. Logarithms turn that into a straight line.
     light: {
@@ -128,11 +128,15 @@
 
   // Is x the value v, rounded to two figures?
   const short = (x, v) => { const u = 10 ** (Math.floor(Math.log10(v)) - 1); return Math.abs(x / u - Math.round(x / u)) < 1e-6 && Math.abs(x - v) <= 0.55 * u; };
+  // The label of the meter is a copy and not a rounded answer, however close it lies
+  const rounded = (a, x, v) => x !== a.label && short(x, v);
   /* How the finished work is marked. misread: [row, column] of each reading that was written down wrongly; slips: the answers that do not follow
-     from the student's own line or table. slip: how far an answer may be from that (more where it is estimated by eye).
+     from the student's own line or table, or from the typed answer before (own). slip: how far an answer may be from that (more where it is estimated by eye).
+     coarse: the answers that only the rounding to two figures took out of "good".
      Good work lies close to the true values, and not by luck: at most one wrong row, no slips, and a line that lies close to the readings. */
   const misread = (id, rows) => rows.flatMap((o, i) => o.r.flatMap((v, n) => ((id === 'parts' ? v !== SIGN[o.truth[n]] : Math.abs(v - o.truth[n]) > (PRACTICALS[id].read[n] || 0.025 * o.truth[n])) ? [[i, n]] : [])));
-  const slips = (id, h, rows, line, result) => PRACTICALS[id].answers(h).filter(a => { const own = a.from(line, h, rows); return own > 0 && Math.abs(result[a.id] / own - 1) > (a.slip || 0.03) && !short(result[a.id], own); }).map(a => a.id);
+  const slips = (id, h, rows, line, result) => PRACTICALS[id].answers(h).filter(a => { const own = a.from(line, h, rows); return own > 0 && ![own, a.own ? a.own(result, h, line) : own].some(v => Math.abs(result[a.id] / v - 1) <= (a.slip || 0.03) || rounded(a, result[a.id], v)); }).map(a => a.id);
+  const coarse = (id, h, rows, line, result) => { const good = PRACTICALS[id].tol[0] / 100; return PRACTICALS[id].answers(h).filter(a => { const own = a.from(line, h, rows); return own > 0 && Math.abs(result[a.id] / a.value - 1) > good && Math.abs(own / a.value - 1) <= good && rounded(a, result[a.id], own); }).map(a => a.id); };
   function mark(id, h, rows, line, result) {
     const p = PRACTICALS[id], worst = Math.max(...p.answers(h).map(a => Math.abs(result[a.id] / a.value - 1) * 100)), wrong = id === 'parts' && TUBES.some((b, i) => result[b] !== h.order[i]);
     const honest = new Set(misread(id, rows).map(([i]) => i)).size < 2 && !slips(id, h, rows, line, result).length && !apart(id, rows, h, line);
@@ -150,7 +154,7 @@
     return !(read >= 0) ? 'chkEmpty' : Math.abs(read - v) <= (p.near || 0.02 * v) + 1e-9 ? null : p.fix;
   }
 
-  const api = { PRACTICALS, PLACES, LOADS, RHEO, BOXES, HIGH, PUSH, BATHS, FAR, OHMS, KINDS, TUBES, SIGN, bench, byBridge, byHalf, fromTable, cupShows, choose, points, bestLine, drawn, start, apart, away, LEAST, missing, check, misread, slips, mark };
+  const api = { PRACTICALS, PLACES, LOADS, RHEO, BOXES, HIGH, PUSH, BATHS, FAR, OHMS, KINDS, TUBES, SIGN, bench, byBridge, byHalf, fromTable, cupShows, choose, points, bestLine, drawn, start, apart, away, LEAST, missing, check, misread, slips, coarse, mark };
   root.MeterPracticals = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

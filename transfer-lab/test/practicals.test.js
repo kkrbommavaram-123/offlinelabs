@@ -58,6 +58,7 @@ test('marking: a line drawn 2 pixels off on a small phone is still good work', (
 test('marking: an answer rounded to two figures is no mistake in the arithmetic, an answer 12% off is', () => {
   let seen = 0; for (const id in P) for (let n = 1; n <= 100; n++) for (const q of P[id].answers(P[id].make(seeded(n * 7919))).filter(a => a.from && !a.list)) {
     let v; const math = f => marked(id, n, { answer: (x, a) => (a.id === q.id ? f(v = x) : x) }).math; assert.deepStrictEqual(math(x => Number(x.toPrecision(2))), [], `${id} ${q.id}: ${v}`);
+    const m = marked(id, n, { answer: (x, a) => (a.id === q.id ? Number((v = x).toPrecision(2)) : x) }), good = [Number(v.toPrecision(2)), v].map(x => Math.abs(x / q.value - 1) * 100 <= P[id].tol[0]); if (good[1]) assert.strictEqual(m.coarse.includes(q.id), !good[0], `${id} ${q.id}: ${v}`);   // the rounding alone is named when it costs the "good"
     for (const k of [1.12, 0.88]) { const wrong = math(x => Number((k * x).toPrecision(2))); if (0.07 * v > 10 ** -q.digits) { seen++; assert.deepStrictEqual(wrong, [q.id], `${id} ${q.id}: ${v}`); } }
   }
   assert.ok(seen > 100, String(seen));

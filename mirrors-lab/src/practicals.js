@@ -109,7 +109,8 @@
   const short = (x, v) => { const u = 10 ** (Math.floor(Math.log10(v)) - 1); return Math.abs(x / u - Math.round(x / u)) < 1e-6 && Math.abs(x - v) <= 0.55 * u; };
   /* The mark. result: the answers by id. wrote: the readings that are not what the scale showed, as [row, column]. blurred: the readings of an
      image that was not sharp. math: the answers that follow neither from the student's drawing nor from the best one. wrong: the answers that were
-     chosen wrongly. off: the student's line lies away from the readings. A right answer is "good" only when all four lists are empty and the line is laid. */
+     chosen wrongly. off: the student's line lies away from the readings. A right answer is "good" only when all these lists are empty and the line is laid.
+     coarse: the answers that only the rounding to two figures took out of "good". */
   function mark(id, h, rows, ring, result) {
     const p = PRACTICALS[id], list = p.answers(h), wrong = list.filter(a => a.list && Number(result[a.id]) !== a.value).map(a => a.id), num = list.filter(a => !a.list), errors = list.map(a => (a.list ? null : (result[a.id] / a.value - 1) * 100)), worst = Math.max(...errors.map(e => (e == null ? 0 : Number.isFinite(e) ? Math.abs(e) : Infinity)));
     const cells = rows.flatMap((o, i) => o.r.map((v, n) => [i, n])), wrote = cells.filter(([i, n]) => Math.abs(rows[i].r[n] - rows[i].truth[n]) > p.read), wide = K.FOCUS[id] ? K.FOCUS[id][3] + 1e-9 : 0, blurred = wide ? cells.filter(([i, n]) => Math.abs(rows[i].blur[n]) > wide) : [];
@@ -117,7 +118,8 @@
     const bad = new Set([...wrote, ...blurred].map(q => q[0])), sound = rows.filter((o, i) => !bad.has(i)), off = away(id, rows, h, ring) && (sound.length < LEAST || away(id, sound, h, ring));
     const from = [drawn(id, ring), best(id, rows, h)], close = (a, v) => v > 0 && (Math.abs(result[a.id] - v) <= 0.03 * (id === 'liquid' ? v - 1 : v) + 0.5 * 10 ** -a.digits || short(result[a.id], v));
     const math = num.filter(a => !from.some(L => close(a, a.from(L, h))) && !(a.own && close(a, a.own(result, h)))).map(a => a.id);
-    return { errors, wrote, blurred, math, wrong, off, level: wrong.length || worst > p.tol[1] ? 'poor' : worst > p.tol[0] || wrote.length || blurred.length || math.length || off ? 'fair' : 'good' };
+    const coarse = num.filter(a => Math.abs(result[a.id] / a.value - 1) * 100 > p.tol[0] && from.some(L => { const v = a.from(L, h); return v > 0 && short(result[a.id], v) && Math.abs(v / a.value - 1) * 100 <= p.tol[0]; })).map(a => a.id);
+    return { errors, wrote, blurred, math, coarse, wrong, off, level: wrong.length || worst > p.tol[1] ? 'poor' : worst > p.tol[0] || wrote.length || blurred.length || math.length || off ? 'fair' : 'good' };
   }
 
   // Can the graph be opened? Null when it can, otherwise the key of what is missing

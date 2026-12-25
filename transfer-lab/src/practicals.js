@@ -102,16 +102,16 @@
   const short = (x, v) => { const u = 10 ** (Math.floor(Math.log10(v)) - 1); return Math.abs(x / u - Math.round(x / u)) < 1e-6 && Math.abs(x - v) <= 0.55 * u; };
   /* The mark. result: the answers by id. wrote: the readings that are not what the scale showed, as [row, column]. late: the rows of the can
      that was stopped too long after the mist changed. math: the answers that follow neither from the student's drawing nor from the best one.
-     off: the student's drawing does not lie close to the readings.
-     A right answer is "good" only when all three lists are empty and the drawing lies close. */
+     coarse: the answers that only the rounding to two figures took out of "good". off: the student's drawing does not lie close to the readings.
+     A right answer is "good" only when the first three lists are empty and the drawing lies close. */
   const LATE = 0.9, edge = (o, h) => h.dew + (o.x === 'came' ? -K.EDGE : K.EDGE);
   function mark(id, h, rows, rings, result) {
     const p = PRACTICALS[id], from = [drawn(id, rings), best(id, rows, h)], errors = p.answers(h).map(a => (result[a.id] / a.value - 1) * 100), worst = Math.max(...errors.map(Math.abs));
     const wrote = rows.flatMap((o, i) => o.r.map((v, n) => [i, n])).filter(([i, n]) => Math.abs(rows[i].r[n] - rows[i].truth[n]) > p.read), late = id === 'dew' ? rows.map((o, i) => i).filter(i => Math.abs(rows[i].truth[0] - edge(rows[i], h)) > LATE) : [];
     const follows = (a, L) => { const v = a.from(L, h, rows); return v > 0 && (Math.abs(result[a.id] - v) <= 0.03 * v + 0.5 * 10 ** -a.digits || short(result[a.id], v)); };
     const math = p.answers(h).filter(a => !from.some(L => follows(a, L))).map(a => a.id);
-    const off = away(id, h, rows, rings);
-    return { errors, wrote, late, math, off, level: worst > p.tol[1] ? 'poor' : worst > p.tol[0] || wrote.length || late.length || math.length || off ? 'fair' : 'good' };
+    const off = away(id, h, rows, rings), coarse = p.answers(h).filter(a => Math.abs(result[a.id] / a.value - 1) * 100 > p.tol[0] && from.some(L => { const v = a.from(L, h, rows); return v > 0 && short(result[a.id], v) && Math.abs(v / a.value - 1) * 100 <= p.tol[0]; })).map(a => a.id);
+    return { errors, wrote, late, math, coarse, off, level: worst > p.tol[1] ? 'poor' : worst > p.tol[0] || wrote.length || late.length || math.length || off ? 'fair' : 'good' };
   }
 
   // Can the graph be drawn? Null when it can, otherwise the key of what is missing.

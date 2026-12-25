@@ -387,6 +387,7 @@
       const own = a.from(line, e.h), top = a.from(best, e.h), q = titled(a);
       if (own > 0 && top > 0) N.push(t('fbLine', { q, a: ltr(withUnit(own, a)), b: ltr(withUnit(top, a)) })); else N.push(t('fbSlope'));
       if (own > 0 && mark.math.includes(a.id)) N.push(t('fbMath', { q, m: ltr(withUnit(own, a)) }));
+      if (mark.coarse.includes(a.id)) N.push(t('fbRound', { q }));
     });
     if (mark.off && line.m > 0) N.push(t('fbLineOff'));   // a line that does not rise is named above
     N.push(t('fact.' + e.id, vars())); N.push(t(e.pred.pick === p.right ? 'fbPredYes' : 'fbPredNo', { a: '“' + t('q.' + e.id + '.' + p.right) + '”' }));

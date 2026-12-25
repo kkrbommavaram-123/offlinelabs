@@ -48,6 +48,8 @@ const LABS = {
     about: 'Free offline simulator of photosynthesis and respiration in ten languages. Test variegated leaves for starch, find the best temperature for Elodea and for yeast, read hydrogencarbonate indicator, and show that germinating seeds give off carbon dioxide and heat.' },
   body: { dir: 'body-lab', mark: '72',
     about: 'Free offline simulator of the human body in ten languages. Investigate pulse rate and recovery after exercise, breathed-in and breathed-out air with limewater, a spirometer trace, a bell jar model of the chest, tests for urea, glucose, protein and bile salts in model urine, reaction time with a falling ruler, the blind spot, two-point discrimination and the knee jerk reflex.' },
+  animals: { dir: 'animals-lab', mark: '2123',
+    about: 'Free offline simulator of animals, bones and teeth in ten languages. Sort invertebrates and vertebrates by their features, name bones, vertebrae and types of joints, estimate height from a femur, tell homologous from analogous limbs, write dental formulae of human, dog, cat, sheep, rabbit and rat, name the chambers of the heart and identify organs of a rat, a fish, a pigeon and a cockroach.' },
   growth: { dir: 'growth-lab', mark: '90°',
     about: 'Free offline simulator of plant and animal responses in ten languages. Investigate phototropism, gravitropism with a clinostat, the region of growth in a root, taxis in a choice chamber, the nastic movement of Mimosa pudica, apical dominance and auxin, and transpiration at different temperatures.' },
   quadrat: { dir: 'quadrat-lab', mark: 'm²',

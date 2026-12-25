@@ -18,6 +18,8 @@ const salt = id => [{ at: 'salt', label: 'appTitle', list: SALTS()[id].salts }];
 const tubes = (letters, label, list, text) => ({ differ: true, set: [...letters].map(u => ({ at: u + '.of', label, unit: u, list, text })) });
 // Metals, solids and bottles with a letter on them: the letter itself is the hidden value.
 const bottles = (letters, label, list, text) => ({ differ: true, set: [...letters].map(u => ({ at: u, label, unit: u, list, text })) });
+// The closed chips and circuits of the electronics lab. A circuit is named by the single gate that does the same work, as the student names it
+const chipsOf = list => ({ differ: true, set: ['P', 'Q', 'R'].map(u => ({ at: u, label: 'propGate', unit: u, list, say: (w, v) => (require('../electronics-lab/src/kernel.js').NET[v] || { same: v }).same.toUpperCase() })) });
 // The two dyes or metal ions on lane X
 const pairsOf = kind => require('../mixtures-lab/src/kernel.js').pairs(kind).map(p => p.join('+'));
 const saltWords = (w, s, code) => { const [c, a] = s.split('-'), name = w.salt.replace('{c}', w['i.' + c]).replace('{a}', w['i.' + a]); return code === 'fr' ? name.replace(/ de (?=[aeiou])/i, ' d’') : name; };
@@ -348,6 +350,17 @@ const LABS = {
     ester: { n: 161, set: [range('k', 'ask.ester.k', '', 2.4, 5, 0.1)] },
     reverse: { n: 162, set: [] }
   } },
+  electronics: { dir: 'electronics-lab', practicals: {   // the first numbers above 255: physics takes 256 to 340
+    zener: { n: 256, set: [range('vz', 'ans.vz', 'V', 5.6, 8.6, 0.1)] },
+    input: { n: 257, set: [{ at: 'pin', label: 'lbl.input', list: [1, 2, 3] }] },
+    output: { n: 258, set: [range('beta', 'ans.beta', '', 100, 190, 5), range('va', 'V (Early)', 'V', 40, 80, 5)] },
+    gain: { n: 259, set: [range('beta', 'ans.beta', '', 80, 220, 2)] },
+    rect: { n: 260, set: [range('f', 'ans.f', 'Hz', 64, 95, 1), range('top', 'Vₚ', 'V', 5, 7.8, 0.2)] },
+    gates: Object.assign({ n: 261 }, chipsOf(['and', 'or', 'nand', 'nor', 'xor'])),
+    morgan: Object.assign({ n: 262 }, chipsOf(['nn', 'no', 'na', 'nr'])),
+    charge: { n: 263, set: [range('C', 'ans.C', 'µF', 180, 400, 10), { at: 'R', label: 'lbl.charge', unit: 'kΩ', list: [68, 82, 100] }] },
+    accap: { n: 264, set: [range('f', 'ans.freq', 'Hz', 64, 95, 1), range('X', 'ans.X', 'µF', 1.6, 8.8, 0.1)] }
+  } },
   hardwater: { dir: 'hardwater-lab', practicals: {
     clean: Object.assign({ n: 163 }, bottles('PQR', 'f.water', ['least', 'medium', 'most'], 'a.')),
     ions: { n: 164, set: ['X', 'Y'].map(u => ({ at: u, label: 'f.salt', unit: u, list: ['hard', 'soft'], text: 'a.' })) },
@@ -363,6 +376,14 @@ const LABS = {
     jar: Object.assign({ n: 125 }, bottles('PQR', 'f.gas', require('../gases-lab/src/kernel.js').SHELF, 'gas.')),
     dry: Object.assign({ n: 126 }, bottles('ABC', 'f.dryer', ['lime', 'chloride', 'beads'], 'dryer.')),
     oxygen: { n: 127, set: [range('c', 'ask.oxygen.conc', 'mol/L', 0.3, 0.8, 0.02)] }
+  } },
+  plan: { dir: 'plan-lab', practicals: {
+    cool: { n: 340, set: [range('room', 'set.room', '°C', 18, 30, 1)] },
+    lamp: { n: 339, set: [range('amps', 'set.amps', 'A', 0.3, 0.6, 0.01)] },
+    solub: { n: 341, set: [{ at: 'salt', label: 'set.salt', list: ['chloride', 'ammonium', 'nitrate'], text: 'salt.' }, { at: 't', label: 'set.t', unit: '°C', list: [40, 50, 60] }] },
+    make: { n: 342, set: [range('y', 'ask.make.yield', '%', 60, 88, 1)] },
+    wind: { n: 426, set: [range('base', 'set.base', 'mm', 40, 56, 1)] },
+    dough: { n: 427, set: [range('rise', 'set.rise', '%', 90, 130, 2)] }
   } }
 };
 // What one lab needs to open a code: the same list without the words for the teacher

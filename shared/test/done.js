@@ -209,6 +209,13 @@ const DONE = {
       const own = p.own(e.h, e.rows); e.passed = true; e.result = Object.fromEntries(p.ask(e.h).map(([q, a, truth, d]) => [q, typeof a === 'string' ? [].concat(own[q])[0].toFixed(d) : truth]));
     } };
   },
+  plan: () => {   // a sound plan, and every reading of a careful student
+    const E = use('plan-lab/src/practicals.js'), K = use('plan-lab/src/kernel.js'), { PRACTICALS: P } = E;
+    return { list: Object.keys(P), last: 3, fill: e => {
+      const plan = K.sound(e.id), c = K.carry(e.id, e.h, plan); Object.assign(e, { plan, first: plan, n: 1, sel: c.runs[0].key, passed: true, rows: c.runs.map(r => E.row(e.id, e.h, plan, r.key, r.read.map(v => (typeof v === 'number' && !Number.isInteger(v) ? Number(v.toFixed(r.inst[0] === 'bubble' || r.inst[0] === 'dough' ? 0 : 3)) : v)))) });
+      e.result = Object.fromEntries(P[e.id].ask.map(([q, a, d]) => [q, typeof a === 'string' ? E.number(e.id, e.h, plan, e.rows).toFixed(d) : a[0]]));
+    } };
+  },
   catalyst: () => {   // every reading of a careful student, who stops each clock in time
     const E = use('catalyst-lab/src/practicals.js'), K = use('catalyst-lab/src/kernel.js'), { PRACTICALS: P } = E;
     return { list: Object.keys(P), last: 3, fill: e => {
@@ -336,6 +343,16 @@ const DONE = {
       e.rows = p.list.map(x => { const s = p.setup(h); E.choose(e.id, s, x, h); E.finish(s); if (e.id === 'stop') s.V = E.reads(s)[0]; return E.row(e.id, s, x); });
       const b = E.best(e.id, e.rows, h), a = E.axes(e.id, e.rows, h), on = q => { const x = a.x0 + (a.x - a.x0) * q; return { x, y: b.c + b.m * x }; };
       e.line = p.rings ? (p.rings === 1 ? [on(0.7)] : [on(0.35), on(0.8)]) : null; e.result = answers(p.answers(h)); e.passed = e.finished = true;
+    } };
+  },
+  electronics: () => {
+    const E = use('electronics-lab/src/practicals.js'), { PRACTICALS: P } = E;
+    return { list: Object.keys(P), real: true, fill: e => {   // every value of the list, read as a student reads it from the meters and from the squares of the screen
+      const p = P[e.id], h = e.h, s = p.setup(h);
+      e.rows = p.list.map(x => { E.choose(e.id, s, x, h); E.finish(s); if (e.id === 'rect') { s.vdiv = [1, 2, 5].find(v => E.shows(s)[0] <= 4 * v); s.tdiv = 2; } const o = E.row(e.id, s, x); o.r = o.truth.map((v, i) => Number(v.toFixed(p.digits[i]))); return o; });
+      const b = E.best(e.id, e.rows, h), a = E.axes(e.id, e.rows, h), end = b && Math.min(a.x, (a.y - b.c) / b.m);   // x stands on the upright scale where the line is steep
+      e.line = !b ? null : E.steep(e.id) ? [0.1, 0.9].map(q => { const y = a.y0 + (a.y - a.y0) * q; return { x: b.c + b.m * y, y }; }) : (p.line === 'zero' ? [0.8] : [0.1, 0.8]).map(q => ({ x: end * q, y: b.c + b.m * end * q }));
+      e.result = answers(E.answers(e.id, h)); e.passed = e.finished = true;
     } };
   },
   motion: () => {

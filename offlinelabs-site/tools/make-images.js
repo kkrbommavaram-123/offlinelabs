@@ -162,6 +162,14 @@ const icon = (r, s) => fs.readFileSync(path.join(__dirname, 'icon.svg'), 'utf8')
     await x.addStyleTag({ content: '.topbar,.toast{visibility:hidden}' });
     await x.locator('#bench').screenshot({ path: path.join(src, 'img', 'gases.jpg'), type: 'jpeg', quality: 78 });
   }
+  // Plan an experiment: four beakers of hot water that are not alike
+  {
+    const x = await b.newPage({ viewport: { width: 1290, height: 1000 }, deviceScaleFactor: 1.5 });
+    await x.goto(pathToFileURL(path.join(root, 'plan-lab', 'dist', 'plan-lab.html')).href);
+    await x.click('#btnGo'); await x.waitForFunction(() => plan.state.free.n === 1);
+    await x.addStyleTag({ content: '.topbar,.toast{visibility:hidden}' });
+    await x.locator('#bench').screenshot({ path: path.join(src, 'img', 'plan.jpg'), type: 'jpeg', quality: 78 });
+  }
   // Chemical equilibrium: a mixture of pink and blue cobalt ions
   {
     const x = await b.newPage({ viewport: { width: 1290, height: 1000 }, deviceScaleFactor: 1.5 });
@@ -279,6 +287,16 @@ const icon = (r, s) => fs.readFileSync(path.join(__dirname, 'icon.svg'), 'utf8')
     await q.click('#btnGo');
     await q.waitForFunction(() => window.photo.state.set.q < 0.75);
     await q.locator('.bench-wrapper').screenshot({ path: path.join(src, 'img', 'photo.jpg'), type: 'jpeg', quality: 78 });
+  }
+  // Electronics: the full wave of a bridge rectifier on the oscilloscope, with a small capacitor
+  {
+    const q = await b.newPage({ viewport: { width: 1290, height: 1000 }, deviceScaleFactor: 1.5 });
+    await q.goto(pathToFileURL(path.join(root, 'electronics-lab', 'dist', 'electronics-lab.html')).href + '#try-rect');
+    await q.addStyleTag({ content: '.topbar,.toast{visibility:hidden}' });
+    await q.locator('#live .bobs').nth(0).locator('button').nth(2).click();
+    await q.locator('#live .bobs').nth(1).locator('button').nth(1).click();
+    await q.waitForTimeout(300);
+    await q.locator('.bench-wrapper').screenshot({ path: path.join(src, 'img', 'electronics.jpg'), type: 'jpeg', quality: 78 });
   }
   // Density: a measuring cylinder with 65 mL of cooking oil on the balance
   {

@@ -14,3 +14,10 @@ test('where the English says goggles, every language says protective glasses', (
   const count = list => { let seen = 0; for (const [name, S] of list) for (const k in S.en) if (/goggles/i.test(S.en[k])) for (const code in GOGGLES) if (S[code]) { seen++; assert.match(S[code][k], GOGGLES[code], `${name} ${code} ${k}`); } return seen; };
   const inLabs = count(labs), onPages = count(pages); assert.ok(inLabs > 200, 'only ' + inLabs + ' lines were found in the labs'); assert.ok(onPages >= 81, 'only ' + onPages + ' lines were found on the reading pages'); assert.ok(count(plans) >= 9, 'no line was found in the lesson plans');
 });
+
+// Students see this line when one answer of two is wrong. In Telugu and Tamil "all the answers are not right" can be read as "every answer is wrong"
+test('the line for a wrong answer says that at least one is wrong, not that all are', () => {
+  const ONE = { te: /కనీసం ఒక/, ta: /குறைந்தது ஒரு/ }, with1 = labs.filter(([, S]) => S.en.fbNot);
+  assert.ok(with1.length >= 20, 'only ' + with1.length + ' labs were found');
+  for (const [name, S] of with1) for (const code in ONE) assert.match(S[code].fbNot, ONE[code], `${name} ${code}`);
+});

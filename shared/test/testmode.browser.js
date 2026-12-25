@@ -35,7 +35,7 @@ const at = (h, where) => where.split('.').reduce((o, k) => o[k], h);
       await teacher.selectOption('#selLab', id); await teacher.selectOption('#selPractical', name);
       for (let i = 0; i < set.length; i++) {
         const last = top(i);
-        if (await teacher.locator('select#value' + i).count()) await teacher.selectOption('#value' + i, String(last));
+        if (await teacher.locator('select#value' + i).count()) await teacher.selectOption('#value' + i, { value: String(last) });   // by its value: a list of numbers has a name such as 2 as well
         else await teacher.locator('#value' + i).evaluate((e, v) => { e.value = v; e.dispatchEvent(new Event('input')); }, last);
       }
       const code = (await teacher.innerText('#code')).trim();

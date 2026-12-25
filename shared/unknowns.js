@@ -18,6 +18,8 @@ const salt = id => [{ at: 'salt', label: 'appTitle', list: SALTS()[id].salts }];
 const tubes = (letters, label, list, text) => ({ differ: true, set: [...letters].map(u => ({ at: u + '.of', label, unit: u, list, text })) });
 // Metals, solids and bottles with a letter on them: the letter itself is the hidden value.
 const bottles = (letters, label, list, text) => ({ differ: true, set: [...letters].map(u => ({ at: u, label, unit: u, list, text })) });
+// The closed chips and circuits of the electronics lab. A circuit is named by the single gate that does the same work, as the student names it
+const chipsOf = list => ({ differ: true, set: ['P', 'Q', 'R'].map(u => ({ at: u, label: 'propGate', unit: u, list, say: (w, v) => (require('../electronics-lab/src/kernel.js').NET[v] || { same: v }).same.toUpperCase() })) });
 // The two dyes or metal ions on lane X
 const pairsOf = kind => require('../mixtures-lab/src/kernel.js').pairs(kind).map(p => p.join('+'));
 const saltWords = (w, s, code) => { const [c, a] = s.split('-'), name = w.salt.replace('{c}', w['i.' + c]).replace('{a}', w['i.' + a]); return code === 'fr' ? name.replace(/ de (?=[aeiou])/i, ' d’') : name; };
@@ -347,6 +349,17 @@ const LABS = {
     common: Object.assign({ n: 160 }, bottles('PQR', 'f.solid', ['ethanoate', 'ammonium', 'salt'], 'type.')),
     ester: { n: 161, set: [range('k', 'ask.ester.k', '', 2.4, 5, 0.1)] },
     reverse: { n: 162, set: [] }
+  } },
+  electronics: { dir: 'electronics-lab', practicals: {   // the first numbers above 255: physics takes 256 to 340
+    zener: { n: 256, set: [range('vz', 'ans.vz', 'V', 5.6, 8.6, 0.1)] },
+    input: { n: 257, set: [{ at: 'pin', label: 'lbl.input', list: [1, 2, 3] }] },
+    output: { n: 258, set: [range('beta', 'ans.beta', '', 100, 190, 5), range('va', 'V (Early)', 'V', 40, 80, 5)] },
+    gain: { n: 259, set: [range('beta', 'ans.beta', '', 80, 220, 2)] },
+    rect: { n: 260, set: [range('f', 'ans.f', 'Hz', 64, 95, 1), range('top', 'Vₚ', 'V', 5, 7.8, 0.2)] },
+    gates: Object.assign({ n: 261 }, chipsOf(['and', 'or', 'nand', 'nor', 'xor'])),
+    morgan: Object.assign({ n: 262 }, chipsOf(['nn', 'no', 'na', 'nr'])),
+    charge: { n: 263, set: [range('C', 'ans.C', 'µF', 180, 400, 10), { at: 'R', label: 'lbl.charge', unit: 'kΩ', list: [68, 82, 100] }] },
+    accap: { n: 264, set: [range('f', 'ans.freq', 'Hz', 64, 95, 1), range('X', 'ans.X', 'µF', 1.6, 8.8, 0.1)] }
   } },
   hardwater: { dir: 'hardwater-lab', practicals: {
     clean: Object.assign({ n: 163 }, bottles('PQR', 'f.water', ['least', 'medium', 'most'], 'a.')),

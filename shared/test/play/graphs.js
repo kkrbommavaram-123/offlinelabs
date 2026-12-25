@@ -1,6 +1,6 @@
 // Plays the labs whose practicals end in one graph: rates, heat, fluids, electro, plants, quadrat and meters.
 // Each play reads what the scales show, rounded as far as a student can read them.
-const { rings } = require('../done.js');
+const DONE = require('../done.js'), { rings } = DONE;
 const use = f => ({ E: require(`../../../${f}-lab/src/practicals.js`), K: require(`../../../${f}-lab/src/kernel.js`) });
 const range = (n, f) => Array.from({ length: n }, (_, i) => f(i));
 
@@ -109,5 +109,21 @@ const meters = async s => {
   if (id === 'parts') for (const [i, tube] of E.TUBES.entries()) await p.selectOption('#ans-' + tube, e.h.order[i]);
 };
 
-module.exports = Object.fromEntries(Object.entries({ rates, heat, fluids, electro, plants, quadrat, meters }).map(([lab, play]) => [lab, { play, list: Object.keys(use(lab).E.PRACTICALS) }]));
+const electronics = async s => {
+  const { E } = use('electronics'), { p, id, see } = s, P = E.PRACTICALS[id], press = (row, n) => p.locator('#live .bobs').nth(row).locator('button').nth(n).click(); await s.begin(20);
+  for (const [i, x] of P.list.entries()) await s.row(async bad => {
+    if (P.gates) {
+      await press(0, E.CHIPS.indexOf(x[0])); for (const n of [0, 1]) if (await see(n => L.state.set['AB'[n]], n) !== Number(x[n + 1])) await press(1, n);
+      await p.click((await see(() => L.K.logic(L.state.set)) === 1) !== !!bad ? '#btnOn' : '#btnOff'); return;
+    }
+    await press(0, i); if (id === 'charge') { await go(s); for (let k = 0; await see(() => L.state.set.phase !== 'done'); k++) { if (k > 100) await s.stop('the capacitor never stops'); await s.wait(200); } }
+    if (id === 'rect') for (const [row, n] of await see(() => [[1, [1, 2, 5].findIndex(v => L.K.peak(L.state.set) <= 4 * v)], [2, [1, 2, 5, 10].findIndex(v => 1.02 * L.K.period(L.state.set) <= 10 * v)]])) await press(row, n);
+    const r = await see(() => L.E.row(L.state.exam.id, L.state.set, 0).truth); await s.type(r.map((v, n) => (v * (bad ? 1.5 : 1)).toFixed(P.digits[n])));
+  });
+  await p.click('#btnToPlot'); const e = await see(() => { const { id, h, rows } = L.state.exam; return { id, h, rows }; }); let line = null;
+  if (E.graphed(id)) { await s.at(3); const all = {}; DONE.electronics().fill(Object.assign(all, e)); line = E.drawn(id, await s.lay(all.line)); await p.click('#btnToCalc'); }
+  await s.at(4); if (P.gates) for (const c of E.CHIPS) await p.selectOption('#ans-' + c, E.table(id, e.rows, c, 'r')[0]); else await s.answer(Object.fromEntries(E.answers(id, e.h).map(a => [a.id, a.from(line, e.h, e.rows).toFixed(a.digits)])));
+};
+
+module.exports = Object.fromEntries(Object.entries({ rates, heat, fluids, electro, plants, quadrat, meters, electronics }).map(([lab, play]) => [lab, { play, list: Object.keys(use(lab).E.PRACTICALS) }]));
 module.exports.quadrat.luck = true;   // the places are drawn by lot

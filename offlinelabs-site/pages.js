@@ -290,8 +290,8 @@ ${el('h2', 'about.privacy')}${el('p', 'about.privacy1')}${el('p', 'about.privacy
   const planRow = (say, title, text, href) => `<li class="row on"><div>${say('h3', title)}${say('p', text)}</div>${say('a', 'plans.see', `class="btn main" href="${href}"`)}</li>`;
   const planList = page({
     title: 'title.plans', path: LESSONS, desc: 'plans.lead',
-    main: head('plans.title', 'plans.lead') + '<div class="band"><div class="wrap">' + subjects.map(s => [s.id, [...(s.id === 'physics' ? [planRow(el, 'plans.first', 'first.card.text', LESSON)] : []),
-      ...plans.list.filter(p => p.subject === s.id).map(p => planRow(el, `l.${p.id}.title`, `l.${p.id}.goal`, plans.url(p.id)))]]).filter(([, rows]) => rows.length).map(([id, rows]) => group('subject.' + id, rows)).join('') + '</div></div>',
+    main: head('plans.title', 'plans.lead') + '<div class="band"><div class="wrap">' + [...subjects.map(s => s.id), 'young'].map(id => [id, [...(id === 'physics' ? [planRow(el, 'plans.first', 'first.card.text', LESSON)] : []),
+      ...plans.list.filter(p => p.subject === id).map(p => planRow(el, `l.${p.id}.title`, `l.${p.id}.goal`, plans.url(p.id)))]]).filter(([, rows]) => rows.length).map(([id, rows]) => group(id === 'young' ? 'young.title' : 'subject.' + id, rows)).join('') + '</div></div>',
     scripts: ownWords(lessonWords, key => /^l\.\w+\.(title|goal)$/.test(key))
   });
   const planPage = p => page({

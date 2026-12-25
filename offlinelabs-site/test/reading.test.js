@@ -226,3 +226,15 @@ test('formulas and units stay on one line', () => {
   assert.strictEqual(line(tie('is K = [B] ÷ [A] = 80 ÷ 20 = 4. D is 2 × 10⁻⁹ m²/s. For')), 'is K =_[B]_÷_[A] =_80_÷_20 =_4. D is 2_×_10⁻⁹_m²/s. For');
   assert.strictEqual(line(tie('MnO₄⁻ + 8 H⁺ + 5 Fe²⁺ → Mn²⁺ + 4 H₂O + 5 Fe³⁺. The')), 'MnO₄⁻_+_8_H⁺_+_5_Fe²⁺ →_Mn²⁺_+_4_H₂O_+_5_Fe³⁺. The');
 });
+
+test('the numbers on the pages about the body follow from each other', () => {
+  near(12 * 0.5, 6, 1e-9); near(16 * 0.5, 8, 1e-9);                                     // lungs: breaths in a minute, L of air
+  near(1 - 1.5 / 180, 0.99, 0.005);                                                     // kidneys: 1 to 2 L of 180 L leave the body
+  const at = (deg, side) => side / Math.tan(deg * Math.PI / 180), wide = (a, b, far) => far * (Math.tan(b * Math.PI / 180) - Math.tan(a * Math.PI / 180));
+  assert.ok(at(15.5 + 2.75, 6) < 25 && at(15.5 - 2.75, 6) > 25, 'the dot is gone at 25 cm'); near(at(12.75, 12) / at(12.75, 6), 2, 1e-9);
+  assert.ok(wide(12.5, 17.5, 60) > 5 && wide(12.75, 18.25, 60) < 6.5, 'the gap at 60 cm');
+  const [[, knee], [, ruler]] = table('reflex'); near(ruler / knee, 10, 1e-9); near(1 / 60, 0.017, 0.001);
+  const beats = pages.find(p => p.id === 'muscles').table.slice(1).map(r => Number(r[1].replace(/ /g, '')));
+  near(beats[0] * 60 * 24, beats[1], 1000); near(beats[0] * 60 * 24 * 365.25 * 70, beats[2], 5e7); near(60 / beats[0], 0.9, 0.05);
+  near(2803 / 180.2, 16, 0.5);                                                          // bodyheat: kJ from 1 g of glucose
+});

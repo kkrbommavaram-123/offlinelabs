@@ -10,7 +10,7 @@
   // ---------- 2. light through a sheet ----------
   /* The share of the light that one sheet lets through. Typical values; real sheets vary. Each more sheet lets the same share
      through again. The meter shows 100 when nothing is in the way and the lamp is 20 cm away; twice as far gives a quarter. */
-  const CLEAR = { plastic: 0.9, tracing: 0.65, cloth: 0.42, paper: 0.18, card: 0 };
+  const CLEAR = { plastic: 0.9, tracing: 0.65, cloth: 0.42, paper: 0.25, card: 0 };
   const meter = ({ sheet, layers, lamp }, extra = 1) => 100 * Math.pow(CLEAR[sheet] * (sheet === 'plastic' ? 1 : extra), layers) * (20 / lamp) ** 2;
 
   // ---------- 3. two mirrors that meet ----------

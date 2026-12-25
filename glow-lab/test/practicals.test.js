@@ -40,6 +40,16 @@ test('the readings give the answers that the feedback explains', () => {
   each('string', h => { const [r, a] = by('string', h); assert.ok(Math.abs(r[0].value / r[2].value - 2) < 0.02); const real = K.shakes({ long: 10, pull: 'tight', thick: 'thin' }, h.extra); assert.ok(Math.abs(real - a.short.right) < 3); });
   [rows, q] = by('thunder', {}); assert.deepStrictEqual(rows.map(o => o.value), [2.9, 5.7, 8.6, 11.4]); assert.ok(Math.abs(q.each.right - 3) < 0.2); assert.ok(E.right(q.each, '3')); assert.ok(!E.right(q.each, '6'));
 });
+// The last screen tells a child whether the first guess was right, so that answer has to follow from the readings.
+test('the right guess is what the readings show', () => {
+  const S = require('../src/strings.json').en, right = id => S[`q.${id}.${A[id].right}`], by = id => Object.fromEntries(rowsOf(id, A[id].make(seeded(11))).map(o => [o[A[id].change], o.value]));
+  const cast = by('cast'), sheet = by('sheet'), mirrors = by('mirrors'), string = by('string'), thunder = by('thunder');
+  assert.strictEqual(right('cast'), cast[10] > cast[30] ? 'It gets bigger' : 'It gets smaller');                       // closer to the torch
+  assert.strictEqual(right('sheet'), sheet.paper < 2 ? 'None at all' : sheet.paper < 40 ? 'A little' : 'Nearly all of it');
+  assert.strictEqual(right('mirrors'), mirrors[30] > mirrors[90] ? 'More toys' : 'Fewer toys');                         // a smaller angle
+  assert.strictEqual(right('string'), string[20] > string[60] ? 'It gets higher' : 'It gets lower');                   // a shorter string
+  assert.ok(Math.abs(thunder[4] / thunder[2] - 2) < 0.05); assert.strictEqual(right('thunder'), 'After twice as many seconds');
+});
 test('the flash and the toy\'s place change nothing, and the graph has room for every reading', () => {
   ['big', 'small'].forEach(flash => assert.strictEqual(A.thunder.read(Object.assign(E.BENCH.thunder(), { on: true, flash })), A.thunder.read(Object.assign(E.BENCH.thunder(), { on: true }))));
   ['near', 'far'].forEach(place => ['bird', 'cat'].forEach(toy => assert.strictEqual(A.mirrors.read(Object.assign(E.BENCH.mirrors(), { place, toy })), 4)));

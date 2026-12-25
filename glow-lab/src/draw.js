@@ -100,7 +100,7 @@
 
   // ---------- 1. a shadow on the wall ----------
   function cast(c, g, b, v, say) {
-    const L = g.cast, D = g.top, { on } = space(L), tall = K.TOY[b.toy], H = K.shadow(b), M = b.wall / b.gap, half = 26, up = 50, low = 8;
+    const L = g.cast, D = g.top, { on } = space(L), tall = K.TOY[b.toy], H = K.shadow(b), M = b.wall / b.gap, half = 30.5, up = 50, low = 8;
     // the white wall, with a ruler on its near edge
     face(c, L, b.wall, () => { c.fillStyle = b.on ? '#fff7dc' : '#9fb7ba'; c.fillRect(-half, -up, 2 * half, up + low); });
     if (b.on) {

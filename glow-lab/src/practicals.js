@@ -28,13 +28,13 @@
       read: b => (b.on ? K.shadow(b) : 0),
       wait: b => (b.on ? null : 'waitTorch'),
       asks: rows => [
-        { id: 'half', of: ['half', 'same', 'twice'], text: 'share', right: 'twice' },
+        { id: 'half', of: ['half', 'same', 'twice'], text: 'tall', right: 'twice' },
         { id: 'touch', right: K.TOY[rows[0].toy], slack: 0.8, unit: 'cm' },
         { id: 'giant', of: ['lamp', 'wall'], text: 'giant', right: 'lamp' }]
     },
     sheet: {
       choices: { sheet: ['plastic', 'tracing', 'cloth', 'paper', 'card'], layers: [1, 2], lamp: [20, 30] },
-      things: ['sheet', 'layers', 'lamp'], change: 'sheet', need: 5, right: 0, top: 100, tick: 2, major: 20, unit: '', slack: 1.6,
+      things: ['sheet', 'layers', 'lamp'], change: 'sheet', need: 5, right: 1, top: 100, tick: 2, major: 20, unit: '', slack: 1.6,
       make: rnd => ({ extra: between(rnd, 0.93, 1.07, 3) }),
       read: b => (b.on ? K.meter(b, b.extra) : 0),
       wait: b => (b.on ? null : 'waitTorch'),
@@ -45,7 +45,7 @@
     },
     mirrors: {
       choices: { angle: [180, 90, 60, 45, 30], toy: ['bird', 'cat'], place: ['near', 'far'] },
-      things: ['angle', 'toy', 'place'], change: 'angle', need: 4, right: 0, top: 12, tick: 1, major: 2, unit: '', slack: 0,
+      things: ['angle', 'toy', 'place'], change: 'angle', need: 4, right: 2, top: 12, tick: 1, major: 2, unit: '', slack: 0,
       make: () => ({}),
       read: b => K.seen(b.angle),
       wait: () => null,
@@ -56,7 +56,7 @@
     },
     string: {
       choices: { long: [20, 30, 40, 60], pull: ['tight', 'loose'], thick: ['thin', 'thick'] },
-      things: ['long', 'pull', 'thick'], change: 'long', need: 4, right: 2, top: 700, tick: 20, major: 100, unit: '', slack: 6,
+      things: ['long', 'pull', 'thick'], change: 'long', need: 4, right: 1, top: 700, tick: 20, major: 100, unit: '', slack: 6,
       make: rnd => ({ extra: between(rnd, 0.95, 1.05, 3) }),
       read: b => (b.on ? K.shakes(b, b.extra) : 0),
       wait: b => (b.on ? null : 'waitPluck'),

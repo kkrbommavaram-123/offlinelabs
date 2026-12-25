@@ -26,11 +26,11 @@ NCERT Curiosity Class 7, chapter 11 (Light: Shadows and Reflections) and Class 8
 
 - Seconds divided by 3 give the distance in kilometres; a house or a closed car with a metal roof is safe, and nobody should go out until 30 minutes after the last thunder: [NOAA fast facts](https://noaa.gov/node/10810), [NOAA lightning safety](https://www.noaa.gov/jetstream/lightning-safety).
 - Speed of sound in dry air: 331.3 + 0.606 × temperature in °C, in m/s (the usual school formula).
-- Copy paper of 80 g/m² has an optical density of about 0.5 through a yellow filter, so about a third of the light ([US patent 8,088,474](https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/8088474)). Coated paper lets 20% or less through. The 18% here is for a somewhat thicker sheet.
+- Copy paper of 80 g/m² has an optical density of about 0.5 through a yellow filter, so about a third of the light ([US patent 8,088,474](https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/8088474)). Coated paper lets 20% or less through. The 25% here lies between the two.
 
 ## Guesses to confirm with a teacher
 
-- Shares of light: clear plastic 90%, tracing paper 65%, thin cloth 42%, white paper 18%, cardboard 0%. Each investigation shifts the three in the middle by up to 7%. A second sheet is taken to let the same share through again. That is only nearly true for sheets that scatter light.
+- Shares of light: clear plastic 90%, tracing paper 65%, thin cloth 42%, white paper 25%, cardboard 0%. Each investigation shifts the three in the middle by up to 7%. A second sheet is taken to let the same share through again. That is only nearly true for sheets that scatter light.
 - The meter shows 100 with nothing in the way at 20 cm, and a quarter of that at twice the distance.
 - The torch is a very small lamp level with the foot of the toy, so the shadow has a sharp edge. A real torch gives a blurred one.
 - The string gives 440 shakes at 30 cm, tight and thin. A loose one gives 75% of that and a thick one 60%. Each investigation shifts all of them by up to 5%. "Shakes" are full swings to and fro (Hz).

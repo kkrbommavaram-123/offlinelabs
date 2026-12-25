@@ -15,6 +15,7 @@ const range = (p, n, v) => p.locator('#live input[type=range]').nth(n).evaluate(
 const clicks = async (p, sel, n) => { for (let i = 0; i < n; i++) await p.click(sel); };
 const said = p => p.locator('.told').innerText();
 const lens = async p => { if (await p.evaluate(() => flowers.state.free.n === 0)) await p.click('#btnGo'); await p.waitForFunction(() => flowers.state.free.n === 1 && !flowers.state.free.busy, null, { timeout: 9000 }); };
+const scope = async p => { if (await p.evaluate(() => dna.state.free.n === 0)) await p.click('#btnGo'); await p.waitForFunction(() => dna.state.free.n === 1 && !dna.state.free.busy, null, { timeout: 9000 }); };
 const glass = async p => { if (await p.evaluate(() => animals.state.free.n === 0)) await p.click('#btnGo'); await p.waitForFunction(() => animals.state.free.n === 1 && !animals.state.free.busy); };
 const refused = async (p, act, what) => { await act(); await p.click('#btnPuzzle'); assert.ok(await said(p), what + ': nothing was said'); assert.strictEqual(await p.locator('.told.good').count(), 0, what + ' was accepted'); };
 const until = async (what, ok, act, most = 60) => { for (let i = 0; !(await ok()); i++) { assert.ok(i < most, what + ': never happened'); await act(); } };
@@ -341,6 +342,13 @@ const SOLVE = {
     travel: async p => { for (const x of ['guava', 'dandelion', 'maple']) { await p.click(`.row-of .chip:has-text("${x}")`); await lens(p); await p.waitForTimeout(500); } return 1; },
     blue: async p => { await refused(p, async () => {}, 'no look'); await refused(p, () => lens(p), 'the shape'); await refused(p, () => p.click('.row-look .chip:has-text("iodine")'), 'the young root'); await p.click('.row-of .chip:has-text("food store")'); await p.waitForTimeout(100); },
     hidden: async p => { await refused(p, async () => {}, 'no look'); await refused(p, () => lens(p), 'the number'); await refused(p, () => p.click('.row-look .chip:has-text("where the seed leaves")'), 'castor'); await p.click('.row-of .chip:has-text("pea")'); await p.waitForTimeout(100); }
+  },
+  dna: {
+    unseen: async p => { await refused(p, async () => {}, 'no look'); await refused(p, () => scope(p), 'the alcohol'); await p.click('.row-look .chip:has-text("diphenylamine")'); await p.waitForTimeout(100); },
+    quiet: async p => { await refused(p, async () => {}, 'no look'); await refused(p, () => scope(p), 'the letters'); await refused(p, () => p.click('.row-look .chip:has-text("chain")'), 'another amino acid'); await refused(p, () => p.click('.row-of .chip b:text-is("GAG")'), 'no change'); await p.click('.row-of .chip b:text-is("GAA")'); await p.waitForTimeout(100); },
+    comma: async p => { await refused(p, async () => {}, 'no look'); await refused(p, () => scope(p), 'the colour'); await refused(p, () => p.click('.row-look .chip:has-text("shape")'), 'a round one'); await p.click('.row-of .chip:has-text("Vibrio")'); await p.waitForTimeout(100); },
+    water: async p => { await refused(p, async () => {}, 'no look'); await refused(p, () => scope(p), 'water that was not boiled'); await refused(p, () => p.click('.row-of .chip:has-text("never opened")'), 'a closed dish'); await p.click('.row-of .chip:has-text("boiled")'); await p.waitForTimeout(100); },
+    jar: async p => { await p.click('.row-look .chip:has-text("warm room")'); for (const x of ['canned', 'fridge', 'vinegar']) { await p.click(`.row-of .chip:has-text("${x}")`); await scope(p); await p.waitForTimeout(500); } return 1; }
   },
   growth: {
     lean: async p => { await refused(p, async () => {}, 'no waiting'); await refused(p, () => sprout(p), 'a foil cap'); await p.click('.row-seed .chip:has-text("nothing")'); await refused(p, () => sprout(p), 'a turning pot'); await p.click('.row-light .chip:has-text("still")'); await sprout(p); },

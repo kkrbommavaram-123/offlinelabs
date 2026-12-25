@@ -410,6 +410,20 @@ const LABS = {
     sprout: { n: 449, set: [] },
     kinds: { n: 450, set: [] },
     partner: { n: 451, set: [] }
+  } },
+  // Two of these specimens can have the same name, or one must be there: then the code alone decides which they are.
+  dna: { dir: 'dna-lab', practicals: {
+    thread: Object.assign({ n: 454 }, bottles('PQRS', 'f.u', ['clean', 'nogrind', 'nosoap', 'noprotease', 'noalcohol'], 'type.')),
+    bases: { n: 455, set: [range('a', 'look.a', '%', 27, 33, 1)] },
+    gene: { n: 456, set: [] },
+    match: { n: 457, set: [] },
+    link: { n: 458, set: [range('r1', 'type.near', '%', 5, 8, 0.5), range('r2', 'type.middle', '%', 16, 20, 0.5)] },
+    finger: { n: 459, set: [] },
+    who: { n: 460, set: [range('len', 'look.image', 'mm', 16, 30, 1)] },
+    gram: { n: 461, set: [] },
+    plate: { n: 462, set: [range('m', 'look.quarter', '', 10, 18, 1)] },
+    disc: { n: 463, set: [] },
+    keep: { n: 464, set: [] }
   } }
 };
 // What one lab needs to open a code: the same list without the words for the teacher

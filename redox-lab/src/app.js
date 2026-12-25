@@ -391,7 +391,7 @@
     N.push(t('fbGuess', { a: ltr(e.pred.guess + ' mL'), b: ltr(p.guess().toFixed(1) + ' mL') }));
     if (e.helped) N.push(t('fbHelped'));
     // A right number alone is not good work: it has to follow from the student's own trials, with true readings.
-    const fits = !used.some(off12) && rows.every(({ a, got }) => Math.abs(got / a.from(e.line) - 1) <= p.tol[0] / 100);
+    const fits = !used.some(off12) && rows.every(({ a, got }) => [e.line, E.mean(e.rows)].some(V => Math.abs(got / a.from(V) - 1) <= p.tol[0] / 100));
     return { rows, notes: N, off, fits };
   }
   function renderFeedback() {

@@ -267,5 +267,14 @@
  "plan solub": { "code": "83SAYP2F", "values": 2091745731 },
  "plan make": { "code": "4LPJPU9F", "values": 372980995 },
  "plan wind": { "code": "Z2AT68MN", "values": 3176563401 },
- "plan dough": { "code": "5TTFN7HZ", "values": 800842207 }
+ "plan dough": { "code": "5TTFN7HZ", "values": 800842207 },
+ "animals groups": { "code": "2BDSMG4V", "values": 3312464927 },
+ "animals classes": { "code": "U64VQLZ9", "values": 3312464927 },
+ "animals bones": { "code": "J4VLVHMX", "values": 3084011076 },
+ "animals spine": { "code": "GUVL3E4L", "values": 2881429738 },
+ "animals joints": { "code": "F37RLH4R", "values": 144973622 },
+ "animals limbs": { "code": "FXBZ6RF9", "values": 3312464927 },
+ "animals teeth": { "code": "EKTDBT77", "values": 3641256468 },
+ "animals heart": { "code": "DRFR4VJR", "values": 2495287646 },
+ "animals organs": { "code": "M8B4SZCD", "values": 3312464927 }
 }

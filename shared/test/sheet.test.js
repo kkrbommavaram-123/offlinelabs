@@ -5,7 +5,7 @@ const TEXT = require('../sheet.json');
 const { LANGS } = require('../i18n.js');
 const root = path.join(__dirname, '../..');
 const read = f => fs.readFileSync(path.join(root, f), 'utf8');
-const labs = fs.readdirSync(root).filter(d => d.endsWith('-lab') && read(d + '/build.js').includes('sheet.js'));
+const labs = fs.readdirSync(root).filter(d => d.endsWith('-lab') && read(d + '/src/shell.html').includes('@SHEET@'));
 
 test('the words of the sheet are in every language', () => {
   assert.deepEqual(Object.keys(TEXT).sort(), LANGS.map(l => l.code).sort());
@@ -18,7 +18,7 @@ test('the words of the sheet are in every language', () => {
 });
 
 test('the exam-level labs use the shared sheet', () => {
-  assert.deepEqual(labs, ['body', 'callipers', 'catalyst', 'circuit', 'crystals', 'density', 'electro', 'electrodes', 'electronics', 'environ', 'equilibrium', 'fluids', 'forces', 'gases', 'growth', 'hardwater', 'heat', 'magnets', 'metals', 'meters', 'microscope', 'mirrors', 'mixtures', 'motion', 'optics', 'organic', 'osmosis', 'pendulum', 'photo', 'plan', 'plants', 'pressure', 'problems', 'quadrat', 'rates', 'redox', 'respire', 'salt', 'slides', 'sound', 'stretch', 'testtube', 'titration', 'traits', 'transfer', 'waves', 'weigh'].map(x => x + '-lab'));
+  assert.deepEqual(labs, ['animals', 'body', 'callipers', 'catalyst', 'circuit', 'crystals', 'density', 'electro', 'electrodes', 'electronics', 'environ', 'equilibrium', 'fluids', 'forces', 'gases', 'growth', 'hardwater', 'heat', 'magnets', 'metals', 'meters', 'microscope', 'mirrors', 'mixtures', 'motion', 'optics', 'organic', 'osmosis', 'pendulum', 'photo', 'plan', 'plants', 'pressure', 'problems', 'quadrat', 'rates', 'redox', 'respire', 'salt', 'slides', 'sound', 'stretch', 'testtube', 'titration', 'traits', 'transfer', 'waves', 'weigh'].map(x => x + '-lab'));
 });
 
 for (const lab of labs) test(lab + ': apparatus, precautions and five questions in every language', () => {

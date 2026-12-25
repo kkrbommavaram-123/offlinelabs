@@ -16,7 +16,7 @@ const LETTER = '[A-Za-z\\u0370-\\u03FF][₀-₉]?[²³⁴]?';
 const PIECE = new RegExp(`^(?:\\d+/[a-z]|e\\^\\S+|pH|[(√]*(?:−?[\\d.]*\\d(?:${NB}\\d{3})*(?:%|[⁰¹²³⁴-⁹⁻]+)?|½|\\d*π|ΔH|1${NB}÷${NB}[A-Za-z\\d.]+[₀-₉]?|[\\d½π√(]*\\[?(?:${LETTER}){1,2}|(?:sin|cos|tan)${NB}[\\d\\p{L}]+°?|[A-Z][a-z]?\\(OH\\)[₀-₉]|\\d*(?:[A-Z][a-z]?[₀-₉²³⁺⁻]*)+|e⁻)[)\\]]*[²³]?)(?:${NB}${UNIT})?$`, 'u');
 function lines(words) {   // a long formula, with a space where it may be broken
   const parts = [], length = q => q.join(NB).length, brackets = x => x.split('(').length - x.split(')').length;
-  for (const x of words) if (parts.length && !/^[=→]$/.test(x)) parts[parts.length - 1].push(x); else parts.push([x]);
+  for (const x of words) if (parts.length && (!/^[=→]$/.test(x) || (parts.length === 1 && parts[0].length === 1))) parts[parts.length - 1].push(x); else parts.push([x]);   // "F =" stays together
   return parts.flatMap(part => {
     let open = 0, at = 0;
     if (length(part) > 28) part.forEach((x, i) => { if (i > 1 && !open && /^[+−÷]$/.test(x) && length(part.slice(0, i)) <= 28) at = i; open += brackets(x); });

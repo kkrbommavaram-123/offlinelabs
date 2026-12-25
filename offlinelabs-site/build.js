@@ -112,6 +112,8 @@ const LABS = {
     about: 'Free offline salt analysis simulator in ten languages. Test 53 salts with acids, flames, borax beads and the six group reagents, and find the anion and the cation of an unknown salt as in the CBSE Class XI and XII practicals.' },
   kitchen: { dir: 'kitchen-lab', mark: 'H₂O',
     about: 'Free offline science lab for children aged 8 to 13, in ten languages. Filter muddy water, separate iron, sand and salt, test what lets electricity through, use litmus and turmeric paper, and heat ice until it boils.' },
+  garden: { dir: 'garden-lab', mark: '✿',
+    about: 'Free offline plants and soil lab for children aged 8 to 14, in ten languages. Find the day a bean comes up at four temperatures, compare plants grown in light and dark, measure the water leaves drink, pour water through four soils and bury things to see what rots.' },
   balance: { dir: 'balance-lab', mark: 'N',
     about: 'Free offline forces lab for children aged 8 to 14, in ten languages. Balance a seesaw, lift a box with one to four ropes, pull a cart up ramps, find which surface grips best and measure how far a block slides.' },
   sky: { dir: 'sky-lab', mark: '☀︎',

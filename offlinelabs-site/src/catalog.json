@@ -46,6 +46,7 @@
     "traits": { "ready": true, "url": "/traits/", "file": "/download/offlinelabs-traits.html" },
     "environ": { "ready": true, "url": "/environment/", "file": "/download/offlinelabs-environment.html" },
     "kitchen": { "ready": true, "url": "/kitchen/", "file": "/download/offlinelabs-kitchen.html" },
+    "garden": { "ready": true, "url": "/garden/", "file": "/download/offlinelabs-garden.html" },
     "balance": { "ready": true, "url": "/balance/", "file": "/download/offlinelabs-balance.html" },
     "sky": { "ready": true, "url": "/sky/", "file": "/download/offlinelabs-sky.html" },
     "chance": { "ready": true, "url": "/measure/", "file": "/download/offlinelabs-measure.html" }
@@ -53,6 +54,7 @@
   "young": [
     { "lab": "kitchen", "activities": [["mud", "#try-filter"], ["mixture", "#try-sort"], ["bulb", "#try-wire"], ["colours", "#try-colour"], ["ice", "#try-heat"]] },
     { "lab": "balance", "activities": [["seesaw", "#try-seesaw"], ["pulley", "#try-pulley"], ["slope", "#try-slope"], ["tilt", "#try-tilt"], ["slide", "#try-slide"]] },
+    { "lab": "garden", "activities": [["comesup", "#try-sprout"], ["lightdark", "#try-grow"], ["thirsty", "#try-drink"], ["soilwater", "#try-soil"], ["rotting", "#try-rot"]] },
     { "lab": "sky", "activities": [["shadow", "#try-shadow"], ["season", "#try-season"], ["lean", "#try-tilt"], ["moon", "#try-moon"], ["eclipse", "#try-eclipse"]] },
     { "lab": "chance", "activities": [["length", "#try-ruler"], ["corner", "#try-angle"], ["warm", "#try-mix"], ["tiles", "#try-tile"], ["line", "#try-spring"], ["luck", "#try-chance"]] }
   ],

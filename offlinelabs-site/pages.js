@@ -245,6 +245,7 @@ ${el('h2', 'about.electrodes')}<ul>${['about.electrodes1', 'about.electrodes2', 
 ${el('h2', 'about.gases')}<ul>${['about.gases1', 'about.gases2', 'about.gases3'].map(k => el('li', k)).join('')}</ul>
 ${el('h2', 'about.salt')}<ul>${['about.salt1', 'about.salt2', 'about.salt3'].map(k => el('li', k)).join('')}</ul>
 ${el('h2', 'about.kitchen')}<ul>${['about.kitchen1', 'about.kitchen2', 'about.kitchen3'].map(k => el('li', k)).join('')}</ul>
+${el('h2', 'about.garden')}<ul>${['about.garden1', 'about.garden2', 'about.garden3'].map(k => el('li', k)).join('')}</ul>
 ${el('h2', 'about.balance')}<ul>${['about.balance1', 'about.balance2', 'about.balance3'].map(k => el('li', k)).join('')}</ul>
 ${el('h2', 'about.sky')}<ul>${['about.sky1', 'about.sky2', 'about.sky3'].map(k => el('li', k)).join('')}</ul>
 ${el('h2', 'about.chance')}<ul>${['about.chance1', 'about.chance2', 'about.chance3'].map(k => el('li', k)).join('')}</ul>

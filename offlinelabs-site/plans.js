@@ -33,7 +33,8 @@ function texts(strings, labs, catalog) {
         put(key, fill(own[code][key], lab) + (key === 's1' ? ' ' + site['plans.vote'] : ''));
       }
       out[code][`title.plan.${plan.id}`] = fill(own[code].title, lab) + ' · Offline Labs';
-      put('b1', site['first.b1'].replace('/pendulum', catalog[plan.lab].url.replace(/\/$/, '')).replace('{exam}', lab.modeExam).replace('{practical}', lab['p.' + plan.practical]));
+      // A plan has a b1 of its own when its lab shows no list of practicals to choose from
+      if (!own.en.b1) put('b1', site['first.b1'].replace('/pendulum', catalog[plan.lab].url.replace(/\/$/, '')).replace('{exam}', lab.modeExam).replace('{practical}', lab['p.' + plan.practical]));
       put('exams', site['plans.exams'] + ' ' + boards(plan).map(id => site['track.' + id]).join(' · '));
       for (const [key, text] of words(plan)) put(key, text.replace(/@([\w.]+)/g, (_, name) => wordOf(lab, name)));
     }

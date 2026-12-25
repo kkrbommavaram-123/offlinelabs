@@ -33,19 +33,19 @@ for (const plan of list) test(`the lesson plan "${plan.id}" is complete in every
   const asked = ['title', 'goal', 'age', 'b', 'answer', 'one', 'real', 'last', 'reply', ...plan.steps.map((_, i) => 's' + (i + 1)), ...plan.tables.map(t => t[0])];
   for (let i = 1; i <= plan.stuck; i++) asked.push('q' + i, 'x' + i);
   for (const [, ...rows] of plan.tables) for (const row of rows) for (const c of row || []) if (c[0] === '=') asked.push(c.slice(1));
-  if (text.en.note) asked.push('note');
+  for (const key of ['note', 'b1']) if (text.en[key]) asked.push(key);
   assert.deepStrictEqual(asked.sort(), Object.keys(text.en).sort(), 'a text without a place, or a place without a text');
   assert.ok(catalog.labs[plan.lab].ready && catalog.subjects.some(s => s.id === plan.subject) && topics.some(t => t.id === plan.read));
-  assert.ok(labs[plan.lab].en['p.' + plan.practical], 'no such practical');
+  assert.ok(text.en.b1 || labs[plan.lab].en['p.' + plan.practical], 'no such practical');
 });
 
 test('the texts that the plans take from the site and the labs', () => {
   const words = texts(strings, labs, catalog.labs);
   for (const { code } of LANGS) for (const { id, lab, practical } of list) {
-    const b1 = words[code][`l.${id}.b1`].replace(/\u00a0/g, ' '), name = labs[lab][code];
-    assert.ok(b1.includes('offlinelabs.org' + catalog.labs[lab].url.slice(0, -1)) && b1.includes(name.modeExam) && b1.includes(name['p.' + practical]) && !/[{}]|pendulum/.test(b1), b1);
+    const plain = s => s.replace(/\u00a0/g, ' '), b1 = plain(words[code][`l.${id}.b1`]), name = labs[lab][code];
+    assert.ok(b1.includes('offlinelabs.org' + catalog.labs[lab].url.slice(0, -1)) && b1.includes(name.modeExam) && b1.includes(plain(open(id).en.b1 ? name.btnNewUnknown : name['p.' + practical])) && !/[{}]|pendulum/.test(b1), b1);
     assert.ok(words[code][`l.${id}.s1`].endsWith(strings[code]['plans.vote']));
-    assert.match(words[code][`l.${id}.exams`], /CBSE.* · /);
+    assert.match(words[code][`l.${id}.exams`], /: .+ · /);
   }
   assert.throws(() => wordOf(labs.rates.en, 'btnNoSuch'), /no lab text/);
 });
@@ -73,4 +73,35 @@ test('the tables and answers agree with the labs', () => {
     assert.strictEqual(a + b, series); near(a * b / (a + b), parallel, 0.005);
   });
   near(4 * 6 / 10, 2.4, 1e-9); near(6 * 6 / 12, 3, 1e-9);
+});
+
+test('the tables and answers of the next ten plans agree with the labs', () => {
+  const num = s => +s.match(/[\d.]+/)[0], each = (id, see) => { const [head, ...rows] = table(id); for (const [first, ...cells] of rows) cells.forEach((c, i) => see(num(first), head[i + 1], +c, c)); };
+  each('lens', (f, u, v) => near(num(u) * f / (num(u) - f), v, 0.051));
+  near(20 * 10 / (20 - 10), 20, 1e-9);
+  // Neutralisation: the highest temperature of the lab, whatever the room, and the heat that the lab works out from it
+  const H = kernel('heat'), HP = require('../../heat-lab/src/practicals.js'), [[, ...strengths], [, ...rises], [, ...heats]] = table('neut');
+  strengths.forEach((c, i) => {
+    for (const room of [18, 27]) near(H.extreme(HP.bench({ kind: 'react', change: 'acid', c: num(c), room })) - room, num(rises[i]), 0.1);
+    near(50 * 4.18 * num(rises[i]) / 1000, num(heats[i]), 0.006);
+  });
+  each('mirror', (d, x, r) => near(Math.atan(num(x) / d) * 180 / Math.PI, r, 0.501));
+  each('lever', (X, a, b) => near(X * num(a) / 100, b, 1e-9));
+  near(40 * 30 / 60, 20, 1e-9);
+  const { G } = kernel('fluids');
+  each('spring', (k, m, x) => near(num(m) / 1000 * G / k * 100, x, 0.051));
+  const M = kernel('metals');
+  assert.deepStrictEqual(table('ph').slice(1), M.PH_LIST.map(s => { const n = Math.round(M.SAMPLES[s]); return ['@sm.' + s, 'pH ' + n, '@c.' + M.NAMES[n - 1], '@n.' + M.nature(M.SAMPLES[s])]; }));
+  const P = kernel('plants'), [[, ...far], [, ...lights], [, ...gas]] = table('light');
+  far.forEach((d, i) => { near(P.light({ d: +d }), +lights[i], 0.051); near(5 * P.gasRate({ d: +d, k: 1.2, cap: 7.9 }), +gas[i], 0.051); });
+  near(P.light({ d: 10 }) / P.light({ d: 30 }), 9, 1e-9);
+  const [[, ...titres], [, ...acids]] = table('carbonate');
+  titres.forEach((v, i) => near(2 * 0.1 * 10 / num(acids[i]), num(v), 0.051));
+  near(2 * 0.1 * 10 / 16, 0.125, 1e-9);
+  const { air } = kernel('sound');
+  each('sound', (t, f, x, cell) => near(cell.includes('m/s') ? air(t).c : air(t).c * 50 / num(f), num(cell), cell.includes('m/s') ? 0.6 : 0.051));
+  near(340 * 6, 2040, 1e-9);
+  const seen = kernel('slides').TRUTH.section, slices = table('section').slice(1);   // the whole slice, its edge, its centre
+  for (const [type, cells] of slices) assert.strictEqual(cells, ['whole', 'skin', 'centre'].map(s => '@say.' + seen[s][type.slice(6)]).join(' · '));
+  assert.deepStrictEqual(slices.map(r => r[0].slice(6)).sort(), Object.keys(seen.whole).sort());
 });

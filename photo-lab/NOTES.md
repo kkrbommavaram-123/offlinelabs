@@ -11,7 +11,7 @@ Three benches: a charged electroscope with a metal plate under a lamp, a photoce
 
 ## Our own choices, to be checked by a teacher
 
-- The size of the photocell currents (18 to 30 nA), the dark current (0.4 to 1.7 nA) and the shape of the curve, I = I(0) × (1 − V ÷ Vₛ)^1.5. Real cells bend down more gently, so that the zero is harder to find.
+- The size of the photocell currents (18 to 30 nA), the dark current (1.0 to 1.9 nA in the practical, so large that the answer is wrong when it is left in) and the shape of the curve, I = I(0) × (1 − V ÷ Vₛ)^1.5. Real cells bend down more gently, so that the zero is harder to find.
 - The time in which the leaf falls (the charge falls to a third in 1.3 s in full light). A real electroscope can need from a second to a minute.
 - Lamps with one wavelength each for the electroscope (365, 310, 280 and 254 nm). Schools often have only one lamp, with a glass sheet as the filter.
 - Window glass stops all light below 330 nm. Real glass lets a little through near 310 nm.

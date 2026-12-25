@@ -41,7 +41,7 @@
     // seen: what the meter shows with the lamp at the hidden distance D
     bright: {
       kind: 'lamp', list: AT, need: 4, right: 1, cfg: 'meter', tol: [[3, 6]], read: [0.02], digits: [2], names: ['I'], unit: ['nA'], rings: 1,
-      make: rnd => ({ D: between(rnd, 22, 58, 0), k: between(rnd, 0.8, 1.6, 2), dark: between(rnd, 0.4, 1.7, 1) }),
+      make: rnd => ({ D: between(rnd, 22, 58, 0), k: between(rnd, 0.8, 1.6, 2), dark: between(rnd, 1, 1.9, 1) }),
       setup: h => bench({ kind: 'lamp', mat: 'secret', d: AT[0], k: h.k, dark: h.dark }),
       point: (o, h) => ({ x: 1e4 / (o.x * o.x), y: o.r[0] - h.dark }), range: (rows, pts) => ({ x0: 0, x: 30, y: tall(pts.map(q => q.y), [20, 25, 30, 40, 50]), sx: 5, xl: '1/d² (1/m²)', yl: 'I − I₀ (nA)' }),
       answers: h => [{ id: 'D', value: h.D, unit: 'cm', digits: 1, from: L => 100 / Math.sqrt((seen(h) - h.dark) / L.m) }], guess: () => 3, said: 'nA'

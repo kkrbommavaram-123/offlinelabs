@@ -1,7 +1,7 @@
 {
  "en": {
   "fig": "A leaf with a white edge before the test, and the same leaf after the iodine test: its middle is blue-black, and its edge is yellow-brown",
-  "short": "The white edge has no green chlorophyll. Without chlorophyll it cannot use the light, so it makes no sugar. A leaf makes starch from sugar that it does not need at once. The white edge has none to store.",
+  "short": "The white edge has no green chlorophyll. Without chlorophyll it cannot use the light, so it makes no sugar. A leaf makes starch from sugar that it does not need at once. The white edge has no sugar left over for this.",
   "k1": "Green part",
   "k1t": "It holds chlorophyll and makes sugar in the light.",
   "k2": "White edge",
@@ -35,7 +35,7 @@
  },
  "hi": {
   "fig": "जाँच से पहले सफ़ेद किनारे वाली एक पत्ती, और आयोडीन की जाँच के बाद वही पत्ती: बीच का भाग नीला-काला है और किनारा पीला-भूरा",
-  "short": "सफ़ेद किनारे में हरा क्लोरोफ़िल नहीं है। क्लोरोफ़िल के बिना वह प्रकाश का उपयोग नहीं कर सकता, इसलिए शक्कर नहीं बनाता। पत्ती उस शक्कर से स्टार्च बनाती है जिसकी उसे तुरंत ज़रूरत नहीं। सफ़ेद किनारे के पास जमा करने को कुछ नहीं है।",
+  "short": "सफ़ेद किनारे में हरा क्लोरोफ़िल नहीं है। क्लोरोफ़िल के बिना वह प्रकाश का उपयोग नहीं कर सकता, इसलिए शक्कर नहीं बनाता। पत्ती उस शक्कर से स्टार्च बनाती है जिसकी उसे तुरंत ज़रूरत नहीं। सफ़ेद किनारे के पास इसके लिए शक्कर नहीं बचती।",
   "k1": "हरा भाग",
   "k1t": "इसमें क्लोरोफ़िल है, और यह प्रकाश में शक्कर बनाता है।",
   "k2": "सफ़ेद किनारा",
@@ -69,7 +69,7 @@
  },
  "te": {
   "fig": "పరీక్షకు ముందు తెల్లని అంచు ఉన్న ఆకు, అయొడిన్ పరీక్ష తర్వాత అదే ఆకు: మధ్యభాగం నీలి నలుపు, అంచు పసుపు గోధుమ",
-  "short": "తెల్లని అంచులో ఆకుపచ్చ క్లోరోఫిల్ లేదు. క్లోరోఫిల్ లేకుండా అది వెలుతురును ఉపయోగించుకోలేదు, కాబట్టి చక్కెర తయారుచేయదు. వెంటనే అవసరం లేని చక్కెర నుండి ఆకు స్టార్చ్‌ను తయారుచేస్తుంది. నిల్వ చేయడానికి తెల్లని అంచు దగ్గర ఏమీ లేదు.",
+  "short": "తెల్లని అంచులో ఆకుపచ్చ క్లోరోఫిల్ లేదు. క్లోరోఫిల్ లేకుండా అది వెలుతురును ఉపయోగించుకోలేదు, కాబట్టి చక్కెర తయారుచేయదు. వెంటనే అవసరం లేని చక్కెర నుండి ఆకు స్టార్చ్‌ను తయారుచేస్తుంది. తెల్లని అంచు దగ్గర దీనికోసం చక్కెర ఏమీ మిగలదు.",
   "k1": "ఆకుపచ్చ భాగం",
   "k1t": "దీనిలో క్లోరోఫిల్ ఉంది, ఇది వెలుతురులో చక్కెర తయారుచేస్తుంది.",
   "k2": "తెల్లని అంచు",
@@ -103,7 +103,7 @@
  },
  "ta": {
   "fig": "சோதனைக்கு முன் வெள்ளை ஓரம் உள்ள ஓர் இலை, அயோடின் சோதனைக்குப் பின் அதே இலை: நடுப்பகுதி நீலக்கருப்பு, ஓரம் மஞ்சள் பழுப்பு",
-  "short": "வெள்ளை ஓரத்தில் பச்சைக் குளோரோபில் இல்லை. குளோரோபில் இல்லாமல் அதனால் ஒளியைப் பயன்படுத்த முடியாது, அதனால் சர்க்கரை தயாரிப்பதில்லை. உடனே தேவைப்படாத சர்க்கரையிலிருந்து இலை ஸ்டார்ச்சை உருவாக்குகிறது. சேமிக்க வெள்ளை ஓரத்திடம் எதுவும் இல்லை.",
+  "short": "வெள்ளை ஓரத்தில் பச்சைக் குளோரோபில் இல்லை. குளோரோபில் இல்லாமல் அதனால் ஒளியைப் பயன்படுத்த முடியாது, அதனால் சர்க்கரை தயாரிப்பதில்லை. உடனே தேவைப்படாத சர்க்கரையிலிருந்து இலை ஸ்டார்ச்சை உருவாக்குகிறது. இதற்காக வெள்ளை ஓரத்திடம் சர்க்கரை எதுவும் மிஞ்சுவதில்லை.",
   "k1": "பச்சைப் பகுதி",
   "k1t": "இதில் குளோரோபில் உள்ளது, ஒளியில் சர்க்கரை தயாரிக்கிறது.",
   "k2": "வெள்ளை ஓரம்",
@@ -137,7 +137,7 @@
  },
  "bn": {
   "fig": "পরীক্ষার আগে সাদা কিনারাওয়ালা একটি পাতা, আর আয়োডিন পরীক্ষার পরে সেই পাতাই: মাঝখানটা নীলচে কালো, আর কিনারা হলদে বাদামি",
-  "short": "সাদা কিনারায় সবুজ ক্লোরোফিল নেই। ক্লোরোফিল ছাড়া তা আলো কাজে লাগাতে পারে না, তাই চিনি তৈরি করে না। যে চিনি তখনই লাগে না, তা দিয়ে পাতা শ্বেতসার বানায়। সাদা কিনারার জমানোর মতো কিছু নেই।",
+  "short": "সাদা কিনারায় সবুজ ক্লোরোফিল নেই। ক্লোরোফিল ছাড়া তা আলো কাজে লাগাতে পারে না, তাই চিনি তৈরি করে না। যে চিনি তখনই লাগে না, তা দিয়ে পাতা শ্বেতসার বানায়। সাদা কিনারায় এর জন্য কোনো চিনি বাড়তি থাকে না।",
   "k1": "সবুজ অংশ",
   "k1t": "এতে ক্লোরোফিল আছে, আর এটি আলোয় চিনি তৈরি করে।",
   "k2": "সাদা কিনারা",
@@ -171,7 +171,7 @@
  },
  "ar": {
   "fig": "ورقة ذات حافة بيضاء قبل الاختبار، والورقة نفسها بعد اختبار اليود: وسطها أزرق مسود وحافتها صفراء بنية",
-  "short": "ليس في الحافة البيضاء كلوروفيل أخضر. وبلا كلوروفيل لا تستطيع أن تستعمل الضوء، فلا تصنع سكرًا. تصنع الورقة النشا من السكر الذي لا تحتاج إليه فورًا. وليس لدى الحافة البيضاء ما تخزنه.",
+  "short": "ليس في الحافة البيضاء كلوروفيل أخضر. وبلا كلوروفيل لا تستطيع أن تستعمل الضوء، فلا تصنع سكرًا. تصنع الورقة النشا من السكر الذي لا تحتاج إليه فورًا. ولا يبقى لدى الحافة البيضاء سكر لذلك.",
   "k1": "الجزء الأخضر",
   "k1t": "فيه كلوروفيل، ويصنع السكر في الضوء.",
   "k2": "الحافة البيضاء",
@@ -205,7 +205,7 @@
  },
  "es": {
   "fig": "Una hoja con el borde blanco antes de la prueba, y la misma hoja después de la prueba del yodo: el centro es azul negruzco y el borde amarillo parduzco",
-  "short": "El borde blanco no tiene clorofila verde. Sin clorofila no puede usar la luz, así que no hace azúcar. Una hoja hace almidón con el azúcar que no necesita enseguida. El borde blanco no tiene nada que guardar.",
+  "short": "El borde blanco no tiene clorofila verde. Sin clorofila no puede usar la luz, así que no hace azúcar. Una hoja hace almidón con el azúcar que no necesita enseguida. Al borde blanco no le sobra azúcar para eso.",
   "k1": "Parte verde",
   "k1t": "Tiene clorofila y hace azúcar con la luz.",
   "k2": "Borde blanco",
@@ -239,7 +239,7 @@
  },
  "fr": {
   "fig": "Une feuille au bord blanc avant le test, et la même feuille après le test au diiode : son milieu est bleu-noir, et son bord est jaune-brun",
-  "short": "Le bord blanc n’a pas de chlorophylle verte. Sans chlorophylle, il ne peut pas utiliser la lumière, donc il ne fait pas de sucre. Une feuille fait de l’amidon avec le sucre dont elle n’a pas besoin tout de suite. Le bord blanc n’a rien à garder.",
+  "short": "Le bord blanc n’a pas de chlorophylle verte. Sans chlorophylle, il ne peut pas utiliser la lumière, donc il ne fait pas de sucre. Une feuille fait de l’amidon avec le sucre dont elle n’a pas besoin tout de suite. Le bord blanc n’a pas de sucre en trop pour cela.",
   "k1": "Partie verte",
   "k1t": "Elle a de la chlorophylle et fait du sucre à la lumière.",
   "k2": "Bord blanc",
@@ -273,7 +273,7 @@
  },
  "pt": {
   "fig": "Uma folha com borda branca antes do teste, e a mesma folha depois do teste do iodo: o meio está azul-escuro, e a borda está amarelo-castanha",
-  "short": "A borda branca não tem clorofila verde. Sem clorofila ela não consegue usar a luz, então não faz açúcar. Uma folha faz amido com o açúcar de que não precisa logo. A borda branca não tem nada para guardar.",
+  "short": "A borda branca não tem clorofila verde. Sem clorofila ela não consegue usar a luz, então não faz açúcar. Uma folha faz amido com o açúcar de que não precisa logo. Na borda branca não sobra açúcar para isso.",
   "k1": "Parte verde",
   "k1t": "Tem clorofila e faz açúcar na luz.",
   "k2": "Borda branca",
@@ -307,7 +307,7 @@
  },
  "sw": {
   "fig": "Jani lenye ukingo mweupe kabla ya kipimo, na jani lilelile baada ya kipimo cha iodini: katikati ni bluu-nyeusi, na ukingo ni kahawia ya njano",
-  "short": "Ukingo mweupe hauna klorofili ya kijani. Bila klorofili hauwezi kutumia mwanga, kwa hiyo hautengenezi sukari. Jani hutengeneza wanga kutokana na sukari ambayo halihitaji mara moja. Ukingo mweupe hauna cha kuhifadhi.",
+  "short": "Ukingo mweupe hauna klorofili ya kijani. Bila klorofili hauwezi kutumia mwanga, kwa hiyo hautengenezi sukari. Jani hutengeneza wanga kutokana na sukari ambayo halihitaji mara moja. Ukingo mweupe haubaki na sukari ya ziada kwa hili.",
   "k1": "Sehemu ya kijani",
   "k1t": "Ina klorofili na hutengeneza sukari kwenye mwanga.",
   "k2": "Ukingo mweupe",

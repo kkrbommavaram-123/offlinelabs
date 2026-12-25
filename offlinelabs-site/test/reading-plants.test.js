@@ -35,6 +35,7 @@ test('the starch test and the indicator', () => {
   const { sight } = lab('respire'), leaf = (light, air, part) => sight({ kind: 'leaf', n: 1, light, air, part });
   assert.deepStrictEqual([leaf('on', 'air', 'green'), leaf('off', 'air', 'green'), leaf('on', 'none', 'green'), leaf('on', 'air', 'white')].map(c => (c === 'black' ? 'Yes' : 'No')), [1, 2, 3, 4].map(i => row('needs', i)[1]));
   const tube = (d, what = 'plant') => sight({ kind: 'tube', n: 1, what, d, same: 20 }); assert.deepStrictEqual([tube(5), tube(20), tube(0)], [1, 2, 3].map(i => row('daynight', i)[1]));
+  assert.deepStrictEqual(said('daynight', 'p1'), require('../../respire-lab/src/strings.json').en['go.tube'].match(/\d+/g).map(Number), 'the page and the lab wait equally long');
   assert.strictEqual(tube(0, 'snail'), 'yellow'); assert.match(text('daynight', 'a2'), /yellow/);
 });
 

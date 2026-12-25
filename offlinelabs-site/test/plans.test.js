@@ -201,6 +201,12 @@ test('the tables and answers of the fourteen chemistry plans agree with the kern
   // Cooling by 10 degrees in a room of 20 or 28 °C, for a cup in the middle of the range
   const [[, ...starts], ...rooms] = table('cool'), rate = (T, room, loss) => 600 * loss / (100 * 4.18) / Math.log((T - room) / (T - 10 - room));
   rooms.forEach(([, ...rates], i) => rates.forEach((r, n) => near(rate(num(starts[n]), [20, 28][i], 0.7), +r, 0.051)));
+  // Both good ways to measure lead to the right rate by the sentence of the plan: a timed fall of 10 °C, or a second reading after 5 minutes
+  const plans = kernel('plan'), marking = practicals('plan');
+  for (const h of hands('plan', 'cool')) for (const [how, rateOf] of [['fall', s => 10 / (s / 60)], ['five', T => (80 - T) / 5]]) {
+    const plan = { ...plans.sound('cool'), how, times: 'once' }, [first] = plans.carry('cool', h, plan).runs;
+    near(rateOf(first.read[0]), marking.truth('cool', h, plan), 0.001);
+  }
   // Salts: what the acid drives out, and the test that names the gas
   const S = kernel('salt'), ION = { bubbles: 'CO3', match: 'SO3', eggs: 'S', brownGas: 'NO2', vinegar: 'Ac' }, salts = practicals('salt').PRACTICALS.gas.salts;
   for (const [look, , how] of rows('saltgas')) {

@@ -220,7 +220,7 @@
   "x3": "Divisez le volume par 60, car une minute a 60 secondes.",
   "one": "Un seul téléphone ? Avant chaque test, la classe devine le volume de gaz. Chacun remplit la grille dans son cahier.",
   "real": "Si vous le pouvez, mettez un morceau de pomme de terre crue dans un peu d’eau oxygénée à 3% de la pharmacie. Elle mousse. Quand la mousse s’arrête, la pomme de terre a-t-elle disparu ? Portez des lunettes de protection.",
-  "last": "Vous prenez deux fois plus du bon catalyseur et autant de peroxyde. Obtenez-vous plus d’oxygène à la fin ?",
+  "last": "Vous prenez deux fois plus du bon catalyseur et la même quantité de peroxyde qu’avant. Obtenez-vous plus d’oxygène à la fin ?",
   "reply": "Non. Il sort seulement plus vite, car la quantité de peroxyde est la même."
  },
  "pt": {
@@ -276,7 +276,7 @@
   "x3": "Gawanya ujazo kwa 60, kwa sababu dakika moja ina sekunde 60.",
   "one": "Simu ni moja tu? Kabla ya kila jaribio darasa linakisia ujazo wa gesi. Kila mtu anajaza jedwali kwenye daftari.",
   "real": "Ukiweza, weka kipande cha kiazi kibichi katika peroksidi ya hidrojeni ya 3% kidogo kutoka duka la dawa. Povu linatoka. Povu likiisha, je, kiazi kimetoweka? Vaa miwani ya usalama.",
-  "last": "Unachukua kichocheo kizuri mara mbili na peroksidi ileile. Je, mwishoni unapata oksijeni zaidi?",
+  "last": "Unachukua kiasi mara mbili cha kichocheo kizuri na peroksidi ileile. Je, mwishoni unapata oksijeni zaidi?",
   "reply": "Hapana. Inatoka haraka zaidi tu, kwa sababu kiasi cha peroksidi ni kilekile."
  }
 }

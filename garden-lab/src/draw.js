@@ -84,17 +84,27 @@
     c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip(); c.fillStyle = S[0]; c.fillRect(x, y, w, h); const n = Math.round(w * h / (S[1] * S[1] * 1.6)); for (let i = 0; i < n; i++) oval(c, x + d() * w, y + d() * h, S[1] * (0.35 + d() * 0.35), S[1] * (0.3 + d() * 0.25), S[2][i % 3]); c.restore();
   };
 
+  // The two halves of a bean on its stem. They feed the young plant and shrink.
+  const halves = (c, x, y, k) => [-1, 1].forEach(s => at(c, x + s * 11 * k, y - 2 * k, s * -0.5, () => { oval(c, 0, 0, 12 * k, 7 * k, '#b9b56a'); oval(c, 0, -1.6 * k, 9.5 * k, 4.2 * k, '#e9e4ac'); }));
+
   // ---------- 1. a bean in the soil ----------
   function sprout(c, g, b, v, say) {
     const L = g.sprout, D = g.top, { x, y, w } = L, n = K.comesUp(b), p = Math.min(1, b.day / n), out = b.day >= n, dry = b.water === 'dry', X = x - w / 2, H = D - y, seed = y + 46;
     gloom(c, g, b.light);
     // a box with a glass front, so that the root can be seen
     box(c, X - 10, y - 14, w + 20, H + 14, 8, lin(c, 0, y, 0, D, POT)); grains(c, X, y, w, H - 10, 'loam', 4); if (dry) { c.fillStyle = 'rgba(240,215,170,.35)'; c.fillRect(X, y, w, H - 10); } c.fillStyle = 'rgba(200,240,250,.14)'; c.fillRect(X, y, w, H - 10); line(c, [[X + 12, y + 10], [X + 12, D - 24]], 'rgba(255,255,255,.35)', 3);
-    // root down, stem up; the hook of the stem breaks the soil on the day that is counted
-    const deep = Math.max(0, p - 0.25) * 90 + (out ? Math.min(20, (b.day - n) * 3) : 0), up = out ? Math.min(150, 58 + (b.day - n) * 11) : Math.max(0, p - 0.4) * 52, green = b.light === 'cupboard' ? '#d9dc7a' : '#5fae5a';
+    // Root down, stem up. The stem is bent like a hook: it breaks the soil on the day that is counted and pulls the bean out after it.
+    // Two days later it stands straight, and the two halves of the bean open below the first leaves.
+    const late = b.day - n, deep = Math.max(0, p - 0.25) * 90 + (out ? Math.min(20, late * 3) : 0), up = !out ? Math.max(0, p - 0.4) * 70 : late < 2 ? 68 + late * 16 : Math.min(150, 94 + (late - 2) * 9), green = b.light === 'cupboard' ? '#d9dc7a' : '#5fae5a', T = seed - up, hook = late < 2 || !out;
     if (deep > 1) { c.strokeStyle = '#fff3d8'; c.lineWidth = 4; c.beginPath(); c.moveTo(x, seed); c.quadraticCurveTo(x - 6, seed + deep * 0.5, x + 3, Math.min(D - 14, seed + deep)); c.stroke(); if (deep > 30) [-1, 1].forEach(s => { c.lineWidth = 2; c.beginPath(); c.moveTo(x, seed + deep * 0.35); c.quadraticCurveTo(x + s * 14, seed + deep * 0.45, x + s * 24, seed + deep * 0.7); c.stroke(); }); }
-    if (up > 1) { const T = seed - up; line(c, [[x, seed], [x, T + 6]], '#e9efb0', 6); if (out) { line(c, [[x, y], [x, T + 6]], green, 6); if (b.day - n < 2) { c.strokeStyle = green; c.lineWidth = 6; c.beginPath(); c.arc(x + 7, T + 6, 7, Math.PI, TAU); c.stroke(); disc(c, x + 14, T + 10, 6, green); } else { const r = Math.min(40, 14 + (b.day - n) * 4); leaf(c, x, T + 8, -0.5, r, green); leaf(c, x, T + 8, Math.PI + 0.5, r, green); } } }
-    at(c, x, seed, 0.5, () => { const k = dry ? 1 : 1 + 0.35 * Math.min(1, p * 3); oval(c, 0, 0, 13 * k, 9 * k, '#8a1f3d'); oval(c, -3 * k, -3 * k, 5 * k, 2.4 * k, 'rgba(255,255,255,.4)'); });
+    const bx = hook ? Math.min(16, up * 0.8) : 0, by = Math.min(seed, T + 22);
+    if (up > 1) ['#e9efb0', green].forEach((fill, above) => {   // pale in the soil, green in the light
+      c.save(); c.beginPath(); c.rect(X, above ? 0 : y, w, above ? y : H); c.clip(); c.strokeStyle = fill; c.lineWidth = 6; c.beginPath(); c.moveTo(x, seed);
+      if (hook) { c.lineTo(x, T + bx / 2); c.arc(x + bx / 2, T + bx / 2, bx / 2, Math.PI, TAU); c.lineTo(x + bx, by); } else c.lineTo(x, T + 6);
+      c.stroke(); c.restore();
+    });
+    if (hook) at(c, x + bx, by, 0.5, () => { const k = dry ? 1 : 1 + 0.35 * Math.min(1, p * 3); oval(c, 0, 0, 13 * k, 9 * k, '#8a1f3d'); oval(c, -3 * k, -3 * k, 5 * k, 2.4 * k, 'rgba(255,255,255,.4)'); });
+    else { const r = Math.min(40, 14 + (late - 2) * 4); halves(c, x, seed - Math.min(up - 10, 84), Math.max(0.6, 1.15 - late * 0.05)); leaf(c, x, T + 8, -0.5, r, green); leaf(c, x, T + 8, Math.PI + 0.5, r, green); }
     // the thermometer and the calendar
     const tx = L.therm, t0 = D - 30, u = 4.6; box(c, tx - 13, t0 - 36 * u - 12, 26, 36 * u + 40, 12, '#fffdf3'); line(c, [[tx, t0], [tx, t0 - 35 * u]], '#d5e2e5', 6); line(c, [[tx, t0], [tx, t0 - b.warm * u]], PINK, 6); disc(c, tx, t0 + 4, 10, PINK); for (let q = 0; q <= 35; q += 5) line(c, [[tx + 5, t0 - q * u], [tx + (q % 10 ? 9 : 12), t0 - q * u]], INK, 1.2); label(c, b.warm + ' °C', tx, t0 - 36 * u - 22, GOLD, 80);
     card(c, L.card, say('nDay'), String(b.day));
@@ -103,18 +113,18 @@
   // ---------- 2. a young bean in more or less light ----------
   const GREEN = { dark: '#dfe07e', shade: '#a5cf6e', window: '#58ab5c', sun: '#2f8a45' };
   function plant(c, cm, H, light) {   // its foot is at (0, 0) and its tip exactly `H` cm high
-    const T = -H * cm, thin = { dark: 3, shade: 4, window: 5.5, sun: 7 }[light], size = { dark: 15, shade: 25, window: 34, sun: 38 }[light], fill = GREEN[light], bend = light === 'dark' ? 10 : 3;
+    const T = -H * cm, thin = { dark: 3, shade: 4, window: 5.5, sun: 7 }[light], size = { dark: 15, shade: 25, window: 34, sun: 38 }[light] * Math.min(1, 0.3 + H * 0.09), fill = GREEN[light], bend = light === 'dark' ? 10 : 3;
     c.strokeStyle = fill; c.lineWidth = thin; c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(bend, T / 2, 0, T); c.stroke();
-    const n = { dark: 3, shade: 3, window: 3, sun: 3 }[light]; for (let i = 0; i < n; i++) { const y = T * (0.42 + 0.24 * i), q = bend * 0.5; [-1, 1].forEach(s => leaf(c, q, y, s > 0 ? -0.35 : Math.PI + 0.35, size * (1 - i * 0.12), fill)); }
-    if (H > 1) { leaf(c, 0, T + 7, -0.6, size * 0.5, fill); leaf(c, 0, T + 7, Math.PI + 0.6, size * 0.5, fill); }
+    halves(c, bend * 0.4, T * 0.24, Math.min(0.75, 0.3 + H * 0.05)); if (H > 5) for (let i = 0; i < 3; i++) { const y = T * (0.42 + 0.24 * i), q = bend * 0.5; [-1, 1].forEach(s => leaf(c, q, y, s > 0 ? -0.35 : Math.PI + 0.35, size * (1 - i * 0.12), fill)); }
+    const e = H > 5 ? 0.5 : 1; leaf(c, 0, T + 7 * e, -0.6, size * e, fill); leaf(c, 0, T + 7 * e, Math.PI + 0.6, size * e, fill);
   }
   function grow(c, g, b, v, say) {
-    const L = g.grow, D = g.top, H = b.on ? K.height(b, b.extra) : 0, now = H * v.run, { x, y } = L;
+    const L = g.grow, D = g.top, now = b.on ? K.SMALL + (K.height(b, b.extra) - K.SMALL) * v.run : K.SMALL, { x, y } = L;
     gloom(c, g, b.light);
     const rx = x - 74, up = 30; box(c, rx - 3, y - up * L.cm, 24, up * L.cm, 3, '#ffedb8'); for (let q = 0; q <= up; q++) { line(c, [[rx + 21, y - q * L.cm], [rx + (q % 5 ? 14 : 9), y - q * L.cm]], INK, q % 5 ? 0.8 : 1.6); if (q % 10 === 0) text(c, String(q), rx + 3, y - q * L.cm + (q === up ? 6 : q ? 0 : -6), 11, INK); }
-    if (H) { c.setLineDash([5, 4]); line(c, [[rx + 21, y - now * L.cm], [x + 6, y - now * L.cm]], PINK, 1.8); c.setLineDash([]); }
+    c.setLineDash([5, 4]); line(c, [[rx + 21, y - now * L.cm], [x + 6, y - now * L.cm]], PINK, 1.8); c.setLineDash([]);
     poly(c, [[x - 48, y - 4], [x + 48, y - 4], [x + 36, D + 2], [x - 36, D + 2]], lin(c, x - 40, 0, x + 40, 0, POT)); box(c, x - 53, y - 10, 106, 15, 5, POT[0]); oval(c, x, y - 2, 46, 5, '#4a2d16');
-    at(c, x, y, 0, () => plant(c, L.cm, Math.max(2.4, now), b.on ? b.light : 'window')); if (b.water === 'little') [-16, 6, 24].forEach(q => line(c, [[x + q - 6, y - 2], [x + q, y - 4], [x + q + 5, y - 1]], '#a5743f', 1.6));
+    at(c, x, y, 0, () => plant(c, L.cm, now, b.on ? b.light : 'window')); if (b.water === 'little') [-16, 6, 24].forEach(q => line(c, [[x + q - 6, y - 2], [x + q, y - 4], [x + q + 5, y - 1]], '#a5743f', 1.6));
     lens(c, L.lens, now, { low: 0, high: 30, unit: 'cm', name: say('nHeight') });
   }
 
@@ -176,7 +186,7 @@
 
   // ---------- small pictures on the buttons ----------
   const SMALL = {
-    sprout(c) { box(c, 6, 32, 46, 28, 4, '#6b4526'); line(c, [[29, 46], [29, 18]], '#5fae5a', 4); leaf(c, 29, 19, -0.5, 17, '#5fae5a'); leaf(c, 29, 19, Math.PI + 0.5, 17, '#5fae5a'); oval(c, 29, 47, 8, 6, '#8a1f3d'); line(c, [[29, 50], [27, 58]], '#fff3d8', 3); },
+    sprout(c) { box(c, 6, 32, 46, 28, 4, '#6b4526'); line(c, [[29, 46], [27, 58]], '#fff3d8', 3); line(c, [[29, 48], [29, 10]], '#5fae5a', 4); halves(c, 29, 25, 0.8); leaf(c, 29, 11, -0.5, 17, '#5fae5a'); leaf(c, 29, 11, Math.PI + 0.5, 17, '#5fae5a'); },
     grow(c) { [[14, 'dark', 1.75], [42, 'sun', 1]].forEach(([x, l, k]) => { box(c, x - 9, 48, 18, 13, 3, POT[1]); at(c, x, 48, 0, () => { c.scale(0.55, 0.55); plant(c, 1, 42 * k, l); }); }); },
     drink(c) { box(c, 19, 34, 20, 27, 3, 'rgba(120,200,230,.9)'); line(c, [[29, 56], [30, 8]], '#6d4a2b', 3); [[14, 0], [22, 1], [28, 0], [16, 1]].forEach(([y, s], i) => leaf(c, 30, 10 + i * 6, s ? -0.4 : Math.PI + 0.4, 18, i % 2 ? '#57b05f' : '#3f9a4d')); },
     soil(c) { grains(c, 15, 18, 28, 20, 'loam', 8); c.fillStyle = 'rgba(90,180,225,.9)'; c.fillRect(15, 7, 28, 11); poly(c, [[15, 38], [43, 38], [31, 46], [27, 46]], '#d9eef2'); [48, 55].forEach((y, i) => disc(c, 29, y, 3.4, '#5ab4e1')); },

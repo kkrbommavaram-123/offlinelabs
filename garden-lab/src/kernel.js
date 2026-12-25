@@ -7,8 +7,8 @@
   const comesUp = ({ warm, water }) => (water === 'dry' ? Infinity : DAYS[warm]);   // light changes nothing: a bean sprouts in the dark soil
 
   // ---------- 2. young beans in more and less light ----------
-  // Height in cm after two weeks. In the dark a stem stretches, thin and yellow. Pots with little water grow less.
-  const TALL = { dark: 26, shade: 20, window: 15, sun: 11 };
+  // Height in cm after two weeks; each plant is SMALL at the start. In the dark a stem stretches, thin and yellow. Pots with little water grow less.
+  const SMALL = 2, TALL = { dark: 26, shade: 20, window: 15, sun: 11 };
   const height = ({ light, water }, extra = 1) => TALL[light] * (water === 'little' ? 0.8 : 1) * extra;
 
   // ---------- 3. a twig that drinks ----------
@@ -17,16 +17,16 @@
   const drunk = ({ leaves, wind, place }, extra = 1) => leaves * LEAF * WIND[wind] * PLACE[place] * extra;
 
   // ---------- 4. water through soil ----------
-  // The share of the water that has run through after an hour; the rest stays between the grains. Deeper soil keeps more.
-  const THROUGH = { stones: 0.95, sand: 0.8, loam: 0.62, clay: 0.44 };
-  const through = ({ soil, deep, pour }, extra = 1) => pour * (1 - (1 - THROUGH[soil]) * extra * deep / 10);
+  // mL of water that 10 cm of dry soil keeps between its grains. Deeper soil keeps more; all the other water runs through, however much is poured.
+  const KEEPS = { stones: 10, sand: 40, loam: 76, clay: 112 };
+  const through = ({ soil, deep, pour }, extra = 1) => pour - KEEPS[soil] * extra * deep / 10;
 
   // ---------- 5. what is left after eight weeks in the soil ----------
   // Grams left of 100 g. Tiny living things need water and warmth to eat; they cannot eat plastic.
   const LEFT = { peel: 12, leaf: 48, paper: 66, bag: 100 };
   const left = ({ stuff, water, air }, extra = 1) => 100 - (100 - LEFT[stuff]) * (water === 'dry' ? 0.1 : 1) * (air === 'cold' ? 0.4 : 1) * extra;
 
-  const api = { DAYS, comesUp, TALL, height, LEAF, WIND, PLACE, drunk, THROUGH, through, LEFT, left };
+  const api = { DAYS, comesUp, SMALL, TALL, height, LEAF, WIND, PLACE, drunk, KEEPS, through, LEFT, left };
   root.GardenKernel = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

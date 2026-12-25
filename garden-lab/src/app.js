@@ -269,7 +269,7 @@
   // Everything there is to say at the end: [text, true, false or null when it is neither right nor wrong]
   function report() {
     const e = state.exam, id = e.id, p = A[id], out = [];
-    E.asks(id, e.rows, e.h).forEach(q => { const ok = E.right(q, e.result[q.id]), a = q.of ? optionText(q, q.right) : num(E.rounded(id, q.right), q.unit); out.push([t(ok ? 'fbYes' : 'fbNo', { a }) + ' ' + t(`because.${id}.${q.id}`), ok]); });
+    E.asks(id, e.rows, e.h).forEach(q => { const ok = E.right(q, e.result[q.id]), a = q.of ? optionText(q, q.right) : num(E.rounded(id, ok && q.high !== undefined ? Number(e.result[q.id]) : q.right), q.unit); out.push([t(ok ? 'fbYes' : 'fbNo', { a }) + ' ' + t(`because.${id}.${q.id}`), ok]); });
     out.push([t(e.guess === p.right ? 'fbGuessYes' : 'fbGuessNo', { a: t(`q.${id}.${p.right}`) }), null]);
     if (e.rows.some(o => o.slips)) out.push([t('fbSlip'), null]);
     out.push([t('home.' + id), null]);

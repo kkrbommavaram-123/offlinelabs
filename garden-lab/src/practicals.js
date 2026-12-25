@@ -17,6 +17,7 @@
     rot: h => ({ stuff: 'peel', water: 'damp', air: 'warm', on: false, extra: h.extra || 1 })
   };
   const shows = b => b.day >= K.comesUp(b);   // the bean has come up
+  const sixteen = o => o.value * 16 / o.leaves;   // what 16 leaves drink, from one line of the table
 
   /* choices: what the bench lets a child change;  things: the cards of the plan;  change: what the question asks about
      need: readings asked for;  top, tick, major: the axis of the graph
@@ -37,7 +38,7 @@
       choices: { light: ['dark', 'shade', 'window', 'sun'], water: ['plenty', 'little'] },
       things: ['light', 'water'], change: 'light', need: 4, right: 1, top: 30, tick: 1, major: 5, unit: 'cm', slack: 0.8,
       make: rnd => ({ extra: between(rnd, 0.94, 1.06, 3) }),
-      read: b => (b.on ? K.height(b, b.extra) : 0),
+      read: b => (b.on ? K.height(b, b.extra) : K.SMALL),
       wait: b => (b.on ? null : 'waitWeeks'),
       asks: rows => [
         { id: 'more', right: rows.find(o => o.light === 'dark').value - rows.find(o => o.light === 'sun').value, slack: 1, unit: 'cm' },
@@ -51,7 +52,8 @@
       read: b => (b.on ? K.drunk(b, b.extra) : 0),
       wait: b => (b.on ? null : 'waitNight'),
       asks: rows => [
-        { id: 'sixteen', right: 16 * rows.reduce((a, o) => a + o.value, 0) / rows.reduce((a, o) => a + o.leaves, 0), slack: 3, unit: 'mL' },
+        // Any line of the child's own table may be used, or several of them: the answers from single lines are the limits
+        { id: 'sixteen', right: 16 * rows.reduce((a, o) => a + o.value, 0) / rows.reduce((a, o) => a + o.leaves, 0), low: Math.min(...rows.map(sixteen)), high: Math.max(...rows.map(sixteen)), slack: 1, unit: 'mL' },
         { id: 'where', of: ['air', 'stay', 'root'], text: 'goes', right: 'air' },
         { id: 'tree', of: ['cup', 'bottle', 'buckets'], text: 'tree', right: 'buckets' }]
     },
@@ -62,7 +64,7 @@
       read: b => (b.on ? K.through(b, b.extra) : 0),
       wait: b => (b.on ? null : 'waitPour'),
       asks: rows => [
-        { id: 'kept', right: rows[0].pour - rows.find(o => o.soil === 'clay').value, slack: 8, unit: 'mL' },
+        { id: 'kept', right: rows[0].pour - rows.find(o => o.soil === 'clay').value, slack: 3, unit: 'mL' },
         { id: 'gaps', of: ['gaps', 'heavy', 'colour'], text: 'fast', right: 'gaps' },
         { id: 'dry', of: ['sand', 'loam'], text: 'soil', right: 'loam' }]
     },
@@ -106,7 +108,9 @@
 
   // ---------- the questions at the end ----------
   const asks = (id, rows, h) => ACTIVITIES[id].asks(counted(rows), h);
-  const right = (q, a) => (q.of ? a === q.right : a !== '' && a != null && Math.abs(Number(a) - q.right) <= q.slack + 1e-9);
+  // A number may lie between `low` and `high` when a question has more than one good way to its answer
+  const ends = q => (q.high === undefined ? [q.right, q.right] : [q.low, q.high]);
+  const right = (q, a) => (q.of ? a === q.right : a !== '' && a != null && Number(a) >= ends(q)[0] - q.slack - 1e-9 && Number(a) <= ends(q)[1] + q.slack + 1e-9);
 
   const api = { ACTIVITIES, ORDER, BENCH, LAST, shows, about, rounded, keep, check, plan, row, misread, unfair, counted, missing, sorted, wrong, drawnRight, drawnStart, asks, right };
   root.GardenPracticals = api;

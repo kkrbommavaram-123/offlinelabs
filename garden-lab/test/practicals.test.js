@@ -41,6 +41,23 @@ test('the readings give the answers that the feedback explains', () => {
   each('soil', h => { const [r, a] = by('soil', h); assert.strictEqual(a.kept.right, 200 - r[3].value); assert.ok(r.every((o, i) => !i || o.value < r[i - 1].value)); });
   each('rot', h => { const [r, a] = by('rot', h); assert.strictEqual(a.gone.right, 100 - r[0].value); assert.strictEqual(r[3].value, 100); });
 });
+// 16 leaves: any line of the table is a good start, and so are lines added up to 16 leaves. Two lines that are not 16 leaves are not.
+test('what 16 leaves drink may be worked out from any line of the table', () => {
+  for (const wind of A.drink.choices.wind) for (const place of A.drink.choices.place) each('drink', h => {
+    const rows = finish('drink', h, { wind, place }), q = E.asks('drink', rows, h)[0], ok = x => E.right(q, String(Math.round(x))), v = rows.map(o => o.value);
+    rows.forEach(o => assert.ok(ok(o.value * 16 / o.leaves), `${wind} ${place}: ${o.leaves} leaves drink ${o.value}`)); assert.ok(ok(v[0] + v[2] + v[3]) && ok(2 * v[1] + v[3]) && ok(q.right));
+    assert.ok(!ok(v[3]) && !ok(v[3] + v[1]));
+  });
+  const row = (leaves, value) => ({ leaves, value, wind: 'windy', place: 'sunny' }), ask = v => A.drink.asks([2, 4, 6, 8].map((n, i) => row(n, v[i])))[0];
+  assert.ok([40, 36, 37].every(x => E.right(ask([5, 9, 14, 18]), String(x)))); assert.ok(!E.right(ask([5, 9, 14, 18]), '32')); assert.ok(!E.right(ask([3, 6, 9, 12]), '21') && E.right(ask([3, 6, 9, 12]), '24'));
+});
+// What ran through must never pass for what the clay kept.
+test('the water that clay kept is not the water in the jar', () => {
+  for (const deep of A.soil.choices.deep) for (const pour of A.soil.choices.pour) for (const extra of [0.93, 1, 1.07]) {
+    const rows = finish('soil', { extra }, { deep, pour }), q = E.asks('soil', rows, {})[0], jar = rows.find(o => o.soil === 'clay').value;
+    assert.ok(E.right(q, String(pour - jar))); assert.ok(!E.right(q, String(jar)), `${deep} cm, ${pour} mL: ${jar}`);
+  }
+});
 // The last screen tells a child whether the first guess was right, so that answer has to follow from the readings.
 test('the right guess is what the readings show', () => {
   const S = require('../src/strings.json').en, right = id => S[`q.${id}.${A[id].right}`], by = id => Object.fromEntries(rowsOf(id, A[id].make(seeded(11))).map(o => [o[A[id].change], o.value]));

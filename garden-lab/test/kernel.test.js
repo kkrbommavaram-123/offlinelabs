@@ -11,18 +11,18 @@ test('beans come up after the days in the table of J. F. Harrington, and never i
 });
 test('less light makes a taller plant, and less water a shorter one', () => {
   const h = ['dark', 'shade', 'window', 'sun'].map(light => K.height({ light, water: 'plenty' })); assert.deepStrictEqual(h, h.slice().sort((a, b) => b - a));
-  assert.ok(K.height({ light: 'sun', water: 'little' }) < h[3]);
+  assert.ok(K.height({ light: 'sun', water: 'little' }) < h[3]); assert.ok(K.SMALL < 0.9 * K.height({ light: 'sun', water: 'little' }));
 });
 test('a twig drinks in step with its leaves, and more in wind and sun', () => {
   const d = o => K.drunk(Object.assign({ leaves: 4, wind: 'still', place: 'sunny' }, o));
   near(d({ leaves: 8 }) / d({}), 2, 1e-12); assert.ok(d({ wind: 'windy' }) > d({}) && d({ place: 'shady' }) < d({}));
 });
-test('water in the jar and water in the soil make up what was poured; the shares are those of the soils lab', () => {
+test('a soil keeps the same amount of water however much is poured; with 200 mL the shares are those of the soils lab', () => {
   const t = o => K.through(Object.assign({ soil: 'sand', deep: 10, pour: 200 }, o));
-  for (const soil in K.THROUGH) for (const deep of [10, 15]) for (const pour of [200, 300]) for (const extra of [0.93, 1.07]) { const q = K.through({ soil, deep, pour }, extra); assert.ok(q > 0 && q < pour); }
-  assert.ok(t({ deep: 15 }) < t({})); near(t({ pour: 300 }) / t({}), 1.5, 1e-12);
+  for (const soil in K.KEEPS) for (const deep of [10, 15]) for (const pour of [200, 300]) for (const extra of [0.93, 1.07]) { const q = K.through({ soil, deep, pour }, extra); assert.ok(q > 0 && q < pour); }
+  assert.ok(t({ deep: 15 }) < t({})); for (const soil in K.KEEPS) near(t({ soil, pour: 300 }) - t({ soil }), 100, 1e-9);
   // sand 39 to 42 mL, loam 29 to 33, clay 21 to 23 of 50 mL (environ-lab/NOTES.md)
-  near(K.THROUGH.sand, 40.5 / 50, 0.02); near(K.THROUGH.loam, 31 / 50, 0.02); near(K.THROUGH.clay, 22 / 50, 0.02);
+  near(t({}) / 200, 40.5 / 50, 0.02); near(t({ soil: 'loam' }) / 200, 31 / 50, 0.02); near(t({ soil: 'clay' }) / 200, 22 / 50, 0.02);
 });
 test('plastic does not rot, and dry or cold soil slows everything down', () => {
   const r = o => K.left(Object.assign({ stuff: 'peel', water: 'damp', air: 'warm' }, o));

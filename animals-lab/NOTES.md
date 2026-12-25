@@ -30,7 +30,9 @@
 - Questions that no look can answer (`know`) are called right, not "proved".
 - The heart is shown from the front, so its left side is on the right of the picture. In right-to-left languages the pictures are not turned round.
 - No look asks for blood or cuts. The texts say that no animal has to die for the lesson and that nobody has to take part in a real dissection. Keep it that way.
-- `test/draw.test.js` draws every picture at eight moments. The lens starts small, and a circle with a radius below zero stops the bench for good.
+- The lens on the back teeth shows upper premolars for dog and cat, and molars for the others. A dog's upper molars are blunt, but its cutting tooth is the last upper premolar.
+- The lens must differ whenever the right words differ (`test/draw.test.js`). At first the dog's back teeth looked like human ones, and careful students lost marks.
+- `test/draw.test.js` also draws every picture at eight moments. The lens starts small, and a circle with a radius below zero stops the bench for good.
 
 ## Not checked
 

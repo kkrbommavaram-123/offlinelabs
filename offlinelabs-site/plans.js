@@ -5,6 +5,7 @@
 const fs = require('fs');
 const path = require('path');
 const { tie } = require('./reading.js');
+const { address } = require('../shared/i18n.js');
 const dir = path.join(__dirname, 'src', 'plans');
 const list = JSON.parse(fs.readFileSync(path.join(dir, 'pages.json'), 'utf8'));
 const open = id => JSON.parse(fs.readFileSync(path.join(dir, id + '.json'), 'utf8'));
@@ -30,10 +31,11 @@ function texts(strings, labs, catalog) {
       const lab = labs[plan.lab][code], site = strings[code], put = (key, text) => { out[code][`l.${plan.id}.${key}`] = tie(text); };
       for (const key in own.en) {
         if (!own[code][key]) throw new Error(`build: plans/${plan.id}.json has no ${key} in ${code}`);
-        put(key, fill(own[code][key], lab) + (key === 's1' ? ' ' + site['plans.vote'] : ''));
+        put(key, fill(own[code][key], lab).replace('offlinelabs.org/', 'offlinelabs.org' + address(code, '/')) + (key === 's1' ? ' ' + site['plans.vote'] : ''));
       }
       out[code][`title.plan.${plan.id}`] = fill(own[code].title, lab) + ' · Offline Labs';
-      put('b1', site['first.b1'].replace('/pendulum', catalog[plan.lab].url.replace(/\/$/, '')).replace('{exam}', lab.modeExam).replace('{practical}', lab['p.' + plan.practical]));
+      // A plan has a b1 of its own when its lab shows no list of practicals to choose from
+      if (!own.en.b1) put('b1', site['first.b1'].replace('/pendulum', catalog[plan.lab].url.replace(/\/$/, '')).replace('{exam}', lab.modeExam).replace('{practical}', lab['p.' + plan.practical]));
       put('exams', site['plans.exams'] + ' ' + boards(plan).map(id => site['track.' + id]).join(' · '));
       for (const [key, text] of words(plan)) put(key, text.replace(/@([\w.]+)/g, (_, name) => wordOf(lab, name)));
     }

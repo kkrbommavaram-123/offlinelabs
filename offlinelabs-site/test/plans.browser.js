@@ -38,7 +38,8 @@ const sheets = pdf => (pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || [
     await p.goto(url);
     for (const { code } of LANGS) {
       const what = `${id || 'list'} ${where} ${code}`;
-      if (where === 'site') await p.goto(url.replace(home, home + address(code, '/').slice(0, -1))); else await p.selectOption('#langSelect', code);
+      if (where === 'site') await (code === 'en' ? inEnglish(url) : p.goto(url.replace(home, home + address(code, '/').slice(0, -1)))); else await p.selectOption('#langSelect', code);
+      assert.strictEqual(await p.evaluate(() => document.documentElement.lang), code, what + ': shown in another language');
       const text = await p.innerText('body');
       assert.ok(!/[{}@]/.test(text.replace('contact@offlinelabs.org', '').replace('contact@offlinelabs.org', '')) && !/\bl\.\w+\.\w|plans\.\w|undefined/.test(text), what + ': a gap in the text');
       for (const width of [360, 900]) {   // one column, and two
@@ -75,8 +76,10 @@ const sheets = pdf => (pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || [
     await inEnglish(`${home}/lessons/${id}/`);
     const says = await p.innerText('.plan');
     await p.click('text=Open the practical');
-    assert.strictEqual(await p.inputValue('#selPractical'), practical);
-    for (const name of [await p.innerText('#tabExam'), await p.$eval('#selPractical', s => s.selectedOptions[0].textContent), await p.innerText('#btnLock')]) assert.ok(says.includes(`“${name.trim()}”`), `${id}: the plan does not name ${name}`);
+    const listed = await p.locator('#selPractical').count(), names = [await p.innerText('#tabExam'), await p.innerText('#btnLock')];   // the titration lab has no list: the link fills the flask
+    if (listed) { assert.strictEqual(await p.inputValue('#selPractical'), practical); names.push(await p.$eval('#selPractical', s => s.selectedOptions[0].textContent)); }
+    else assert.match(await p.innerText('#examAnalyteVol'), { carbonate: /Na₂CO₃/ }[practical]);
+    for (const name of names) assert.ok(says.includes(`“${name.trim()}”`), `${id}: the plan does not name ${name}`);
   }
   // The ways in: the home page, the first lesson and the start page of the ZIP
   for (const [url, there] of [[home + '/', '/lessons/'], [home + '/first-lesson/', '/lessons/'], [pathToFileURL(path.join(zip, 'START-HERE.html')).href, 'offlinelabs-lesson-']]) {

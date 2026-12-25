@@ -2,6 +2,7 @@
 (function (root) {
   const K = root.PressureKernel || require('./kernel.js');
   const between = (rnd, a, b, d) => Number((a + rnd() * (b - a)).toFixed(d));
+  const pick = (make, ok) => { for (;;) { const v = make(); if (ok(v)) return v; } };
   const KINDS = ['depth', 'utube', 'hare', 'holes', 'pipe', 'balls'];
 
   /* What is on the bench. The names are explained in kernel.js.
@@ -34,30 +35,35 @@
 
   /* field: the list of what the student changes from row to row. need: readings asked for. tol: percent errors for "good" and "fair". cfg: the scale that is read in the set-up.
      read: how far each reading may be from the truth before the lab speaks up. digits: of each reading. names: their signs. point(o, h): the place of a row on the graph.
-     from(L, h): the answer that the line y = m x gives. All four graphs are lines through zero. */
+     from(L, h): the answer that the line y = m x gives. All four graphs are lines through zero.
+     ways(rows, h, at): the answers that a student gets who works from the rows and takes away `at`: from the best line, from the mean, or from one row.
+     settle(h): brings a hidden value into line with one that a teacher may have set */
   const CATCHES = [0.11, 0.11, 0.11];
   const PRACTICALS = {
     depth: {
       list: [10, 15, 20, 25, 30, 35], need: 5, right: 2, cfg: 'down', tol: [3, 6], read: CATCHES, digits: [1, 1], names: ['a', 'b'], unit: ['cm', 'cm'],
-      make: rnd => ({ rho: Math.round(between(rnd, 160, 250, 0)) * 5, z: between(rnd, 2, 5, 1), mid: between(rnd, 24, 26, 1) }), setup: h => bench({ kind: 'depth', rho: h.rho, liquid: 'secret', z: h.z, mid: h.mid, to: 10 }), step: x => x,
+      make: rnd => ({ rho: pick(() => Math.round(between(rnd, 160, 250, 0)) * 5, v => Math.abs(v - 1000) >= 40), z: between(rnd, 2, 5, 1), mid: between(rnd, 24, 26, 1) }), setup: h => bench({ kind: 'depth', rho: h.rho, liquid: 'secret', z: h.z, mid: h.mid, to: 10 }), step: x => x,
       point: (o, h) => ({ x: (o.x - h.z) / 100, y: (o.r[1] - o.r[0]) * K.PA }), range: rows => ({ x: 0.4, y: tall(rows.map(o => (o.r[1] - o.r[0]) * K.PA * 1.05), [3000, 4000, 5000]), xl: 'h (m)', yl: 'p (Pa)' }),
       answers: h => [{ id: 'rho', value: h.rho, unit: 'kg/m³', digits: 0, from: L => L.m / K.G }], guess: () => 19600, said: 'Pa'
     },
     utube: {
       list: [5, 10, 15, 20, 25, 30], need: 5, right: 0, cfg: 'up', tol: [3, 6], read: CATCHES, digits: [1, 1, 1], names: ['A', 'W', 'L'], unit: ['cm', 'cm', 'cm'],
-      make: rnd => ({ rd: between(rnd, 0.78, 0.94, 2), z: between(rnd, 17, 21, 1), bore: between(rnd, 1.2, 1.5, 2) }), setup: h => bench({ kind: 'utube', rho: h.rd * 1000, liquid: 'secret', z: h.z, bore: h.bore, to: 5 }), step: x => x,
+      make: rnd => ({ rd: between(rnd, 0.78, 0.9, 2), z: between(rnd, 17, 21, 1), bore: between(rnd, 1.2, 1.5, 2) }), setup: h => bench({ kind: 'utube', rho: h.rd * 1000, liquid: 'secret', z: h.z, bore: h.bore, to: 5 }), step: x => x,
       point: o => ({ x: o.r[2] - o.r[0], y: o.r[1] - o.r[0] }), range: rows => ({ x: tall(rows.map(o => (o.r[2] - o.r[0]) * 1.05), [25, 30]), y: tall(rows.map(o => (o.r[1] - o.r[0]) * 1.05), [20, 25, 30]), xl: 'h₂ (cm)', yl: 'h₁ (cm)' }),
       answers: h => [{ id: 'rd', value: h.rd, unit: '', digits: 2, from: L => L.m }], guess: () => 0.8, said: ''
     },
     hare: {
       list: [10, 20, 30, 40, 50, 60], need: 5, right: 1, cfg: 'up', tol: [3, 6], read: CATCHES, digits: [1, 1], names: ['T₁', 'T₂'], unit: ['cm', 'cm'],
-      make: rnd => ({ rd: between(rnd, 1.05, 1.3, 2), z: between(rnd, 2, 6, 1) }), setup: h => bench({ kind: 'hare', rho: h.rd * 1000, liquid: 'secret', z: h.z, to: 10 }), step: x => x,
+      make: rnd => ({ rd: between(rnd, 1.15, 1.3, 2), z: between(rnd, 9, 13, 1) }), setup: h => bench({ kind: 'hare', rho: h.rd * 1000, liquid: 'secret', z: h.z, to: 10 }), step: x => x,
       point: (o, h) => ({ x: o.r[1] - h.z, y: o.r[0] - h.z }), range: () => ({ x: 70, y: 70, xl: 'h₂ (cm)', yl: 'h₁ (cm)' }),
-      answers: h => [{ id: 'rd', value: h.rd, unit: '', digits: 2, from: L => L.m }], guess: () => 1.2, said: ''
+      answers: h => [{ id: 'rd', value: h.rd, unit: '', digits: 2, from: L => L.m }], guess: () => 1.2, said: '',
+      ways: (rows, h, at) => { const p = rows.map(o => ({ x: o.r[1] - at, y: o.r[0] - at })), one = p.map(q => q.y / q.x); return [K.fitZero(p).m, one.reduce((a, v) => a + v, 0) / one.length, ...one]; }
     },
     pipe: {
       list: [2, 3, 4, 5, 6, 7], need: 5, right: 2, cfg: 'width', tol: [4, 8], read: [10.5, 0.11, 0.11], digits: [0, 1, 1], names: ['V', 'H₁', 'H₂'], unit: ['mL', 'cm', 'cm'],
-      make: rnd => ({ thin: between(rnd, 7, 9, 1), top: between(rnd, 2.2, 2.6, 2), H0: between(rnd, 38, 42, 1), u: between(rnd, 16, 44, 0) / 2 }), setup: h => bench({ kind: 'pipe', thin: h.thin, H0: h.H0, n: 2, to: flow(2, h) }), step: (x, h) => flow(x, h),
+      make: rnd => ({ thin: between(rnd, 7, 9, 1), top: between(rnd, 2.2, 2.6, 2), H0: between(rnd, 38, 42, 1), u: between(rnd, 16, 44, 0) / 2 }),
+      // The speed must not be that of a row, or a student who only looks at the nearest row would be right
+      settle(h) { const list = Array.from({ length: 29 }, (_, i) => 8 + i / 2).filter(u => PRACTICALS.pipe.list.every(n => Math.abs(Math.log(K.thrown({ thin: h.thin, wide: 20, u }) / (n / TURNS * h.top))) >= 0.055)); return { ...h, u: list.reduce((a, u) => (Math.abs(u - h.u) < Math.abs(a - h.u) ? u : a), list[0]) }; }, setup: h => bench({ kind: 'pipe', thin: h.thin, H0: h.H0, n: 2, to: flow(2, h) }), step: (x, h) => flow(x, h),
       point: (o, h) => ({ x: fast(o, h) ** 2, y: o.r[1] - o.r[2] }), range: rows => ({ x: tall(rows.map(o => o.fast), [6, 7, 8]), y: 40, xl: 'v² (m²/s²)', yl: 'H₁ − H₂ (cm)' }),
       answers: h => [{ id: 'v', value: K.thrown({ thin: h.thin, wide: 20, u: h.u }), unit: 'm/s', digits: 2, from: (L, g) => Math.sqrt(g.u / L.m) }], guess: () => 2, said: 'm/s'
     }
@@ -92,6 +98,7 @@
   // Is x the value v, rounded to two figures?
   const short = (x, v) => { const u = 10 ** (Math.floor(Math.log10(v)) - 1); return Math.abs(x / u - Math.round(x / u)) < 1e-6 && Math.abs(x - v) <= 0.55 * u; };
   /* The mark. swap: the rows in which two readings stand in each other's place. wrote: the other readings that are not what the lab showed, as [row, place].
+     raw: the answer fits the marks on the ruler, from which the level in the beakers was not taken away. It then counts as wrong arithmetic too.
      math: the answers that follow neither from the student's line nor from the best one. off: the line lies away from the points.
      coarse: the answers that only the rounding to two figures took out of "good". A right answer is "good" only when the first three lists are empty and the line is not off. */
   function mark(id, h, rows, rings, result) {
@@ -101,9 +108,11 @@
       const bad = o.r.map((_, i) => i).filter(i => amiss(o, i)), pair = bad.length === 2 && !amiss(o, bad[0], bad[1]) && !amiss(o, bad[1], bad[0]);
       if (pair) swap.push([n, ...bad]); else bad.forEach(i => wrote.push([n, i]));
     });
-    const from = [drawn(id, rings), best(id, rows, h)], math = list.filter(a => !from.some(L => { const v = a.from(L, h); return v > 0 && (Math.abs(result[a.id] - v) <= 0.02 * v + 0.5 * 10 ** -a.digits || short(result[a.id], v)); })).map(a => a.id);
+    const from = [drawn(id, rings), best(id, rows, h)], near = (a, all, much) => all.some(v => Math.abs(result[a.id] - v) <= much * v + 0.5 * 10 ** -a.digits);
+    const raw = !!p.ways && list.some(a => { const right = [...from.map(L => a.from(L, h)), ...p.ways(rows, h, setupValue(id, h))]; return !near(a, right, 0.01) && !right.some(v => short(result[a.id], v)) && near(a, p.ways(rows, h, 0), 0.002); });
+    const math = list.filter(a => raw || !from.some(L => { const v = a.from(L, h); return v > 0 && (Math.abs(result[a.id] - v) <= 0.02 * v + 0.5 * 10 ** -a.digits || short(result[a.id], v)); })).map(a => a.id);
     const off = away(id, rows, h, rings), coarse = list.filter(a => Math.abs(result[a.id] / a.value - 1) * 100 > p.tol[0] && from.some(L => { const v = a.from(L, h); return v > 0 && short(result[a.id], v) && Math.abs(v / a.value - 1) * 100 <= p.tol[0]; })).map(a => a.id);
-    return { errors, swap, wrote, math, coarse, off, level: worst > p.tol[1] ? 'poor' : worst > p.tol[0] || swap.length || wrote.length || math.length || off ? 'fair' : 'good' };
+    return { errors, swap, wrote, math, raw, coarse, off, level: worst > p.tol[1] ? 'poor' : worst > p.tol[0] || swap.length || wrote.length || math.length || off ? 'fair' : 'good' };
   }
 
   // Can the graph be opened? Null when it can, otherwise the key of what is missing

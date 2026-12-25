@@ -83,6 +83,14 @@ test('the electroscope: a leaf that falls is watched to the end, one that stays 
 test('stop: the voltage that the feedback names is the first one at which the meter shows zero', () => {
   for (let n = 68; n <= 94; n++) for (const x of K.LINES) { const s = E.bench({ kind: 'cell', phi: 0.05 * n * K.HE, lam: x, full: 30 }), v = E.reads(s)[0]; s.V = v; assert.strictEqual(K.meter(s), 0, `${n} ${x}`); s.V = Number((v - 0.01).toFixed(2)); assert.ok(v === 0 || K.meter(s) > 0, `${n} ${x}: zero before ${v}`); }
 });
+test('bright: work with a forgotten dark current is not good', () => {
+  for (const digits of [1, 0]) { let good = 0; for (let n = 1; n <= 500; n++) { const { h, rows, rings } = marked('bright', n), L = E.drawn('bright', rings), D = Number((100 / Math.sqrt(E.seen(h) / L.m)).toFixed(digits)); if (E.mark('bright', h, rows, rings, { D }).level === 'good') good++; } assert.ok(good <= (digits ? 0 : 10), `${digits} digits: ${good} of 500 are good`); }
+});
+test('bright: a dark current that was forgotten on both sides is named when it shifts the answer by more than 1.5%', () => {
+  let seen = 0; for (let n = 1; n <= 300; n++) { const { h, rows, rings, result } = marked('bright', n); for (const o of rows) {
+    const D = Number((o.x * Math.sqrt(o.r[0] / E.seen(h))).toFixed(1)), m = E.mark('bright', h, rows, rings, { D }); if (Math.abs(D / result.D - 1) < 0.02) continue; seen++; assert.ok(m.dark && m.level !== 'good', `${JSON.stringify(h)}: ${D} from the row at ${o.x} cm`);
+  } } assert.ok(seen > 500, String(seen));
+});
 test('bright: a forgotten dark current is named also when the distance is rounded to a whole cm', () => {
   for (let n = 1; n <= 500; n++) { const { h, rows, rings, result } = marked('bright', n), L = E.drawn('bright', rings), D = Math.round(100 / Math.sqrt(E.seen(h) / L.m)), m = E.mark('bright', h, rows, rings, { D }); assert.deepStrictEqual(m.math, [], `${n} ${D}`); if (result.D - D > 0.6) { assert.ok(m.dark, `${n} ${D} ${result.D}`); assert.notStrictEqual(m.level, 'good'); }
     const right = E.mark('bright', h, rows, rings, { D: Math.round(result.D) }); assert.deepStrictEqual([right.level, right.dark], ['good', false], String(n)); }

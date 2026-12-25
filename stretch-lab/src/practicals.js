@@ -31,8 +31,8 @@
   const PRACTICALS = {
     wire: {
       kind: 'wire', list: [0, 0.5, 1, 1.5, 2, 2.5, 3], need: 6, right: 1, cfg: 'screw', tol: [4, 8], read: [0.015], digits: [2], names: ['x'], unit: ['mm'], rings: 2,
-      make: rnd => ({ Y: between(rnd, 20, 42, 0) * 5, d: between(rnd, 0.45, 0.65, 2), x0: between(rnd, 1, 2.5, 2) }), setup: h => bench({ kind: 'wire', Y: h.Y, metal: 'secret', d: h.d, L: WIRE, x0: h.x0, to: 0 }),
-      point: o => ({ x: o.x, y: o.r[0] }), range: rows => ({ x: 3.5, ...tight(rows.map(o => o.r[0]), 1), xl: 'm (kg)', yl: 'x (mm)' }),
+      make: rnd => ({ Y: between(rnd, 20, 42, 0) * 5, d: between(rnd, 0.59, 0.69, 2), x0: between(rnd, 1, 2.5, 2) }), setup: h => bench({ kind: 'wire', Y: h.Y, metal: 'secret', d: h.d, L: WIRE, x0: h.x0, to: 0 }),
+      point: o => ({ x: o.x, y: o.r[0] }), range: rows => ({ x: 3.5, ...tight(rows.map(o => o.r[0]), 0.5), xl: 'm (kg)', yl: 'x (mm)' }),
       answers: h => [{ id: 'Y', value: h.Y, unit: 'GPa', digits: 0, from: L => up(L, m => K.G * WIRE / (K.face(h.d) * m)) }], guess: () => 1, said: 'mm'
     },
     end: {
@@ -42,9 +42,9 @@
       answers: h => [{ id: 'stone', value: h.stone, unit: 'g', digits: 0, from: L => up(L, m => sunk(h) / m) }], guess: () => 6, said: 'cm'
     },
     middle: {
-      kind: 'middle', list: [0, 100, 200, 300, 400, 500, 600], need: 6, right: 2, cfg: 'screw', tol: [4, 8], read: [0.11], digits: [1], names: ['y'], unit: ['cm'], rings: 2,
-      make: rnd => ({ Y: between(rnd, 9, 14, 1), d: between(rnd, 3.8, 4.4, 2), z: between(rnd, 2, 4, 1) }), setup: h => bench({ kind: 'middle', Y: h.Y, d: h.d, z: h.z, mat: 'secret', L: SPAN, to: 0 }),
-      point: o => ({ x: o.x * K.G / 1000, y: o.r[0] }), range: rows => ({ x: 7, ...tight(rows.map(o => o.r[0]), 1), xl: 'F (N)', yl: 'y (cm)' }),
+      kind: 'middle', list: [0, 100, 200, 300, 400, 600, 800], need: 6, right: 2, cfg: 'screw', tol: [4, 8], read: [0.11], digits: [1], names: ['y'], unit: ['cm'], rings: 2,
+      make: rnd => ({ Y: between(rnd, 9, 14, 1), d: between(rnd, 4.3, 4.7, 2), z: between(rnd, 2, 4, 1) }), setup: h => bench({ kind: 'middle', Y: h.Y, d: h.d, z: h.z, mat: 'secret', L: SPAN, to: 0 }),
+      point: o => ({ x: o.x * K.G / 1000, y: o.r[0] }), range: rows => ({ x: 9, ...tight(rows.map(o => o.r[0]), 0.5), xl: 'F (N)', yl: 'y (cm)' }),
       answers: h => [{ id: 'E', value: h.Y, unit: 'GPa', digits: 1, from: L => up(L, m => BAR / (h.d ** 3 * m)) }], guess: () => 7.5, said: 'cm'
     },
     span: {

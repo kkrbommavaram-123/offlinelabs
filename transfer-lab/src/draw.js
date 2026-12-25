@@ -105,7 +105,7 @@
     },
     loop(c, g, F, s, look, time) {
       const a = 96, b = 292, u = F - 186, v = F - 66, W = b - a, H = v - u, all = 2 * (W + H), path = [[a, u], [b, u], [b, v], [a, v], [a, u]], on = s.phase !== 'ready'; metal(c, 190, u - 12, 9, F - u + 10); box(c, 150, F - 6, 90, 9, 3, '#33474f'); metal(c, 150, u - 12, 90, 8);
-      line(c, path, '#ffffff', 24); line(c, path, GLASS, 25); line(c, path, '#eaf6f8', 21); line(c, path, LIQUID, 21); if (s.at === 'top' && on) line(c, [[a + 60, u], [b - 60, u]], 'rgba(226,104,60,' + (0.5 * clamp(s.time / 60, 0, 1)).toFixed(2) + ')', 21); box(c, 182, u - 44, 24, 34, 4, 'rgba(255,255,255,.75)'); c.strokeStyle = GLASS; c.strokeRect(182, u - 44, 24, 34);
+      line(c, path, '#ffffff', 24); line(c, path, GLASS, 25); line(c, path, '#eaf6f8', 21); line(c, path, LIQUID, 21); if (s.at === 'top' && on) line(c, [[a + 60, u], [b - 60, u]], 'rgba(226,104,60,' + (0.5 * clamp(s.time / 60, 0, 1)).toFixed(2) + ')', 21); box(c, 182, u - 44, 24, 34, 4, 'rgba(255,255,255,.75)'); c.strokeStyle = GLASS; c.lineWidth = 2.4; c.strokeRect(182, u - 44, 24, 34);
       // the dye starts below the filling tube and is drawn out along the ring; where nothing flows it only spreads a little
       const mid = W / 2, turn = K.turns(s), where = d => { d = ((d % all) + all) % all; return d < W ? [a + d, u] : d < W + H ? [b, u + d - W] : d < 2 * W + H ? [b - (d - W - H), v] : [a, v - (d - 2 * W - H)]; }, from = mid + turn * all, tail = Math.min(260, 26 + Math.abs(turn) * 330), back = turn < 0 ? 1 : -1;
       for (let i = 0; i <= 46; i++) { const q = i / 46, p = where(turn ? from + back * q * tail : mid + (q - 0.5) * (26 + s.time * 0.12)); disc(c, p[0], p[1], 9, 'rgba(120,20,130,' + (turn ? 0.32 * (1 - q) + 0.03 : 0.12).toFixed(3) + ')'); }

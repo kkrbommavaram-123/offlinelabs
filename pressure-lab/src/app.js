@@ -173,7 +173,7 @@
   // ---------- Practical Mode ----------
   const inputs = [dom.in0, dom.in1, dom.in2];
   function newExam(id, given) {
-    const h = given || P[id].make(Math.random);
+    const own = given || P[id].make(Math.random), h = P[id].settle ? P[id].settle(own) : own;
     state.exam = { id, run: Math.random(), h, step: 0, maxStep: 0, pred: null, checked: null, helped: false, passed: false, finished: false, at: null, rows: [], line: null, answers: {}, result: null };
     state.set = P[id].setup(h); paused = false;
     [...inputs, dom.inCheck, dom.inGuess].forEach(e => { e.value = ''; });
@@ -363,7 +363,7 @@
       const own = a.from(line, e.h), top = a.from(best, e.h), q = titled(a);
       if (own > 0 && top > 0) N.push(t('fbLine', { q, a: ltr(withUnit(own, a)), b: ltr(withUnit(top, a)) })); else N.push(t('fbSlope'));
       if (own > 0 && mark.off) N.push(t('fbLineOff'));
-      if (own > 0 && mark.math.includes(a.id)) N.push(t('fbMath', { q, m: ltr(withUnit(own, a)) }));
+      if (own > 0 && mark.math.includes(a.id)) N.push(mark.raw ? t('fbRaw', { q, ...vars() }) : t('fbMath', { q, m: ltr(withUnit(own, a)) }));
       if (mark.coarse.includes(a.id)) N.push(t('fbRound', { q }));
     });
     N.push(t('fact.' + e.id, vars())); N.push(t(e.pred.pick === p.right ? 'fbPredYes' : 'fbPredNo', { a: '“' + t('q.' + e.id + '.' + p.right) + '”' }));

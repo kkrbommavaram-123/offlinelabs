@@ -69,6 +69,29 @@ test('an answer rounded to two figures is no mistake in the arithmetic, an answe
   }
   assert.ok(seen > 100, String(seen));
 });
+test('a crooked protractor taken for a straight one, or angles from the barrier, are not good', () => {
+  for (const id of ['bounce', 'gap']) { let good = 0; for (let n = 1; n <= 500; n++) {
+    const { h, rows, rings } = marked(id, n), x = P[id].answers(h)[0]; assert.ok(Math.abs(h.zero - 90) >= 4);
+    const wrong = Number(x.from({ m: K.fitZero(rows.map(o => P[id].point(o, { ...h, zero: 90 }))).m }, h).toFixed(x.digits)); if (E.mark(id, h, rows, rings, { [x.id]: wrong }).level === 'good') good++;
+    if (id === 'bounce') assert.notStrictEqual(E.mark(id, h, rows, rings, { r: 90 - h.u }).level, 'good', JSON.stringify(h));
+  } assert.ok(good <= 5, `${id}: ${good} of 500 are good`); }
+});
+test('free work: every fork can throw the rider off every wire, and the dial reaches four loops on every string', () => {
+  const app = require('fs').readFileSync(require('path').join(__dirname, '../src/app.js'), 'utf8'), line = k => app.split('\n').find(l => l.trim().startsWith(k + ': () => {') && l.includes('selWire')), sizes = (l, id) => JSON.parse(l.match(new RegExp("'" + id + "', '[\\w.]+', (\\[[\\d., ]+\\])"))[1]), mus = l => [...l.matchAll(/\[([\d.]+), 'string\./g)].map(m => Number(m[1]));
+  const wire = line('wire'), loops = line('loops'), top = Number(app.match(/slider\('inTurn', t\('turn'\), 5, (\d+)/)[1]); assert.ok(mus(wire).length === 2 && mus(loops).length === 2);
+  for (const M of sizes(wire, 'selLoad')) for (const mu of mus(wire)) for (const f of P.length.list) { let best = 0; for (let k = 80; k <= 1000; k++) { const s = E.bench({ kind: 'wire', M, mu, f, P: k / 10, phase: 'go' }); if (Math.round(K.loops(s)) === 1) best = Math.max(best, K.strength(s)); } assert.ok(best >= E.STRONG, `${M} kg, ${mu} g/m, ${f} Hz: ${best}`); }
+  for (const M of sizes(loops, 'selLoad')) for (const mu of mus(loops)) for (const L of sizes(loops, 'selLong')) { const f = K.note(E.bench({ kind: 'loops', M, mu, L }), 4); assert.ok(f <= top, `${M} kg, ${mu} g/m, ${L} cm: ${f} Hz`); }
+});
+test('a reading one small line beside the nearest one is not called wrong, two lines are', () => {
+  for (const [id, q] of [['shallow', 1], ['gap', 1], ['ripple', 0.1]]) for (let n = 1; n <= 100; n++) for (const d of [q, -q]) {
+    const { h, rows, rings } = marked(id, n), o = rows[2], near = Math.round(o.truth[0] / q) * q, wrote = v => { o.r[0] = Number(v.toFixed(2)); return E.mark(id, h, rows, rings, answer(id, h, rings)).wrote.length; };
+    assert.deepStrictEqual([wrote(near + d), wrote(near + 2.2 * d)], [0, 1], id);
+  }
+});
+test('an answer typed with three figures is not called rounded', () => {
+  const { h, rows, rings } = marked('gap', 4), a = P.gap.answers(h)[0], v = a.from(E.best('gap', rows, h), h), two = Number((v * 1.03).toPrecision(2)), m = text => E.mark('gap', h, rows, rings, { l: two }, { l: text });
+  assert.ok(Math.abs(two / v - 1) > 0.02 && two !== Number(v.toFixed(2)), `${two} for ${v}`); assert.deepStrictEqual([m(String(two)).math, m(two.toFixed(2)).math], [[], ['l']]);
+});
 test('typical mistakes are never good, and the feedback names them', () => {
   const slips = {   // what is written down instead of the right reading
     pulse: r => r + 1, length: (r, v, h) => r - h.A, tension: r => r * 10, mains: r => r / 100, loops: r => r * 2, ripple: r => r / 5, bounce: (r, v, h) => r - h.zero, shallow: r => 90 - r, gap: (r, v, h) => r - h.zero, echo: r => r / 20
@@ -95,7 +118,7 @@ test('without the student\'s own line nothing is good, even when the answer come
 });
 test('a line that rightly passes by one slip is not blamed: the feedback names the slip only', () => {
   for (const id of IDS) for (let n = 1; n <= 60; n++) for (let i = 0; i < P[id].list.length; i++) for (const k of [0.5, 0.8, 1.25, 2]) {
-    const h = made(id, n), rnd = seeded(n * 31 + 7), rows = work(id, h, rnd), rings = lineOf(id, rows, h, rnd); rows[i].r = [Number((rows[i].truth[0] * k).toFixed(P[id].digits))];
+    const h = made(id, n), rnd = seeded(n * 31 + 7), rows = work(id, h, rnd), rings = lineOf(id, rows, h, rnd); rows[i].r = [Number((rows[i].truth[0] * k).toFixed(P[id].digits))]; if (Math.abs(rows[i].r[0] - rows[i].truth[0]) <= P[id].read) continue;   // 6° for 7.5° is no slip
     const m = E.mark(id, h, rows, rings, answer(id, h, rings)); assert.ok(!m.off, `${id} ${JSON.stringify(h)}: reading ${i + 1} times ${k}`); assert.ok(m.wrote.includes(i), id); assert.notStrictEqual(m.level, 'good', id);
   }
 });

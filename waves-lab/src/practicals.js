@@ -2,6 +2,7 @@
 (function (root) {
   const K = root.WavesKernel || require('./kernel.js');
   const between = (rnd, a, b, d) => Number((a + rnd() * (b - a)).toFixed(d));
+  const one = (rnd, list) => list[Math.floor(rnd() * list.length)];
   const KINDS = ['pulse', 'wire', 'mains', 'loops', 'ripple', 'bounce', 'shallow', 'gap', 'echo'];
 
   /* What is on the bench. The names are explained in kernel.js.
@@ -28,7 +29,8 @@
      cfg: the scale that is read in the set-up. point(o, h): the place of a row on the graph. from(L, h): the answer that the line y = m x gives.
      read: how far a reading may be from the truth before the lab speaks up. digits: of a reading. All ten graphs are lines through zero. */
   const FORK = 256, CM = 100;   // FORK: for the practical with changing loads
-  const UNSEEN = [...Array(35).keys()].map(k => 23 + k).filter(v => v % 10);   // angles for the answer of bounce: none of them can be chosen on the bench
+  const UNSEEN = [...Array(35).keys()].map(k => 23 + k).filter(v => v % 10 && Math.abs(v - 45) > 1);   // angles for the answer of bounce: none of them can be chosen on the bench, and none is so close to 45° that 90° − u is right too
+  const CROOKED = [82, 83, 84, 85, 86, 94, 95, 96, 97, 98];   // what the crooked protractor shows on the normal: so far from 90 that the answer is wrong when it is forgotten
   const PRACTICALS = {
     pulse: {
       field: 'n', list: [2, 4, 6, 8, 10], need: 5, right: 1, cfg: 'tape', tol: [5, 10], read: 0.06, digits: 2,
@@ -61,26 +63,26 @@
       answers: h => [{ id: 'v', value: K.along({ M: 0.15, mu: h.mu }), unit: 'm/s', digits: 1, from: (L, g) => 2 * g.L / CM * L.m }], guess: () => 30, unit: 'Hz'
     },
     ripple: {
-      field: 'f', list: [5, 6, 8, 10, 12, 15], need: 5, right: 0, cfg: 'rule', tol: [5, 10], read: 0.11, digits: 1,
+      field: 'f', list: [5, 6, 8, 10, 12, 15], need: 5, right: 0, cfg: 'rule', tol: [5, 10], read: 0.16, digits: 1,
       make: rnd => ({ h: between(rnd, 4.5, 6.5, 1), mag: between(rnd, 13, 20, 1) }), setup: h => bench({ kind: 'ripple', h: h.h, mag: h.mag / 10, f: 5 }),
       point: (o, h) => ({ x: h.mag / (2 * o.r[0]), y: o.x }), range: () => ({ x: 0.8, y: 16, xl: '1/λ (1/cm)', yl: 'f (Hz)' }),
       answers: h => [{ id: 'cm', value: K.fitZero(PRACTICALS.ripple.list.map(f => ({ x: 1 / K.wave(h.h, f), y: f }))).m, unit: 'cm/s', digits: 1, from: L => L.m }], guess: () => 20, unit: 'cm/s'
     },
     bounce: {
       field: 'i', list: [10, 20, 30, 40, 50, 60], need: 5, right: 1, cfg: 'deg', tol: [4, 8], read: 1.05, digits: 0,
-      make: rnd => ({ zero: between(rnd, 84, 96, 0), u: UNSEEN[Math.floor(rnd() * UNSEEN.length)] }), setup: h => bench({ kind: 'bounce', zero: h.zero, i: 10 }),
+      make: rnd => ({ zero: one(rnd, CROOKED), u: one(rnd, UNSEEN) }), setup: h => bench({ kind: 'bounce', zero: h.zero, i: 10 }),
       point: (o, h) => ({ x: o.x, y: o.r[0] - h.zero }), range: () => ({ x: 70, y: 70, xl: 'i (°)', yl: 'r (°)' }),
       answers: h => [{ id: 'r', value: h.u, unit: '°', digits: 1, from: (L, g) => L.m * g.u }], guess: () => 60, unit: '°'
     },
     shallow: {
-      field: 'i', list: [15, 25, 35, 45, 55, 65], need: 5, right: 0, cfg: 'rule', tol: [4, 8], read: 1.05, digits: 0,
+      field: 'i', list: [15, 25, 35, 45, 55, 65], need: 5, right: 0, cfg: 'rule', tol: [4, 8], read: 1.6, digits: 0,
       make: rnd => ({ h2: between(rnd, 1.5, 3.5, 1), f: 7 + Math.floor(rnd() * 5) }), setup: h => bench({ kind: 'shallow', h2: h.h2, f: h.f, i: 15 }),
       point: o => ({ x: K.sin(o.x), y: K.sin(o.r[0]) }), range: () => ({ x: 1, y: 1, xl: 'sin i', yl: 'sin r' }),
       answers: h => [{ id: 'l2', value: K.wave(h.h2, h.f), unit: 'cm', digits: 2, from: (L, g) => L.m * setupValue('shallow', g) / 5 }], guess: () => 2, unit: 'cm'
     },
     gap: {
-      field: 'a', list: [2, 2.5, 3, 4, 5], need: 5, right: 0, cfg: 'deg', tol: [5, 10], read: 1.05, digits: 0,
-      make: rnd => ({ zero: between(rnd, 84, 96, 0), f: between(rnd, 13, 17, 0) }), setup: h => bench({ kind: 'gap', zero: h.zero, f: h.f, a: 2 }),
+      field: 'a', list: [2, 2.5, 3, 4, 5], need: 5, right: 0, cfg: 'deg', tol: [5, 10], read: 1.6, digits: 0,
+      make: rnd => ({ zero: one(rnd, CROOKED), f: between(rnd, 13, 17, 0) }), setup: h => bench({ kind: 'gap', zero: h.zero, f: h.f, a: 2 }),
       point: (o, h) => ({ x: 1 / o.x, y: K.sin(o.r[0] - h.zero) }), range: () => ({ x: 0.6, y: 1, xl: '1/a (1/cm)', yl: 'sin θ' }),
       answers: h => [{ id: 'l', value: K.wave(8, h.f), unit: 'cm', digits: 2, from: L => L.m }], guess: () => 30, unit: '°'
     },
@@ -118,18 +120,20 @@
 
   // Is x the value v, rounded to two figures?
   const short = (x, v) => { const u = 10 ** (Math.floor(Math.log10(v)) - 1); return Math.abs(x / u - Math.round(x / u)) < 1e-6 && Math.abs(x - v) <= 0.55 * u; };
+  const figures = text => String(text).replace(/\D/g, '').replace(/^0+/, '').length;   // how many figures were typed
   /* The mark. wrote: the rows with a reading that is not what the lab showed. count: rows with a wrong number of trips, claps or loops, with that number.
      late: rows where the watch was stopped at the wrong moment, or where the wire did not swing most. math: the answers that follow neither from the student's line
      nor from the best one. off: the student's line does not lie close to the points. A right answer is "good" only when the first four lists are empty and the line lies close.
      coarse: the answers that only the rounding to two figures took out of "good". */
   const LATE = 0.35, OFF = 0.012;
-  function mark(id, h, rows, rings, result) {
+  function mark(id, h, rows, rings, result, typed = {}) {
+    const brief = (a, v) => short(result[a.id], v) && !(parseFloat(typed[a.id]) === result[a.id] && figures(typed[a.id]) > 2);   // 1.30 is not rounded to two figures, 1.3 is
     const p = PRACTICALS[id], list = p.answers(h), errors = list.map(a => (result[a.id] / a.value - 1) * 100), worst = Math.max(...errors.map(e => (Number.isFinite(e) ? Math.abs(e) : Infinity)));
     const watch = timed(p.setup(h).kind), pick = f => rows.map((o, i) => (f(o) ? i : -1)).filter(i => i >= 0), wrote = pick(o => Math.abs(o.r[0] - o.truth[0]) > p.read), gone = o => Math.abs(o.truth[0] - o.due);
     const miss = o => o.due != null && (watch ? Math.abs(o.real - o.want) >= 0.6 && gone(o) > 0.3 : Math.round(o.real) !== o.want);
     const count = pick(miss).map(i => [i, Math.round(rows[i].real)]), late = pick(o => o.due != null && !miss(o) && (watch ? gone(o) > LATE : Math.abs(o.real / o.want - 1) > OFF));
-    const from = [drawn(id, rings), best(id, rows, h)], math = list.filter(a => !from.some(L => { const v = a.from(L, h); return v > 0 && (Math.abs(result[a.id] - v) <= 0.02 * v + 0.5 * 10 ** -a.digits || short(result[a.id], v)); })).map(a => a.id), off = away(id, h, rows, rings);
-    const coarse = list.filter(a => Math.abs(result[a.id] / a.value - 1) * 100 > p.tol[0] && from.some(L => { const v = a.from(L, h); return v > 0 && short(result[a.id], v) && Math.abs(v / a.value - 1) * 100 <= p.tol[0]; })).map(a => a.id);
+    const from = [drawn(id, rings), best(id, rows, h)], math = list.filter(a => !from.some(L => { const v = a.from(L, h); return v > 0 && (Math.abs(result[a.id] - v) <= 0.02 * v + 0.5 * 10 ** -a.digits || brief(a, v)); })).map(a => a.id), off = away(id, h, rows, rings);
+    const coarse = list.filter(a => Math.abs(result[a.id] / a.value - 1) * 100 > p.tol[0] && from.some(L => { const v = a.from(L, h); return v > 0 && brief(a, v) && Math.abs(v / a.value - 1) * 100 <= p.tol[0]; })).map(a => a.id);
     return { errors, wrote, count, late, math, coarse, off, level: worst > p.tol[1] ? 'poor' : worst > p.tol[0] || wrote.length || count.length || late.length || math.length || off ? 'fair' : 'good' };
   }
 

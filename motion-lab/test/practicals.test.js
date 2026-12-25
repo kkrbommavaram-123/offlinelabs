@@ -103,7 +103,7 @@ test('typical mistakes are never good, and the feedback names them', () => {
     ramp: a => a / 2, ticker: a => a * 100, trolley: M => 1 / M, shot: v => v * v, double: k => k / 100, drop: g => g * 2, spring: k => k / (4 * Math.PI ** 2), tube: r => r * 4, whirl: b => b / 1000, rule: g => g / 100
   };
   for (const id of IDS) for (let n = 1; n <= 100; n++) {
-    const { h, rows, rings } = marked(id, n), a = P[id].answers(h)[0].id, wrong = { [a]: sums[id](answer(id, h, rings)[a]) }; if (id !== 'trolley' || Math.abs(h.M - 1) > 0.05) { const m = E.mark(id, h, rows, rings, wrong); assert.notStrictEqual(m.level, 'good', id); assert.deepStrictEqual(m.math, [a], id); }
+    const { h, rows, rings } = marked(id, n), a = P[id].answers(h)[0].id, wrong = { [a]: sums[id](answer(id, h, rings)[a]) }; { const m = E.mark(id, h, rows, rings, wrong); assert.notStrictEqual(m.level, 'good', id); assert.deepStrictEqual(m.math, [a], id); }
     if (slips[id]) { const { m } = marked(id, n, { slip: slips[id] }); assert.notStrictEqual(m.level, 'good', id); assert.strictEqual(m.wrote.length, P[id].list.length, id + ': the wrong readings are named'); }
     assert.strictEqual(marked(id, n, {}, 1.4).m.level, 'poor', id + ': a line that misses the points');
   }
@@ -120,3 +120,13 @@ test('no hidden value stops a run: every trolley moves, no ball leaves the board
   for (let n = 1; n <= 500; n++) { assert.ok(P.trolley.list.every(m => K.accel({ ...P.trolley.setup(made('trolley', n)), m }) > 0)); assert.ok(P.double.list.every(h => K.climbs({ ...P.double.setup(made('double', n)), h }) < 100)); assert.ok(P.rule.list.every(r => r > made('rule', n).w / 2)); }
 });
 test('the graph opens only with three readings', () => { assert.strictEqual(E.missing([{}, {}]), 'toastMore'); assert.strictEqual(E.missing([{}, {}, {}]), null); });
+test('a wrong way to the answer is never good by luck: a slope upside down, a step left out, or a spring without mass', () => {
+  const ways = {   // L: the student's line. far, near: two places on it, as far apart as the readings
+    ticker: [L => 1 / L.m, L => L.c, (L, far, near) => L.c + L.m * near, (L, far) => L.c + L.m * far, (L, far) => (L.c + L.m * far) / far, (L, far, near) => L.m * (far - near)], trolley: [L => 1 / L.m, (L, far) => (L.c + L.m * far) / far, (L, far) => (L.c + L.m * far) * far, (L, far, near) => L.m * (far - near)],
+    spring: [(L, far) => 4 * Math.PI ** 2 * far / (L.c + L.m * far), (L, far, near) => 4 * Math.PI ** 2 * near / (L.c + L.m * near)], double: [L => 100 / L.m], drop: [L => L.m, L => 1 / L.m]
+  };
+  for (const id in ways) for (let n = 1; n <= 300; n++) {
+    const h = made(id, n), rows = work(id, h, seeded(n + 5)), L = E.best(id, rows, h), a = E.axes(id, rows, h), xs = E.points(id, rows, h).map(q => q.x), far = Math.max(...xs), near = Math.min(...xs), at = x => ({ x, y: L.c + L.m * x }), rings = P[id].graph === 'zero' ? [at(far)] : [at(near), at(far)], [q] = P[id].answers(h);
+    assert.ok(far <= a.x, id); ways[id].forEach((f, i) => assert.notStrictEqual(E.mark(id, h, rows, rings, { [q.id]: Number(f(L, far, near).toFixed(q.digits)) }).level, 'good', `${id} ${i} ${JSON.stringify(h)}`));
+  }
+});

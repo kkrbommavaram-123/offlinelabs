@@ -44,15 +44,15 @@
     },
     ticker: {
       field: 'piece', list: [1, 2, 3, 4, 5, 6, 7, 8], need: 6, right: 0, cfg: 'dots', graph: 'free', tol: [6, 12], read: 0.11, digits: 1,
-      make: rnd => ({ a: between(rnd, 0.5, 1.2, 2), u: between(rnd, 0.15, 0.4, 2), gaps: 4 + Math.floor(rnd() * 3), hz: rnd() < 0.5 ? 50 : 100 }), setup: h => bench({ kind: 'ticker', a: h.a, u: h.u, ...tape(h) }),
+      make: rnd => ({ a: between(rnd, 0.6, 0.9, 2), u: between(rnd, 0.35, 0.5, 2), gaps: 5 + Math.floor(rnd() * 2), hz: rnd() < 0.5 ? 50 : 100 }), setup: h => bench({ kind: 'ticker', a: h.a, u: h.u, ...tape(h) }),
       point: (o, h) => ({ x: (o.x - 0.5) * time(h), y: o.r[0] / 100 / time(h) }), range: (rows, h) => ({ x0: 0, x: 1, y0: 0, y: tall(rows.map(o => 1.05 * o.r[0] / 100 / time(h)), [1, 1.5, 2]), xl: 't (s)', yl: 'v (m/s)' }),
       first: (rows, h) => { const by = rows.slice().sort((a, b) => a.x - b.x), out = [{ x: 0, y: 0 }]; by.every((o, i) => o.x === i + 1 && out.push({ x: o.x * time(h), y: out[i].y + o.r[0] / 100 })); return out; }, firstRange: () => ({ y: 1, yl: 's (m)' }),
       answers: h => [{ id: 'a', value: h.a, unit: 'm/s²', digits: 2, from: L => L.m }], guess: () => 0.5, unit: 'm/s'
     },
     trolley: {
       field: 'm', list: [20, 40, 60, 80, 100], need: 5, right: 0, cfg: 'rule', graph: 'free', tol: [4, 8], read: 0.11, digits: 1,
-      make: rnd => ({ M: between(rnd, 0.6, 1.1, 2), f: between(rnd, 0.04, 0.1, 2), D: between(rnd, 70, 95, 1) }), setup: h => bench({ kind: 'trolley', M: h.M, f: h.f, D: h.D, m: 20 }),
-      point: (o, h) => ({ x: (K.CARD * 10 / o.r[0]) ** 2 / (h.D / 50), y: o.x * 0.0098 }), range: rows => ({ x0: 0, x: tall(rows.map(o => 0.0103 * o.x / 0.6), [1, 1.2, 1.6, 1.8]), y0: 0, y: 1.2, xl: 'a (m/s²)', yl: 'F (N)' }),
+      make: rnd => ({ M: between(rnd, 1.1, 1.5, 2), f: between(rnd, 0.04, 0.1, 2), D: between(rnd, 70, 95, 1) }), setup: h => bench({ kind: 'trolley', M: h.M, f: h.f, D: h.D, m: 20 }),
+      point: (o, h) => ({ x: (K.CARD * 10 / o.r[0]) ** 2 / (h.D / 50), y: o.x * 0.0098 }), range: (rows, h) => ({ x0: 0, x: tall(rows.map(o => 1.05 * (K.CARD * 10 / o.r[0]) ** 2 / (h.D / 50)), [1, 1.2, 1.6, 1.8]), y0: 0, y: 1.2, xl: 'a (m/s²)', yl: 'F (N)' }),
       answers: h => [{ id: 'M', value: h.M, unit: 'kg', digits: 2, from: L => L.m }], guess: () => 1, unit: 'm/s²'
     },
     shot: {
@@ -75,7 +75,7 @@
     },
     spring: {
       field: 'load', list: [50, 100, 150, 200, 250], need: 5, right: 2, cfg: 'gram', graph: 'free', tol: [7, 14], read: 0.06, digits: 2,
-      make: rnd => ({ k: between(rnd, 14, 28, 1), hang: between(rnd, 40, 60, 0), own: between(rnd, 15, 40, 0) }), setup: h => bench({ kind: 'spring', k: h.k, hang: h.hang, own: h.own, load: 50 }),
+      make: rnd => ({ k: between(rnd, 14, 28, 1), hang: between(rnd, 40, 55, 0), own: between(rnd, 75, 95, 0) }), setup: h => bench({ kind: 'spring', k: h.k, hang: h.hang, own: h.own, load: 50 }),
       point: (o, h) => ({ x: (o.x + h.hang) / 1000, y: (o.r[0] / TURNS.spring) ** 2 }), range: () => ({ x0: 0, x: 0.35, y0: 0, y: 1, xl: 'm (kg)', yl: 'T² (s²)' }),
       answers: h => [{ id: 'k', value: h.k, unit: 'N/m', digits: 1, from: L => FOUR / L.m }], guess: () => 2, unit: 's'
     },

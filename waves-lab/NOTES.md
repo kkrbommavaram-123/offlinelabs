@@ -25,6 +25,10 @@ g = 9.8 N/kg everywhere.
 - The answer is compared with the hidden value, and the arithmetic with the student's own line or with the best one (to 2% and the rounding). An answer rounded to two figures counts as well, so 1.46 written as 1.5 gets no note about the arithmetic. It must still lie within the limit for "good" itself. When only the rounding took it out of that limit, the feedback says so and asks for three digits. The feedback names each reading that was written down wrongly, each row with a wrong number of trips, claps or loops (with that number), and each row where the watch was stopped more than 0.35 s off or the wire did not swing most (more than 1.2% off).
 - The student's own line must lie close to the points too, also when the answer is worked out from the readings without it: at the last point, at most 8% of the height of the graph from the best line. The answer from the student's own line must also be at least fair, beside the true one or the one from the best line. A line within 2% is always close enough, because a finger hardly lays it better. A line that is close to the best one through all the points but one is fine too, because a student may rightly pass by a slip. So work with a ring that was never moved is never "good". The other labs use the same rule. When the line passes one reading by, its answer is still compared with the true one or the one through all the readings, so no point can be left out to make a wrong line right.
 - Good and fair results: 5 and 10% for `pulse`, `tension`, `ripple` and `gap`; 4 and 8% for `bounce` and `shallow`; 3 and 6% for `length`, `mains`, `loops` and `echo`. A result is "good" only when none of these mistakes was made.
+- The crooked protractor of `bounce` and `gap` shows 82 to 86 or 94 to 98 on the normal, never nearly 90, so a student who takes it for a straight one is not "good". The angle asked for in `bounce` is never 44 to 46°, because 90° − u would then be right too. Tests count both.
+- A reading of `shallow`, `gap` or `ripple` may be one small line beside the nearest one, as in the set-up: the true value often lies between two lines.
+- An answer typed with three figures, such as 1.30, does not count as rounded to two.
+- Accepted: in `bounce` the law r = i gives the right answer without the graph.
 - One clap too few near the wall (echo after less than 0.42 s) is not always named, because it cannot be told from a hand that was 0.3 s off. One clap too many in the reading at 100 steps is not named, and the result still "good", for about 8 in 100 simulated students with up to 0.1 s of slip. From 120 steps on it is always named.
 
 ## Where the numbers and facts come from
@@ -36,6 +40,7 @@ g = 9.8 N/kg everywhere.
 - Clap and echo, about 340 m/s: University of New South Wales, Physclips.
 - Slinky for class 9: Vedantu. Reflection at a held and at a loose end: Penn State, D. Russell, "Reflection of waves from boundaries".
 - Speed of sound for a temperature: √(γRT) in Stanford CCRMA, "Speed of sound in air", gives 343 m/s at 20 °C, as here.
+- The thick wire of the free work has 1.2 g/m, so that the highest fork finds its place on the scale also with the smallest load. The dial ends at 130 Hz, because the lightest string needs 121 Hz for four loops.
 - Not from a source: the sizes and masses on the benches, the time of one trip along the spring (0.6 to 1 s), the frequency of the mains between 47 and 53 Hz. Real mains stay much closer to 50 or 60 Hz; the spread is there so that the answer cannot be guessed.
 
 ## In the exam lists

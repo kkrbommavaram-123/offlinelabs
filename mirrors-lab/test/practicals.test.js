@@ -51,6 +51,16 @@ test('an answer rounded to two figures is no mistake in the arithmetic, an answe
   }
   assert.ok(seen > 100, String(seen));
 });
+test('an answer typed with three figures is not called rounded: 1.30 is wrong arithmetic, 1.3 is a rounded 1.33', () => {
+  const h = { n: 1.33, half: 0.8 }, rows = work('liquid', h, seeded(5)), ring = lineOf('liquid', rows, h), m = text => E.mark('liquid', h, rows, ring, { n: 1.3 }, { n: text });
+  assert.deepStrictEqual([m('1.30').coarse, m('1.30').math, m('1.3').coarse, m('1.3').math], [[], ['n'], ['n'], []]); assert.strictEqual(m('1.30').level, 'fair');
+});
+test('a reading one small line beside the nearest one is not called wrong, two lines are', () => {
+  for (const id of ['plane', 'half', 'slit']) for (let n = 1; n <= 100; n++) for (const d of [1, -1]) {
+    const h = made(id, n), rows = work(id, h, seeded(n + 3)), last = rows[2], c = last.r.length - 1, near = Math.round(last.truth[c]), ring = lineOf(id, rows, h), wrote = v => { last.r[c] = v; return E.mark(id, h, rows, ring, answer(id, h, ring)).wrote.length; };
+    assert.deepStrictEqual([wrote(near + d), wrote(near + 2.2 * d)], [0, 1], id);
+  }
+});
 test('typical mistakes are never good', () => {
   const wrong = {   // what the student writes down or works out wrongly
     plane: { ring: 1.2 }, half: { slip: (r, v, s) => [r[0] - 6] }, depth: { slip: (r, v, s) => [r[1], r[0]] }, convex: { result: r => ({ fm: 2 * r.fm }) }, concave: { slip: r => [r[0] + 1] }, liquid: { slip: r => [r[1], r[0]] }, pool: { slip: r => [r[1], r[0]] }, pair: { result: r => ({ ...r, pick: r.pick === 10 ? 15 : 10 }) }, slit: { result: r => ({ nm: r.nm / 2 }) }
@@ -59,6 +69,10 @@ test('typical mistakes are never good', () => {
     const h = made(id, n), w = wrong[id], rows = work(id, h, seeded(n + 9), w.slip), ring = lineOf(id, rows, h, w.ring), r = answer(id, h, { ...ring, y: Math.abs(ring.y) }), m = E.mark(id, h, rows, ring, w.result ? w.result(r) : r); assert.notStrictEqual(m.level, 'good', id);
     if (w.slip) assert.ok(m.wrote.length, id + ': the wrong readings are named'); if (w.result && id !== 'pair') assert.ok(m.math.length, id + ': the arithmetic is named'); if (id === 'pair') assert.deepStrictEqual(m.wrong, ['pick']);
   }
+});
+test('a correction from the set-up that was forgotten, or has the wrong sign, is not good', () => {
+  const other = { half: h => [{ ...h, zero: 0 }, { ...h, zero: -h.zero }], convex: h => [{ ...h, gap: 0 }, { ...h, gap: -h.gap }], liquid: h => [{ ...h, half: 0 }], pair: h => [{ ...h, zero: 0 }], concave: h => [{ ...h, spot: h.spot + 1 }] };
+  for (const id of Object.keys(other)) { let good = 0, all = 0; for (let n = 1; n <= 300; n++) { const h = made(id, n), rows = work(id, h, seeded(n + 17)), ring = lineOf(id, rows, h); for (const wrong of other[id](h)) { all++; if (E.mark(id, h, rows, ring, answer(id, h, lineOf(id, rows, wrong))).level === 'good') good++; } } assert.ok(good <= all / 100, `${id}: ${good} of ${all} are good`); }
 });
 test('a reading of an image that was not sharp is named, and right answers are then only fair', () => {
   for (const id of Object.keys(K.FOCUS)) { const h = made(id, 3), rows = work(id, h, seeded(4)); rows[1].blur[0] = 5 * K.FOCUS[id][3]; const ring = lineOf(id, rows, h), m = E.mark(id, h, rows, ring, answer(id, h, ring)); assert.deepStrictEqual(m.blurred, [[1, 0]]); assert.strictEqual(m.level, 'fair'); }

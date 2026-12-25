@@ -19,7 +19,7 @@ node shared/test/reload.browser.js quadrat
 node shared/test/sheet.browser.js quadrat
 node shared/test/discover.browser.js quadrat
 node shared/test/testmode.browser.js quadrat
-node shared/test/finish.browser.js crystals           # plays every practical to the end, the labs listed in its LABS
+node shared/test/finish.browser.js crystals           # plays every practical of a lab to the end, as a student does
 ```
 
 ## Rules that must not break

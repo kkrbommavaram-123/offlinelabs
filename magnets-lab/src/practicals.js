@@ -1,7 +1,7 @@
 /* The seven practicals: hidden values, set-ups, checks and answers. No page code and no text: messages are returned as keys of strings.json. */
 (function (root) {
   const K = root.MagnetKernel || require('./kernel.js');
-  const between = (rnd, a, b, d) => Number((a + rnd() * (b - a)).toFixed(d)), one = (rnd, list) => list[Math.floor(rnd() * list.length)];
+  const between = (rnd, a, b, d) => Number((a + rnd() * (b - a)).toFixed(d)), one = (rnd, list) => list[Math.floor(rnd() * list.length)], pick = (make, ok) => { for (;;) { const v = make(); if (ok(v)) return v; } };
   const AMPS = [1, 2, 3, 4, 5], PULLS = [0.5, 1, 1.5, 2, 2.5], SPEEDS = [0.1, 0.2, 0.3, 0.4, 0.5], VOLTS = [2, 4, 6, 8, 10], BALLS = ['P', 'Q', 'R', 'S'], SAYS = ['rises', 'falls', 'same'], CHARGES = ['pos', 'neg', 'none'], KNOWN = ['neg', 'pos'];
 
   /* What is on the bench. kind: paper, wire, coil, pull, force, push, choke or scope; the other names are explained in kernel.js.
@@ -35,6 +35,8 @@
     pull: {
       kind: 'pull', field: 'I', list: PULLS, need: 5, right: 2, cfg: 'newton', graph: 'zero', tol: [5, 10], read: 0.11,
       make: rnd => ({ k: between(rnd, 1, 1.5, 2), W: between(rnd, 3, 6, 1) }),
+      // The load must not be held at a current of the list, or a student who only looks at the nearest row would be right. k gives way, because a teacher may have set W.
+      settle(h) { const ks = Array.from({ length: 51 }, (_, i) => Number((1 + i / 100).toFixed(2))).filter(k => PULLS.every(I => Math.abs(Math.log(Math.sqrt(h.W / k) / I)) >= 0.068)); return { ...h, k: ks.reduce((a, k) => (Math.abs(k - h.k) < Math.abs(a - h.k) ? k : a), ks[0]) }; },
       setup: h => bench({ kind: 'pull', k: h.k, I: PULLS[0] }),
       point: o => ({ x: o.x * o.x, y: o.r[0] }), range: () => ({ x0: 0, x: 7, y0: 0, y: 12, xl: 'I² (A²)', yl: 'F (N)' }),
       answers: h => [{ id: 'hold', value: Math.sqrt(h.W / h.k), unit: 'A', digits: 2, from: (L, g) => Math.sqrt(g.W / L.m) }], guess: () => 18, unit: 'N'
@@ -55,7 +57,7 @@
     },
     choke: {
       kind: 'choke', field: 'V', list: VOLTS, need: 5, right: 1, cfg: 'hertz', graph: 'zero', lines: 2, tol: [7, 14], read: 0.011,
-      make: rnd => ({ R: between(rnd, 8, 14, 1), mH: between(rnd, 50, 90, 0), f: between(rnd, 45, 60, 0) }),
+      make: rnd => ({ R: between(rnd, 9, 14, 1), mH: between(rnd, 50, 80, 0), f: pick(() => between(rnd, 44, 60, 0), f => Math.abs(f - 50) >= 3) }),   // R so large that Z alone does not give L, and never the usual 50 Hz
       setup: h => bench({ kind: 'choke', R: h.R, mH: h.mH, f: h.f, V: VOLTS[0] }),
       truth: s => ['dc', 'ac'].map(supply => K.current({ ...s, supply })),
       point: o => o.r.map(I => ({ x: I, y: o.x })), range: () => ({ x0: 0, x: 1.4, y0: 0, y: 12, xl: 'I (A)', yl: 'V (V)' }),

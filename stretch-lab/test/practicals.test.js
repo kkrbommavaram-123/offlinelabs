@@ -91,3 +91,6 @@ test('Explore Mode: no choice bends a rule by more than an eighth of its length 
   for (const [kind, top, lengths] of [['end', 250, [30, 70]], ['middle', 1000, [40, 90]]]) for (const v of Object.values(K.RULE)) for (const d of [5, 8]) for (const L of lengths) for (const lie of ['flat', 'edge']) { const s = E.bench({ kind, d, L, lie, ...v, M: top }); assert.ok(K.sag(s) <= L / 7.9, `${kind} ${d} ${L} ${K.sag(s)}`); assert.ok(K.pointer(s) < 15.5); }
   for (const Y of Object.values(K.METAL)) assert.ok(K.needs(E.bench({ kind: 'wire', Y, d: 0.6, L: 3, M: 3 })) < 10);
 });
+test('a slope upside down, or left out, is never good by luck', () => {
+  for (const [id, key, k] of [['wire', 'Y', h => K.G * E.WIRE / K.face(h.d)], ['middle', 'E', h => E.BAR / h.d ** 3]]) for (let n = 1; n <= 500; n++) { const { h, rows, rings } = marked(id, n), m = E.drawn(id, rings).m; for (const v of [k(h) * m, k(h)]) assert.strictEqual(E.mark(id, h, rows, rings, { [key]: Number(v.toPrecision(3)) }).level, 'poor', `${id} ${JSON.stringify(h)}`); }
+});

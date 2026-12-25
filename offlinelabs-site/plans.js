@@ -1,6 +1,7 @@
 // The lesson plans for teachers: one lesson of 40 minutes with one lab, for each plan in src/plans/pages.json, with its text in
 // every language (<id>.json). A plan prints on one sheet.
 // In a text, "{btnLock}" takes the words of a button from the lab, and "{takeOne|u=A}" fills the gap {u} in them.
+// "read" is the reading page for homework; a plan without a page that fits leaves it out.
 // In a table, "=t1" is a text of the plan, "@n.starch" is a word from the lab, and anything else is shown as it is.
 const fs = require('fs');
 const path = require('path');
@@ -68,8 +69,8 @@ function article(id, el, links, mail) {
 <section>${el('h2', 'first.before')}<ul>${[k('b1'), 'first.b2', k('b')].map(item).join('')}</ul></section>
 <section>${el('h2', 'first.lesson')}<ol class="mins">${plan.steps.map(([min, name], i) => `<li><div class="min"><b>${min}</b> ${el('span', 'plans.min')}</div><div>${el('h3', name[0] === '@' ? k('n' + (i + 1)) : 'plans.n.' + name)}${el('p', k('s' + (i + 1)))}</div></li>`).join('')}</ol></section>
 <section class="tip">${el('h2', 'plans.answer')}${el('p', k('answer'))}</section>
-<section>${el('h2', 'plans.last')}${el('p', k('last'))}<p>${el('b', 'plans.reply')} ${el('span', k('reply'))}</p>
-<p>${el('span', 'plans.homework')} ${el('a', 'topic.' + plan.read, `href="${links.read}"`)}</p></section>
+<section>${el('h2', 'plans.last')}${el('p', k('last'))}<p>${el('b', 'plans.reply')} ${el('span', k('reply'))}</p>${plan.read ? `
+<p>${el('span', 'plans.homework')} ${el('a', 'topic.' + plan.read, `href="${links.read}"`)}</p>` : ''}</section>
 ${plan.tables.map(table).join('\n')}
 <section>${el('h2', 'plans.stuck')}<dl>${stuck}</dl></section>
 <section>${el('h2', 'plans.other')}<ul>${[k('one'), k('real')].map(item).join('')}</ul></section>

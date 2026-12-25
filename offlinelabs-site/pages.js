@@ -290,20 +290,20 @@ ${el('h2', 'about.privacy')}${el('p', 'about.privacy1')}${el('p', 'about.privacy
   const planRow = (say, title, text, href) => `<li class="row on"><div>${say('h3', title)}${say('p', text)}</div>${say('a', 'plans.see', `class="btn main" href="${href}"`)}</li>`;
   const planList = page({
     title: 'title.plans', path: LESSONS, desc: 'plans.lead',
-    main: head('plans.title', 'plans.lead') + '<div class="band"><div class="wrap">' + subjects.map(s => [s.id, [...(s.id === 'physics' ? [planRow(el, 'first.title', 'first.card.text', LESSON)] : []),
+    main: head('plans.title', 'plans.lead') + '<div class="band"><div class="wrap">' + subjects.map(s => [s.id, [...(s.id === 'physics' ? [planRow(el, 'plans.first', 'first.card.text', LESSON)] : []),
       ...plans.list.filter(p => p.subject === s.id).map(p => planRow(el, `l.${p.id}.title`, `l.${p.id}.goal`, plans.url(p.id)))]]).filter(([, rows]) => rows.length).map(([id, rows]) => group('subject.' + id, rows)).join('') + '</div></div>',
     scripts: ownWords(lessonWords, key => /^l\.\w+\.(title|goal)$/.test(key))
   });
   const planPage = p => page({
     title: 'title.plan.' + p.id, path: plans.url(p.id), desc: `l.${p.id}.goal`,
-    main: plans.article(p.id, el, { lab: `${lab(p.lab).url}#practical-${p.practical}`, read: reading.url(p.read), all: LESSONS, file: bundle ? '' : plans.file(p.id) }, mail),
+    main: plans.article(p.id, el, { lab: `${lab(p.lab).url}#practical-${p.practical}`, read: p.read && reading.url(p.read), all: LESSONS, file: bundle ? '' : plans.file(p.id) }, mail),
     scripts: ownWords(lessonWords, key => key.startsWith(`l.${p.id}.`) || key === 'title.plan.' + p.id)
   });
   // A plan as one file. where: 'alone' links to the site, 'zip' to the files beside it.
   const planFile = (id, where, fileOf) => {
     const p = plans.list.find(x => x.id === id), web = WEB, zip = where === 'zip', at = '#practical-' + p.practical;
-    const main = plans.article(id, el, zip ? { lab: fileOf(p.lab) + at, read: path.basename(reading.file(p.read)), all: 'START-HERE.html#lessons' }
-      : { lab: web + lab(p.lab).url + at, read: web + reading.url(p.read), all: web + LESSONS }, mail);
+    const main = plans.article(id, el, zip ? { lab: fileOf(p.lab) + at, read: p.read && path.basename(reading.file(p.read)), all: 'START-HERE.html#lessons' }
+      : { lab: web + lab(p.lab).url + at, read: p.read && web + reading.url(p.read), all: web + LESSONS }, mail);
     return single('title.plan.' + id, main, usedIn(main));
   };
 

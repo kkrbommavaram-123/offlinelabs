@@ -101,3 +101,17 @@ test('the predictions with a number are worked out right', () => { assert.strict
 test('a bench that moves ends at the value that was chosen, in one step or in many', () => {
   for (const kind of E.KINDS) { const a = E.finish(E.bench({ kind })), b = E.bench({ kind }); E.begin(b); for (let i = 0; i < 500 && b.phase === 'go'; i++) E.step(b, 1 / 60); assert.strictEqual(b.phase, 'done', kind); const f = E.FIELD[kind]; assert.strictEqual(a[f], b[f], kind); assert.strictEqual(b[f], b.to, kind); if (kind === 'pipe') { assert.ok(Math.abs(a.got - b.got) < 1e-9 && Math.abs(a.got - 5 * a.Q) < 1e-9); } }
 });
+test('Hare’s apparatus: heights with the level in the beakers left in are hardly ever good, and the lab says what is missing', () => {
+  let good = 0, named = 0, all = 0; for (let n = 1; n <= 300; n++) {
+    const { h, rows, rings } = marked('hare', n), p = P.hare, right = p.ways(rows, h, E.setupValue('hare', h));
+    for (const v of p.ways(rows, h, 0)) { const m = E.mark('hare', h, rows, rings, { rd: Number(v.toFixed(2)) }); all++; good += m.level === 'good'; named += m.raw; }
+    for (const v of right.concat(E.best('hare', rows, h).m)) for (const d of [2, 3]) assert.strictEqual(E.mark('hare', h, rows, rings, { rd: Number(v.toFixed(d)) }).raw, false, `${n} ${v}`);
+    for (const v of right) assert.strictEqual(E.mark('hare', h, rows, rings, { rd: Number(v.toPrecision(2)) }).raw, false, `${n} ${v} to two figures`);
+  }
+  assert.ok(good < 0.06 * all, `${good} of ${all} good`); assert.ok(named > 0.8 * all, `${named} of ${all} named`);
+});
+test('hidden values: water is never the liquid, and the speed of no row is the answer', () => { for (let n = 1; n <= 500; n++) {
+  assert.ok(Math.abs(made('depth', n).rho / 1000 - 1) > 0.03); const h = P.pipe.settle(made('pipe', n)); assert.deepStrictEqual(P.pipe.settle(h), h, 'settled once and for all');
+  const v = P.pipe.answers(h)[0].value; for (const o of work('pipe', h, () => 0.5)) assert.ok(Math.abs(K.speed(o.r[0] / 5, h.thin) / v - 1) > P.pipe.tol[0] / 100, `${n}: ${v}`);
+} });
+test('Hare’s apparatus: an answer read up to 1% beside the own line is not blamed on the level in the beakers', () => { for (let n = 1; n <= 300; n++) { const { h, rows, rings } = marked('hare', n), v = E.drawn('hare', rings).m; for (const k of [0.99, 0.995, 1.005, 1.01]) { const m = E.mark('hare', h, rows, rings, { rd: Number((k * v).toFixed(3)) }); assert.deepStrictEqual([m.raw, m.level], [false, 'good'], `${n} ${k}`); } } });

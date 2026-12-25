@@ -63,8 +63,8 @@
       return [[L + 12, Y(q.A)], [R - 12, Y(q.W)], [L + 12, Y(q.L)]];
     },
     hare(c, B, s) {
-      const Y = v => B - 30 - v * 2.9, L = 62, R = 178, q = K.climb(s), W = 9, tops = [q.one, q.two], first = s.one === 1000 ? 'water' : 'salt', cols = [COLOR[first], COLOR[s.liquid]]; shade(c, 120, B - 2, 110);
-      [L, R].forEach((x, i) => { box(c, x - 40, Y(9), 80, B - 4 - Y(9), 5, GLASS); box(c, x - 37, Y(s.z), 74, B - 7 - Y(s.z), 4, cols[i] + 'cc'); wall(c, [[x, Y(80) - 14], [x, B - 14]], W); line(c, [[x, Y(s.z + tops[i])], [x, B - 14]], cols[i], W, 'butt'); line(c, [[x - 39, Y(9)], [x - 39, B - 5], [x + 39, B - 5], [x + 39, Y(9)]], RIM, 2.6); });
+      const Y = v => B - 30 - v * 2.9, L = 62, R = 178, q = K.climb(s), W = 9, tops = [q.one, q.two], rim = Math.max(9, s.z + 4), first = s.one === 1000 ? 'water' : 'salt', cols = [COLOR[first], COLOR[s.liquid]]; shade(c, 120, B - 2, 110);
+      [L, R].forEach((x, i) => { box(c, x - 40, Y(rim), 80, B - 4 - Y(rim), 5, GLASS); box(c, x - 37, Y(s.z), 74, B - 7 - Y(s.z), 4, cols[i] + 'cc'); wall(c, [[x, Y(80) - 14], [x, B - 14]], W); line(c, [[x, Y(s.z + tops[i])], [x, B - 14]], cols[i], W, 'butt'); line(c, [[x - 39, Y(rim)], [x - 39, B - 5], [x + 39, B - 5], [x + 39, Y(rim)]], RIM, 2.6); });
       ruler(c, 80, 80, Y, 0, 80, 10); for (let v = 0; v <= 80; v++) line(c, [[160, Y(v)], [160 - (v % 10 ? v % 5 ? 4 : 7 : 10), Y(v)]], INK, v % 10 ? 0.5 : 1.3, 'butt');
       // the joint at the top, the bottle and the syringe
       wall(c, [[L - 7, Y(80) - 14], [R + 7, Y(80) - 14]], W); const bx = 292, by = B - 92; curve(c, [R + 6, Y(80) - 14, R + 64, Y(80) - 12, bx - 14, by - 80, bx - 14, by - 26], '#b5542c', 5); box(c, bx - 34, by, 68, 86, 12, GLASS); c.strokeStyle = RIM; c.lineWidth = 2.6; c.beginPath(); c.roundRect(bx - 34, by, 68, 86, 12); c.stroke(); box(c, bx - 21, by - 18, 42, 20, 4, '#8a4520'); text(c, '500 mL', bx, by + 44, 15, '#46606a');
@@ -122,7 +122,7 @@
     const l = x - r * 0.72, w = r * 0.62, m = l + w; if (e.above) { c.fillStyle = e.above; c.fillRect(l, y - r, w, r); }
     c.fillStyle = e.below; c.beginPath(); c.moveTo(l, y + r); if (e.flat) { c.lineTo(l, y); c.lineTo(m, y); } else { c.lineTo(l, y - 8); c.quadraticCurveTo(l + 3, y, l + w * 0.3, y); c.lineTo(m - w * 0.3, y); c.quadraticCurveTo(m - 3, y, m, y - 8); } c.lineTo(m, y + r); c.fill(); [l, m].forEach(q => line(c, [[q, y - r], [q, y + r]], RIM, 3, 'butt'));
     c.fillStyle = '#fff2cf'; c.fillRect(m + 3, y - r, 2 * r, 2 * r); ticks(R, e.v, r / px, (q, big, mid, words) => { const Y = y - (q - e.v) * px; line(c, [[m + 3, Y], [m + (big ? 26 : mid ? 18 : 12), Y]], INK, big ? 2.2 : 1.2, 'butt'); if (big && Math.abs(Y - y) < r * 0.86) text(c, words, m + 30, Y, 19, INK, 'left'); });
-    line(c, [[l + 3, y], [m + 11, y]], PINK, 2.2); c.restore(); arc(c, x, y, r - 1, Math.PI * 1.05, Math.PI * 1.55, 'rgba(255,255,255,.55)', 1.6); sign(c, name, x - r * 0.72 - 6, y - r * 0.8, true); sign(c, R.unit, x + r * 0.72 + 4, y + r * 0.8);
+    line(c, [[l + 3, y], [m + 11, y]], PINK, 2.2); c.restore(); arc(c, x, y, r - 1, Math.PI * 1.05, Math.PI * 1.55, 'rgba(255,255,255,.55)', 1.6); sign(c, name, x - r * 0.72 - 6, y - r * 0.8, true); sign(c, R.unit, x - r * 0.72 - 6, y + r * 0.8);   // on the side of the glass, so that it hides no number
   }
 
   // ---------- the picture for setting up: a scale with a pink pointer at the value in the middle ----------

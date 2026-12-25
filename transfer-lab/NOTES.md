@@ -26,6 +26,9 @@
 - A result is "good" only when no reading was written down wrongly and the arithmetic follows from the student's drawing or from the best one (to 3% and the rounding). Otherwise it is "fair" at most. An answer rounded to two figures counts as well, so 135 written as 140 gets no note about the arithmetic. It must still lie within the limit for "good" itself. When only the rounding took it out of that limit, the feedback says so and asks for three digits.
 - The rings start outside every possible answer, so a ring that nobody has moved is never marked as good.
 - The room is at least 26 °C for the dew point. In a colder room, a student who divides the temperatures instead of the pressures can come out right by chance.
+- Hidden values keep wrong working from coming out right by chance: the liquid is never water (c 1.9 to 3.9), rod X is far from aluminium (130 to 200 or 260 to 330 W/(m °C)), the rods start at 4 to 6 cm and the detector's zero is 0.7 to 1.2 mV.
+- An answer that fits the readings with the start of the ruler or the zero mark left in counts as wrong arithmetic, and the feedback says what to take away (`raw`, `ways`, text `fbRaw`).
+- Known limits. A student who averages all four rods without taking the start away can still be right by chance, because the faults of long and short rods cancel. In the ice and steam practicals the hidden value is the one from the book, so a book answer passes when the readings and the line are right. For the dew point, readings of mist that comes are asked for together with mist that goes, but an answer from the first kind alone is within the limit about three times in ten.
 
 ## Where the numbers come from
 

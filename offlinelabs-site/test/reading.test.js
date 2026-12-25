@@ -246,3 +246,10 @@ test('the numbers on the pages about the body', () => {
   const [kJ, atp] = said('bodyheat', 'd1'); near(2803 / 180.2, kJ, 0.5); near(100 * 30 * 38 / 2803, atp, 2);   // 30 ATP from one glucose, about 38 kJ/mol each in a cell
   assert.deepStrictEqual([said('bodyheat', 'p2'), said('germs', 'd1')], [[100, 37], [48]]);
 });
+test('the numbers on the page about salt in dough', () => {
+  const [none, , much] = table('saltdough').map(r => r[1]), [g, percent] = said('saltdough', 'p2'), { SALTED } = lab('plan');
+  assert.deepStrictEqual(table('saltdough').map(r => r[0]), [0, 1.5, 3]); assert.strictEqual(g, 3); near(100 * (none - much) / none, percent, 0.5);
+  // What the drawing and its notes say about 2 g and 6 g is what the lab shows
+  assert.deepStrictEqual([said('saltdough', 'k2t')[0], said('saltdough', 'k3t')[0]], [2, 6]); assert.ok(SALTED(2) > 0.85 && SALTED(2) < 1 && SALTED(6) < 0.5);
+  const [start, end] = said('saltdough', 'q1'), [p, gained, , , share] = said('saltdough', 'a1'); assert.strictEqual(end - start, gained); near(gained / start, share, 1e-9); near(100 * share, p, 1e-9);
+});

@@ -10,6 +10,22 @@
   const level = (yl, empty, step, pad) => pts => Object.assign({ x0: 0, x: Math.max(5, pts.length + 1), xl: '#', yl }, span(pts.length ? pts.map(p => p.y) : empty, step, pad));
   const sum = (rows, i) => rows.reduce((a, o) => a + o.r[i], 0);
 
+  /* The cells that lie between the marks of one patch and were passed over: inside the outline round all marks. Returns their states.
+     ids: the marked cells. used: cells that were counted in an earlier patch. */
+  function passed(set, ids, used) {
+    const on = new Set(ids), p = set.cells.filter(c => on.has(c.id)).sort((a, b) => a.x - b.x || a.y - b.y), turn = (a, b, c) => (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x);
+    const half = list => { const q = []; list.forEach(c => { while (q.length > 1 && turn(q[q.length - 2], q[q.length - 1], c) <= 0) q.pop(); q.push(c); }); return q.slice(0, -1); };
+    const edge = half(p).concat(half(p.slice().reverse()));
+    return edge.length < 3 ? [] : set.cells.filter(c => !on.has(c.id) && !used.has(c.id) && edge.every((a, i) => turn(a, edge[(i + 1) % edge.length], c) > 0)).map(c => c.state || 0);
+  }
+  /* The cells that the true value of mitosis is taken from. A patch with an uneven edge leaves a few cells out by chance, and that is fine.
+     When more than MANY of them were passed over, the student has picked cells, and the ones between the marks count too. */
+  const MANY = 0.2;
+  function patches(rows) {
+    const marked = rows.reduce((a, o) => a.concat(o.states), []), over = rows.reduce((a, o) => a.concat(o.passed || []), []), picked = over.length > MANY * marked.length;
+    return { all: picked ? marked.concat(over) : marked, over, picked };
+  }
+
   // Order of the steps that make each slide, and the part of the drawing that each step adds
   const PREP = {
     micro: ['ruler', 'none', 'none', 'none'], onion: ['peel', 'stain', 'cover', 'blot'], leaf: ['peel', 'stain', 'drop', 'cover'],
@@ -53,7 +69,7 @@
       points: rows => { const n = S.PHASES.map((_, i) => sum(rows, i)), all = n.reduce((a, b) => a + b, 0) || 1; return n.map((v, i) => ({ x: i + 1, y: 100 * v / all })); },
       range: () => ({ x0: 0.4, x: 5.6, y0: 0, y: 100, xl: '', yl: '%' }),
       answers: (h, rows) => {
-        const all = rows[0].flatMap(o => o.states), n = i => all.filter(q => q === i).length, share = i => (all.length ? n(i) / all.length : h.mix[i]);
+        const { all } = patches(rows[0]), n = i => all.filter(q => q === i).length, share = i => (all.length ? n(i) / all.length : h.mix[i]);
         return [{ id: 'index', value: 100 * (1 - share(0)), unit: '%', digits: 1, from: L => L[0] && 100 - L[0].bars[0] }, { id: 'pro', value: HOURS * share(1), unit: 'h', digits: 1, from: L => L[0] && HOURS * L[0].bars[1] / 100 }];
       }
     },
@@ -113,7 +129,7 @@
     return off(rows) && !(how !== 'bars' && rows.length > LEAST && rows.some(o => !off(rows.filter(q => q !== o))));
   }
 
-  const api = { PRACTICALS, PREP, AREA, HOURS, LEAST, points, best, drawn, start, barsOff, away };
+  const api = { PRACTICALS, PREP, AREA, HOURS, LEAST, MANY, passed, patches, points, best, drawn, start, barsOff, away };
   root.ScopePracticals = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

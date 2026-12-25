@@ -2,7 +2,7 @@
 const test = require('node:test');
 const assert = require('node:assert');
 const K = require('../src/kernel.js');
-const { PRACTICALS: P, PREP, points, best } = require('../src/practicals.js');
+const { PRACTICALS: P, PREP, passed, patches, points, best } = require('../src/practicals.js');
 let seed = 7;
 const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 const FIELDS = [[-700, -300], [0, 0], [700, 300], [-100, 480]];
@@ -33,4 +33,23 @@ test('every practical has four slide-making steps and a 40x or 10x lens', () => 
 });
 test('root tips in the practical have enough dividing cells to count', () => {
   for (let k = 0; k < 20; k++) { const m = P.mitosis.make(rnd).mix; assert.ok(Math.abs(m.reduce((a, b) => a + b, 0) - 1) < 1e-9); const d = 1 - m[0]; assert.ok(d > 0.1099 && d < 0.1701, 'mitosis takes 2.6 to 4.1 of 24 hours'); assert.ok(m[1] > Math.max(m[2], m[3], m[4])); }
+});
+
+// A patch has to be counted whole. Marking only the dividing cells once gave "100% dividing" as the true value.
+test('mitosis: cells that were passed over count when the student picked the dividing ones', () => {
+  const mark = keep => {
+    const h = P.mitosis.make(rnd), set = P.mitosis.slide(h, 0, {}), used = new Set();
+    const rows = FIELDS.slice(0, 3).map(f => {
+      const c = set.within(f[0] / 2, f[1] / 2, 260).filter(keep), o = { r: [0, 1, 2, 3, 4].map(i => c.filter(q => q.state === i).length), states: c.map(q => q.state), passed: passed(set, c.map(q => q.id), used) };
+      c.forEach(q => used.add(q.id));
+      return o;
+    });
+    return { rows, picked: patches(rows).picked, truth: P.mitosis.answers(h, [rows])[0].value };
+  };
+  for (let k = 0; k < 20; k++) {
+    const whole = mark(() => true), slips = mark(() => rnd() > 0.1), only = mark(c => c.state > 0);
+    assert.ok(!whole.picked && !slips.picked, 'a careful student is not told off');
+    assert.ok(only.picked && only.truth < 40, 'only dividing cells marked, yet the true value is ' + only.truth);
+  }
+  assert.deepStrictEqual(patches([{ states: [0, 1] }]).all, [0, 1], 'a practical saved before this change still opens');
 });

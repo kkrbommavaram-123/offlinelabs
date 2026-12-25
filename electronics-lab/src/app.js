@@ -290,7 +290,7 @@
     });
   }
   function renderLineInfo() {
-    const e = state.exam, [p, q] = { zener: [2, 1], input: [3, 0], output: [1, 2], gain: [0, 2], charge: [1, 2], accap: [1, 1] }[e.id] || [2, 2], pair = r => ltr('(' + r.x.toFixed(p) + ',\u00a0' + r.y.toFixed(q) + ')'), w = e.line;
+    const e = state.exam, [p, q] = prac().spot || [2, 2], pair = r => ltr('(' + r.x.toFixed(p) + ',\u00a0' + r.y.toFixed(q) + ')'), w = e.line;
     show(dom.lineInfo, !!w); dom.lineInfo.textContent = !w ? '' : t('linePoints', { a: w.length > 1 ? pair(w[0]) : ltr('(0,\u00a00)'), b: pair(w[w.length - 1]) });
   }
 
@@ -330,7 +330,7 @@
     dom.lab0.textContent = ltr(read(p)[0]); dom.lab1.textContent = ltr(read(p)[1] || '');
     dom.btnUndo.disabled = !e.rows.length;
     const left = p.need - e.rows.length, more = p.gates ? E.open(e.id, e.rows) : [], ok = !more.length && (!!p.gates || left <= 0);
-    dom.needNote.textContent = ok ? t(p.gates || p.list.every(v => e.rows.some(o => o.x === v)) ? 'needAll' : 'needDone') : p.gates ? t('needChips', { p: chips() }) : e.id === 'rect' ? t('toastAll') : t('needMore', { n: left });
+    dom.needNote.textContent = ok ? t(p.gates ? 'needGates' : p.list.every(v => e.rows.some(o => o.x === v)) ? 'needAll' : 'needDone') : p.gates ? t('needChips', { p: chips() }) : e.id === 'rect' ? t('toastAll') : t('needMore', { n: left });
     dom.needNote.className = 'note' + (ok ? ' ok' : '');
     // 4 Plot, 5 Calculate
     dom.plotText.textContent = graphed() ? t('plot.' + e.id, vars()) : ''; renderLineInfo();

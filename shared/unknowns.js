@@ -351,15 +351,15 @@ const LABS = {
     reverse: { n: 162, set: [] }
   } },
   electronics: { dir: 'electronics-lab', practicals: {   // the first numbers above 255: physics takes 256 to 340
-    zener: { n: 256, set: [range('vz', 'ans.vz', 'V', 5.6, 8.6, 0.1)] },
+    zener: { n: 256, set: [range('vz', 'ans.vz', 'V', 5.6, 7.5, 0.1)] },
     input: { n: 257, set: [{ at: 'pin', label: 'lbl.input', list: [1, 2, 3] }] },
     output: { n: 258, set: [range('beta', 'ans.beta', '', 100, 190, 5), range('va', 'V (Early)', 'V', 40, 80, 5)] },
     gain: { n: 259, set: [range('beta', 'ans.beta', '', 80, 220, 2)] },
-    rect: { n: 260, set: [range('f', 'ans.f', 'Hz', 64, 95, 1), range('top', 'Vₚ', 'V', 5, 7.8, 0.2)] },
+    rect: { n: 260, set: [range('f', 'ans.f', 'Hz', 64, 95, 1), range('top', 'Vₚ', 'V', 6, 7.8, 0.2)] },
     gates: Object.assign({ n: 261 }, chipsOf(['and', 'or', 'nand', 'nor', 'xor'])),
     morgan: Object.assign({ n: 262 }, chipsOf(['nn', 'no', 'na', 'nr'])),
     charge: { n: 263, set: [range('C', 'ans.C', 'µF', 180, 400, 10), { at: 'R', label: 'lbl.charge', unit: 'kΩ', list: [68, 82, 100] }] },
-    accap: { n: 264, set: [range('f', 'ans.freq', 'Hz', 64, 95, 1), range('X', 'ans.X', 'µF', 1.6, 8.8, 0.1)] }
+    accap: { n: 264, set: [range('f', 'ans.freq', 'Hz', 64, 95, 1), { at: 'X', label: 'ans.X', unit: 'µF', list: steps(1.6, 8.8, 0.1).filter(x => [2.2, 3.3, 4.7, 6.8].every(c => Math.abs(c / x - 1) > 0.08)) }] }
   } },
   hardwater: { dir: 'hardwater-lab', practicals: {
     clean: Object.assign({ n: 163 }, bottles('PQR', 'f.water', ['least', 'medium', 'most'], 'a.')),

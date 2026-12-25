@@ -527,10 +527,11 @@
       if (wide > 3) { const { shape, f } = p.setup(e.h, at), q = K.element(shape, f); N.push(t('fbStop', { d: wide, n: ((K.paraxial(q, K.SODIUM, Infinity) - K.edge(q, K.SODIUM, Infinity, wide)) * 10).toFixed(1) })); }
     }
     const best = p.stages.map((_, s) => E.bestLine(e.id, e.rows[s], s)), off = e.lines.map((L, s) => E.away(e.id, e.rows[s], e.h, L, s)), isOff = off.some(Boolean);
+    let slip = false;   // an answer that follows neither from the student's own line nor from the best one is never good work
     p.answers(e.h).forEach((a, i) => {
-      const own = a.from(lines), top = a.from(best);
+      const own = a.from(lines), top = a.from(best), { got } = rows[i], fits = (v, part) => Math.abs(got - v) <= part * v + 0.5 * 10 ** -a.digits || got === Number(v.toPrecision(2));   // rounded, perhaps to two figures
       if (e.id !== 'prism' && own > 0 && top > 0) N.push(t(p.line === 'slope' ? 'fbLine' : 'fbMean', { s: p.stages.length > 1 ? stageName(e.id, i) : t('p.' + e.id), a: ltr(withUnit(own, a)), b: ltr(withUnit(top, a)) }));
-      if (own > 0 && !E.agrees(rows[i].got, p.zero ? [own, a.from([E.fromZero(lines[0], e.lines[0], points(0))])] : [own], 0.015) && !(Math.abs(rows[i].got / top - 1) <= (isOff ? 0.05 : 0.03))) N.push(t('fbMath', { m: ltr(withUnit(own, a)) }));
+      if (own > 0 && !fits(own, 0.03) && !fits(top, isOff ? 0.05 : 0.03) && !(p.zero && E.agrees(got, [own, a.from([E.fromZero(lines[0], e.lines[0], points(0))])], 0.03))) { slip = true; N.push(t('fbMath', { m: ltr(withUnit(own, a)) })); }
     });
     off.forEach((x, s) => { if (x) N.push((off.length > 1 ? stageName(e.id, s) + ': ' : '') + t(p.curve ? 'fbPlaceOff' : 'fbLineOff')); });
     if (e.id === 'slab') N.push(t('fbParallel', { n: (all.reduce((q, o) => q + Math.abs(o.r[2] - o.r[0]), 0) / all.length).toFixed(1) }));
@@ -538,10 +539,10 @@
     N.push(t(e.pred.pick === p.right ? 'fbPredYes' : 'fbPredNo', { a: t('q.' + e.id + '.' + p.right) }));
     if (p.guess) N.push(t('fbGuess', { a: ltr(sig(e.pred.guess) + ' cm'), b: ltr(sig(p.guess(e.h)) + ' cm') }));
     if (e.helped) N.push(t('fbHelped'));
-    return { rows, notes: N, off: isOff };
+    return { rows, notes: N, off: isOff, slip };
   }
   function renderFeedback() {
-    const r = analyse(), box = dom.examFeedback, worst = Math.max(...r.rows.map(x => Math.abs(x.err))), ok = worst <= 5 && !r.off;
+    const r = analyse(), box = dom.examFeedback, worst = Math.max(...r.rows.map(x => Math.abs(x.err))), ok = worst <= 5 && !r.off && !r.slip;
     box.className = 'feedback-box ' + (ok ? 'pass' : worst <= 10 ? 'warn' : 'fail');
     box.textContent = '';
     r.rows.forEach(({ a, got, err }) => {

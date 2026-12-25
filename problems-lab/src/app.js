@@ -423,17 +423,19 @@
     if (early) N.push(t('fbStarch', { r: early }));
     if (bare) N.push(t('fbNoStarch', { r: bare }));
     means.forEach((m, k) => N.push(t('fbMean', { e: end(k), a: mL(e.lines[k]), b: mL(m) })));
-    rows.forEach(({ a, got }) => { const say = E.arithmetic(p, a, got, e.lines, e.h, e.mass); if (say) N.push(t(say, { q: t('ans.' + a.id), m: ltr(withUnit(a.whole ? Math.round(a.from(e.lines)) : a.from(e.lines), a)) })); });
+    // The answer may follow from the student's own lines or from the means of the trials. Any other answer is a slip, and never good work.
+    let slip = false;
+    rows.forEach(({ a, got }) => { const say = E.arithmetic(p, a, got, means, e.h, e.mass) && E.arithmetic(p, a, got, e.lines, e.h, e.mass); if (!say) return; slip = true; N.push(t(say, { q: t('ans.' + a.id), m: ltr(withUnit(a.whole ? Math.round(a.from(e.lines)) : a.from(e.lines), a)) })); });
     N.push(t('fact.' + e.id, FACT[e.id] ? FACT[e.id](e.h) : null));
     N.push(t(e.pred.pick === p.right ? 'fbPredYes' : 'fbPredNo', { a: t('q.' + e.id + '.' + p.right) }));
     N.push(t('fbGuess', { a: ltr(e.pred.guess + ' mL'), b: ltr(p.guess().toFixed(1) + ' mL') }));
     if (e.helped) N.push(t('fbHelped'));
-    return { rows, notes: N };
+    return { rows, notes: N, slip };
   }
   const percent = err => (Math.abs(err) < 0.05 ? '' : err > 0 ? '+' : '−') + Math.abs(err).toFixed(1) + '%';
   const shown = (got, a) => (a.whole && !Number.isInteger(got) ? String(got) : withUnit(got, a));   // a whole number is not rounded for the student
   function renderFeedback() {
-    const r = analyse(), box = dom.examFeedback, worst = Math.max(...r.rows.map(x => E.level(x.a, x.got)));
+    const r = analyse(), box = dom.examFeedback, worst = Math.max(r.slip ? 1 : 0, ...r.rows.map(x => E.level(x.a, x.got)));
     box.className = 'feedback-box ' + ['pass', 'warn', 'fail'][worst];
     box.textContent = '';
     r.rows.forEach(({ a, got, err }) => {

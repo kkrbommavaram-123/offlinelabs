@@ -21,7 +21,7 @@ Teacher test numbers: 144 to 150.
 
 ## How a practical is marked
 
-At least three trials. The first one is the rough one and never counts. Two others must agree within 0.10 mL, and within 0.20 mL at the first of two end points. "Good" is within 1.5 % (2 % for the ratio of moles, 4 % and 10 % for the mixture). A whole number is right or wrong. If the arithmetic does not follow from the student's own titre, the feedback names the slip.
+At least three trials. The first one is the rough one and never counts. Two others must agree within 0.10 mL, and within 0.20 mL at the first of two end points. "Good" is within 1.5 % (2 % for the ratio of moles, 4 % and 10 % for the mixture). A whole number is right or wrong. If the arithmetic follows neither from the student's own line nor from the mean of the trials, the feedback names the slip, and the work is never "good".
 
 ## Sources
 

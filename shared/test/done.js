@@ -209,6 +209,13 @@ const DONE = {
       const own = p.own(e.h, e.rows); e.passed = true; e.result = Object.fromEntries(p.ask(e.h).map(([q, a, truth, d]) => [q, typeof a === 'string' ? [].concat(own[q])[0].toFixed(d) : truth]));
     } };
   },
+  plan: () => {   // a sound plan, and every reading of a careful student
+    const E = use('plan-lab/src/practicals.js'), K = use('plan-lab/src/kernel.js'), { PRACTICALS: P } = E;
+    return { list: Object.keys(P), last: 3, fill: e => {
+      const plan = K.sound(e.id), c = K.carry(e.id, e.h, plan); Object.assign(e, { plan, first: plan, n: 1, sel: c.runs[0].key, passed: true, rows: c.runs.map(r => E.row(e.id, e.h, plan, r.key, r.read.map(v => (typeof v === 'number' && !Number.isInteger(v) ? Number(v.toFixed(r.inst[0] === 'bubble' || r.inst[0] === 'dough' ? 0 : 3)) : v)))) });
+      e.result = Object.fromEntries(P[e.id].ask.map(([q, a, d]) => [q, typeof a === 'string' ? E.number(e.id, e.h, plan, e.rows).toFixed(d) : a[0]]));
+    } };
+  },
   catalyst: () => {   // every reading of a careful student, who stops each clock in time
     const E = use('catalyst-lab/src/practicals.js'), K = use('catalyst-lab/src/kernel.js'), { PRACTICALS: P } = E;
     return { list: Object.keys(P), last: 3, fill: e => {

@@ -363,6 +363,14 @@ const LABS = {
     jar: Object.assign({ n: 125 }, bottles('PQR', 'f.gas', require('../gases-lab/src/kernel.js').SHELF, 'gas.')),
     dry: Object.assign({ n: 126 }, bottles('ABC', 'f.dryer', ['lime', 'chloride', 'beads'], 'dryer.')),
     oxygen: { n: 127, set: [range('c', 'ask.oxygen.conc', 'mol/L', 0.3, 0.8, 0.02)] }
+  } },
+  plan: { dir: 'plan-lab', practicals: {
+    cool: { n: 340, set: [range('room', 'set.room', '°C', 18, 30, 1)] },
+    lamp: { n: 339, set: [range('amps', 'set.amps', 'A', 0.3, 0.6, 0.01)] },
+    solub: { n: 341, set: [{ at: 'salt', label: 'set.salt', list: ['chloride', 'ammonium', 'nitrate'], text: 'salt.' }, { at: 't', label: 'set.t', unit: '°C', list: [40, 50, 60] }] },
+    make: { n: 342, set: [range('y', 'ask.make.yield', '%', 60, 88, 1)] },
+    wind: { n: 426, set: [range('base', 'set.base', 'mm', 40, 56, 1)] },
+    dough: { n: 427, set: [range('rise', 'set.rise', '%', 90, 130, 2)] }
   } }
 };
 // What one lab needs to open a code: the same list without the words for the teacher

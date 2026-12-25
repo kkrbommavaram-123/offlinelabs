@@ -108,6 +108,8 @@ const LABS = {
     about: 'Free offline electrolysis simulator in ten languages. Melt lead bromide and other solids until a lamp lights, test the gases from brine, acid and copper salts, and compare carbon with copper electrodes on a balance.' },
   gases: { dir: 'gases-lab', mark: 'O₂',
     about: 'Free offline simulator for making gases, in ten languages. Weigh seven gases, catch them over water or in an empty jar, dry ammonia and chlorine, and measure the oxygen from hydrogen peroxide.' },
+  plan: { dir: 'plan-lab', mark: '1·2·3',
+    about: 'Free offline trainer for planning experiments, in ten languages. Write a plan for six questions from physics, chemistry and biology, watch what happens when a helper does exactly what it says, and repair it, as in Cambridge IGCSE Papers 5 and 6.' },
   salt: { dir: 'salt-lab', mark: 'Mⁿ⁺',
     about: 'Free offline salt analysis simulator in ten languages. Test 53 salts with acids, flames, borax beads and the six group reagents, and find the anion and the cation of an unknown salt as in the CBSE Class XI and XII practicals.' },
   kitchen: { dir: 'kitchen-lab', mark: 'H₂O',

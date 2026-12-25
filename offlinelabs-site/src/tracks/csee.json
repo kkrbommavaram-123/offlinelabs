@@ -1,0 +1,13 @@
+{
+  "id": "csee",
+  "kind": "board",
+  "check": true,
+  "groups": [
+    { "id": "p1", "practicals": [["waec.pendulum", "pendulum", "second"], ["cbse.momentmass", "forces", "lever"], ["cbse.springk", "fluids", "spring"], ["tracks.density", "fluids", "density"], ["tracks.liquiddensity", "density", "liquid"], ["tracks.blockdensity", "density", "solid"], ["tracks.reflection", "mirrors", "plane"], ["tracks.halfblock", "mirrors", "half"], ["cbse.slab", "optics", "slab"], ["tracks.cellr", "meters", "cell"], ["cbse.resistivity", "circuits", "resistivity"], ["cbse.ohm", "circuits", "ohm"], ["cbse.bridge", "circuits", "bridge"]] },
+    { "id": "c1", "practicals": [["cbse.carbonate", "titration", "carbonate"], ["cbse.oxalic", "titration", "oxalic"], ["tracks.hydrate", "problems", "water"], ["tracks.purechalk", "problems", "chalk"], ["cbse.thiosulphate", "rates", "conc"], ["csee.thiotemp", "rates", "temp"], ["tracks.wholesalt", "testtube", "salt"], ["cbse.salt", "salt", "any"]] },
+    { "id": "b1", "practicals": [["cbse.food", "testtube", "food"], ["tracks.starchleaf", "respire", "starch"], ["cbse.osmometer", "osmosis", "cup"]] },
+    { "id": "p2", "practicals": [["tracks.gravity", "forces", "card"], ["cbse.friction", "forces", "block"], ["tracks.upthrust", "fluids", "float"], ["cbse.cooling", "heat", "cool"], ["cbse.specific", "heat", "mix"], ["cbse.mirror", "optics", "mirror"], ["cbse.lens", "optics", "lens"], ["cbse.prism", "optics", "prism"], ["cbse.series", "circuits", "series"], ["tracks.potent", "meters", "potent"], ["cbse.resonance", "sound", "speed"], ["cbse.wirelength", "waves", "length"]] },
+    { "id": "c2", "practicals": [["tracks.negatives", "testtube", "negative"], ["tracks.metals", "testtube", "positive"], ["tracks.flames", "testtube", "flame"], ["tracks.gases", "testtube", "gas"], ["tracks.gasrate", "rates", "gas"], ["tracks.catalyst", "catalyst", "powder"], ["tracks.reversible", "equilibrium", "reverse"], ["cbse.neutral", "heat", "neut"], ["tracks.displaceheat", "weigh", "swap"], ["tracks.fuelheat", "weigh", "fuel"]] },
+    { "id": "b2", "practicals": [["topic.cells", "microscope", "#slide-onion"], ["tracks.tissue", "osmosis", "strip"], ["tracks.dye", "osmosis", "stem"], ["cbse.transpiration", "plants", "#try-shoot"], ["tracks.lightgas", "plants", "light"], ["cbse.co2out", "respire", "seeds"], ["tracks.limeair", "body", "air"], ["tracks.breathing", "body", "breath"], ["cbse.musclefibres", "slides", "muscle"], ["cbse.pollen", "microscope", "pollen"], ["tracks.twopoints", "body", "skin"], ["tracks.reflex", "body", "knee"], ["tracks.phototropism", "growth", "tip"], ["tracks.germination", "plants", "#try-sprout"], ["cbse.density", "quadrat", "density"], ["tracks.fieldtools", "environ", "air"]] }
+  ]
+}

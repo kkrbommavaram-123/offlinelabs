@@ -56,7 +56,7 @@ function words(plan) {
 // The inside of one plan. el writes a tag with its text key. links: lab, read, all, first and file, each of them or nothing.
 function article(id, el, links, mail) {
   const plan = list.find(p => p.id === id), k = key => `l.${id}.${key}`, item = key => `<li>${el('span', key)}</li>`;
-  const cell = (tag, text, key, attrs = '') => (text[0] === '=' ? el(tag, k(text.slice(1)), attrs) : text.includes('@') ? el(tag, k(key), attrs) : `<${tag}${attrs && ' ' + attrs}><bdi dir="ltr">${text}</bdi></${tag}>`);
+  const cell = (tag, text, key, attrs = '') => (text[0] === '=' ? el(tag, k(text.slice(1)), attrs) : text.includes('@') ? el(tag, k(key), attrs) : `<${tag}${attrs && ' ' + attrs}>${text.includes(' / ') ? text : `<bdi dir="ltr">${text}</bdi>`}</${tag}>`);   // "9 / 2.00" follows its title "series / parallel", also from right to left
   const table = ([key, head, ...rows]) => `<section>${el('h2', k(key))}<table${head ? ' class="numbers"' : ''}>${head ? `<thead><tr>${head.map((c, i) => (c ? cell('th', c, `${key}.0.${i}`, 'scope="col"') : '<td></td>')).join('')}</tr></thead>` : ''}<tbody>${
     rows.map((row, r) => `<tr>${row.map((c, i) => cell(i ? 'td' : 'th', c, `${key}.${r + 1}.${i}`, i ? '' : 'scope="row"')).join('')}</tr>`).join('')}</tbody></table>${key === 'see' && open(id).en.note ? el('p', k('note'), 'class="small"') : ''}</section>`;
   const stuck = Array.from({ length: plan.stuck }, (_, i) => el('dt', k('q' + (i + 1))) + el('dd', k('x' + (i + 1)))).join('');

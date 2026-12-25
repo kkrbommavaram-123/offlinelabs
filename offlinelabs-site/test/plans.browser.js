@@ -50,6 +50,7 @@ const sheets = pdf => (pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || [
       if (id && code === 'ar') assert.deepStrictEqual(await p.evaluate(() => {   // "×5" and "1000/t" read from left to right inside Arabic
         const wrong = [], walk = document.createTreeWalker(document.querySelector('main'), NodeFilter.SHOW_TEXT), at = (t, i) => { const r = document.createRange(); r.setStart(t, i); r.setEnd(t, i + 1); return r.getClientRects()[0]; };
         for (let t; (t = walk.nextNode());) for (const m of t.data.matchAll(/×\d|\d\/\w/g)) if (at(t, m.index).left > at(t, m.index + 1).left) wrong.push(m[0]);
+        for (const c of document.querySelectorAll('.numbers td')) if (c.textContent.includes(' / ') && at(c.firstChild, 0).left < at(c.firstChild, c.textContent.length - 1).left) wrong.push(c.textContent);   // "series / parallel" goes from right to left, and so do its values
         return wrong;
       }), [], what + ': shown from right to left');
       if (!id || where !== 'ZIP') continue;

@@ -47,8 +47,8 @@ test('mitosis: cells that were passed over count when the student picked the div
     return { rows, picked: patches(rows).picked, truth: P.mitosis.answers(h, [rows])[0].value };
   };
   for (let k = 0; k < 20; k++) {
-    const whole = mark(() => true), slips = mark(() => rnd() > 0.1), only = mark(c => c.state > 0);
-    assert.ok(!whole.picked && !slips.picked, 'a careful student is not told off');
+    const whole = mark(() => true), slips = mark(() => rnd() > 0.1), gaps = mark(c => Math.abs(Math.round(c.y / 60) % 2) === 1), only = mark(c => c.state > 0);
+    assert.ok(!whole.picked && !slips.picked && !gaps.picked, 'a student who skipped cells by chance or left strips out is not told off');
     assert.ok(only.picked && only.truth < 40, 'only dividing cells marked, yet the true value is ' + only.truth);
   }
   assert.deepStrictEqual(patches([{ states: [0, 1] }]).all, [0, 1], 'a practical saved before this change still opens');

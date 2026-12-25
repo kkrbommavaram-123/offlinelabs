@@ -18,12 +18,21 @@
     const edge = half(p).concat(half(p.slice().reverse()));
     return edge.length < 3 ? [] : set.cells.filter(c => !on.has(c.id) && !used.has(c.id) && edge.every((a, i) => turn(a, edge[(i + 1) % edge.length], c) > 0)).map(c => c.state || 0);
   }
-  /* The cells that the true value of mitosis is taken from. A patch with an uneven edge leaves a few cells out by chance, and that is fine.
-     When more than MANY of them were passed over, the student has picked cells, and the ones between the marks count too. */
-  const MANY = 0.2;
+  /* The cells that the true value of mitosis is taken from. A patch with an uneven edge or a gap leaves cells out by chance, and that is fine:
+     those cells divide as often as the marked ones. When so few of them divide that chance would do it less than once in RARE times,
+     the student has picked the dividing cells, and the ones between the marks count too. */
+  const RARE = 100;
   function patches(rows) {
-    const marked = rows.reduce((a, o) => a.concat(o.states), []), over = rows.reduce((a, o) => a.concat(o.passed || []), []), picked = over.length > MANY * marked.length;
-    return { all: picked ? marked.concat(over) : marked, over, picked };
+    const marked = rows.reduce((a, o) => a.concat(o.states), []), over = rows.reduce((a, o) => a.concat(o.passed || []), []), all = marked.concat(over);
+    const busy = list => list.filter(q => q > 0).length, n = all.length, d = busy(all), picked = over.length > 0 && fewer(n, d, over.length, busy(over)) < 1 / RARE;
+    return { all: picked ? all : marked, over, picked };
+  }
+  // The chance that at most k of `drawn` cells divide, when they are drawn by lot from n cells of which d divide
+  function fewer(n, d, drawn, k) {
+    const ln = (a, b) => { let q = 0; for (let i = 1; i <= b; i++) q += Math.log((a - b + i) / i); return q; };   // ways to take b out of a
+    let sum = 0;
+    for (let i = Math.max(0, drawn - (n - d)); i <= k; i++) sum += Math.exp(ln(d, i) + ln(n - d, drawn - i) - ln(n, drawn));
+    return sum;
   }
 
   // Order of the steps that make each slide, and the part of the drawing that each step adds
@@ -129,7 +138,7 @@
     return off(rows) && !(how !== 'bars' && rows.length > LEAST && rows.some(o => !off(rows.filter(q => q !== o))));
   }
 
-  const api = { PRACTICALS, PREP, AREA, HOURS, LEAST, MANY, passed, patches, points, best, drawn, start, barsOff, away };
+  const api = { PRACTICALS, PREP, AREA, HOURS, LEAST, RARE, passed, patches, points, best, drawn, start, barsOff, away };
   root.ScopePracticals = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

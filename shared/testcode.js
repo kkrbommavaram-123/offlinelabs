@@ -5,7 +5,9 @@
 (function (root) {
   const LETTERS = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';   // without 0, 1, I and O, which look alike on a board
   const LOW = 1024, MOST = 8192;   // room for the number that decides the rest, and for the values
-  const PAGE = 128, PAGES = 2;     // a code has room for 128 practicals. Those from 128 on use the same room again, with another check
+  // A code has room for 128 practicals, which is one page. Every further page uses the same room again, with another check.
+  // More pages can be added at any time: the codes of the pages before stay as they are.
+  const PAGE = 128, PAGES = 4;
 
   function hash(text) {   // FNV-1a, then mixed
     let h = 2166136261;
@@ -25,8 +27,16 @@
   const write = (x, n) => { let s = ''; for (; n; n--) { s = LETTERS[x % 32] + s; x = Math.floor(x / 32); } return s; };
   const mask = check => hash('test ' + check) % 1073741824;
   const mix = (body, check) => (body ^ mask(check)) >>> 0;   // 30 bits, so the sign never matters
-  // The last two letters. They tell a mistake, and on which page the practical is. The two pages never give the same check.
-  function checkOf(body, page) { const first = hash('code ' + body) % 1024, next = hash('code 1 ' + body) % 1024; return page ? (next === first ? (next + 1) % 1024 : next) : first; }
+  // The last two letters. They tell a mistake, and on which page the practical is. No two pages give the same check.
+  function checkOf(body, page) {
+    const taken = [];
+    for (let k = 0; ; k++) {
+      let check = hash('code ' + (k ? k + ' ' : '') + body) % 1024;
+      while (taken.includes(check)) check = (check + 1) % 1024;
+      if (k === page) return check;
+      taken.push(check);
+    }
+  }
   // p: { n, set } of a practical;  picks: which value of each field of `set`;  rest: 0 to 1023
   function encode(p, picks, rest) {
     const value = p.set.reduce((v, f, i) => v * count(f) + picks[i], 0), body = p.n % PAGE * MOST * LOW + value * LOW + rest;
@@ -41,7 +51,9 @@
     const code = tidy(text);
     if (code.length !== 8 || [...code].some(c => !LETTERS.includes(c))) return null;
     const read = s => [...s].reduce((v, c) => v * 32 + LETTERS.indexOf(c), 0), check = read(code.slice(6)), body = mix(read(code.slice(0, 6)), check);
-    const page = [0, 1].find(k => checkOf(body, k) === check); if (page == null) return null;
+    let page = 0;
+    while (page < PAGES && checkOf(body, page) !== check) page++;
+    if (page === PAGES) return null;
     let value = Math.floor(body / LOW) % MOST;
     const picks = set => { let v = value; const out = []; for (let i = set.length - 1; i >= 0; i--) { out[i] = v % count(set[i]); v = Math.floor(v / count(set[i])); } return v ? null : out; };
     return { code, body, n: page * PAGE + Math.floor(body / LOW / MOST), picks };

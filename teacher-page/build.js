@@ -1,9 +1,10 @@
 // Builds dist/teacher-page.html: the teacher's side of test mode in one self-contained file.
 // The names of labs, practicals and values come from the labs themselves, so they always match what students see.
+// All text, English too, and the list of labs are packed (shared/pack.js), so that there is room for many more labs.
 // Run: node build.js
 const fs = require('fs');
 const path = require('path');
-const { pack } = require('../shared/pack.js');
+const { pack, squeeze } = require('../shared/pack.js');
 const { flat } = require('../shared/build.js');
 const { LABS } = require('../shared/unknowns.js');
 const r = f => fs.readFileSync(path.join(__dirname, f), 'utf8'), json = f => JSON.parse(r(f));
@@ -28,17 +29,18 @@ for (const id in LABS) {
     })) };
   }
 }
-const strings = JSON.stringify(pack(text), null, 1).replace(/<\//g, '<\\/');
+const strings = JSON.stringify(pack(text, true), null, 1).replace(/<\//g, '<\\/');
 const font = fs.readFileSync(path.join(__dirname, '../shared/fonts/barlow-semi-condensed-600.woff2')).toString('base64');
 const html = flat(r('src/shell.html')
   .replace('<body>', () => '<body>\n' + r('../shared/noscript.html'))
   .replace('@STYLE@', () => r('../shared/lab.css'))
   .replace('@FONT@', () => 'data:font/woff2;base64,' + font)
   .replace('@STRINGS@', () => strings)
+  .replace('@LABS@', () => JSON.stringify(squeeze(JSON.stringify(labs))).replace(/</g, '\\u003c'))
   .replace('/*@I18N@*/', () => r('../shared/i18n.js'))
   .replace('/*@PACK@*/', () => r('../shared/pack.js'))
   .replace('/*@CODE@*/', () => r('../shared/testcode.js'))
-  .replace('/*@APP@*/', () => r('src/app.js').replace('/*@LABS@*/', () => JSON.stringify(labs))));
+  .replace('/*@APP@*/', () => r('src/app.js')));
 fs.mkdirSync(path.join(__dirname, 'dist'), { recursive: true });
 fs.writeFileSync(path.join(__dirname, 'dist/teacher-page.html'), html);
 if (Buffer.byteLength(html) > 300 * 1000) throw new Error('teacher-page.html is over 300 KB');

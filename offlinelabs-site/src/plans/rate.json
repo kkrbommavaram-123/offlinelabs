@@ -21,7 +21,7 @@
   "q3": "The water is wrong.",
   "x3": "The total is always 50 mL, so that only the concentration changes.",
   "one": "Only one phone? Hold it up or pass it around. The class calls “gone!”, and everybody draws the graph in the notebook.",
-  "real": "In a real lab this reaction gives off sulfur dioxide, a poisonous gas. Only the teacher does it, with goggles and open windows, and washes the mixture away at once with plenty of water.",
+  "real": "In a real lab this reaction gives off sulfur dioxide, a poisonous gas that can trigger asthma. Only the teacher does it, with goggles and open windows, and washes the mixture away at once with plenty of water.",
   "last": "With 30 mL the cross disappears after 60 s. How long does it take with 15 mL?",
   "reply": "About 120 s. Half the concentration means half the rate and twice the time."
  },
@@ -47,7 +47,7 @@
   "q3": "पानी की मात्रा गलत है।",
   "x3": "कुल आयतन हमेशा 50 mL रहता है, ताकि केवल सांद्रता बदले।",
   "one": "एक ही फ़ोन है? उसे ऊपर उठाकर दिखाएँ या कक्षा में घुमाएँ। कक्षा बोले “ओझल!”, और सब अपनी कॉपी में ग्राफ़ बनाएँ।",
-  "real": "असली प्रयोगशाला में इस अभिक्रिया से सल्फर डाइऑक्साइड निकलती है, जो ज़हरीली गैस है। इसे केवल शिक्षक करें, सुरक्षा चश्मा पहनकर और खिड़कियाँ खोलकर, और मिश्रण को तुरंत ढेर सारे पानी के साथ बहा दें।",
+  "real": "असली प्रयोगशाला में इस अभिक्रिया से सल्फर डाइऑक्साइड निकलती है, जो ज़हरीली गैस है और दमे का दौरा ला सकती है। इसे केवल शिक्षक करें, सुरक्षा चश्मा पहनकर और खिड़कियाँ खोलकर, और मिश्रण को तुरंत ढेर सारे पानी के साथ बहा दें।",
   "last": "30 mL के साथ क्रॉस 60 s में ओझल होता है। 15 mL के साथ कितना समय लगेगा?",
   "reply": "लगभग 120 s। आधी सांद्रता का मतलब है आधी दर और दोगुना समय।"
  },
@@ -73,7 +73,7 @@
   "q3": "నీటి పరిమాణం తప్పు.",
   "x3": "మొత్తం ఎప్పుడూ 50 mL, అప్పుడే గాఢత మాత్రమే మారుతుంది.",
   "one": "ఒకే ఫోన్ ఉందా? దాన్ని పైకెత్తి చూపండి లేదా తరగతిలో తిప్పండి. తరగతి “పోయింది!” అని చెప్పాలి, అందరూ నోటుపుస్తకంలో గ్రాఫ్ గీయాలి.",
-  "real": "నిజమైన ప్రయోగశాలలో ఈ చర్యలో సల్ఫర్ డయాక్సైడ్ అనే విషవాయువు వెలువడుతుంది. దీన్ని ఉపాధ్యాయులు మాత్రమే చేయాలి: రక్షణ కళ్లద్దాలు పెట్టుకుని, కిటికీలు తెరిచి, మిశ్రమాన్ని వెంటనే చాలా నీటితో కడిగేయాలి.",
+  "real": "నిజమైన ప్రయోగశాలలో ఈ చర్యలో సల్ఫర్ డయాక్సైడ్ అనే విషవాయువు వెలువడుతుంది. అది ఆస్తమాను రేకెత్తించవచ్చు. దీన్ని ఉపాధ్యాయులు మాత్రమే చేయాలి: రక్షణ కళ్లద్దాలు పెట్టుకుని, కిటికీలు తెరిచి, మిశ్రమాన్ని వెంటనే చాలా నీటితో కడిగేయాలి.",
   "last": "30 mL తో × గుర్తు 60 s తర్వాత కనుమరుగవుతుంది. 15 mL తో ఎంత సమయం పడుతుంది?",
   "reply": "సుమారు 120 s. సగం గాఢత అంటే సగం రేటు, రెండింతల సమయం."
  },
@@ -99,7 +99,7 @@
   "q3": "நீரின் அளவு தவறு.",
   "x3": "மொத்தம் எப்போதும் 50 mL; அப்போதுதான் செறிவு மட்டும் மாறும்.",
   "one": "ஒரே தொலைபேசியா? அதை உயர்த்திக் காட்டவும் அல்லது வகுப்பில் சுற்றி அனுப்பவும். வகுப்பு “மறைந்தது!” என்று சொல்ல, எல்லோரும் குறிப்பேட்டில் வரைபடம் வரையவும்.",
-  "real": "உண்மையான ஆய்வகத்தில் இவ்வினை சல்பர் டைஆக்சைடு என்ற நச்சு வாயுவை வெளியிடும். ஆசிரியர் மட்டுமே இதைச் செய்யவும்: பாதுகாப்புக் கண்ணாடி அணிந்து, ஜன்னல்களைத் திறந்து, கலவையை உடனே நிறைய நீர் ஊற்றிக் கழுவிவிடவும்.",
+  "real": "உண்மையான ஆய்வகத்தில் இவ்வினை சல்பர் டைஆக்சைடு என்ற நச்சு வாயுவை வெளியிடும். அது ஆஸ்துமாவைத் தூண்டலாம். ஆசிரியர் மட்டுமே இதைச் செய்யவும்: பாதுகாப்புக் கண்ணாடி அணிந்து, ஜன்னல்களைத் திறந்து, கலவையை உடனே நிறைய நீர் ஊற்றிக் கழுவிவிடவும்.",
   "last": "30 mL-இல் குறி 60 s கழித்து மறைகிறது. 15 mL-இல் எவ்வளவு நேரம் ஆகும்?",
   "reply": "சுமார் 120 s. பாதிச் செறிவு என்றால் பாதி வேகம், இருமடங்கு நேரம்."
  },
@@ -125,7 +125,7 @@
   "q3": "জলের পরিমাণ ভুল।",
   "x3": "মোট আয়তন সব সময় 50 mL, যাতে শুধু গাঢ়ত্ব বদলায়।",
   "one": "একটিই ফোন আছে? সেটি তুলে ধরে দেখান বা ক্লাসে ঘুরিয়ে দিন। ক্লাস বলবে “অদৃশ্য!”, আর সবাই খাতায় লেখচিত্র আঁকবে।",
-  "real": "আসল পরীক্ষাগারে এই বিক্রিয়ায় সালফার ডাইঅক্সাইড বেরোয়, যা বিষাক্ত গ্যাস। এটি শুধু শিক্ষক করবেন, নিরাপত্তা চশমা পরে ও জানালা খুলে, আর সঙ্গে সঙ্গে প্রচুর জল দিয়ে মিশ্রণটি ধুয়ে ফেলবেন।",
+  "real": "আসল পরীক্ষাগারে এই বিক্রিয়ায় সালফার ডাইঅক্সাইড বেরোয়, যা বিষাক্ত গ্যাস এবং হাঁপানির টান তুলতে পারে। এটি শুধু শিক্ষক করবেন, নিরাপত্তা চশমা পরে ও জানালা খুলে, আর সঙ্গে সঙ্গে প্রচুর জল দিয়ে মিশ্রণটি ধুয়ে ফেলবেন।",
   "last": "30 mL-এ ক্রসটি 60 s পরে অদৃশ্য হয়। 15 mL-এ কত সময় লাগবে?",
   "reply": "প্রায় 120 s। অর্ধেক গাঢ়ত্ব মানে অর্ধেক হার আর দ্বিগুণ সময়।"
  },
@@ -151,7 +151,7 @@
   "q3": "كمية الماء خاطئة.",
   "x3": "المجموع دائمًا 50 mL، حتى لا يتغير إلا التركيز.",
   "one": "هاتف واحد فقط؟ ارفعه أو مرّره بين الطلاب. يقول الصف «اختفت!»، ويرسم الجميع الخط البياني في الدفتر.",
-  "real": "في المختبر الحقيقي ينتج عن هذا التفاعل ثاني أكسيد الكبريت، وهو غاز سام. يجريه المعلم وحده، مع نظارات واقية ونوافذ مفتوحة، ويغسل الخليط فورًا بماء كثير.",
+  "real": "في المختبر الحقيقي ينتج عن هذا التفاعل ثاني أكسيد الكبريت، وهو غاز سام قد يسبب نوبة ربو. يجريه المعلم وحده، مع نظارات واقية ونوافذ مفتوحة، ويغسل الخليط فورًا بماء كثير.",
   "last": "مع 30 mL تختفي العلامة بعد 60 s. كم يستغرق ذلك مع 15 mL؟",
   "reply": "نحو 120 s. نصف التركيز يعني نصف السرعة وضعف الزمن."
  },
@@ -177,7 +177,7 @@
   "q3": "El agua no es correcta.",
   "x3": "El total es siempre 50 mL, para que solo cambie la concentración.",
   "one": "¿Solo hay un teléfono? Levántalo o pásalo por la clase. La clase grita «¡ya no está!» y todos trazan la gráfica en el cuaderno.",
-  "real": "En un laboratorio real, esta reacción desprende dióxido de azufre, un gas tóxico. Solo la hace el docente, con gafas de protección y ventanas abiertas, y elimina la mezcla enseguida con mucha agua.",
+  "real": "En un laboratorio real, esta reacción desprende dióxido de azufre, un gas tóxico que puede provocar un ataque de asma. Solo la hace el docente, con gafas de protección y ventanas abiertas, y elimina la mezcla enseguida con mucha agua.",
   "last": "Con 30 mL la cruz desaparece a los 60 s. ¿Cuánto tarda con 15 mL?",
   "reply": "Unos 120 s. La mitad de concentración significa la mitad de velocidad y el doble de tiempo."
  },
@@ -203,7 +203,7 @@
   "q3": "L’eau n’est pas juste.",
   "x3": "Le total est toujours de 50 mL, pour que seule la concentration change.",
   "one": "Un seul téléphone ? Montrez-le ou faites-le circuler. La classe crie « disparue ! » et chacun trace le graphique dans son cahier.",
-  "real": "Dans un vrai laboratoire, cette réaction dégage du dioxyde de soufre, un gaz toxique. Seul l’enseignant la fait, avec des lunettes de protection et les fenêtres ouvertes, et il évacue aussitôt le mélange avec beaucoup d’eau.",
+  "real": "Dans un vrai laboratoire, cette réaction dégage du dioxyde de soufre, un gaz toxique qui peut déclencher une crise d’asthme. Seul l’enseignant la fait, avec des lunettes de protection et les fenêtres ouvertes, et il évacue aussitôt le mélange avec beaucoup d’eau.",
   "last": "Avec 30 mL, la croix disparaît après 60 s. Combien de temps faut-il avec 15 mL ?",
   "reply": "Environ 120 s. La moitié de la concentration signifie la moitié de la vitesse et le double de la durée."
  },
@@ -229,7 +229,7 @@
   "q3": "A água está errada.",
   "x3": "O total é sempre 50 mL, para que só a concentração mude.",
   "one": "Só há um celular? Mostre-o à turma ou passe-o adiante. A turma grita “sumiu!”, e todos traçam o gráfico no caderno.",
-  "real": "Num laboratório de verdade, esta reação libera dióxido de enxofre, um gás tóxico. Só o professor a faz, com óculos de proteção e janelas abertas, e descarta a mistura na hora com muita água.",
+  "real": "Num laboratório de verdade, esta reação libera dióxido de enxofre, um gás tóxico que pode provocar uma crise de asma. Só o professor a faz, com óculos de proteção e janelas abertas, e descarta a mistura na hora com muita água.",
   "last": "Com 30 mL a cruz desaparece após 60 s. Quanto tempo leva com 15 mL?",
   "reply": "Cerca de 120 s. Metade da concentração significa metade da velocidade e o dobro do tempo."
  },
@@ -255,7 +255,7 @@
   "q3": "Maji si sahihi.",
   "x3": "Jumla ni 50 mL daima, ili ukolezi pekee ubadilike.",
   "one": "Simu ni moja tu? Iinue juu au ipitishe darasani. Darasa linasema “umetoweka!”, na kila mtu anachora grafu kwenye daftari.",
-  "real": "Katika maabara halisi mmenyuko huu hutoa dioksidi ya sulfuri, gesi yenye sumu. Mwalimu pekee ndiye anaufanya, akiwa na miwani ya kinga na madirisha wazi, na anamwaga mchanganyiko mara moja kwa maji mengi.",
+  "real": "Katika maabara halisi mmenyuko huu hutoa dioksidi ya sulfuri, gesi yenye sumu inayoweza kusababisha shambulio la pumu. Mwalimu pekee ndiye anaufanya, akiwa na miwani ya kinga na madirisha wazi, na anamwaga mchanganyiko mara moja kwa maji mengi.",
   "last": "Kwa 30 mL msalaba hutoweka baada ya 60 s. Inachukua muda gani kwa 15 mL?",
   "reply": "Karibu 120 s. Nusu ya ukolezi inamaanisha nusu ya kasi na muda mara mbili."
  }

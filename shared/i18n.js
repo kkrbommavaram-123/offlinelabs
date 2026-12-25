@@ -141,7 +141,7 @@
     ['mousedown', 'focus'].forEach(e => select.addEventListener(e, sort));
     select.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') sort(); });
     // After "Back" a browser may put the old choice into the menu again, although the page is in its own language
-    window.addEventListener('pageshow', () => { select.value = document.documentElement.lang; });
+    if (typeof window !== 'undefined') window.addEventListener('pageshow', () => { select.value = document.documentElement.lang; });
   }
 
   const api = { LANGS, DEFAULT, KEY, info, address, saved, keep, save, isolate, older, text, plain, apply, menu };

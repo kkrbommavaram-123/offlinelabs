@@ -4,7 +4,7 @@
     "tables": [["see", ["=t1", "10 mL", "20 mL", "30 mL", "40 mL", "50 mL"],
       ["18 °C", "206", "102", "68", "51", "41"], ["20 °C", "178", "88", "58", "44", "35"], ["22 °C", "154", "76", "51", "38", "30"],
       ["24 °C", "134", "66", "44", "33", "26"], ["26 °C", "116", "57", "38", "29", "23"], ["28 °C", "101", "50", "33", "25", "20"]]] },
-  { "id": "food", "lab": "testtube", "practical": "food", "subject": "biology", "read": "food", "stuck": 4, "tight": true,
+  { "id": "food", "lab": "testtube", "practical": "food", "subject": "biology", "read": "food", "stuck": 3, "tight": true,
     "steps": [[5, "ask"], [4, "setup"], [17, "test"], [5, "conclude"], [9, "talk"]],
     "tables": [["see2", null,
       ["@n.starch", "@b.iodine", "@o.food.blueBlack"], ["@n.sugar", "@b.benedict", "@o.food.brickRed"], ["@n.protein", "@b.biuret", "@o.food.violet"],

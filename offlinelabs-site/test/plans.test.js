@@ -57,6 +57,20 @@ test('English sentences are short', () => {
 
 const table = (id, key = 'see') => list.find(p => p.id === id).tables.find(t => t[0] === key).slice(1);
 const near = (a, b, d) => assert.ok(Math.abs(a - b) <= d, `${a} is not ${b}`);
+test('the food step gives the right result for every food when a class follows it as written', () => {
+  const T = kernel('testtube'), step = open('food').en.s3, has = (food, name) => T.FOODS[food][T.FOOD_TESTS.indexOf(name)] > 0;
+  assert.ok(/three times.*\{btnBath\}.*ethanol.*\{btnShake\}.*three drops of water.*\{btnLog\}/.test(step), step);
+  for (const { code } of LANGS) assert.ok(['{btnBath}', '{btnShake}'].every(b => open('food')[code].s3.includes(b)), code);
+  const play = (food, ...acts) => { const t = T.tube('food-' + food); for (const a of acts) { if (a === 'heat') T.warm(t); else if (a === 'shake') T.shake(t); else T.add(t, a, 3); } return T.look(t); };
+  for (const food of Object.keys(T.FOODS)) {
+    assert.strictEqual(play(food, 'iodine').liquid === 'blueBlack', has(food, 'starch'), food + ' starch');
+    assert.strictEqual(play(food, 'benedict', 'heat').solids.length > 0, has(food, 'sugar'), food + ' sugar');
+    assert.strictEqual(play(food, 'biuret').liquid === 'violet', has(food, 'protein'), food + ' protein');
+    assert.strictEqual(play(food, 'ethanol', 'shake', 'water').liquid === 'cloudyWhite', has(food, 'fat'), food + ' fat');
+    assert.strictEqual(!/Blue|pink/.test(play(food, 'dcpip').liquid), has(food, 'vitaminC'), food + ' vitamin C');
+  }
+});
+
 test('the tables and answers agree with the labs', () => {
   // Concentration and rate: every room that the lab can give, and the two times of the last question
   const R = kernel('rates'), [[, ...volumes], ...rooms] = table('rate');

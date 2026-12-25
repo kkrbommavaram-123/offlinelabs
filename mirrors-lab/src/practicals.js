@@ -115,13 +115,14 @@
      coarse: the answers that only the rounding to two figures took out of "good". */
   function mark(id, h, rows, ring, result, typed = {}) {
     const brief = (a, v) => short(result[a.id], v) && !(parseFloat(typed[a.id]) === result[a.id] && figures(typed[a.id]) > 2);   // 1.30 is not rounded to two figures, 1.3 is
+    const exact = (a, v) => Number(Number(v).toPrecision(3)) === result[a.id];   // 330 for 330.3 is right to three figures
     const p = PRACTICALS[id], list = p.answers(h), wrong = list.filter(a => a.list && Number(result[a.id]) !== a.value).map(a => a.id), num = list.filter(a => !a.list), errors = list.map(a => (a.list ? null : (result[a.id] / a.value - 1) * 100)), worst = Math.max(...errors.map(e => (e == null ? 0 : Number.isFinite(e) ? Math.abs(e) : Infinity)));
     const cells = rows.flatMap((o, i) => o.r.map((v, n) => [i, n])), wrote = cells.filter(([i, n]) => Math.abs(rows[i].r[n] - rows[i].truth[n]) > p.read), wide = K.FOCUS[id] ? K.FOCUS[id][3] + 1e-9 : 0, blurred = wide ? cells.filter(([i, n]) => Math.abs(rows[i].blur[n]) > wide) : [];
     // A line that passes by a misread or blurred point, close to all the others, is laid well
     const bad = new Set([...wrote, ...blurred].map(q => q[0])), sound = rows.filter((o, i) => !bad.has(i)), off = away(id, rows, h, ring) && (sound.length < LEAST || away(id, sound, h, ring));
     const from = [drawn(id, ring), best(id, rows, h)], close = (a, v) => v > 0 && (Math.abs(result[a.id] - v) <= 0.03 * (id === 'liquid' ? v - 1 : v) + 0.5 * 10 ** -a.digits || brief(a, v));
     const math = num.filter(a => !from.some(L => close(a, a.from(L, h))) && !(a.own && close(a, a.own(result, h)))).map(a => a.id);
-    const coarse = num.filter(a => Math.abs(result[a.id] / a.value - 1) * 100 > p.tol[0] && from.some(L => { const v = a.from(L, h); return v > 0 && brief(a, v) && Math.abs(v / a.value - 1) * 100 <= p.tol[0]; })).map(a => a.id);
+    const coarse = num.filter(a => Math.abs(result[a.id] / a.value - 1) * 100 > p.tol[0] && !from.some(L => exact(a, a.from(L, h))) && from.some(L => { const v = a.from(L, h); return v > 0 && brief(a, v) && Math.abs(v / a.value - 1) * 100 <= p.tol[0]; })).map(a => a.id);
     return { errors, wrote, blurred, math, coarse, wrong, off, level: wrong.length || worst > p.tol[1] ? 'poor' : worst > p.tol[0] || wrote.length || blurred.length || math.length || off ? 'fair' : 'good' };
   }
 

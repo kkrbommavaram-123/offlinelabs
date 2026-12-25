@@ -203,7 +203,7 @@
     }
     /* The words about the student's line have room for their longest text from the start: a box that grows while a ring is dragged moves the graph away from the finger.
        One line is 22.5px, and the box adds 24px. --more: the lines that a practical needs on top of the usual two (three on the smallest phones). shared/test/drag.browser.js checks it. */
-    @media (max-width: 1020px) { #lineInfo { min-height: calc(46.5px + 22.5px * var(--more, -1)); } }
+    #lineInfo { min-height: calc(69px + 11.25px * var(--more, 0)); }   /* wide screens: half of --more is enough */
     @media (max-width: 480px) { #lineInfo { min-height: calc(69px + 22.5px * var(--more, 0)); } }
     @media (max-width: 359px) { #lineInfo { min-height: calc(91.5px + 22.5px * var(--more, 0)); } }
     @media (max-width: 480px) { .eye-row { grid-template-columns: auto minmax(0, 1fr) auto; row-gap: 0; } .eye-row .flow-label { grid-column: 1 / -1; } }  /* phones: the slider needs the width */

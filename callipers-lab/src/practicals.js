@@ -126,6 +126,7 @@
      An answer is as good as its error allows, and the whole is "good" only when the other lists are empty. */
   function mark(id, h, rows, result, typed = {}) {
     const brief = (a, v) => short(result[a.id], v) && !(parseFloat(typed[a.id]) === result[a.id] && figures(typed[a.id]) > 2);   // 1.30 is not rounded to two figures, 1.3 is
+    const exact = (a, v) => Number(Number(v).toPrecision(3)) === result[a.id];   // 330 for 330.3 is right to three figures
     const close = (a, v) => { const x = result[a.id]; return Math.abs(x - v) <= Math.max(a.near ? 0 : 0.015 * v, 0.6 * 10 ** -a.digits) || (!!a.whole && Math.abs(x / a.whole - Math.round(x / a.whole)) < 1e-6 && Math.abs(x - v) <= 0.6 * a.whole) || (!a.near && brief(a, v)); };
     const p = PRACTICALS[id], list = p.answers(h), m = means(id, h, rows), pickRows = f => rows.map((o, i) => (f(o) ? i : -1)).filter(i => i >= 0), off = o => Math.abs(total(id, o) - total(id, o, o.truth));
     const half = pickRows(o => p.groups[o.g].kind === 'screw' && p.pitch === 0.5 && Math.abs(off(o) - 0.5) < 0.011), wrote = pickRows(o => off(o) > p.groups[o.g].near).filter(i => !half.includes(i)), outer = pickRows(o => { const G = p.groups[o.g]; return G.tools && o.tool !== G.tool; });
@@ -135,7 +136,7 @@
       const own = a.from(m), next = a.near ? own : a.from(m, result); if (close(a, own) || close(a, next)) continue;
       const trap = a.traps(m, result, a.near && p.groups[list.indexOf(a)] && p.groups[list.indexOf(a)].zero ? h.z : 0).find(([, v]) => v > 0 && close(a, v)); math.push([a.id, trap ? trap[0] : null, next > 0 ? next : own]);
     }
-    const coarse = list.filter((a, i) => levels[i] && !a.near && [a.from(m), a.from(m, result)].some(v => v > 0 && brief(a, v) && Math.abs(v / a.value - 1) * 100 <= a.tol[0])).map(a => a.id);
+    const coarse = list.filter((a, i) => levels[i] && !a.near && ![a.from(m), a.from(m, result)].some(v => exact(a, v)) && [a.from(m), a.from(m, result)].some(v => v > 0 && brief(a, v) && Math.abs(v / a.value - 1) * 100 <= a.tol[0])).map(a => a.id);
     const worst = Math.max(...levels), slips = wrote.length + half.length + outer.length + math.length;
     return { errors, wrote, half, outer, math, coarse, level: worst === 2 ? 'poor' : worst || slips ? 'fair' : 'good' };
   }

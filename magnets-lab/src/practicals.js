@@ -116,6 +116,7 @@
      lists are empty. coarse: the answers that only the rounding to two figures took out of "good". */
   function mark(id, h, rows, rings, result, typed = {}) {
     const brief = (a, v) => short(result[a.id], v) && !(parseFloat(typed[a.id]) === result[a.id] && figures(typed[a.id]) > 2);   // 1.30 is not rounded to two figures, 1.3 is
+    const exact = (a, v) => Number(Number(v).toPrecision(3)) === result[a.id];   // 330 for 330.3 is right to three figures
     const p = PRACTICALS[id], list = p.answers(h), wrong = list.filter(a => a.list && result[a.id] !== a.value).map(a => a.id), num = list.filter(a => !a.list), errors = list.map(a => (a.list ? null : (result[a.id] / a.value - 1) * 100)), worst = Math.max(0, ...errors.map(Math.abs));
     if (id === 'charge') {
       const wrote = rows.flatMap((o, i) => (o.r[0] === o.truth[0] ? [] : [[i, 0]])), bare = list.filter(a => a.value === result[a.id] && !proved(rows, a.id, a.value)).map(a => a.id);
@@ -125,7 +126,7 @@
     const close = (a, v) => v > 0 && (Math.abs(result[a.id] - v) <= 0.03 * v + 0.5 * 10 ** -a.digits || brief(a, v)), math = num.filter(a => !from.some(L => close(a, a.from(L, h))) && !(a.own && close(a, a.own(result, h)))).map(a => a.id);
     // A line that rightly passes a misread point by is no mistake: the point is named, and the line may fit the other readings.
     const rest = p.point ? rows.filter((o, i) => !wrote.some(w => w[0] === i)) : [], still = rest.length ? away(id, h, rest, rings) : null, off = away(id, h, rows, rings).filter(i => !still || still.includes(i));
-    const coarse = num.filter(a => Math.abs(result[a.id] / a.value - 1) * 100 > p.tol[0] && from.some(L => { const v = a.from(L, h); return v > 0 && brief(a, v) && Math.abs(v / a.value - 1) * 100 <= p.tol[0]; })).map(a => a.id);
+    const coarse = num.filter(a => Math.abs(result[a.id] / a.value - 1) * 100 > p.tol[0] && !from.some(L => exact(a, a.from(L, h))) && from.some(L => { const v = a.from(L, h); return v > 0 && brief(a, v) && Math.abs(v / a.value - 1) * 100 <= p.tol[0]; })).map(a => a.id);
     return { errors, wrote, math, coarse, wrong, bare: [], off, level: wrong.length || worst > p.tol[1] ? 'poor' : worst > p.tol[0] || wrote.length || math.length || off.length ? 'fair' : 'good' };
   }
   // Only a leaf that rises proves a charge. A leaf that falls for both charges of the electroscope proves that there is none.

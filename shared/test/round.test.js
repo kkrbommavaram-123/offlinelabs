@@ -28,3 +28,24 @@ for (const lab of ['callipers', 'magnets', 'meters', 'mirrors', 'motion', 'press
   }
   assert.ok(seen.wrong > 0, JSON.stringify(seen));
 });
+
+// 330 for 330.3 is right to three figures, although it ends in a zero. The student's line is a little too steep or too flat here, as in real work.
+test('330 for 330.3 is not called rounded', () => {
+  let seen = 0;
+  for (const lab of ['magnets', 'mirrors', 'motion', 'pressure', 'stretch', 'transfer', 'waves']) {
+    const E = require(`../../${lab}-lab/src/practicals.js`), { list, fill } = DONE[lab](), args = lab === 'transfer' ? e => [e.h, e.rows] : e => [e.h];
+    for (const name of list) for (let n = 1; n <= 60; n++) {
+      const e = { id: name, h: E.PRACTICALS[name].make(seeded(n * 7919)) }; fill(e);
+      if (!e.line) continue;
+      for (let k = -8; k <= 8; k++) {
+        const tilt = q => ({ x: q.x, y: q.y * (1 + k / 200) }), line = Array.isArray(e.line) ? e.line.map(tilt) : tilt(e.line), L = E.drawn(name, line);
+        for (const a of E.PRACTICALS[name].answers(e.h).filter(q => q.from && !q.list && q.value > 0)) {
+          const x = Number(Number(a.from(L, ...args(e))).toPrecision(3)); if (!(x > 0) || x !== Number(x.toPrecision(2))) continue;
+          const result = { ...e.result, [a.id]: x }, m = E.mark(name, e.h, e.rows, line, result, Object.fromEntries(Object.entries(result).map(([q, v]) => [q, String(v)]))); seen++;
+          assert.ok(!(lab === 'stretch' ? m.round : m.coarse.includes(a.id)), `${lab} ${name} ${a.id}: ${x} for ${a.from(L, ...args(e))}, true ${a.value}`);
+        }
+      }
+    }
+  }
+  assert.ok(seen > 1000, String(seen));
+});

@@ -95,6 +95,7 @@
      round: the working is right, and only the rounding to two digits took the answer out of "good". A right answer is "good" only when the three lists are empty and the line lies close to the points. */
   function mark(id, h, rows, rings, result, typed = {}) {
     const brief = (a, v) => short(result[a.id], v) && !(parseFloat(typed[a.id]) === result[a.id] && figures(typed[a.id]) > 2);   // 1.30 is not rounded to two figures, 1.3 is
+    const exact = (a, v) => Number(Number(v).toPrecision(3)) === result[a.id];   // 330 for 330.3 is right to three figures
     const p = PRACTICALS[id], list = p.answers(h), errors = list.map(a => (result[a.id] / a.value - 1) * 100), worst = Math.max(...errors.map(e => (Number.isFinite(e) ? Math.abs(e) : Infinity)));
     const off = (o, i, j = i) => Math.abs(o.r[i] - o.truth[j]) > p.read[j], swap = [], wrote = [];
     rows.forEach((o, n) => {
@@ -103,7 +104,7 @@
     });
     const from = [drawn(id, rings), best(id, rows, h)], math = list.filter(a => !from.some(L => { const v = a.from(L, h); return v > 0 && (Math.abs(result[a.id] - v) <= 0.03 * v + 0.5 * 10 ** -a.digits || brief(a, v)); })).map(a => a.id);
     const apart = away(id, rows, h, rings);
-    const round = worst > p.tol[0] && list.some(b => from.some(L => { const v = b.from(L, h); return v > 0 && brief(b, v) && Math.abs(v / b.value - 1) * 100 <= p.tol[0]; }));
+    const round = worst > p.tol[0] && list.some(b => !from.some(L => exact(b, b.from(L, h))) && from.some(L => { const v = b.from(L, h); return v > 0 && brief(b, v) && Math.abs(v / b.value - 1) * 100 <= p.tol[0]; }));
     return { errors, swap, wrote, math, off: apart, round, level: worst > p.tol[1] ? 'poor' : worst > p.tol[0] || swap.length || wrote.length || math.length || apart ? 'fair' : 'good' };
   }
 

@@ -1,5 +1,5 @@
 // While a student lays the line on a graph, the graph must stay where it is. The words above it change with every move, and a box that grows by a line
-// pushes the graph away from the finger. Moves the rings of every practical that has them all over the graph, in every language and at four widths.
+// pushes the graph away from the finger. Moves the rings of every practical that has them all over the graph, in every language and at five widths: three phones, a phone on its side and a small computer.
 // When a practical fails here, give its #lineInfo more room: --more, explained in shared/lab.css.
 // Run: node offlinelabs-site/build.js && node shared/test/drag.browser.js [lab,lab] [width,width]      (needs Playwright with Chromium)
 const assert = require('node:assert');
@@ -11,7 +11,7 @@ const root = path.join(__dirname, '../..'), site = path.join(root, 'offlinelabs-
 const labs = JSON.parse(fs.readFileSync(path.join(site, 'src/catalog.json'), 'utf8')).labs;
 const { LANGS } = require('../i18n.js');
 const DONE = require('./done.js');
-const only = process.argv[2] && process.argv[2].split(','), WIDTHS = (process.argv[3] || '320,360,412,600').split(',').map(Number);
+const only = process.argv[2] && process.argv[2].split(','), WIDTHS = (process.argv[3] || '320,360,412,500,1024').split(',').map(Number);
 
 // In the page: 90 moves of 1 to 6 steps with the arrow keys, and now and then to the other ring. Gives the places where the graph stood and how many texts came by.
 function wander() {

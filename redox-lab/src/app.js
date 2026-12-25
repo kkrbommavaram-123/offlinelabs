@@ -375,7 +375,8 @@
     const e = state.exam, p = prac(), N = [], V = o => o.truth[1] - o.truth[0], used = E.pair(e.rows).slice(0, 2).map(i => e.rows[i]), list = f => e.rows.map((o, i) => [i + 1, o]).filter(([, o]) => f(o));
     const rows = p.answers(e.h, e.mass).map(a => ({ a, got: e.result[a.id], err: (e.result[a.id] / a.value - 1) * 100 }));
     N.push(t('fbReading', { d: ltr(signed(avg(e.rows.map(o => E.titre(o) - V(o))))) }));
-    list(o => Math.abs(E.titre(o) - V(o)) > 0.12).forEach(([i, o]) => N.push(t('fbWrote', { r: i, a: ltr(f2(V(o)) + ' mL'), b: ltr(f2(E.titre(o)) + ' mL') })));
+    const off12 = o => Math.abs(E.titre(o) - V(o)) > 0.12;   // another reading than the burette gave
+    list(off12).forEach(([i, o]) => N.push(t('fbWrote', { r: i, a: ltr(f2(V(o)) + ' mL'), b: ltr(f2(E.titre(o)) + ' mL') })));
     const over = avg(used.map(o => V(o) - o.exact));
     N.push(t(over >= 0 ? 'fbAfter' : 'fbBefore', { d: ltr(f2(Math.abs(over)) + ' mL') }));
     const cold = list(o => p.sample === 'oxalic' && o.low < 45), hot = list(o => o.lost > 0.004), names = l => l.map(([i]) => i).join(state.lang === 'ar' ? '، ' : ', ');
@@ -389,10 +390,12 @@
     N.push(t(e.pred.pick === p.right ? 'fbPredYes' : 'fbPredNo', { a: t('q.' + e.id + '.' + p.right) }));
     N.push(t('fbGuess', { a: ltr(e.pred.guess + ' mL'), b: ltr(p.guess().toFixed(1) + ' mL') }));
     if (e.helped) N.push(t('fbHelped'));
-    return { rows, notes: N, off };
+    // A right number alone is not good work: it has to follow from the student's own trials, with true readings.
+    const fits = !used.some(off12) && rows.every(({ a, got }) => [e.line, E.mean(e.rows)].some(V => Math.abs(got / a.from(V) - 1) <= p.tol[0] / 100));
+    return { rows, notes: N, off, fits };
   }
   function renderFeedback() {
-    const r = analyse(), box = dom.examFeedback, worst = Math.max(...r.rows.map(x => Math.abs(x.err))), [good, fair] = prac().tol, ok = worst <= good && !r.off;
+    const r = analyse(), box = dom.examFeedback, worst = Math.max(...r.rows.map(x => Math.abs(x.err))), [good, fair] = prac().tol, ok = worst <= good && !r.off && r.fits;
     box.className = 'feedback-box ' + (ok ? 'pass' : worst <= fair ? 'warn' : 'fail');
     box.textContent = '';
     r.rows.forEach(({ a, got, err }) => {

@@ -261,7 +261,7 @@
 
   function goStep(i) {
     const e = state.exam;
-    if (i > e.maxStep) return;
+    if (i > e.maxStep) { if (e.step === 2) toast(t('toastThree')); return; }
     e.step = i;
     renderExam();
     drawPlot();
@@ -286,7 +286,7 @@
     const e = state.exam;
     e.indicatorId = dom.cfgInd.value;
     state.phMeterOn = dom.cfgMeter.checked;
-    e.maxStep = 4;
+    e.maxStep = Math.max(e.maxStep, 2);   // the graph and the calculation open after three trials
     e.step = 2;
     startTrial();
     resizeCanvases();
@@ -301,19 +301,12 @@
     if (b <= a) { toast(t('toastFinalLower')); return; }
     e.trials.push({ init: a, fin: b, trueInit: state.buretteStart, trueFin: reading(), ind: e.indicatorId });
     e.logged = true;
+    if (e.trials.length > 2) e.maxStep = 4;
     toast(t('toastLogged'));
     renderExam();
   }
 
-  // The first trial is the rough one, so it never counts.
-  function concordantPair(trials) {
-    let best = null;
-    for (let i = 1; i < trials.length; i++) for (let j = i + 1; j < trials.length; j++) {
-      const d = Math.abs((trials[i].fin - trials[i].init) - (trials[j].fin - trials[j].init));
-      if (d <= 0.1 + 1e-9 && (!best || j > best[1] || (j === best[1] && d < best[2]))) best = [i, j, d];
-    }
-    return best;
-  }
+  const { concordantPair } = K;
 
   function plotPoints() {
     const e = state.exam;
@@ -411,8 +404,9 @@
     const used = pair ? [e.trials[pair[0]], e.trials[pair[1]]] : e.trials.length > 1 ? e.trials.slice(1) : e.trials;
     const mean = f => used.reduce((s, x) => s + f(x), 0) / used.length;
     if (used.length) {
-      const dRead = mean(x => (x.fin - x.init) - (x.trueFin - x.trueInit));
-      L.push(t('fbReading', { d: (dRead >= 0 ? '+' : '') + f2(dRead) }));
+      const dRead = mean(K.misread);
+      L.push(t('fbReading', { d: Math.abs(dRead) < 0.005 ? '0.00' : (dRead > 0 ? '+' : '') + f2(dRead) }));
+      e.trials.forEach((x, i) => { if (Math.abs(K.misread(x)) > K.WROTE) L.push(t('fbWrote', { r: i + 1, a: f2(x.trueFin - x.trueInit) + ' mL', b: f2(x.fin - x.init) + ' mL' })); });
       const dEnd = mean(x => (x.trueFin - x.trueInit) - K.signalledEq(sys, Ca, Va, Ct, x.ind || e.indicatorId).V);
       L.push(t('fbEndpoint', { d: f2(Math.abs(dEnd)), dir: t(dEnd >= 0 ? 'dirAfter' : 'dirBefore') }));
     }
@@ -424,6 +418,8 @@
     // The mean of three close trials is fair too, so only a V₂ clearly outside them is pointed out.
     const vMean = mean(x => x.fin - x.init);
     if (pair && Math.abs(r.Vm - vMean) > 0.1) L.push(t('fbMeanV', { a: f2(r.Vm), b: f2(vMean) }));
+    if (!pair) L.unshift(t(e.trials.length ? 'concNo' : 'noTrials'));
+    out.proved = K.proved(e.trials, r, eq.n, Ca, Va);
     const mOwn = r.n1 * Ca * Va / (r.n2 * r.Vm);
     if (Math.abs(r.M - mOwn) / mOwn > 0.005) L.push(t('fbMath', { v: f2(r.Vm), a: r.n1, b: r.n2, m: mOwn.toFixed(4) }));
     const endV = parseFloat(e.form.inEndV), rise = steepest(plotPoints());
@@ -445,9 +441,9 @@
 
   function renderResult() {
     const e = state.exam, r = e.result, a = analyse();
-    const abs = Math.abs(a.err);
+    const abs = Math.abs(a.err), good = abs <= 1 && a.proved;   // a right number alone is not good work
     const box = dom.examFeedback;
-    box.className = 'feedback-box ' + (abs <= 1 ? 'pass' : abs <= 3 ? 'warn' : 'fail');
+    box.className = 'feedback-box ' + (good ? 'pass' : abs <= 3 ? 'warn' : 'fail');
     box.textContent = '';
     const grid = document.createElement('div');
     grid.className = 'feedback-grid';
@@ -458,7 +454,7 @@
       d.append(kk, vv); grid.appendChild(d);
     });
     box.appendChild(grid);
-    if (abs <= 1) { const p = document.createElement('div'); p.textContent = t('fbExcellent'); box.appendChild(p); }
+    if (good) { const p = document.createElement('div'); p.textContent = t('fbExcellent'); box.appendChild(p); }
     const ul = document.createElement('ul');
     a.lines.forEach(l => { const li = document.createElement('li'); li.textContent = l; ul.appendChild(li); });
     box.appendChild(ul);
@@ -580,7 +576,7 @@
     const W = dom.benchCanvas.clientWidth, H = dom.benchCanvas.clientHeight;
     const k = H / 640, w = W / k;
     const cx = Math.max(118, Math.min(250, w * 0.285));
-    const r = Math.min(150, (w - cx - 62) / 2);
+    const r = Math.max(30, Math.min(150, (w - cx - 62) / 2));
     sc = { W, H, k, w, cx, r, lx: Math.min(w - r - 18, cx + 90 + r), ly: 18 + r };
     const place = (el, x, y) => { el.style.left = x * k + 'px'; el.style.top = y * k + 'px'; };
     place(dom.loupeHit, sc.lx - r, sc.ly - r);

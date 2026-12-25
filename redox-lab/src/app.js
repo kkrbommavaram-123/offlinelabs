@@ -384,7 +384,7 @@
     N.push(t('fbMean', { a: ltr(f2(e.line) + ' mL'), b: ltr(f2(E.mean(e.rows)) + ' mL') }));
     const off = E.away(e.rows, e.line), near = (got, V) => Math.abs(got / V - 1) <= 0.006;
     if (off) N.push(t('fbPlaceOff'));
-    rows.forEach(({ a, got }) => { const own = a.from(e.line); if (!near(got, own) && !(off && near(got, a.from(E.mean(e.rows))))) N.push(t('fbMath', { q: t('ans.' + a.id), m: ltr(withUnit(own, a)) })); });
+    rows.forEach(({ a, got }) => { const own = a.from(e.line); if (!near(got, own) && !near(got, a.from(E.mean(e.rows)))) N.push(t('fbMath', { q: t('ans.' + a.id), m: ltr(withUnit(own, a)) })); });
     N.push(t('fact.' + e.id));
     N.push(t(e.pred.pick === p.right ? 'fbPredYes' : 'fbPredNo', { a: t('q.' + e.id + '.' + p.right) }));
     N.push(t('fbGuess', { a: ltr(e.pred.guess + ' mL'), b: ltr(p.guess().toFixed(1) + ' mL') }));

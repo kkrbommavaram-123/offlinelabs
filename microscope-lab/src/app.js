@@ -355,9 +355,9 @@
         if (list.length < p.least) return say('toastFew', { n: p.least });
         if (p.vary && rows.some(q => q.r[0] === e.vary[p.vary])) return say('toastSameSugar');
         const n = p.classes.map((_, i) => list.filter(m => m.c === i).length), real = p.classes.map((_, i) => list.filter(m => m.state === i).length);
-        o = { r: p.vary ? [e.vary[p.vary], ...n] : n, truth: real, states: list.filter(m => m.state != null).map(m => m.state), wrong: list.filter(m => m.state != null && m.state !== m.c).length, extra: list.filter(m => m.state == null).length };
+        o = { r: p.vary ? [e.vary[p.vary], ...n] : n, truth: real, passed: e.id !== 'mitosis' ? [] : E.passed(b.set, list.map(m => m.id), e.used), states: list.filter(m => m.state != null).map(m => m.state), wrong: list.filter(m => m.state != null && m.state !== m.c).length, extra: list.filter(m => m.state == null).length };
       }
-      if (!p.vary) { e.old.push(...e.marks.map(m => Object.assign({}, m, { old: true }))); e.marks.forEach(m => { if (m.id != null) e.used.add(m.id); }); }
+      if (!p.vary) { e.old.push(...e.marks.map(m => Object.assign({}, m, { old: true, row: rows.length }))); e.marks.forEach(m => { if (m.id != null) e.used.add(m.id); }); }
       e.marks = [];
     } else {
       const r = ['in0', 'in1'].slice(0, need).map(i => parseFloat(dom[i].value));
@@ -380,8 +380,9 @@
   function undo() {
     const e = state.exam;
     e.rows[e.stage].pop(); e.lines[e.stage] = null; e.result = null;
+    e.old = e.old.filter(m => { const keep = m.row !== e.rows[e.stage].length; if (!keep) e.used.delete(m.id); return keep; });   // the cells of that row can be counted again
     if (tooFew()) e.maxStep = Math.min(e.maxStep, 2);   // the graph and the marking need readings
-    renderExam(); drawPlot();
+    renderExam(); drawPlot(); changed();
   }
   function nextStage() {
     const e = state.exam, p = task();
@@ -544,6 +545,7 @@
     if (p.classes) {
       if (p.fields) N.push(t('fbMissed', { n: total('missed'), m: total('extra') }));
       else N.push(t('fbWrong', { n: total('wrong'), m: all.reduce((a, o) => a + o.states.length, 0) }));
+      const seen = e.id === 'mitosis' && E.patches(e.rows[0]); if (seen.picked) N.push(t('fbPassed', { n: seen.over.length, m: seen.over.filter(q => q === 0).length }));
       if (!p.fields && total('extra')) N.push(t('fbExtra', { n: total('extra') }));
     } else N.push(t('fbScale', { n: Math.max(...all.map(o => Math.max(...o.r.map((x, i) => Math.abs(x - o.truth[i]))))).toFixed(1) }));
     if (e.id === 'pollen' && new Set(all.map(o => o.id)).size > 1) N.push(t('fbGrains'));

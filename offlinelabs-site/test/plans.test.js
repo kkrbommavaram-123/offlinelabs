@@ -55,6 +55,11 @@ test('English sentences are short', () => {
     for (const part of s.split(/(?<=[.?!:])\s+/)) assert.ok(part.split(/\s+/).length <= 21, `${id} ${key}: ${part}`);
 });
 
+test('a step with a line to lay names both taps on "Next": to the graph, and to the answers', () => {
+  for (const { id } of list) for (const { code } of LANGS) for (const [key, s] of Object.entries(open(id).en))
+    if (/^s\d/.test(key) && /\bdrag/.test(s) && s.includes('{btnSubmit}')) assert.ok(open(id)[code][key].split('{btnNext}').length > 2, `${id} ${code} ${key}: ${open(id)[code][key]}`);
+});
+
 const table = (id, key = 'see') => list.find(p => p.id === id).tables.find(t => t[0] === key).slice(1);
 const near = (a, b, d) => assert.ok(Math.abs(a - b) <= d, `${a} is not ${b}`);
 test('the food step gives the right result for every food when a class follows it as written', () => {

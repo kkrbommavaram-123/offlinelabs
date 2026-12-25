@@ -38,7 +38,8 @@ const sheets = pdf => (pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || [
     await p.goto(url);
     for (const { code } of LANGS) {
       const what = `${id || 'list'} ${where} ${code}`;
-      if (where === 'site') await p.goto(url.replace(home, home + address(code, '/').slice(0, -1))); else await p.selectOption('#langSelect', code);
+      if (where === 'site') await (code === 'en' ? inEnglish(url) : p.goto(url.replace(home, home + address(code, '/').slice(0, -1)))); else await p.selectOption('#langSelect', code);
+      assert.strictEqual(await p.evaluate(() => document.documentElement.lang), code, what + ': shown in another language');
       const text = await p.innerText('body');
       assert.ok(!/[{}@]/.test(text.replace('contact@offlinelabs.org', '').replace('contact@offlinelabs.org', '')) && !/\bl\.\w+\.\w|plans\.\w|undefined/.test(text), what + ': a gap in the text');
       for (const width of [360, 900]) {   // one column, and two

@@ -551,7 +551,7 @@
     rows.forEach(({ a, got }) => {
       const mine = a.from(lines), top = a.from(best);
       if (mine > 0 && top > 0 && a.id !== 'psi') N.push(t('fbLine', { s: t('ans.' + a.id), a: ltr(withUnit(mine, a)), b: ltr(withUnit(top, a)) }));
-      if (mine > 0 && Math.abs(got / mine - 1) > 0.03 && !(isOff && Math.abs(got / top - 1) <= 0.05)) N.push((rows.length > 1 ? t('ans.' + a.id) + ': ' : '') + t('fbMath', { m: ltr(withUnit(mine, a)) }));
+      if (mine > 0 && Math.abs(got / mine - 1) > 0.03 && !(Math.abs(got / top - 1) <= (isOff ? 0.05 : 0.03))) N.push((rows.length > 1 ? t('ans.' + a.id) + ': ' : '') + t('fbMath', { m: ltr(withUnit(mine, a)) }));
     });
     off.forEach((x, s) => { if (x) N.push((off.length > 1 ? stageName(e.id, s) + ': ' : '') + t({ cross: 'fbPlaceOff', bars: 'fbBarOff' }[p.line(s)] || 'fbLineOff', { s: p.line(s) === 'bars' && E.barsOff(best[s].bars, lines[s].bars).map(i => i + 1 + '\u00a0' + t('cls.' + S.PHASES[i])).join(', ') })); });
     N.push(t(e.pred === p.right ? 'fbPredYes' : 'fbPredNo', { a: t('q.' + e.id + '.' + p.right) }), t('why.' + e.id));

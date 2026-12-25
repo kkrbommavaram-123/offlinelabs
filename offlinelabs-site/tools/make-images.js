@@ -33,12 +33,12 @@ const icon = (r, s) => fs.readFileSync(path.join(__dirname, 'icon.svg'), 'utf8')
   await c.waitForTimeout(1500);
   await c.locator('.bench-wrapper').screenshot({ path: path.join(src, 'img', 'circuits.jpg'), type: 'jpeg', quality: 78 });
   // Meters and wires: the contact on the wire, with both needles in the middle
-  const w = await b.newPage({ viewport: { width: 1290, height: 1000 }, deviceScaleFactor: 1.5 });
-  await w.goto(pathToFileURL(path.join(root, 'meters-lab', 'dist', 'meters-lab.html')).href);
-  await w.locator('#at').evaluate(e => { e.value = 72; e.dispatchEvent(new Event('input')); });
-  await w.addStyleTag({ content: '.topbar{visibility:hidden}' });
-  await w.waitForTimeout(1500);
-  await w.locator('.bench-wrapper').screenshot({ path: path.join(src, 'img', 'meters.jpg'), type: 'jpeg', quality: 78 });
+  const wires = await b.newPage({ viewport: { width: 1290, height: 1000 }, deviceScaleFactor: 1.5 });
+  await wires.goto(pathToFileURL(path.join(root, 'meters-lab', 'dist', 'meters-lab.html')).href);
+  await wires.locator('#at').evaluate(e => { e.value = 72; e.dispatchEvent(new Event('input')); });
+  await wires.addStyleTag({ content: '.topbar{visibility:hidden}' });
+  await wires.waitForTimeout(1500);
+  await wires.locator('.bench-wrapper').screenshot({ path: path.join(src, 'img', 'meters.jpg'), type: 'jpeg', quality: 78 });
   // The optical bench with a sharp image on the screen
   const o = await b.newPage({ viewport: { width: 1290, height: 1000 }, deviceScaleFactor: 1.5 });
   await o.goto(pathToFileURL(path.join(root, 'optics-lab', 'dist', 'optics-lab.html')).href);

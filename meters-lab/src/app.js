@@ -98,7 +98,7 @@
 
   // ---------- controls under the bench ----------
   const seg = (list, now, f, cls = 'two') => el('div', { className: 'segmented ' + cls }, ...list.map(([v, name]) => { const b = el('button', { className: 'seg-btn' + (v === now ? ' active' : ''), textContent: name, onclick: () => f(v) }); b.setAttribute('aria-pressed', v === now); return b; }));
-  const label = (id, v) => ({ length: [v, 'cm'], cell: [v, 'Ω'], potent: [v, 'Ω'], galv: [v, 'kΩ'], thermo: [v, '°C'], light: [v, 'cm'], parts: [v, ''], convert: [E.PUSH.indexOf(v) + 1, ''], bridge: { one: ['R₁', ''], two: ['R₂', ''] }[v] || ['R₁ R₂', t('join.' + v)] }[id]);
+  const label = (id, v) => ({ length: [v, 'cm'], cell: [v, 'Ω'], potent: [v, 'Ω'], galv: [v, 'kΩ'], thermo: [v, ltr('°C')], light: [v, 'cm'], parts: [v, ''], convert: [E.PUSH.indexOf(v) + 1, ''], bridge: { one: ['R₁', ''], two: ['R₂', ''] }[v] || ['R₁ R₂', t('join.' + v)] }[id]);
   const choice = (big, small, on, f) => { const x = el('button', { className: 'bob-btn' + (on ? ' active' : ''), onclick: f }, el('b', { className: 'num', textContent: big }), small); x.setAttribute('aria-pressed', on); return x; };
   // A slider with a button at each end for the smallest step
   function slider(id, key, lo, hi, step, now, f) {

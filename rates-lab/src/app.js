@@ -95,8 +95,8 @@
     const row = (key, list) => live.append(el('div', {}, el('span', { className: 'flow-label', textContent: t(key) }), el('div', { className: 'bobs' }, ...list)));
     if (open()) {
       if (id === 'conc') row('propAmount', E.AMOUNTS.map(v => choice(v, 'mL', s.v === v, () => change(q => { q.v = v; }))));
-      if (id === 'temp') row('propBath', state.exam.h.baths.map((b, n) => choice('≈ ' + E.BATHS[n], '°C', s.t === b, () => change(q => { q.t = b; }))));
-      if (id === 'starch') row('propBath', E.WARM.map(b => choice(b, '°C', s.t === b, () => change(q => { q.t = b; }))));
+      if (id === 'temp') row('propBath', state.exam.h.baths.map((b, n) => choice('≈ ' + E.BATHS[n], ltr('°C'), s.t === b, () => change(q => { q.t = b; }))));
+      if (id === 'starch') row('propBath', E.WARM.map(b => choice(b, ltr('°C'), s.t === b, () => change(q => { q.t = b; }))));
       live.append(el('div', { className: 'live-row' }, el('span', { className: 'flow-label', textContent: t('speed') }), seg([1, 5, 20].map(v => [v, ltr('×' + v)]), s.speed, v => { s.speed = v; renderControls(); }, 'three')));
     }
     show(dom.hint, open()); dom.hint.textContent = t('hint.' + s.kind); show(dom.real, open()); dom.real.textContent = t('real.' + s.kind);
@@ -378,7 +378,7 @@
     rows.forEach(({ a, got }) => {
       const own = a.from(line, e), top = a.from(best, e), q = t('ans.' + a.id, vars());
       if (a.id !== 'end' && own > 0 && top > 0) N.push(t('fbLine', { q, a: ltr(withUnit(own, a)), b: ltr(withUnit(top, a)) }));
-      if (own > 0 && !(off && Math.abs(got / top - 1) <= 0.05) && Math.abs(got / own - 1) > 0.03) N.push(t(a.id === 'end' ? 'fbEnd' : 'fbMath', { q, m: ltr(withUnit(own, a)) }));
+      if (own > 0 && !(Math.abs(got / top - 1) <= (off ? 0.05 : 0.03)) && Math.abs(got / own - 1) > 0.03) N.push(t(a.id === 'end' ? 'fbEnd' : 'fbMath', { q, m: ltr(withUnit(own, a)) }));
     });
     if (off) N.push(t(p.line === 'free' ? 'fbLineOff' : 'fbPlaceOff'));
     N.push(t('fact.' + e.id)); N.push(t(e.pred.pick === p.right ? 'fbPredYes' : 'fbPredNo', { a: '“' + t('q.' + e.id + '.' + p.right) + '”' }));

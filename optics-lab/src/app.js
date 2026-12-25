@@ -530,7 +530,7 @@
     p.answers(e.h).forEach((a, i) => {
       const own = a.from(lines), top = a.from(best);
       if (e.id !== 'prism' && own > 0 && top > 0) N.push(t(p.line === 'slope' ? 'fbLine' : 'fbMean', { s: p.stages.length > 1 ? stageName(e.id, i) : t('p.' + e.id), a: ltr(withUnit(own, a)), b: ltr(withUnit(top, a)) }));
-      if (own > 0 && !E.agrees(rows[i].got, p.zero ? [own, a.from([E.fromZero(lines[0], e.lines[0], points(0))])] : [own], 0.015) && !(isOff && Math.abs(rows[i].got / top - 1) <= 0.05)) N.push(t('fbMath', { m: ltr(withUnit(own, a)) }));
+      if (own > 0 && !E.agrees(rows[i].got, p.zero ? [own, a.from([E.fromZero(lines[0], e.lines[0], points(0))])] : [own], 0.015) && !(Math.abs(rows[i].got / top - 1) <= (isOff ? 0.05 : 0.03))) N.push(t('fbMath', { m: ltr(withUnit(own, a)) }));
     });
     off.forEach((x, s) => { if (x) N.push((off.length > 1 ? stageName(e.id, s) + ': ' : '') + t(p.curve ? 'fbPlaceOff' : 'fbLineOff')); });
     if (e.id === 'slab') N.push(t('fbParallel', { n: (all.reduce((q, o) => q + Math.abs(o.r[2] - o.r[0]), 0) / all.length).toFixed(1) }));

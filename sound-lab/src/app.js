@@ -474,7 +474,7 @@
     rows.forEach(({ a, got }) => {
       const own = a.from(line, e), top = a.from(best, e);
       if (own > 0 && top > 0) N.push(t('fbLine', { q: t('ans.' + a.id), a: ltr(withUnit(own, a)), b: ltr(withUnit(top, a)) }));
-      if (own > 0 && !E.agrees(got, a.any ? [own, a.from(E.fromZero(line, e.line, points()), e)] : [own], a.id === 'k' ? 0.04 : 0.015) && !(off && Math.abs(got / top - 1) <= 0.05)) N.push(t('fbMath', { q: t('ans.' + a.id), m: ltr(withUnit(own, a)) }));
+      if (own > 0 && !E.agrees(got, a.any ? [own, a.from(E.fromZero(line, e.line, points()), e)] : [own], a.id === 'k' ? 0.04 : 0.015) && !(Math.abs(got / top - 1) <= (off ? 0.05 : 0.03))) N.push(t('fbMath', { q: t('ans.' + a.id), m: ltr(withUnit(own, a)) }));
     });
     if (off) N.push(t('fbLineOff'));
     N.push(t('fact.' + e.id, e.id === 'speed' ? { t: ltr(e.h.t + ' °C'), a: ltr(K.dry(e.h.t).toFixed(0) + ' m/s') } : null));

@@ -473,7 +473,7 @@
     rows.forEach(({ a, got }) => {
       const own = a.from(line, pts), top = a.from(best, pts);
       if (own > 0 && top > 0) N.push(t(e.id === 'mass' ? 'fbMean' : 'fbLine', { q: t('ans.' + a.id), a: ltr(withUnit(own, a)), b: ltr(withUnit(top, a)) }));
-      if (own > 0 && !E.agrees(got, a.any ? [own, a.from(E.fromZero(line, e.line, pts), pts)] : [own], 0.015) && !(off && Math.abs(got / top - 1) <= 0.05)) N.push(t('fbMath', { q: t('ans.' + a.id), m: ltr(withUnit(own, a)) }));
+      if (own > 0 && !E.agrees(got, a.any ? [own, a.from(E.fromZero(line, e.line, pts), pts)] : [own], 0.015) && !(Math.abs(got / top - 1) <= (off ? 0.05 : Math.min(0.03, p.tol[0] / 100)))) N.push(t('fbMath', { q: t('ans.' + a.id), m: ltr(withUnit(own, a)) }));
     });
     if (off) N.push(t(p.curve ? 'fbPlaceOff' : 'fbLineOff'));
     N.push(t('fact.' + e.id));

@@ -141,7 +141,7 @@ const LABS = {
     mains: { n: 192, set: [range('hz', 'ans.hz', '', 47, 53, 0.1)] },
     loops: { n: 193, set: [range('mu', 'ans.mu', '', 1, 2.4, 0.01)] },
     ripple: { n: 194, set: [range('mag', 'lbl.ripple', '', 13, 20, 0.1)] },
-    bounce: { n: 195, set: [range('zero', 'lbl.bounce', '', 84, 96, 1)] },
+    bounce: { n: 195, set: [{ at: 'zero', label: 'lbl.bounce', unit: '', list: [82, 83, 84, 85, 86, 94, 95, 96, 97, 98] }] },
     shallow: { n: 196, set: [range('h2', 'propShallow', 'mm', 1.5, 3.5, 0.1)] },
     gap: { n: 197, set: [range('f', 'do.ripple', 'Hz', 13, 17, 1)] },
     echo: { n: 198, set: [range('ten', 'lbl.echo', '', 600, 800, 1)] }

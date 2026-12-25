@@ -110,7 +110,7 @@
     const at = id && (state.exam.at == null ? prac().list[0] : state.exam.at), values = (which, p, now, f) => row('do.' + which, p.list.map(v => { const [big, small] = label(which, v); return choice(String(big), small, now === v, () => change(f(v))); }));
     if (open() && id) values(id, prac(), at, v => q => { state.exam.at = v; E.choose(id, q, v); });
     if (!exam()) { const p = { wire: 'length', bounce: 'bounce', shallow: 'shallow', ripple: 'ripple' }[s.kind]; if (p) values(p, P[p], s[P[p].field], v => q => { q[P[p].field] = v; }); }
-    if (open() && s.kind === 'loops') slider('inTurn', t('turn'), 5, 120, 0.1, 1, () => s.f, v => { s.f = v; });
+    if (open() && s.kind === 'loops') slider('inTurn', t('turn'), 5, 130, 0.1, 1, () => s.f, v => { s.f = v; });
     if (open() && (s.kind === 'wire' || s.kind === 'mains')) slider('inPos', t('move'), Math.ceil(s.A || 0) + 8, 100, 0.1, 1, () => s.P, v => { s.P = v; });
     if (open() && E.timed(s.kind)) { row('film', [[0.25, '×¼'], [0.5, '×½'], [1, '×1']].map(([v, name]) => choice(name, null, s.speed === v, () => change(q => { q.speed = v; }, true)))); dom.live.lastChild.className = 'film'; }
     show(dom.hint, open()); dom.hint.textContent = t('hint.' + s.kind); show(dom.real, open()); dom.real.textContent = t('real.' + s.kind);
@@ -159,7 +159,7 @@
   // The graph of free work: what the readings are, and their names
   const FREE = {
     pulse: { x: s => s.L / 100, y: s => K.pulse(s), names: ['L (m)', 'v (m/s)'], size: [5, 8], digits: [1, 2] }, wire: { x: s => K.span(s), y: s => s.f, names: ['l (cm)', 'f (Hz)'], size: [100, 600], digits: [1, 0] }, mains: { x: s => K.pull(s), y: s => K.span(s), names: ['T (N)', 'l (cm)'], size: [15, 100], digits: [1, 1] },
-    loops: { x: s => Math.round(K.loops(s)), y: s => s.f, names: ['n', 'f (Hz)'], size: [8, 120], digits: [0, 1] }, ripple: { x: s => K.wave(s.h, s.f), y: s => s.f, names: ['λ (cm)', 'f (Hz)'], size: [6, 16], digits: [2, 0] }, bounce: { x: s => s.i, y: s => s.i, names: ['i (°)', 'r (°)'], size: [70, 70], digits: [0, 0] },
+    loops: { x: s => Math.round(K.loops(s)), y: s => s.f, names: ['n', 'f (Hz)'], size: [8, 140], digits: [0, 1] }, ripple: { x: s => K.wave(s.h, s.f), y: s => s.f, names: ['λ (cm)', 'f (Hz)'], size: [6, 16], digits: [2, 0] }, bounce: { x: s => s.i, y: s => s.i, names: ['i (°)', 'r (°)'], size: [70, 70], digits: [0, 0] },
     shallow: { x: s => s.i, y: s => K.bend(s), names: ['i (°)', 'r (°)'], size: [70, 70], digits: [0, 1] }, gap: { x: s => s.a, y: s => K.quiet(s), names: ['a (cm)', 'θ (°)'], size: [9, 90], digits: [1, 0] }, echo: { x: s => K.away(s), y: s => K.echo(s), names: ['d (m)', 't₁ (s)'], size: [180, 1.1], digits: [0, 3] }
   };
   function renderExplore() {
@@ -176,7 +176,7 @@
     const words = (id, key, list, field) => choose(id, key, list.map(v => [v, t(field + '.' + v)]), s[field], v => change(q => { q[field] = v; })), named = (id, key, list, field) => choose(id, key, list.map(([v, w]) => [v, t(w)]), s[field], v => change(q => { q[field] = Number(v); }));
     const more = {
       pulse: () => { words('selWay', 'propWay', ['side', 'push'], 'way'); words('selEnd', 'propEnd', ['fixed', 'loose'], 'end'); numbers('selLong', 'propStretch', [200, 300, 400], 'cm', 'L'); named('selTrip', 'propSpring', [[0.8, 'spring.soft'], [0.5, 'spring.stiff']], 'trip'); },
-      wire: () => { numbers('selLoad', 'do.tension', [1, 2, 4, 6], 'kg', 'M'); named('selWire', 'propWire', [[0.8, 'string.thin'], [1.6, 'string.thick']], 'mu'); },
+      wire: () => { numbers('selLoad', 'do.tension', [1, 2, 4, 6], 'kg', 'M'); named('selWire', 'propWire', [[0.8, 'string.thin'], [1.2, 'string.thick']], 'mu'); },
       mains: () => { words('selBy', 'propBy', ['magnet', 'iron'], 'by'); numbers('selLoad', 'do.mains', P.mains.list, 'kg', 'M'); numbers('selHz', 'propHz', [50, 60], 'Hz', 'hz'); },
       loops: () => { numbers('selLoad', 'propPull', [0.05, 0.15, 0.3], 'kg', 'M'); named('selWire', 'propString', [[0.8, 'string.thin'], [1.6, 'string.thick']], 'mu'); numbers('selLong', 'propLong', [100, 120, 150], 'cm', 'L'); },
       ripple: () => { words('selSrc', 'propSrc', ['bar', 'point'], 'src'); numbers('selDepth', 'propDepth', [2, 3, 5, 10], 'mm', 'h'); }, bounce: () => numbers('selFreq', 'do.ripple', [8, 12, 15], 'Hz', 'f'),
@@ -309,7 +309,7 @@
     });
   }
   function renderLineInfo() {
-    const e = state.exam, [p, q] = { pulse: [2, 1], length: [2, 0], tension: [1, 4], mains: [2, 1], loops: [2, 1], ripple: [3, 1], bounce: [1, 1], shallow: [3, 3], gap: [3, 3], echo: [3, 1] }[e.id], pair = r => ltr('(' + r.x.toFixed(p) + ',\u00a0' + r.y.toFixed(q) + ')'), w = e.line;
+    const e = state.exam, [p, q] = { pulse: [2, 1], length: [2, 0], tension: [1, 4], mains: [2, 1], loops: [2, 1], ripple: [3, 2], bounce: [1, 1], shallow: [3, 3], gap: [3, 3], echo: [3, 1] }[e.id], pair = r => ltr('(' + r.x.toFixed(p) + ',\u00a0' + r.y.toFixed(q) + ')'), w = e.line;
     dom.lineInfo.textContent = !w ? '' : t('linePoints', { a: w.length > 1 ? pair(w[0]) : ltr('(0,\u00a00)'), b: pair(w[w.length - 1]) });
   }
 
@@ -378,7 +378,7 @@
   const withUnit = (x, a) => tie(x.toFixed(a.digits) + (a.unit === '°' ? '' : ' ') + a.unit);
   function analyse() {
     const e = state.exam, p = prac(), N = [], line = E.drawn(e.id, e.line), best = E.best(e.id, e.rows, e.h), unit = TABLE[e.id].short.match(/\((.*)\)/)[1], val = x => ltr(x.toFixed(p.digits) + ' ' + unit);
-    const mark = E.mark(e.id, e.h, e.rows, e.line, e.result), rows = p.answers(e.h).map((a, i) => ({ a, got: e.result[a.id], err: mark.errors[i] }));
+    const mark = E.mark(e.id, e.h, e.rows, e.line, e.result, e.answers), rows = p.answers(e.h).map((a, i) => ({ a, got: e.result[a.id], err: mark.errors[i] }));
     mark.wrote.forEach(i => N.push(t('fbWrote', { r: i + 1, a: val(e.rows[i].truth[0]), b: String(e.rows[i].r[0]) })));
     const watch = E.timed(prac().setup(e.h).kind);
     mark.count.forEach(([i, n]) => N.push(t(watch ? 'fbCount' : 'fbLoops', { r: i + 1, a: n, n: e.rows[i].want })));

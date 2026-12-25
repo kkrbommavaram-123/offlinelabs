@@ -30,7 +30,8 @@
   // Each run of numbers, units and formulas is wrapped in invisible "left-to-right" marks.
   // Greek letters and signs such as Ω, µ and ° belong to the run, and so does a bracket whose partner is inside it.
   const LTR_RUN = /(?:[+±−-](?=[\d½])|[(√]*°?[A-Za-z\u0370-\u03FFµΩ\d½])(?:[^\u0590-\u08FF\uFB50-\uFEFC\u2066-\u2069«»\n]*[A-Za-z\u0370-\u03FFµΩ°′\d½₀-₉ₐₓ⁰-⁹¹²³⁺⁻%×)])?/g;
-  function wrapRun(run) {
+  const ISOLATE = s => '\u2066' + (/^[+±−-]?[\d½][\d.,½]* [^\s=×÷+−]+$/.test(s) ? s.replace(' ', '\u00a0') : s) + '\u2069';   // a number keeps its unit on the same line
+  function wrapRun(run, at, whole) {
     let a = 0, b = run.length, depth = 0;
     // Brackets around the whole run belong to the sentence, not to the run.
     if (run[0] === '(' && run[b - 1] === ')' && ![...run].slice(0, -1).some(c => (depth += (c === '(') - (c === ')')) === 0)) { a++; b--; }
@@ -38,8 +39,20 @@
     const count = c => run.slice(a, b).split(c).length - 1;
     while (run[a] === '(' && count('(') > count(')')) a++;
     while (run[b - 1] === ')' && count(')') > count('(')) b--;
-    let inside = run.slice(a, b); if (inside.length < 13) inside = inside.replace(/ /g, '\u00a0');   // "100 × 24" on two lines would be read in the wrong order
-    return run.slice(0, a) + '\u2066' + inside + '\u2069' + run.slice(b);
+    const inside = run.slice(a, b);
+    // "v = 2 × slope" with an Arabic word in it goes from right to left as a whole, so each part of the run stands alone.
+    // A formula without such a word, also after "slope =", stays in one piece.
+    const mixed = /[\u0600-\u06FF²³][)»]? [×÷−+] \(?$/.test(whole.slice(0, at + a)) || /^\)? [×÷−+] \(?[\u0600-\u06FF]/.test(whole.slice(at + b));
+    return run.slice(0, a) + (mixed ? parts(inside).map((x, i) => (i % 2 ? x : ISOLATE(x))).join('') : ISOLATE(inside)) + run.slice(b);
+  }
+  // Cuts a run at its signs, but not inside brackets: "v", " = ", "2"
+  function parts(run) {
+    const out = ['']; let depth = 0;
+    for (let i = 0; i < run.length; i++) {
+      depth += (run[i] === '(') - (run[i] === ')');
+      if (!depth && /^ [=×÷−+] /.test(run.slice(i, i + 3))) { out.push(run.slice(i, i + 3), ''); i += 2; } else out[out.length - 1] += run[i];
+    }
+    return out;
   }
   const isolate = (text, code) => info(code).dir === 'rtl' ? String(text).replace(LTR_RUN, wrapRun) : String(text);
 

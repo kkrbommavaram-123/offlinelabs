@@ -38,7 +38,8 @@
     const count = c => run.slice(a, b).split(c).length - 1;
     while (run[a] === '(' && count('(') > count(')')) a++;
     while (run[b - 1] === ')' && count(')') > count('(')) b--;
-    return run.slice(0, a) + '\u2066' + run.slice(a, b) + '\u2069' + run.slice(b);
+    let inside = run.slice(a, b); if (inside.length < 13) inside = inside.replace(/ /g, '\u00a0');   // "100 × 24" on two lines would be read in the wrong order
+    return run.slice(0, a) + '\u2066' + inside + '\u2069' + run.slice(b);
   }
   const isolate = (text, code) => info(code).dir === 'rtl' ? String(text).replace(LTR_RUN, wrapRun) : String(text);
 

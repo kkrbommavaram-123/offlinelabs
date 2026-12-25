@@ -4,7 +4,7 @@ const assert = require('node:assert');
 const fs = require('node:fs');
 const path = require('node:path');
 const I = require('../i18n.js');
-const show = s => I.isolate(s, 'ar').replace(/\u2066/g, '[').replace(/\u2069/g, ']');
+const show = s => I.isolate(s, 'ar').replace(/\u2066/g, '[').replace(/\u2069/g, ']').replace(/\u00a0/g, ' ');
 
 test('signs and Greek letters belong to the run', () => {
   assert.strictEqual(show('المقاومة 100 Ω.'), 'المقاومة [100 Ω].');
@@ -24,6 +24,12 @@ test('small letters below the line belong to the run', () => {
 test('a times sign before a word stands between the number and the word', () => {
   assert.strictEqual(show('المولات = 5 × 0.100 × الحجم ÷ 1000'), 'المولات = [5 × 0.100] × الحجم ÷ [1000]');
   assert.strictEqual(show('عدسة 10× هنا'), 'عدسة [10×] هنا');
+});
+
+test('a short run stays on one line, a long one may break', () => {
+  assert.strictEqual(I.isolate('نسبته المئوية ÷ 100 × 24', 'ar'), 'نسبته المئوية ÷ \u2066100\u00a0×\u00a024\u2069');
+  assert.strictEqual(I.isolate('g = 4π² × L ÷ T²', 'ar'), '\u2066g = 4π² × L ÷ T²\u2069');
+  assert.strictEqual(I.isolate('100 × 24', 'en'), '100 × 24');
 });
 
 test('a bracket goes with its partner', () => {

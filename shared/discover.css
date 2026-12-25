@@ -30,6 +30,6 @@
     }
     @media (max-width: 600px) {   /* three modes need the whole width, so the language moves up beside the name */
       .three-modes .topbar-controls { display: contents; }
-      .three-modes .brand { flex: 1 1 0; }
+      .three-modes .brand { flex: 1 1 0; } .three-modes .brand, .three-modes .brand > div:last-child { min-width: min-content; }   /* a long word pushes the language to the next line */
       .three-modes .mode-tabs { order: 2; flex: 1 1 100%; }
     }

@@ -462,7 +462,7 @@
     const e = state.exam, L = e.lines[e.lineTab], { a, kind: how } = graph();
     if (!L) { dom.lineInfo.textContent = ''; return; }
     const pair = w => ltr('(' + (a.x > 10 ? w.x.toFixed(1) : w.x.toFixed(2)) + '\u00a0' + Math.round(w.y) + ')');
-    dom.lineInfo.textContent = how === 'slope' ? t('linePoints', { a: pair(L[0]), b: pair(L[1]) }) : how === 'level' ? t('lineLevel', { a: ltr(L[0].y.toFixed(1)) }) : how === 'cross' ? t('lineLevel', { a: ltr(L[0].x.toFixed(2) + ' mol/L') }) : ltr(L.map((q, i) => i + 1 + ': ' + q.y.toFixed(1) + '%').join('   '));
+    dom.lineInfo.textContent = how === 'slope' ? t('linePoints', { a: pair(L[0]), b: pair(L[1]) }) : how === 'level' ? t('lineLevel', { a: ltr(L[0].y.toFixed(1)) }) : how === 'cross' ? t('lineLevel', { a: ltr(L[0].x.toFixed(2) + ' mol/L') }) : ltr(L.map((q, i) => i + 1 + ':\u00a0' + q.y.toFixed(1) + '%').join(' · '));
   }
 
   // ---------- render Practical Mode ----------
@@ -527,7 +527,7 @@
   function own(L, i) {   // what the student's own graph says, repeated beside the answers
     const how = task().line(i), q = lineOf(L, how);
     if (!q) return '';
-    return how === 'slope' ? q.m.toFixed(2) + (state.exam.id === 'size' ? ' µm/N' : ' µm/min') : how === 'level' ? 'N = ' + q.c.toFixed(1) : how === 'cross' ? q.x.toFixed(2) + ' mol/L' : q.bars.map((v, n) => n + 1 + ': ' + v.toFixed(1) + '%').join(' ');
+    return how === 'slope' ? q.m.toFixed(2) + (state.exam.id === 'size' ? ' µm/N' : ' µm/min') : how === 'level' ? 'N = ' + q.c.toFixed(1) : how === 'cross' ? q.x.toFixed(2) + ' mol/L' : q.bars.map((v, n) => n + 1 + ':\u00a0' + v.toFixed(1) + '%').join(' · ');
   }
 
   // ---------- marking ----------

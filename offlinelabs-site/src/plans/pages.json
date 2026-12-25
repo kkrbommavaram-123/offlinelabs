@@ -1,0 +1,20 @@
+[
+  { "id": "rate", "lab": "rates", "practical": "conc", "subject": "chemistry", "read": "speed", "stuck": 3,
+    "steps": [[5, "ask"], [5, "setup"], [12, "measure"], [6, "draw"], [4, "compare"], [8, "talk"]],
+    "tables": [["see", ["=t1", "10 mL", "20 mL", "30 mL", "40 mL", "50 mL"],
+      ["18 °C", "206", "102", "68", "51", "41"], ["20 °C", "178", "88", "58", "44", "35"], ["22 °C", "154", "76", "51", "38", "30"],
+      ["24 °C", "134", "66", "44", "33", "26"], ["26 °C", "116", "57", "38", "29", "23"], ["28 °C", "101", "50", "33", "25", "20"]]] },
+  { "id": "food", "lab": "testtube", "practical": "food", "subject": "biology", "read": "food", "stuck": 4, "tight": true,
+    "steps": [[5, "ask"], [4, "setup"], [17, "test"], [5, "conclude"], [9, "talk"]],
+    "tables": [["see2", null,
+      ["@n.starch", "@b.iodine", "@o.food.blueBlack"], ["@n.sugar", "@b.benedict", "@o.food.brickRed"], ["@n.protein", "@b.biuret", "@o.food.violet"],
+      ["@n.fat", "@b.ethanol + @b.water", "@o.food.cloudyWhite"], ["@n.vitaminC", "@b.dcpip", "@o.food.colourless"]],
+      ["see", null,
+      ["@fd.rice", "@n.starch"], ["@fd.potato", "@n.starch · @n.vitaminC"], ["@fd.lentils", "@n.starch · @n.protein"], ["@fd.peanuts", "@n.starch · @n.protein · @n.fat"],
+      ["@fd.milk", "@n.sugar · @n.protein · @n.fat"], ["@fd.eggWhite", "@n.protein"], ["@fd.glucose", "@n.sugar"], ["@fd.orange", "@n.sugar · @n.vitaminC"],
+      ["@fd.oil", "@n.fat"], ["@fd.sucrose", "@n.nothing"]]] },
+  { "id": "resistors", "lab": "circuits", "practical": "series", "subject": "physics", "read": "electricity", "stuck": 4,
+    "steps": [[5, "ask"], [4, "setup"], [8, "@stage.series.series"], [8, "@stage.series.parallel"], [6, "draw"], [9, "talk"]],
+    "tables": [["see", ["", "R₂ = 6 Ω", "R₂ = 7 Ω", "R₂ = 8 Ω"],
+      ["R₁ = 3 Ω", "9 / 2.00", "10 / 2.10", "11 / 2.18"], ["R₁ = 4 Ω", "10 / 2.40", "11 / 2.55", "12 / 2.67"], ["R₁ = 5 Ω", "11 / 2.73", "12 / 2.92", "13 / 3.08"]]] }
+]

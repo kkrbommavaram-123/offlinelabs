@@ -204,11 +204,13 @@ const TEACHERS = '/teachers/', teachers = {};
 const strings = JSON.parse(fs.readFileSync(path.join(src, 'strings.json'), 'utf8'));
 const reading = require('./reading.js');
 for (const code in strings) for (const key in strings[code]) if (key.startsWith('topic.')) strings[code][key] = reading.tie(strings[code][key]);   // "−273 °C" on one line
+const lessonPlans = require('./plans.js');
 const readJson = f => JSON.parse(fs.readFileSync(path.join(here, f), 'utf8'));
 const labLanguages = Object.fromEntries(ready.map(id => [id, JSON.parse(fs.readFileSync(labPath(id, 'src', 'strings.json'), 'utf8'))]));
 for (const code in strings) for (const id of ready) strings[code][`lab.${id}.facts`] = strings[code][`lab.${id}.facts`].replace('{size}', sizes[id]);
 // One Discover puzzle of each exam-level lab is shown on /young/, in the lab's own words
 for (const code in strings) for (const [id, first] of fullCatalog.puzzles) strings[code]['puzzle.' + id] = labLanguages[id][code][`d.${first}.task`];
+const lessonWords = lessonPlans.texts(strings, labLanguages, fullCatalog.labs);   // before first.b1 gets the names of the pendulum lab
 // The first lesson names the buttons that teachers and students will see, so it takes their words from the lab and the test pages
 const testWords = readJson('../shared/testmode.json'), teacherWords = readJson('../teacher-page/src/strings.json'), discoverWords = readJson('../shared/discover.json');
 for (const code in strings) {
@@ -231,6 +233,7 @@ fs.cpSync(path.join(here, '..', 'shared', 'fonts'), path.join(out, 'fonts'), { r
 const { LANGS } = require('../shared/i18n.js');
 const makePages = require('./pages.js');
 const options = {
+  lessonWords,
   labels: id => LANGS.filter(l => labLanguages[id][l.code]).map(l => `<bdi lang="${l.code}">${l.name}</bdi>`).join(' · ')
 };
 
@@ -250,10 +253,11 @@ writeI18n();
 headers += saveAs('offlinelabs-all-labs.zip', 'offlinelabs-all-labs.zip', '  ! Content-Disposition\n  ! Cache-Control\n') + saveAs('offlinelabs.zim', `offlinelabs.org_mul_all_${packages.month}.zim`);
 const site = makePages(strings, options);
 for (const { id } of reading.list) fs.writeFileSync(path.join(out, reading.file(id)), site.readFile(id, 'alone'));
+for (const { id } of lessonPlans.list) fs.writeFileSync(path.join(out, lessonPlans.file(id)), site.planFile(id, 'alone'));
 for (const file of fs.readdirSync(path.join(out, 'download')))
   if (!/^offlinelabs-.+\.html$|^offlinelabs-all-labs\.zip$|^offlinelabs\.zim$/.test(file)) throw new Error(`build: no rule in _headers names the download ${file}`);
 fs.writeFileSync(path.join(out, '_headers'), headers);
-fs.rmSync(path.join(out, 'read'), { recursive: true });   // build inputs, not served
+for (const dir of ['read', 'plans']) fs.rmSync(path.join(out, dir), { recursive: true });   // build inputs, not served
 for (const url in site.pages) {
   fs.mkdirSync(path.join(out, url), { recursive: true });
   fs.writeFileSync(path.join(out, url, 'index.html'), site.pages[url]);

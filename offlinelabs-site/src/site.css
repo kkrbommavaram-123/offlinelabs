@@ -103,6 +103,7 @@ img, svg { display: block; max-width: 100%; }
 .paths.teachers { margin-block: 0 clamp(40px, 5vw, 64px); }
 .path.teach { min-height: 0; padding: clamp(20px, 2.6vw, 32px) clamp(22px, 3vw, 40px); }
 .path.gold.teach { grid-column: auto; }
+@media (min-width: 861px) { .paths.teachers { grid-template-columns: repeat(3, minmax(0, 1fr)); } .teachers h2 { font-size: clamp(24px, 2.5vw, 31px); } }
 .teachers + .group { border-top: 0; padding-top: 0; }
 
 /* Offline */
@@ -172,6 +173,23 @@ footer a { color: #fff; display: inline-block; padding: 10px 8px; }
 .lesson .steps li span { padding-top: 8px; }
 .lesson section > p { margin-top: 14px; }
 .msg .tip { white-space: pre-line; word-break: break-word; overflow-wrap: anywhere; }
+/* The lesson plans: two columns on a wide screen, and one sheet of paper when printed */
+.head .age { font-weight: 600; margin-top: 10px; }
+.plan { columns: 2; column-gap: clamp(28px, 4vw, 56px); }
+.plan section { margin-bottom: 34px; } .plan section:not(:nth-child(2)) { break-inside: avoid; }
+.plan h2 { font-size: clamp(25px, 2.8vw, 32px); line-height: 1.25; margin-bottom: 8px; break-after: avoid; }
+.plan p + p { margin-top: 8px; }
+.plan ul { padding-inline-start: 22px; } .plan li + li { margin-top: 8px; }
+.mins { list-style: none; padding: 0; } .mins li { display: grid; grid-template-columns: 58px minmax(0, 1fr); gap: 12px; padding-block: 12px; border-top: 1px solid var(--line); break-inside: avoid; }
+.plan .mins li { margin: 0; } .mins h3 { font-size: 21px; }
+.min { font-size: 14px; line-height: 1.2; color: var(--muted); } .min b { display: block; font: 600 32px/1.05 var(--head); color: var(--magenta); }
+.plan .tip { margin-top: 0; }
+.plan dt { font-weight: 600; } .plan dd { margin: 0 0 10px; }
+.plan table { width: 100%; border-collapse: collapse; font-size: 16px; font-variant-numeric: tabular-nums; margin-bottom: 8px; }
+.plan th, .plan td { border-top: 1px solid var(--line); padding: 7px 0; padding-inline-end: 8px; text-align: start; vertical-align: top; } .plan th { font-weight: 600; }
+.plan thead > tr > * { border-top: 0; } .numbers td { text-align: center; } .numbers thead th + th { text-align: center; }
+@media (max-width: 860px) { .plan { columns: auto; } }
+@media (max-width: 480px) { .plan table { font-size: 15px; } .plan th, .plan td { overflow-wrap: break-word; padding-inline-end: 5px; } }
 /* The reading section: one topic on one page */
 .path.teak { background: var(--teak-dark); }
 .row .btns { justify-content: flex-end; }
@@ -225,6 +243,14 @@ footer a { color: #fff; display: inline-block; padding: 10px 8px; }
   .steps li::before { font-size: 13px; line-height: 18px; height: 20px; border: 1px solid var(--ink); background: none; color: var(--ink); }
   .lesson .steps li span { padding-top: 0; }
   .tip { padding: 6px 9px; border: 1px solid var(--ink); border-radius: 6px; background: none; break-inside: avoid; }
+  .head .age { margin-top: 0; } .plan p + p.small { margin-top: 0; }
+  .plan { columns: 2; column-gap: 7mm; font-size: 11.9px; line-height: 1.29; } .tight { font-size: 11.6px; } .plan:lang(ta), .plan:lang(te) { font-size: 11.3px; } .tight:lang(ta), .tight:lang(te) { font-size: 10.8px; }
+  .plan section { margin-bottom: 5px; } .plan section:not(:nth-child(2)) { break-inside: auto; } .plan h2 { font-size: 15px; line-height: 1.25; margin-bottom: 1px; }
+  .plan p + p { margin-top: 1px; } .plan ul { padding-inline-start: 14px; } .plan li + li { margin-top: 1px; } .plan li, .plan h2, .plan table, .plan .tip { break-inside: avoid; } .plan dt { break-after: avoid; }
+  .plan .mins li { grid-template-columns: 32px minmax(0, 1fr); gap: 6px; padding-block: 2px; } .min { font-size: 10.5px; } .min b { font-size: 17px; color: var(--ink); }
+  .mins h3 { font-size: 12.5px; line-height: 1.25; } .plan .tip { padding: 3px 8px; }
+  .plan dd { margin-bottom: 1px; } .plan table { font-size: 11.2px; margin-bottom: 1px; } .plan th, .plan td { padding-block: 0; } .plan .small { font-size: 11.2px; }
+  .plan .last { column-span: all; margin: 0; }
   .read { max-width: none; padding: 5px 0 0; font-size: 13px; line-height: 1.3; }
   .read h2, .read .deep summary { font-size: 15px; line-height: 1.2; margin-block: 5px 1px; break-after: avoid; }
   .read p { margin-block: 2px; } .read .short { font-size: 13.3px; line-height: 1.3; padding: 4px 9px; border: 1px solid var(--ink); border-radius: 8px; }

@@ -1,0 +1,76 @@
+// The lesson plans for teachers: complete in every language, with the same numbers everywhere, 40 minutes long, short sentences in
+// English, button names that the lab really has, and tables that agree with the labs.
+const test = require('node:test');
+const assert = require('node:assert');
+const fs = require('fs');
+const path = require('path');
+const { LANGS } = require('../../shared/i18n.js');
+const { list, open, fill, wordOf, texts } = require('../plans.js');
+const json = f => JSON.parse(fs.readFileSync(path.join(__dirname, f), 'utf8'));
+const strings = json('../src/strings.json'), catalog = json('../src/catalog.json'), topics = json('../src/read/pages.json');
+const DIRS = { circuits: 'circuit-lab' }, dirOf = lab => DIRS[lab] || lab + '-lab';
+const labs = Object.fromEntries(list.map(p => [p.lab, json(`../../${dirOf(p.lab)}/src/strings.json`)]));
+const kernel = lab => require(`../../${dirOf(lab)}/src/kernel.js`);
+const numbers = s => (s.replace(/\{[^}]*\}/g, '').match(/\d+(?:\.\d+)?/g) || []).sort().join(' ');
+const gaps = s => (s.match(/\{[^}]*\}/g) || []).sort();
+
+for (const plan of list) test(`the lesson plan "${plan.id}" is complete in every language`, () => {
+  const text = open(plan.id);
+  assert.deepStrictEqual(Object.keys(text), LANGS.map(l => l.code));
+  for (const { code } of LANGS) {
+    assert.deepStrictEqual(Object.keys(text[code]), Object.keys(text.en), code + ': the same keys in the same order');
+    for (const key in text.en) {
+      const here = text[code][key], what = `${code} ${key}: ${here}`;
+      assert.strictEqual(numbers(here), numbers(text.en[key]), what + ' | the numbers differ from the English text');
+      assert.deepStrictEqual(gaps(here), gaps(text.en[key]), what + ' | the button names differ from the English text');
+      assert.ok(!/[<>@]|\s{2}|^\s|\s$/.test(here), what);
+      assert.ok(!/[{}]/.test(fill(here, labs[plan.lab][code])), what + ' | a gap is left in the name of a button');
+      if (code !== 'en' && !here.startsWith('{')) assert.notStrictEqual(here, text.en[key], what + ' | not translated');
+      for (const m of here.matchAll(/\{[^}]*\}/g)) if (key !== 'title') assert.match(here.slice(0, m.index) + '|' + here.slice(m.index + m[0].length), code === 'ar' || code === 'es' ? /«\|»/ : code === 'fr' ? /« \| »/ : /“\|”/, what + ' | a button name stands in quotes');
+    }
+  }
+  assert.strictEqual(plan.steps.reduce((sum, [min]) => sum + min, 0), 40, 'the page promises 40 minutes');
+  const asked = ['title', 'goal', 'age', 'b', 'answer', 'one', 'real', 'last', 'reply', ...plan.steps.map((_, i) => 's' + (i + 1)), ...plan.tables.map(t => t[0])];
+  for (let i = 1; i <= plan.stuck; i++) asked.push('q' + i, 'x' + i);
+  for (const [, ...rows] of plan.tables) for (const row of rows) for (const c of row || []) if (c[0] === '=') asked.push(c.slice(1));
+  if (text.en.note) asked.push('note');
+  assert.deepStrictEqual(asked.sort(), Object.keys(text.en).sort(), 'a text without a place, or a place without a text');
+  assert.ok(catalog.labs[plan.lab].ready && catalog.subjects.some(s => s.id === plan.subject) && topics.some(t => t.id === plan.read));
+  assert.ok(labs[plan.lab].en['p.' + plan.practical], 'no such practical');
+});
+
+test('the texts that the plans take from the site and the labs', () => {
+  const words = texts(strings, labs, catalog.labs);
+  for (const { code } of LANGS) for (const { id, lab, practical } of list) {
+    const b1 = words[code][`l.${id}.b1`].replace(/\u00a0/g, ' '), name = labs[lab][code];
+    assert.ok(b1.includes('offlinelabs.org' + catalog.labs[lab].url.slice(0, -1)) && b1.includes(name.modeExam) && b1.includes(name['p.' + practical]) && !/[{}]|pendulum/.test(b1), b1);
+    assert.ok(words[code][`l.${id}.s1`].endsWith(strings[code]['plans.vote']));
+    assert.match(words[code][`l.${id}.exams`], /CBSE.* · /);
+  }
+  assert.throws(() => wordOf(labs.rates.en, 'btnNoSuch'), /no lab text/);
+});
+
+test('English sentences are short', () => {
+  for (const { id } of list) for (const [key, s] of Object.entries(open(id).en))
+    for (const part of s.split(/(?<=[.?!:])\s+/)) assert.ok(part.split(/\s+/).length <= 21, `${id} ${key}: ${part}`);
+});
+
+const table = (id, key = 'see') => list.find(p => p.id === id).tables.find(t => t[0] === key).slice(1);
+const near = (a, b, d) => assert.ok(Math.abs(a - b) <= d, `${a} is not ${b}`);
+test('the tables and answers agree with the labs', () => {
+  // Concentration and rate: every room that the lab can give, and the two times of the last question
+  const R = kernel('rates'), [[, ...volumes], ...rooms] = table('rate');
+  for (const [room, ...times] of rooms) times.forEach((s, i) => near(R.crossTime({ v: parseFloat(volumes[i]), t: parseFloat(room), stock: 0.2 }), +s, 0.5));
+  near(R.crossTime({ v: 15, t: 20, stock: 0.2 }) / R.crossTime({ v: 30, t: 20, stock: 0.2 }), 2, 0.05);
+  // Foods: a full or a weak test counts as "it is there"
+  const { FOODS, FOOD_TESTS } = kernel('testtube');
+  assert.deepStrictEqual(table('food').slice(1).map(r => r[0].slice(4)).sort(), Object.keys(FOODS).sort());
+  for (const [food, has] of table('food').slice(1)) assert.deepStrictEqual(has.split(' · ').map(x => x.slice(3)), FOOD_TESTS.filter((_, i) => FOODS[food.slice(4)][i]).concat(FOODS[food.slice(4)].some(Boolean) ? [] : ['nothing']), food);
+  // Two resistors
+  const [[, ...second], ...first] = table('resistors'), ohm = s => +s.match(/= ([\d.]+) Ω/)[1];
+  for (const [r1, ...totals] of first) totals.forEach((both, i) => {
+    const a = ohm(r1), b = ohm(second[i]), [series, parallel] = both.split(' / ').map(Number);
+    assert.strictEqual(a + b, series); near(a * b / (a + b), parallel, 0.005);
+  });
+  near(4 * 6 / 10, 2.4, 1e-9); near(6 * 6 / 12, 3, 1e-9);
+});

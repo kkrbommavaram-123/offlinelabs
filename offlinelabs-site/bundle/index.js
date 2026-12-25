@@ -9,6 +9,7 @@ const zip = require('./zip.js');
 const zim = require('./zim.js');
 const licence = require('./licence.json');
 const reading = require('../reading.js');
+const plans = require('../plans.js');
 const { LANGS } = require('../../shared/i18n.js');
 
 const ISO3 = { en: 'eng', hi: 'hin', te: 'tel', ta: 'tam', bn: 'ben', ar: 'ara', es: 'spa', fr: 'fra', pt: 'por', sw: 'swa' };
@@ -38,9 +39,10 @@ function build({ here, strings, catalog, labs, teachers, site, siteFiles }) {
   // 1. One ZIP. Each lab in it is the same standalone file as on the site.
   const files = { 'OfflineLabs/START-HERE.html': site.start(id => path.basename(labs[id].file), path.basename(teachers.file), 'FIRST-LESSON.html') };
   const pendulum = path.basename(labs.pendulum.file);
-  files['OfflineLabs/FIRST-LESSON.html'] = site.lessonFile({ lab: pendulum, file: '', test: path.basename(teachers.file) });
+  files['OfflineLabs/FIRST-LESSON.html'] = site.lessonFile({ lab: pendulum, file: '', test: path.basename(teachers.file), plans: 'START-HERE.html#lessons' });
   for (const id of ids) files['OfflineLabs/' + path.basename(labs[id].file)] = fs.readFileSync(path.join(here, 'public', labs[id].file));
   for (const { id } of reading.list) files['OfflineLabs/' + path.basename(reading.file(id))] = site.readFile(id, 'zip', lab => path.basename(labs[lab].file));
+  for (const { id } of plans.list) files['OfflineLabs/' + path.basename(plans.file(id))] = site.planFile(id, 'zip', lab => path.basename(labs[lab].file));
   files['OfflineLabs/' + path.basename(teachers.file)] = fs.readFileSync(path.join(here, 'public', teachers.file));
   files['OfflineLabs/LICENSE.txt'] = legal;
   const all = zip(files);

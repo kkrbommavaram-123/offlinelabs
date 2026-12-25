@@ -161,8 +161,8 @@ const LABS = {
   } },
   motion: { dir: 'motion-lab', practicals: {
     ramp: { n: 179, set: [range('slope', 'propSlope', '°', 1.4, 2.6, 0.02)] },
-    ticker: { n: 180, set: [range('a', 'ans.a', '', 0.5, 1.2, 0.02)] },
-    trolley: { n: 181, set: [range('M', 'ans.M', '', 0.6, 1.1, 0.01)] },
+    ticker: { n: 180, set: [range('a', 'ans.a', '', 0.5, 0.9, 0.02)] },
+    trolley: { n: 181, set: [range('M', 'ans.M', '', 1.1, 1.5, 0.01)] },
     shot: { n: 182, set: [range('v', 'ans.v', '', 3.2, 4.6, 0.02)] },
     double: { n: 183, set: [range('keep', 'ans.keep', '', 78, 92, 1)] },
     drop: { n: 184, set: [range('d', 'lbl.drop', '', 1.8, 3, 0.02)] },
@@ -183,10 +183,10 @@ const LABS = {
     slit: { n: 178, set: [range('nm', 'ans.nm', '', 510, 670, 1)] }
   } },
   callipers: { dir: 'callipers-lab', practicals: {
-    rod: { n: 199, set: [range('D', 'ans.D', '', 1.8, 3.2, 0.01)] },
+    rod: { n: 199, set: [range('D', 'ans.D', '', 2.2, 3.4, 0.01)] },
     beaker: { n: 200, set: [range('D', 'ans.Di', '', 4.5, 6.5, 0.01)] },
     wire: { n: 201, set: [range('d', 'ans.d', '', 0.4, 1.2, 0.01)] },
-    lamina: { n: 202, set: [range('t', 'ans.t', '', 0.8, 2.5, 0.01)] },
+    lamina: { n: 202, set: [range('t', 'ans.t', '', 1.2, 2.5, 0.01)] },
     lens: { n: 203, set: [range('R', 'ans.R', '', 15, 30, 0.1)] },
     oil: { n: 204, set: [range('t', 'ans.nm', '', 1.7, 2.3, 0.1)] }
   } },

@@ -229,7 +229,11 @@ test('formulas and units stay on one line', () => {
   assert.strictEqual(line(tie('It is ½ × m × v². Lift it 5 cm, to 1 m/s.')), 'It is ½_×_m_×_v². Lift it 5_cm, to 1_m/s.');
   assert.strictEqual(line(tie('6 CO₂ + 6 H₂O → C₆H₁₂O₆ + 6 O₂. The oxygen')), '6_CO₂_+_6_H₂O →_C₆H₁₂O₆_+_6_O₂. The oxygen');
   assert.strictEqual(line(tie('from + to −, 50 minutes, 5 A, 20 °C')), 'from + to −, 50 minutes, 5_A, 20_°C');
+  assert.strictEqual(line(tie('from 3 mT, 60 W, 34 kΩ and 4.9 eV to 25 lux')), 'from 3_mT, 60_W, 34_kΩ and 4.9_eV to 25_lux');
+  assert.strictEqual(line(tie('For 5 mg, 47 µF, 20 min and −2 D, 1 ÷ F = 1 ÷ f₁ + 1 ÷ f₂. It rises by d × (1 − 1 ÷ n). For')), 'For 5_mg, 47_µF, 20_min and −2_D, 1_÷_F_=_1_÷_f₁_+_1_÷_f₂. It rises by d_×_(1_−_1_÷_n). For');
+  assert.strictEqual(line(tie('Here R² = r² + (R − h)². For')), 'Here R²_=_r²_+_(R_−_h)². For');
   assert.strictEqual(line(tie('« Et la pression ? »')), '«_Et la pression_?_»');
+  assert.strictEqual(line(tie('250 000 times, or 225 000 km/s, so n = 300 000 ÷ 225 000 = 1.33')), '250_000 times, or 225_000_km/s, so n =_300_000_÷_225_000 =_1.33');
   assert.strictEqual(line(tie('Sugar and vitamin C')), 'Sugar and vitamin_C');
   assert.strictEqual(line(tie('A field 0.45 mm wide has π × 0.225² = 0.159 mm². It is 3.7² ÷ 81.')), 'A field 0.45_mm wide has π_×_0.225²_=_0.159_mm². It is 3.7²_÷_81.');
   assert.strictEqual(line(tie('so E = h × c ÷ λ. It is 3.4 × 10⁻¹⁹ J, or 8 µm')), 'so E_=_h_×_c_÷_λ. It is 3.4_×_10⁻¹⁹_J, or 8_µm');

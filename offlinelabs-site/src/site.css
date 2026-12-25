@@ -211,6 +211,7 @@ footer a { color: #fff; display: inline-block; padding: 10px 8px; }
 .read table { width: 100%; border-collapse: collapse; margin-block: 16px; }
 .read th { font-size: 15px; line-height: 1.35; color: var(--muted); text-align: start; vertical-align: bottom; padding-block: 8px; padding-inline-end: 12px; }
 .read td { border-top: 1px solid var(--line); padding-block: 10px; padding-inline-end: 12px; }
+@media (min-width: 481px) { .read th, .read td { hyphens: none; } }   /* only a phone needs broken words */
 @media (max-width: 480px) { .read table { table-layout: fixed; font-size: 16.5px; } .read th { font-size: 14px; } .read th, .read td { padding-inline-end: 8px; overflow-wrap: break-word; hyphens: auto; } }
 .read .myth { border: 3px solid var(--magenta); border-radius: 20px; padding: 18px 24px; margin-top: 40px; }
 .read .myth h2 { margin: 0 0 6px; }

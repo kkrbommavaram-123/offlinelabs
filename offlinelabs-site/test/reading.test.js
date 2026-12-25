@@ -245,8 +245,9 @@ test('formulas and units stay on one line', () => {
 
 test('long Swahili words in tables may break after a syllable, with a hyphen', () => {
   const { soft, texts } = require('../reading.js'), show = s => s.replace(/\u00ad/g, '-');
-  assert.strictEqual(show(soft('Kinachopatikana, Msongamano: Monokotiledoni')), 'Kina-cho-pa-ti-kana, Mso-nga-mano: Mono-ko-ti-le-doni');
-  assert.strictEqual(show(soft('meno yaliyo kooni')), 'meno yaliyo kooni');                      // short words stay as they are
+  assert.strictEqual(show(soft('Kinachopatikana, Msongamano: kimeng’enya', 3)), 'Kina-cho-pa-ti-kana, Mso-nga-mano: kime-ng’e-nya');
+  // A word that fits into its column stays whole: a sheep in three columns, but not in four
+  assert.strictEqual(show(soft('meno yaliyo kooni, Sungura, Benedict', 3)), 'meno yaliyo kooni, Sungura, Benedict'); assert.strictEqual(show(soft('Sungura', 4)), 'Su-ngu-ra');
   // Only cells of tables, only in Swahili
   const all = texts(strings);
   for (const { code } of LANGS) for (const key in all[code]) if (all[code][key].includes('\u00ad')) {

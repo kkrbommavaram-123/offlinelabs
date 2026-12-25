@@ -22,9 +22,11 @@ function tie(text) {
   return out.join(' ');
 }
 
-// Browsers break long words in narrow tables with a hyphen, but none of them can do it in Swahili. There every syllable ends
-// in a vowel, so the places are easy to find: "Kinachopatikana" may break as "Kinacho-patikana". Three letters stay on each side.
-const soft = text => text.replace(/\p{L}{8,}/gu, w => w.replace(/([aeiou])(?=[^aeiou]+[aeiou])/gi, (v, _, i) => (i > 1 && i < w.length - 3 ? v + '\u00ad' : v)));
+// On a phone, browsers break a long word in a narrow table with a hyphen, but none of them can do it in Swahili. Nearly every
+// syllable there ends in a vowel, so the places are easy to find: "Kinachopatikana" may break as "Kinacho-patikana". Only a word
+// that is too wide for its column on a screen of 320 px gets such places. The widths are estimates for letters of 16.5 px.
+const wide = word => [...word].reduce((sum, c) => sum + (/[mw]/i.test(c) ? 15 : /[ijl’']/.test(c) ? 4.5 : /[frt]/.test(c) ? 6.5 : 9.5), 0);
+const soft = (text, columns) => text.replace(/[\p{L}’']+/gu, w => (wide(w) < 280 / columns - 8 ? w : w.replace(/([aeiou])(?=[^aeiou]+[aeiou])/gi, (v, _, i) => { const keep = w.length > 8 ? 2 : 1; return i >= keep && i < w.length - 1 - keep ? v + '\u00ad' : v; })));
 
 // Text of all pages, by language. "short" of the page "light" gets the key r.light.short
 function texts(strings) {
@@ -36,7 +38,7 @@ function texts(strings) {
       out[code][`title.read.${id}`] = strings[code][`topic.${id}`] + ' · Offline Labs';
       for (const key in own.en) {
         if (!own[code][key]) throw new Error(`build: read/${id}.json has no ${key} in ${code}`);
-        out[code][`r.${id}.${key}`] = key === 'rule' ? own[code][key] : code === 'sw' && cells.includes(key) ? soft(tie(own[code][key])) : tie(own[code][key]);
+        out[code][`r.${id}.${key}`] = key === 'rule' ? own[code][key] : code === 'sw' && cells.includes(key) ? soft(tie(own[code][key]), table[0].length) : tie(own[code][key]);
       }
     }
   }

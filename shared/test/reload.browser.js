@@ -246,6 +246,11 @@ const LOG = {
     await p.click('#btnHelp'); await p.click('#btnLog');
     assert.strictEqual(await rows(), before + 1, 'kitchen: the reading was not logged');
   },
+  garden: async p => {   // the lab uses the bench and reads it, and the reading goes into the table
+    const rows = () => p.evaluate(() => { window.dispatchEvent(new Event('pagehide')); return JSON.parse(history.state).work.exam.rows.length; }), before = await rows();
+    await p.click('#btnHelp'); await p.click('#btnLog');
+    assert.strictEqual(await rows(), before + 1, 'garden: the reading was not logged');
+  },
   balance: async p => {   // the lab uses the bench and reads it, and the reading goes into the table
     const rows = () => p.evaluate(() => { window.dispatchEvent(new Event('pagehide')); return JSON.parse(history.state).work.exam.rows.length; }), before = await rows();
     await p.click('#btnHelp'); await p.click('#btnLog');

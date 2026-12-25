@@ -366,6 +366,15 @@ const icon = (r, s) => fs.readFileSync(path.join(__dirname, 'icon.svg'), 'utf8')
   await q.waitForTimeout(5000);
   await q.addStyleTag({ content: '.topbar,.toast,#live{visibility:hidden}.bench-wrapper{position:relative!important;border-radius:0!important}.bench-wrapper *{border-radius:0!important}' });
   await q.locator('.bench-wrapper').screenshot({ path: path.join(src, 'img', 'kitchen.jpg'), type: 'jpeg', quality: 78 });
+  // Seeds, plants and soil: a young bean that has just opened its leaves
+  {
+    const x = await b.newPage({ viewport: { width: 1290, height: 1000 }, deviceScaleFactor: 1.5, reducedMotion: 'reduce' });
+    await x.goto(pathToFileURL(path.join(root, 'garden-lab', 'dist', 'garden-lab.html')).href + '#try-sprout');
+    await x.locator('#live input[type=range]').first().evaluate(e => { e.value = 14; e.dispatchEvent(new Event('input')); });
+    await x.waitForTimeout(500);
+    await x.addStyleTag({ content: '.topbar,.toast,#live{visibility:hidden}.bench-wrapper{position:relative!important;border-radius:0!important}.bench-wrapper *{border-radius:0!important}' });
+    await x.locator('.bench-wrapper').screenshot({ path: path.join(src, 'img', 'garden.jpg'), type: 'jpeg', quality: 78 });
+  }
   // The balance lab with a box on four ropes
   const s = await b.newPage({ viewport: { width: 1290, height: 1000 }, deviceScaleFactor: 1.5 });
   await s.goto(pathToFileURL(path.join(root, 'balance-lab', 'dist', 'balance-lab.html')).href + '#try-pulley');

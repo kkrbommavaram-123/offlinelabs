@@ -130,6 +130,8 @@
 
   // Is x the value v, rounded to two figures?
   const short = (x, v) => { const u = 10 ** (Math.floor(Math.log10(v)) - 1); return Math.abs(x / u - Math.round(x / u)) < 1e-6 && Math.abs(x - v) <= 0.55 * u; };
+  // How many figures were typed? 1.30 has three. The zeros at the end of 1100 do not count: it may be a rounded 1127
+  const figures = text => { const s = String(text).split(/e/i)[0], d = s.replace(/\D/g, '').replace(/^0+/, ''); return (/[.,]/.test(s) ? d : d.replace(/0+$/, '')).length; };
   /* The mark. result: the answers by id. wrote: the rows with a reading that is not what the lab showed. count: rows with a wrong number of swings, with that number.
      late: rows where the watch was started or stopped at the wrong moment. math: the answers that follow neither from the student's line, exact or as printed, nor from the best one.
      by: how many seconds the watch was stopped too late on average, or null. Only for the ramp, where the watch starts by itself, so that a slow hand is not balanced.
@@ -137,13 +139,14 @@
      off: the student's line does not lie close to the points. A right answer is "good" only when the first four lists are empty and the line was laid.
      coarse: the answers that only the rounding to two figures took out of "good". */
   const LATE = 0.35, SLOW = 0.1;
-  function mark(id, h, rows, rings, result) {
+  function mark(id, h, rows, rings, result, typed = {}) {
+    const brief = (a, v) => short(result[a.id], v) && !(parseFloat(typed[a.id]) === result[a.id] && figures(typed[a.id]) > 2);   // 1.30 is not rounded to two figures, 1.3 is
     const p = PRACTICALS[id], list = p.answers(h), errors = list.map(a => (result[a.id] / a.value - 1) * 100), worst = Math.max(...errors.map(e => (Number.isFinite(e) ? Math.abs(e) : Infinity)));
     const pick = f => rows.map((o, i) => (f(o) ? i : -1)).filter(i => i >= 0), wrote = pick(o => Math.abs(o.r[0] - o.truth[0]) > p.read), n = TURNS[id];
     const swings = o => o.truth[0] / o.due * n, miss = o => n && Math.abs(swings(o) - n) >= 0.6 && Math.abs(o.truth[0] - o.due) > 0.3, count = pick(miss).map(i => [i, Math.round(swings(rows[i]))]), late = pick(o => o.due && !miss(o) && Math.abs(o.truth[0] - o.due) > LATE);
     const steady = id !== 'ramp' ? [] : late.length * 2 < rows.length ? rows.filter((o, i) => !late.includes(i)) : rows, mean = steady.length < LEAST ? 0 : steady.reduce((a, o) => a + o.truth[0] - o.due, 0) / steady.length;
-    const from = [drawn(id, rings), drawn(id, printed(id, rings)), best(id, rows, h)], math = list.filter(a => !from.some(L => { const v = a.from(L, h); return v > 0 && (Math.abs(result[a.id] - v) <= 0.02 * v + 0.5 * 10 ** -a.digits || short(result[a.id], v)); })).map(a => a.id);
-    const off = away(id, rows, h, rings), coarse = list.filter(a => Math.abs(result[a.id] / a.value - 1) * 100 > p.tol[0] && from.some(L => { const v = a.from(L, h); return v > 0 && short(result[a.id], v) && Math.abs(v / a.value - 1) * 100 <= p.tol[0]; })).map(a => a.id);
+    const from = [drawn(id, rings), drawn(id, printed(id, rings)), best(id, rows, h)], math = list.filter(a => !from.some(L => { const v = a.from(L, h); return v > 0 && (Math.abs(result[a.id] - v) <= 0.02 * v + 0.5 * 10 ** -a.digits || brief(a, v)); })).map(a => a.id);
+    const off = away(id, rows, h, rings), coarse = list.filter(a => Math.abs(result[a.id] / a.value - 1) * 100 > p.tol[0] && from.some(L => { const v = a.from(L, h); return v > 0 && brief(a, v) && Math.abs(v / a.value - 1) * 100 <= p.tol[0]; })).map(a => a.id);
     return { errors, wrote, count, late, math, coarse, off, by: Math.abs(mean) > (worst > p.tol[0] ? SLOW / 2 : SLOW) ? mean : null, level: worst > p.tol[1] ? 'poor' : worst > p.tol[0] || wrote.length || count.length || late.length || math.length || off ? 'fair' : 'good' };
   }
 

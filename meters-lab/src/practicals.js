@@ -128,18 +128,20 @@
 
   // Is x the value v, rounded to two figures?
   const short = (x, v) => { const u = 10 ** (Math.floor(Math.log10(v)) - 1); return Math.abs(x / u - Math.round(x / u)) < 1e-6 && Math.abs(x - v) <= 0.55 * u; };
+  // How many figures were typed? 1.30 has three. The zeros at the end of 1100 do not count: it may be a rounded 1127
+  const figures = text => { const s = String(text).split(/e/i)[0], d = s.replace(/\D/g, '').replace(/^0+/, ''); return (/[.,]/.test(s) ? d : d.replace(/0+$/, '')).length; };
   // The label of the meter is a copy and not a rounded answer, however close it lies
-  const rounded = (a, x, v) => x !== a.label && short(x, v);
+  const rounded = (a, x, v, text) => x !== a.label && short(x, v) && !(parseFloat(text) === x && figures(text) > 2);   // 1.30 is not rounded to two figures, 1.3 is
   /* How the finished work is marked. misread: [row, column] of each reading that was written down wrongly; slips: the answers that do not follow
      from the student's own line or table, or from the typed answer before (own). slip: how far an answer may be from that (more where it is estimated by eye).
      coarse: the answers that only the rounding to two figures took out of "good".
      Good work lies close to the true values, and not by luck: at most one wrong row, no slips, and a line that lies close to the readings. */
   const misread = (id, rows) => rows.flatMap((o, i) => o.r.flatMap((v, n) => ((id === 'parts' ? v !== SIGN[o.truth[n]] : Math.abs(v - o.truth[n]) > (PRACTICALS[id].read[n] || 0.025 * o.truth[n])) ? [[i, n]] : [])));
-  const slips = (id, h, rows, line, result) => PRACTICALS[id].answers(h).filter(a => { const own = a.from(line, h, rows); return own > 0 && ![own, a.own ? a.own(result, h, line) : own].some(v => Math.abs(result[a.id] / v - 1) <= (a.slip || 0.03) || rounded(a, result[a.id], v)); }).map(a => a.id);
-  const coarse = (id, h, rows, line, result) => { const good = PRACTICALS[id].tol[0] / 100; return PRACTICALS[id].answers(h).filter(a => { const own = a.from(line, h, rows); return own > 0 && Math.abs(result[a.id] / a.value - 1) > good && Math.abs(own / a.value - 1) <= good && rounded(a, result[a.id], own); }).map(a => a.id); };
-  function mark(id, h, rows, line, result) {
+  const slips = (id, h, rows, line, result, typed = {}) => PRACTICALS[id].answers(h).filter(a => { const own = a.from(line, h, rows); return own > 0 && ![own, a.own ? a.own(result, h, line) : own].some(v => Math.abs(result[a.id] / v - 1) <= (a.slip || 0.03) || rounded(a, result[a.id], v, typed[a.id])); }).map(a => a.id);
+  const coarse = (id, h, rows, line, result, typed = {}) => { const good = PRACTICALS[id].tol[0] / 100; return PRACTICALS[id].answers(h).filter(a => { const own = a.from(line, h, rows); return own > 0 && Math.abs(result[a.id] / a.value - 1) > good && Math.abs(own / a.value - 1) <= good && rounded(a, result[a.id], own, typed[a.id]); }).map(a => a.id); };
+  function mark(id, h, rows, line, result, typed) {
     const p = PRACTICALS[id], worst = Math.max(...p.answers(h).map(a => Math.abs(result[a.id] / a.value - 1) * 100)), wrong = id === 'parts' && TUBES.some((b, i) => result[b] !== h.order[i]);
-    const honest = new Set(misread(id, rows).map(([i]) => i)).size < 2 && !slips(id, h, rows, line, result).length && !apart(id, rows, h, line);
+    const honest = new Set(misread(id, rows).map(([i]) => i)).size < 2 && !slips(id, h, rows, line, result, typed).length && !apart(id, rows, h, line);
     return wrong || worst > p.tol[1] ? 'fail' : worst <= p.tol[0] && honest ? 'pass' : 'warn';
   }
   const cupShows = h => Number(K.thermistor(h.cup).toPrecision(3));                                 // kilo-ohms

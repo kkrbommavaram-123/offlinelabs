@@ -120,7 +120,8 @@
 
   // Is x the value v, rounded to two figures?
   const short = (x, v) => { const u = 10 ** (Math.floor(Math.log10(v)) - 1); return Math.abs(x / u - Math.round(x / u)) < 1e-6 && Math.abs(x - v) <= 0.55 * u; };
-  const figures = text => String(text).replace(/\D/g, '').replace(/^0+/, '').length;   // how many figures were typed
+  // How many figures were typed? 1.30 has three. The zeros at the end of 1100 do not count: it may be a rounded 1127
+  const figures = text => { const s = String(text).split(/e/i)[0], d = s.replace(/\D/g, '').replace(/^0+/, ''); return (/[.,]/.test(s) ? d : d.replace(/0+$/, '')).length; };
   /* The mark. wrote: the rows with a reading that is not what the lab showed. count: rows with a wrong number of trips, claps or loops, with that number.
      late: rows where the watch was stopped at the wrong moment, or where the wire did not swing most. math: the answers that follow neither from the student's line
      nor from the best one. off: the student's line does not lie close to the points. A right answer is "good" only when the first four lists are empty and the line lies close.

@@ -346,7 +346,7 @@
   const withUnit = (x, a) => tie((x.toFixed(a.digits) + ' ' + a.unit).trim());
   function analyse() {
     const e = state.exam, p = prac(), N = [], line = E.drawn(e.id, e.line), best = E.best(e.id, e.rows, e.h), val = (i, x) => ltr(p.names[i] + ' = ' + x + ' ' + p.unit[i]);
-    const mark = E.mark(e.id, e.h, e.rows, e.line, e.result), rows = p.answers(e.h).map((a, i) => ({ a, got: e.result[a.id], err: mark.errors[i] }));
+    const mark = E.mark(e.id, e.h, e.rows, e.line, e.result, e.answers), rows = p.answers(e.h).map((a, i) => ({ a, got: e.result[a.id], err: mark.errors[i] }));
     mark.swap.forEach(([n, i, j]) => N.push(t('fbSwap', { r: n + 1, a: ltr(p.names[i]), b: ltr(p.names[j]) })));
     mark.wrote.forEach(([n, i]) => N.push(t('fbWrote', { r: n + 1, a: val(i, e.rows[n].truth[i].toFixed(p.digits[i])), b: val(i, e.rows[n].r[i]) })));
     rows.forEach(({ a }) => {

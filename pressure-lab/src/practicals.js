@@ -97,11 +97,14 @@
 
   // Is x the value v, rounded to two figures?
   const short = (x, v) => { const u = 10 ** (Math.floor(Math.log10(v)) - 1); return Math.abs(x / u - Math.round(x / u)) < 1e-6 && Math.abs(x - v) <= 0.55 * u; };
+  // How many figures were typed? 1.30 has three. The zeros at the end of 1100 do not count: it may be a rounded 1127
+  const figures = text => { const s = String(text).split(/e/i)[0], d = s.replace(/\D/g, '').replace(/^0+/, ''); return (/[.,]/.test(s) ? d : d.replace(/0+$/, '')).length; };
   /* The mark. swap: the rows in which two readings stand in each other's place. wrote: the other readings that are not what the lab showed, as [row, place].
      raw: the answer fits the marks on the ruler, from which the level in the beakers was not taken away. It then counts as wrong arithmetic too.
      math: the answers that follow neither from the student's line nor from the best one. off: the line lies away from the points.
      coarse: the answers that only the rounding to two figures took out of "good". A right answer is "good" only when the first three lists are empty and the line is not off. */
-  function mark(id, h, rows, rings, result) {
+  function mark(id, h, rows, rings, result, typed = {}) {
+    const brief = (a, v) => short(result[a.id], v) && !(parseFloat(typed[a.id]) === result[a.id] && figures(typed[a.id]) > 2);   // 1.30 is not rounded to two figures, 1.3 is
     const p = PRACTICALS[id], list = p.answers(h), errors = list.map(a => (result[a.id] / a.value - 1) * 100), worst = Math.max(...errors.map(e => (Number.isFinite(e) ? Math.abs(e) : Infinity)));
     const amiss = (o, i, j = i) => Math.abs(o.r[i] - o.truth[j]) > p.read[j], swap = [], wrote = [];
     rows.forEach((o, n) => {
@@ -109,9 +112,9 @@
       if (pair) swap.push([n, ...bad]); else bad.forEach(i => wrote.push([n, i]));
     });
     const from = [drawn(id, rings), best(id, rows, h)], near = (a, all, much) => all.some(v => Math.abs(result[a.id] - v) <= much * v + 0.5 * 10 ** -a.digits);
-    const raw = !!p.ways && list.some(a => { const right = [...from.map(L => a.from(L, h)), ...p.ways(rows, h, setupValue(id, h))]; return !near(a, right, 0.01) && !right.some(v => short(result[a.id], v)) && near(a, p.ways(rows, h, 0), 0.002); });
-    const math = list.filter(a => raw || !from.some(L => { const v = a.from(L, h); return v > 0 && (Math.abs(result[a.id] - v) <= 0.02 * v + 0.5 * 10 ** -a.digits || short(result[a.id], v)); })).map(a => a.id);
-    const off = away(id, rows, h, rings), coarse = list.filter(a => Math.abs(result[a.id] / a.value - 1) * 100 > p.tol[0] && from.some(L => { const v = a.from(L, h); return v > 0 && short(result[a.id], v) && Math.abs(v / a.value - 1) * 100 <= p.tol[0]; })).map(a => a.id);
+    const raw = !!p.ways && list.some(a => { const right = [...from.map(L => a.from(L, h)), ...p.ways(rows, h, setupValue(id, h))]; return !near(a, right, 0.01) && !right.some(v => brief(a, v)) && near(a, p.ways(rows, h, 0), 0.002); });
+    const math = list.filter(a => raw || !from.some(L => { const v = a.from(L, h); return v > 0 && (Math.abs(result[a.id] - v) <= 0.02 * v + 0.5 * 10 ** -a.digits || brief(a, v)); })).map(a => a.id);
+    const off = away(id, rows, h, rings), coarse = list.filter(a => Math.abs(result[a.id] / a.value - 1) * 100 > p.tol[0] && from.some(L => { const v = a.from(L, h); return v > 0 && brief(a, v) && Math.abs(v / a.value - 1) * 100 <= p.tol[0]; })).map(a => a.id);
     return { errors, swap, wrote, math, raw, coarse, off, level: worst > p.tol[1] ? 'poor' : worst > p.tol[0] || swap.length || wrote.length || math.length || off ? 'fair' : 'good' };
   }
 

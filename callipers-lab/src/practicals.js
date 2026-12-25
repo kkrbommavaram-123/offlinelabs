@@ -118,21 +118,24 @@
 
   // Is x the value v, rounded to two figures?
   const short = (x, v) => { const u = 10 ** (Math.floor(Math.log10(v)) - 1); return Math.abs(x / u - Math.round(x / u)) < 1e-6 && Math.abs(x - v) <= 0.55 * u; };
+  // How many figures were typed? 1.30 has three. The zeros at the end of 1100 do not count: it may be a rounded 1127
+  const figures = text => { const s = String(text).split(/e/i)[0], d = s.replace(/\D/g, '').replace(/^0+/, ''); return (/[.,]/.test(s) ? d : d.replace(/0+$/, '')).length; };
   /* The mark. wrote: rows with a reading that is not what the lab showed; half: rows where a line of 0.5 mm was missed; outer: rows with the wrong jaws
      math: the answers that do not follow from the student's readings (or typed answers), with the key of the mistake if it is a known one: [id, key or null, what the readings give]
      coarse: the answers that only the rounding to two figures took out of "good".
      An answer is as good as its error allows, and the whole is "good" only when the other lists are empty. */
-  const close = (x, v, a) => Math.abs(x - v) <= Math.max(a.near ? 0 : 0.015 * v, 0.6 * 10 ** -a.digits) || (!!a.whole && Math.abs(x / a.whole - Math.round(x / a.whole)) < 1e-6 && Math.abs(x - v) <= 0.6 * a.whole) || (!a.near && short(x, v));
-  function mark(id, h, rows, result) {
+  function mark(id, h, rows, result, typed = {}) {
+    const brief = (a, v) => short(result[a.id], v) && !(parseFloat(typed[a.id]) === result[a.id] && figures(typed[a.id]) > 2);   // 1.30 is not rounded to two figures, 1.3 is
+    const close = (a, v) => { const x = result[a.id]; return Math.abs(x - v) <= Math.max(a.near ? 0 : 0.015 * v, 0.6 * 10 ** -a.digits) || (!!a.whole && Math.abs(x / a.whole - Math.round(x / a.whole)) < 1e-6 && Math.abs(x - v) <= 0.6 * a.whole) || (!a.near && brief(a, v)); };
     const p = PRACTICALS[id], list = p.answers(h), m = means(id, h, rows), pickRows = f => rows.map((o, i) => (f(o) ? i : -1)).filter(i => i >= 0), off = o => Math.abs(total(id, o) - total(id, o, o.truth));
     const half = pickRows(o => p.groups[o.g].kind === 'screw' && p.pitch === 0.5 && Math.abs(off(o) - 0.5) < 0.011), wrote = pickRows(o => off(o) > p.groups[o.g].near).filter(i => !half.includes(i)), outer = pickRows(o => { const G = p.groups[o.g]; return G.tools && o.tool !== G.tool; });
     const errors = list.map(a => (result[a.id] / a.value - 1) * 100), math = [];
     const levels = list.map((a, i) => { const e = a.near ? Math.abs(result[a.id] - a.value) : Math.abs(errors[i]), [good, fair] = a.near || a.tol; return e <= good ? 0 : e <= fair ? 1 : 2; });
     for (const a of list) {
-      const x = result[a.id], own = a.from(m), next = a.near ? own : a.from(m, result); if (close(x, own, a) || close(x, next, a)) continue;
-      const trap = a.traps(m, result, a.near && p.groups[list.indexOf(a)] && p.groups[list.indexOf(a)].zero ? h.z : 0).find(([, v]) => v > 0 && close(x, v, a)); math.push([a.id, trap ? trap[0] : null, next > 0 ? next : own]);
+      const own = a.from(m), next = a.near ? own : a.from(m, result); if (close(a, own) || close(a, next)) continue;
+      const trap = a.traps(m, result, a.near && p.groups[list.indexOf(a)] && p.groups[list.indexOf(a)].zero ? h.z : 0).find(([, v]) => v > 0 && close(a, v)); math.push([a.id, trap ? trap[0] : null, next > 0 ? next : own]);
     }
-    const coarse = list.filter((a, i) => levels[i] && !a.near && [a.from(m), a.from(m, result)].some(v => v > 0 && short(result[a.id], v) && Math.abs(v / a.value - 1) * 100 <= a.tol[0])).map(a => a.id);
+    const coarse = list.filter((a, i) => levels[i] && !a.near && [a.from(m), a.from(m, result)].some(v => v > 0 && brief(a, v) && Math.abs(v / a.value - 1) * 100 <= a.tol[0])).map(a => a.id);
     const worst = Math.max(...levels), slips = wrote.length + half.length + outer.length + math.length;
     return { errors, wrote, half, outer, math, coarse, level: worst === 2 ? 'poor' : worst || slips ? 'fair' : 'good' };
   }

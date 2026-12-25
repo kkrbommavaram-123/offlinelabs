@@ -162,6 +162,14 @@ const icon = (r, s) => fs.readFileSync(path.join(__dirname, 'icon.svg'), 'utf8')
     await x.addStyleTag({ content: '.topbar,.toast{visibility:hidden}' });
     await x.locator('#bench').screenshot({ path: path.join(src, 'img', 'gases.jpg'), type: 'jpeg', quality: 78 });
   }
+  // Plan an experiment: four beakers of hot water that are not alike
+  {
+    const x = await b.newPage({ viewport: { width: 1290, height: 1000 }, deviceScaleFactor: 1.5 });
+    await x.goto(pathToFileURL(path.join(root, 'plan-lab', 'dist', 'plan-lab.html')).href);
+    await x.click('#btnGo'); await x.waitForFunction(() => plan.state.free.n === 1);
+    await x.addStyleTag({ content: '.topbar,.toast{visibility:hidden}' });
+    await x.locator('#bench').screenshot({ path: path.join(src, 'img', 'plan.jpg'), type: 'jpeg', quality: 78 });
+  }
   // Chemical equilibrium: a mixture of pink and blue cobalt ions
   {
     const x = await b.newPage({ viewport: { width: 1290, height: 1000 }, deviceScaleFactor: 1.5 });

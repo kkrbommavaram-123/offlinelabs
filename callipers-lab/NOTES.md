@@ -23,7 +23,7 @@
 - The arithmetic may be off by 1.5%, or by the rounding: R to 1 cm, the cylinder to 1 cm³, the film to 0.1 nm and the sheet to 0.1 cm³ all pass. A calculated answer rounded to two figures counts as well (150 cm³ for 146 cm³ in the beaker). When only the rounding took it out of the limit for "good", the feedback says so and asks for three digits. The measured lengths have to show what the instrument can read.
 - The wide rounding (1 cm, 1 cm³, 0.1 nm, 0.1 cm³) counts only for an answer that really is a whole number of these steps. It used to count for every answer near enough, and so let 5% of wrong arithmetic pass.
 - The hidden sizes keep away from places where a wrong way gives the right number: the cylinder is 2.2 to 3.4 cm wide (at 2 cm, D ÷ 2 needs no square), the beaker is always deeper than it is wide, the metal sheet is thinner than the wire, and the sheet of the `lamina` is at least 1.2 mm thick (at 1 mm, t can be left out). A test tries these ways.
-- Known and left: in `lens`, h ÷ 2 is only 0.2 to 1.1% of R, so leaving it out or taking it away can still be "good". Left in mm it is named when it matters. A zero error that is left in only the volume is not named when it changes the volume by less than 1.5%.
+- Known and left: in `lens`, h ÷ 2 is only 0.2 to 1.1% of R, so leaving it out or taking it away can still be "good". Left in mm it is named when it matters, but an answer rounded to a whole cm can hide it. A zero error that is left in only the volume is not named when it changes the volume by less than 1.5%.
 - A wrong count of squares is named only as a reading that differs from the lab's.
 
 ## Where the numbers and facts come from

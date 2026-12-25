@@ -44,7 +44,7 @@
     },
     ticker: {
       field: 'piece', list: [1, 2, 3, 4, 5, 6, 7, 8], need: 6, right: 0, cfg: 'dots', graph: 'free', tol: [6, 12], read: 0.11, digits: 1,
-      make: rnd => ({ a: between(rnd, 0.5, 0.9, 2), u: between(rnd, 0.35, 0.5, 2), gaps: 5 + Math.floor(rnd() * 2), hz: rnd() < 0.5 ? 50 : 100 }), setup: h => bench({ kind: 'ticker', a: h.a, u: h.u, ...tape(h) }),
+      make: rnd => ({ a: between(rnd, 0.6, 0.9, 2), u: between(rnd, 0.35, 0.5, 2), gaps: 5 + Math.floor(rnd() * 2), hz: rnd() < 0.5 ? 50 : 100 }), setup: h => bench({ kind: 'ticker', a: h.a, u: h.u, ...tape(h) }),
       point: (o, h) => ({ x: (o.x - 0.5) * time(h), y: o.r[0] / 100 / time(h) }), range: (rows, h) => ({ x0: 0, x: 1, y0: 0, y: tall(rows.map(o => 1.05 * o.r[0] / 100 / time(h)), [1, 1.5, 2]), xl: 't (s)', yl: 'v (m/s)' }),
       first: (rows, h) => { const by = rows.slice().sort((a, b) => a.x - b.x), out = [{ x: 0, y: 0 }]; by.every((o, i) => o.x === i + 1 && out.push({ x: o.x * time(h), y: out[i].y + o.r[0] / 100 })); return out; }, firstRange: () => ({ y: 1, yl: 's (m)' }),
       answers: h => [{ id: 'a', value: h.a, unit: 'm/s²', digits: 2, from: L => L.m }], guess: () => 0.5, unit: 'm/s'

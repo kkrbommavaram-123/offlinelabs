@@ -161,7 +161,7 @@ const LABS = {
   } },
   motion: { dir: 'motion-lab', practicals: {
     ramp: { n: 179, set: [range('slope', 'propSlope', '°', 1.4, 2.6, 0.02)] },
-    ticker: { n: 180, set: [range('a', 'ans.a', '', 0.5, 0.9, 0.02)] },
+    ticker: { n: 180, set: [range('a', 'ans.a', '', 0.6, 0.9, 0.02)] },
     trolley: { n: 181, set: [range('M', 'ans.M', '', 1.1, 1.5, 0.01)] },
     shot: { n: 182, set: [range('v', 'ans.v', '', 3.2, 4.6, 0.02)] },
     double: { n: 183, set: [range('keep', 'ans.keep', '', 78, 92, 1)] },

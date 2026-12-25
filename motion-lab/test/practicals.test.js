@@ -122,7 +122,7 @@ test('no hidden value stops a run: every trolley moves, no ball leaves the board
 test('the graph opens only with three readings', () => { assert.strictEqual(E.missing([{}, {}]), 'toastMore'); assert.strictEqual(E.missing([{}, {}, {}]), null); });
 test('a wrong way to the answer is never good by luck: a slope upside down, a step left out, or a spring without mass', () => {
   const ways = {   // L: the student's line. far, near: two places on it, as far apart as the readings
-    ticker: [L => 1 / L.m, (L, far) => L.c + L.m * far, (L, far) => (L.c + L.m * far) / far, (L, far, near) => L.m * (far - near)], trolley: [L => 1 / L.m, (L, far) => (L.c + L.m * far) / far, (L, far) => (L.c + L.m * far) * far, (L, far, near) => L.m * (far - near)],
+    ticker: [L => 1 / L.m, L => L.c, (L, far, near) => L.c + L.m * near, (L, far) => L.c + L.m * far, (L, far) => (L.c + L.m * far) / far, (L, far, near) => L.m * (far - near)], trolley: [L => 1 / L.m, (L, far) => (L.c + L.m * far) / far, (L, far) => (L.c + L.m * far) * far, (L, far, near) => L.m * (far - near)],
     spring: [(L, far) => 4 * Math.PI ** 2 * far / (L.c + L.m * far), (L, far, near) => 4 * Math.PI ** 2 * near / (L.c + L.m * near)], double: [L => 100 / L.m], drop: [L => L.m, L => 1 / L.m]
   };
   for (const id in ways) for (let n = 1; n <= 300; n++) {

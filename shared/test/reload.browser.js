@@ -166,6 +166,17 @@ const LOG = {
     }
     assert.strictEqual(await p.evaluate(() => { window.dispatchEvent(new Event('pagehide')); return JSON.parse(history.state).work.exam.rows.length; }), 1, 'photo: the reading was not logged');
   },
+  electronics: async p => {   // a value is chosen, the capacitor empties or the screen gets its squares, and the reading goes into the table
+    await p.locator('#live .bobs').first().locator('button').last().click(); const kind = await p.evaluate(() => electronics.state.set.kind);
+    if (kind === 'logic') await p.click(await p.evaluate(() => (electronics.K.logic(electronics.state.set) ? '#btnOn' : '#btnOff')));
+    else {
+      if (kind === 'rc') { await p.locator('#live .bobs').first().locator('button').first().click(); await p.click('#btnGo'); await p.waitForFunction(() => electronics.state.set.phase === 'done', null, { timeout: 15000 }); }
+      if (kind === 'rect') { await p.locator('#live .bobs').nth(1).locator('button').last().click(); await p.locator('#live .bobs').nth(2).locator('button').last().click(); }
+      for (const [n, v] of (await p.evaluate(() => { const { E, state } = electronics; return E.row(state.exam.id, state.set, 0).truth; })).entries()) await p.fill('#in' + n, v.toFixed(3));
+      await p.click('#btnLog');
+    }
+    assert.strictEqual(await p.evaluate(() => { window.dispatchEvent(new Event('pagehide')); return JSON.parse(history.state).work.exam.rows.length; }), 1, 'electronics: the reading was not logged');
+  },
   waves: async p => {   // a value is chosen, the bench is started, the wire is tuned or the watch is stopped, and the reading goes into the table
     await p.locator('#live .bob-btn').first().click(); const id = await p.evaluate(() => waves.state.exam.id); await p.click('#btnGo');
     if (await p.locator('#inPos, #inTurn').count()) await p.locator('#inPos, #inTurn').evaluate(e => { e.value = waves.E.due(waves.state.set); e.dispatchEvent(new Event('input')); });

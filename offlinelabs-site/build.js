@@ -26,6 +26,8 @@ const LABS = {
     about: "Free offline circuit simulator in ten languages. Wire cells, resistors and meters by touch, read the scales, and do the CBSE practicals on Ohm's law, resistivity, the metre bridge and the p-n junction diode." },
   meters: { dir: 'meters-lab', mark: 'V A',
     about: 'Free offline electricity simulator in ten languages. Find the e.m.f. and internal resistance of a cell, use a potentiometer, a metre bridge and a multimeter, turn a galvanometer into a voltmeter and test a thermistor and an LDR, as in the CBSE Class XII physics practicals.' },
+  electronics: { dir: 'electronics-lab', mark: 'npn',
+    about: 'Free offline electronics simulator in ten languages. Find the breakdown voltage of a Zener diode, draw the curves of an npn transistor and its current gain, compare rectifiers on an oscilloscope, test logic gates and De Morgan, and find the time constant of a capacitor.' },
   optics: { dir: 'optics-lab', mark: 'λ',
     about: 'Free offline optical bench simulator in ten languages. Slide lenses, mirrors and a screen to find the sharp image, trace rays through a glass slab and a prism, and do five CBSE light practicals.' },
   mirrors: { dir: 'mirrors-lab', mark: '∠ r',

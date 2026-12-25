@@ -1,8 +1,8 @@
 // Builds the offlinelabs.org static site into ./public.
 // Run from anywhere: node /path/to/offlinelabs-site/build.js
 // It first rebuilds every lab marked "ready" in src/catalog.json, then:
-//  - copies src/ to public/ and writes the pages from pages.js
-//  - writes public/<lab>/index.html (web version: links home, registers the service worker)
+//  - copies src/ to public/ and writes the pages from pages.js, in every language: public/read/ and public/fr/read/
+//  - writes public/<lab>/index.html (web version: links home, registers the service worker), and the same for each language
 //  - writes public/download/offlinelabs-<lab>.html (standalone file for WhatsApp/USB)
 //  - writes the packages for places without internet (bundle/index.js): all labs in one ZIP, Kiwix, Kolibri
 //  - writes public/teachers/ and its download, the teacher's side of test mode (teacher-page/)
@@ -13,6 +13,8 @@ const crypto = require('crypto');
 const { execFileSync } = require('child_process');
 const older = require('./older.js');
 const { codeOf } = require('../shared/build.js');
+const { LANGS, DEFAULT, info, address, plain } = require('../shared/i18n.js');
+const makePages = require('./pages.js');
 
 const here = __dirname;
 const src = path.join(here, 'src');
@@ -146,6 +148,32 @@ function inject(html, pairs) {
   return html;
 }
 
+// Texts of the site in every language
+const strings = JSON.parse(fs.readFileSync(path.join(src, 'strings.json'), 'utf8'));
+// Addresses in a message to forward open in the language of the message
+for (const code in strings) if (code !== DEFAULT) for (const key in strings[code]) if (key.startsWith('first.')) strings[code][key] = strings[code][key].replace(/offlinelabs\.org\/(?=[a-z])/g, `offlinelabs.org${address(code, '/')}`);
+const flat = (code, key) => plain(strings, code, key).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+
+// The web version of a lab or of the teacher's page, once for each language. All of them hold all languages, and
+// shared/i18n.js shows the one in the address. Title, description and preview are what search engines and messages show.
+// pairs: what else changes in the file; "home" is the link to the home page
+function publish(html, url, { title, desc, img }, pairs) {
+  for (const { code, dir } of LANGS) {
+    const at = address(code, url), name = title(code);
+    fs.mkdirSync(path.join(out, at), { recursive: true });
+    fs.writeFileSync(path.join(out, at, 'index.html'), inject(html, [
+      ['<html lang="en"', `<html lang="${code}" dir="${dir}" data-path="${url}"`],
+      // Near the top: a preview reads only the start of a file, and the styles of a lab are long
+      [/<title>[^<]*<\/title>/.exec(html)[0], `<title>${name}</title>\n  <meta name="description" content="${desc(code)}" />\n  <meta name="theme-color" content="#083f4b" />\n  ${makePages.searchLinks(code, url)}\n` +
+        `  <meta property="og:title" content="${name}" />\n  <meta property="og:description" content="${desc(code)}" />\n  <meta property="og:url" content="https://offlinelabs.org${at}" />\n` +
+        `  <meta property="og:image" content="https://offlinelabs.org${img}" />`],
+      ['</head>', HOME_LINKS],
+      ...pairs(address(code, '/')),
+      ['</body>', WORKER]
+    ]));
+  }
+}
+
 const HOME_LINKS = '  <link rel="manifest" href="/manifest.webmanifest" />\n' +
   '  <link rel="icon" href="/icons/favicon-48.png" sizes="48x48" />\n' +
   '  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />\n</head>';
@@ -167,14 +195,8 @@ for (const id of ready) {
   const headCommon = `  <meta name="description" content="${about}" />\n  <meta name="theme-color" content="#083f4b" />\n`;
 
   // Web version
-  const web = inject(lab, [
-    ['</head>', headCommon +
-      `  <link rel="canonical" href="https://offlinelabs.org${url}" />\n` + HOME_LINKS],
-    [brandFind, `<a class="brand-icon" href="/" title="Offline Labs" style="text-decoration:none">${mark}</a>`],
-    ['</body>', WORKER],
-  ]);
-  fs.mkdirSync(path.join(out, url), { recursive: true });
-  fs.writeFileSync(path.join(out, url, 'index.html'), web);
+  publish(lab, url, { title: code => flat(code, 'lab.' + id) + ' · Offline Labs', desc: code => (code === DEFAULT ? about : flat(code, `lab.${id}.text`)), img: `/img/${id}.jpg` },
+    home => [[brandFind, `<a class="brand-icon" href="${home}" title="Offline Labs" style="text-decoration:none">${mark}</a>`]]);
 
   // Standalone download: no service worker, home link goes to the live site
   const dl = inject(lab, [
@@ -185,7 +207,7 @@ for (const id of ready) {
   fs.writeFileSync(path.join(out, file), dl);
   bundled[id] = { html: inject(lab, [['</head>', headCommon + '</head>']]), mark, home: brandFind, url, file };
   sizes[id] = Math.ceil(Buffer.byteLength(dl) / 1024 / 5) * 5;
-  console.log(id, 'page', (Buffer.byteLength(web) / 1024).toFixed(1), 'KB; download', (Buffer.byteLength(dl) / 1024).toFixed(1), 'KB');
+  console.log(id, 'download', (Buffer.byteLength(dl) / 1024).toFixed(1), 'KB');
 }
 
 // The teacher's side of test mode: a page and a file to pass on, like a lab
@@ -195,15 +217,13 @@ const TEACHERS = '/teachers/', teachers = {};
   const html = fs.readFileSync(path.join(here, '../teacher-page/dist/teacher-page.html'), 'utf8'), file = '/download/offlinelabs-teachers.html', icon = '<div class="brand-icon">✓</div>';
   const top = '  <meta name="description" content="Set a science practical as a class test and collect the results without internet. Free, with no sign-up, in ten languages." />\n  <meta name="theme-color" content="#083f4b" />\n';
   const home = href => [icon, `<a class="brand-icon" href="${href}" title="Offline Labs" style="text-decoration:none">✓</a>`];
-  fs.mkdirSync(path.join(out, TEACHERS), { recursive: true });
-  fs.writeFileSync(path.join(out, TEACHERS, 'index.html'), inject(html, [['</head>', top + `  <link rel="canonical" href="https://offlinelabs.org${TEACHERS}" />\n` + HOME_LINKS], home('/'), ['</body>', WORKER]]));
+  publish(html, TEACHERS, { title: code => flat(code, 'teach.title') + ' · Offline Labs', desc: code => flat(code, 'teach.text'), img: '/img/share.jpg' }, to => [home(to)]);
   fs.writeFileSync(path.join(out, file), inject(html, [['</head>', top + '</head>'], home('https://offlinelabs.org/')]));
   const save = /<a class="btn" href="\/download\/[^>]*><\/a>/.exec(html)[0];   // nothing to download inside the Kiwix file
   Object.assign(teachers, { html: inject(html, [['</head>', top + '</head>'], [save, ''], ['href="/first-lesson/"', 'href="../first-lesson/index.html"']]), mark: '✓', home: icon, url: TEACHERS, file });
 }
 
-// Language list + site text in one file, loaded in <head> by every page
-const strings = JSON.parse(fs.readFileSync(path.join(src, 'strings.json'), 'utf8'));
+// The start script, and the texts of all languages (see src/lang.js)
 const reading = require('./reading.js');
 for (const code in strings) for (const key in strings[code]) if (key.startsWith('topic.')) strings[code][key] = reading.tie(strings[code][key]);   // "−273 °C" on one line
 const readJson = f => JSON.parse(fs.readFileSync(path.join(here, f), 'utf8'));
@@ -222,32 +242,30 @@ for (const code in strings) {
     return names[name];
   });
 }
-const writeI18n = () => fs.writeFileSync(path.join(out, 'i18n.js'),
-  fs.readFileSync(path.join(here, '..', 'shared', 'i18n.js'), 'utf8') + 'window.SITE_STRINGS = ' + JSON.stringify(strings) + ';\n');
+fs.writeFileSync(path.join(out, 'lang.js'), fs.readFileSync(path.join(here, '..', 'shared', 'i18n.js'), 'utf8') + fs.readFileSync(path.join(src, 'lang.js'), 'utf8'));
+const writeWords = () => fs.writeFileSync(path.join(out, 'words.js'), 'window.SITE_STRINGS = ' + JSON.stringify(strings) + ';\n');
 
 // The home page drawing runs the lab's own chemistry
 fs.writeFileSync(path.join(out, 'hero.js'), fs.readFileSync(labPath('titration', 'src', 'kernel.js'), 'utf8') + fs.readFileSync(path.join(src, 'hero.js'), 'utf8'));
 fs.cpSync(path.join(here, '..', 'shared', 'fonts'), path.join(out, 'fonts'), { recursive: true });
 
 // Pages, from pages.js + catalog.json + tracks/*.json
-const { LANGS } = require('../shared/i18n.js');
-const makePages = require('./pages.js');
 const options = {
   labels: id => LANGS.filter(l => labLanguages[id][l.code]).map(l => `<bdi lang="${l.code}">${l.name}</bdi>`).join(' · ')
 };
 
 // Packages for places without internet. They come first, because the home page gives their sizes.
-writeI18n();
+writeWords();
 const packages = require('./bundle/index.js').build({
   here, strings, catalog: fullCatalog, labs: bundled, teachers, site: makePages(strings, { ...options, bundle: true }),
-  siteFiles: ['/site.css', '/site.js', '/i18n.js', '/hero.js', '/fonts/barlow-semi-condensed-500.woff2', '/fonts/barlow-semi-condensed-600.woff2',
+  siteFiles: ['/site.css', '/page.js', '/lang.js', '/words.js', '/hero.js', '/fonts/barlow-semi-condensed-500.woff2', '/fonts/barlow-semi-condensed-600.woff2',
     '/icons/icon-192.png', '/icons/favicon-48.png', ...ready.map(id => `/img/${id}.jpg`)]
 });
 const MB = bytes => (bytes / 1024 / 1024).toFixed(1);
 console.log('all labs ZIP', MB(packages.zip), 'MB; Kiwix', MB(packages.zim), 'MB');
 for (const code in strings) for (const key of ['offline.all1', 'offline.kiwix2'])
   strings[code][key] = strings[code][key].replace('{count}', ready.length).replace('{zip}', MB(packages.zip)).replace('{zim}', MB(packages.zim));
-writeI18n();
+writeWords();
 // "!" takes away what the rule for the pages has set for the ZIP file
 headers += saveAs('offlinelabs-all-labs.zip', 'offlinelabs-all-labs.zip', '  ! Content-Disposition\n  ! Cache-Control\n') + saveAs('offlinelabs.zim', `offlinelabs.org_mul_all_${packages.month}.zim`);
 const site = makePages(strings, options);
@@ -256,19 +274,24 @@ for (const file of fs.readdirSync(path.join(out, 'download')))
   if (!/^offlinelabs-.+\.html$|^offlinelabs-all-labs\.zip$|^offlinelabs\.zim$/.test(file)) throw new Error(`build: no rule in _headers names the download ${file}`);
 fs.writeFileSync(path.join(out, '_headers'), headers);
 fs.rmSync(path.join(out, 'read'), { recursive: true });   // build inputs, not served
-for (const url in site.pages) {
-  fs.mkdirSync(path.join(out, url), { recursive: true });
-  fs.writeFileSync(path.join(out, url, 'index.html'), site.pages[url]);
+for (const { code } of LANGS) {
+  const { pages, notFound } = code === DEFAULT ? site : makePages(strings, { ...options, code });
+  for (const url in pages) {
+    const folder = path.join(out, address(code, url));
+    fs.mkdirSync(folder, { recursive: true });
+    fs.writeFileSync(path.join(folder, 'index.html'), pages[url]);
+  }
+  fs.writeFileSync(path.join(out, address(code, '/404.html')), notFound);
 }
-fs.writeFileSync(path.join(out, '404.html'), site.notFound);
 fs.writeFileSync(path.join(out, 'sitemap.xml'), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
-  [...Object.keys(site.pages), ...site.readyLabs, TEACHERS].map(u => `  <url><loc>https://offlinelabs.org${u}</loc></url>\n`).join('') + '</urlset>\n');
+  LANGS.flatMap(({ code }) => [...Object.keys(site.pages), ...site.readyLabs, TEACHERS].map(u => `  <url><loc>https://offlinelabs.org${address(code, u)}</loc></url>\n`)).join('') + '</urlset>\n');
 // Build inputs that are not served
 for (const f of ['strings.json', 'catalog.json', 'chalk.json', 'scene.svg']) fs.rmSync(path.join(out, f));
 for (const f of fs.readdirSync(path.join(src, 'tracks'))) fs.rmSync(path.join(out, 'tracks', f));
 
-// Service worker: precache pages by their folder URL (works on GitHub Pages, Cloudflare Pages and Netlify alike)
-const files = [...Object.keys(site.pages), ...site.readyLabs, TEACHERS, '/site.css', '/site.js', '/i18n.js', '/hero.js', '/manifest.webmanifest',
+// Service worker: precache pages by their folder URL (works on GitHub Pages, Cloudflare Pages and Netlify alike).
+// The English pages and /words.js are enough for all languages (see src/sw.js).
+const files = [...Object.keys(site.pages), ...site.readyLabs, TEACHERS, '/site.css', '/page.js', '/lang.js', '/words.js', '/hero.js', '/manifest.webmanifest',
   '/fonts/barlow-semi-condensed-500.woff2', '/fonts/barlow-semi-condensed-600.woff2', ...ready.map(id => `/img/${id}.jpg`),
   '/icons/icon-192.png', '/icons/icon-512.png', '/icons/maskable-512.png', '/icons/favicon-48.png', '/icons/apple-touch-icon.png'];
 const diskOf = u => path.join(out, u.endsWith('/') ? u + 'index.html' : u);
@@ -277,6 +300,7 @@ for (const f of files) h.update(fs.readFileSync(diskOf(f)));
 const version = h.digest('hex').slice(0, 12);
 const sw = fs.readFileSync(path.join(src, 'sw.js'), 'utf8')
   .replace('@VERSION@', version)
+  .replace('@LANGS@', LANGS.map(l => l.code).filter(c => c !== DEFAULT).join('|'))
   .replace('@FILES@', JSON.stringify(files));
 fs.writeFileSync(path.join(out, 'sw.js'), sw);
 

@@ -74,6 +74,16 @@ test('two readings in each other’s place are named as such', () => {
     let k = 0; const { m } = marked(id, n, r => { if (k++ !== 4) return r; const q = r.slice(); [q[i], q[j]] = [q[j], q[i]]; return q; }); assert.deepStrictEqual([m.swap, m.wrote], [[[4, i, j]], []], id); assert.notStrictEqual(m.level, 'good', id);
   }
 });
+test('an answer rounded to two figures is no mistake in the arithmetic, an answer 12% off is', () => {
+  let seen = 0; for (const id of IDS) for (let n = 1; n <= 100; n++) {
+    const { h, rows, rings } = marked(id, n), own = answer(id, h, rings), L = E.drawn(id, rings);
+    for (const q of P[id].answers(h)) {
+      const v = q.from(L, h), got = Number(v.toPrecision(2)), math = x => E.mark(id, h, rows, rings, { ...own, [q.id]: x }).math; assert.deepStrictEqual(math(got), [], `${id} ${q.id}: ${got} for ${v}`);
+      for (const x of [1.12 * v, 0.88 * v].map(y => Number(y.toPrecision(2)))) if (Math.abs(x - v) > 10 ** -q.digits) { seen++; assert.deepStrictEqual(math(x), [q.id], `${id} ${q.id}: ${x} for ${v}`); }
+    }
+  }
+  assert.ok(seen > 100, String(seen));
+});
 test('typical mistakes are never good, and the feedback names them', () => {
   const slips = {   // what is written down instead of the right reading, and the places that are then wrong
     depth: [(r) => [r[0], r[1] - r[0]], [1]], utube: [(r, x, h) => [r[0], r[1] - h.z, r[2]], [1]], hare: [(r, x, h) => r.map(v => v - h.z), [0, 1]], pipe: [r => [r[0] / 5, r[1], r[2]], [0]]

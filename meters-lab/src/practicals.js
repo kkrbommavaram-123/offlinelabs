@@ -126,11 +126,13 @@
   }
   const away = (id, rows, h, rings) => apart(id, rows, h, drawn(rings));
 
+  // Is x the value v, rounded to two figures?
+  const short = (x, v) => { const u = 10 ** (Math.floor(Math.log10(v)) - 1); return Math.abs(x / u - Math.round(x / u)) < 1e-6 && Math.abs(x - v) <= 0.55 * u; };
   /* How the finished work is marked. misread: [row, column] of each reading that was written down wrongly; slips: the answers that do not follow
      from the student's own line or table. slip: how far an answer may be from that (more where it is estimated by eye).
      Good work lies close to the true values, and not by luck: at most one wrong row, no slips, and a line that lies close to the readings. */
   const misread = (id, rows) => rows.flatMap((o, i) => o.r.flatMap((v, n) => ((id === 'parts' ? v !== SIGN[o.truth[n]] : Math.abs(v - o.truth[n]) > (PRACTICALS[id].read[n] || 0.025 * o.truth[n])) ? [[i, n]] : [])));
-  const slips = (id, h, rows, line, result) => PRACTICALS[id].answers(h).filter(a => { const own = a.from(line, h, rows); return own > 0 && Math.abs(result[a.id] / own - 1) > (a.slip || 0.03); }).map(a => a.id);
+  const slips = (id, h, rows, line, result) => PRACTICALS[id].answers(h).filter(a => { const own = a.from(line, h, rows); return own > 0 && Math.abs(result[a.id] / own - 1) > (a.slip || 0.03) && !short(result[a.id], own); }).map(a => a.id);
   function mark(id, h, rows, line, result) {
     const p = PRACTICALS[id], worst = Math.max(...p.answers(h).map(a => Math.abs(result[a.id] / a.value - 1) * 100)), wrong = id === 'parts' && TUBES.some((b, i) => result[b] !== h.order[i]);
     const honest = new Set(misread(id, rows).map(([i]) => i)).size < 2 && !slips(id, h, rows, line, result).length && !apart(id, rows, h, line);

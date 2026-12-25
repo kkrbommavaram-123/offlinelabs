@@ -116,6 +116,8 @@
     return off(rows) && !(rows.length > LEAST && rows.some(o => !off(rows.filter(q => q !== o))));
   }
 
+  // Is x the value v, rounded to two figures?
+  const short = (x, v) => { const u = 10 ** (Math.floor(Math.log10(v)) - 1); return Math.abs(x / u - Math.round(x / u)) < 1e-6 && Math.abs(x - v) <= 0.55 * u; };
   /* The mark. wrote: the rows with a reading that is not what the lab showed. count: rows with a wrong number of trips, claps or loops, with that number.
      late: rows where the watch was stopped at the wrong moment, or where the wire did not swing most. math: the answers that follow neither from the student's line
      nor from the best one. off: the student's line does not lie close to the points. A right answer is "good" only when all four lists are empty and the line lies close. */
@@ -125,7 +127,7 @@
     const watch = timed(p.setup(h).kind), pick = f => rows.map((o, i) => (f(o) ? i : -1)).filter(i => i >= 0), wrote = pick(o => Math.abs(o.r[0] - o.truth[0]) > p.read), gone = o => Math.abs(o.truth[0] - o.due);
     const miss = o => o.due != null && (watch ? Math.abs(o.real - o.want) >= 0.6 && gone(o) > 0.3 : Math.round(o.real) !== o.want);
     const count = pick(miss).map(i => [i, Math.round(rows[i].real)]), late = pick(o => o.due != null && !miss(o) && (watch ? gone(o) > LATE : Math.abs(o.real / o.want - 1) > OFF));
-    const from = [drawn(id, rings), best(id, rows, h)], math = list.filter(a => !from.some(L => { const v = a.from(L, h); return v > 0 && Math.abs(result[a.id] - v) <= 0.02 * v + 0.5 * 10 ** -a.digits; })).map(a => a.id), off = away(id, h, rows, rings);
+    const from = [drawn(id, rings), best(id, rows, h)], math = list.filter(a => !from.some(L => { const v = a.from(L, h); return v > 0 && (Math.abs(result[a.id] - v) <= 0.02 * v + 0.5 * 10 ** -a.digits || short(result[a.id], v)); })).map(a => a.id), off = away(id, h, rows, rings);
     return { errors, wrote, count, late, math, off, level: worst > p.tol[1] ? 'poor' : worst > p.tol[0] || wrote.length || count.length || late.length || math.length || off ? 'fair' : 'good' };
   }
 

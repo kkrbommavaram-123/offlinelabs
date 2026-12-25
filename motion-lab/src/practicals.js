@@ -128,6 +128,8 @@
     return off(rows) && !(rows.length > LEAST && rows.some(o => !off(rows.filter(q => q !== o))));
   }
 
+  // Is x the value v, rounded to two figures?
+  const short = (x, v) => { const u = 10 ** (Math.floor(Math.log10(v)) - 1); return Math.abs(x / u - Math.round(x / u)) < 1e-6 && Math.abs(x - v) <= 0.55 * u; };
   /* The mark. result: the answers by id. wrote: the rows with a reading that is not what the lab showed. count: rows with a wrong number of swings, with that number.
      late: rows where the watch was started or stopped at the wrong moment. math: the answers that follow neither from the student's line, exact or as printed, nor from the best one.
      by: how many seconds the watch was stopped too late on average, or null. Only for the ramp, where the watch starts by itself, so that a slow hand is not balanced.
@@ -139,7 +141,7 @@
     const pick = f => rows.map((o, i) => (f(o) ? i : -1)).filter(i => i >= 0), wrote = pick(o => Math.abs(o.r[0] - o.truth[0]) > p.read), n = TURNS[id];
     const swings = o => o.truth[0] / o.due * n, miss = o => n && Math.abs(swings(o) - n) >= 0.6 && Math.abs(o.truth[0] - o.due) > 0.3, count = pick(miss).map(i => [i, Math.round(swings(rows[i]))]), late = pick(o => o.due && !miss(o) && Math.abs(o.truth[0] - o.due) > LATE);
     const steady = id !== 'ramp' ? [] : late.length * 2 < rows.length ? rows.filter((o, i) => !late.includes(i)) : rows, mean = steady.length < LEAST ? 0 : steady.reduce((a, o) => a + o.truth[0] - o.due, 0) / steady.length;
-    const from = [drawn(id, rings), drawn(id, printed(id, rings)), best(id, rows, h)], math = list.filter(a => !from.some(L => { const v = a.from(L, h); return v > 0 && Math.abs(result[a.id] - v) <= 0.02 * v + 0.5 * 10 ** -a.digits; })).map(a => a.id);
+    const from = [drawn(id, rings), drawn(id, printed(id, rings)), best(id, rows, h)], math = list.filter(a => !from.some(L => { const v = a.from(L, h); return v > 0 && (Math.abs(result[a.id] - v) <= 0.02 * v + 0.5 * 10 ** -a.digits || short(result[a.id], v)); })).map(a => a.id);
     const off = away(id, rows, h, rings);
     return { errors, wrote, count, late, math, off, by: Math.abs(mean) > (worst > p.tol[0] ? SLOW / 2 : SLOW) ? mean : null, level: worst > p.tol[1] ? 'poor' : worst > p.tol[0] || wrote.length || count.length || late.length || math.length || off ? 'fair' : 'good' };
   }

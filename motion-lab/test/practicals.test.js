@@ -85,6 +85,16 @@ test('every menu of the free work opens with a value that is in its list', () =>
   for (const kind of E.KINDS) { const s = E.bench({ kind }), C = E.CHOICES[kind]; Object.keys(C).forEach(f => assert.ok(C[f].includes(s[f]), `${kind}.${f} = ${s[f]}`)); if (P[kind] && !['ramp', 'shot', 'ticker'].includes(kind)) assert.ok(P[kind].list.includes(s[P[kind].field]), `${kind}: ${s[P[kind].field]}`); }
 });
 test('back to the start ties the bung to its string again', () => { const s = E.bench({ kind: 'whirl', phase: 'go', t: 2, cut: 3 }); assert.ok(K.end(s) < Infinity); E.reset(s); assert.strictEqual(s.cut, null); assert.strictEqual(K.end(s), Infinity); });
+test('an answer rounded to two figures is no mistake in the arithmetic, an answer 12% off is', () => {
+  let seen = 0; for (const id of IDS) for (let n = 1; n <= 100; n++) {
+    const { h, rows, rings } = marked(id, n), own = answer(id, h, rings), L = E.drawn(id, rings);
+    for (const q of P[id].answers(h)) {
+      const v = q.from(L, h), got = Number(v.toPrecision(2)), math = x => E.mark(id, h, rows, rings, { ...own, [q.id]: x }).math; assert.deepStrictEqual(math(got), [], `${id} ${q.id}: ${got} for ${v}`);
+      for (const x of [1.12 * v, 0.88 * v].map(y => Number(y.toPrecision(2)))) if (Math.abs(x - v) > 10 ** -q.digits) { seen++; assert.deepStrictEqual(math(x), [q.id], `${id} ${q.id}: ${x} for ${v}`); }
+    }
+  }
+  assert.ok(seen > 100, String(seen));
+});
 test('typical mistakes are never good, and the feedback names them', () => {
   const slips = {   // what is written down instead of the right reading
     ticker: r => r + 1, trolley: r => r * 10, shot: (r, v, h) => r - h.zero, double: r => r - 1, drop: r => r / 10, ramp: r => r + 1

@@ -104,6 +104,8 @@
     return gaps.flatMap((g, i) => (g <= (each[i] || both ? FINE : CLOSE) * (a.y - a.y0) ? [] : [i]));
   }
 
+  // Is x the value v, rounded to two figures?
+  const short = (x, v) => { const u = 10 ** (Math.floor(Math.log10(v)) - 1); return Math.abs(x / u - Math.round(x / u)) < 1e-6 && Math.abs(x - v) <= 0.55 * u; };
   /* The mark. result: the answers by id. wrote: the readings that are not what the scale showed, as [row, column]. math: the answers that
      follow neither from the student's drawing nor from the best one. wrong: the answers that were chosen wrongly. bare: the balls that are named
      rightly, but that no row proves. off: the rings that do not lie close to the readings. A right answer is "good" only when all five
@@ -115,7 +117,7 @@
       return { errors, wrote, math: [], wrong, bare, off: [], level: wrong.length ? 'poor' : wrote.length || bare.length ? 'fair' : 'good' };
     }
     const from = [drawn(id, rings), best(id, rows, h)], wrote = rows.flatMap((o, i) => o.r.map((v, n) => [i, n])).filter(([i, n]) => Math.abs(id === 'map' ? rows[i].r[n] : rows[i].r[n] - rows[i].truth[n]) > p.read);
-    const close = (a, v) => v > 0 && Math.abs(result[a.id] - v) <= 0.03 * v + 0.5 * 10 ** -a.digits, math = num.filter(a => !from.some(L => close(a, a.from(L, h))) && !(a.own && close(a, a.own(result, h)))).map(a => a.id);
+    const close = (a, v) => v > 0 && (Math.abs(result[a.id] - v) <= 0.03 * v + 0.5 * 10 ** -a.digits || short(result[a.id], v)), math = num.filter(a => !from.some(L => close(a, a.from(L, h))) && !(a.own && close(a, a.own(result, h)))).map(a => a.id);
     // A line that rightly passes a misread point by is no mistake: the point is named, and the line may fit the other readings.
     const rest = p.point ? rows.filter((o, i) => !wrote.some(w => w[0] === i)) : [], still = rest.length ? away(id, h, rest, rings) : null, off = away(id, h, rows, rings).filter(i => !still || still.includes(i));
     return { errors, wrote, math, wrong, bare: [], off, level: wrong.length || worst > p.tol[1] ? 'poor' : worst > p.tol[0] || wrote.length || math.length || off.length ? 'fair' : 'good' };

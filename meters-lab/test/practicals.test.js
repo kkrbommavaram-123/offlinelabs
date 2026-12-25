@@ -55,6 +55,12 @@ test('marking: a rounded answer is not called a mistake in the sums', () => {
   always('one decimal', 'light', undefined, v => [v[0], Number(v[1].toFixed(1))], 'pass', false);
   always('read between the rows by eye', 'thermo', undefined, v => [v[0], v[1], v[2] + 1], 'pass', false);
 });
+test('marking: an answer rounded to two figures is no mistake in the arithmetic, answers 12% off are', () => {
+  for (const id in STEP) for (let n = 1; n <= 100; n++) {
+    const two = v => v.map(x => Number(x.toPrecision(2))), up = v => two(v.map(x => 1.12 * x));
+    assert.strictEqual(play(id, n, undefined, two).named, false, id + n); assert.strictEqual(play(id, n, undefined, up).named, true, id + n);
+  }
+});
 test('a right answer is not good while the line has not been moved', () => {
   for (const id in STEP) for (let n = 1; n <= 60; n++) {
     const p = P[id], h = p.make(seeded(n * 7919)); if (id === 'convert') h.add = K.seriesFor(h);

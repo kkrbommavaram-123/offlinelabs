@@ -58,6 +58,16 @@ test('a wire in two loops, and a string in one loop too many, are named with the
 test('a wire or string that does not swing most is named, and where it hardly moves no reading is taken', () => {
   for (const id of TUNED) for (let n = 1; n <= 100; n++) { const off = k => (x, s) => (s.A || 0) + (x - (s.A || 0)) * k, { m, rows } = marked(id, n, { tune: off(id === 'loops' ? 1.03 : 1.02) }); assert.ok(m.late.length >= rows.length - 2, `${id}: ${m.late}`); assert.notStrictEqual(m.level, 'good', id); const far = id === 'loops' ? (x, s) => K.note(s, s.n + 0.5) : off(1.12); far.weak = true; work(id, made(id, n), seeded(n), { tune: far }); }
 });
+test('an answer rounded to two figures is no mistake in the arithmetic, an answer 12% off is', () => {
+  let seen = 0; for (const id of IDS) for (let n = 1; n <= 100; n++) {
+    const { h, rows, rings } = marked(id, n), own = answer(id, h, rings), L = E.drawn(id, rings);
+    for (const q of P[id].answers(h)) {
+      const v = q.from(L, h), got = Number(v.toPrecision(2)), math = x => E.mark(id, h, rows, rings, { ...own, [q.id]: x }).math; assert.deepStrictEqual(math(got), [], `${id} ${q.id}: ${got} for ${v}`);
+      for (const x of [1.12 * v, 0.88 * v].map(y => Number(y.toPrecision(2)))) if (Math.abs(x - v) > 10 ** -q.digits) { seen++; assert.deepStrictEqual(math(x), [q.id], `${id} ${q.id}: ${x} for ${v}`); }
+    }
+  }
+  assert.ok(seen > 100, String(seen));
+});
 test('typical mistakes are never good, and the feedback names them', () => {
   const slips = {   // what is written down instead of the right reading
     pulse: r => r + 1, length: (r, v, h) => r - h.A, tension: r => r * 10, mains: r => r / 100, loops: r => r * 2, ripple: r => r / 5, bounce: (r, v, h) => r - h.zero, shallow: r => 90 - r, gap: (r, v, h) => r - h.zero, echo: r => r / 20

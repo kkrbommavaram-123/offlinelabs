@@ -26,7 +26,7 @@ All lenses and mirrors follow the laws for thin lenses and for rays close to the
 ## How a practical is marked
 
 - Seven practicals give a straight line through zero. `convex` and `pair` give a level line, the mean of the rows. The student drags a ring.
-- The answer is compared with the hidden value, and the arithmetic with the student's own drawing or with the best one (to 3% and the rounding). The feedback names each reading that was written down wrongly and each reading of an image that was not sharp.
+- The answer is compared with the hidden value, and the arithmetic with the student's own drawing or with the best one (to 3% and the rounding). An answer rounded to two figures counts as well, so 10.4 written as 10 gets no note about the arithmetic. It must still lie within the limit for "good" itself. The feedback names each reading that was written down wrongly and each reading of an image that was not sharp.
 - Good and fair results: 6 and 12% for `plane` and `slit`; 5 and 10% for `convex`, `concave` and `pair`; 4 and 8% for `half`; 3 and 6% for `depth` and `pool`; 2 and 4% for `liquid`. A result is "good" only when no reading was written down wrongly, every image was sharp and the arithmetic is right.
 - The greatest error of 2,000 simulated careful students in each practical was 0.75% (`liquid`) to 4.7% (`slit`), always inside "good".
 - Until the first reading the bench shows the set-up that the text describes, with the same value on its scale (`scene` in `src/practicals.js`).

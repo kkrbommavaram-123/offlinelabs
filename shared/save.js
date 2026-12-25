@@ -28,7 +28,9 @@
 
   // Which copy to open. `mine` is this tab's copy, `kept` the one in localStorage, `link` the practical a link asked for.
   function choose(mine, kept, link) {
-    if (mine) return kept && kept.run === mine.run && kept.at > mine.at ? kept : mine;
+    // A bench for children saves all its activities together: `others` holds the ones that are not open.
+    const same = () => kept.run === mine.run || ((kept.work && kept.work.others) || []).some(e => e.run === mine.run);
+    if (mine) return kept && kept.at > mine.at && same() ? kept : mine;
     const test = kept && kept.work && kept.work.exam.test;   // a test is never put aside for a link to another practical
     return kept && (kept.begun || test) && (!link || link === kept.id || test) ? kept : null;
   }
@@ -73,7 +75,8 @@
       if (s === last) return;
       last = s; now.at = Date.now();
       const out = JSON.stringify(now);
-      attempt(() => history.replaceState(out, ''));
+      // Older Safari takes only 100 changes of the history entry in 30 seconds. After more, this copy is out of date, so try again a second later.
+      if (!attempt(() => { history.replaceState(out, ''); return true; })) last = '';
       attempt(() => localStorage.setItem(KEY, out));
       if (tab) attempt(() => tab.setItem(KEY, out));
     }

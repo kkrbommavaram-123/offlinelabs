@@ -1,12 +1,16 @@
 // Finishes every practical through the page itself, as a careful student does: predict, set up, do each test, write it down, answer.
 // At the end the lab must say that everything is right. The other browser tests write one row, or fill the notebook for the student.
-// It covers the labs that share this notebook: choices as buttons, "btnGo", one reading or one word for each row.
-// Run: node offlinelabs-site/build.js && node shared/test/finish.browser.js [lab]      (needs Playwright with Chromium)
+// The labs in LABS share one notebook: choices as buttons, "btnGo", one reading or one word for each row. finish() plays them all.
+// The labs in PLAY have benches of their own, so each has its own play in the folder play/.
+// Run: node offlinelabs-site/build.js && node shared/test/finish.browser.js [lab, or a part such as 1/2]      (needs Playwright with Chromium)
+// SEED=7 plays the labs in PLAY with other hidden values. FROM=https://offlinelabs.org plays the live site.
 const assert = require('node:assert');
 const path = require('path');
 const { pathToFileURL } = require('url');
 const { chromium } = require('playwright');
 const DONE = require('./done.js');
+const student = require('./play/student.js');
+const PLAY = Object.assign({}, ...['chemistry', 'physics', 'graphs', 'microscope', 'children'].map(f => require(`./play/${f}.js`)));
 const labs = require('../../offlinelabs-site/src/catalog.json').labs;
 const LABS = ['body', 'catalyst', 'crystals', 'electrodes', 'environ', 'equilibrium', 'gases', 'growth', 'hardwater', 'mixtures', 'organic', 'osmosis', 'problems', 'respire', 'traits'];
 
@@ -73,16 +77,35 @@ async function titrate(open, lab, id) {
   await p.close({ runBeforeUnload: false });
 }
 
+// A lab with a bench of its own. Where plants are drawn by lot, about one draw in twenty is so unusual that the lab says so. Then a second and a third draw count too.
+async function play(room, url, lab, id) {
+  const { play, name = lab, tick, submit, allRight, luck } = PLAY[lab], first = Number(process.env.SEED || 1);
+  for (let seed = first; ; seed++) {
+    const context = await room(), s = await student(context, url, { name, id, seed, tick, submit, allRight, say: `${lab}, ${id} (seed ${seed})` });
+    let done = false;
+    try { await play(s); done = true; return await s.handIn(); }
+    catch (e) { if (!(e instanceof assert.AssertionError)) await s.stop(e.message.split('\n').slice(0, 5).join(' ')); if (!done || !luck || seed === first + 2) throw e; }
+    finally { await context.close(); }
+  }
+}
+
 (async () => {
-  const only = process.argv[2], from = process.env.FROM, browser = await chromium.launch(); let count = 0;   // FROM: another address of the labs, such as the live site
-  const wrong = [];
-  for (const lab of LABS) {
-    if (only && only !== lab) continue; const done = DONE[lab](), url = from ? from + labs[lab].url : pathToFileURL(path.join(__dirname, '../../offlinelabs-site/public', labs[lab].file)).href;
+  const only = process.argv[2], part = /^(\d+)\/(\d+)$/.exec(only || ''), from = process.env.FROM, browser = await chromium.launch(); let count = 0, turn = 0;   // FROM: another address of the labs, such as the live site
+  const wrong = [], known = [...LABS, ...Object.keys(PLAY)]; assert.ok(!only || part || known.includes(only), `${only} is not one of ${known.join(', ')}`);
+  for (const lab of known) {
+    if (only && !part && only !== lab) continue; const done = PLAY[lab] || DONE[lab](), url = from ? from + labs[lab].url : pathToFileURL(path.join(__dirname, '../../offlinelabs-site/public', labs[lab].file)).href;
     for (const id of done.list) {
-      const context = await browser.newContext({ viewport: { width: 390, height: 800 }, reducedMotion: 'reduce', serviceWorkers: 'block' }), errors = []; context.setDefaultTimeout(20000);
-      const open = async hash => { const p = await context.newPage(); p.on('pageerror', e => errors.push(e.message)); await p.goto(url + hash); return p; };
-      try { await (lab === 'problems' ? titrate : finish)(open, lab, id, done); assert.deepStrictEqual(errors, [], `${lab}, ${id}`); count++; } catch (e) { wrong.push(e.message + (errors.length ? ' ' + errors : '')); }
-      await context.close();
+      if (part && turn++ % part[2] !== part[1] - 1) continue;
+      const room = async () => { const c = await browser.newContext({ viewport: { width: 390, height: 800 }, reducedMotion: 'reduce', serviceWorkers: 'block' }); c.setDefaultTimeout(20000); return c; };
+      try {
+        if (PLAY[lab]) await play(room, url, lab, id);
+        else {
+          const context = await room(), errors = [], open = async hash => { const p = await context.newPage(); p.on('pageerror', e => errors.push(e.message)); await p.goto(url + hash); return p; };
+          try { await (lab === 'problems' ? titrate : finish)(open, lab, id, done); } finally { await context.close(); }
+          assert.deepStrictEqual(errors, [], `${lab}, ${id}`);
+        }
+        count++;
+      } catch (e) { wrong.push((e.message.startsWith(lab) ? '' : `${lab}, ${id}: `) + e.message); }
     }
   }
   await browser.close(); if (wrong.length) { console.error(wrong.join('\n\n')); process.exit(1); }

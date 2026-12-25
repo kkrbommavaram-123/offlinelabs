@@ -279,11 +279,13 @@ test('the tables and answers of the seven plans for young children agree with th
   ['delhi mar', 'nairobi mar', 'sydney sep', 'mexico jun'].forEach((day, i) => [8, 10, 12, 14, 16].forEach((hour, j) =>
     near(practicals('sky').ACTIVITIES.shadow.read({ stick: 100, ...days[day], hour }), +rows('shadow')[i][j + 1], 0.51)));
   for (const [long, cell] of rows('string')) spread(cell, [0.95, 1.05].map(x => kernel('glow').shakes({ long: parseFloat(long), pull: 'tight', thick: 'thin' }, x)), 0.51);
-  // Chance: the middle of many phones, and the part that nine of ten phones stay inside
-  const M = kernel('chance');
-  for (const [throws, middle, most] of rows('chance')) {
-    const gaps = Array.from({ length: 1000 }, (_, i) => { const s = M.spread(M.run({ what: 'coin', throws: +throws, kids: 10, seed: (i + 1) * 7919 })); return s.high - s.low; }).sort((a, b) => a - b);
-    near(gaps[500], ends(middle)[0], 1); near(gaps[50], ends(most)[0], 1.1); near(gaps[950], ends(most)[1], 1.1);
-  }
-  assert.match(en('chance').note, /one phone in ten/);
+  // Chance: the middle of many phones, and the part that nine of ten phones or more stay inside; one of the four gaps misses it on one phone in five
+  const M = kernel('chance'), phones = rows('chance').map(([throws, middle, most], n) => {
+    const gaps = Array.from({ length: 1000 }, (_, i) => { const s = M.spread(M.run({ what: 'coin', throws: +throws, kids: 10, seed: (i + 1) * 7919 + n * 104729 })); return Math.round(s.high) - Math.round(s.low); });
+    const sorted = gaps.slice().sort((a, b) => a - b), [low, high] = ends(most);
+    near(sorted[500], ends(middle)[0], 1);
+    for (const [name, count] of [['below', gaps.filter(gap => gap < low).length], ['above', gaps.filter(gap => gap > high).length]]) assert.ok(count >= 5 && count <= 65, `${throws} throws: ${count} of 1000 phones ${name}`);
+    return gaps.map(gap => gap < low || gap > high);
+  });
+  near(phones[0].filter((_, i) => phones.some(row => row[i])).length / 1000, 0.2, 0.04); assert.match(en('chance').note, /one phone in five, one of the four gaps/);
 });

@@ -243,6 +243,19 @@ test('formulas and units stay on one line', () => {
   assert.strictEqual(line(tie('MnO₄⁻ + 8 H⁺ + 5 Fe²⁺ → Mn²⁺ + 4 H₂O + 5 Fe³⁺. The')), 'MnO₄⁻_+_8_H⁺_+_5_Fe²⁺ →_Mn²⁺_+_4_H₂O_+_5_Fe³⁺. The');
 });
 
+test('long Swahili words in tables may break after a syllable, with a hyphen', () => {
+  const { soft, texts } = require('../reading.js'), show = s => s.replace(/\u00ad/g, '-');
+  assert.strictEqual(show(soft('Kinachopatikana, Msongamano: Monokotiledoni')), 'Kina-cho-pa-ti-kana, Mso-nga-mano: Mono-ko-ti-le-doni');
+  assert.strictEqual(show(soft('meno yaliyo kooni')), 'meno yaliyo kooni');                      // short words stay as they are
+  // Only cells of tables, only in Swahili
+  const all = texts(strings);
+  for (const { code } of LANGS) for (const key in all[code]) if (all[code][key].includes('\u00ad')) {
+    const [, id, name] = key.split('.'), page = pages.find(p => p.id === id);
+    assert.ok(code === 'sw' && page.table.flat().includes('=' + name), code + ' ' + key);
+  }
+  assert.strictEqual(show(all.sw['r.hedge.' + pages.find(p => p.id === 'hedge').table[0][1].slice(1)]).includes('-'), true);
+});
+
 // The numbers in one text of a page, in order. They are the same in every language (see above).
 const said = (id, key) => (read(id + '.json').en[key].match(/\d+(?:\.\d+)?/g) || []).map(Number);
 test('the numbers on the pages about the body', () => {

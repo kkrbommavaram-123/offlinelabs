@@ -13,7 +13,7 @@ const used = new Set([...src('shell.html').matchAll(/data-i18n(?:-label)?="([^"]
 const add = (...k) => k.forEach(x => used.add(x)), list = (pre, a) => a.forEach(x => add(pre + x)), KINDS = Object.keys(P);
 for (const [, k] of app.matchAll(/'((?:toast|fb|btn|hint|need|chk|col|help|ans)(?:[A-Z]\w*))'/g)) add(k);
 for (const [, k] of rules.matchAll(/'(help\.\w+|slip\.\w+)'/g)) add(k);
-add('pick', 'noRows', 'appTitle', 'helpWith', 'ask.dec1', 'ask.dec2', 'go.look', 'read.look', 'f.of', 'f.u', 'f.look');
+add('part.osci', 'part.mould', 'pick', 'noRows', 'appTitle', 'helpWith', 'ask.dec1', 'ask.dec2', 'go.look', 'read.look', 'f.of', 'f.u', 'f.look');
 const SAY = { at: 'pair', gc: 'pair', one: 'match', two: 'match', three: 'match' }, RAW = v => /^[A-D]$|^[ACGTU]{3}$|^[TCG]$|^\d+$/.test(v), word = v => (EN['a.' + v] ? 'a.' : 'type.') + v;   // RAW: letters and numbers that need no words
 const chipless = ['copy', 'plus', 'minus'];   // these genes are shown as letters
 ['kind.', 'hint.', 'real.', 'p.', 'aim.', 'q.', 'cfg.', 'meas.', 'calc.', 'fact.'].forEach(x => list(x, KINDS));

@@ -107,7 +107,7 @@
     dom.btnGo.textContent = t(c.n ? 'btnAgain' : 'go.look'); dom.btnGo.disabled = c.busy;
     dom.hint.textContent = t(c.busy ? 'hintWait' : exam() ? (c.n ? (i === 'see' ? 'hintLook' : 'hintRead') : 'hintGo') : 'hint.' + k); dom.real.textContent = t('real.' + k);
     // Explore Mode says what the instruments show, and why. In Practical Mode the student reads them.
-    const ready = !c.busy && c.n, told = ready && (!exam() || state.exam.told) ? (i === 'see' ? '' : t('read.' + i) + ': ') + typed(K.reading(b), x) : null, reason = !exam() && ready ? why(b) : null, sum = reason && i !== 'see' ? worked(b) : null;
+    const ready = !c.busy && c.n, told = ready && (!exam() || state.exam.told) ? (i === 'see' ? '' : t(!exam() && b.look === 'image' && /osci|mould/.test(b.of) ? 'part.' + b.of : 'read.' + i) + ': ') + typed(K.reading(b), x) : null, reason = !exam() && ready ? why(b) : null, sum = reason && i !== 'see' ? worked(b) : null;
     dom.seen.replaceChildren(...(told ? [el('ul', {}, el('li', { textContent: told }))] : []), ...(sum ? [el('span', { className: 'num', textContent: ltr(sum) })] : []), ...(reason ? [el('p', { textContent: reason })] : []));
     wake();
   }

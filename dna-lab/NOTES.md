@@ -31,6 +31,9 @@
 
 - Everything is a simple drawing, not to scale. The lens shows one sign at a time.
 - Killing or stopping bacteria is told apart by rubbing a little onto a new dish. Real labs use a more careful test (the smallest amount that kills).
+- A narrow clear circle is named by what is seen ("only stops growth, narrow circle"), not by a cause. The antibiotic can be weak, or it can spread badly.
+- Rubbing bacteria onto a new dish means opening the dish, so the text says that only the teacher does it. Keep that.
+- The length in the picture is the width of a thread for Oscillatoria and the width of a spore head for bread mould. Explore Mode says so.
 - "Can be the father" is never "is the father". The page says so, and that everyone must agree to a test.
 - The bacteria are told apart by colour, shape and how they lie. A real lab needs more tests to name one.
 - "Oscillatoria" and the names of bacteria keep their Latin form in all languages.

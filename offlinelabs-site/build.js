@@ -62,6 +62,8 @@ const LABS = {
     about: 'Free offline resonance tube simulator in ten languages. Strike a tuning fork, move the water, find the loud places and measure the speed of sound, the end correction and the frequency of an unknown fork.' },
   waves: { dir: 'waves-lab', mark: 'f × λ',
     about: 'Free offline simulator of strings and waves in ten languages. Time a pulse on a slinky, tune a sonometer, find the frequency of the AC mains, make standing waves on a string, reflect, bend and spread ripples in a tank, and find the speed of sound from an echo.' },
+  pressure: { dir: 'pressure-lab', mark: 'ρgh',
+    about: "Free offline simulator of liquid pressure and Bernoulli's effect in ten languages. Lower a funnel into a liquid, find a relative density with a U-tube and with Hare's apparatus, watch water jets from a can, and see the pressure fall where water runs fast through a narrow pipe." },
   fluids: { dir: 'fluids-lab', mark: 'N/m',
     about: 'Free offline simulator of springs, liquids and gases in ten languages. Find a spring constant, the density of a liquid from its upthrust, a viscosity with falling balls, a surface tension by capillary rise and the pressure of a gas with Boyle\'s law.' },
   density: { dir: 'density-lab', mark: 'm/V',

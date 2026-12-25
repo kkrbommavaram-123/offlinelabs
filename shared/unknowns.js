@@ -89,6 +89,12 @@ const LABS = {
     warm: { n: 66, set: [range('air', 'propAir', 'cm', 12, 15.5, 0.1), { at: 'ask', label: 'propTemp', unit: '°C', list: [12, 28, 42, 58, 72] }] },
     density: { n: 67, set: [{ at: 'metal', label: 'propMetal', list: ['lead', 'copper', 'brass', 'iron', 'aluminium'], text: 'b.' }] }
   } },
+  pressure: { dir: 'pressure-lab', practicals: {
+    depth: { n: 205, set: [range('rho', 'ans.rho', '', 800, 1250, 5)] },
+    utube: { n: 206, set: [range('rd', 'ans.rd', '', 0.78, 0.94, 0.01)] },
+    hare: { n: 207, set: [range('rd', 'ans.rd', '', 1.05, 1.3, 0.01)] },
+    pipe: { n: 208, set: [range('thin', 'lbl.pipe', '', 7, 9, 0.1)] }
+  } },
   plants: { dir: 'plants-lab', practicals: {
     light: { n: 47, set: [range('cap', 'ans.cap', 'mm³', 7, 13, 0.1)] },
     // damp air, still air, wind: the amount of water decides which

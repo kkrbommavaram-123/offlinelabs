@@ -110,6 +110,7 @@ const sheets = pdf => (pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || [
   // The ways in: home page, topics, and the start page of the ZIP
   for (const [url, name] of [[home + '/', 'Read'], [home + '/topics/', 'Read'], [pathToFileURL(path.join(zip, 'START-HERE.html')).href, 'Read']]) {
     await p.goto(url); await p.selectOption('#langSelect', 'en'); await p.locator('main a, nav a').filter({ hasText: new RegExp(`^${name}`) }).first().click();
+    await p.waitForURL(to => String(to).split('#')[0] !== url);   // the click only starts the way there
     assert.ok(await p.isVisible('h1'), url);
   }
   assert.deepStrictEqual(errors, []);

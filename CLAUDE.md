@@ -18,6 +18,7 @@ npm install --no-save --no-package-lock playwright@1.63.0 && npx playwright inst
 node shared/test/reload.browser.js quadrat
 node shared/test/sheet.browser.js quadrat
 node shared/test/discover.browser.js quadrat
+node shared/test/drag.browser.js quadrat               # the graph stays in its place while the line is laid
 node shared/test/testmode.browser.js quadrat
 node shared/test/finish.browser.js crystals           # plays every practical of a lab to the end, as a student does
 ```

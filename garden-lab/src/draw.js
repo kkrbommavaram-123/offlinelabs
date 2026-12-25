@@ -59,7 +59,7 @@
     for (let v = from; v <= to; v++) {
       const q = (v0 - v) * u, big = v % 5 === 0;
       line(c, [[wall, q], [wall + r * (big ? 0.32 : 0.17), q]], INK, big ? 2.4 : 1.3);
-      if (big && Math.abs(q) < r * 0.8) text(c, String(v * by), wall + r * (by > 1 ? 0.64 : 0.56), q, r * 0.27, INK);
+      if (big && Math.abs(q) < r * 0.7) text(c, String(v * by), wall + r * 0.38, q, r * 0.27, INK, 'left');
     }
     line(c, [[-r, 0], [wall + r * 0.34, 0]], PINK, 2.4); poly(c, [[wall - 12, -7], [wall - 12, 7], [wall, 0]], PINK);
     if (unit) text(c, unit, -r * 0.5, -r * 0.45, r * 0.26, '#46606a'); c.restore();

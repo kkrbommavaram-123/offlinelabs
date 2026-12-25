@@ -71,7 +71,7 @@
   "size.large": "Large chips",
   "size.medium": "Medium chips",
   "size.small": "Small chips",
-  "propAcid": "Strength of the acid",
+  "propAcid": "Concentration of the acid",
   "propTemp": "Temperature",
   "propPh": "Acidity (pH)",
   "outThio": "Thiosulfate in the flask",

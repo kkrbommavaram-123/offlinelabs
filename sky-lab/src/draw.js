@@ -244,7 +244,9 @@
     if (!full) disc(c, ex - e, y, 3.6, PINK);   // the place from which the picture below is seen
     // the Moon's path round the Earth, seen from its edge
     { const q = 2 * ex - mx; c.globalAlpha = 0.8; dashed(c, [[mx, my], [ex, y]], '#ff5fa2', 1.6, [3, 5]); dashed(c, [[ex, y], [q, 2 * y - my]], '#ff5fa2', 1.6, [3, 5]); c.globalAlpha = 1; }
-    small(c, mx, my, m); if (full && now.hidden > 0) { c.save(); c.beginPath(); c.arc(mx, my, m, 0, TAU); c.clip(); const s = K.shade(v.far) * km; c.fillStyle = 'rgba(120,34,20,.9)'; c.fillRect(mx - m, y - s, 2 * m, 2 * s); c.restore(); }
+    // On its way the Moon first stands in front of the shadow or behind it, and is as bright here as in the picture below. `aside`: how far it still has to go, km.
+    const aside = Math.abs(v.pass / E.MIDDLE - 1) * (now.cover + now.disc) * 1.08, chord = full ? Math.sqrt(Math.max(0, now.cover ** 2 - aside ** 2)) : 0;
+    small(c, mx, my, m); if (chord > 0 && now.hidden > 0) { c.save(); c.beginPath(); c.arc(mx, my, m, 0, TAU); c.clip(); const s = chord * km; c.fillStyle = 'rgba(120,34,20,.9)'; c.fillRect(mx - m, y - s, 2 * m, 2 * s); c.restore(); }
     ring(c, mx, my, m + 4, PINK, 2); label(c, say('ball.moon'), mx, my - m - 16, '#fffdf3');
     // what is seen from the Earth, while the Moon passes from right to left across the shadow or the Sun
     const disk = R * 0.86, u = disk / now.disc, side = (v.pass - E.MIDDLE) / E.MIDDLE * (now.cover + now.disc) * 1.08 * u, off = now.off * u, cr = now.cover * u;

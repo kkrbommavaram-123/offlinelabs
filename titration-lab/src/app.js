@@ -471,7 +471,7 @@
       ],
       tables: [{ heads: ['colTrial', 'colInit', 'colFinal', 'colTitre'].map(k => t(k)), rows: e.trials.map((x, i) => [i + 1, f2(x.init), f2(x.fin), f2(x.fin - x.init)]) }],
       graphs: plotPoints().length > 1 ? [dom.plotCanvas.toDataURL()] : [],
-      calc: [t('calcText'), iso('n\u2081 = ' + r.n1 + ', n\u2082 = ' + r.n2), endV >= 0 && t('lblEndV') + ': ' + iso(f2(endV))],
+      calc: [t('calcText'), t('calcN'), iso('n\u2081 = ' + r.n1 + ', n\u2082 = ' + r.n2), endV >= 0 && t('lblEndV') + ': ' + iso(f2(endV))],
       results: [[[t('lblMeanV'), iso(f2(r.Vm))], [t('lblSubmitMolarity'), iso(r.M.toFixed(4))]], [[t('fbTrue'), iso(e.trueConc.toFixed(4) + ' M')], [t('fbErr'), iso(analyse().err.toFixed(2) + '%')]]]
     };
   }
@@ -488,7 +488,7 @@
     e.trials.forEach((x, i) => lines.push([i + 1, f2(x.init), f2(x.fin), f2(x.fin - x.init)].join('\t')));
     const endV = parseFloat(e.form.inEndV);
     if (endV >= 0) lines.push('', t('lblEndV') + ': ' + iso(f2(endV)));
-    lines.push('', t('calcText'), t('lblMeanV') + ': ' + iso(f2(r.Vm) + ' mL'), iso('n\u2081 = ' + r.n1 + ', n\u2082 = ' + r.n2),
+    lines.push('', t('calcText'), t('calcN'), t('lblMeanV') + ': ' + iso(f2(r.Vm) + ' mL'), iso('n\u2081 = ' + r.n1 + ', n\u2082 = ' + r.n2),
       t('fbCalc') + ': ' + iso(r.M.toFixed(4) + ' M'), t('fbTrue') + ': ' + iso(e.trueConc.toFixed(4) + ' M'),
       t('fbErr') + ': ' + iso(a.err.toFixed(2) + '%'), '');
     a.lines.forEach(l => lines.push('- ' + l));

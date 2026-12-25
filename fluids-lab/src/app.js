@@ -90,7 +90,7 @@
 
   // ---------- controls under the bench ----------
   const seg = (list, now, f, cls = '') => el('div', { className: 'segmented ' + cls }, ...list.map(([v, name]) => { const b = el('button', { className: 'seg-btn' + (v === now ? ' active' : ''), textContent: name, onclick: () => f(v) }); b.setAttribute('aria-pressed', v === now); return b; }));
-  const label = (id, v) => ({ spring: [v, 'g'], float: [Math.round(Math.min(1, v) * 120) + (v > 1 ? ' ↓' : ''), 'cm³'], ball: [v, 'mm'], tube: [v, 'mm'], gas: [v, 'mL'], warm: [v, '°C'], density: [v, t('colBlock')] }[id]);
+  const label = (id, v) => ({ spring: [v, 'g'], float: [Math.round(Math.min(1, v) * 120) + (v > 1 ? ' ↓' : ''), 'cm³'], ball: [v, 'mm'], tube: [v, 'mm'], gas: [v, 'mL'], warm: [v, ltr('°C')], density: [v, t('colBlock')] }[id]);
   const choice = (big, small, on, f) => { const x = el('button', { className: 'bob-btn' + (on ? ' active' : ''), onclick: f }, el('b', { className: 'num', textContent: big }), small); x.setAttribute('aria-pressed', on); return x; };
   function renderControls() {
     const s = state.set, live = dom.live, id = exam() && state.exam.id; live.textContent = '';
@@ -375,7 +375,7 @@
     rows.forEach(({ a, got }) => {
       const own = a.from(line, e.h), top = a.from(best, e.h), q = t('ans.' + a.id, vars());
       if (own > 0 && top > 0) N.push(t('fbLine', { q, a: ltr(withUnit(own, a)), b: ltr(withUnit(top, a)) }));
-      if (own > 0 && !(off && Math.abs(got / top - 1) <= 0.05) && Math.abs(got / own - 1) > 0.03) N.push(t('fbMath', { q, m: ltr(withUnit(own, a)) }));
+      if (own > 0 && !(Math.abs(got / top - 1) <= (off ? 0.05 : 0.03)) && Math.abs(got / own - 1) > 0.03) N.push(t('fbMath', { q, m: ltr(withUnit(own, a)) }));
     });
     if (off) N.push(t('fbLineOff'));
     N.push(t('fact.' + e.id, vars())); N.push(t(e.pred.pick === p.right ? 'fbPredYes' : 'fbPredNo', { a: '“' + t('q.' + e.id + '.' + p.right) + '”' }));

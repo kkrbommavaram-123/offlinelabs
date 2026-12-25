@@ -345,13 +345,15 @@
     const missed = N.length;
     // Does the result follow from the student's own table or line? An answer rounded to the shown digits is never wrong.
     const mine = list.map(a => a.from(e.id === 'shade' ? lineOf(e.line) : null, h, e.rows));
-    rows.forEach((r, i) => { const near = Math.max(0.51 * Math.pow(10, -r.a.digits), Math.abs(mine[i]) * (e.id === 'frequency' ? 0 : 0.012)); if (Math.abs(r.got - mine[i]) > near) N.push(t(e.id === 'shade' ? 'fbMath' : 'fbTable', { q: t('ans.' + r.a.id, vars()), m: ltr(unit(mine[i], r.a)) })); });
+    // An answer worked out from the readings themselves is no slip either, when the line is a little off.
+    const top = e.id === 'shade' ? list[0].from(E.bestLine(e.id, pts)) : NaN, off = E.away(e.id, e.rows, h, e.line);
+    rows.forEach((r, i) => { if (Math.abs(r.got / top - 1) <= (off ? 0.05 : 0.03)) return; const near = Math.max(0.51 * Math.pow(10, -r.a.digits), Math.abs(mine[i]) * (e.id === 'frequency' ? 0 : 0.012)); if (Math.abs(r.got - mine[i]) > near) N.push(t(e.id === 'shade' ? 'fbMath' : 'fbTable', { q: t('ans.' + r.a.id, vars()), m: ltr(unit(mine[i], r.a)) })); });
     const sums = N.length - missed;
     // Was the graph drawn through the points?
     if (e.id === 'density') { const best = pts[pts.length - 1].y; if (E.levelOff(e.line[0].y, best)) N.push(t('fbLevel', { a: ltr(e.line[0].y.toFixed(1)), b: ltr(best.toFixed(1)) })); }
     else if (e.id === 'frequency') e.line.forEach((q, i) => { if (E.barOff(q.y, pts[i].y)) N.push(t('fbBar', { s: K.WHO[i], a: ltr(q.y + '%'), b: ltr(pts[i].y.toFixed(0) + '%') })); });
-    else { const best = list[0].from(E.bestLine(e.id, pts)); if (Math.abs(mine[0] / best - 1) > 0.05) N.push(t('fbLine', { q: t('ans.half'), a: ltr(unit(mine[0], list[0])), b: ltr(unit(best, list[0])) })); }
-    const worst = Math.max(...rows.map(r => r.out)), off = E.away(e.id, e.rows, h, e.line);
+    else { if (Math.abs(mine[0] / top - 1) > 0.05) N.push(t('fbLine', { q: t('ans.half'), a: ltr(unit(mine[0], list[0])), b: ltr(unit(top, list[0])) })); }
+    const worst = Math.max(...rows.map(r => r.out));
     if (off && e.id === 'shade') N.push(t('fbLineOff'));
     if (p.sampled) {
       N.unshift(t(e.id === 'density' ? 'fbLuck' : 'fbLuckF', { n: String(n), b: ltr(e.id === 'density' ? chance[0].toFixed(1) + ' /m²' : Math.max(...chance).toFixed(0)) }));

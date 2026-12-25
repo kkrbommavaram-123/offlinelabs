@@ -85,18 +85,20 @@
   function points(id, rows) { const w = id === 'yeast' ? { food: 'sugar' } : {}; return (id === 'yeast' ? BATHS : WARM).map(t => [t, last(rows, { ...w, t })]).filter(p => Number.isFinite(p[1])); }
 
   const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  // A reading that is taken again replaces the older one
+  const kept = rows => rows.filter((r, i) => !rows.slice(i + 1).some(x => same([x.w, x.n], [r.w, r.n])));
   function row(id, h, w, n, read) { const b = PRACTICALS[id].bench(h, w, n), truth = K.reading(b); return { w: Object.assign({}, w), n, read, truth, ok: truth != null && K.near(K.INST[b.kind], read, truth) }; }
 
   /* exam: { id, h, rows, answers }. Returns one mark for each question: { id, num, unit, digits, truth, got, right, proved, help, know, own }.
      own: the number is wrong, but it follows from what the student wrote down, and a reading in the notes was wrong.  gap: it follows from right readings, but a test is missing.  close: every test is there and right, and the answer is only a little off. */
   function mark(exam) {
-    const { id, h, rows, answers } = exam, p = PRACTICALS[id], own = p.own(h, rows), clean = p.own(h, rows.filter(r => r.ok));
+    const { id, h, answers } = exam, rows = kept(exam.rows), p = PRACTICALS[id], own = p.own(h, rows), clean = p.own(h, rows.filter(r => r.ok));
     return p.ask(h).map(([q, a, truth, digits, tol]) => {
       const num = typeof a === 'string', got = answers[q], help = p.proof(q, h, rows), right = num ? near(Number(got), truth, tol()) : got === truth, follows = num && !right && near(Number(got), own[q], tol()), same = near(clean[q], own[q], 1e-6);
       return { id: q, num, unit: num ? a : '', digits: num ? digits : 0, truth, got, right, proved: !help, help, know: !!p.know && p.know.includes(q), own: follows && !same, gap: follows && same && !!help, close: follows && same && !help };
     });
   }
-  const grade = (exam, marks) => (!marks.every(m => m.right) ? 'not' : !marks.every(m => m.proved) ? 'some' : exam.rows.every(r => r.ok) ? 'all' : 'notes');
+  const grade = (exam, marks) => (!marks.every(m => m.right) ? 'not' : !marks.every(m => m.proved) ? 'some' : kept(exam.rows).every(r => r.ok) ? 'all' : 'notes');
   // Why a choice was wrong
   const REASON = {
     starch: { dark: 'slip.dark', air: 'slip.air', white: 'slip.white', store: 'slip.store' }, warm: { hot: 'slip.enzymes', gas: 'slip.oxygen' }, shade: { purple: 'slip.purple', red: 'slip.even', dark: 'slip.night' },
@@ -104,7 +106,7 @@
   };
   // Mistakes behind a wrong answer. Each is told once.
   function slips(exam) {
-    const { id, h, rows, answers } = exam, p = PRACTICALS[id], out = new Set(), named = new Set(), marks = mark(exam), wrong = q => marks.some(m => m.id === q && !m.right), open = q => marks.some(m => m.id === q && !m.right && !m.own && !m.gap);   // open: wrong, and the notes do not explain it
+    const { id, h, answers } = exam, rows = kept(exam.rows), p = PRACTICALS[id], out = new Set(), named = new Set(), marks = mark(exam), wrong = q => marks.some(m => m.id === q && !m.right), open = q => marks.some(m => m.id === q && !m.right && !m.own && !m.gap);   // open: wrong, and the notes do not explain it
     p.slips(h, rows, p.own(h, rows)).forEach(([q, v, k, tol]) => { if (open(q) && near(Number(answers[q]), v, tol)) { out.add(k); named.add(q); } });
     marks.forEach(m => { if (!m.num && !m.right && REASON[id][m.id]) out.add(REASON[id][m.id]); });
     // A wrong number that none of these mistakes explains, and that does not follow from the notes: say how it is worked out
@@ -113,7 +115,7 @@
     return [...out];
   }
 
-  const api = { PRACTICALS, WARM, BATHS, FAR, row, same, points, mark, grade, slips, around };
+  const api = { PRACTICALS, WARM, BATHS, FAR, row, same, kept, points, mark, grade, slips, around };
   root.RespirePracticals = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

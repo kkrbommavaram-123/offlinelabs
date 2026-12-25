@@ -107,6 +107,12 @@
     };
     return off(rows) && !(p.point && rows.length > LEAST && rows.some(o => !off(rows.filter(q => q !== o))));
   }
+  /* Which rings of the knot lie far from their right place, as places in rows? Those over the wide limit, or, when there are none, those over the narrow one. */
+  function astray(id, h, rows, rings) {
+    if (PRACTICALS[id].graph !== 'arms') return [];
+    const a = PRACTICALS[id].range(rows, h), gaps = rows.map((o, i) => { const f = arms(o).far; return Math.hypot(rings[i].x - f.x, rings[i].y - f.y) / (a.y - a.y0); }), over = k => gaps.flatMap((g, i) => (g <= k ? [] : [i])), wide = over(CLOSE);
+    return wide.length ? wide : over(FINE);
+  }
   /* The mark. result: the answers by id. wrote: the rows whose reading is not what the scale showed. math: the answers that follow
      neither from the student's drawing nor from the best one. off: the student's drawing does not lie close to the readings.
      A right answer is "good" only when both lists are empty and the drawing lies close. */
@@ -128,7 +134,7 @@
   const NEAR = { lever: 0.11, card: 0.11, knot: 1.1, block: 0.06, slope: 1.1, beam: 0.3 }, FIX = { lever: 'chkRule', card: 'chkRule', knot: 'chkAngle', block: 'chkBalance', slope: 'chkAngle', beam: 'chkPointer' };
   const check = (id, h, read) => (!(read >= 0) ? 'chkEmpty' : Math.abs(read - setupValue(id, h)) <= NEAR[id] + 1e-9 ? null : FIX[id]);
 
-  const api = { PRACTICALS, ARMS, HOLES, PAIRS, PUT, ANGLES, COUNTS, LEAST, none, bench, setPair, reading, arms, best, drawn, start, away, mark, missing, unready, setupValue, check };
+  const api = { PRACTICALS, ARMS, HOLES, PAIRS, PUT, ANGLES, COUNTS, LEAST, none, bench, setPair, reading, arms, best, drawn, start, away, astray, mark, missing, unready, setupValue, check };
   root.ForcePracticals = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

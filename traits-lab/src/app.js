@@ -153,7 +153,7 @@
   function logRow() {
     const e = state.exam, look = instOf(e, e.w) === 'look', v = (look ? dom.selRead : dom.inRead).value.trim();
     if (v === '' || (!look && !Number.isFinite(Number(v)))) { toast(t(look ? 'toastSee' : 'toastRead')); return; }
-    const row = E.row(e.id, e.h, e.w, e.n, look ? v : Number(v)); if (e.rows.some(r => E.same([r.w, r.n, r.read], [row.w, row.n, row.read]))) { toast(t('toastSame')); return; }
+    const row = E.row(e.id, e.h, e.w, e.n, look ? v : Number(v)); if (E.kept(e.rows).some(r => E.same([r.w, r.n, r.read], [row.w, row.n, row.read]))) { toast(t('toastSame')); return; }
     e.rows.push(row); { const [f, list] = prac().fields[0], next = list.find(x => !e.rows.some(r => r.w[f] === x)); if (next != null) e.w[f] = next; } dom.inRead.value = ''; dom.selRead.value = ''; e.result = null; setLimit(); everything(); toast(t('toastRow', { n: e.rows.length }));
   }
   function undo() { const e = state.exam; e.rows.pop(); e.result = null; setLimit(); everything(); }
@@ -210,7 +210,7 @@
       const out = m.right ? [t(!m.proved ? 'fbLucky' : m.know ? 'fbRight' : 'fbProved')] : [t(m.num ? 'fbWrote' : 'fbWrong', { b: showGot(m) }), m.own ? t('fbFollows') : m.proved && !m.num && !m.know ? t('fbCheck') : null]; if (!m.proved) out.push(helpText(m.help));
       return { title: label(m.id) + (/[?؟]$/.test(label(m.id)) ? ' ' : ': ') + showAnswer(m), out: out.filter(Boolean) };
     });
-    const notes = []; e.rows.forEach((r, n) => { const i = instOf(e, r.w); if (!r.ok) notes.push(t(i === 'look' ? 'fbSaw' : i === 'count' ? 'fbCount' : 'fbRow', { r: n + 1, a: i === 'look' ? low(typed(r.read, i)) : typed(r.read, i), b: i === 'look' ? low(amount(r.truth, i)) : amount(r.truth, i) })); });
+    const notes = [], kept = E.kept(e.rows); e.rows.forEach((r, n) => { if (r.ok || !kept.includes(r)) return; const i = instOf(e, r.w); notes.push(t(i === 'look' ? 'fbSaw' : i === 'count' ? 'fbCount' : 'fbRow', { r: n + 1, a: i === 'look' ? low(typed(r.read, i)) : typed(r.read, i), b: i === 'look' ? low(amount(r.truth, i)) : amount(r.truth, i) })); });
     E.slips(x).forEach(k => notes.push(t(k))); notes.push(t('fact.' + e.id)); notes.push(t(e.pred.pick === prac().right ? 'fbPredYes' : 'fbPredNo', { a: t('q.' + e.id + '.' + prac().right) }));
     if (e.told) notes.push(t('fbTold')); if (e.helped) notes.push(t('fbHelped'));
     const [kind, head] = { all: ['pass', 'fbAll'], notes: ['warn', 'fbNotes'], some: ['warn', 'fbSome'], not: ['fail', 'fbNot'] }[E.grade(x, marks)];

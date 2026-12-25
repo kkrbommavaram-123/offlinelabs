@@ -11,6 +11,7 @@ const labs = JSON.parse(fs.readFileSync(path.join(site, 'src/catalog.json'), 'ut
 const { LANGS } = require('../i18n.js');
 const DONE = require('./done.js');
 const { codeOf } = require('../build.js');
+const NEAR = ['heat', 'fluids', 'rates', 'electro', 'plants', 'quadrat', 'redox'];   // their finished practicals have a line that fits the readings
 
 const pages = pdf => (pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || []).length;
 
@@ -63,6 +64,17 @@ const pages = pdf => (pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || []
         await p.click('.sheet-bar .btn >> nth=1');
         assert.strictEqual(await p.locator('#sheet').count(), 0, at + ': the sheet did not close');
         count++;
+      }
+      // The right answer, worked out from the readings, beside a line that is a little off but close enough: a green box must not blame the arithmetic.
+      if (NEAR.includes(id) && name !== 'cool') {   // the finished cooling practical has made-up readings
+        if (id === 'redox') {   // one line, at a volume: the answer comes from the mean of the two trials that agree
+          const E = require('../../redox-lab/src/practicals.js'), mean = E.mean(exam.rows);
+          exam.line = mean + 0.15; exam.result = Object.fromEntries(E.PRACTICALS[name].answers(exam.h, exam.mass).map(a => [a.id, Number(a.from(mean).toFixed(a.digits))]));
+        } else exam.line = exam.line.map(q => ({ x: q.x, y: q.y * 1.045 }));
+        await p.evaluate(([k, v]) => { localStorage.setItem(k, v); Storage.prototype.setItem = history.replaceState = () => {}; }, ['offlinelabs.' + id, JSON.stringify(saved)]);
+        await p.close(); p = await context.newPage(); await p.goto(url); await p.selectOption('#langSelect', 'en');
+        const box = await p.locator('#examFeedback').evaluate(e => [e.classList.contains('pass'), e.textContent]);
+        assert.ok(!((box[0] || id === 'redox') && box[1].includes('check your arithmetic')), `${id} ${name}: good work and "check your arithmetic" in one box`);
       }
       assert.deepStrictEqual(errors, [], `${id} ${name}`);
       await context.close();

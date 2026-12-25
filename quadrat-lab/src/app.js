@@ -1,7 +1,7 @@
 /* Quadrats: the field, the line from the tree, the graph and Practical Mode.
    Plants and counting come from QuadratKernel, set-ups and marking from QuadratPracticals, pictures from QuadratDraw.
    All text comes from the JSON block with id "i18n". */
-{
+(function () {
   const K = window.QuadratKernel, E = window.QuadratPracticals, D = window.QuadratDraw;
   const STR = window.OfflinePack.unpack(JSON.parse(document.getElementById('i18n').textContent));
   const I18N = window.OfflineI18n, P = E.PRACTICALS;
@@ -479,4 +479,4 @@
   new ResizeObserver(() => drawPlot()).observe(dom.panelPlot);
   if (document.fonts && document.fonts.load) document.fonts.load('600 14px "OL Barlow"').then(resize, () => {});
   window.quadrat = { state, K, E };   // for the browser checks
-}
+})();

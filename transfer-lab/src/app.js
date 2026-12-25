@@ -1,7 +1,7 @@
 /* Heat transfer and latent heat: ten benches, the clock, the graph and Practical Mode. It follows forces-lab/src/app.js.
    Physics comes from TransferKernel, set-ups and marking from TransferPracticals, pictures from TransferDraw.
    All text comes from the JSON block with id "i18n". */
-{
+(function () {
   const K = window.TransferKernel, E = window.TransferPracticals, D = window.TransferDraw;
   const STR = window.OfflinePack.unpack(JSON.parse(document.getElementById('i18n').textContent));
   const I18N = window.OfflineI18n, P = E.PRACTICALS;
@@ -94,7 +94,7 @@
       dew: () => [C(s.T), C(K.dewOf(s)), s.rh + ' %'], rods: () => [K.conducts(s) + ' W/(m °C)', K.wax(s).toFixed(1) + ' cm'], face: () => [Math.round(100 * K.emits(s)) + ' %', K.signal(s).toFixed(2) + ' mV'], cans: () => [C(K.sunned(s, 'black')), C(K.sunned(s))],
       loop: () => [Math.abs(K.turns(s)).toFixed(1), K.way(s) ? Math.round(K.once(s)) + ' s' : '–'], strip: () => [C(K.stripTemp(s)), mm(K.bend(s))], level: () => [C(K.wall(s)), C(K.inside(s)), mm(K.level(s) - K.FLASK.start)]
     }[s.kind]();
-    dom.readouts.querySelectorAll('output').forEach((o, n) => { const q = tie(v[n] ?? ''); if (o.textContent !== q) o.textContent = q; });
+    dom.readouts.querySelectorAll('output').forEach((o, n) => { const q = tie(v[n] == null ? '' : v[n]); if (o.textContent !== q) o.textContent = q; });
   }
 
   // ---------- controls under the bench ----------
@@ -360,7 +360,7 @@
 
   // ---------- marking ----------
   // z: the value read in the set-up; t: the temperature of the room; s: the pressure of full air at that temperature
-  const vars = () => { const e = state.exam, h = e.h; return { z: tie(E.setupValue(e.id, h) + ' ' + { amps: 'A', thermo: '°C', rule: 'cm', volt: 'mV' }[P[e.id].cfg]), t: tie((h.room ?? '') + ' °C'), s: tie(K.svp(h.room || 0).toFixed(2) + ' kPa') }; };   // t() keeps "T₀ = 23.5 °C" together inside Arabic
+  const vars = () => { const e = state.exam, h = e.h; return { z: tie(E.setupValue(e.id, h) + ' ' + { amps: 'A', thermo: '°C', rule: 'cm', volt: 'mV' }[P[e.id].cfg]), t: tie((h.room == null ? '' : h.room) + ' °C'), s: tie(K.svp(h.room || 0).toFixed(2) + ' kPa') }; };   // t() keeps "T₀ = 23.5 °C" together inside Arabic
   function submit() {
     const e = state.exam, list = prac().answers(e.h);
     if (list.some(a => !(parseFloat(e.answers[a.id]) > 0))) { toast(t('toastAnswers')); return; }
@@ -489,4 +489,4 @@
   new ResizeObserver(() => drawPlot()).observe(dom.panelPlot);
   if (document.fonts && document.fonts.load) document.fonts.load('600 14px "OL Barlow"').then(resize, () => {});
   window.transfer = { state, K, E };   // for the browser checks
-}
+})();

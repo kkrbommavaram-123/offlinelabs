@@ -1,7 +1,7 @@
 /* Microscope: controls, focusing, counting, graph and Practical Mode.
    Optics come from ScopeKernel, slides from ScopeSlides, marking from ScopePracticals, pictures from ScopeDraw.
    All text comes from the JSON block with id "i18n". */
-{
+(function () {
   const K = window.ScopeKernel, S = window.ScopeSlides, E = window.ScopePracticals, D = window.ScopeDraw;
   const STR = window.OfflinePack.unpack(JSON.parse(document.getElementById('i18n').textContent));
   const I18N = window.OfflineI18n, P = E.PRACTICALS, OB = K.OBJECTIVES;
@@ -686,4 +686,4 @@
   new ResizeObserver(resize).observe(dom.bench);
   new ResizeObserver(() => drawPlot()).observe(dom.panelPlot);
   if (document.fonts && document.fonts.load) document.fonts.load('600 14px "OL Barlow"').then(resize, () => {});
-}
+})();

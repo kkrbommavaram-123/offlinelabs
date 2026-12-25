@@ -1,7 +1,7 @@
 /* Permanganate titration lab: the bench, controls, graph and Practical Mode.
    Chemistry comes from RedoxKernel, set-ups and marking from RedoxPracticals, pictures from RedoxDraw.
    All text comes from the JSON block with id "i18n". */
-{
+(function () {
   const K = window.RedoxKernel, E = window.RedoxPracticals, D = window.RedoxDraw;
   const STR = window.OfflinePack.unpack(JSON.parse(document.getElementById('i18n').textContent));
   const I18N = window.OfflineI18n, P = E.PRACTICALS;
@@ -521,4 +521,4 @@
   new ResizeObserver(() => drawPlot()).observe(dom.panelPlot);
   requestAnimationFrame(now => { last = now; tick(now); });
   if (document.fonts && document.fonts.load) document.fonts.load('600 14px "OL Barlow"').then(resize, () => {});
-}
+})();

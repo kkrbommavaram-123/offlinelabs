@@ -1,7 +1,7 @@
 /* Weigh and heat: the choices under the bench, the notebook, Practical Mode and the puzzles.
    Numbers come from WeighKernel, hidden values and marking from WeighPracticals, pictures from WeighDraw.
    All text comes from the JSON block with id "i18n". */
-{
+(function () {
   const K = window.WeighKernel, E = window.WeighPracticals, D = window.WeighDraw, P = E.PRACTICALS, I18N = window.OfflineI18n;
   const STR = window.OfflinePack.unpack(JSON.parse(document.getElementById('i18n').textContent));
   const dom = {};
@@ -27,7 +27,7 @@
   const rtl = () => I18N.info(state.lang).dir === 'rtl', ltr = x => (rtl() && x ? '\u2066' + x + '\u2069' : x);   // a whole formula, kept left to right inside Arabic
   const show = (e, on) => e.classList.toggle('hidden', !on), list = a => a.join(rtl() ? '، ' : ', '), low = s => s.charAt(0).toLocaleLowerCase(state.lang) + s.slice(1);
   // A formula in words. In Arabic the whole line runs from right to left, sign by sign.
-  const flow = s => (!rtl() ? s : s.replace(/[\u2066\u2069]/g, '').replace(/\(II\)/g, '\u0001').split(/( [=×÷−] |(?:^|(?<= ))\(|\)(?= |$))/).map((x, i) => (i % 2 ? '\u200f' + x + '\u200f' : I18N.isolate(x.replace(/\u0001/g, '(II)'), state.lang))).join(''));
+  const flow = s => (!rtl() ? s : s.replace(/[\u2066\u2069]/g, '').replace(/\(II\)/g, '\u0001').replace(/(^| )\(/g, '$1\u0002(').split(/( [=×÷−] |\u0002\(|\)(?= |$))/).map((x, i) => (i % 2 ? '\u200f' + x.replace('\u0002', '') + '\u200f' : I18N.isolate(x.replace(/\u0001/g, '(II)'), state.lang))).join(''));
   const UNIT = { mass: 'g', temp: '°C', vol: 'cm³' }, fixed = (v, d, u) => ltr(Number(v).toFixed(d) + (u ? '\u00a0' + u : ''));
   const amount = (v, inst) => fixed(inst === 'mass' ? v : Math.round(v * 2) / 2, inst === 'mass' ? 2 : 1, UNIT[inst]), typed = (v, u) => ltr((u === 'g' && Math.abs(v * 100 - Math.round(v * 100)) < 1e-6 ? v.toFixed(2) : String(v)) + (u ? '\u00a0' + u : ''));
 
@@ -262,4 +262,4 @@
     name: 'weigh', t, safe: true, puzzles: PUZZLES, hide: '#kindBox, #real, #hint', explore: () => { if (exam()) setMode('explore'); }, open: s => { state.free = s; everything(); }, pack: () => still(state.free, state.free.kind)
   });
   window.weigh = { state, K, E, go };   // for the browser checks
-}
+})();

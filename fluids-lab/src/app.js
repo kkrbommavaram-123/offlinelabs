@@ -1,7 +1,7 @@
 /* Springs and fluids: seven benches, their scales, the stopwatch, the graph and Practical Mode.
    Physics comes from FluidKernel, set-ups and marking from FluidPracticals, pictures from FluidDraw.
    All text comes from the JSON block with id "i18n". */
-{
+(function () {
   const K = window.FluidKernel, E = window.FluidPracticals, D = window.FluidDraw;
   const STR = window.OfflinePack.unpack(JSON.parse(document.getElementById('i18n').textContent));
   const I18N = window.OfflineI18n, P = E.PRACTICALS;
@@ -160,7 +160,7 @@
     if (s.kind === 'warm') { numbers('selBath', 'propTemp', [0, ...E.BATHS, 95], '°C', 'bath'); numbers('selAir', 'propAir', [9, 12, 15], 'cm', 'air'); }
     if (s.kind === 'density') { words('selMetal', 'propMetal', 'b.', Object.keys(K.METALS), 'metal'); numbers('selSize', 'propSize', E.SIZES, 'cm³', 'size'); words('selWhere', 'propWhere', 'where.', ['pan', 'water'], 'where'); }
     dom.readouts.replaceChildren(...READ[s.kind].map(q => el('div', {}, el('span', { textContent: t(q) }), el('output', {})))); if (!exam()) updateReadouts();
-    const rows = state.ledger.filter(q => q.kind === s.kind), F = FREE[s.kind], n = { gas: 4, warm: 0, density: 0 }[s.kind] ?? 2;
+    const rows = state.ledger.filter(q => q.kind === s.kind), F = FREE[s.kind], n = s.kind === 'gas' ? 4 : s.kind === 'warm' || s.kind === 'density' ? 0 : 2;
     show(dom.panelLedger, !exam()); fillTable(dom.ledgerHead, dom.ledgerBody, F.names.map(ltr), rows.map(q => [q.x.toFixed(n), q.y.toFixed(2).replace('-', '−')]), true);
   }
   function record() {
@@ -491,4 +491,4 @@
   new ResizeObserver(() => drawPlot()).observe(dom.panelPlot);
   if (document.fonts && document.fonts.load) document.fonts.load('600 14px "OL Barlow"').then(resize, () => {});
   window.fluids = { state, K, E };   // for the browser checks
-}
+})();

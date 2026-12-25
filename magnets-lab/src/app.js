@@ -1,7 +1,7 @@
 /* Magnets and electromagnetism: eight benches, the clock, the graph and Practical Mode. It follows forces-lab/src/app.js.
    Physics comes from MagnetKernel, set-ups and marking from MagnetPracticals, pictures from MagnetDraw.
    All text comes from the JSON block with id "i18n". */
-{
+(function () {
   const K = window.MagnetKernel, E = window.MagnetPracticals, D = window.MagnetDraw;
   const STR = window.OfflinePack.unpack(JSON.parse(document.getElementById('i18n').textContent));
   const I18N = window.OfflineI18n, P = E.PRACTICALS;
@@ -89,7 +89,7 @@
       pull: () => [s.N * s.I + ' A', K.pulled(s).toFixed(1) + ' N'], force: () => [Math.abs(K.push(s) * K.G).toFixed(1) + ' mN', minus(K.push(s).toFixed(2)) + ' g'], push: () => [minus((K.emf(s) + 0).toFixed(2)) + ' V', minus(K.peak(s).toFixed(2)) + ' V'],
       choke: () => [K.current(s).toFixed(2) + ' A', K.impede(s).toFixed(1) + ' Ω'], scope: () => [K.leaf(s).toFixed(0) + '°', sign(s.Q), sign(K.body(s))]
     }[s.kind]();
-    dom.readouts.querySelectorAll('output').forEach((o, n) => { const q = tie(v[n] ?? ''); if (o.textContent !== q) o.textContent = q; });
+    dom.readouts.querySelectorAll('output').forEach((o, n) => { const q = tie(v[n] == null ? '' : v[n]); if (o.textContent !== q) o.textContent = q; });
   }
 
   // ---------- controls under the bench ----------
@@ -513,4 +513,4 @@
   new ResizeObserver(() => drawPlot()).observe(dom.panelPlot);
   if (document.fonts && document.fonts.load) document.fonts.load('600 14px "OL Barlow"').then(resize, () => {});
   window.magnets = { state, K, E };   // for the browser checks
-}
+})();

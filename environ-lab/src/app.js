@@ -1,7 +1,7 @@
 /* Measuring the environment: the choices under the bench, the notebook, Practical Mode and the puzzles.
    Numbers come from EnvironKernel, hidden values and marking from EnvironPracticals, pictures from EnvironDraw.
    All text comes from the JSON block with id "i18n". */
-{
+(function () {
   const K = window.EnvironKernel, E = window.EnvironPracticals, D = window.EnvironDraw, P = E.PRACTICALS, I18N = window.OfflineI18n;
   const STR = window.OfflinePack.unpack(JSON.parse(document.getElementById('i18n').textContent));
   const dom = {};
@@ -29,7 +29,7 @@
   const rtl = () => I18N.info(state.lang).dir === 'rtl', ltr = x => (rtl() && x ? '\u2066' + x + '\u2069' : x);   // a number with its unit, kept left to right inside Arabic
   const show = (e, on) => e.classList.toggle('hidden', !on), list = a => a.join(rtl() ? '، ' : ', '), low = s => s.charAt(0).toLocaleLowerCase(state.lang) + s.slice(1);
   // A formula in words. In Arabic the whole line runs from right to left, sign by sign.
-  const flow = s => (!rtl() ? s : s.replace(/[\u2066\u2069]/g, '').split(/( [=×÷−] |(?:^|(?<= ))\(|\)(?= |$))/).map((x, i) => (i % 2 ? '\u200f' + x + '\u200f' : I18N.isolate(x, state.lang))).join(''));
+  const flow = s => (!rtl() ? s : s.replace(/[\u2066\u2069]/g, '').replace(/(^| )\(/g, '$1\u0002(').split(/( [=×÷−] |\u0002\(|\)(?= |$))/).map((x, i) => (i % 2 ? '\u200f' + x.replace('\u0002', '') + '\u200f' : I18N.isolate(x, state.lang))).join(''));
   const UNIT = { temp: '°C', turns: '', light: '', drain: 'mL', mass: 'g', ph: '' }, unit = (v, u) => ltr((u === 'lux' ? String(v).replace(/\B(?=(\d{3})+$)/g, '\u00a0') : v) + (u ? '\u00a0' + u : ''));
   const said = v => t('say.' + v), amount = (v, i) => (i === 'roll' ? said(v) : unit(String(Number((Math.round(v / K.STEP[i]) * K.STEP[i]).toFixed(2))), UNIT[i])), typed = (v, i) => (i === 'roll' ? said(v) : unit(String(v), UNIT[i]));
 
@@ -259,4 +259,4 @@
     name: 'environ', t, safe: true, puzzles: PUZZLES, hide: '#kindBox, #real, #hint', explore: () => { if (exam()) setMode('explore'); }, open: s => { state.free = s; everything(); }, pack: () => settled(state.free)
   });
   window.environ = { state, K, E, go };   // for the browser checks
-}
+})();

@@ -11,14 +11,14 @@
     #benchCanvas, #benchRoom { height: auto; aspect-ratio: 390 / 516; }
     .wide #benchCanvas, .wide #benchRoom { aspect-ratio: 650 / 404; }
     #benchRoom { height: 100%; }
-    #hits { position: absolute; inset: 0; pointer-events: none; }
+    #hits { position: absolute; top: 0; right: 0; bottom: 0; left: 0; pointer-events: none; }
     #hits > * { position: absolute; transform: translate(-50%, -50%); border: 0; background: transparent; pointer-events: auto; padding: 0; }
     .post { width: 44px; height: 44px; border-radius: 50%; touch-action: none; cursor: pointer; }
     .post.pending { box-shadow: inset 0 0 0 4px var(--magenta); animation: pulse 1s infinite alternate; }
     @keyframes pulse { to { box-shadow: inset 0 0 0 7px var(--magenta); } }
     .knob { width: 46px; height: 46px; touch-action: none; cursor: ew-resize; }
     .remove-x { width: 44px; height: 44px; border-radius: 50%; cursor: pointer; }   /* the finger target is larger than the badge */
-    .remove-x::before { content: '✕'; position: absolute; inset: 8px; border-radius: 50%; background: var(--magenta); border: 2px solid #fff; box-shadow: 0 2px 5px rgba(52, 22, 6, .45); color: #fff; font: 700 15px/24px sans-serif; }
+    .remove-x::before { content: '✕'; position: absolute; top: 8px; right: 8px; bottom: 8px; left: 8px; border-radius: 50%; background: var(--magenta); border: 2px solid #fff; box-shadow: 0 2px 5px rgba(52, 22, 6, .45); color: #fff; font: 700 15px/24px sans-serif; }
     .remove-x:hover::before { background: var(--magenta-deep); }
     .meter-hit { cursor: zoom-in; border-radius: 14px !important; }
     .zoomed #hits > * { display: none; }
@@ -34,7 +34,7 @@
     .readouts output { font: 600 21px/1.2 var(--num); font-variant-numeric: tabular-nums; color: var(--peacock); text-align: center; }
     .readouts select { padding-inline: 8px 4px; }
     .entry-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) auto; gap: 10px; align-items: end; }
-    #drawing { position: absolute; inset: 0; border-radius: 0; display: grid; align-items: center; cursor: pointer; }
+    #drawing { position: absolute; top: 0; right: 0; bottom: 0; left: 0; border-radius: 0; display: grid; align-items: center; cursor: pointer; }
     #drawing svg { max-height: 100%; }
     .shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(116px, 1fr)); gap: 8px; }
     .schematic { background: var(--tint); border-radius: 14px; padding: 8px; direction: ltr; }

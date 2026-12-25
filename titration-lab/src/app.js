@@ -1,7 +1,7 @@
 /* Precision Titration & pH Bench: UI, renderer and Practical Mode.
    All chemistry comes from TitrationKernel (kernel.js); this file never computes pH itself.
    All UI text comes from the JSON block with id "i18n". */
-{
+(function () {
   const K = window.TitrationKernel;
   const STR = window.OfflinePack.unpack(JSON.parse(document.getElementById('i18n').textContent));
   const I18N = window.OfflineI18n;  // language list, direction, text lookup (shared/i18n.js)
@@ -1138,4 +1138,4 @@
 
   const hot = window.claude && window.claude.hot;
   if (hot && hot.ready) hot.ready(start); else start(hot && hot.data);
-}
+})();

@@ -1,7 +1,7 @@
 /* Sky, seasons and shadows: controls, graph and the investigations.
    Science comes from SkyKernel, plans and marking from SkyPracticals, pictures from SkyDraw.
    All text comes from the JSON block with id "i18n". */
-{
+(function () {
   const K = window.SkyKernel, E = window.SkyPracticals, D = window.SkyDraw, Voice = window.OfflineVoice;
   const STR = window.OfflinePack.unpack(JSON.parse(document.getElementById('i18n').textContent));
   const I18N = window.OfflineI18n, A = E.ACTIVITIES;
@@ -425,4 +425,4 @@
   new ResizeObserver(resize).observe(dom.bench);
   new ResizeObserver(() => drawPlot()).observe(dom.plotCanvas);
   if (document.fonts && document.fonts.load) document.fonts.load('600 14px "OL Barlow"').then(resize, () => {});
-}
+})();

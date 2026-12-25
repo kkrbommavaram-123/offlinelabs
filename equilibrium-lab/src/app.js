@@ -1,7 +1,7 @@
 /* Chemical equilibrium: the choices under the bench, the notebook, Practical Mode and the puzzles.
    Numbers come from EquilibriumKernel, hidden values and marking from EquilibriumPracticals, pictures from EquilibriumDraw.
    All text comes from the JSON block with id "i18n". */
-{
+(function () {
   const K = window.EquilibriumKernel, E = window.EquilibriumPracticals, D = window.EquilibriumDraw, P = E.PRACTICALS, I18N = window.OfflineI18n;
   const STR = window.OfflinePack.unpack(JSON.parse(document.getElementById('i18n').textContent));
   const dom = {};
@@ -29,7 +29,7 @@
   const rtl = () => I18N.info(state.lang).dir === 'rtl', ltr = x => (rtl() && x ? '\u2066' + x + '\u2069' : x);   // a number with its unit, kept left to right inside Arabic
   const show = (e, on) => e.classList.toggle('hidden', !on), list = a => a.join(rtl() ? '، ' : ', '), low = s => s.charAt(0).toLocaleLowerCase(state.lang) + s.slice(1);
   // A formula in words. In Arabic the whole line runs from right to left, sign by sign.
-  const flow = s => (!rtl() ? s : s.replace(/[\u2066\u2069]/g, '').split(/( [=×÷−] |(?:^|(?<= ))\(|\)(?= |$))/).map((x, i) => (i % 2 ? '\u200f' + x + '\u200f' : I18N.isolate(x, state.lang))).join(''));
+  const flow = s => (!rtl() ? s : s.replace(/[\u2066\u2069]/g, '').replace(/(^| )\(/g, '$1\u0002(').split(/( [=×÷−] |\u0002\(|\)(?= |$))/).map((x, i) => (i % 2 ? '\u200f' + x.replace('\u0002', '') + '\u200f' : I18N.isolate(x, state.lang))).join(''));
   const UNIT = { shade: '', ph: '', titre: 'mL' }, DIGITS = { shade: 1, ph: 2, titre: 2 }, unit = (v, u) => ltr(v + (u ? '\u00a0' + u : ''));
   const said = (v, i) => t('say.' + i + '.' + v), typed = (v, i) => (looks(i) ? said(v, i) : unit(String(v), UNIT[i])), amount = (v, i) => (looks(i) ? said(v, i) : unit(v.toFixed(DIGITS[i]), UNIT[i]));
 
@@ -297,4 +297,4 @@
     name: 'equilibrium', t, safe: true, puzzles: PUZZLES, hide: '#kindBox, #real, #hint', explore: () => { if (exam()) setMode('explore'); }, open: s => { state.free = s; everything(); }, pack: () => still(state.free)
   });
   window.equilibrium = { state, K, E, go };   // for the browser checks
-}
+})();

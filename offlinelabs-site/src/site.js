@@ -21,7 +21,7 @@
   }
 
   // Printing, and messages to copy or send (the first lesson for teachers)
-  function message(id) { return document.getElementById(id).textContent.replace(/[\u2066\u2069]/g, ''); }
+  function message(id) { return document.getElementById(id).textContent.replace(/[\u200E\u200F\u202A-\u202C\u2066\u2069]/g, ''); }
   function told(ok) {
     var said = document.querySelectorAll('#copied span');
     said[0].hidden = !ok; said[1].hidden = ok;

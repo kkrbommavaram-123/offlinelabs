@@ -1,6 +1,7 @@
 // Page templates. English text is written into the HTML from strings.json, and /i18n.js swaps
 // it for the reader's language. All labs, topics and boards come from catalog.json and tracks/*.json.
 const fs = require('fs');
+const older = require('./older.js');
 const path = require('path');
 const reading = require('./reading.js');
 const read = f => fs.readFileSync(path.join(__dirname, 'src', f), 'utf8');
@@ -288,7 +289,7 @@ ${el('h2', 'about.privacy')}${el('p', 'about.privacy1')}${el('p', 'about.privacy
   function single(title, main, keys, script = '') {
     keys.add('nav.language').add(title);
     const own = Object.fromEntries(Object.keys(strings).map(code => [code, Object.fromEntries([...keys].map(k => [k, all[code][k]]))]));
-    const css = read('site.css').replace(/@font-face \{.*\}\n/g, '');
+    const css = older(read('site.css')).replace(/@font-face \{.*\}\n/g, '');
     return `<!DOCTYPE html>
 <html lang="en" data-title="${title}">
 <head>

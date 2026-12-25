@@ -1,7 +1,7 @@
 /* Reaction rate lab: the clock, the three benches, the graph and Practical Mode.
    Chemistry comes from RateKernel, set-ups and marking from RatePracticals, pictures from RateDraw.
    All text comes from the JSON block with id "i18n". */
-{
+(function () {
   const K = window.RateKernel, E = window.RatePracticals, D = window.RateDraw;
   const STR = window.OfflinePack.unpack(JSON.parse(document.getElementById('i18n').textContent));
   const I18N = window.OfflineI18n, P = E.PRACTICALS;
@@ -490,4 +490,4 @@
   new ResizeObserver(() => drawPlot()).observe(dom.panelPlot);
   if (document.fonts && document.fonts.load) document.fonts.load('600 14px "OL Barlow"').then(resize, () => {});
   window.rates = { state, K, E };   // for the browser checks
-}
+})();

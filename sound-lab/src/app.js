@@ -1,7 +1,7 @@
 /* Resonance tube lab: the sound, controls, graph and Practical Mode.
    Acoustics come from SoundKernel, set-ups and marking from SoundPracticals, pictures from SoundDraw.
    All text comes from the JSON block with id "i18n". */
-{
+(function () {
   const K = window.SoundKernel, E = window.SoundPracticals, D = window.SoundDraw;
   const STR = window.OfflinePack.unpack(JSON.parse(document.getElementById('i18n').textContent));
   const I18N = window.OfflineI18n, P = E.PRACTICALS;
@@ -604,4 +604,4 @@
   new ResizeObserver(resize).observe(dom.bench);
   new ResizeObserver(() => drawPlot()).observe(dom.panelPlot);
   if (document.fonts && document.fonts.load) document.fonts.load('600 14px "OL Barlow"').then(resize, () => {});
-}
+})();

@@ -1,7 +1,7 @@
 /* Osmosis and diffusion: the choices under the bench, the notebook, Practical Mode and the puzzles.
    Numbers come from OsmosisKernel, hidden values and marking from OsmosisPracticals, pictures from OsmosisDraw.
    All text comes from the JSON block with id "i18n". */
-{
+(function () {
   const K = window.OsmosisKernel, E = window.OsmosisPracticals, D = window.OsmosisDraw, P = E.PRACTICALS, I18N = window.OfflineI18n;
   const STR = window.OfflinePack.unpack(JSON.parse(document.getElementById('i18n').textContent));
   const dom = {};
@@ -28,7 +28,7 @@
   const rtl = () => I18N.info(state.lang).dir === 'rtl', ltr = x => (rtl() && x ? '\u2066' + x + '\u2069' : x);   // a number with its unit, kept left to right inside Arabic
   const show = (e, on) => e.classList.toggle('hidden', !on), list = a => a.join(rtl() ? '، ' : ', '), low = s => s.charAt(0).toLocaleLowerCase(state.lang) + s.slice(1);
   // A formula in words. In Arabic the whole line runs from right to left, sign by sign.
-  const flow = s => (!rtl() ? s : s.replace(/[\u2066\u2069]/g, '').split(/( [=×÷−] |(?:^|(?<= ))\(|\)(?= |$))/).map((x, i) => (i % 2 ? '\u200f' + x + '\u200f' : I18N.isolate(x, state.lang))).join(''));
+  const flow = s => (!rtl() ? s : s.replace(/[\u2066\u2069]/g, '').replace(/(^| )\(/g, '$1\u0002(').split(/( [=×÷−] |\u0002\(|\)(?= |$))/).map((x, i) => (i % 2 ? '\u200f' + x.replace('\u0002', '') + '\u200f' : I18N.isolate(x, state.lang))).join(''));
   const UNIT = { pink: 'mm', time: 'min', mass: 'g', level: 'mm' }, unit = (v, u) => ltr(v + (u ? '\u00a0' + u : ''));
   const said = v => t('say.' + v), amount = (v, i) => (i === 'look' ? said(v) : unit(i === 'mass' ? v.toFixed(2) : i === 'time' ? v.toFixed(1) : String(Math.round(v * 2) / 2), UNIT[i]));
   const typed = (v, i) => (i === 'look' ? said(v) : unit(i === 'mass' && Math.abs(v * 100 - Math.round(v * 100)) < 1e-6 ? v.toFixed(2) : String(v), UNIT[i]));
@@ -278,4 +278,4 @@
     name: 'osmosis', t, safe: true, puzzles: PUZZLES, hide: '#kindBox, #real, #hint', explore: () => { if (exam()) setMode('explore'); }, open: s => { state.free = s; everything(); }, pack: () => still(state.free)
   });
   window.osmosis = { state, K, E, go };   // for the browser checks
-}
+})();

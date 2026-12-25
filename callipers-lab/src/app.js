@@ -1,7 +1,7 @@
 /* Callipers and screw gauge: five instruments to work with, and Practical Mode. It is built like waves-lab/src/app.js, but it has no graph.
    The sizes come from CallipersKernel, benches and marking from CallipersPracticals, pictures from CallipersDraw.
    All text comes from the JSON block with id "i18n". */
-{
+(function () {
   const K = window.CallipersKernel, E = window.CallipersPracticals, D = window.CallipersDraw;
   const STR = window.OfflinePack.unpack(JSON.parse(document.getElementById('i18n').textContent));
   const I18N = window.OfflineI18n, P = E.PRACTICALS;
@@ -84,7 +84,7 @@
       vernier: () => [...two(), minus(s.open.toFixed(2)) + u], screw: () => [...two(), minus(s.open.toFixed(2)) + u], sphere: () => [...two(), minus(s.open.toFixed(2)) + u, E.touch(s) && curved(s) ? K.radius(Math.abs(s.size), E.LEGS).toFixed(1) + ' cm' : '–'],
       squares: () => [r[0], r[1], K.tidy((r[0] + r[1]) * s.cell ** 2) + ' cm²', K.area(s.shape).toFixed(1) + ' cm²'], film: () => (s.phase === 'done' ? [K.drop(s.d).toFixed(3) + ' mm³', Math.round(K.patch(s.P) / 100) * 100 + ' mm²', K.film(s.d, s.P).toFixed(1) + ' nm'] : [K.drop(s.d).toFixed(3) + ' mm³', '–', '–'])
     }[s.kind]();
-    dom.readouts.querySelectorAll('output').forEach((o, n) => { const q = tie(list[n] ?? ''); if (o.textContent !== q) o.textContent = q; });
+    dom.readouts.querySelectorAll('output').forEach((o, n) => { const q = tie(list[n] == null ? '' : list[n]); if (o.textContent !== q) o.textContent = q; });
   }
 
   // ---------- controls under the bench ----------
@@ -393,4 +393,4 @@
   new ResizeObserver(resize).observe(dom.bench);
   if (document.fonts && document.fonts.load) document.fonts.load('600 14px "OL Barlow"').then(resize, () => {});
   window.callipers = { state, K, E };   // for the browser checks
-}
+})();

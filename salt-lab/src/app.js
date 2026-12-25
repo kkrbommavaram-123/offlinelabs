@@ -1,7 +1,7 @@
 /* Unknown salt lab: the bench, the tests, the pH graph and Practical Mode.
    Chemistry comes from SaltKernel, the practicals and the marking from SaltPracticals, pictures from SaltDraw.
    All text comes from the JSON block with id "i18n". */
-{
+(function () {
   const K = window.SaltKernel, E = window.SaltPracticals, D = window.SaltDraw;
   const STR = window.OfflinePack.unpack(JSON.parse(document.getElementById('i18n').textContent));
   const I18N = window.OfflineI18n, P = E.PRACTICALS, T = K.TESTS;
@@ -388,4 +388,4 @@
   new ResizeObserver(() => drawPlot()).observe(dom.panelPlot);
   requestAnimationFrame(tick);
   if (document.fonts && document.fonts.load) document.fonts.load('600 14px "OL Barlow"').then(resize, () => {});
-}
+})();

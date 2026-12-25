@@ -1,7 +1,7 @@
 /* Circuit bench: controls, wiring by touch, graph and Practical Mode.
    Physics comes from CircuitKernel, marking from CircuitPracticals, pictures from CircuitDraw.
    All text comes from the JSON block with id "i18n". */
-{
+(function () {
   const K = window.CircuitKernel, E = window.CircuitPracticals, D = window.CircuitDraw;
   const STR = window.OfflinePack.unpack(JSON.parse(document.getElementById('i18n').textContent));
   const I18N = window.OfflineI18n;
@@ -1074,4 +1074,4 @@
   new ResizeObserver(resize).observe(dom.bench);
   new ResizeObserver(() => { drawPlot(); drawGauge(); }).observe(dom.panelPlot);
   if (document.fonts && document.fonts.load) document.fonts.load('600 14px "OL Barlow"').then(resize, () => {});
-}
+})();

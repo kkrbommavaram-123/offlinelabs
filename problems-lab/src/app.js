@@ -1,7 +1,7 @@
 /* Titration problems: the bench, controls, graph and Practical Mode.
    Chemistry comes from ProblemsKernel, set-ups and marking from ProblemsPracticals, pictures from ProblemsDraw.
    All text comes from the JSON block with id "i18n". */
-{
+(function () {
   const K = window.ProblemsKernel, E = window.ProblemsPracticals, D = window.ProblemsDraw;
   const STR = window.OfflinePack.unpack(JSON.parse(document.getElementById('i18n').textContent));
   const I18N = window.OfflineI18n, P = E.PRACTICALS;
@@ -566,4 +566,4 @@
   new ResizeObserver(() => drawPlot()).observe(dom.panelPlot);
   requestAnimationFrame(now => { last = now; tick(now); });
   if (document.fonts && document.fonts.load) document.fonts.load('600 14px "OL Barlow"').then(resize, () => {});
-}
+})();

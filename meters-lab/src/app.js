@@ -1,7 +1,7 @@
 /* Meters and wires: eleven benches, their meters, the graph and Practical Mode.
    Physics comes from MeterKernel, set-ups and marking from MeterPracticals, pictures from MeterDraw.
    All text comes from the JSON block with id "i18n". */
-{
+(function () {
   const K = window.MeterKernel, E = window.MeterPracticals, D = window.MeterDraw;
   const STR = window.OfflinePack.unpack(JSON.parse(document.getElementById('i18n').textContent));
   const I18N = window.OfflineI18n, P = E.PRACTICALS;
@@ -386,10 +386,10 @@
   // ---------- marking ----------
   function vars() {
     const { id, h, line } = state.exam;
-    return {
+    return ({
       length: () => ({ i: ltr(h.amps.toFixed(2) + ' A') }), convert: () => ({ g: ltr(h.G + ' Ω'), k: ltr(h.k + ' µA'), i: ltr((K.full(h) * 1000).toFixed(2) + ' mA'), top: ltr(h.top + ' V'), amps: ltr(h.amps + ' mA') }),
       thermo: () => ({ v: ltr(E.cupShows(h) + ' kΩ'), z: ltr(h.lead + ' Ω') }), light: () => ({ v: ltr(h.ask + ' cm') }), bridge: () => ({ m: line ? ltr(lineOf(line).m.toFixed(2)) : '' })
-    }[id]?.() || {};
+    }[id] || (() => ({})))();
   }
   function submit() {
     const e = state.exam, list = prac().answers(e.h);
@@ -523,4 +523,4 @@
   new ResizeObserver(() => drawPlot()).observe(dom.panelPlot);
   if (document.fonts && document.fonts.load) document.fonts.load('600 14px "OL Barlow"').then(resize, () => {});
   window.meters = { state, K, E };   // for the browser checks
-}
+})();

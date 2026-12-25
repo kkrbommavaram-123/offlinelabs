@@ -15,3 +15,21 @@
     <p lang="sw">Programu hii haiwezi kuendesha maabara. Rudi nyuma, fungua faili tena na uchague <b>Chrome</b> au kivinjari kingine cha wavuti.</p>
   </div>
 </noscript>
+<!-- For old phones: what a browser from before 2022 does not know yet. This runs before the scripts of the lab. -->
+<script>
+(function () {
+  function add(to, name, f) { if (!to[name]) Object.defineProperty(to, name, { value: f, configurable: true, writable: true }); }
+  add(Object, 'fromEntries', function (list) { var o = {}; Array.from(list).forEach(function (e) { o[e[0]] = e[1]; }); return o; });
+  add(Array.prototype, 'flat', function () { return [].concat.apply([], this); });
+  add(Array.prototype, 'flatMap', function (f) { return [].concat.apply([], this.map(f)); });
+  add(Element.prototype, 'replaceChildren', function () { while (this.firstChild) this.removeChild(this.firstChild); this.append.apply(this, arguments); });
+  add(CanvasRenderingContext2D.prototype, 'roundRect', function (x, y, w, h, r) {
+    var q = [].concat(r || 0), a = q[0], b = q.length > 1 ? q[1] : a, c = q.length > 2 ? q[2] : a, d = q.length > 3 ? q[3] : b, k;
+    if (w < 0) { x += w; w = -w; k = a; a = b; b = k; k = d; d = c; c = k; }
+    if (h < 0) { y += h; h = -h; k = a; a = d; d = k; k = b; b = c; c = k; }
+    k = Math.min(1, w / (a + b || 1), w / (c + d || 1), h / (a + d || 1), h / (b + c || 1)); a *= k; b *= k; c *= k; d *= k;
+    this.moveTo(x + a, y); this.lineTo(x + w - b, y); this.arcTo(x + w, y, x + w, y + b, b); this.lineTo(x + w, y + h - c); this.arcTo(x + w, y + h, x + w - c, y + h, c);
+    this.lineTo(x + d, y + h); this.arcTo(x, y + h, x, y + h - d, d); this.lineTo(x, y + a); this.arcTo(x, y, x + a, y, a); this.closePath(); this.moveTo(x, y);
+  });
+})();
+</script>

@@ -1,12 +1,12 @@
 // Builds dist/fluids-lab.html: one self-contained file. Code stays readable; only indentation and comment lines are removed.
-// The text of every other language is packed (shared/pack.js), which keeps the file small.
+// The text of every language, English too, and the code of this lab are packed (shared/pack.js), because it would pass the 300 KB limit.
 // Run: node build.js
 const fs = require('fs');
 const path = require('path');
-const { pack } = require('../shared/pack.js');
+const { pack, squeeze } = require('../shared/pack.js');
 const { flat, withShared, unknownsOf } = require('../shared/build.js');
 const r = f => fs.readFileSync(path.join(__dirname, f), 'utf8');
-const strings = JSON.stringify(pack(withShared(JSON.parse(r('src/strings.json')))), null, 1).replace(/<\//g, '<\\/');
+const strings = JSON.stringify(pack(withShared(JSON.parse(r('src/strings.json'))), true), null, 1).replace(/<\//g, '<\\/');
 const font = fs.readFileSync(path.join(__dirname, '../shared/fonts/barlow-semi-condensed-600.woff2')).toString('base64');
 const html = flat(r('src/shell.html')
   .replace('<body>', () => '<body>\n' + r('../shared/noscript.html'))
@@ -19,10 +19,7 @@ const html = flat(r('src/shell.html')
   .replace('/*@SHEET@*/', () => r('../shared/sheet.js'))
   .replace('/*@DISCOVER@*/', () => r('../shared/discover.js'))
   .replace('/*@TEST@*/', () => r('../shared/testcode.js') + r('../shared/testmode.js'))
-  .replace('/*@KERNEL@*/', () => r('src/kernel.js'))
-  .replace('/*@PRACTICALS@*/', () => r('src/practicals.js'))
-  .replace('/*@DRAW@*/', () => r('src/draw.js'))
-  .replace('/*@APP@*/', () => r('src/app.js').replace('/*@UNKNOWNS@*/', () => unknownsOf('fluids'))));
+  .replace('@CODE@', () => JSON.stringify(squeeze(flat(['kernel.js', 'practicals.js', 'draw.js', 'app.js'].map(f => r('src/' + f)).join('\n').replace('/*@UNKNOWNS@*/', () => unknownsOf('fluids'))))).replace(/</g, '\\u003c')));
 fs.mkdirSync(path.join(__dirname, 'dist'), { recursive: true });
 fs.writeFileSync(path.join(__dirname, 'dist/fluids-lab.html'), html);
 if (Buffer.byteLength(html) > 300 * 1000) throw new Error('fluids-lab.html is over 300 KB');

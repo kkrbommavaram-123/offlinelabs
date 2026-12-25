@@ -45,7 +45,7 @@
     @media (max-width: 480px) {
       .entry-row { grid-template-columns: minmax(0, 1fr); }
       .feedback-grid strong { font-size: 17px; }
-      .ledger-table { font-size: 14px; } .ledger-table th { font-size: 12px; } .ledger-table :is(th, td) { padding-inline: 2px; } .ledger-table :is(th, td):not(:first-child) { padding-inline: 3px; }
+      .ledger-table { font-size: 14px; } .ledger-table th { font-size: 12px; } .ledger-table th, .ledger-table td { padding-inline: 2px; } .ledger-table th:not(:first-child), .ledger-table td:not(:first-child) { padding-inline: 3px; }
       .readouts { padding-inline: 10px; gap: 6px; } .readouts output { font-size: 17px; }
     }
   </style>

@@ -1,7 +1,7 @@
 /* Electrolysis and separation: the clock, the five benches, the graph and Practical Mode.
    Chemistry comes from ElectroKernel, set-ups and marking from ElectroPracticals, pictures from ElectroDraw.
    All text comes from the JSON block with id "i18n". */
-{
+(function () {
   const K = window.ElectroKernel, E = window.ElectroPracticals, D = window.ElectroDraw;
   const STR = window.OfflinePack.unpack(JSON.parse(document.getElementById('i18n').textContent));
   const I18N = window.OfflineI18n, P = E.PRACTICALS;
@@ -486,4 +486,4 @@
   new ResizeObserver(() => drawPlot()).observe(dom.panelPlot);
   if (document.fonts && document.fonts.load) document.fonts.load('600 14px "OL Barlow"').then(resize, () => {});
   window.electro = { state, K, E };   // for the browser checks
-}
+})();

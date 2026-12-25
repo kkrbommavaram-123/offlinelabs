@@ -1,7 +1,7 @@
 /* Prepared slides: the choices under the eyepiece, the notebook, Practical Mode and the puzzles.
    What can be seen comes from SlidesKernel, hidden slides and marking from SlidesPracticals, the pictures from ScopeSlides and ScopeDraw (microscope-lab) with the painters of paint.js.
    All text comes from the JSON block with id "i18n". */
-{
+(function () {
   const K = window.SlidesKernel, E = window.SlidesPracticals, S = window.ScopeSlides, O = window.ScopeKernel, D = window.ScopeDraw, P = E.PRACTICALS, I18N = window.OfflineI18n;
   const STR = window.OfflinePack.unpack(JSON.parse(document.getElementById('i18n').textContent));
   O.OBJECTIVES.push({ m: 100, na: 0.95, wd: 130, par: 0 }); O.brightness = () => 1;   // the oil lens; the lamp is always set well here
@@ -249,4 +249,4 @@
     name: 'slides', t, puzzles: PUZZLES, hide: '#kindBox', explore: () => { if (exam()) setMode('explore'); }, open: s => { state.free = s; everything(); }, pack: () => state.free
   });
   window.slides = { state, K, E, aim, find, look, wake, place: where };   // for the browser checks
-}
+})();

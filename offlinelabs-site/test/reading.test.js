@@ -62,6 +62,22 @@ test('the tables follow the rules that the pages teach', () => {
 });
 
 const lab = name => require(`../../${name}-lab/src/kernel.js`);
+test('the numbers on the pages about animals, bones and teeth', () => {
+  const A = lab('animals'), cells = id => pages.find(p => p.id === id).table.slice(1), en = (id, key) => read(id + '.json').en[key];
+  for (const [femur, height] of table('skeleton')) near(femur * A.TIMES, height, 0.6);
+  const [femur] = said('skeleton', 'q1'), [height, , times, exact] = said('skeleton', 'a1'); near(femur * times, exact, 1e-9); near(exact, height, 0.5); assert.strictEqual(times, A.TIMES);
+  assert.ok(1 / A.TIMES > 0.25 && 1 / A.TIMES < 0.28, 'a little more than a quarter'); const [bones, axial, rest] = said('skeleton', 'd1'); assert.strictEqual(axial + rest, bones);
+  // Teeth and fingers are those of the skulls and limbs in the lab
+  cells('teeth').forEach(([, up, low, all], i) => { const of = ['human', 'dog', 'cat', 'sheep', 'rabbit'][i]; assert.deepStrictEqual([up, low], A.TEETH[of]); assert.strictEqual(Number(all), A.total(of)); });
+  assert.deepStrictEqual(said('teeth', 'p1').map(String), A.TEETH.human); assert.strictEqual(4 * A.add(said('teeth', 'q2')[0]), said('teeth', 'a2')[0]);
+  cells('sameplan').forEach(([name, , n], i) => { const of = ['human', 'bat', 'dolphin', 'cat', 'bird', 'horse'][i]; assert.strictEqual(en('sameplan', name.slice(1)).toLowerCase(), of); assert.strictEqual(Number(n), of === 'human' ? 5 : A.FINGERS[of]); });
+  // The heart: its left wall is about three times as thick, and the drawing uses the same millimetres
+  const [right] = said('heartinside', 'k1t'), [left] = said('heartinside', 'k2t'), [thick, thin] = said('heartinside', 'q1'); assert.strictEqual(left / right, 3); near(thick / thin, said('heartinside', 'a1')[0], 1e-9);
+  // The kinds of joints stand in the order of the lab, and each moves as the lab shows it
+  assert.deepStrictEqual(['c1', 'c2', 'c3', 'c4', 'c5', 'c6'].map(k => en('joints', k)), ['Ball and socket', 'Hinge', 'Pivot', 'Saddle', 'Gliding', 'Fixed']); assert.deepStrictEqual(A.JOINTS, ['ball', 'hinge', 'pivot', 'saddle', 'glide', 'fixed']);
+  assert.deepStrictEqual([said('outsideshell', 'k2t'), said('outsideshell', 'fact'), said('outsideshell', 'a3')], [[6, 8, 10], [6, 8], [6]]);
+});
+
 test('the tables of the second ten pages agree with the labs', () => {
   for (const [n, litres, c] of table('moles')) near(n / litres, c, 1e-9);
   const E = lab('electro').E0, pairs = [['zinc', 'iron'], ['iron', 'copper'], ['zinc', 'copper'], ['zinc', 'silver']];
@@ -245,4 +261,15 @@ test('the numbers on the pages about the body', () => {
   near(beats[0] * 60 * 24, beats[1], 1000); near(beats[0] * 60 * 24 * 365.25 * years, beats[2], 5e7); near(60 / beats[0], said('muscles', 'd2')[0], 0.05);
   const [kJ, atp] = said('bodyheat', 'd1'); near(2803 / 180.2, kJ, 0.5); near(100 * 30 * 38 / 2803, atp, 2);   // 30 ATP from one glucose, about 38 kJ/mol each in a cell
   assert.deepStrictEqual([said('bodyheat', 'p2'), said('germs', 'd1')], [[100, 37], [48]]);
+});
+test('the numbers on the page about salt in dough', () => {
+  const [none, , much] = table('saltdough').map(r => r[1]), [g, percent] = said('saltdough', 'p2'), { SALTED } = lab('plan');
+  assert.deepStrictEqual(table('saltdough').map(r => r[0]), [0, 1.5, 3]); assert.strictEqual(g, 3); assert.strictEqual(none - much, percent);
+  [1518, 1487, 1272].forEach((mL, i) => near(100 * mL / 1518, table('saltdough')[i][1], 0.5));        // the study in plan-lab/NOTES.md
+  // The doughs in the drawing (the middle of the top above the dashed line) have risen as in the lab with 0, 2 and 6 g
+  const svg = fs.readFileSync(path.join(dir, 'saltdough.svg'), 'utf8'), start0 = Number(/M76 (\d+)H224/.exec(svg)[1]);
+  const risen = [...svg.matchAll(/ 334L\d+ (\d+)Q\d+ (\d+) \d+ \d+L/g)].map(m => start0 - (Number(m[1]) + Number(m[2])) / 2);
+  [0, 2, 6].forEach((x, i) => near(risen[i] / risen[0], SALTED(x), 0.01));
+  assert.deepStrictEqual([said('saltdough', 'k2t')[0], said('saltdough', 'k3t')[0]], [2, 6]); assert.ok(SALTED(2) > 0.85 && SALTED(2) < 1 && SALTED(6) < 0.5);
+  const [start, end] = said('saltdough', 'q1'), [p, gained, , , share] = said('saltdough', 'a1'); assert.strictEqual(end - start, gained); near(gained / start, share, 1e-9); near(100 * share, p, 1e-9);
 });

@@ -65,17 +65,17 @@
     turned(c, x + 4, y + 6, turn, () => area(c, k.shape.map(p), 'rgba(10,60,50,.18)'));
     turned(c, x, y, turn, () => {
       area(c, k.shape.map(p), lin(c, 0, -20, 0, 180, CARD)); const w = k.shape[1][0], [ex, ey] = p([0, 0]);
-      box(c, ex, ey - 9, w * px, 9, 0, 'rgba(255,253,245,.85)'); for (let i = 0; i <= w; i++) line(c, [[ex + i * px, ey], [ex + i * px, ey - (i % 5 ? 4 : 8)]], '#5e3416', 1); k.holes.forEach((q, i) => { const [hx, hy] = p(q); disc(c, hx, hy, 3.6, i === s.hole - 1 ? '#0d5c6b' : '#e2f3ea'); text(c, String(i + 1), hx + (hx > ex + w * px * 0.6 ? -10 : 10), hy + 9, 12, '#5e3416'); });
+      box(c, ex, ey - 9, w * px, 9, 0, 'rgba(255,253,245,.85)'); for (let i = 0; i <= w; i++) line(c, [[ex + i * px, ey], [ex + i * px, ey - (i % 5 ? 4 : 8)]], '#5e3416', 1); k.holes.forEach((q, i) => { const [hx, hy] = p(q), to = Math.atan2(h[1] - m.y - hy / px, m.x - h[0] - hx / px) + 35 * RAD; disc(c, hx, hy, 3.6, i === s.hole - 1 ? '#0d5c6b' : '#e2f3ea'); text(c, String(i + 1), hx + Math.cos(to) * 13, hy + Math.sin(to) * 13, 12, '#5e3416'); });   // each number stands on the card, a little to one side of the plumb line of its hole
     });
     const end = g.desk - 26; line(c, [[x, y], [x, end]], PINK, 1.8); area(c, [[x - 8, end], [x + 8, end], [x, end + 22]], '#41535a'); disc(c, x, y, 5, '#41535a'); disc(c, x - 1.4, y - 1.6, 1.6, '#fff'); return [x, y + low];
   }
   function knotBench(c, g, s) {
-    const D = 250, L = g === TALL ? 70 : 246, R = L + D, y = g === TALL ? 74 : 62, a = K.lean(s), t = v => Math.tan(v * RAD), H = D / (t(a.p) + t(a.q)), x = L + H * t(a.p), Y = y + H, r = 46, up = v => (v - 90) * RAD;
+    const D = 250, L = g === TALL ? 70 : 246, R = L + D, y = g === TALL ? 74 : 62, a = K.lean(s), t = v => Math.tan(v * RAD), H = D / (t(a.p) + t(a.q)), x = L + H * t(a.p), from = y - 12, Y = from + H, r = 46, up = v => (v - 90) * RAD;
     const wheel = (X, side) => { box(c, X - 4, y - 32, 8, 32, 2, '#41535a'); disc(c, X, y, 13, '#33474f'); disc(c, X, y, 9.5, '#cfe0e4'); disc(c, X, y, 3, '#33474f'); };
     box(c, L - 44, y - 38, D + 88, 9, 4, '#7a4320'); wheel(L); wheel(R);
     c.fillStyle = 'rgba(255,253,245,.92)'; c.beginPath(); c.moveTo(x, Y); c.arc(x, Y, r, up(-a.p), up(a.q)); c.fill(); for (let q = 0; q <= a.p + a.q; q += 10) { const w = up(q - a.p); line(c, [[x + Math.cos(w) * r, Y + Math.sin(w) * r], [x + Math.cos(w) * (r - 7), Y + Math.sin(w) * (r - 7)]], INK, 1); } text(c, 'θ', x + Math.cos(up((a.q - a.p) / 2)) * 26, Y + Math.sin(up((a.q - a.p) / 2)) * 26, 16, PINK);
     line(c, [[L - 13, y + 46], [L - 13, y], [L - 6, y - 11], [L + 3, y - 12.6]], '#5e3416', 2); line(c, [[R + 13, y + 46], [R + 13, y], [R + 6, y - 11], [R - 3, y - 12.6]], '#5e3416', 2);
-    line(c, [[L, y - 12], [x, Y]], '#5e3416', 2.2); line(c, [[R, y - 12], [x, Y]], '#5e3416', 2.2); line(c, [[x, Y], [x, Y + 22]], '#5e3416', 2.2); disc(c, x, Y, 4.6, PINK);
+    line(c, [[L, from], [x, Y]], '#5e3416', 2.2); line(c, [[R, from], [x, Y]], '#5e3416', 2.2); line(c, [[x, Y], [x, Y + 22]], '#5e3416', 2.2); disc(c, x, Y, 4.6, PINK);
     weight(c, L - 13, y + 44, 38, s.P + ' N'); weight(c, R + 13, y + 44, 38, s.Q + ' N'); weight(c, x, Y + 20, 40, s.pair == null ? s.S + ' N' : '?', s.pair == null ? null : UNKNOWN); text(c, 'P', L - 13, y + 100, 15, INK); text(c, 'Q', R + 13, y + 100, 15, INK);
     const w = up(a.q); return [x + Math.cos(w) * r, Y + Math.sin(w) * r];
   }
@@ -98,7 +98,8 @@
       disc(c, at, -10 - R, R, lin(c, at - R, 0, at + R, 0, STEEL)); disc(c, at, -10 - R, 5, '#33474f'); line(c, [[at, -10 - R], [len - 12 - b - 18, -10 - R]], '#5e3416', 2);
       c.save(); c.translate(len - 12 - b - 18, -10 - R); to = balance(c, K.along(s), 0, b); c.restore(); to = [len - 12 - b - 18 + to(K.along(s)), -10 - R - 9];
     });
-    text(c, a + '°', x + 84 * Math.cos(a / 2 * RAD) + 6, y - (a ? 84 * Math.sin(a / 2 * RAD) : 12) - 2, 17, PINK); return [x + to[0] * cos + to[1] * sin, y - to[0] * sin + to[1] * cos];
+    const half = a / 2 * RAD, far = a ? Math.max(84, 11 / Math.sin(half)) : 0;   // on a gentle slope the number stands further out, where it has room below the board
+    const X1 = x + (a ? far * Math.cos(half) + 10 : 60), Y1 = y - (a ? far * Math.sin(half) : 22); box(c, X1 - 18, Y1 - 9, 36, 17, 5, 'rgba(255,253,245,.92)'); text(c, a + '°', X1 + 1, Y1, 16, PINK); return [x + to[0] * cos + to[1] * sin, y - to[0] * sin + to[1] * cos];
   }
   const BALL = { wood: '#c98a4b', glass: '#7fc4d6', steel: '#7f8f95' };
   function beamBench(c, g, s, look) {

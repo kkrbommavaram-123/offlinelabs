@@ -3,7 +3,12 @@
   const K = root.ForceKernel || require('./kernel.js');
   const between = (rnd, a, b, d) => Number((a + rnd() * (b - a)).toFixed(d));
   const pick = (make, ok) => { let v = make(); for (let n = 0; n < 50 && !ok(v); n++) v = make(); return v; };
-  const ARMS = [10, 15, 20, 25, 30], HOLES = [1, 2, 3, 4, 5], PAIRS = [[2.5, 2.5], [2, 3], [3, 3], [3, 3.5], [4, 4]], PUT = [0, 1, 2, 3, 4, 5], ANGLES = [10, 15, 20, 25, 30, 35, 40], COUNTS = [0, 1, 2, 3, 4, 5];
+  const ARMS = [10, 15, 20, 25, 30], HOLES = [1, 2, 3, 4, 5], PUT = [0, 1, 2, 3, 4, 5], ANGLES = [10, 15, 20, 25, 30, 35, 40], COUNTS = [0, 1, 2, 3, 4, 5];
+  /* The loads P and Q of the knot. The practical uses the last five: √(P² + Q²) is above every hidden weight there, so an answer without the angle is never right.
+     The first five were used until December 2026. They stay, because saved work names its loads by their place in this list. */
+  const PAIRS = [[2.5, 2.5], [2, 3], [3, 3], [3, 3.5], [4, 4], [3, 3.5], [3.5, 3.5], [3.5, 4], [4, 4], [4.5, 4.5]], LOADS = [5, 6, 7, 8, 9];
+  // The balancing point of a rule: 1.5 to 2.2 cm from the middle, so that a student who measures from 50 cm gets another answer
+  const lopsided = rnd => { const d = between(rnd, -0.7, 0.7, 1); return Number((50 + (d < 0 ? d - 1.5 : d + 1.5)).toFixed(1)); };
   const none = () => K.WEIGHTS.map(() => false);
 
   /* What is on the bench. kind: lever, card, knot, block, slope or beam; the other names are explained in kernel.js.
@@ -23,10 +28,12 @@
     lever: {
       kind: 'lever', field: 'arm', list: ARMS, need: 5, right: 2, cfg: 'rule', graph: 'zero', tol: [5, 10], read: 0.25,
       // not near 100 g: there a slope the wrong way up gives nearly the same answer
-      make: rnd => ({ X: pick(() => between(rnd, 70, 145, 0), X => Math.abs(X - 100) > 5), cog: between(rnd, 48.6, 51.4, 1) }),
+      make: rnd => ({ X: pick(() => between(rnd, 70, 145, 0), X => Math.abs(X - 100) > 5), cog: lopsided(rnd) }),
       setup: h => bench({ X: true, load: h.X, cog: h.cog, arm: ARMS[0], eff: 100, pos: 80 }),
       point: (o, h) => ({ x: o.x, y: o.r[0] - h.cog }), range: () => ({ x0: 0, x: 35, y0: 0, y: 50, xl: 'a (cm)', yl: 'b (cm)' }),
-      answers: h => [{ id: 'X', value: h.X, unit: 'g', digits: 0, from: L => 100 * L.m }], guess: () => 30, unit: 'cm'
+      answers: h => [{ id: 'X', value: h.X, unit: 'g', digits: 0, from: L => 100 * L.m }], guess: () => 30, unit: 'cm',
+      // The answer worked out in the usual ways, with every distance b measured from the mark `at`: from a drawing with the slope m, the best line, the mean of all rows, or one row
+      ways: (rows, h, at, m) => { const b = rows.map(o => ({ x: o.x, y: o.r[0] - at })), one = b.map(q => q.y / q.x); return [m + K.fitZero(rows.map(o => ({ x: o.x, y: h.cog - at }))).m, K.fitZero(b).m, mean(one), ...one].map(v => 100 * v); }
     },
     card: {
       kind: 'card', field: 'hole', list: HOLES, need: 3, right: 1, cfg: 'edge', graph: 'card', tol: [5, 10], read: 0.25,
@@ -37,10 +44,10 @@
       answers: h => { const c = K.centre(h.shape); return [{ id: 'gx', value: c.x, unit: 'cm', digits: 1, from: q => q.x }, { id: 'gy', value: c.y, unit: 'cm', digits: 1, from: q => q.y }]; }, guess: () => 6, unit: 'cm'
     },
     knot: {
-      kind: 'knot', field: 'pair', list: [0, 1, 2, 3, 4], need: 3, right: 0, cfg: 'angle', graph: 'arms', tol: [5, 10], read: 2.6,
+      kind: 'knot', field: 'pair', list: LOADS, need: 3, right: 0, cfg: 'angle', graph: 'arms', tol: [5, 10], read: 2.6,
       make: rnd => ({ S: between(rnd, 3.2, 4.4, 2), show: between(rnd, 42, 128, 0) }),
-      setup: h => bench({ kind: 'knot', S: h.S, pair: 0, P: PAIRS[0][0], Q: PAIRS[0][1] }),
-      range: () => ({ x0: -3, x: 5.2, y0: -0.2, y: 4.4, xl: 'P (N)', yl: '' }),
+      setup: h => bench({ kind: 'knot', S: h.S, pair: LOADS[0], P: PAIRS[LOADS[0]][0], Q: PAIRS[LOADS[0]][1] }),
+      range: () => ({ x0: -3.5, x: 5.2, y0: -0.2, y: 4.4, xl: 'P (N)', yl: '' }),
       answers: h => [{ id: 'S', value: h.S, unit: 'N', digits: 2, from: q => q.R }], guess: () => 5, unit: 'N'
     },
     block: {
@@ -119,10 +126,13 @@
   function mark(id, h, rows, rings, result) {
     const p = PRACTICALS[id], from = [drawn(id, rings), best(id, rows, h)], errors = p.answers(h).map(a => (result[a.id] / a.value - 1) * 100), worst = Math.max(...errors.map(Math.abs));
     const wrote = rows.map((o, i) => i).filter(i => Math.abs(rows[i].r[0] - rows[i].truth) > p.read);
-    const follows = (a, L) => { const v = a.from(L, h); return v > 0 && Math.abs(result[a.id] - v) <= 0.03 * v + 0.5 * 10 ** -a.digits; };
-    const math = p.answers(h).filter(a => !from.some(L => follows(a, L))).map(a => a.id);
+    const round = (got, v, a) => got === Number(got.toPrecision(2)) && Math.abs(got - v) <= 0.5 * 10 ** (Math.floor(Math.log10(got)) - 1) + 10 ** -a.digits;   // v rounded to two figures, perhaps after it was rounded to the usual ones
+    const close = (got, v, a, part) => v > 0 && (Math.abs(got - v) <= part * v + 0.5 * 10 ** -a.digits || round(got, v, a));
+    // Metre rule: does the answer fit distances measured from the middle of the rule, 50 cm, and not from its balancing point?
+    const way = at => p.ways(rows, h, at, from[0].m).some(v => close(result.X, v, p.answers(h)[0], 0.01)), middle = !!p.ways && !way(h.cog) && way(50);
+    const math = p.answers(h).filter(a => middle || !from.some(L => close(result[a.id], a.from(L, h), a, 0.03))).map(a => a.id);
     const off = away(id, h, rows, rings);
-    return { errors, wrote, math, off, level: worst > p.tol[1] ? 'poor' : worst > p.tol[0] || wrote.length || math.length || off ? 'fair' : 'good' };
+    return { errors, wrote, math, middle, off, level: worst > p.tol[1] ? 'poor' : worst > p.tol[0] || wrote.length || math.length || off ? 'fair' : 'good' };
   }
 
   // Can the graph be drawn? Null when it can, otherwise the key of what is missing.

@@ -101,8 +101,9 @@
   const choice = (big, small, on, f) => { const x = el('button', { className: 'bob-btn' + (on ? ' active' : ''), onclick: f }, el('b', { className: 'num', textContent: big }), small); x.setAttribute('aria-pressed', on); return x; };
   const row = (key, list) => dom.live.append(el('div', {}, el('span', { className: 'flow-label', textContent: t(key) }), el('div', { className: 'bobs' }, ...list)));
   // The mass on the right is pushed along the rule: with the slider for long ways, with the buttons for 1 mm
+  const END = 99;   // the last mark where it can hang
   function slider() {
-    const s = state.set, low = Math.ceil(s.cog + 1), bar = el('input', { type: 'range', id: 'inPos', min: low, max: 99, step: 0.1, value: s.pos }), move = v => { s.pos = tenth(clamp(v, low, 99)); bar.value = s.pos; renderTell(); wake(); };
+    const s = state.set, low = Math.ceil(s.cog + 1), bar = el('input', { type: 'range', id: 'inPos', min: low, max: END, step: 0.1, value: s.pos }), move = v => { s.pos = tenth(clamp(v, low, END)); bar.value = s.pos; renderTell(); wake(); };
     bar.setAttribute('aria-label', t('do.slide')); bar.oninput = () => move(Number(bar.value));
     const push = (id, sign, d) => { const b = el('button', { className: 'btn', id, textContent: sign, onclick: () => move(s.pos + d) }); b.setAttribute('aria-label', sign + '1 mm'); return b; };
     dom.live.append(el('div', {}, el('span', { className: 'flow-label', textContent: t('do.slide') }), el('div', { className: 'slide' }, push('posLess', '−', -0.1), bar, push('posMore', '+', 0.1))));
@@ -121,8 +122,8 @@
   // In words, for everybody who cannot see small tilts: is the bench at rest where it should be?
   function renderTell() {
     const s = state.set, on = open() && ['lever', 'beam'].includes(s.kind); show(dom.tell, on); if (!on) return;
-    const even = s.kind === 'lever' ? K.isLevel(s) : K.isEven(s), heavy = (s.kind === 'lever' ? K.tilt(s) : K.over(s)) > 0;
-    dom.tell.textContent = t(even ? (s.kind === 'lever' ? 'isLevel' : 'isEven') : heavy ? 'isRight' : 'isLeft'); dom.tell.classList.toggle('ok', even);
+    const even = s.kind === 'lever' ? K.isLevel(s) : K.isEven(s), short = s.kind === 'lever' && K.needs(s) > END + 0.1, heavy = (s.kind === 'lever' ? K.tilt(s) : K.over(s)) > 0;
+    dom.tell.textContent = t(even ? (s.kind === 'lever' ? 'isLevel' : 'isEven') : short ? 'isShort' : heavy ? 'isRight' : 'isLeft'); dom.tell.classList.toggle('ok', even);
   }
   function renderMotion() {
     renderTell(); const s = state.set, on = open() && s.kind === 'block'; show(dom.motion, on); if (!on) return;
@@ -395,7 +396,7 @@
     rows.forEach(({ a }) => {
       const own = a.from(line, e.h), top = a.from(best, e.h), q = t('ans.' + a.id, vars());
       if (own > 0 && top > 0) N.push(t(p.point ? 'fbLine' : 'fbDrawing', { q, a: ltr(withUnit(own, a)), b: ltr(withUnit(top, a)) }));
-      if (own > 0 && mark.math.includes(a.id)) N.push(t('fbMath', { q, m: ltr(withUnit(own, a)) }));
+      if (own > 0 && mark.math.includes(a.id)) N.push(mark.middle ? t('fbMiddle', vars()) : t('fbMath', { q, m: ltr(withUnit(own, a)) }));
     });
     if (mark.off) { const far = E.astray(e.id, e.h, e.rows, e.line).map(i => ltr(E.PAIRS[e.rows[i].x].join(' + ') + ' N')); N.push((far.length ? far.join(state.lang === 'ar' ? '، ' : ', ') + ': ' : '') + t(p.point ? 'fbLineOff' : far.length > 1 ? 'fbRingsOff' : 'fbRingOff')); }
     N.push(t('fact.' + e.id, vars())); N.push(t(e.pred.pick === p.right ? 'fbPredYes' : 'fbPredNo', { a: '“' + t('q.' + e.id + '.' + p.right) + '”' }));

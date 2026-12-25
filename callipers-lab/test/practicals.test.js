@@ -71,6 +71,17 @@ test('lens: the mean of the three sides is written to 0.1 cm like the ruler, and
     assert.deepStrictEqual(E.mark('lens', h, rows, { ...a, R: a.l ** 2 / (a.h / 10) + a.h / 20 }).math.map(x => x.slice(0, 2)), [['R', 'trap.six']]);
   }
 });
+test('a calculated answer rounded to two figures is right, an answer 12% off is not', () => {
+  let seen = 0; for (const id of IDS) for (const h of cases(id, 100)) {
+    const rows = work(id, h), a = answers(id, h, rows), m = E.means(id, h, rows);
+    for (const q of P[id].answers(h).filter(x => !x.near)) {
+      const v = q.from(m, a), got = Number(v.toPrecision(2)), math = x => E.mark(id, h, rows, { ...a, [q.id]: x }).math.map(w => w[0]); assert.ok(!math(got).includes(q.id), `${id} ${q.id}: ${got} for ${v}`);
+      const rough = [got, v].map(x => Math.abs(x / q.value - 1) * 100 <= q.tol[0]); if (rough[1]) assert.strictEqual(E.mark(id, h, rows, { ...a, [q.id]: got }).coarse.includes(q.id), !rough[0], `${id} ${q.id}: ${got} for ${v}`);   // the rounding alone is named when it costs the "good"
+      for (const x of [1.12 * v, 0.88 * v].map(y => Number(y.toPrecision(2)))) if (Math.abs(x - v) > 10 ** -q.digits) { seen++; assert.ok(math(x).includes(q.id), `${id} ${q.id}: ${x} for ${v}`); }
+    }
+  }
+  assert.ok(seen > 100, String(seen));
+});
 test('a rounded answer is still right: the cylinder to 1 cm³, R to 1 cm, the film to 0.1 nm, the sheet to 0.1 cm³', () => {
   for (const [id, q, d] of [['rod', 'V', 0], ['lens', 'R', 0], ['oil', 'nm', 1], ['lamina', 'Vs', 1]]) for (const h of cases(id, 100)) { const rows = work(id, h), a = answers(id, h, rows), m = E.mark(id, h, rows, { ...a, [q]: Number(a[q].toFixed(d)) }); assert.deepStrictEqual([m.level, m.math], ['good', []], id); }
 });

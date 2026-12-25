@@ -116,10 +116,13 @@
   // Does this part of the callipers fit? g: the quantity of the beaker
   const unfit = (id, a) => { const G = PRACTICALS[id].groups[a.g]; return !G.tools || (G.tool === 'rod') === (a.tool === 'rod') ? null : G.tool === 'rod' ? 'toastRod' : 'toastNoRod'; };
 
+  // Is x the value v, rounded to two figures?
+  const short = (x, v) => { const u = 10 ** (Math.floor(Math.log10(v)) - 1); return Math.abs(x / u - Math.round(x / u)) < 1e-6 && Math.abs(x - v) <= 0.55 * u; };
   /* The mark. wrote: rows with a reading that is not what the lab showed; half: rows where a line of 0.5 mm was missed; outer: rows with the wrong jaws
      math: the answers that do not follow from the student's readings (or typed answers), with the key of the mistake if it is a known one: [id, key or null, what the readings give]
-     An answer is as good as its error allows, and the whole is "good" only when all lists are empty. */
-  const close = (x, v, a) => Math.abs(x - v) <= Math.max(a.near ? 0 : 0.015 * v, a.slack || 0.6 * 10 ** -a.digits);
+     coarse: the answers that only the rounding to two figures took out of "good".
+     An answer is as good as its error allows, and the whole is "good" only when the other lists are empty. */
+  const close = (x, v, a) => Math.abs(x - v) <= Math.max(a.near ? 0 : 0.015 * v, a.slack || 0.6 * 10 ** -a.digits) || (!a.near && short(x, v));
   function mark(id, h, rows, result) {
     const p = PRACTICALS[id], list = p.answers(h), m = means(id, h, rows), pickRows = f => rows.map((o, i) => (f(o) ? i : -1)).filter(i => i >= 0), off = o => Math.abs(total(id, o) - total(id, o, o.truth));
     const half = pickRows(o => p.groups[o.g].kind === 'screw' && p.pitch === 0.5 && Math.abs(off(o) - 0.5) < 0.011), wrote = pickRows(o => off(o) > p.groups[o.g].near).filter(i => !half.includes(i)), outer = pickRows(o => { const G = p.groups[o.g]; return G.tools && o.tool !== G.tool; });
@@ -129,8 +132,9 @@
       const x = result[a.id], own = a.from(m), next = a.near ? own : a.from(m, result); if (close(x, own, a) || close(x, next, a)) continue;
       const trap = a.traps(m, result, a.near && p.groups[list.indexOf(a)] && p.groups[list.indexOf(a)].zero ? h.z : 0).find(([, v]) => v > 0 && close(x, v, a)); math.push([a.id, trap ? trap[0] : null, next > 0 ? next : own]);
     }
+    const coarse = list.filter((a, i) => levels[i] && !a.near && [a.from(m), a.from(m, result)].some(v => v > 0 && short(result[a.id], v) && Math.abs(v / a.value - 1) * 100 <= a.tol[0])).map(a => a.id);
     const worst = Math.max(...levels), slips = wrote.length + half.length + outer.length + math.length;
-    return { errors, wrote, half, outer, math, level: worst === 2 ? 'poor' : worst || slips ? 'fair' : 'good' };
+    return { errors, wrote, half, outer, math, coarse, level: worst === 2 ? 'poor' : worst || slips ? 'fair' : 'good' };
   }
 
   // ---------- the set-up ----------

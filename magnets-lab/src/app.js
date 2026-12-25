@@ -403,6 +403,7 @@
       if (a.list) return; const own = a.from(line, e.h), top = a.from(best, e.h), q = titled(a);
       if (own > 0 && top > 0) N.push(t(p.point ? 'fbLine' : 'fbRing', { q, a: ltr(withUnit(own, a)), b: ltr(withUnit(top, a)) }));
       if (own > 0 && mark.math.includes(a.id)) N.push(t('fbMath', { q, m: ltr(withUnit(own, a)) }));
+      if (mark.coarse.includes(a.id)) N.push(t('fbRound', { q }));
     });
     N.push(t('fact.' + e.id, vars())); N.push(t(e.pred.pick === p.right ? 'fbPredYes' : 'fbPredNo', { a: '“' + t('q.' + e.id + '.' + p.right) + '”' }));
     const guess = p.guess(e.h), said = x => ltr(x + (p.unit && ' ') + p.unit);

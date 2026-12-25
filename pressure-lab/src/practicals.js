@@ -89,9 +89,11 @@
     return off(rows) && !(rows.length > LEAST && rows.some(o => !off(rows.filter(q => q !== o))));
   }
 
+  // Is x the value v, rounded to two figures?
+  const short = (x, v) => { const u = 10 ** (Math.floor(Math.log10(v)) - 1); return Math.abs(x / u - Math.round(x / u)) < 1e-6 && Math.abs(x - v) <= 0.55 * u; };
   /* The mark. swap: the rows in which two readings stand in each other's place. wrote: the other readings that are not what the lab showed, as [row, place].
      math: the answers that follow neither from the student's line nor from the best one. off: the line lies away from the points.
-     A right answer is "good" only when all three lists are empty and the line is not off. */
+     coarse: the answers that only the rounding to two figures took out of "good". A right answer is "good" only when the first three lists are empty and the line is not off. */
   function mark(id, h, rows, rings, result) {
     const p = PRACTICALS[id], list = p.answers(h), errors = list.map(a => (result[a.id] / a.value - 1) * 100), worst = Math.max(...errors.map(e => (Number.isFinite(e) ? Math.abs(e) : Infinity)));
     const amiss = (o, i, j = i) => Math.abs(o.r[i] - o.truth[j]) > p.read[j], swap = [], wrote = [];
@@ -99,9 +101,9 @@
       const bad = o.r.map((_, i) => i).filter(i => amiss(o, i)), pair = bad.length === 2 && !amiss(o, bad[0], bad[1]) && !amiss(o, bad[1], bad[0]);
       if (pair) swap.push([n, ...bad]); else bad.forEach(i => wrote.push([n, i]));
     });
-    const from = [drawn(id, rings), best(id, rows, h)], math = list.filter(a => !from.some(L => { const v = a.from(L, h); return v > 0 && Math.abs(result[a.id] - v) <= 0.02 * v + 0.5 * 10 ** -a.digits; })).map(a => a.id);
-    const off = away(id, rows, h, rings);
-    return { errors, swap, wrote, math, off, level: worst > p.tol[1] ? 'poor' : worst > p.tol[0] || swap.length || wrote.length || math.length || off ? 'fair' : 'good' };
+    const from = [drawn(id, rings), best(id, rows, h)], math = list.filter(a => !from.some(L => { const v = a.from(L, h); return v > 0 && (Math.abs(result[a.id] - v) <= 0.02 * v + 0.5 * 10 ** -a.digits || short(result[a.id], v)); })).map(a => a.id);
+    const off = away(id, rows, h, rings), coarse = list.filter(a => Math.abs(result[a.id] / a.value - 1) * 100 > p.tol[0] && from.some(L => { const v = a.from(L, h); return v > 0 && short(result[a.id], v) && Math.abs(v / a.value - 1) * 100 <= p.tol[0]; })).map(a => a.id);
+    return { errors, swap, wrote, math, coarse, off, level: worst > p.tol[1] ? 'poor' : worst > p.tol[0] || swap.length || wrote.length || math.length || off ? 'fair' : 'good' };
   }
 
   // Can the graph be opened? Null when it can, otherwise the key of what is missing

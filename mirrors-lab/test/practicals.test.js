@@ -40,6 +40,17 @@ test('a line near every point is seen too when its answer is not even fair, and 
   }
   assert.ok(seen > 100, String(seen));
 });
+test('an answer rounded to two figures is no mistake in the arithmetic, an answer 12% off is', () => {
+  let seen = 0; for (const id of IDS) for (let n = 1; n <= 100; n++) {
+    const h = made(id, n), rows = work(id, h, seeded(n * 31 + 7)), ring = lineOf(id, rows, h), own = answer(id, h, ring), L = E.drawn(id, ring);
+    for (const q of P[id].answers(h).filter(a => !a.list)) {
+      const v = q.from(L, h), got = Number(v.toPrecision(2)), math = x => E.mark(id, h, rows, ring, { ...own, [q.id]: x }).math; assert.ok(!math(got).includes(q.id), `${id} ${q.id}: ${got} for ${v}`);
+      const rough = [got, v].map(x => Math.abs(x / q.value - 1) * 100 <= P[id].tol[0]); if (rough[1]) assert.strictEqual(E.mark(id, h, rows, ring, { ...own, [q.id]: got }).coarse.includes(q.id), !rough[0], `${id} ${q.id}: ${got} for ${v}`);   // the rounding alone is named when it costs the "good"
+      for (const x of [1.12 * v, 0.88 * v].map(y => Number(y.toPrecision(2)))) if (Math.abs(x - v) > 10 ** -q.digits) { seen++; assert.ok(math(x).includes(q.id), `${id} ${q.id}: ${x} for ${v}`); }
+    }
+  }
+  assert.ok(seen > 100, String(seen));
+});
 test('typical mistakes are never good', () => {
   const wrong = {   // what the student writes down or works out wrongly
     plane: { ring: 1.2 }, half: { slip: (r, v, s) => [r[0] - 6] }, depth: { slip: (r, v, s) => [r[1], r[0]] }, convex: { result: r => ({ fm: 2 * r.fm }) }, concave: { slip: r => [r[0] + 1] }, liquid: { slip: r => [r[1], r[0]] }, pool: { slip: r => [r[1], r[0]] }, pair: { result: r => ({ ...r, pick: r.pick === 10 ? 15 : 10 }) }, slit: { result: r => ({ nm: r.nm / 2 }) }

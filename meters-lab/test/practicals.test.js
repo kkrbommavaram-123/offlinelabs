@@ -42,9 +42,9 @@ function play(id, n, read = r => r, answer = v => v) {
   const rows = p.list.map(x => { const s = Object.assign(p.setup(h), { [p.field]: x }); if (id === 'bridge') s.box = E.BOXES.find(b => K.bridgeAt({ ...s, box: b }) < 65); const truth = p.truth(s); return { x, box: s.box, truth, r: read(truth.slice()) }; });
   const line = E.bestLine(id, E.points(id, rows, h)), v = answer(p.answers(h).map(a => Number(a.from(line, h, rows).toFixed(a.digits))), h, rows, line), result = {};
   p.answers(h).forEach((a, i) => { result[a.id] = v[i]; });
-  return { mark: E.mark(id, h, rows, line, result), named: E.misread(id, rows).length + E.slips(id, h, rows, line, result).length > 0 };
+  return { mark: E.mark(id, h, rows, line, result), named: E.misread(id, rows).length + E.slips(id, h, rows, line, result).length > 0, coarse: E.coarse(id, h, rows, line, result) };
 }
-const always = (what, id, read, answer, mark, named) => { for (let n = 1; n <= 100; n++) assert.deepStrictEqual(play(id, n, read, answer), { mark, named }, `${id}, ${what}, ${n}`); };
+const always = (what, id, read, answer, mark, named) => { for (let n = 1; n <= 100; n++) assert.deepStrictEqual((({ mark, named }) => ({ mark, named }))(play(id, n, read, answer)), { mark, named }, `${id}, ${what}, ${n}`); };
 test('marking: careful work is good and has nothing to correct', () => { for (const id in STEP) always('careful', id, undefined, undefined, 'pass', false); });
 test('marking: right answers from wrong readings or sums are not good work', () => {
   for (let n = 1; n <= 100; n++) { const r = play('cell', n, ([a, v]) => [v, a]); assert.ok(r.mark !== 'pass' && r.named, 'columns swapped ' + n); }
@@ -54,6 +54,21 @@ test('marking: the label of the galvanometer is not a measurement', () => { for 
 test('marking: a rounded answer is not called a mistake in the sums', () => {
   always('one decimal', 'light', undefined, v => [v[0], Number(v[1].toFixed(1))], 'pass', false);
   always('read between the rows by eye', 'thermo', undefined, v => [v[0], v[1], v[2] + 1], 'pass', false);
+});
+test('marking: an answer rounded to two figures is no mistake in the arithmetic, answers 12% off are', () => {
+  for (const id in STEP) for (let n = 1; n <= 100; n++) {
+    const two = v => v.map(x => Number(x.toPrecision(2))), up = v => two(v.map(x => 1.12 * x));
+    let copy = false; const r = play(id, n, undefined, (v, h) => { copy = id === 'convert' && two(v)[0] === h.top; return two(v); });
+    if (!copy) assert.deepStrictEqual([r.named, r.mark === 'warn'], [false, r.coarse.length > 0], id + n);   // the rounding alone is named when it costs the "good"
+    assert.strictEqual(play(id, n, undefined, up).named, true, id + n);
+  }
+});
+test('marking: the copied label of the galvanometer is always named, also when the line gives nearly the same', () => {
+  for (let n = 1; n <= 400; n++) { let near; const r = play('convert', n, undefined, (v, h) => { near = Math.abs(h.top / v[0] - 1) <= 0.03; return [h.top, v[1]]; }); assert.notStrictEqual(r.mark, 'pass'); if (!near) assert.ok(r.named, String(n)); }
+});
+test('marking: a sum with the first answer, after that was rounded, is no mistake in the arithmetic', () => {
+  const two = x => Number(x.toPrecision(2)), named = (id, f) => { for (let n = 1; n <= 200; n++) assert.strictEqual(play(id, n, undefined, f).named, false, id + n); };
+  named('length', (v, h) => [two(v[0]), Number((two(v[0]) / 10 / h.amps).toFixed(2))]); named('thermo', (v, h, rows, L) => [two(v[0]), Number((1000 * L.m / two(v[0])).toFixed(2)), v[2]]);
 });
 test('a right answer is not good while the line has not been moved', () => {
   for (const id in STEP) for (let n = 1; n <= 60; n++) {

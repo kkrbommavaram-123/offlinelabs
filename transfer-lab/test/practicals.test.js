@@ -55,6 +55,14 @@ test('marking: one reading that is a number off is named, and the work is not go
 test('marking: a can that was stopped far too late is named', () => { for (let n = 1; n <= 50; n++) { const m = marked('dew', n, { bench: (o, i) => (i === 1 ? { truth: [o.truth[0] + 2], r: [o.r[0] + 2] } : {}) }); assert.deepStrictEqual([m.late, m.wrote], [[1], []]); assert.notStrictEqual(m.level, 'good'); } });
 test('marking: only mist that comes, without mist that goes, gives a lower dew point, so both are asked for', () => assert.strictEqual(E.missing('dew', [{ x: 'came', r: [12] }, { x: 'came', r: [12] }, { x: 'came', r: [12] }]), 'toastBoth'));
 test('marking: a line drawn 2 pixels off on a small phone is still good work', () => { for (let n = 1; n <= 60; n++) for (const e of [2, -2]) for (const id in P) { const m = marked(id, n, { ring: (a, b) => { const px = (a.y - a.y0) / 230; return P[id].graph === 'curve' ? [{ x: b.x + e * (a.x - a.x0) / 280, y: b.y }] : [{ x: 0, y: 0 }, { x: a.x * 0.7, y: b.m * a.x * 0.7 + e * px }]; } }); assert.strictEqual(m.level, 'good', id + n); } });
+test('marking: an answer rounded to two figures is no mistake in the arithmetic, an answer 12% off is', () => {
+  let seen = 0; for (const id in P) for (let n = 1; n <= 100; n++) for (const q of P[id].answers(P[id].make(seeded(n * 7919))).filter(a => a.from && !a.list)) {
+    let v; const math = f => marked(id, n, { answer: (x, a) => (a.id === q.id ? f(v = x) : x) }).math; assert.deepStrictEqual(math(x => Number(x.toPrecision(2))), [], `${id} ${q.id}: ${v}`);
+    const m = marked(id, n, { answer: (x, a) => (a.id === q.id ? Number((v = x).toPrecision(2)) : x) }), good = [Number(v.toPrecision(2)), v].map(x => Math.abs(x / q.value - 1) * 100 <= P[id].tol[0]); if (good[1]) assert.strictEqual(m.coarse.includes(q.id), !good[0], `${id} ${q.id}: ${v}`);   // the rounding alone is named when it costs the "good"
+    for (const k of [1.12, 0.88]) { const wrong = math(x => Number((k * x).toPrecision(2))); if (0.07 * v > 10 ** -q.digits) { seen++; assert.deepStrictEqual(wrong, [q.id], `${id} ${q.id}: ${v}`); } }
+  }
+  assert.ok(seen > 100, String(seen));
+});
 test('marking: typical mistakes in the arithmetic are never good', () => {
   for (let n = 1; n <= 200; n++) {
     for (const id of ['elec', 'joule', 'ice', 'steam', 'face']) assert.notStrictEqual(marked(id, n, { answer: v => (id === 'face' ? 1e4 : 1) / v }).level, 'good', id + ' upside down ' + n);

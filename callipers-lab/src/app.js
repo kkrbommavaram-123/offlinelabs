@@ -290,6 +290,7 @@
     const val = (o, r) => { const v = E.total(e.id, o, r), d = places(e.id, o.g); return ltr((Number.isInteger(v) && !d ? String(v) : v.toFixed(Math.max(d, 0))) + ' ' + unitOf(e.id, o.g)); };
     e.rows.forEach((o, i) => { const q = { r: i + 1, a: val(o, o.truth), b: val(o) }; if (mark.half.includes(i)) N.push(t('fbHalf', q)); if (mark.wrote.includes(i)) N.push(t('fbWrote', q)); if (mark.outer.includes(i)) N.push(t('fbOuter', q)); });
     mark.math.forEach(([id, trap, own]) => { const a = list.find(x => x.id === id), q = titled(a); N.push(trap ? t(trap, { q, z: vars().z }) : t('fbOwn', { q, m: ltr(withUnit(own, a)) })); });
+    mark.coarse.forEach(id => N.push(t('fbRound', { q: titled(list.find(x => x.id === id)) })));
     N.push(t('fact.' + e.id, vars())); N.push(t(e.pred.pick === p.right ? 'fbPredYes' : 'fbPredNo', { a: '“' + t('q.' + e.id + '.' + p.right) + '”' }));
     const guess = p.guess(), said = x => ltr(x + ' ' + p.said);
     N.push(Math.abs(e.pred.guess / guess - 1) <= 0.02 ? t('fbPredYes', { a: said(sig(guess, 3)) }) : t('fbGuess', { a: said(sig(e.pred.guess, 4)), b: said(sig(guess, 3)) }));

@@ -80,6 +80,11 @@ test('marking: a line near every point is not good when it is tilted so far that
   const h = { mu: 0.4, block: 2 }, rows = E.PUT.map(x => ({ x, truth: 0.4 * (2 + x), r: [0.4 * (2 + x)] })), at = m => E.mark('block', h, rows, [{ x: 0, y: 0 }, { x: 5, y: 5 * m }], { mu: 0.4 }).level;
   assert.deepStrictEqual([at(0.44), at(0.455)], ['good', 'fair']);
 });
+test('marking: an answer rounded to two figures is no mistake in the arithmetic', () => {
+  const h = P.lever.make(seeded(7919)); h.X = 106; const id = 'lever', rows = work(id, h).map(o => Object.assign(o, { truth: o.r[0] })), a = P[id].range(rows, h), b = E.best(id, rows, h), on = x => ({ x, y: b.c + b.m * x }), rings = [on(0), on(a.x)];
+  assert.strictEqual(Number(b && P[id].answers(h)[0].from(b, h).toPrecision(2)), 110);
+  assert.deepStrictEqual(E.mark(id, h, rows, rings, { X: 110 }).math, []); assert.deepStrictEqual(E.mark(id, h, rows, rings, { X: 111 }).math, ['X']);
+});
 test('marking: a line drawn 2 pixels off on a small phone is still good work', () => {
   for (let n = 1; n <= 60; n++) for (const [s, e] of [[2, -2], [-2, 2]]) for (const id of ['lever', 'block', 'slope', 'beam']) {
     const m = marked(id, n, { rings: (a, rows) => { const b = E.best(id, rows, P[id].make(seeded(n * 7919))), px = (a.y - a.y0) / 230, x = a.x * 0.75; return [{ x: 0, y: id === 'beam' ? b.c + s * px : 0 }, { x, y: b.c + b.m * x + e * px }]; } }); assert.strictEqual(m.level, 'good', id + n);

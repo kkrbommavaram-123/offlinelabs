@@ -119,7 +119,7 @@
   function mark(id, h, rows, rings, result) {
     const p = PRACTICALS[id], from = [drawn(id, rings), best(id, rows, h)], errors = p.answers(h).map(a => (result[a.id] / a.value - 1) * 100), worst = Math.max(...errors.map(Math.abs));
     const wrote = rows.map((o, i) => i).filter(i => Math.abs(rows[i].r[0] - rows[i].truth) > p.read);
-    const follows = (a, L) => { const v = a.from(L, h); return v > 0 && Math.abs(result[a.id] - v) <= 0.03 * v + 0.5 * 10 ** -a.digits; };
+    const follows = (a, L) => { const v = a.from(L, h); return v > 0 && (Math.abs(result[a.id] - v) <= 0.03 * v + 0.5 * 10 ** -a.digits || result[a.id] === Number(v.toPrecision(2))); };   // an answer rounded to two figures counts
     const math = p.answers(h).filter(a => !from.some(L => follows(a, L))).map(a => a.id);
     const off = away(id, h, rows, rings);
     return { errors, wrote, math, off, level: worst > p.tol[1] ? 'poor' : worst > p.tol[0] || wrote.length || math.length || off ? 'fair' : 'good' };

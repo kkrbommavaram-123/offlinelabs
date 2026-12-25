@@ -23,7 +23,7 @@
 - The student's drawing is compared with the best one for the readings, and the arithmetic with the student's own drawing. For the knot, the feedback names the pairs of loads whose ring is off.
 - The feedback names each value written down wrongly.
 - Good and fair results: 6 and 12% for friction, 7 and 14% for the beam balance, 5 and 10% for the other four. A line drawn 2 pixels off on a small phone changes the mass of one ball by up to 5%.
-- A result is "good" only when no reading was written down wrongly and the arithmetic follows from the student's drawing or from the best one (to 3% and the rounding). Otherwise it is "fair" at most.
+- A result is "good" only when no reading was written down wrongly and the arithmetic follows from the student's drawing or from the best one (to 3% and the rounding; an answer rounded to two figures counts, such as 110 g for 106 g). Otherwise it is "fair" at most.
 - The student's own drawing must lie close to the readings too, also when the answer is worked out from the readings without it. "Close" means at most 8% of the height of the graph away: for a line at the first and the last point, for the card and the knot at each ring. The answer that the drawing gives must also be at least "fair", beside the best drawing's answer or the true one, because a line near every point can still be tilted too far. A line within 2% of that height is always close enough, because a finger on a small phone hardly lays it better. A line close to the best one through all the readings but one is fine too, because a student may rightly pass by a slip. So work with rings that were never moved is never "good". When the line passes one reading by, its answer is still compared with the true one or the one through all the readings, so no point can be left out to make a wrong line right.
 - The rings start outside every possible answer. X is never within 5 g of 100 g, and x and y of the card differ by more than 8%, so that a slope the wrong way up, or swapped answers, cannot pass as right.
 
@@ -39,6 +39,12 @@
 - WAEC, KCSE and Cambridge IGCSE: the principle of moments and the centre of gravity. WAEC also has the coefficient of friction and the force board.
 - Checked in December 2026. Official documents: CBSE Physics XI and Science IX for 2026-27 (cbseacademic.nic.in; experiments 5, 6, 9, 10, activities 2 and 4; Class 9 practical 11), and Cambridge IGCSE 0625 for 2026 to 2028 (1.5.2 and 1.5.3). WAEC and KCSE only from copies on other sites (myschool.ng, advance-africa.com) and from WAEC's reports on the papers of 2017 and 2020 (waeconline.org.ng).
 - Rolling friction and the mechanical advantage of a lever are free work in Explore Mode, not guided practicals.
+
+## Known limits
+
+- Knot: a student who leaves out the angle and writes √(P² + Q²) lands within 5% of S for about one hidden weight in six, those near 4.3 N. The answer alone cannot show this, and the ranges of a live practical must not change.
+- Lever: with 50 cm in place of the balancing point, about half of the hidden rules still give an answer within 5%.
+- Explore Mode, metre rule: some choices cannot be levelled, because the lighter mass would have to hang beyond the end of the rule. The lab then says only which side is too heavy.
 
 ## Simplified
 

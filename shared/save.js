@@ -28,7 +28,9 @@
 
   // Which copy to open. `mine` is this tab's copy, `kept` the one in localStorage, `link` the practical a link asked for.
   function choose(mine, kept, link) {
-    if (mine) return kept && kept.run === mine.run && kept.at > mine.at ? kept : mine;
+    // The newer copy counts if it is the same experiment, or if this same tab wrote it (`tab` is a mark of its own for each tab).
+    const same = () => kept.run === mine.run || (!!mine.tab && kept.tab === mine.tab);
+    if (mine) return kept && kept.at > mine.at && same() ? kept : mine;
     const test = kept && kept.work && kept.work.exam.test;   // a test is never put aside for a link to another practical
     return kept && (kept.begun || test) && (!link || link === kept.id || test) ? kept : null;
   }
@@ -49,6 +51,7 @@
     const again = document.wasDiscarded || attempt(() => performance.getEntriesByType('navigation')[0].type === 'reload');
     const mine = valid(attempt(() => history.state)) || (again ? kept : null);
     const d = choose(mine, kept, lab.link);
+    const own = (mine && mine.tab) || Math.random();
     let last = '', bar = null;
 
     function fill(only) {
@@ -68,12 +71,13 @@
       const { id, run, maxStep } = work.exam, fields = {};
       if (bar && run !== d.run) { bar.remove(); bar = null; }
       document.querySelectorAll(FIELDS).forEach(e => { fields[nameOf(e)] = ticks(e) ? e.checked : e.value; });
-      const now = { v: lab.v, id, run, begun: maxStep > 0, mode: document.body.dataset.mode, fields, work, side };
+      const now = { v: lab.v, tab: own, id, run, begun: maxStep > 0, mode: document.body.dataset.mode, fields, work, side };
       const s = JSON.stringify(now);
       if (s === last) return;
       last = s; now.at = Date.now();
       const out = JSON.stringify(now);
-      attempt(() => history.replaceState(out, ''));
+      // Older Safari takes only 100 changes of the history entry in 30 seconds. After more, this copy is out of date, so try again a second later.
+      if (!attempt(() => { history.replaceState(out, ''); return true; })) last = '';
       attempt(() => localStorage.setItem(KEY, out));
       if (tab) attempt(() => tab.setItem(KEY, out));
     }

@@ -28,6 +28,11 @@ test('a reload opens this tab\'s own work', () => {
   assert.strictEqual(choose(mine, null, 'c'), mine);                                   // storage blocked, old address
   const newer = { id: 'a', run: 1, at: 20, begun: true };
   assert.strictEqual(choose(mine, newer, null), newer);                                // same work, carried on elsewhere
+  // Older Safari can refuse to change this tab's copy. Then the other copy is the newer one, also after a new start or in another activity.
+  const old = Object.assign({ tab: 0.4 }, mine), next = { tab: 0.4, id: 'b', run: 2, at: 30, begun: true };
+  assert.strictEqual(choose(old, next, null), next);
+  assert.strictEqual(choose(old, Object.assign({}, next, { tab: 0.7 }), null), old);   // another tab
+  assert.strictEqual(choose(mine, Object.assign({}, next, { tab: undefined }), null), mine);   // saved before tabs had a mark
 });
 
 test('a new visit opens started work, unless a link asks for another practical', () => {
@@ -39,4 +44,18 @@ test('a new visit opens started work, unless a link asks for another practical',
   assert.strictEqual(choose(null, kept, 'b'), null);
   assert.strictEqual(choose(null, Object.assign({}, kept, { begun: false }), null), null);
   assert.strictEqual(choose(null, null, 'a'), null);
+});
+
+// Older Safari refuses the 101st change of the history entry within 30 seconds. On a bench with several activities a reload then opened the one before.
+test('a copy that the browser refused is written again a second later', () => {
+  const vm = require('vm'), kept = {}, timers = []; let refuse = true, exam = { id: 'a', run: 1, maxStep: 1 };
+  const page = { history: { state: null, replaceState(s) { if (refuse) throw new Error('SecurityError'); this.state = s; } }, localStorage: { getItem: k => kept[k] || null, setItem: (k, v) => { kept[k] = v; } },
+    document: { hidden: false, body: { dataset: { mode: 'exam' } }, documentElement: { lang: 'en' }, querySelectorAll: () => [], addEventListener() {} }, performance: { getEntriesByType: () => [] }, setInterval: f => timers.push(f), setTimeout() {}, addEventListener() {} };
+  page.window = page.top = page.self = page; vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../save.js'), 'utf8'), page);
+  page.OfflineSave.start({ name: 'x', v: 1, link: null, pack: () => ({ exam }), open() {}, again() {} });
+  const id = s => s && JSON.parse(s).id, second = timers[0];
+  refuse = false; second(); assert.strictEqual(id(page.history.state), 'a');
+  refuse = true; exam = { id: 'b', run: 2, maxStep: 1 }; second(); assert.strictEqual(id(page.history.state), 'a'); assert.strictEqual(id(kept['offlinelabs.x']), 'b');
+  refuse = false; second(); assert.strictEqual(id(page.history.state), 'b');   // nothing was changed since, but it is written now
+  const once = page.history.state; second(); assert.strictEqual(page.history.state, once);   // and only once
 });

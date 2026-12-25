@@ -33,6 +33,8 @@ The scale starts at the plane mirror, and the middle of the lens is 0.7 to 1.2 c
 - Until the first reading the bench shows the set-up that the text describes, with the same value on its scale (`scene` in `src/practicals.js`).
 - The corrections from the set-up (`zero`, `gap`, `half`) are large enough that a student who forgets one is not "good". With the smaller ones of the first version most answers without the correction still were (562 of 600 for `convex`). A test counts this.
 - Accepted: in `pool` the short rule n = h₁ ÷ h₂, without d, is "good" too, because that is the usual method for a thin layer.
+- A reading of `plane`, `half` or `slit` may be one small line beside the nearest one, as in the set-up: the true value often lies between two lines.
+- An answer typed with three figures, such as 1.30, does not count as rounded to two.
 - A reading that cannot be worked out, such as a ray at 90°, is refused at once. Other wrong readings are taken and named in the feedback.
 - The ring starts far from every possible answer, so a ring that nobody has moved is never marked as good, even when the answer is worked out from the readings without it.
 - "Good" also needs the student's own line (`away()` in `practicals.js`). A line through zero may be at most 8% of the height of the graph from the best one at the last point. The answer from the student's own line must also be at least fair, beside the true one or the one from the best line. A line within 2% is always close enough, because a finger hardly lays it better. A level line may be as far off as a fair answer. A line that passes by a misread or blurred point and lies close to all the others (three or more) counts as laid. The other labs use the same rule.
@@ -56,6 +58,7 @@ The scale starts at the plane mirror, and the middle of the lens is 0.7 to 1.2 c
 
 ## Simplified
 
+- All lenses are thin. In `liquid` the five lenses share one height t of their middle, and t is large (0.7 to 1.2 cm) so that forgetting it matters. A real lens that thick would give n about 1 to 2% too low by this method.
 - No blurred edges from thick lenses or far-off rays, no colours from the glass, and no reflection from the front of the mirror.
 - The microscope reads to 0.01 cm here, a real one to 0.001 cm. The lab says so.
 - The slit is lit by one pure colour, and the dark places are read to 1 mm.

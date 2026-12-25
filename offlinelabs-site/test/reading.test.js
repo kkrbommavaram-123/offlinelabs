@@ -248,8 +248,12 @@ test('the numbers on the pages about the body', () => {
 });
 test('the numbers on the page about salt in dough', () => {
   const [none, , much] = table('saltdough').map(r => r[1]), [g, percent] = said('saltdough', 'p2'), { SALTED } = lab('plan');
-  assert.deepStrictEqual(table('saltdough').map(r => r[0]), [0, 1.5, 3]); assert.strictEqual(g, 3); near(100 * (none - much) / none, percent, 0.5);
-  // What the drawing and its notes say about 2 g and 6 g is what the lab shows
+  assert.deepStrictEqual(table('saltdough').map(r => r[0]), [0, 1.5, 3]); assert.strictEqual(g, 3); assert.strictEqual(none - much, percent);
+  [1518, 1487, 1272].forEach((mL, i) => near(100 * mL / 1518, table('saltdough')[i][1], 0.5));        // the study in plan-lab/NOTES.md
+  // The doughs in the drawing (the middle of the top above the dashed line) have risen as in the lab with 0, 2 and 6 g
+  const svg = fs.readFileSync(path.join(dir, 'saltdough.svg'), 'utf8'), start0 = Number(/M76 (\d+)H224/.exec(svg)[1]);
+  const risen = [...svg.matchAll(/ 334L\d+ (\d+)Q\d+ (\d+) \d+ \d+L/g)].map(m => start0 - (Number(m[1]) + Number(m[2])) / 2);
+  [0, 2, 6].forEach((x, i) => near(risen[i] / risen[0], SALTED(x), 0.01));
   assert.deepStrictEqual([said('saltdough', 'k2t')[0], said('saltdough', 'k3t')[0]], [2, 6]); assert.ok(SALTED(2) > 0.85 && SALTED(2) < 1 && SALTED(6) < 0.5);
   const [start, end] = said('saltdough', 'q1'), [p, gained, , , share] = said('saltdough', 'a1'); assert.strictEqual(end - start, gained); near(gained / start, share, 1e-9); near(100 * share, p, 1e-9);
 });

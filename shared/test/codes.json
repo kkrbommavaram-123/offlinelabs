@@ -252,5 +252,11 @@
  "pressure depth": { "code": "8TLG5JTM", "values": 2250996184 },
  "pressure utube": { "code": "N33D5N3S", "values": 4068875472 },
  "pressure hare": { "code": "N8E5GXW7", "values": 3503263802 },
- "pressure pipe": { "code": "JJZ78KSN", "values": 1559685097 }
+ "pressure pipe": { "code": "JJZ78KSN", "values": 1559685097 },
+ "plan cool": { "code": "RSCF93GN", "values": 68888871 },
+ "plan lamp": { "code": "GL4M6ETZ", "values": 332329999 },
+ "plan solub": { "code": "83SAYP2F", "values": 2091745731 },
+ "plan make": { "code": "4LPJPU9F", "values": 372980995 },
+ "plan wind": { "code": "Z2AT68MN", "values": 3176563401 },
+ "plan dough": { "code": "5TTFN7HZ", "values": 800842207 }
 }

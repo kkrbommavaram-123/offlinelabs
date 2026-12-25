@@ -105,6 +105,11 @@ const LOG = {
     if (await p.isVisible('#selRead')) { await p.selectOption('#selRead', { index: 1 }); await p.click('#btnLog'); } else await log(p);
     assert.strictEqual(await p.evaluate(() => { window.dispatchEvent(new Event('pagehide')); return JSON.parse(history.state).work.exam.rows.length; }), 1, 'gases: the reading was not written down');
   },
+  plan: async p => {   // the helper carries the plan out, and then the instruments of one run or what was seen
+    await p.click('#btnGo'); await p.waitForFunction(() => !plan.state.exam.busy, null, { timeout: 9000 });
+    if (await p.isVisible('#selRead')) await p.selectOption('#selRead', { index: 1 }); else for (const x of await p.locator('#reads input').all()) await x.fill('12.5'); await p.click('#btnLog');
+    assert.strictEqual(await p.evaluate(() => { window.dispatchEvent(new Event('pagehide')); return JSON.parse(history.state).work.exam.rows.length; }), 1, 'plan: the reading was not written down');
+  },
   catalyst: async p => {   // a clock that is stopped, or the waiting, and then a number or what was seen
     await p.click('#btnGo'); if (await p.isEnabled('#btnGo')) { await p.waitForTimeout(300); await p.click('#btnGo'); } await p.waitForFunction(() => !catalyst.state.exam.busy, null, { timeout: 9000 });
     if (await p.isVisible('#selRead')) { await p.selectOption('#selRead', { index: 1 }); await p.click('#btnLog'); } else await log(p);

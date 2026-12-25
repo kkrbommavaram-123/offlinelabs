@@ -891,7 +891,11 @@
     });
     off.forEach((x, s) => { if (x) N.push((off.length > 1 ? t('stage.' + e.id + '.' + p.stages[s]) + ': ' : '') + t('fbLineOff')); });
     out.off = off.some(Boolean);
-    out.rows.forEach(({ a, got }) => { const own = a.from(lines, e.dia, readings()), top = a.from(best, e.dia, readings()); if (own > 0 && Math.abs(got / own - 1) > 0.02 && !(Math.abs(got / top - 1) <= (out.off ? 0.05 : 0.03))) N.push(t(a.table ? 'fbMathTable' : 'fbMath', { m: own.toFixed(a.digits) + ' ' + a.unit })); });
+    // An answer that follows neither from the student's own line nor from the best one is never good work.
+    out.rows.forEach(({ a, got }) => {
+      const own = a.from(lines, e.dia, readings()), top = a.from(best, e.dia, readings()), fits = (v, part) => Math.abs(got - v) <= part * v + 0.5 * 10 ** -a.digits || got === Number(v.toPrecision(2));   // rounded, perhaps to two figures
+      if (own > 0 && !fits(own, 0.03) && !fits(top, out.off ? 0.05 : 0.03)) { out.slip = true; N.push(t(a.table ? 'fbMathTable' : 'fbMath', { m: own.toFixed(a.digits) + ' ' + a.unit })); }
+    });
     if (p.gauge) e.dia.forEach((d, s) => { const real = e.h.diameter[s] * 1000; if (Math.abs(d - real) > 0.006) N.push(t('fbDia', { s: t('stage.resistivity.' + p.stages[s]), a: d.toFixed(2), b: real.toFixed(2) })); });
     if (e.id === 'diode') N.push(t(e.result.mat === e.h.model ? 'fbMatYes' : 'fbMatNo', { m: t('mat.' + e.h.model) }), t('fbReverse'));
     N.push(t(e.pred.pick === p.right ? 'fbPredYes' : 'fbPredNo', { a: t('q.' + e.id + '.' + p.right) }));
@@ -903,7 +907,7 @@
     return out;
   }
   function renderFeedback() {
-    const r = analyse(), box = dom.examFeedback, worst = Math.max(...r.rows.map(x => Math.abs(x.err))), e = state.exam, verdict = E.verdict(e.id, e.h, worst, e.result.mat, r.off);
+    const r = analyse(), box = dom.examFeedback, worst = Math.max(...r.rows.map(x => Math.abs(x.err))), e = state.exam, verdict = E.verdict(e.id, e.h, worst, e.result.mat, r.off || r.slip);
     box.className = 'feedback-box ' + verdict;
     box.textContent = '';
     r.rows.forEach(({ a, got, err }) => {

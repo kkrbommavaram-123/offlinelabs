@@ -125,11 +125,11 @@
   // How well an answer does: 0 good, 1 fair, 2 wrong
   const level = (a, got) => (a.whole ? (got === a.value ? 0 : Math.abs(got - a.value) < 0.3 ? 1 : 2) : [...a.tol, Infinity].findIndex(t => Math.abs(got / a.value - 1) * 100 <= t + 1e-9));
   /* What to say about the arithmetic: null when the answer follows from the student's own lines (or is rounded a little
-     more than asked), the key of a well-known slip, or 'fbMath'. */
+     more than asked, or to two figures), the key of a well-known slip, or 'fbMath'. */
   function arithmetic(p, a, got, v, h, g) {
     const own = a.from(v);
     if (a.whole) return got === Math.round(own) ? null : Number.isInteger(got) ? 'fbMath' : 'fbWhole';
-    if (Math.abs(got - own) <= Math.max(0.006 * Math.abs(own), Math.min(0.02 * Math.abs(own), 0.55 * Math.pow(10, 1 - a.digits)))) return null;
+    if (got === Number(own.toPrecision(2)) || Math.abs(got - own) <= Math.max(0.006 * Math.abs(own), Math.min(0.02 * Math.abs(own), 0.55 * Math.pow(10, 1 - a.digits)))) return null;
     const slip = p.slips(v, h, g).find(([id, value]) => id === a.id && Math.abs(got / value - 1) < 0.02);
     return slip ? slip[2] : 'fbMath';
   }

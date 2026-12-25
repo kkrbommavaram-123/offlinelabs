@@ -343,11 +343,11 @@
     // Was each square counted as it was?
     e.rows.forEach((o, i) => o.r.forEach((v, j) => { const w = o.truth[j]; if (e.id === 'frequency') { if (v !== w) wrote(i, K.WHO[j] + ' ' + sign(w), K.WHO[j] + ' ' + sign(v)); } else if (e.id === 'density' ? v !== w : Math.abs(v - w) > p.read[j]) wrote(i, e.id === 'density' ? String(w) : j ? w + ' / 25' : w.toFixed(0) + ' klx', e.id === 'density' ? String(v) : j ? v + ' / 25' : v + ' klx'); }));
     const missed = N.length;
-    // Does the result follow from the student's own table or line? An answer rounded to the shown digits is never wrong.
+    // Does the result follow from the student's own table or line? An answer rounded a little more than shown is never wrong. A slip is never good work.
     const mine = list.map(a => a.from(e.id === 'shade' ? lineOf(e.line) : null, h, e.rows));
     // An answer worked out from the readings themselves is no slip either, when the line is a little off.
     const top = e.id === 'shade' ? list[0].from(E.bestLine(e.id, pts)) : NaN, off = E.away(e.id, e.rows, h, e.line);
-    rows.forEach((r, i) => { if (Math.abs(r.got / top - 1) <= (off ? 0.05 : 0.03)) return; const near = Math.max(0.51 * Math.pow(10, -r.a.digits), Math.abs(mine[i]) * (e.id === 'frequency' ? 0 : 0.012)); if (Math.abs(r.got - mine[i]) > near) N.push(t(e.id === 'shade' ? 'fbMath' : 'fbTable', { q: t('ans.' + r.a.id, vars()), m: ltr(unit(mine[i], r.a)) })); });
+    rows.forEach((r, i) => { if (Math.abs(r.got / top - 1) <= (off ? 0.05 : 0.03)) return; const near = e.id === 'frequency' ? 1 : 0.5 * Math.pow(10, -r.a.digits) + 0.03 * Math.abs(mine[i]); if (Math.abs(r.got - mine[i]) > near && r.got !== Number(mine[i].toPrecision(2))) N.push(t(e.id === 'shade' ? 'fbMath' : 'fbTable', { q: t('ans.' + r.a.id, vars()), m: ltr(unit(mine[i], r.a)) })); });
     const sums = N.length - missed;
     // Was the graph drawn through the points?
     if (e.id === 'density') { const best = pts[pts.length - 1].y; if (E.levelOff(e.line[0].y, best)) N.push(t('fbLevel', { a: ltr(e.line[0].y.toFixed(1)), b: ltr(best.toFixed(1)) })); }
@@ -364,12 +364,12 @@
     if (e.helped) N.push(t('fbHelped'));
     const w = e.id === 'frequency' && list.map(a => a.value), g = w && K.WHO.indexOf(h.group), o = w && (g + 1) % 4;
     N.push(t('fact.' + e.id, w ? { a: K.WHO[g], b: K.WHO[o], c: ltr(w[g].toFixed(0) + '%'), d: ltr(w[o].toFixed(0) + '%') } : vars()));
-    return { rows, notes: N, worst, clean: !missed && !sums, off };
+    return { rows, notes: N, worst, slip: sums > 0, clean: !missed && !sums, off };
   }
   // Percent error, or for a percentage the difference in points (of the rounded values, so that the three numbers shown agree)
   const errText = r => (r.err >= 0 ? '+' : '−') + Math.abs(r.err).toFixed(r.points ? 0 : 1) + (r.points ? '' : '%');
   function renderFeedback() {
-    const r = analyse(), box = dom.examFeedback, luck = prac().sampled, good = r.worst <= 1 && !r.off;
+    const r = analyse(), box = dom.examFeedback, luck = prac().sampled, good = r.worst <= 1 && !r.off && !r.slip;
     box.className = 'feedback-box ' + (good ? 'pass' : r.worst <= 2 || (luck && r.clean) ? 'warn' : 'fail');
     box.textContent = '';
     r.rows.forEach(q => {

@@ -383,7 +383,7 @@
     if (cold.length) N.push(t('fbCold', { r: names(cold) }));
     if (hot.length) N.push(t('fbHot', { r: names(hot) }));
     N.push(t('fbMean', { a: ltr(f2(e.line) + ' mL'), b: ltr(f2(E.mean(e.rows)) + ' mL') }));
-    const off = E.away(e.rows, e.line), near = (got, V) => Math.abs(got / V - 1) <= 0.006;
+    const off = E.away(e.rows, e.line), near = (got, V) => Math.abs(got / V - 1) <= p.tol[0] / 100;   // as wide as the limit for good work below
     if (off) N.push(t('fbPlaceOff'));
     rows.forEach(({ a, got }) => { const own = a.from(e.line); if (!near(got, own) && !near(got, a.from(E.mean(e.rows)))) N.push(t('fbMath', { q: t('ans.' + a.id), m: ltr(withUnit(own, a)) })); });
     N.push(t('fact.' + e.id));

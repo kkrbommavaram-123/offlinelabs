@@ -65,16 +65,31 @@ const pages = pdf => (pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || []
         assert.strictEqual(await p.locator('#sheet').count(), 0, at + ': the sheet did not close');
         count++;
       }
-      // The right answer, worked out from the readings, beside a line that is a little off but close enough: a green box must not blame the arithmetic.
+      // Good work and "check your arithmetic" never stand in one box.
       if (NEAR.includes(id) && name !== 'cool') {   // the finished cooling practical has made-up readings
-        if (id === 'redox') {   // one line, at a volume: the answer comes from the mean of the two trials that agree
-          const E = require('../../redox-lab/src/practicals.js'), mean = E.mean(exam.rows);
-          exam.line = mean + 0.15; exam.result = Object.fromEntries(E.PRACTICALS[name].answers(exam.h, exam.mass).map(a => [a.id, Number(a.from(mean).toFixed(a.digits))]));
-        } else exam.line = exam.line.map(q => ({ x: q.x, y: q.y * 1.045 }));
-        await p.evaluate(([k, v]) => { localStorage.setItem(k, v); Storage.prototype.setItem = history.replaceState = () => {}; }, ['offlinelabs.' + id, JSON.stringify(saved)]);
-        await p.close(); p = await context.newPage(); await p.goto(url); await p.selectOption('#langSelect', 'en');
-        const box = await p.locator('#examFeedback').evaluate(e => [e.classList.contains('pass'), e.textContent]);
-        assert.ok(!((box[0] || id === 'redox') && box[1].includes('check your arithmetic')), `${id} ${name}: good work and "check your arithmetic" in one box`);
+        const box = async change => {
+          const other = JSON.parse(JSON.stringify(saved)); change(other.work.exam);
+          await p.evaluate(([k, v]) => { localStorage.setItem(k, v); Storage.prototype.setItem = history.replaceState = () => {}; }, ['offlinelabs.' + id, JSON.stringify(other)]);
+          await p.close(); p = await context.newPage(); await p.goto(url); await p.selectOption('#langSelect', 'en');
+          return p.locator('#examFeedback').evaluate(e => ({ good: e.classList.contains('pass'), slip: e.textContent.includes('check your arithmetic') }));
+        };
+        // The right answer, worked out from the readings, beside a line that is a little off but close enough: no word about the arithmetic.
+        const right = await box(e => {
+          if (id !== 'redox') { e.line = e.line.map(q => ({ x: q.x, y: q.y * 1.045 })); return; }
+          const E = require('../../redox-lab/src/practicals.js'), mean = E.mean(e.rows);   // one line, at a volume: the answer comes from the mean of the two trials that agree
+          e.line = mean + 0.15; e.result = Object.fromEntries(E.PRACTICALS[name].answers(e.h, e.mass).map(a => [a.id, Number(a.from(mean).toFixed(a.digits))]));
+        });
+        assert.ok(!((right.good || id === 'redox') && right.slip), `${id} ${name}: a right answer, and "check your arithmetic"`);
+        if (id === 'redox') {   // 0.8% is inside the limit for good work, so it is no slip either
+          const E = require('../../redox-lab/src/practicals.js');
+          const near = await box(e => { e.result = Object.fromEntries(E.PRACTICALS[name].answers(e.h, e.mass).map(a => [a.id, a.from(E.mean(e.rows)) * 1.008])); });
+          assert.ok(!near.slip, `${id} ${name}: an answer inside the limit, and "check your arithmetic"`);
+        }
+        // An answer 4.5% beside the line and the readings: the arithmetic is named, and it is not good work, even inside the limit.
+        for (const k of [1.045, 0.955]) {
+          const wrong = await box(e => { for (const a in e.result) e.result[a] *= k; });
+          assert.ok(!(wrong.good && wrong.slip), `${id} ${name}: a slip in the arithmetic is good work`);
+        }
       }
       assert.deepStrictEqual(errors, [], `${id} ${name}`);
       await context.close();

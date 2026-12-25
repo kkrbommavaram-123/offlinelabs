@@ -22,6 +22,7 @@
 - The feedback names each square written down wrongly, an answer that does not follow from the student's own table, and a line or bar that does not fit it.
 - Line from the tree: good and fair are 7 and 14% of the light at half cover. A light reading may be 2.6 klx off (half of a small division). The covered squares must be exact.
 - "Good" also needs the student's own drawing (`away` in `src/practicals.js`): the level line at most 6% or 0.5 from the last mean, each bar at most 4 points from its height, and the sloping line at most 8% of the height of the graph from the best one, with an answer that is at least "fair". A line within 2% of that height is always close enough, because a finger on a small phone hardly lays it better. `start()` puts the rings elsewhere. When the line passes one reading by, its answer is still compared with the true one or the one through all the readings, so no point can be left out to make a wrong line right.
+- A slip in the arithmetic is never "good" either. The result must follow from the student's own table or line, to 3% and half of the last digit asked for, a percentage to 1 point. An answer rounded to two figures counts as well.
 - In a teacher's test every student gets the same field but draws other squares. So their results differ, as they should.
 
 ## Sources

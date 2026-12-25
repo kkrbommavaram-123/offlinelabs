@@ -421,7 +421,7 @@
     if (!pair) L.unshift(t(e.trials.length ? 'concNo' : 'noTrials'));
     out.proved = K.proved(e.trials, r, eq.n, Ca, Va);
     const mOwn = r.n1 * Ca * Va / (r.n2 * r.Vm);
-    if (Math.abs(r.M - mOwn) / mOwn > 0.005) L.push(t('fbMath', { v: f2(r.Vm), a: r.n1, b: r.n2, m: mOwn.toFixed(4) }));
+    if (Math.abs(r.M - mOwn) / mOwn > 0.01) L.push(t('fbMath', { v: f2(r.Vm), a: r.n1, b: r.n2, m: mOwn.toFixed(4) }));
     const endV = parseFloat(e.form.inEndV), rise = steepest(plotPoints());
     if (endV >= 0 && rise) L.push(t('fbEndV', { v: f2(endV), a: f2(rise.a), b: f2(rise.b) }));
     if (e.pred) {

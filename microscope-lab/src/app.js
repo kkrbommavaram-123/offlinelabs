@@ -550,22 +550,23 @@
     } else N.push(t('fbScale', { n: Math.max(...all.map(o => Math.max(...o.r.map((x, i) => Math.abs(x - o.truth[i]))))).toFixed(1) }));
     if (e.id === 'pollen' && new Set(all.map(o => o.id)).size > 1) N.push(t('fbGrains'));
     const best = p.stages.map((_, s) => E.best(p, s, points(s))), off = e.lines.map((L, s) => E.away(e.id, e.rows[s], e.h, L, s)), isOff = off.some(Boolean);
+    let slip = false;   // an answer that follows neither from the student's own line nor from the best one is never good work
     rows.forEach(({ a, got }) => {
-      const mine = a.from(lines), top = a.from(best);
+      const mine = a.from(lines), top = a.from(best), fits = (v, part) => Math.abs(got - v) <= part * v + 0.5 * 10 ** -a.digits || got === Number(v.toPrecision(2));   // rounded, perhaps to two figures
       if (mine > 0 && top > 0 && a.id !== 'psi') N.push(t('fbLine', { s: t('ans.' + a.id), a: ltr(withUnit(mine, a)), b: ltr(withUnit(top, a)) }));
-      if (mine > 0 && Math.abs(got / mine - 1) > 0.03 && !(Math.abs(got / top - 1) <= (isOff ? 0.05 : 0.03))) N.push((rows.length > 1 ? t('ans.' + a.id) + ': ' : '') + t('fbMath', { m: ltr(withUnit(mine, a)) }));
+      if (mine > 0 && !fits(mine, 0.03) && !fits(top, isOff ? 0.05 : 0.03)) { slip = true; N.push((rows.length > 1 ? t('ans.' + a.id) + ': ' : '') + t('fbMath', { m: ltr(withUnit(mine, a)) })); }
     });
     off.forEach((x, s) => { if (x) N.push((off.length > 1 ? stageName(e.id, s) + ': ' : '') + t({ cross: 'fbPlaceOff', bars: 'fbBarOff' }[p.line(s)] || 'fbLineOff', { s: p.line(s) === 'bars' && E.barsOff(best[s].bars, lines[s].bars).map(i => i + 1 + '\u00a0' + t('cls.' + S.PHASES[i])).join(', ') })); });
     N.push(t(e.pred === p.right ? 'fbPredYes' : 'fbPredNo', { a: t('q.' + e.id + '.' + p.right) }), t('why.' + e.id));
     if (e.crash) N.push(t('fbCrash'));
     if (e.helped) N.push(t('fbHelped'));
     if (e.focused) N.push(t('fbFocused'));
-    return { rows, notes: N, off: isOff };
+    return { rows, notes: N, off: isOff, slip };
   }
   // Counts of living things scatter, so the bands are wider than in the physics labs.
   const GOOD = 10, FAIR = 20;
   function renderFeedback() {
-    const r = analyse(), box = dom.examFeedback, worst = Math.max(...r.rows.map(x => Math.abs(x.err))), ok = worst <= GOOD && !r.off;
+    const r = analyse(), box = dom.examFeedback, worst = Math.max(...r.rows.map(x => Math.abs(x.err))), ok = worst <= GOOD && !r.off && !r.slip;
     box.className = 'feedback-box ' + (ok ? 'pass' : worst <= FAIR ? 'warn' : 'fail');
     box.textContent = '';
     r.rows.forEach(({ a, got, err }) => {

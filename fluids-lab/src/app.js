@@ -372,20 +372,21 @@
     const rows = p.answers(e.h).map(a => ({ a, got: e.result[a.id], err: (e.result[a.id] / a.value - 1) * 100 }));
     rowsOf(o => o.due && Math.abs(o.truth - o.due) > Math.max(0.35, 0.05 * o.due)).forEach(([i, o]) => N.push(t('fbBall', { r: i, a: val(o.truth), b: val(o.due) })));   // was the watch started and stopped at the marks?
     rowsOf(() => true).forEach(([i, o]) => o.r.forEach((v, n) => { const is = each(o.truth, n); if (Math.abs(v - is) > each(p.read, n)) N.push(t('fbWrote', { r: i, a: val(is, n), b: String(v) })); }));
+    let slip = false;   // an answer that follows neither from the student's own line nor from the best one is never good work
     rows.forEach(({ a, got }) => {
-      const own = a.from(line, e.h), top = a.from(best, e.h), q = t('ans.' + a.id, vars());
+      const own = a.from(line, e.h), top = a.from(best, e.h), q = t('ans.' + a.id, vars()), fits = (v, part) => Math.abs(got - v) <= part * v + 0.5 * 10 ** -a.digits || got === Number(v.toPrecision(2));   // rounded, perhaps to two figures
       if (own > 0 && top > 0) N.push(t('fbLine', { q, a: ltr(withUnit(own, a)), b: ltr(withUnit(top, a)) }));
-      if (own > 0 && !(Math.abs(got / top - 1) <= (off ? 0.05 : 0.03)) && Math.abs(got / own - 1) > 0.03) N.push(t('fbMath', { q, m: ltr(withUnit(own, a)) }));
+      if (own > 0 && !fits(own, 0.03) && !fits(top, off ? 0.05 : 0.03)) { slip = true; N.push(t('fbMath', { q, m: ltr(withUnit(own, a)) })); }
     });
     if (off) N.push(t('fbLineOff'));
     N.push(t('fact.' + e.id, vars())); N.push(t(e.pred.pick === p.right ? 'fbPredYes' : 'fbPredNo', { a: '“' + t('q.' + e.id + '.' + p.right) + '”' }));
     const guess = p.guess(e.h), said = x => ltr((x + ' ' + p.unit).trim());
     N.push(Math.abs(e.pred.guess / guess - 1) <= 0.02 ? t('fbPredYes', { a: said(sig(guess, 3)) }) : t('fbGuess', { a: said(sig(e.pred.guess, 4)), b: said(sig(guess, 3)) }));
     if (e.helped) N.push(t('fbHelped'));
-    return { rows, notes: N, off };
+    return { rows, notes: N, off, slip };
   }
   function renderFeedback() {
-    const r = analyse(), box = dom.examFeedback, worst = Math.max(...r.rows.map(x => Math.abs(x.err))), [good, fair] = prac().tol, ok = worst <= good && !r.off;
+    const r = analyse(), box = dom.examFeedback, worst = Math.max(...r.rows.map(x => Math.abs(x.err))), [good, fair] = prac().tol, ok = worst <= good && !r.off && !r.slip;
     box.className = 'feedback-box ' + (ok ? 'pass' : worst <= fair ? 'warn' : 'fail');
     box.textContent = '';
     r.rows.forEach(({ a, got, err }) => {

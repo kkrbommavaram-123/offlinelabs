@@ -9,7 +9,7 @@ const path = require('path');
 const { execFileSync } = require('child_process');
 const { pathToFileURL } = require('url');
 const { chromium } = require('playwright');
-const { LANGS } = require('../../shared/i18n.js');
+const { LANGS, address } = require('../../shared/i18n.js');
 const pages = require('../src/read/pages.json');
 const site = path.join(__dirname, '../public'), out = process.argv[2];
 const TYPES = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.woff2': 'font/woff2', '.png': 'image/png', '.jpg': 'image/jpeg' };
@@ -38,13 +38,14 @@ const sheets = pdf => (pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || [
     Object.defineProperty(window, 'speechSynthesis', { value: { getVoices: () => voices, addEventListener() {}, cancel() {}, speak(u) { window.heard.push([u.lang, u.text]); setTimeout(() => u.onend && u.onend(), 0); } } });
   });
   const p = await context.newPage(); p.on('pageerror', e => errors.push(e.message));
+  const inEnglish = async url => { await p.goto(url); await p.selectOption('#langSelect', 'en'); await p.waitForFunction(() => document.documentElement.lang === 'en'); };
   const places = [['site', home + '/read/', ''], ...pages.flatMap(({ id }) => [['site', `${home}/read/${id}/`, id],
     ['ZIP', pathToFileURL(path.join(zip, `offlinelabs-read-${id}.html`)).href, id], ['file', pathToFileURL(path.join(site, `download/offlinelabs-read-${id}.html`)).href, id]])];
   for (const [where, url, id] of places) {
     await p.goto(url);
     for (const { code } of LANGS) {
       const what = `${id || 'list'} ${where} ${code}`;
-      await p.selectOption('#langSelect', code);
+      if (where === 'site') await p.goto(url.replace(home, home + address(code, '/').slice(0, -1))); else await p.selectOption('#langSelect', code);
       await p.evaluate(() => document.querySelectorAll('details').forEach(d => { d.open = true; }));
       const text = await p.innerText('body');
       assert.ok(!/[{}]|\br\.\w|read\.\w|undefined/.test(text), what + ': a gap in the text');
@@ -83,7 +84,7 @@ const sheets = pdf => (pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || [
 
   // Each page opens the lab and the puzzle that it names
   for (const { id } of pages) {
-    await p.goto(`${home}/read/${id}/`); await p.selectOption('#langSelect', 'en');
+    await inEnglish(`${home}/read/${id}/`);
     for (const button of ['.try .btn.main', '.try .btn:not(.main)']) {
       const href = await p.getAttribute(button, 'href');
       await p.goto(home + href);
@@ -97,19 +98,19 @@ const sheets = pdf => (pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || [
   console.log('ok links to labs and puzzles');
 
   // Read aloud: the closed answers stay secret, "Stop" stops, and a language without a voice has no button
-  await p.goto(home + '/read/light/'); await p.selectOption('#langSelect', 'te');
+  await p.goto(home + '/te/read/light/');
   await p.click('[data-aloud]'); await p.waitForFunction(() => window.heard.length > 5 && !document.querySelector('.now'));
   const heard = await p.evaluate(() => window.heard), te = JSON.parse(fs.readFileSync(path.join(__dirname, '../src/read/light.json'), 'utf8')).te;
   assert.ok(heard.every(([lang]) => lang === 'te-IN'));
   const said = heard.map(h => h[1]);
   for (const key of ['short', 'k1t', 'p3', 't1', 'fact', 'q1', 'q3', 'try', 'safe']) assert.ok(said.includes(te[key]), 'not read: ' + key);
   for (const key of ['a1', 'a2', 'a3', 'd1']) assert.ok(!said.includes(te[key]), 'read although it is closed: ' + key);
-  await p.selectOption('#langSelect', 'sw'); assert.ok(!await p.isVisible('[data-aloud]'));
-  await p.selectOption('#langSelect', 'en'); assert.ok(await p.isVisible('[data-aloud]') && !await p.isVisible('[data-hush]'));
+  await p.goto(home + '/sw/read/light/'); assert.ok(!await p.isVisible('[data-aloud]'));
+  await inEnglish(home + '/read/light/'); assert.ok(await p.isVisible('[data-aloud]') && !await p.isVisible('[data-hush]'));
 
   // The ways in: home page, topics, and the start page of the ZIP
   for (const [url, name] of [[home + '/', 'Read'], [home + '/topics/', 'Read'], [pathToFileURL(path.join(zip, 'START-HERE.html')).href, 'Read']]) {
-    await p.goto(url); await p.selectOption('#langSelect', 'en'); await p.locator('main a, nav a').filter({ hasText: new RegExp(`^${name}`) }).first().click();
+    await inEnglish(url); await p.locator('main a, nav a').filter({ hasText: new RegExp(`^${name}`) }).first().click();
     await p.waitForURL(to => String(to).split('#')[0] !== url);   // the click only starts the way there
     assert.ok(await p.isVisible('h1'), url);
   }

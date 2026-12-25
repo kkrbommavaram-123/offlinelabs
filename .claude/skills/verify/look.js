@@ -11,6 +11,7 @@ const path = require('path');
 const { chromium } = require('playwright');
 const root = path.join(__dirname, '../../..'), site = path.join(root, 'offlinelabs-site'), pub = path.join(site, 'public');
 const { labs, young } = JSON.parse(fs.readFileSync(path.join(site, 'src/catalog.json'), 'utf8'));
+const { address } = require(path.join(root, 'shared/i18n.js'));
 const DONE = require(path.join(root, 'shared/test/done.js'));
 const [what, langs = 'en,ar', out = fs.mkdtempSync(path.join(os.tmpdir(), 'look-'))] = process.argv.slice(2);
 const TYPES = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json', '.woff2': 'font/woff2', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml' };
@@ -45,8 +46,10 @@ const TYPES = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascrip
   const each = async (p, f) => { for (const code of langs.split(',')) { await p.selectOption('#langSelect', code); await f(code); } };
 
   if (!labs[what]) {
-    const p = await open(what); await p.evaluate(() => document.querySelectorAll('details').forEach(d => { d.open = true; }));
-    await each(p, code => look(p, `page${what.replace(/\W+/g, '-')}${code}`));
+    for (const code of langs.split(',')) {   // each language has its own address
+      const p = await open(address(code, what)); await p.evaluate(() => document.querySelectorAll('details').forEach(d => { d.open = true; }));
+      await look(p, `page${what.replace(/\W+/g, '-')}${code}`); await p.context().close();
+    }
   } else if (DONE[what]) {
     const { list, fill, last = 4 } = DONE[what]();
     for (const id of list) {   // begin the practical by hand, finish it on paper, and open it again as a saved one (as sheet.browser.js does)

@@ -28,7 +28,7 @@
   const label = f => (has(f.label) ? t(f.label) : I18N.isolate(f.label, lang));
   function message() {
     const L = LABS[now.lab], c = code();
-    return [t(task().name), t('tch.lab') + ': ' + t(L.name), t('tch.code') + ': ' + C.pretty(c), 'https://offlinelabs.org' + L.url + '#test-' + c, t('tch.how', { a: t(L.mode), b: t('tst.have') })].join('\n').replace(/[\u2066\u2069]/g, '');
+    return [t(task().name), t('tch.lab') + ': ' + t(L.name), t('tch.code') + ': ' + C.pretty(c), 'https://offlinelabs.org' + I18N.address(lang, L.url) + '#test-' + c, t('tch.how', { a: t(L.mode), b: t('tst.have') })].join('\n').replace(/[\u2066\u2069]/g, '');
   }
   function renderCode() {
     dom.code.textContent = C.pretty(code()); dom.message.textContent = message();

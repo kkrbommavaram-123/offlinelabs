@@ -1,18 +1,32 @@
 // Offline Labs site script: language switch, offline caching, install button.
 (function () {
-  var I18N = window.OfflineI18n, STR = window.SITE_STRINGS; // from /i18n.js
-  var select = document.getElementById('langSelect');
+  // On the site a page comes in the language of its address, and choosing another language opens the page at its other address.
+  // Then STR is missing, unless this is the English page that the service worker keeps for all languages (see lang.js).
+  // A page in a file of its own, and the pages for Kiwix, carry all languages and change in place.
+  var I18N = window.OfflineI18n, STR = window.SITE_STRINGS, root = document.documentElement; // from /lang.js and /words.js
+  var select = document.getElementById('langSelect'), path = root.getAttribute('data-path');
 
   function show(code) {
     I18N.apply(STR, code);
-    document.title = I18N.plain(STR, code, document.documentElement.getAttribute('data-title'));
+    document.title = I18N.plain(STR, code, root.getAttribute('data-title'));
   }
-  var lang = I18N.saved(STR); // the lab uses the same saved choice
-  show(lang);
+  var lang = STR ? I18N.saved(STR) : root.lang; // the lab uses the same saved choice
+  if (STR) show(lang);
   if (select) {
-    I18N.menu(select, STR, lang);
-    select.addEventListener('change', function () { I18N.save(select.value); show(select.value); });
+    var codes = {};
+    I18N.LANGS.forEach(function (l) { codes[l.code] = true; });
+    I18N.menu(select, STR || codes, lang);
+    select.addEventListener('change', function () {
+      if (path === null) { I18N.save(select.value); show(select.value); return; }
+      I18N.keep(select.value);
+      location.href = I18N.address(select.value, path || '/') + location.hash;
+    });
   }
+  // The links to the other languages at the foot of a page: the choice counts, or the saved one would win again
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[data-lang]');
+    if (a) I18N.keep(a.getAttribute('data-lang'));
+  });
 
   // Cache the whole site for offline use (only works over https or localhost).
   // The Kiwix copy has no manifest and no sw.js.

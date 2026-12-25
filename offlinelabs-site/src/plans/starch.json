@@ -126,7 +126,7 @@
   "s4": "“{btnNext}”-এ ট্যাপ করুন। প্রতিটি পাতা প্রথমটির সঙ্গে তুলনা করুন। শুধু একটি জিনিস আলাদা, তাই সেটিই দরকারি। প্রশ্নগুলির উত্তর দিন আর “{btnSubmit}”-এ ট্যাপ করুন।",
   "s5": "ক্লাস বোর্ডের সারণি পূরণ করবে। কতগুলি পাতা শ্বেতসার তৈরি করেছে? (শুধু সেটি, যা সব পেয়েছিল।)",
   "s6": "ইথানল শিখার উপরে না দিয়ে গরম জলে গরম করা হয় কেন? (তাতে সহজেই আগুন ধরে।) গাছটি আগে দুই দিন অন্ধকারে থাকে কেন? (তা পুরোনো শ্বেতসার খরচ করে ফেলে।)",
-  "answer": "শুধু সবুজ অংশে। সবুজ রং, অর্থাৎ ক্লোরোফিল, আলো ধরে। তা ছাড়া পাতা চিনি তৈরি করতে পারে না, আর শ্বেতসার চিনি থেকেই তৈরি হয়।",
+  "answer": "শুধু সবুজ অংশে। সবুজ রং, অর্থাৎ ক্লোরোফিল, আলো ধরে। ক্লোরোফিল ছাড়া পাতা চিনি তৈরি করতে পারে না, আর শ্বেতসার চিনি থেকেই তৈরি হয়।",
   "see": "যে চারটি পাতা ঠিক করে দেয়",
   "t1": "সব পাওয়া পাতা",
   "t2": "আলো নেই",
@@ -228,7 +228,7 @@
   "x3": "Non. Elle fabrique d’abord du sucre. Elle en stocke une partie sous forme d’amidon.",
   "one": "Un seul téléphone ? Avant chaque test, la classe vote : bleu-noir ou jaune-brun ? Chacun remplit la grille dans son cahier.",
   "real": "Si vous le pouvez, mettez une goutte de diiode sur du pain, du riz cuit, une pomme de terre et une rondelle de concombre. Lesquels deviennent bleu-noir ? Ne les mangez pas ensuite. Le diiode tache la peau et les vêtements.",
-  "last": "Vous couvrez la moitié d’une feuille d’aluminium pendant deux jours, à la lumière. Que montre alors le diiode ?",
+  "last": "Une plante est à la lumière. Pendant deux jours, du papier aluminium couvre la moitié d’une de ses feuilles. Que montre alors le diiode ?",
   "reply": "La moitié couverte devient jaune-brun, l’autre moitié bleu-noir. Sans lumière, la feuille ne fabrique pas d’amidon."
  },
  "pt": {

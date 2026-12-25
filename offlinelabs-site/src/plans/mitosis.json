@@ -295,7 +295,7 @@
   "s1": "“Ncha ya mzizi wa kitunguu hukua haraka. Wakati wowote, seli zake nyingi ziko katika hatua gani: interfasi, metafasi au telofasi?”",
   "s2": "Vikundi vinachagua utabiri wao na kugusa “{btnLock}”. Vinagusa hatua nne za kutengeneza slaidi kwa mpangilio sahihi. Kisha vinagusa “{btnOnStage}”.",
   "s3": "Chagua 4×, kisha 10×, kisha 40×, na uguse “{btnFocus}” kila mara. Gusa “{btnZoom}”. Gusa hatua, kisha kila seli ya hatua hiyo katika sehemu moja. Weka alama kwenye angalau seli 25 na usiache hata moja. Sogeza slaidi kidogo ukihitaji zaidi. Gusa “{btnLog}”. Fanya vivyo hivyo katika sehemu mbili mpya.",
-  "s4": "Gusa “{btnNext}” na uburute juu ya kila mhimili hadi alama yake. Gusa “{btnNext}” tena. Kielezo cha mitosisi = 100 − interfasi, kwa %. Saa katika profasi = profasi kwa % ÷ 100 × 24. Andika zote mbili na uguse “{btnSubmit}”.",
+  "s4": "Gusa “{btnNext}” na uburute juu ya kila nguzo hadi alama yake. Gusa “{btnNext}” tena. Kielezo cha mitosisi = 100 − interfasi, kwa %. Saa katika profasi = profasi kwa % ÷ 100 × 24. Andika zote mbili na uguse “{btnSubmit}”.",
   "s5": "Kila kikundi kinaandika ubaoni kilihesabu seli ngapi katika kila hatua. Zijumlisheni zote. Kielezo cha mitosisi cha darasa zima ni kipi?",
   "s6": "Kwa nini tunahesabu kila seli, si zile zinazogawanyika tu? (Vinginevyo kielezo kinakuwa kikubwa mno.) Kwa nini tunatazama ncha ya mzizi? (Seli zake zinaendelea kugawanyika.)",
   "answer": "Katika interfasi. Ndiyo hatua ndefu zaidi: seli hukua na kunakili DNA yake. Hatua inayochukua muda mrefu zaidi huonekana katika seli nyingi zaidi.",

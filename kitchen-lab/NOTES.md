@@ -24,6 +24,7 @@ It follows the NCERT Curiosity books: Class 6 chapters 8 (states of water) and 9
 - One use of the magnet picks up 80% of the iron from a dry mixture and 50% from a wet one. Wet sand holds 6 g of water, and filtering is otherwise clean.
 - Circuit: 1.5 V cells, a 3.8 V 0.3 A lamp whose current grows as V^0.55, a pencil lead of 14 Ω. Salt water is 150 Ω and loses 1.6 V at the metal, so one cell sends nothing through it, and tap water reads zero on this needle.
 - Recipes for the liquids are typical. pH is calculated from them. Paper litmus is taken to change near pH 5.4 and 7.7, and turmeric near pH 8.
+- Litmus comes from lichens. The Swahili text keeps the word "lichen": "kuvumwani", used there before, means moss (sources in `flowers-lab/NOTES.md`).
 - Flames give 90, 150 or 240 W to the water. The water is taken as well stirred, so the ice stays at exactly 0 °C until it is gone; without stirring a real thermometer drifts up earlier. Readings are 2 minutes apart.
 - The kitchen of each investigation is at a hidden height, so the boiling point is not always 100 °C.
 - How children read: English sentences are at most 16 words and about a Grade 3 to 4 level by the Flesch-Kincaid formula. That formula is only a rough guide, and no child has tried the lab.

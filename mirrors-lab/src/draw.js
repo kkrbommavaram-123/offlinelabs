@@ -75,22 +75,24 @@
       line(c, [[X, Y + 6], [hit[0], Y + 6]], TEAL, 1.4); return s.eye === 'in' ? [hit[0] - Math.sin(a) * R, Y + Math.cos(a) * R] : out(R);
     },
     half(c, g, F, s) {
-      const [X, Y, R] = g.half, a = s.i * RAD, r = K.leaves(s), B = R * 0.72, lamp = Math.min(R * 1.2, X - 46), up = [X - Math.cos(a) * lamp, Y - Math.sin(a) * lamp]; paper(c, g); protractor(c, X, Y, R, 0, 1); protractor(c, X, Y, R, Math.PI, 1);
+      const [X, Y, R] = g.half, a = s.i * RAD, r = K.leaves(s), B = R * 0.72, lamp = Math.min(R * 1.2, X - 46), up = [X - Math.cos(a) * lamp, Y - Math.sin(a) * lamp]; paper(c, g); protractor(c, X, Y, R, -s.zero * RAD, 1); protractor(c, X, Y, R, Math.PI, 1);   // the protractor for the ray outside lies crooked, the ray does not
       c.fillStyle = GLASS; c.beginPath(); c.arc(X, Y, B, Math.PI / 2, Math.PI * 1.5); c.closePath(); c.fill(); c.strokeStyle = '#2b7f92'; c.lineWidth = 2; c.stroke(); dash(c, [[X - R - 6, Y], [X + R + 6, Y]], '#6b56a0', 1.4);
-      const m = K.mirrored(s.i, s.n), end = q => [X + Math.cos(q) * R * 1.2, Y + Math.sin(q) * R * 1.2]; ray(c, up, [X, Y]); if (s.i > 0) ray(c, [X, Y], [X - Math.cos(a) * R * 1.08, Y + Math.sin(a) * R * 1.08], RAY, m); if (r != null) ray(c, [X, Y], end((r + s.zero) * RAD), RAY, 1 - m);
-      lampBox(c, ...up, a); const n = beside(a); if (s.i > 5) text(c, 'i', X - Math.cos(a / 2) * n, Y - Math.sin(a / 2) * n - 1, 17, '#6b56a0'); if (r > 5) { const q = beside(r * RAD); text(c, 'r', X + Math.cos(r * RAD / 2) * q, Y + Math.sin(r * RAD / 2) * q, 17, '#6b56a0'); } return r == null ? null : [X + Math.cos((r + s.zero) * RAD) * R, Y + Math.sin((r + s.zero) * RAD) * R];
+      const m = K.mirrored(s.i, s.n), end = q => [X + Math.cos(q) * R * 1.2, Y + Math.sin(q) * R * 1.2]; ray(c, up, [X, Y]); if (s.i > 0) ray(c, [X, Y], [X - Math.cos(a) * R * 1.08, Y + Math.sin(a) * R * 1.08], RAY, m); if (r != null) ray(c, [X, Y], end(r * RAD), RAY, 1 - m);
+      lampBox(c, ...up, a); const n = beside(a); if (s.i > 5) text(c, 'i', X - Math.cos(a / 2) * n, Y - Math.sin(a / 2) * n - 1, 17, '#6b56a0'); if (r > 5) { const q = beside(r * RAD); text(c, 'r', X + Math.cos(r * RAD / 2) * q, Y + Math.sin(r * RAD / 2) * q, 17, '#6b56a0'); } return r == null ? null : [X + Math.cos(r * RAD) * R, Y + Math.sin(r * RAD) * R];
     },
     depth(c, g, F, s) {
-      const x = 170, px = 10, y0 = F - 22, h = K.deep(s) * px, low = y0 - (s.at[s.eye] - s.base) * px - 42; shade(c, x, F + 3, 120); box(c, x - 112, F - 16, 214, 18, 4, '#33474f'); metal(c, x + 72, F - 236, 13, 222); upright(c, x + 90, F - 22, 14, 14); box(c, x - 74, y0 - 1, 148, 6, 1, '#fffefa');
+      const x = 170, px = 10, y0 = F - 22, h = K.deep(s) * px, low = Math.min(y0 - (s.at[s.eye] - s.base) * px - 60, y0 - h - 8);   // always above the glass
+      shade(c, x, F + 3, 120); box(c, x - 112, F - 16, 214, 18, 4, '#33474f'); metal(c, x + 72, F - 236, 13, 222); upright(c, x + 90, F - 22, 14, 14); box(c, x - 74, y0 - 1, 148, 6, 1, '#fffefa');
       for (let i = 0; i < s.k; i++) { const Y = y0 - 1 - (i + 1) * h / s.k; c.fillStyle = GLASS; c.fillRect(x - 52, Y, 104, h / s.k); c.strokeStyle = '#2b7f92'; c.lineWidth = 1.2; c.strokeRect(x - 52, Y, 104, h / s.k); } line(c, [[x - 5, y0], [x + 5, y0]], PINK, 3); if (s.k) for (let i = -4; i <= 4; i++) disc(c, x + i * 7 + 2, y0 - h - 2, 1.4, '#b8860b');
       const Y = F - 22 - s.at[s.eye] * 14; clamp(c, x + 12, low - 34, x + 78); box(c, x + 66, low - 46, 26, 24, 4, '#0d5c6b'); metal(c, x - 11, low - 62, 22, 50, 3); metal(c, x - 7, low - 14, 14, 14, 2); box(c, x - 14, low - 74, 28, 14, 4, INK); dash(c, [[x, low], [x, y0 - (s.eye === 'dust' ? h : 0)]], 'rgba(196,18,106,.5)', 1.2); line(c, [[x + 88, Y], [x + 109, Y]], PINK, 2); return [x + 109, Y];
     },
     convex(c, g, F, s, free) {
-      const x0 = 14, px = 3, X = q => x0 + q * px, y = F - 118, Y = F - 34, O = K.LENS - s.u, C = K.LENS + K.behind(s), v = s.eye === 'mirror', at = s.at[s.eye], P = v ? at : at - s.gap; rail(c, x0, px, 120, Y); if (s.rod) return rodded(c, X, y, Y, at, s);
+      const x0 = 14, px = 3, X = q => x0 + q * px, y = F - 118, Y = F - 34, O = K.LENS - s.u, C = K.LENS + K.behind(s), v = s.eye === 'mirror', at = s.at[s.eye], P = v ? at : at - s.gap;   // P: the true place of the tip or of the mirror
+      rail(c, x0, px, 120, Y); if (s.rod) return rodded(c, X, y, Y, at, s);
       if (free) [-26, 26].forEach(q => { const L = [X(K.LENS), y + q], hit = v ? Math.min(P, C) : C, m = [X(hit), y + q * (C - hit) / (C - K.LENS)]; ray(c, [X(O), y], L, RAY, 0.8, 1.8); ray(c, L, m, RAY, 0.8, 1.8); if (v) dash(c, [m, [X(C), y]], 'rgba(224,138,30,.6)', 1.2); });
       dash(c, [[X(0), y], [X(120), y]], 'rgba(16,40,47,.3)', 1); stand(c, X(O), y + 26, Y); pin(c, X(O), y, 28, INK); text(c, 'O', X(O), y - 14, 15, INK); stand(c, X(K.LENS), y + 34, Y); lens(c, X(K.LENS), y, 36, 1); text(c, 'L', X(K.LENS), y - 46, 15, TEAL);
       if (v) { curved(c, X(at), y, Y); text(c, 'P', X(at) + 14, y - 42, 15, PINK); }
-      else { stand(c, X(at), y + 26, Y, true); pin(c, X(at), y, 28, PINK); text(c, 'C', X(at) - 13, y - 8, 15, PINK); } return [X(at), Y + 8];
+      else { held(c, X(P), X(at), y, Y); text(c, 'C', X(P) - 13, y - 8, 15, PINK); } return [X(at), Y + 8];
     },
     concave(c, g, F, s, free) {
       const x0 = 14, px = 3, X = q => x0 + q * px, y = F - 118, Y = F - 34, L = s.spot - s.u, v = K.pushed(s), S = s.at.one, H = 26; rail(c, x0, px, 120, Y);
@@ -121,8 +123,10 @@
   const mirror = (c, g, Y) => { box(c, 18, Y - 9, g.w - 36, 9, 1, lin(c, 0, Y - 9, 0, Y, ['#6c7f85', '#c9d6da'])); for (let i = 22; i < g.w - 24; i += 9) line(c, [[i, Y - 9], [i + 6, Y - 15]], '#8fa3aa', 1.2); line(c, [[18, Y], [g.w - 18, Y]], '#2b7f92', 1.6); };
   // A rod between the convex mirror and the tip of the pin. The pointers stand a little further apart than the rod is long.
   function rodded(c, X, y, Y, at, s) {
-    const far = at + s.rod + s.gap; curved(c, X(at), y, Y); stand(c, X(far), y + 26, Y, true); pin(c, X(far), y, 28, PINK); line(c, [[X(at) + 2, y], [X(far) - 1, y]], '#b8860b', 4); text(c, '20.0 cm', (X(at) + X(far)) / 2, y - 14, 14, INK); return [(X(at) + X(far)) / 2, Y + 8];
+    const far = at + s.rod + s.gap; curved(c, X(at), y, Y); held(c, X(far - s.gap), X(far), y, Y); line(c, [[X(at) + 2, y], [X(far - s.gap) - 1, y]], '#b8860b', 4); text(c, '20.0 cm', (X(at) + X(far)) / 2, y - 14, 14, INK); return [(X(at) + X(far)) / 2, Y + 8];
   }
+  // A pin whose tip, at x, stands a little to the side of its holder and pointer, at x1
+  function held(c, x, x1, y, Y) { stand(c, x1, y + 34, Y, true); metal(c, x - 2, y + 27, x1 - x + 4, 8, 2); pin(c, x, y, 28, PINK); }
   // The convex mirror on its stand, with its shining side to the left
   const curved = (c, x, y, Y) => { stand(c, x, y + 28, Y, true); [['#8fa3aa', 6, 2], ['#eef5f6', 2, -1]].forEach(([color, w, q]) => { c.strokeStyle = color; c.lineWidth = w; c.beginPath(); c.arc(x + 60 + q, y, 60, Math.PI - 0.5, Math.PI + 0.5); c.stroke(); }); };
   // A pin that is held above a mirror. base(x, y0, px) draws what lies below it

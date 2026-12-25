@@ -28,7 +28,7 @@
     },
     half: {
       field: 'i', list: [10, 15, 20, 25, 30, 35, 45], need: 5, right: 1, cfg: 'angle', graph: 'zero', tol: [4, 8], read: 1.1,
-      make: rnd => ({ n: between(rnd, 1.45, 1.62, 2), zero: between(rnd, 1, 4, 0) }), setup: h => bench({ kind: 'half', n: h.n, zero: h.zero, i: 10 }),
+      make: rnd => ({ n: between(rnd, 1.45, 1.62, 2), zero: between(rnd, 3, 6, 0) }), setup: h => bench({ kind: 'half', n: h.n, zero: h.zero, i: 10 }),
       point: (o, h) => ({ x: Math.sin(o.x * K.RAD), y: Math.sin((o.r[0] - h.zero) * K.RAD) }), range: () => ({ x0: 0, x: 0.7, y0: 0, y: 1, xl: 'sin i', yl: 'sin r' }),
       answers: h => [{ id: 'n', value: h.n, unit: '', digits: 2, from: L => L.m }, { id: 'crit', value: K.critical(h.n), unit: '°', digits: 1, from: L => (L.m > 1 ? K.critical(L.m) : NaN), own: r => (r.n > 1 ? K.critical(r.n) : NaN) }], guess: () => 0.6, unit: ''
     },
@@ -40,7 +40,7 @@
     },
     convex: {
       field: 'u', list: [24, 26, 28, 30, 33], need: 5, right: 0, cfg: 'rule', graph: 'level', tol: [5, 10], read: 0.11,
-      make: rnd => ({ f: between(rnd, 10, 16, 1), gap: between(rnd, 0.3, 0.9, 1) }), setup: h => bench({ kind: 'convex', R: 2 * h.f, gap: h.gap, u: 24, at: { mirror: 60, pin: 70 } }),
+      make: rnd => ({ f: between(rnd, 10, 16, 1), gap: between(rnd, 1.4, 2.2, 1) }), setup: h => bench({ kind: 'convex', R: 2 * h.f, gap: h.gap, u: 24, at: { mirror: 60, pin: 70 } }),
       point: (o, h, i) => ({ x: i + 1, y: o.r[1] - o.r[0] - h.gap }), range: rows => ({ x0: 0, x: Math.max(6, rows.length + 1), y0: 10, y: 40, xl: '#', yl: 'R (cm)' }),
       answers: h => [{ id: 'fm', value: h.f, unit: 'cm', digits: 1, from: L => L.y / 2 }], guess: () => 15, unit: 'cm'
     },
@@ -52,7 +52,7 @@
     },
     liquid: {
       field: 'R', list: [10, 12, 15, 18, 22], need: 5, right: 0, cfg: 'rule', graph: 'zero', tol: [2, 4], read: 0.11,
-      make: rnd => ({ n: between(rnd, 1.33, 1.48, 2), half: between(rnd, 0.3, 0.9, 1) }), setup: h => bench({ kind: 'liquid', n: h.n, half: h.half, R: 10, at: { dry: 25, wet: 25 } }),
+      make: rnd => ({ n: between(rnd, 1.33, 1.48, 2), half: between(rnd, 0.7, 1.2, 1) }), setup: h => bench({ kind: 'liquid', n: h.n, half: h.half, R: 10, at: { dry: 25, wet: 25 } }),
       point: (o, h) => ({ x: 1 / o.x, y: 1 / (o.r[0] - h.half) - 1 / (o.r[1] - h.half) }), range: () => ({ x0: 0, x: 0.12, y0: 0, y: 0.06, xl: '1/R (cm⁻¹)', yl: '1/f₁ − 1/F (cm⁻¹)' }),
       answers: h => [{ id: 'n', value: h.n, unit: '', digits: 2, from: L => 1 + L.m }], guess: () => 20, unit: 'cm'
     },

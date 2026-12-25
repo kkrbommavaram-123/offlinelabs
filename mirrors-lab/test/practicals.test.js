@@ -60,6 +60,10 @@ test('typical mistakes are never good', () => {
     if (w.slip) assert.ok(m.wrote.length, id + ': the wrong readings are named'); if (w.result && id !== 'pair') assert.ok(m.math.length, id + ': the arithmetic is named'); if (id === 'pair') assert.deepStrictEqual(m.wrong, ['pick']);
   }
 });
+test('a correction from the set-up that was forgotten, or has the wrong sign, is not good', () => {
+  const other = { half: h => [{ ...h, zero: 0 }, { ...h, zero: -h.zero }], convex: h => [{ ...h, gap: 0 }, { ...h, gap: -h.gap }], liquid: h => [{ ...h, half: 0 }], pair: h => [{ ...h, zero: 0 }], concave: h => [{ ...h, spot: h.spot + 1 }] };
+  for (const id of Object.keys(other)) { let good = 0, all = 0; for (let n = 1; n <= 300; n++) { const h = made(id, n), rows = work(id, h, seeded(n + 17)), ring = lineOf(id, rows, h); for (const wrong of other[id](h)) { all++; if (E.mark(id, h, rows, ring, answer(id, h, lineOf(id, rows, wrong))).level === 'good') good++; } } assert.ok(good <= all / 100, `${id}: ${good} of ${all} are good`); }
+});
 test('a reading of an image that was not sharp is named, and right answers are then only fair', () => {
   for (const id of Object.keys(K.FOCUS)) { const h = made(id, 3), rows = work(id, h, seeded(4)); rows[1].blur[0] = 5 * K.FOCUS[id][3]; const ring = lineOf(id, rows, h), m = E.mark(id, h, rows, ring, answer(id, h, ring)); assert.deepStrictEqual(m.blurred, [[1, 0]]); assert.strictEqual(m.level, 'fair'); }
 });

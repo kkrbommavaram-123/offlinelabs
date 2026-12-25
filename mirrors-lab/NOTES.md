@@ -14,11 +14,12 @@ It stands beside the Optics lab because that lab has too little room left below 
 All lenses and mirrors follow the laws for thin lenses and for rays close to the axis.
 
 - **plane**: the angle of reflection equals the angle of incidence. The pin stands d in front of the mirror, and tan r = x ÷ d, so the slope of x against tan r is the distance of the image behind the mirror.
-- **half**: the ray goes in through the round side along a radius, so it bends only at the flat side: sin r = n sin i. Beyond sin C = 1 ÷ n all light is reflected. The zero of the protractor is 1 to 4° off, and the student has to take this away.
+- **half**: the ray goes in through the round side along a radius, so it bends only at the flat side: sin r = n sin i. Beyond sin C = 1 ÷ n all light is reflected. The protractor for the ray outside lies crooked, so its zero is 3 to 6° off, and the student has to take this away.
 - **depth**: 1 to 5 plates on an ink cross. The cross seems to rise by d × (1 − 1/n).
-- **convex**: a convex lens (f = 18 cm) and the mirror. The light comes back on itself when it meets the mirror at right angles. Then the image of the lens is at the centre of curvature, and f = R ÷ 2. The pointers show 0.3 to 0.9 cm more than the true distance (index correction).
+- **convex**: a convex lens (f = 18 cm) and the mirror. The light comes back on itself when it meets the mirror at right angles. Then the image of the lens is at the centre of curvature, and f = R ÷ 2. The tip of the pin stands beside its pointer, so the pointers show 1.4 to 2.2 cm more than the true distance (index correction).
 - **concave**: the convex lens makes an image at I. The concave lens stands u in front of it and moves it to v: f = u × v ÷ (v − u).
 - **liquid**: an equal-sided glass lens (n = 1.52) on a plane mirror. The liquid under it is a lens with one hollow side: 1/f₁ − 1/F = (n − 1) ÷ R.
+The scale starts at the plane mirror, and the middle of the lens is 0.7 to 1.2 cm higher.
 - **pool**: a pin above a concave mirror, dry at its centre of curvature and then with a liquid d deep: n = (h₁ − d) ÷ (h₂ − d).
 - **pair**: thin lenses that touch: 1/F = 1/fₓ + 1/f. The student finds fₓ and picks the lens that gives the wanted F.
 - **slit**: the bright middle on the screen is w = 2λD ÷ a wide, from the first dark place on one side to the first on the other. The brightness is (sin q ÷ q)² with q = πa sin θ ÷ λ.
@@ -30,6 +31,8 @@ All lenses and mirrors follow the laws for thin lenses and for rays close to the
 - Good and fair results: 6 and 12% for `plane` and `slit`; 5 and 10% for `convex`, `concave` and `pair`; 4 and 8% for `half`; 3 and 6% for `depth` and `pool`; 2 and 4% for `liquid`. A result is "good" only when no reading was written down wrongly, every image was sharp and the arithmetic is right.
 - The greatest error of 2,000 simulated careful students in each practical was 0.75% (`liquid`) to 4.7% (`slit`), always inside "good".
 - Until the first reading the bench shows the set-up that the text describes, with the same value on its scale (`scene` in `src/practicals.js`).
+- The corrections from the set-up (`zero`, `gap`, `half`) are large enough that a student who forgets one is not "good". With the smaller ones of the first version most answers without the correction still were (562 of 600 for `convex`). A test counts this.
+- Accepted: in `pool` the short rule n = h₁ ÷ h₂, without d, is "good" too, because that is the usual method for a thin layer.
 - A reading that cannot be worked out, such as a ray at 90°, is refused at once. Other wrong readings are taken and named in the feedback.
 - The ring starts far from every possible answer, so a ring that nobody has moved is never marked as good, even when the answer is worked out from the readings without it.
 - "Good" also needs the student's own line (`away()` in `practicals.js`). A line through zero may be at most 8% of the height of the graph from the best one at the last point. The answer from the student's own line must also be at least fair, beside the true one or the one from the best line. A line within 2% is always close enough, because a finger hardly lays it better. A level line may be as far off as a fair answer. A line that passes by a misread or blurred point and lies close to all the others (three or more) counts as laid. The other labs use the same rule.

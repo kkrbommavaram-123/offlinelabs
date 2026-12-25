@@ -358,7 +358,7 @@
   const withUnit = (x, a) => (a.list ? named(a, x) : tie(x.toFixed(a.digits) + (a.unit === '°' ? '' : ' ') + a.unit).trim());
   function analyse() {
     const e = state.exam, p = prac(), N = [], line = E.drawn(e.id, e.line), best = E.best(e.id, e.rows, e.h), val = (x, n) => ltr(({ plane: () => x.toFixed(0) + '°', half: () => x.toFixed(0) + '°', depth: () => x.toFixed(2) + ' cm', slit: () => x.toFixed(0) + ' mm' }[e.id] || (() => x.toFixed(1) + ' cm'))());
-    const mark = E.mark(e.id, e.h, e.rows, e.line, e.result), rows = p.answers(e.h).map((a, i) => ({ a, got: e.result[a.id], err: mark.errors[i] })), column = n => ltr(TABLE[e.id].short[n].replace(/ \(.*/, ''));
+    const mark = E.mark(e.id, e.h, e.rows, e.line, e.result, e.answers), rows = p.answers(e.h).map((a, i) => ({ a, got: e.result[a.id], err: mark.errors[i] })), column = n => ltr(TABLE[e.id].short[n].replace(/ \(.*/, ''));
     mark.wrote.forEach(([i, n]) => N.push(t('fbWrote', { r: i + 1, a: val(e.rows[i].truth[n]), b: String(e.rows[i].r[n]) })));
     mark.blurred.forEach(([i, n]) => N.push(t('fbBlur', { r: i + 1, a: column(n) })));
     rows.forEach(({ a }) => {

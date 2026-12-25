@@ -8,7 +8,7 @@
   const DESK = 556, PARALLAX = 0.2;   // mL that the reading shifts when the eye is as high or low as it goes
 
   function layout(W, H) {
-    const k = H / 640, w = W / k, cx = Math.max(118, Math.min(250, w * 0.285)), r = Math.min(150, (w - cx - 62) / 2);
+    const k = H / 640, w = W / k, cx = Math.max(118, Math.min(250, w * 0.285)), r = Math.max(30, Math.min(150, (w - cx - 62) / 2));
     return { k, w, cx, r, lx: Math.min(w - r - 18, cx + 90 + r), ly: 18 + r };
   }
   function lin(c, x0, y0, x1, y1, stops) { const g = c.createLinearGradient(x0, y0, x1, y1); stops.forEach((s, i) => g.addColorStop(i / (stops.length - 1), s)); return g; }

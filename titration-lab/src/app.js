@@ -404,8 +404,9 @@
     const used = pair ? [e.trials[pair[0]], e.trials[pair[1]]] : e.trials.length > 1 ? e.trials.slice(1) : e.trials;
     const mean = f => used.reduce((s, x) => s + f(x), 0) / used.length;
     if (used.length) {
-      const dRead = mean(x => (x.fin - x.init) - (x.trueFin - x.trueInit));
+      const dRead = mean(K.misread);
       L.push(t('fbReading', { d: Math.abs(dRead) < 0.005 ? '0.00' : (dRead > 0 ? '+' : '') + f2(dRead) }));
+      e.trials.forEach((x, i) => { if (Math.abs(K.misread(x)) > K.WROTE) L.push(t('fbWrote', { r: i + 1, a: f2(x.trueFin - x.trueInit) + ' mL', b: f2(x.fin - x.init) + ' mL' })); });
       const dEnd = mean(x => (x.trueFin - x.trueInit) - K.signalledEq(sys, Ca, Va, Ct, x.ind || e.indicatorId).V);
       L.push(t('fbEndpoint', { d: f2(Math.abs(dEnd)), dir: t(dEnd >= 0 ? 'dirAfter' : 'dirBefore') }));
     }
@@ -575,7 +576,7 @@
     const W = dom.benchCanvas.clientWidth, H = dom.benchCanvas.clientHeight;
     const k = H / 640, w = W / k;
     const cx = Math.max(118, Math.min(250, w * 0.285));
-    const r = Math.min(150, (w - cx - 62) / 2);
+    const r = Math.max(30, Math.min(150, (w - cx - 62) / 2));
     sc = { W, H, k, w, cx, r, lx: Math.min(w - r - 18, cx + 90 + r), ly: 18 + r };
     const place = (el, x, y) => { el.style.left = x * k + 'px'; el.style.top = y * k + 'px'; };
     place(dom.loupeHit, sc.lx - r, sc.ly - r);

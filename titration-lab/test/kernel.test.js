@@ -111,6 +111,7 @@ test('good work needs two trials that agree, and an answer that follows from the
   assert.ok(!ok([]), 'no trial at all'); assert.ok(!ok(good.slice(0, 2)), 'only one trial after the rough one'); assert.ok(!ok([T(0.2, 20.2), T(0.4, 20.4)]), 'the rough one does not count');
   assert.ok(!ok([T(0.5, 21.3), T(0.2, 20.2), T(0.4, 20.8)]), 'two trials that do not agree');
   assert.ok(!ok([T(0.5, 21.3, 20), T(0.2, 20.2, 20), T(0.4, 20.4, 20)]), 'readings that were never on the burette');
+  assert.ok(!ok([T(0.5, 21.3), T(0.2, 20.2, 0.2), T(0.4, 20.4, -0.2)]), 'two readings changed so that they agree');
   assert.ok(!ok(good, { Vm: 21, M: 0.0952 }), 'another volume'); assert.ok(!ok(good, { n1: 1 }), 'the wrong ratio'); assert.ok(!ok(good, { M: 0.09 }), 'another sum');
   assert.ok(ok(good, { Vm: 20.03, M: 0.0999 }), 'the mean of both');
 });

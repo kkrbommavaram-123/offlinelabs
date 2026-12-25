@@ -179,7 +179,8 @@
   "d.most.task": "These three flasks look the same. Which one holds the most acid?",
   "d.most.hint": "Add base to each flask until the liquid turns pink. Write down how much each one needs.",
   "d.most.why": "More acid needs more base to cancel it. This flask needed the most.",
-  "toastThree": "Do a rough trial and at least two careful ones first."
+  "toastThree": "Do a rough trial and at least two careful ones first.",
+  "fbWrote": "Reading {r}: the lab showed {a}, but the table says {b}."
  },
  "hi": {
   "appTitle": "परिशुद्ध अनुमापन एवं pH बेंच",
@@ -361,7 +362,8 @@
   "d.most.task": "ये तीनों फ्लास्क एक जैसे दिखते हैं। किसमें सबसे ज़्यादा अम्ल है?",
   "d.most.hint": "हर फ्लास्क में क्षार डालें, जब तक द्रव गुलाबी न हो जाए। लिखें कि किसमें कितना लगा।",
   "d.most.why": "ज़्यादा अम्ल के लिए ज़्यादा क्षार चाहिए। इस फ्लास्क में सबसे ज़्यादा लगा।",
-  "toastThree": "पहले एक कच्चा और कम से कम दो सावधान प्रेक्षण लीजिए।"
+  "toastThree": "पहले एक कच्चा और कम से कम दो सावधान प्रेक्षण लीजिए।",
+  "fbWrote": "पाठ्यांक {r}: लैब में {a} था, पर सारणी में {b} है।"
  },
  "te": {
   "appTitle": "ఖచ్చితమైన టైట్రేషన్ & pH బెంచ్",
@@ -543,7 +545,8 @@
   "d.most.task": "ఈ మూడు ఫ్లాస్క్‌లు ఒకేలా కనిపిస్తాయి. దేనిలో ఆమ్లం అత్యధికం?",
   "d.most.hint": "ద్రవం గులాబీగా మారే వరకు ప్రతి ఫ్లాస్క్‌లో క్షారం కలపండి. దేనికి ఎంత పట్టిందో రాసుకోండి.",
   "d.most.why": "ఎక్కువ ఆమ్లానికి ఎక్కువ క్షారం కావాలి. ఈ ఫ్లాస్క్‌కు అన్నిటికంటే ఎక్కువ పట్టింది.",
-  "toastThree": "ముందు ఒక రఫ్ ట్రయల్, ఆ తర్వాత కనీసం రెండు జాగ్రత్తైన ట్రయల్స్ చేయండి."
+  "toastThree": "ముందు ఒక రఫ్ ట్రయల్, ఆ తర్వాత కనీసం రెండు జాగ్రత్తైన ట్రయల్స్ చేయండి.",
+  "fbWrote": "రీడింగ్ {r}: ల్యాబ్ {a} చూపింది, కానీ పట్టికలో {b} ఉంది."
  },
  "ta": {
   "appTitle": "துல்லியத் தரம் பார்த்தல் & pH மேடை",
@@ -725,7 +728,8 @@
   "d.most.task": "இந்த மூன்று குடுவைகளும் ஒரே மாதிரி தெரிகின்றன. எதில் அமிலம் மிக அதிகம்?",
   "d.most.hint": "நீர்மம் இளஞ்சிவப்பாகும் வரை ஒவ்வொரு குடுவையிலும் காரம் சேருங்கள். எதற்கு எவ்வளவு தேவை என்று எழுதுங்கள்.",
   "d.most.why": "அதிக அமிலத்துக்கு அதிக காரம் தேவை. இந்தக் குடுவைக்கு மிக அதிகம் தேவைப்பட்டது.",
-  "toastThree": "முதலில் ஒரு தோராயச் சோதனையும் குறைந்தது இரண்டு கவனமான சோதனைகளும் செய்யவும்."
+  "toastThree": "முதலில் ஒரு தோராயச் சோதனையும் குறைந்தது இரண்டு கவனமான சோதனைகளும் செய்யவும்.",
+  "fbWrote": "அளவீடு {r}: ஆய்வகம் {a} காட்டியது, ஆனால் அட்டவணையில் {b} உள்ளது."
  },
  "bn": {
   "appTitle": "নিখুঁত টাইট্রেশন ও pH বেঞ্চ",
@@ -907,7 +911,8 @@
   "d.most.task": "এই তিনটি ফ্লাস্ক একই রকম দেখায়। কোনটিতে সবচেয়ে বেশি অ্যাসিড আছে?",
   "d.most.hint": "তরল গোলাপি না হওয়া পর্যন্ত প্রতিটি ফ্লাস্কে ক্ষার দিন। কোনটিতে কতটা লাগল লিখে রাখুন।",
   "d.most.why": "বেশি অ্যাসিডের জন্য বেশি ক্ষার লাগে। এই ফ্লাস্কে সবচেয়ে বেশি লেগেছে।",
-  "toastThree": "আগে একটি খসড়া ও অন্তত দুটি সাবধানী পর্যবেক্ষণ নিন।"
+  "toastThree": "আগে একটি খসড়া ও অন্তত দুটি সাবধানী পর্যবেক্ষণ নিন।",
+  "fbWrote": "পাঠ {r}: ল্যাবে ছিল {a}, কিন্তু সারণিতে আছে {b}।"
  },
  "ar": {
   "appTitle": "معايرة دقيقة ومنضدة قياس pH",
@@ -1089,7 +1094,8 @@
   "d.most.task": "تبدو هذه الدوارق الثلاثة متشابهة. أيها فيه أكثر حمض؟",
   "d.most.hint": "أضف القاعدة إلى كل دورق حتى يصبح السائل ورديًا. اكتب كم احتاج كل منها.",
   "d.most.why": "الحمض الأكثر يحتاج إلى قاعدة أكثر لمعادلته. هذا الدورق احتاج إلى أكبر كمية.",
-  "toastThree": "أجرِ أولًا محاولة تقريبية ومحاولتين دقيقتين على الأقل."
+  "toastThree": "أجرِ أولًا محاولة تقريبية ومحاولتين دقيقتين على الأقل.",
+  "fbWrote": "القراءة {r}: أظهر المختبر {a}، لكن الجدول يقول {b}."
  },
  "es": {
   "appTitle": "Banco de titulación y pH de precisión",
@@ -1271,7 +1277,8 @@
   "d.most.task": "Estos tres matraces parecen iguales. ¿Cuál contiene más ácido?",
   "d.most.hint": "Añade base a cada matraz hasta que el líquido se ponga rosa. Anota cuánta necesita cada uno.",
   "d.most.why": "Más ácido necesita más base para anularse. Este matraz necesitó la mayor cantidad.",
-  "toastThree": "Haz primero un ensayo aproximado y al menos dos cuidadosos."
+  "toastThree": "Haz primero un ensayo aproximado y al menos dos cuidadosos.",
+  "fbWrote": "Lectura {r}: el laboratorio marcaba {a}, pero la tabla dice {b}."
  },
  "fr": {
   "appTitle": "Titrage de précision et pH",
@@ -1453,7 +1460,8 @@
   "d.most.task": "Ces trois fioles se ressemblent. Laquelle contient le plus d'acide ?",
   "d.most.hint": "Ajoutez de la base dans chaque fiole jusqu'au rose. Notez la quantité qu'il faut à chacune.",
   "d.most.why": "Plus d'acide demande plus de base pour l'annuler. C'est cette fiole qui en a demandé le plus.",
-  "toastThree": "Faites d'abord un essai approché et au moins deux essais soignés."
+  "toastThree": "Faites d'abord un essai approché et au moins deux essais soignés.",
+  "fbWrote": "Mesure {r} : le laboratoire indiquait {a}, mais le tableau dit {b}."
  },
  "pt": {
   "appTitle": "Titulação de precisão e pH",
@@ -1635,7 +1643,8 @@
   "d.most.task": "Estes três frascos parecem iguais. Qual tem mais ácido?",
   "d.most.hint": "Adicione base a cada frasco até o líquido ficar rosa. Anote quanto cada um precisa.",
   "d.most.why": "Mais ácido precisa de mais base para ser anulado. Este frasco precisou da maior quantidade.",
-  "toastThree": "Faça primeiro um ensaio aproximado e pelo menos dois cuidadosos."
+  "toastThree": "Faça primeiro um ensaio aproximado e pelo menos dois cuidadosos.",
+  "fbWrote": "Leitura {r}: o laboratório mostrava {a}, mas a tabela diz {b}."
  },
  "sw": {
   "appTitle": "Titresheni sahihi na pH",
@@ -1817,6 +1826,7 @@
   "d.most.task": "Chupa hizi tatu zinafanana. Ipi ina asidi nyingi zaidi?",
   "d.most.hint": "Ongeza besi kwenye kila chupa hadi kimiminika kiwe waridi. Andika kiasi ambacho kila moja inahitaji.",
   "d.most.why": "Asidi nyingi huhitaji besi nyingi ili kufutwa. Chupa hii ilihitaji nyingi zaidi.",
-  "toastThree": "Fanya kwanza awamu ya kukadiria na angalau mbili za uangalifu."
+  "toastThree": "Fanya kwanza awamu ya kukadiria na angalau mbili za uangalifu.",
+  "fbWrote": "Kipimo {r}: maabara ilionyesha {a}, lakini jedwali linasema {b}."
  }
 }

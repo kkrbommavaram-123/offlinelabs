@@ -44,3 +44,4 @@ Work is saved as it was at the last thing the student did (a drop, the eye, the 
 - The voltage is shown only for iron(II) in sulphuric acid. A platinum wire in oxalic acid or peroxide does not settle at a value that theory predicts.
 - All translations are machine drafts that no native speaker has checked.
 - Speed has not been measured on a real low-cost phone.
+- Praise needs an answer that follows from the student's own trials: both trials that agree have titres within 0.12 mL of what the burette gave, and the answer fits the student's line within the limit for "good" (1% or 1.5%). These limits are guesses.

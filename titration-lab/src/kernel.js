@@ -201,19 +201,22 @@
     }
     return best;
   }
-  /* Does the answer r = { M, Vm, n1, n2 } follow from the student's own trials? Two trials must agree, their readings must be true ones,
+  // How far the titre in the table is from what the burette gave, in mL. A careful student is within 0.05; more than WROTE is another reading.
+  const WROTE = 0.12, misread = x => (x.fin - x.init) - (x.trueFin - x.trueInit);
+  /* Does the answer r = { M, Vm, n1, n2 } follow from the student's own trials? Two trials must agree, each with true readings,
      and V2, the ratio and the sum must fit them. n: moles in the burette for each mole in the flask */
   function proved(trials, r, n, Ca, Va) {
     const p = concordantPair(trials); if (!p) return false;
-    const mean = f => (f(trials[p[0]]) + f(trials[p[1]])) / 2, V = mean(x => x.fin - x.init), off = mean(x => (x.fin - x.init) - (x.trueFin - x.trueInit));
-    return Math.abs(off) <= 0.25 && Math.abs(r.Vm - V) <= 0.1 + 1e-9 && Math.abs(r.n1 / r.n2 - n) < 1e-9 && Math.abs(r.M / (r.n1 * Ca * Va / (r.n2 * r.Vm)) - 1) <= 0.01;   // 1%: three figures are fine
+    const V = (trials[p[0]].fin - trials[p[0]].init + trials[p[1]].fin - trials[p[1]].init) / 2;
+    return p.slice(0, 2).every(i => Math.abs(misread(trials[i])) <= WROTE) && Math.abs(r.Vm - V) <= 0.1 + 1e-9 && Math.abs(r.n1 / r.n2 - n) < 1e-9
+      && Math.abs(r.M / (r.n1 * Ca * Va / (r.n2 * r.Vm)) - 1) <= 0.01;   // 1%: three figures are fine
   }
 
   const api = {
     KW, SUBSTANCES, SYSTEMS, INDICATORS,
     compose, alphas, charge, solvePH, flask, pH, localPH, slope,
     equivalences, volumeAtPH, species, strongShares, indicatorBaseFraction, indicatorRGB, signalledEq,
-    concordantPair, proved
+    concordantPair, misread, WROTE, proved
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.TitrationKernel = api;

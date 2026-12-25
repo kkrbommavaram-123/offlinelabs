@@ -179,6 +179,14 @@ const DONE = {
       const own = p.own(e.h, e.rows); e.n = 1; e.passed = true; e.result = Object.fromEntries(p.ask(e.h).map(([q, a, truth, d]) => [q, typeof a === 'string' ? own[q].toFixed(d) : truth]));
     } };
   },
+  dna: () => {   // every look and every reading of a careful student
+    const E = use('dna-lab/src/practicals.js'), K = use('dna-lab/src/kernel.js'), { PRACTICALS: P } = E;
+    return { list: Object.keys(P), last: 3, fill: e => {
+      const p = P[e.id], setups = p.fields.reduce((all, [f, list]) => all.flatMap(w => list.map(v => Object.assign({}, w, { [f]: v }))), [{}]);
+      e.rows = setups.map(w => E.row(e.id, e.h, w, 1, K.reading(p.bench(e.h, w, 1))));
+      const own = p.own(e.h, e.rows); e.n = 1; e.passed = true; e.result = Object.fromEntries(p.ask(e.h).map(([q, a, truth, d]) => [q, typeof a === 'string' ? own[q].toFixed(d) : truth]));
+    } };
+  },
   growth: () => {   // every reading of a careful student
     const E = use('growth-lab/src/practicals.js'), K = use('growth-lab/src/kernel.js'), { PRACTICALS: P } = E;
     return { list: Object.keys(P), last: 3, fill: e => {

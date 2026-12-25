@@ -190,6 +190,7 @@ footer a { color: #fff; display: inline-block; padding: 10px 8px; }
 .plan dt { font-weight: 600; } .plan dd { margin: 0 0 10px; }
 .plan table { width: 100%; border-collapse: collapse; font-size: 16px; font-variant-numeric: tabular-nums; margin-bottom: 8px; }
 .plan th, .plan td { border-top: 1px solid var(--line); padding: 7px 0; padding-inline-end: 8px; text-align: start; vertical-align: top; } .plan th { font-weight: 600; }
+.tight table:not(.numbers) td:nth-child(2) { width: 40%; overflow-wrap: anywhere; }   /* the long names of reagents, on a phone */
 .plan thead > tr > * { border-top: 0; } .numbers td { text-align: center; } .numbers thead th + th { text-align: center; }
 @media (max-width: 860px) { .plan { columns: auto; } }
 @media (max-width: 480px) { .plan table { font-size: 15px; } .plan th, .plan td { overflow-wrap: break-word; padding-inline-end: 5px; } }

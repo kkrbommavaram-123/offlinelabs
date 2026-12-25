@@ -416,6 +416,15 @@ const icon = (r, s) => fs.readFileSync(path.join(__dirname, 'icon.svg'), 'utf8')
   await z.waitForTimeout(3000);
   await z.addStyleTag({ content: '.topbar,.toast,#live{visibility:hidden}.bench-wrapper{position:relative!important;border-radius:0!important}.bench-wrapper *{border-radius:0!important}' });
   await z.locator('.bench-wrapper').screenshot({ path: path.join(src, 'img', 'chance.jpg'), type: 'jpeg', quality: 78 });
+  // Pushes and pulls: paper clips hang under a magnet
+  {
+    const x = await b.newPage({ viewport: { width: 1290, height: 1000 }, deviceScaleFactor: 1.5, reducedMotion: 'reduce' });
+    await x.goto(pathToFileURL(path.join(root, 'push-lab', 'dist', 'push-lab.html')).href + '#try-cards');
+    await x.locator('#live .btn-primary').click();
+    await x.waitForTimeout(500);
+    await x.addStyleTag({ content: '.topbar,.toast,#live{visibility:hidden}.bench-wrapper{position:relative!important;border-radius:0!important}.bench-wrapper *{border-radius:0!important}' });
+    await x.locator('.bench-wrapper').screenshot({ path: path.join(src, 'img', 'push.jpg'), type: 'jpeg', quality: 78 });
+  }
   // Light, shadows and sound: a cat close to the torch and its big shadow
   {
     const x = await b.newPage({ viewport: { width: 1290, height: 1000 }, deviceScaleFactor: 1.5, reducedMotion: 'reduce' });

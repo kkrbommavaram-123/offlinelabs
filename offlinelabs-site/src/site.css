@@ -120,6 +120,7 @@ img, svg { display: block; max-width: 100%; }
 /* Inner pages */
 .head { background: linear-gradient(100deg, var(--wall), var(--wall-light)); border-bottom: 18px solid var(--peacock); padding-block: 28px clamp(36px, 5vw, 64px); }
 .head h1 { max-width: 17em; font-size: clamp(36px, 4.6vw, 56px); }
+@media screen and (max-width: 380px) { .head h1:lang(te), .head h1:lang(ta) { font-size: 9vw; } }   /* long words stay in one piece */
 .head p { max-width: 38em; margin-top: 18px; font-size: 19px; }
 .group { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 3fr); gap: 16px 48px; padding-block: 36px; border-top: 2px solid var(--ink); }
 .group:first-child { border-top: 0; padding-top: 0; }

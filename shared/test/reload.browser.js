@@ -282,6 +282,11 @@ const LOG = {
     await p.click('#btnHelp'); await p.click('#btnLog');
     assert.strictEqual(await rows(), before + 1, 'glow: the reading was not logged');
   },
+  push: async p => {   // the lab uses the bench and reads it, and the reading goes into the table
+    const rows = () => p.evaluate(() => { window.dispatchEvent(new Event('pagehide')); return JSON.parse(history.state).work.exam.rows.length; }), before = await rows();
+    await p.click('#btnHelp'); await p.click('#btnLog');
+    assert.strictEqual(await rows(), before + 1, 'push: the reading was not logged');
+  },
   chance: async p => {   // the lab sets the bench and reads it, and the reading goes into the table
     const rows = () => p.evaluate(() => { window.dispatchEvent(new Event('pagehide')); return JSON.parse(history.state).work.exam.rows.length; }), before = await rows();
     await p.click('#btnHelp'); await p.click('#btnLog');

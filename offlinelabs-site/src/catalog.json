@@ -50,6 +50,7 @@
     "kitchen": { "ready": true, "url": "/kitchen/", "file": "/download/offlinelabs-kitchen.html" },
     "garden": { "ready": true, "url": "/garden/", "file": "/download/offlinelabs-garden.html" },
     "balance": { "ready": true, "url": "/balance/", "file": "/download/offlinelabs-balance.html" },
+    "push": { "ready": true, "url": "/pushes-and-pulls/", "file": "/download/offlinelabs-pushes-and-pulls.html" },
     "sky": { "ready": true, "url": "/sky/", "file": "/download/offlinelabs-sky.html" },
     "glow": { "ready": true, "url": "/light-and-sound/", "file": "/download/offlinelabs-light-and-sound.html" },
     "chance": { "ready": true, "url": "/measure/", "file": "/download/offlinelabs-measure.html" }
@@ -57,6 +58,7 @@
   "young": [
     { "lab": "kitchen", "activities": [["mud", "#try-filter"], ["mixture", "#try-sort"], ["bulb", "#try-wire"], ["colours", "#try-colour"], ["ice", "#try-heat"]] },
     { "lab": "balance", "activities": [["seesaw", "#try-seesaw"], ["pulley", "#try-pulley"], ["slope", "#try-slope"], ["tilt", "#try-tilt"], ["slide", "#try-slide"]] },
+    { "lab": "push", "activities": [["magnetpull", "#try-stick"], ["throughcards", "#try-cards"], ["foilboat", "#try-boat"], ["parachute", "#try-chute"], ["bandcar", "#try-band"]] },
     { "lab": "garden", "activities": [["comesup", "#try-sprout"], ["lightdark", "#try-grow"], ["thirsty", "#try-drink"], ["soilwater", "#try-soil"], ["rotting", "#try-rot"]] },
     { "lab": "sky", "activities": [["shadow", "#try-shadow"], ["season", "#try-season"], ["lean", "#try-tilt"], ["moon", "#try-moon"], ["eclipse", "#try-eclipse"]] },
     { "lab": "glow", "activities": [["bigshadow", "#try-cast"], ["through", "#try-sheet"], ["twomirrors", "#try-mirrors"], ["string", "#try-string"], ["thunder", "#try-thunder"]] },

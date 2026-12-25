@@ -57,3 +57,14 @@ test('what a student sees through the lens differs when the right words differ',
   }
   assert.ok(n > 150, n);
 });
+
+test('a specimen that needs its own picture has one, under a name that the lab looks for', () => {
+  let n = 0;
+  for (const kind in D.PIC) for (const look in D.PIC[kind]) for (const key of Object.keys(D.PIC[kind][look]).filter(k => k.includes(' '))) {
+    const [says, of] = key.split(' '); assert.strictEqual(K.TAB[kind][of][look], says, `${kind} ${look} ${key}`); n++;
+  }
+  // The review found these five: an onion with two seed leaves, maize with broad leaves, an umbel like a raceme, a head like a spike, a mushroom with a green leaf
+  for (const [kind, look, key] of [['sprout', 'leaves', 'above onion'], ['sprout', 'leaves', 'below maize'], ['inflo', 'stalks', 'alike umbel'], ['inflo', 'stalks', 'none head']]) assert.ok(D.PIC[kind][look][key], key);
+  for (const of of ['alga', 'fungus', 'lichen']) assert.ok(D.ZOOM.kinds.veins[of], of);
+  assert.ok(n >= 7, n);
+});

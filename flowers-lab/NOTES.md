@@ -17,6 +17,7 @@
 - **Flower clusters.** The examples (radish, chaff-flower, candytuft, coriander, sunflower, jasmine, begonia) from the same material and from Allen. The head of a large sunflower has more than 1000 flowers (PMC9977281).
 - **Who brings the pollen.** Pollination syndromes of the US Forest Service. *Nicotiana alata* opens and smells at night. The baobab is visited by bats, in southern Africa by moths (University of the Witwatersrand). The page says that these signs are rules of thumb.
 - **Coral tree.** Red, much nectar and no scent, visited by birds, also by insects ([SANBI, Erythrina afra](https://pza.sanbi.org/node/10207)).
+- **Birds and scent.** Flowers that birds visit often have little scent. That birds smell badly is an old belief ([review](https://pmc.ncbi.nlm.nih.gov/articles/PMC2692081)), so the page does not say it.
 - **Fruits.** Lists of the College of Saint Benedict and of the same Class 11 material. "A fruit has two scars, a seed one" is a rule of East African school books.
 - **Falling.** A dandelion fruit falls at 39.1 cm/s (Cummins 2018, *Nature*), a maple fruit at 1.10 m/s (arXiv 2010.12553). Hence 4.6 to 5.8 s and 1.7 to 2.1 s for 2 m. The compact fruits fall like stones: 0.64 s without air. A coconut can float for about 110 days (Oxford University Herbaria).
 - **Seeds and seedlings.** WAEC papers with examiners' comments, Nickrent (Southern Illinois University) for scutellum, coleoptile and coleorhiza. Onion comes up with its seed leaf bent like a knee ([US seed testing rules](https://www.law.cornell.edu/cfr/text/7/201.56-7)); one lecture calls it hypogeal, which does not fit.
@@ -33,9 +34,10 @@
 - Castor seeds are very poisonous when chewed ([Cornell University](https://poisonousplants.ansci.cornell.edu/toxicagents/ricin.html)). The page says so on the bench with the seedlings. Keep it.
 - The heights never decide a name, so a misread height costs only the number.
 - Questions that no look can answer (`know`) are called right, not "proved".
+- One lens picture can serve several specimens with the same answer, but it must not show another plant. Where it did (an onion with two seed leaves, an umbel like a raceme), the specimen has its own picture, named `'above onion'` in `PIC`. Look at every specimen with every look when you change one.
 - `test/draw.test.js` checks that the lens differs whenever the right words differ, and draws every picture at eight moments.
 - The teacher's code holds the hidden specimens only where the values fit (`shared/unknowns.js`). In the other practicals the teacher cannot choose them, but the same code gives every student the same ones.
 
 ## Not checked
 
-No teacher, student or native speaker has tried the lab, and no real phone. The translations are machine drafts. Look first at the names of the flower clusters, the kinds of fruit and the seed parts in Telugu, Tamil, Bengali and Swahili.
+No teacher, student or native speaker has tried the lab, and no real phone. The translations are machine drafts. In Swahili, moss, fern and lichen keep their English names: "kuvumwani" is used for moss and for lichen, and "jimbi" is mostly taro. Look first at the names of the flower clusters, the kinds of fruit and the seed parts in Telugu, Tamil, Bengali and Swahili.

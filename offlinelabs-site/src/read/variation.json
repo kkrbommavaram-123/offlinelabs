@@ -1,7 +1,7 @@
 {
  "en": {
   "fig": "On the left, four separate bars for the blood groups. On the right, bars for heights that touch and form a hump",
-  "short": "One gene decides your blood group, and this gene has only three forms. Your height depends on hundreds of genes, and also on food, sleep and health. So every height is possible, but only four blood groups.",
+  "short": "One gene decides your blood group, and this gene has only three forms. Your height depends on very many genes, and also on food, sleep and health. So every height is possible, but only four blood groups.",
   "k1": "Blood groups",
   "k1t": "The groups are separate. Nobody stands between A and B.",
   "k2": "Heights",
@@ -35,7 +35,7 @@
  },
  "hi": {
   "fig": "बाईं ओर रक्त समूहों के चार अलग-अलग दंड। दाईं ओर लंबाइयों के दंड, जो एक-दूसरे को छूते हैं और एक उभार बनाते हैं",
-  "short": "आपका रक्त समूह एक जीन तय करता है, और इस जीन के केवल तीन रूप हैं। आपकी लंबाई सैकड़ों जीनों पर निर्भर है, और भोजन, नींद और सेहत पर भी। इसलिए हर लंबाई संभव है, पर रक्त समूह केवल चार हैं।",
+  "short": "आपका रक्त समूह एक जीन तय करता है, और इस जीन के केवल तीन रूप हैं। आपकी लंबाई बहुत सारे जीनों पर निर्भर है, और भोजन, नींद और सेहत पर भी। इसलिए हर लंबाई संभव है, पर रक्त समूह केवल चार हैं।",
   "k1": "रक्त समूह",
   "k1t": "समूह अलग-अलग हैं। A और B के बीच कोई नहीं है।",
   "k2": "लंबाइयाँ",
@@ -69,7 +69,7 @@
  },
  "te": {
   "fig": "ఎడమవైపు రక్త వర్గాలకు నాలుగు విడి దిమ్మెలు. కుడివైపు ఎత్తులకు ఒకదానికొకటి తాకుతూ గుట్టలా ఉన్న దిమ్మెలు",
-  "short": "మీ రక్త వర్గాన్ని ఒక జన్యువు నిర్ణయిస్తుంది, దానికి మూడే రూపాలు ఉన్నాయి. మీ ఎత్తు వందల జన్యువులపై, ఇంకా ఆహారం, నిద్ర, ఆరోగ్యంపై ఆధారపడుతుంది. అందుకే ఏ ఎత్తైనా సాధ్యమే, కానీ రక్త వర్గాలు నాలుగే.",
+  "short": "మీ రక్త వర్గాన్ని ఒక జన్యువు నిర్ణయిస్తుంది, దానికి మూడే రూపాలు ఉన్నాయి. మీ ఎత్తు చాలా ఎక్కువ జన్యువులపై, ఇంకా ఆహారం, నిద్ర, ఆరోగ్యంపై ఆధారపడుతుంది. అందుకే ఏ ఎత్తైనా సాధ్యమే, కానీ రక్త వర్గాలు నాలుగే.",
   "k1": "రక్త వర్గాలు",
   "k1t": "వర్గాలు విడివిడిగా ఉంటాయి. A కీ B కీ మధ్య ఎవరూ ఉండరు.",
   "k2": "ఎత్తులు",
@@ -103,7 +103,7 @@
  },
  "ta": {
   "fig": "இடப்பக்கம் இரத்த வகைகளுக்கு நான்கு தனித்தனிப் பட்டைகள். வலப்பக்கம் ஒன்றையொன்று தொட்டு மேடாக உள்ள உயரப் பட்டைகள்",
-  "short": "உங்கள் இரத்த வகையை ஒரு ஜீன் முடிவு செய்கிறது, அதற்கு மூன்று வடிவங்கள் மட்டுமே. உங்கள் உயரம் நூற்றுக்கணக்கான ஜீன்களையும், உணவு, தூக்கம், உடல்நலத்தையும் பொறுத்தது. எனவே எந்த உயரமும் இருக்கலாம், ஆனால் இரத்த வகைகள் நான்கு மட்டுமே.",
+  "short": "உங்கள் இரத்த வகையை ஒரு ஜீன் முடிவு செய்கிறது, அதற்கு மூன்று வடிவங்கள் மட்டுமே. உங்கள் உயரம் மிகப் பல ஜீன்களையும், உணவு, தூக்கம், உடல்நலத்தையும் பொறுத்தது. எனவே எந்த உயரமும் இருக்கலாம், ஆனால் இரத்த வகைகள் நான்கு மட்டுமே.",
   "k1": "இரத்த வகைகள்",
   "k1t": "வகைகள் தனித்தனியாக உள்ளன. A-க்கும் B-க்கும் இடையில் யாரும் இல்லை.",
   "k2": "உயரங்கள்",
@@ -137,7 +137,7 @@
  },
  "bn": {
   "fig": "বাঁয়ে রক্তের গ্রুপের চারটি আলাদা স্তম্ভ। ডানে উচ্চতার স্তম্ভ, যেগুলো গায়ে গায়ে লেগে একটি ঢিবি গড়ে",
-  "short": "আপনার রক্তের গ্রুপ ঠিক করে একটি জিন, আর এই জিনের রূপ মাত্র তিনটি। আপনার উচ্চতা নির্ভর করে শত শত জিনের উপর, আর খাবার, ঘুম ও স্বাস্থ্যের উপরও। তাই যেকোনো উচ্চতা সম্ভব, কিন্তু রক্তের গ্রুপ মাত্র চারটি।",
+  "short": "আপনার রক্তের গ্রুপ ঠিক করে একটি জিন, আর এই জিনের রূপ মাত্র তিনটি। আপনার উচ্চতা নির্ভর করে অনেক অনেক জিনের উপর, আর খাবার, ঘুম ও স্বাস্থ্যের উপরও। তাই যেকোনো উচ্চতা সম্ভব, কিন্তু রক্তের গ্রুপ মাত্র চারটি।",
   "k1": "রক্তের গ্রুপ",
   "k1t": "গ্রুপগুলো আলাদা। A আর B-এর মাঝখানে কেউ নেই।",
   "k2": "উচ্চতা",
@@ -171,7 +171,7 @@
  },
  "ar": {
   "fig": "على اليسار أربعة أعمدة منفصلة لفصائل الدم. وعلى اليمين أعمدة للأطوال متلاصقة تكوّن سنامًا",
-  "short": "جين واحد يقرر فصيلة دمك، ولهذا الجين ثلاث صور فقط. أما طولك فيعتمد على مئات الجينات، وعلى الغذاء والنوم والصحة أيضًا. لذلك كل طول ممكن، ولا توجد إلا أربع فصائل دم.",
+  "short": "جين واحد يقرر فصيلة دمك، ولهذا الجين ثلاث صور فقط. أما طولك فيعتمد على جينات كثيرة جدًا، وعلى الغذاء والنوم والصحة أيضًا. لذلك كل طول ممكن، ولا توجد إلا أربع فصائل دم.",
   "k1": "فصائل الدم",
   "k1t": "الفصائل منفصلة. لا أحد يقع بين A وB.",
   "k2": "الأطوال",
@@ -205,7 +205,7 @@
  },
  "es": {
   "fig": "A la izquierda, cuatro barras separadas para los grupos sanguíneos. A la derecha, barras de estaturas que se tocan y forman una joroba",
-  "short": "Un solo gen decide tu grupo sanguíneo, y este gen tiene solo tres formas. Tu estatura depende de cientos de genes y también de la comida, el sueño y la salud. Por eso cualquier estatura es posible, pero solo hay cuatro grupos sanguíneos.",
+  "short": "Un solo gen decide tu grupo sanguíneo, y este gen tiene solo tres formas. Tu estatura depende de muchísimos genes y también de la comida, el sueño y la salud. Por eso cualquier estatura es posible, pero solo hay cuatro grupos sanguíneos.",
   "k1": "Grupos sanguíneos",
   "k1t": "Los grupos están separados. Nadie está entre A y B.",
   "k2": "Estaturas",
@@ -239,7 +239,7 @@
  },
  "fr": {
   "fig": "À gauche, quatre barres séparées pour les groupes sanguins. À droite, des barres pour les tailles, qui se touchent et forment une bosse",
-  "short": "Un seul gène décide de votre groupe sanguin, et ce gène n’a que trois formes. Votre taille dépend de centaines de gènes, et aussi de la nourriture, du sommeil et de la santé. Toutes les tailles sont donc possibles, mais il n’y a que quatre groupes sanguins.",
+  "short": "Un seul gène décide de votre groupe sanguin, et ce gène n’a que trois formes. Votre taille dépend de très nombreux gènes, et aussi de la nourriture, du sommeil et de la santé. Toutes les tailles sont donc possibles, mais il n’y a que quatre groupes sanguins.",
   "k1": "Groupes sanguins",
   "k1t": "Les groupes sont séparés. Personne ne se trouve entre A et B.",
   "k2": "Tailles",
@@ -273,7 +273,7 @@
  },
  "pt": {
   "fig": "À esquerda, quatro barras separadas para os grupos sanguíneos. À direita, barras de alturas que se tocam e formam um morro",
-  "short": "Um só gene decide o seu grupo sanguíneo, e esse gene tem só três formas. A sua altura depende de centenas de genes, e também da comida, do sono e da saúde. Por isso qualquer altura é possível, mas só há quatro grupos sanguíneos.",
+  "short": "Um só gene decide o seu grupo sanguíneo, e esse gene tem só três formas. A sua altura depende de muitíssimos genes, e também da comida, do sono e da saúde. Por isso qualquer altura é possível, mas só há quatro grupos sanguíneos.",
   "k1": "Grupos sanguíneos",
   "k1t": "Os grupos são separados. Ninguém fica entre A e B.",
   "k2": "Alturas",
@@ -307,7 +307,7 @@
  },
  "sw": {
   "fig": "Kushoto, nguzo nne zilizotengana za makundi ya damu. Kulia, nguzo za urefu zinazogusana na kufanya nundu",
-  "short": "Jeni moja huamua kundi lako la damu, na jeni hiyo ina maumbo matatu tu. Urefu wako hutegemea mamia ya jeni, na pia chakula, usingizi na afya. Kwa hiyo kila urefu unawezekana, lakini kuna makundi manne tu ya damu.",
+  "short": "Jeni moja huamua kundi lako la damu, na jeni hiyo ina maumbo matatu tu. Urefu wako hutegemea jeni nyingi sana, na pia chakula, usingizi na afya. Kwa hiyo kila urefu unawezekana, lakini kuna makundi manne tu ya damu.",
   "k1": "Makundi ya damu",
   "k1t": "Makundi yametengana. Hakuna mtu aliye kati ya A na B.",
   "k2": "Urefu",

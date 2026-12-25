@@ -141,7 +141,7 @@
   { "id": "multiply", "subject": "biology", "lab": "slides", "at": "#practical-multiply", "puzzle": ["microscope", "split"],
     "body": ["short", "fig 3", "h1", "p1", "h2", "table", "p2", "myth", "deep"],
     "table": [["=t1", "=t2"], ["=c1", "8"], ["=c2", "64"], ["=c3", "32 768"]] },
-  { "id": "meiosis", "subject": "biology", "lab": "slides", "at": "#practical-meiosis", "puzzle": ["microscope", "split"],
+  { "id": "meiosis", "subject": "biology", "lab": "slides", "at": "#practical-meiosis", "puzzle": ["slides", "egg"],
     "body": ["short", "fig 3", "h1", "p1", "h2", "table", "p2", "myth", "deep"],
     "table": [["=t1", "=t2", "=t3"], ["=c1", "2", "4"], ["=c2", "46", "23"], ["=c3", "=c4", "=c5"]] },
   { "id": "newlife", "subject": "biology", "lab": "slides", "at": "#practical-newlife", "puzzle": ["slides", "egg"],

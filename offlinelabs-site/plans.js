@@ -37,7 +37,7 @@ function texts(strings, labs, catalog) {
       out[code][`title.plan.${plan.id}`] = fill(own[code].title, lab) + ' · Offline Labs';
       // A plan has a b1 of its own when its lab shows no list of practicals to choose from
       if (!own.en.b1) put('b1', site['first.b1'].replace('/pendulum', catalog[plan.lab].url.replace(/\/$/, '')).replace('{exam}', lab.modeExam).replace('{practical}', lab['p.' + plan.practical]));
-      put('exams', site['plans.exams'] + ' ' + boards(plan).map(id => site['track.' + id]).join(' · '));
+      if (boards(plan).length) put('exams', site['plans.exams'] + ' ' + boards(plan).map(id => site['track.' + id]).join(' · '));
       for (const [key, text] of words(plan)) put(key, text.replace(/@([\w.]+)/g, (_, name) => wordOf(lab, name)));
     }
   }
@@ -74,8 +74,8 @@ function article(id, el, links, mail) {
 ${plan.tables.map(table).join('\n')}
 <section>${el('h2', 'plans.stuck')}<dl>${stuck}</dl></section>
 <section>${el('h2', 'plans.other')}<ul>${[k('one'), k('real')].map(item).join('')}</ul></section>
-<section class="last">${el('p', k('exams'), 'class="small"')}<p class="small">${el('span', 'first.tell1')} ${mail}</p></section>
+<section class="last">${boards(plan).length ? el('p', k('exams'), 'class="small"') : ''}<p class="small">${el('span', 'first.tell1')} ${mail}</p></section>
 </article></div>`;
 }
 
-module.exports = { list, texts, article, open, wordOf, fill, url: id => `/lessons/${id}/`, file: id => `/download/offlinelabs-lesson-${id}.html` };
+module.exports = { list, texts, boards, article, open, wordOf, fill, url: id => `/lessons/${id}/`, file: id => `/download/offlinelabs-lesson-${id}.html` };

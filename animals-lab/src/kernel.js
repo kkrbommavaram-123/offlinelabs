@@ -52,17 +52,18 @@
     return { ra: 2, la: 2, rv: b.right, lv: b.left }[b.of];
   }
   const inst = b => ({ bones: b.look === 'length' ? 'length' : 'see', joints: 'angle', limbs: b.look === 'fingers' ? 'fingers' : 'see', teeth: b.look === 'back' ? 'see' : 'digits', heart: b.look === 'wall' ? 'wall' : 'see' }[b.kind] || 'see');
-  const NEAR = { length: 0.5, angle: 3, fingers: 0, digits: 0, wall: 0.5 };      // how far a reading may be off
+  const NEAR = { length: 0.5, angle: 3, fingers: 0, digits: 0, wall: 0.25 };     // how far a reading may be off
   const STEP = { length: 0.5, angle: 1, fingers: 1, digits: 1, wall: 0.5 };      // how finely it can be read
   const says = b => [...new Set(Object.values(TAB[b.kind]).map(r => r[b.look]))];
   const reading = b => (inst(b) === 'see' ? TAB[b.kind][b.of][b.look] : number(b));
-  const near = (i, read, right) => (i === 'see' ? read === right : Math.abs(read - right) <= NEAR[i] + 1e-9);
+  // Near 0 a protractor has to be read more closely: 0 is not 5
+  const near = (i, read, right) => (i === 'see' ? read === right : Math.abs(read - right) <= (i === 'angle' && right <= 5 ? 2 : NEAR[i]) + 1e-9);
   // How far a joint moves in one direction: not at all, a little, or far
-  const much = v => (v === 0 ? 0 : v <= 20 ? 1 : 2), MOVES = { ball: [2, 2, 2], hinge: [2, 0, 0], pivot: [0, 0, 2], saddle: [2, 2, 1], glide: [1, 1, 1], fixed: [0, 0, 0] };
+  const much = v => (v < 3 ? 0 : v <= 20 ? 1 : 2), MOVES = { ball: [2, 2, 2], hinge: [2, 0, 0], pivot: [0, 0, 2], saddle: [2, 2, 1], glide: [1, 1, 1], fixed: [0, 0, 0] };
   /* Could this specimen give this reading? This is how the notes prove an answer: every other specimen is ruled out. */
   function fits(kind, of, look, read) {
     if (kind === 'joints') return MOVES[of][LOOKS.joints.indexOf(look)] === much(read);
-    if (kind === 'heart' && look === 'wall') return (read > 8 ? ['lv'] : read > 2.5 ? ['rv'] : ['ra', 'la']).includes(of);
+    if (kind === 'heart' && look === 'wall') return ({ ra: read < 3, la: read < 3, rv: read > 2 && read < 8, lv: read > 8 }[of]);
     if (kind === 'bones' && look === 'length') return true;                        // a length alone tells no bone
     const v = TAB[kind][of][look]; return v === '#' ? number({ kind, of, look }) === read : v === read;
   }

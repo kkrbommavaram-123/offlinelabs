@@ -35,7 +35,7 @@
   // A round picture that shows a small place larger. from: that place on the specimen
   function look(c, x, y, r, from, back, picture) {
     if (from) { dash(c, [[x, y], from], 'rgba(16,40,47,.45)', 2); disc(c, from[0], from[1], 4, RED); }
-    disc(c, x + 3, y + 5, r + 5, 'rgba(12,44,46,.25)'); c.save(); c.beginPath(); c.arc(x, y, r, 0, TAU); c.clip(); c.fillStyle = back; c.fillRect(x - r, y - r, 2 * r, 2 * r); picture(); c.restore(); ring(c, x, y, r, '#0f5c6b', 5); ring(c, x, y, r - 3, 'rgba(255,255,255,.7)', 1.4);
+    disc(c, x + 3, y + 5, r + 5, 'rgba(12,44,46,.25)'); c.save(); c.beginPath(); c.arc(x, y, r, 0, TAU); c.clip(); c.fillStyle = back; c.fillRect(x - r, y - r, 2 * r, 2 * r); picture(); c.restore(); ring(c, x, y, r, '#0f5c6b', 5); ring(c, x, y, Math.max(0, r - 3), 'rgba(255,255,255,.7)', 1.4);
   }
   // A lens on a scale.  value: the reading in small steps;  u: how wide one small step is;  ten: small steps between two long lines with a number;  name(v): that number
   function scale(c, x, y, r, from, o) {

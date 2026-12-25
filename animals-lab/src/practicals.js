@@ -27,7 +27,7 @@
     },
     classes: {
       right: 1, cfg: 1, need: 8, letters: L(5), name: of => K.CLASS[of], know: [['warm', ['birdmam', 'onlymam', 'allfive']], ['batwhy', ['furmilk', 'nightfly', 'bigears']]],
-      make(rnd) { const l = [pick(rnd, ['bat', 'dolphin'])]; for (const of of shuffle(rnd, SETS.classes)) if (l.length < 5 && !l.some(x => K.CLASS[x] === K.CLASS[of])) l.push(of); return under(L(5), shuffle(rnd, l)); }
+      make(rnd) { const l = [pick(rnd, ['bat', 'dolphin', 'rabbit'])]; for (const of of shuffle(rnd, SETS.classes)) if (l.length < 5 && !l.some(x => K.CLASS[x] === K.CLASS[of])) l.push(of); return under(L(5), shuffle(rnd, l)); }
     },
     bones: {
       right: 0, cfg: 2, need: 7, letters: L(5), name: itself, know: [['trunk', ['rib', 'hip', 'scapula']], ['fits', ['humerus', 'femur', 'rib']]], extra: ['femur'],

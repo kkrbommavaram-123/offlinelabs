@@ -9,8 +9,9 @@ const r = f => fs.readFileSync(path.join(__dirname, f), 'utf8');
 const strings = JSON.stringify(pack(withShared(JSON.parse(r('src/strings.json'))), true), null, 1).replace(/<\//g, '<\\/');
 const font = fs.readFileSync(path.join(__dirname, '../shared/fonts/barlow-semi-condensed-600.woff2')).toString('base64');
 // The shared scripts are packed too, because the pictures and the ten languages of this lab leave little room.
-const CODE = ['save', 'sheet', 'discover', 'testcode', 'testmode'].map(f => r(`../shared/${f}.js`)).concat(['kernel', 'practicals', 'art', 'draw', 'app'].map(f => r(`src/${f}.js`))).join('\n').replace('/*@UNKNOWNS@*/', () => unknownsOf('animals'));
-const html = flat(r('src/shell.html')
+const PACKED = /<!-- Packed with .*?-->\s*/, shell = r('src/shell.html');   // the page names the shared scripts to pack
+const CODE = shell.match(PACKED)[0].match(/@\w+@/g).map(m => r(`../shared/${m.slice(1, -1).toLowerCase()}.js`)).concat(['kernel', 'practicals', 'art', 'draw', 'app'].map(f => r(`src/${f}.js`))).join('\n').replace('/*@UNKNOWNS@*/', () => unknownsOf('animals'));
+const html = flat(shell.replace(PACKED, '')
   .replace('<body>', () => '<body>\n' + r('../shared/noscript.html'))
   .replace('@STYLE@', () => r('../shared/lab.css') + r('../shared/sheet.css') + r('../shared/discover.css') + r('../shared/testmode.css'))
   .replace('@FONT@', () => 'data:font/woff2;base64,' + font)

@@ -38,3 +38,10 @@ test('a puzzle hides how much salt is in the dough', () => { const h = { rise: 1
 test('the balance never shows 0.0 g while the crystals lie on it', () => {
   const at = key => words(picture('make', { y: 70, s: 0.3 }, K.sound('make'), { n: 1, sel: key })); assert.ok(!at('beaker').includes('0.0 g') && !at('crystals').includes('0.0 g') && at('mass').some(x => /^\d+\.\d g$/.test(x)));
 });
+test('the bubble moves towards the shoot, because the shoot takes up the water', () => {
+  // The bubble is the only rounded white box of 8 by 8. The shoot is the only drawing that is turned about its foot
+  for (const g of [D.TALL, D.WIDE]) {
+    const { c, log } = pen(), x = K.carry('wind', { base: 50, s: 0.3 }, K.sound('wind')), at = q => { log.length = 0; D.bench(c, g, { id: 'wind', h: { base: 50, s: 0.3 }, plan: K.sound('wind'), x, sel: '3', n: 0, q, busy: true }, 1); const flip = log.some(l => l[0] === 'scale' && l[1] === -1), X = v => (flip ? g.w - v : v); return { bubble: X(log.filter(l => l[0] === 'roundRect' && l[3] === 8 && l[4] === 8).map(l => l[1] + 4)[0]), shoot: X(log.filter(l => l[0] === 'translate').map(l => l[1]).filter(v => v !== g.w)[0]) }; };
+    const a = at(0.01), b = at(0.9); assert.ok(Number.isFinite(a.bubble) && Math.abs(b.shoot - b.bubble) < Math.abs(a.shoot - a.bubble) - 20 && Math.sign(b.shoot - b.bubble) === Math.sign(a.shoot - a.bubble), JSON.stringify([a, b])); assert.ok(b.bubble > a.bubble);
+  }
+});

@@ -39,8 +39,8 @@ test('steps: what is left out or done in the wrong order is found', () => {
   const h = { salt: 'chloride', t: 50, y: 70, s: 0.3 }, f = (id, ...steps) => E.faults(id, h, { steps });
   assert.deepStrictEqual(f('solub', 'half', 'warm', 'lot', 'filter', 'dish'), ['half']); assert.deepStrictEqual(f('solub', 'water', 'lot', 'filter', 'left'), ['nowarm']); assert.deepStrictEqual(f('solub', 'water', 'warm', 'lot', 'chill', 'filter', 'left'), ['chill']);
   assert.deepStrictEqual(f('solub', 'water', 'warm', 'little', 'filter', 'dish'), ['unsat']); assert.deepStrictEqual(f('solub', 'water', 'few', 'warm', 'filter', 'dish'), ['unsat']); assert.deepStrictEqual(f('solub', 'water', 'warm', 'lot', 'dish'), ['nofilter']); assert.deepStrictEqual(f('solub', 'water', 'warm', 'lot', 'filter'), ['nomass']);
-  assert.deepStrictEqual(f('solub', 'water', 'boil', 'lot', 'filter', 'left'), ['boil']); assert.deepStrictEqual(f('solub', 'lot'), ['nowater']); assert.deepStrictEqual(f('solub', 'water'), ['nosolid']); assert.deepStrictEqual(f('solub', 'water', 'warm', 'filter', 'lot', 'left'), ['nomass']);
-  assert.deepStrictEqual(f('make', 'tube', 'warm', 'lots', 'filter', 'edge', 'blot'), ['tube']); assert.deepStrictEqual(f('make', 'acid', 'lots', 'filter', 'edge', 'blot'), ['cold']); assert.deepStrictEqual(f('make', 'acid', 'lots', 'filter', 'warm', 'edge', 'blot'), ['cold']); assert.deepStrictEqual(f('make', 'acid', 'warm', 'pinch', 'filter', 'edge', 'blot'), ['pinch']);
+  assert.deepStrictEqual(f('solub', 'water', 'boil', 'lot', 'filter', 'left'), ['boil']); assert.deepStrictEqual(f('solub', 'lot'), ['nowater']); assert.deepStrictEqual(f('solub', 'water'), ['nosolid']); assert.deepStrictEqual(f('solub', 'water', 'warm', 'filter', 'lot', 'left'), ['idle.filter']);
+  assert.deepStrictEqual(f('make', 'tube', 'warm', 'lots', 'filter', 'edge', 'blot'), ['tube']); assert.deepStrictEqual(f('make', 'acid', 'lots', 'filter', 'edge', 'blot'), ['cold']); assert.deepStrictEqual(f('make', 'acid', 'lots', 'filter', 'warm', 'edge', 'blot'), ['idle.warm']); assert.deepStrictEqual(f('make', 'acid', 'warm', 'pinch', 'filter', 'edge', 'blot'), ['pinch']);
   assert.deepStrictEqual(f('make', 'acid', 'warm', 'lots', 'edge', 'blot'), ['nofilter']); assert.deepStrictEqual(f('make', 'acid', 'warm', 'lots', 'paper', 'edge', 'blot'), ['paper']); assert.deepStrictEqual(f('make', 'acid', 'warm', 'lots', 'filter', 'dry'), ['dry']); assert.deepStrictEqual(f('make', 'acid', 'warm', 'lots', 'filter', 'edge'), ['wet']); assert.deepStrictEqual(f('make', 'acid', 'warm', 'lots', 'filter', 'blot'), ['nocrystals']);
   assert.deepStrictEqual(f('make', 'lots'), ['noacid']); assert.deepStrictEqual(f('make', 'acid', 'warm'), ['nooxide']);
 });
@@ -64,4 +64,28 @@ test('every wrong choice and every wild number is wrong, and gets a reason', () 
 test('a plan at the wrong temperature: the number follows from the notes, but is not right', () => {
   const h = { salt: 'nitrate', t: 50, s: 0.3 }, plan = { steps: ['water', 'lot', 'filter', 'left'] }, rows = notes('solub', h, plan), v = judge('solub', h, plan, rows, { mass: '31.6', sure: 'stays', early: 'low' }); assert.ok(v.marks[0].own && !v.marks[0].right);
 });
-test('a plan that compares nothing gets at most half of the marks', () => each((id, h) => { if (K.isFair(id)) { const m = E.marks(id, h, { ...K.sound(id), levels: 'one' }); assert.ok(m.got <= m.most / 2, id + m.got); } }, 1));
+test('steps: a step at the wrong place is named, and nothing asks for a step that is there already', () => {
+  const h = { salt: 'chloride', t: 50, y: 70, s: 0.3 }, f = (id, ...steps) => E.faults(id, h, { steps }), is = (id, steps, ...want) => assert.deepStrictEqual(f(id, ...steps.split(' ')), want, steps);
+  is('solub', 'water lot filter warm left', 'idle.warm'); is('solub', 'water warm lot filter left water', 'idle.water'); is('solub', 'water few warm', 'idle.warm'); is('solub', 'water warm lot filter little dish', 'late'); is('solub', 'water lot chill filter left', 'nowarm'); is('solub', 'boil water lot filter left', 'boil'); is('solub', 'water warm lot left filter', 'nomass');
+  is('solub', 'water warm few'); is('solub', 'water warm few chill'); is('solub', 'water warm lot filter chill dish'); is('solub', 'warm water lot filter left');   // sound in another way
+  is('make', 'warm acid lots filter edge blot', 'idle.warm'); is('make', 'acid lots filter warm edge blot', 'idle.warm'); is('make', 'acid warm lots filter blot edge', 'idle.blot'); is('make', 'acid filter warm lots edge blot', 'idle.filter'); is('make', 'edge acid warm lots filter', 'idle.edge');
+  is('make', 'acid warm lots filter pinch edge blot', 'late'); is('make', 'acid warm lots filter edge blot pinch', 'late'); is('make', 'acid warm dry lots filter edge blot', 'danger'); is('make', 'acid edge warm lots filter blot', 'danger'); is('make', 'acid warm pinch lots filter edge blot');
+  assert.strictEqual(K.carry('make', h, { steps: ['acid', 'warm', 'lots', 'filter', 'pinch', 'edge', 'blot'] }).runs.find(r => r.key === 'crystals').read[0], 'specks');
+});
+// The rules of a sound plan once more, written down apart from the kernel
+test('steps: whatever is praised follows the rules', () => {
+  const rnd = seeded(11), seen = { solub: 0, make: 0 }; for (let i = 0; i < 60000; i++) for (const id of ['solub', 'make']) {
+    const steps = [...K.SOUND[id], ...K.DECK[id].filter(k => !K.SOUND[id].includes(k) && rnd() < 0.15)].filter(() => rnd() > 0.05).map((k, n) => [k, n + 2.5 * rnd()]).sort((a, b) => a[1] - b[1]).map(x => x[0]), at = k => (steps.includes(k) ? steps.indexOf(k) : Infinity), h = P[id].make(rnd);
+    if (E.faults(id, h, { steps }).length) continue; seen[id]++;
+    if (id === 'make') { const end = Math.min(at('edge'), at('slow')); assert.ok(at('acid') < at('warm') && at('warm') < at('filter') && at('lots') < at('filter') && at('filter') < end && end < at('blot') && at('blot') < Infinity && ['tube', 'paper', 'dry'].every(k => at(k) === Infinity) && (at('pinch') === Infinity || at('pinch') < at('filter')), steps.join(' ')); }
+    else { const end = Math.min(at('filter'), steps.length), solid = Math.min(at('lot'), at('few')); assert.ok(at('water') < end && solid < end && at('warm') < end && at('half') === Infinity, steps.join(' ')); if (at('filter') === Infinity) assert.ok(at('warm') < at('few') && at('few') < Infinity && at('dish') === Infinity, steps.join(' ')); else assert.ok(Math.min(at('left'), at('dish')) > end && ['lot', 'few', 'little'].every(k => at(k) === Infinity || at(k) < end) && !(at('chill') > at('warm') && at('chill') < end) && !(at('boil') < end), steps.join(' ')); }
+  }
+  assert.ok(seen.make > 200 && seen.solub > 200, JSON.stringify(seen));
+});
+test('a plan that gives no result, or that compares nothing, gets at most 3 marks', () => {
+  each((id, h, rnd) => {
+    if (K.isFair(id)) { const { fields } = K.FAIR[id]; for (const [f, [all]] of Object.entries(fields)) for (const v of all) { const plan = { ...K.sound(id), [f]: v }; if (K.carry(id, h, plan).stuck || v === 'one') assert.ok(E.marks(id, h, plan).got <= 3, id + f + v); } return; }
+    const steps = K.DECK[id].slice().sort(() => rnd() - 0.5).slice(0, 7), plan = { steps }; if (K.carry(id, h, plan).stuck) assert.ok(E.marks(id, h, plan).got <= 3, steps);
+  }, 400);
+  assert.strictEqual(E.marks('solub', { salt: 'chloride', t: 50 }, { steps: ['water', 'warm', 'lot', 'filter'] }).got, 3); assert.strictEqual(E.marks('wind', { base: 50, s: 0 }, { ...K.sound('wind'), how: 'last' }).got, 3); assert.strictEqual(E.marks('lamp', { amps: 0.4, s: 0 }, { ...K.sound('lamp'), circuit: 'swap' }).got, 3);
+});

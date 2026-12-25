@@ -103,9 +103,11 @@
   const inWords = ({ id, plan }) => (K.isFair(id) ? [...Object.keys(K.FAIR[id].fields).map(f => `${label(id, f)} ${option(id, f, plan[f])}`), ...(plan.keep ? [`${label(id, 'keep')} ${plan.keep.length ? list(plan.keep.map(k => option(id, 'keep', k))) : '–'}`] : [])] : plan.steps.map((k, i) => `${i + 1}. ${option(id, 'steps', k)}`));
   const pointKey = (id, what) => (['table', 'end', 'stir', 'keep', 'times'].includes(what) ? 'mark.' + what : `mark.${id}.${what}`);
   // More points than marks: "any six from", as in the mark schemes
-  const ownMarks = c => { const m = E.points(c.id, c.h, c.plan).reduce((a, x) => a + x[2], 0), n = E.MOST[c.id]; return (E.lone(c.id, c.plan) ? t('planOne', { n: E.LONE }) + ' ' : m > n ? t('planMost', { m, n }) + ' ' : '') + t('planOwn'); };
+  const ownMarks = c => { const m = E.points(c.id, c.h, c.plan).reduce((a, x) => a + x[2], 0), n = E.MOST[c.id]; return (E.low(c.id, c.h, c.plan) ? t('planLow', { n: E.LOW }) + ' ' : m > n ? t('planMost', { m, n }) + ' ' : '') + t('planOwn'); };
   const pointList = c => el('ul', { className: 'points' }, ...E.points(c.id, c.h, c.plan).map(([what, got, most]) => el('li', { className: got < most ? 'miss' : '' }, el('b', { textContent: `${got}/${most}` }), el('span', { textContent: tx(pointKey(c.id, what)) }))));
-  const repairs = c => E.faults(c.id, c.h, c.plan).map(f => tx(E.faultKey(c.id, f)));
+  const fault = (c, f) => t(E.faultKey(c.id, f), { T: c.h.t, s: f.startsWith('idle.') ? option(c.id, 'steps', f.slice(5)) : '' }), repairs = c => E.faults(c.id, c.h, c.plan).map(f => fault(c, f));
+  // What the helper really read. Without a reading there is nothing to list; a lamp that stays dark still has its two meters
+  const taken = c => { const x = did(c); return x.stuck && K.isFair(c.id) && !(c.id === 'lamp' && c.plan.read === 'both') ? [] : x.runs; };
 
   // ---------- panels ----------
   // Explore Mode on a wide screen: the plan beside the bench. Otherwise it stands under it.
@@ -117,10 +119,10 @@
     if (!ex) { dom.selKind.replaceChildren(...K.IDS.map(v => new Option(`${t('subject.' + v)}: ${t('p.' + v)}`, v))); dom.selKind.value = c.id; dom.freeAim.textContent = tx('aim.' + c.id); editor(dom.live); }
     const runs = over ? x.runs : []; show(dom.runs, runs.length > 1);
     dom.runs.replaceChildren(...runs.map(r => { const b = el('button', { type: 'button', textContent: runName(c, r), className: ex && rowOf(c, r.key) ? 'done' : '', onclick: () => { c.sel = r.key; everything(); } }); b.setAttribute('aria-pressed', r.key === c.sel); return b; }));
-    dom.btnGo.textContent = t(c.n && !ex ? 'btnAgain' : 'btnGo'); dom.btnGo.disabled = c.busy; show(dom.btnGo, !(ex && c.n)); show(dom.btnRepair, !!(ex && stuck)); dom.stuck.textContent = stuck ? t('stuck') + (ex ? ' ' + tx(E.faultKey(c.id, x.stuck)) : '') : '';
+    dom.btnGo.textContent = t(c.n && !ex ? 'btnAgain' : 'btnGo'); dom.btnGo.disabled = c.busy; show(dom.btnGo, !(ex && c.n)); show(dom.btnRepair, !!(ex && stuck)); dom.stuck.textContent = stuck ? t('stuck') + (ex ? ' ' + fault(c, x.stuck) : '') : '';
     if (!c.busy || K.isFair(c.id)) dom.hint.textContent = t(c.busy ? 'hintWait' : ex ? (stuck ? 'stuck' : c.n ? (pickedRun(c).look ? 'hintLook' : 'hintRead') : 'hintGo') : c.n ? 'hintDone' : 'hintExplore'); show(dom.hint, !stuck);
     // Explore Mode says what came out, and what a careful scientist would repair
-    dom.seen.replaceChildren(...(ex || !over ? [] : [el('h3', { textContent: t('colRead') }), el('ul', {}, ...x.runs.map(r => el('li', { textContent: `${runName(c, r)}: ${pair(r, r.read)}` }))), el('h3', { textContent: t('planMarks', marksOf(c)) }), pointList(c), el('p', { textContent: ownMarks(c) }), ...(repairs(c).length ? [el('h3', { className: 'bad', textContent: t('fbRepair') }), ...repairs(c).map(s => el('p', { textContent: s }))] : [el('p', { textContent: t('planGood') })])]));
+    dom.seen.replaceChildren(...(ex || !over ? [] : [...(taken(c).length ? [el('h3', { textContent: t('colRead') }), el('ul', {}, ...taken(c).map(r => el('li', { textContent: `${runName(c, r)}: ${pair(r, r.read)}` })))] : []), el('h3', { textContent: t('planMarks', marksOf(c)) }), pointList(c), el('p', { textContent: ownMarks(c) }), ...(repairs(c).length ? [el('h3', { className: 'bad', textContent: t('fbRepair') }), ...repairs(c).map(s => el('p', { textContent: s }))] : [el('p', { textContent: t('planGood') })])]));
     graphs(); wake();
   }
   const marksOf = c => { const m = E.marks(c.id, c.h, c.plan); return { a: m.got, n: m.most }; };

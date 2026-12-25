@@ -9,7 +9,7 @@
 
   /* ---------- the plan ---------- */
   const COMMON = ['times.once', 'times.best', 'table.bare', 'end.mean'];   // these faults have the same text in every practical
-  const faultKey = (id, f) => (COMMON.includes(f) ? 'no.' + f : `no.${id}.${f}`);
+  const faultKey = (id, f) => (f.startsWith('idle.') ? 'no.idle' : COMMON.includes(f) ? 'no.' + f : `no.${id}.${f}`);
   // The faults of a plan. Those that spoil the results come first; loose: the results can still be trusted
   const LOOSE = ['times', 'table', 'end', 'work'];
   function faults(id, h, plan) {
@@ -29,13 +29,13 @@
     if (id === 'lamp') return [['circuit', is('circuit', 'right'), 1], ['read', is('read', 'both'), 1], ['work', is('work', 'over'), 1], ['vary', is('vary', 'slider', 'cells'), 1], ['levels', is('levels', 'five'), 1], ['table', is('table', 'full'), 1], ['end', is('end', 'graph', 'compare'), 1]];
     if (id === 'wind') return [['two', is('levels', 'far', 'speed', 'days'), 1], ['set', is('levels', 'far', 'speed'), 1], ['move', is('how', 'both'), 1], ['time', is('how', 'both', 'last'), 1], ['settle', is('wait', 'settle'), 1], ['keep', Math.min(2, held), 2], ['times', is('times', 'three'), 1]];
     if (id === 'dough') return [['two', is('levels', 'four', 'three', 'pinch'), 1], ['weigh', is('levels', 'four', 'three', 'one'), 1], ['knead', is('mix', 'knead'), 1], ['rise', is('how', 'rise'), 1], ['keep', Math.min(3, held), 3], ['times', is('times', 'three'), 1]];
-    const x = K.carry(id, h, plan), s = x.state, yes = v => (v ? 1 : 0), did = (...k) => k.some(v => plan.steps.includes(v));
-    if (id === 'solub') return [['measure', yes(s.water && s.known), 1], ['heat', yes(did('warm') && s.water), 1], ['hold', yes(s.water && s.added && x.end === h.t), 1], ['excess', yes(s.water && x.over), 1], ['stir', yes(s.water && s.added), 1], ['filter', yes(s.filtered || (s.few && s.water)), 1], ['work', yes(!x.stuck), 1]];
-    return [['mix', yes(s.acid && s.powder && s.vessel === 'beaker'), 1], ['excess', yes(s.acid && s.powder / K.MOL.oxide > K.ACID), 1], ['stir', yes(s.acid && s.powder), 1], ['warm', yes(s.hot), 1], ['filter', yes(s.filtered && !s.lost), 1], ['heat', yes(s.dish && s.dish !== 'white'), 1], ['dry', yes(s.dried), 1]];
+    const x = K.carry(id, h, plan), s = x.state, yes = v => (v ? 1 : 0);
+    if (id === 'solub') return [['measure', yes(s.water && s.known), 1], ['heat', yes(x.heated), 1], ['hold', yes(s.water && s.added && x.end === h.t), 1], ['excess', yes(s.water && x.over), 1], ['stir', yes(s.water && s.added), 1], ['filter', yes(s.filtered || (s.few && s.water)), 1], ['work', yes(!x.stuck), 1]];
+    return [['mix', yes(s.acid && s.powder && s.vessel === 'beaker'), 1], ['excess', yes(s.acid && s.powder / K.MOL.oxide > K.ACID), 1], ['stir', yes(s.acid && s.powder), 1], ['warm', yes(s.hot), 1], ['filter', yes(s.filtered && !s.lost && !s.late), 1], ['heat', yes(s.dish && s.dish !== 'white'), 1], ['dry', yes(s.dried), 1]];
   }
-  // A fair test with one run only compares nothing: it cannot answer the question, so it never comes near full marks
-  const LONE = 3, lone = (id, plan) => K.isFair(id) && plan.levels === 'one';
-  const marks = (id, h, plan) => ({ got: Math.min(lone(id, plan) ? LONE : MOST[id], points(id, h, plan).reduce((a, p) => a + p[1], 0)), most: MOST[id] });
+  // A plan that gives no result, or a fair test with one run only, cannot answer the question. So it never comes near full marks
+  const LOW = 3, low = (id, h, plan) => !!K.carry(id, h, plan).stuck || (K.isFair(id) && plan.levels === 'one');
+  const marks = (id, h, plan) => ({ got: Math.min(low(id, h, plan) ? LOW : MOST[id], points(id, h, plan).reduce((a, p) => a + p[1], 0)), most: MOST[id] });
 
   /* ---------- the notebook ---------- */
   const same = (a, b) => JSON.stringify(a) === JSON.stringify(b), kept = rows => rows.filter((r, i) => !rows.slice(i + 1).some(x => same(x.w, r.w)));
@@ -113,7 +113,7 @@
     });
   }
 
-  const api = { PRACTICALS, NUMBER, WHICH, RESULT, MOST, LONE, lone, COMMON, faults, faultKey, trusted, points, marks, row, same, kept, value, number, truth, dots, mistakes, mark, grade, slips };
+  const api = { PRACTICALS, NUMBER, WHICH, RESULT, MOST, LOW, low, COMMON, faults, faultKey, trusted, points, marks, row, same, kept, value, number, truth, dots, mistakes, mark, grade, slips };
   root.PlanPracticals = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

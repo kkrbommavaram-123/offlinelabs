@@ -111,57 +111,77 @@
   const SOUND = { solub: ['water', 'warm', 'lot', 'filter', 'left'], make: ['acid', 'warm', 'lots', 'filter', 'edge', 'blot'] };
   const clone = x => JSON.parse(JSON.stringify(x));
 
-  /* Every step changes s, and a step that cannot be done changes nothing. trail: how the bench looks after each step.
-     faults: what is wrong with the plan, in the order in which it matters */
+  /* Every step changes s, and a step that comes at the wrong place changes nothing. trail: how the bench looks after each step.
+     faults: what is wrong with the plan, in the order in which it matters.  idle.x: step x does nothing at its place */
+  const all = (...list) => [...new Set(list.filter(Boolean))], ADDS = { lot: LOT, little: LITTLE };
   function solub(h, steps) {
-    const S = SOLUBLE[h.salt], s = { water: 0, known: true, t: 20, bath: false, added: 0, melted: 0, filtered: null, boiled: false, weighed: {}, few: false }, trail = [], runs = [];
+    const S = SOLUBLE[h.salt], s = { water: 0, known: true, t: 20, bath: false, added: 0, melted: 0, filtered: null, late: 0, weighed: {}, few: false }, trail = [], runs = [], at = {}, idle = [];
+    let warmed = false;   // the mixture was once warmer than 20 °C
     const settle = () => { if (!s.filtered) s.melted = Math.min(s.added, S[s.t] * s.water / 100); }, weigh = (key, v) => { s.weighed[key] = v; };
-    for (const k of steps) {
-      if (k === 'water' && !s.filtered) s.water += 100;
-      if (k === 'half' && !s.filtered) { s.water += SOME; s.known = false; }
+    steps.forEach((k, n) => {
+      const f = s.filtered, mix = s.water && s.added; let does = true;
+      if (k === 'water') { if (f) does = false; else s.water += 100; }
+      if (k === 'half') { if (f) does = false; else { s.water += SOME; s.known = false; } }
       if (k === 'warm') { s.t = h.t; s.bath = true; }
-      if (k === 'boil') { s.t = 100; s.bath = false; if (s.water && !s.filtered) { s.boiled = true; } }
+      if (k === 'boil') { s.t = 100; s.bath = false; }
       if (k === 'chill') { s.t = 20; s.bath = false; }
+      if (!f && s.water && s.t > 20) warmed = true;
       settle();
-      if (!s.filtered && (k === 'lot' || k === 'little' || (k === 'few' && s.water))) {
-        const free = S[s.t] * s.water / 100 - s.added; s.added += k === 'lot' ? LOT : k === 'little' ? LITTLE : Math.max(1, Math.floor(free) + 1); if (k === 'few') s.few = true; settle(); weigh('added', s.added);   // portions of 1 g, until one does not dissolve completely
+      if (ADDS[k] || k === 'few') {
+        if (f) s.late += ADDS[k] || 1; else if (k === 'few' && !s.water) does = false;
+        else { s.added += ADDS[k] || Math.max(1, Math.floor(S[s.t] * s.water / 100 - s.added) + 1); s.few = k === 'few'; s.fewT = s.t; settle(); weigh('added', s.added); }   // portions of 1 g, until one does not dissolve completely
       }
-      if (k === 'filter' && s.water && s.added && !s.filtered) s.filtered = { t: s.t, left: s.added - s.melted };
-      if (k === 'left' && s.filtered && s.filtered.left > 0) weigh('left', s.filtered.left);
-      if (k === 'dish' && s.water && s.added) { weigh('dish', s.filtered ? s.melted : s.added); s.mixed = !s.filtered; s.dried = true; }
-      trail.push(clone(Object.assign({ step: k }, s)));
-    }
-    const over = s.filtered ? s.filtered.left > 0 : s.added - s.melted > 0, end = s.filtered ? s.filtered.t : s.t, w = s.weighed;
-    const enough = over && ((w.dish != null && s.filtered) || (w.left != null && w.added != null) || (s.few && s.added - s.melted <= 1));
-    const faults = [!s.water && 'nowater', s.water && !s.added && 'nosolid', s.water && !s.known && 'half', s.boiled && 'boil', s.water && s.added && end !== h.t && (steps.includes('warm') ? (end === 100 ? 'boil' : 'chill') : !s.boiled && 'nowarm'), s.water && s.added && !over && 'unsat', s.mixed && 'nofilter', s.water && s.added && over && !enough && !s.mixed && 'nomass'].filter(Boolean);
+      if (k === 'filter') { if (mix && !f) s.filtered = { t: s.t, left: s.added - s.melted }; else does = false; }
+      if (k === 'left') { if (!f) does = false; else if (f.left > 0) weigh('left', f.left); }
+      if (k === 'dish') { if (mix) { weigh('dish', f ? s.melted + s.late : s.added); if (!f) s.mixed = true; s.dried = true; } else does = false; }
+      if (!does) idle.push(k); at[k] = n; trail.push(clone(Object.assign({ step: k }, s)));
+    });
+    // The result belongs to the temperature of the filtering. Without a filter it belongs to the moment when a portion of 1 g no longer dissolved
+    const w = s.weighed, few = s.few && !s.filtered, last = s.filtered ? at.filter : few ? at.few : steps.length, end = s.filtered ? s.filtered.t : few ? s.fewT : s.t, over = few || (s.filtered ? s.filtered.left > 0 : s.added - s.melted > 0), mix = s.water && s.added;
+    const heated = !!s.water && at.warm < last, boiled = at.boil < last && (end === 100 || at.boil > at.water || at.boil > at.half); if (at.warm > last) idle.push('warm');
+    const enough = over && ((w.dish != null && s.filtered) || (w.left != null && w.added != null) || few), early = idle.includes('filter') && !s.filtered;
+    const stuck = !s.water ? 'nowater' : !s.added ? 'nosolid' : !s.known ? 'half' : !over ? 'unsat' : !enough ? (early ? 'idle.filter' : s.mixed ? 'nofilter' : 'nomass') : null, bare = !mix;
+    const faults = all(!s.water && 'nowater', s.water && !s.added && 'nosolid', s.water && !s.known && 'half', s.water && boiled && 'boil', mix && end !== h.t && (end === 100 ? 'boil' : idle.includes('warm') ? 'idle.warm' : warmed ? !boiled && 'chill' : 'nowarm'),
+      mix && !over && 'unsat', s.late && 'late', early && 'idle.filter', s.mixed && !early && 'nofilter', mix && over && !enough && !s.mixed && !early && 'nomass',
+      ...idle.filter(k => !bare && !(['left', 'dish'].includes(k) && !enough)).map(k => 'idle.' + k));
     ['added', 'left', 'dish'].forEach(key => { if (w[key] != null) runs.push({ key, inst: ['balance'], read: [shows('balance', w[key])] }); });
-    const stuck = !s.water ? 'nowater' : !s.added ? 'nosolid' : !s.known ? 'half' : !over ? 'unsat' : !enough ? (s.mixed ? 'nofilter' : 'nomass') : null;
-    return { stuck, runs, trail, faults: [...new Set(faults)], state: s, over, end, enough };
+    return { stuck, runs, trail, faults, state: s, over, end, enough, heated };
   }
 
   /* ---------- blue crystals from a black powder ----------
      CuO + H₂SO₄ → CuSO₄ + H₂O. 50 cm³ of 1 mol/dm³ acid need 3.98 g of the oxide and can give 12.5 g of CuSO₄·5H₂O */
   const MOL = { oxide: 79.55, crystals: 249.69, white: 159.61 }, ACID = 0.05, MOST = Number((ACID * MOL.crystals).toFixed(1)), PLENTY = 5, PINCH = 1, WET = 1.25, COLD = 0.3;   // COLD: the share that reacts in cold acid while the helper stirs
   function make(h, steps) {
-    const s = { acid: false, vessel: 'beaker', hot: false, powder: 0, blue: 0, rest: 0, filtered: false, lost: false, dish: null, dried: false }, trail = [];
+    const s = { acid: false, vessel: 'beaker', hot: false, powder: 0, blue: 0, rest: 0, left: 0, late: false, filtered: false, lost: false, dish: null, dried: false }, trail = [], idle = [];
     const react = () => { if (!s.acid || s.filtered || s.dish) return; const can = Math.min(s.powder / MOL.oxide, ACID); s.blue = Math.max(s.blue, can * (s.hot ? 1 : COLD)); s.rest = Math.max(0, s.powder / MOL.oxide - s.blue); };
-    let seen = null;
+    let seen = null, danger = false;
     for (const k of steps) {
+      const open = !s.filtered && !s.dish; let does = true;
+      if (danger) { trail.push(clone(Object.assign({ step: k }, s))); continue; }   // the helper has stopped
       if (k === 'acid' && !s.acid) s.acid = true;
       if (k === 'tube') { s.acid = true; s.vessel = 'tube'; }
-      if (k === 'warm' && s.acid && !s.filtered && !s.dish) s.hot = true;
-      if ((k === 'lots' || k === 'pinch') && !s.filtered && !s.dish) s.powder += k === 'lots' ? PLENTY : PINCH;
-      react(); if (s.acid && s.powder && !s.filtered && !s.dish) seen = s.rest > 1e-6 ? 'black' : 'clear';
-      if (k === 'filter' && s.blue && !s.dish && !s.lost) { s.filtered = true; s.rest = 0; }
-      if (k === 'paper' && s.blue && !s.dish && !s.filtered) { s.lost = true; s.filtered = true; }
-      if (['edge', 'slow', 'dry'].includes(k) && s.blue && !s.lost && s.dish !== 'white') s.dish = k === 'dry' ? 'white' : s.dish || (s.rest > 1e-6 ? 'specks' : 'blue');
-      if (k === 'blot' && (s.dish === 'blue' || s.dish === 'specks')) s.dried = true;
-      trail.push(clone(Object.assign({ step: k }, s)));
+      if (k === 'warm') { if (s.acid && open) s.hot = true; else does = false; }
+      if (k === 'lots' || k === 'pinch') {
+        const n = k === 'lots' ? PLENTY : PINCH; s.powder += n;
+        if (!open && !s.lost) { const more = s.dish ? 0 : Math.min(n / MOL.oxide, ACID - s.blue) * (s.hot ? 1 : COLD); s.blue += more; s.rest += n / MOL.oxide - more; s.late = true; if (s.dish === 'blue') s.dish = 'specks'; }
+      }
+      react(); if (s.acid && s.powder && open) seen = s.rest > 1e-6 ? 'black' : 'clear';
+      if (k === 'filter') { if (s.blue && open) { s.filtered = true; s.left = s.rest; s.rest = 0; } else if (!s.dish && !s.lost) does = false; }
+      if (k === 'paper') { if (s.blue && open) { s.lost = true; s.filtered = true; s.left = s.rest; } else does = false; }
+      if (['edge', 'slow', 'dry'].includes(k)) {
+        if (s.blue) { if (!s.lost && s.dish !== 'white') s.dish = k === 'dry' ? 'white' : s.dish || (s.rest > 1e-6 ? 'specks' : 'blue'); }
+        else if (s.acid && k !== 'slow') danger = true; else does = false;   // dilute acid that loses its water becomes concentrated
+      }
+      if (k === 'blot') { if (s.dish === 'blue' || s.dish === 'specks') s.dried = true; else if (!s.dish) does = false; }
+      if (!does) idle.push(k); trail.push(clone(Object.assign({ step: k }, s)));
     }
     const share = s.blue / ACID, m = MOST * share * h.y / 100, extra = s.dish === 'specks' ? s.rest * MOL.oxide : 0;
     const mass = s.dish === 'white' ? m * MOL.white / MOL.crystals / (h.y / 100) + s.rest * MOL.oxide : (m + extra) * (s.dried ? 1 : WET);   // nothing stays in the liquid when all of it is boiled away
-    const faults = [!s.acid && 'noacid', s.acid && !s.powder && 'nooxide', s.vessel === 'tube' && 'tube', s.powder > 0 && s.powder / MOL.oxide <= ACID && 'pinch', s.acid && s.powder && !s.hot && 'cold', s.lost && 'paper', s.blue && !s.filtered && 'nofilter', s.dish === 'white' && 'dry', s.blue && !s.lost && !s.dish && 'nocrystals', s.dish && s.dish !== 'white' && !s.dried && 'wet'].filter(Boolean);
-    const stuck = !s.acid ? 'noacid' : !s.powder ? 'nooxide' : s.lost ? 'paper' : !s.dish ? 'nocrystals' : null, runs = [];
+    const none = k => !idle.includes(k) && k, early = ['edge', 'slow', 'dry'].find(k => idle.includes(k)), bare = !s.acid || !s.powder;
+    const nodish = s.blue && !s.lost && !s.dish && (early ? 'idle.' + early : 'nocrystals');
+    const faults = danger ? all('danger', s.vessel === 'tube' && 'tube') : all(!s.acid && 'noacid', s.acid && !s.powder && 'nooxide', s.vessel === 'tube' && 'tube', s.powder > 0 && s.powder / MOL.oxide <= ACID && 'pinch', !bare && !s.hot && none('warm') && 'cold', s.lost && 'paper', s.blue && !s.filtered && none('filter') && 'nofilter', s.late && 'late', s.dish === 'white' && 'dry', nodish, s.dish && s.dish !== 'white' && !s.dried && none('blot') && 'wet',
+      ...idle.filter(k => !bare && !(k === 'blot' && !s.dish)).map(k => 'idle.' + k));
+    const stuck = danger ? 'danger' : !s.acid ? 'noacid' : !s.powder ? 'nooxide' : s.lost ? 'paper' : !s.dish ? nodish : null, runs = [];
     if (seen) runs.push({ key: 'beaker', look: ['black', 'clear'], read: [seen] }); if (s.dish) runs.push({ key: 'crystals', look: ['blue', 'specks', 'white'], read: [s.dish] }, { key: 'mass', inst: ['balance'], read: [shows('balance', mass)] });
     return { stuck, runs, trail, faults, state: s, seen };
   }

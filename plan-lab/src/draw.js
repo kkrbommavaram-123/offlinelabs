@@ -115,6 +115,8 @@
   }
   function shoot(c, g, b, time) {
     const D = g.desk, wide = g.w > 500, on = over(b), r = on ? b.x.runs[picked(b)] : { x: 0, light: 1, warm: 0, leaves: 5 }, days = on && b.plan.levels === 'days', u = r.x, x = wide ? 200 : 104, base = D - 58, tx = x + 20, tw = wide ? 330 : 236, lean = 0.12 * Math.sqrt(u), q = b.n ? 1 : b.busy ? b.q : 0;
+    // Drawn from right to left: the shoot stands at the right end of the tube, and the bubble moves towards it with the water
+    c.save(); c.translate(g.w, 0); c.scale(-1, 1);
     // light and warmth
     const lx = wide ? 60 : 34, ly = 204; if (days) { disc(c, lx, ly, 16 + 8 * r.light, `rgba(255,201,74,${(0.35 * r.light).toFixed(3)})`); disc(c, lx, ly, 15, '#ffc94a'); if (r.light < 1) { oval(c, lx + 6, ly + 6, 22, 11, '#c3d0d4'); oval(c, lx - 6, ly + 2, 14, 11, '#d5dfe2'); } }
     else { poly(c, [[lx - 6, ly - 18], [lx + 14, ly - 6], [lx + 4, ly + 14], [lx - 18, ly + 2]], '#39484d'); for (let k = 4; k; k--) disc(c, lx + 10, ly + 9, 6 + k * 7 * r.light, `rgba(255,220,110,${(0.2 * r.light).toFixed(3)})`); disc(c, lx + 8, ly + 6, 8, '#fff0b0'); }
@@ -122,7 +124,7 @@
     // the potometer
     line(c, [[x, base + 22], [tx + tw, base + 22]], GLASS, 11); line(c, [[x, base + 22], [tx + tw, base + 22]], '#d8eef6', 7); line(c, [[x, base - 16], [x, base + 26]], GLASS, 17); line(c, [[x, base - 14], [x, base + 24]], '#d8eef6', 12); box(c, x - 10, base - 22, 20, 11, 3, '#7a3a20'); box(c, x - 34, D - 7, 68, 7, 2, '#4d5c61'); line(c, [[x, base + 26], [x, D - 6]], '#6d7b80', 6);
     box(c, tx + 6, base + 30, tw - 8, 15, 2, PAPER); for (let k = 0; k <= 30; k++) line(c, [[tx + 10 + k * (tw - 16) / 30, base + 30], [tx + 10 + k * (tw - 16) / 30, base + (k % 5 ? 35 : 39)]], INK, k % 5 ? 0.9 : 1.5);
-    const mm = v => tx + 10 + v / 150 * (tw - 16), from = on ? r.read[0] : 6, to = on ? r.read[1] : 6; box(c, mm(from + (to - from) * q) - 4, base + 18, 8, 8, 4, '#fff'); edge(c, mm(from + (to - from) * q) - 4, base + 18, 8, 8, 4, '#3b6f86', 1.5); box(c, tx + tw - 8, base + 16, 26, 28, 4, 'rgba(236,246,248,.9)');
+    const mm = v => tx + 10 + (150 - v) / 150 * (tw - 16), from = on ? r.read[0] : 6, to = on ? r.read[1] : 6; box(c, mm(from + (to - from) * q) - 4, base + 18, 8, 8, 4, '#fff'); edge(c, mm(from + (to - from) * q) - 4, base + 18, 8, 8, 4, '#3b6f86', 1.5); box(c, tx + tw - 8, base + 16, 26, 28, 4, 'rgba(236,246,248,.9)');
     // the shoot leans away from the wind
     c.save(); c.translate(x, base - 14); c.rotate(-lean - (u && b.busy ? 0.03 * Math.sin(time * 14) : 0)); line(c, [[0, 0], [0, -112]], '#4a7a34', 5); [[-24, 1, 48], [-46, -1, 50], [-68, 1, 46], [-90, -1, 42], [-110, 1, 38], [-58, -1, 34]].slice(0, r.leaves).forEach(([y, d, size]) => leaf(c, 0, y, d > 0 ? -0.35 : Math.PI + 0.35, size)); c.restore();
     // the fan
@@ -131,8 +133,9 @@
       const z = k || 1, X = fx || (wide ? 410 : 270), Y = base - 78 * z; line(c, [[X, Y], [X, base + 10]], '#5b6b70', 5 * z); disc(c, X, Y, 34 * z, 'rgba(236,246,248,.75)'); for (let i = 0; i < 4; i++) { const a = i * TAU / 4 + (u && b.busy ? time * (6 + 6 * u) : 0.4); oval(c, X + 15 * z * Math.cos(a), Y + 15 * z * Math.sin(a), 15 * z, 7 * z, '#1f7479', a); } c.strokeStyle = '#39484d'; c.lineWidth = 3; c.beginPath(); c.arc(X, Y, 34 * z, 0, TAU); c.stroke(); disc(c, X, Y, 5 * z, INK);
       if (u) wind(c, X - 40 * z, Y - 12, wide ? 60 : 44, Math.round(1 + u), time, -1);
     }
-    if (on && !days) pill(c, u + ' m/s', wide ? 540 : 326, D + 26, true, 17); if (!on) return;
-    const W = wide ? 330 : 350, sx = wide ? 280 : 20; if (b.plan.how === 'leaves') { lens(c, sx + W / 2, 122, 56, null, () => nothing(c, sx + W / 2, 122)); return; }
+    c.restore();
+    if (on && !days) pill(c, u + ' m/s', g.w - (wide ? 540 : 326), D + 26, true, 17); if (!on) return;
+    const W = wide ? 330 : 350, sx = wide ? g.w - 610 : 20; if (b.plan.how === 'leaves') { lens(c, sx + W / 2, 122, 56, null, () => nothing(c, sx + W / 2, 122)); return; }
     if (b.plan.how === 'last') { box(c, sx, 64, W, 50, 9, PAPER); text(c, '0:00', sx + 31, 89, 18, PINK); text(c, '?', sx + W / 2 + 30, 90, 30, '#8fa9ad'); edge(c, sx, 64, W, 50, 9, '#0f5c6b', 3); } else strip(c, sx, 64, W, r.read[0], '0:00', b.busy); strip(c, sx, 122, W, r.read[1], '5:00', b.busy);
   }
 
@@ -176,7 +179,8 @@
     if (full) { const hot = make ? s.hot : s.t > 30; line(c, [[X[0] + 4, base - 10], [X[0] + 26, base - h - 22]], 'rgba(190,214,222,.95)', 4); if (hot) steam(c, X[0], base - level - 6, make ? 0.6 : s.t / 100, time); if (!make) { thermo(c, X[0] - 20, base - h - 26, base - 6, s.t / 100 * 0.9); if (s.t > 99 && b.busy) lumps(c, X[0], base - 6, 50, level - 8, 14, ['rgba(255,255,255,.9)'], 2.6); } }
     if (!make && live && s && !s.filtered) pill(c, s.t + ' °C', X[0], D + 24, false, 16);
     // the filter
-    const dry = make ? s && s.dish : s && s.dried; if (s && s.filtered) drained(c, X[1], D, dry || (make && s.lost) ? 0 : make ? 24 : 30, col, make ? BLACK : WHITE, make ? Math.max(0, s.powder / K.MOL.oxide - s.blue) > 1e-6 : s.filtered.left > 0 && s.weighed.left == null); else if (!live || !s) drained(c, X[1], D, 0, WATER, WHITE, 0);
+    const dry = make ? s && s.dish : s && s.dried; if (s && s.filtered) drained(c, X[1], D, dry || (make && s.lost) ? 0 : make ? 24 : 30, col, make ? BLACK : WHITE, make ? s.left > 1e-6 : s.filtered.left > 0 && s.weighed.left == null); else if (!live || !s) drained(c, X[1], D, 0, WATER, WHITE, 0);
+    if (s && s.filtered && s.late && !dry) heap(c, X[1] + 2, D - 5, 34, make ? 6 : 14, make ? BLACK : WHITE, 2.4);   // added after the filtering
     // the balance, or the dish with crystals
     const run = b.n ? b.x.runs[picked(b)] : null, weighs = run && !run.look, show = weighs ? run.read[0].toFixed(1) + ' g' : make && s && s.dish ? '' : '0.0 g', what = run && run.key;   // switched off until the crystals are weighed
     const crop = (x, y, k) => { if (!s.dish) return; if (s.dish === 'white') heap(c, x, y, 44 * k, 7 * k, WHITE, 2 * k); else { if (!s.dried) oval(c, x, y, 26 * k, 4 * k, 'rgba(60,130,220,.55)'); crystals(c, x, y - 1, 40 * k, 16, 5 * k, SKY); if (s.dish === 'specks') lumps(c, x, y + 2, 42 * k, 8 * k, 16, BLACK, 1.5 * k); } };

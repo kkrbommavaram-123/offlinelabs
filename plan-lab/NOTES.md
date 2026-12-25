@@ -21,7 +21,7 @@ The tips after each practical come from the examiner reports, for example [chemi
 
 ## Where the facts come from
 
-- **Solubilities**, g in 100 g of water: [Sigma-Aldrich](https://www.sigmaaldrich.com/support/calculators-and-apps/solubility-table-compounds-water-temperature) agrees with the values here within 2 % at 20, 40, 60 and 100 °C. The values at 50 °C (42.6, 85.5 and 50.4) were found only on Wikipedia.
+- **Solubilities**, g in 100 g of water: [Sigma-Aldrich](https://www.sigmaaldrich.com/support/calculators-and-apps/solubility-table-compounds-water-temperature) agrees with the values here within 1 % at 20, 40, 60 and 100 °C. The values at 50 °C (42.6, 85.5 and 50.4) were found only on Wikipedia. For potassium nitrate a school textbook gives 62 g at 40 °C and 106 g at 60 °C, a little less than the 63.9 and 110 here.
 - **Lamp.** Current ∝ voltage^0.55. Checked against a wire that loses its heat by radiation (∝ T⁴) with a resistance ∝ T^1.2.
 - **Cooling.** Newton's law of cooling.
 - **Crystals.** CuO + H₂SO₄ → CuSO₄ + H₂O. 50 cm³ of 1 mol/dm³ gives 0.05 mol, which is 12.5 g of CuSO₄·5H₂O (250 g/mol).
@@ -39,7 +39,9 @@ The tips after each practical come from the examiner reports, for example [chemi
 ## Choices
 
 - "Any 6 of 7" is kept as Cambridge has it. So a plan can have a fault and still get 6 of 6. The headline and the list of repairs then still name the fault, and the page says that only 6 marks count.
-- A plan that compares nothing (one run only) gets at most 3 marks. This rule is ours. Without it, such a plan could get 6 of 6 in two practicals.
+- A plan that gives no result (`stuck`), or that compares nothing (one run only), gets at most 3 marks. This rule is ours. Without it, such plans could get 6 of 6.
+- In the two practicals with steps, the helper does what the plan says, also when it is wrong: oxide that is added after the filtering lies among the crystals. A step that does nothing at its place is named (`idle.x`) and never passed over in silence. One step the helper refuses: heating the acid in a dish before it has reacted, because it would become concentrated.
+- The potometer: the shoot stands at the right end of the tube, so that the bubble moves towards it and the readings still grow.
 - Right answers from a plan that spoils its results are called "right, but this plan does not prove it".
 - A number is right within the limits in `PRACTICALS`, or when it follows from readings that were all accepted and the plan is sound. Two figures are always enough. A zero at the end does no harm.
 - A plan may change the variable in more than one sound way: fan at several distances or several speeds, time a fall of 10 °C or read after 5 minutes, find the undissolved solid or dry the solution. All of them count.

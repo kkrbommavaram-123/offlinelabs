@@ -37,6 +37,7 @@
      names, unit, digits: of the readings. read: how far each may be from the truth before the lab speaks up.
      line: 'zero' runs through zero, 'free' has two free ends, 'steep' too, but it is so steep that everything is compared sideways, 'none': no graph. on(o): is the reading on the part where the line belongs?
      point(o, h): the place of a row on the graph. from(L, h, rows): the answer that the work gives; table: it comes from the table and not from the line; own(result, h): the same, from another answer that was typed.
+     range: the scales of the graph. zener and input: a practical that was saved with an older, larger hidden value gets a wider scale, so that all its points stay on the paper.
      spot: digits of a point on the line, enough to work out the answer from two rings that stand close together.
      setting(h): what the student has to type to check the set-up; near: how close is close enough; fix: what to say, and trap(h): a typical wrong value with its own message. */
   const PRACTICALS = {
@@ -45,7 +46,7 @@
       make: rnd => ({ vz: between(rnd, 5.6, 7.5, 2), r: between(rnd, 7, 10, 1), most: pick(rnd, [40, 45, 50]) }),
       setup: h => bench({ kind: 'zener', vz: h.vz, r: h.r, R: 330, E: 4 }), set: (s, x) => { s.E = x; }, on: o => o.r[1] >= 2,
       setting: h => 1000 * (18 - 5) / h.most, near: 0.02, fix: 'chkLeast', trap: h => [[18000 / h.most, 'chkHeld'], [13 / h.most, 'chkMilli']],
-      point: o => ({ x: o.r[0], y: o.r[1] }), range: () => ({ x0: 0, x: 10, y0: 0, y: 40, xl: 'V (V)', yl: 'I (mA)' }),
+      point: o => ({ x: o.r[0], y: o.r[1] }), range: (rows, h) => ({ x0: 3, x: K.zener({ ...h, way: 'back', R: 330, E: 18 }).V < 7.95 ? 8 : 9, y0: 0, y: 40, xl: 'V (V)', yl: 'I (mA)' }),
       answers: () => [{ id: 'vz', value: h => h.vz, unit: 'V', digits: 2, from: L => L.c }], spot: [2, 1], guess: 12, said: 'mA'
     },
     input: {
@@ -53,8 +54,8 @@
       make: rnd => ({ v50: between(rnd, 0.66, 0.71, 3), rb: between(rnd, 0.2, 0.5, 2), beta: between(rnd, 100, 200, 0), pin: pick(rnd, [1, 2, 3]) }),
       setup: h => bench({ kind: 'trans', v50: h.v50, rb: h.rb, beta: h.beta, ib: 5, vce: 5 }), set: (s, x) => { s.ib = x; }, on: o => o.x >= 40,
       setting: h => h.pin, near: 0, fix: 'chkPin',
-      point: o => ({ x: o.r[0], y: o.x }), range: (rows, h) => { const x0 = cut(Math.floor((K.base({ ...h, ib: 5 }) - 0.005) / 0.01) * 0.01, 2); return { x0, x: cut(x0 + 0.15, 2), y0: 0, y: 100, xl: 'VBE (V)', yl: 'IB (µA)' }; },
-      answers: () => [{ id: 'ri', value: inputOhms, unit: 'Ω', digits: 0, from: L => 1e6 * L.m }], spot: [4, 1], guess: 750, said: 'Ω'
+      point: o => ({ x: o.r[0], y: o.x }), range: (rows, h) => { const x0 = cut(Math.floor((K.base({ ...h, ib: 5 }) - 0.005) / 0.01) * 0.01, 2); return { x0, x: cut(x0 + (K.base({ ...h, ib: 100 }) < x0 + 0.147 ? 0.15 : 0.2), 2), y0: 0, y: 100, xl: 'VBE (V)', yl: 'IB (µA)' }; },
+      answers: () => [{ id: 'ri', value: inputOhms, unit: 'Ω', digits: 0, from: L => 1e6 * L.m }], spot: [4, 1], guess: 1500, said: 'Ω'
     },
     output: {
       kind: 'trans', list: [2, 4, 6, 8, 10], need: 5, right: 0, tol: [[8, 16]], line: 'free', names: ['IC'], unit: ['mA'], digits: [2], read: [0.015],
@@ -136,7 +137,7 @@
   }
 
   /* Does the student's line lie away from the readings? At the first and the last point it may be at most 8% of the height of the graph from the best one
-     (a steep line: of its width; 4% for the Zener diode, where that is already 0.4 V).
+     (a steep line: of its width; 4% for the Zener diode, where that is 0.2 V).
      The answer that the line gives must also be at least "fair", beside the true one or that of the best line through all the readings.
      A line within 2% is always close enough (FINE): a finger on a small phone hardly lays it better.
      One reading may be a slip that the student rightly passed by, so a line close to the best one through the others is close enough, but its answer is still compared as above. */

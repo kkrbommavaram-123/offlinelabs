@@ -144,4 +144,14 @@ test('a teacher can only choose values that the lab itself could draw', () => {
   for (const id in ends) for (const at in ends[id]) { const s = LABS.electronics.practicals[id].set.find(q => q.at === at); assert.deepStrictEqual([s.from, s.to], ends[id][at]); }
   const list = LABS.electronics.practicals.accap.set.find(q => q.at === 'X').list, seen = new Set(); for (let n = 1; n <= 3000; n++) seen.add(made('accap', n).X); assert.deepStrictEqual([...seen].sort((a, b) => a - b), list);
 });
+test('practicals that were saved with the older, larger hidden values stay on the paper and are marked as before', () => {
+  const OLD = { zener: { vz: [5.6, 8.6], r: [5, 10] }, input: { v50: [0.66, 0.71], rb: [0.3, 0.8] } };
+  for (const id in OLD) for (let n = 1; n <= 500; n++) { const rnd = seeded(n * 7919), h = made(id, n); for (const k in OLD[id]) h[k] = OLD[id][k][0] + rnd() * (OLD[id][k][1] - OLD[id][k][0]);
+    const rows = work(id, h), a = E.axes(id, rows, h), rings = ringsOf(id, rows, h, seeded(n * 31 + 7)), result = answer(id, h, E.drawn(id, rings), rows);
+    E.points(id, rows, h).forEach(q => assert.ok(q.x >= a.x0 && q.x <= a.x, `${id} ${q.x} ${JSON.stringify(h)}`)); assert.deepStrictEqual(CLEAN(E.mark(id, h, rows, rings, result, typed(result))), GOOD, `${id} ${JSON.stringify(h)}`); }
+});
+test('zener: a student who reads the voltage off the graph, up to half a small square beside the line, is not blamed', () => {
+  for (let n = 1; n <= 500; n++) for (const beside of [-0.1, 0.1]) { const { h, rows, rings, result } = marked('zener', n), r = { vz: Number((result.vz + beside).toFixed(2)) }, a = E.axes('zener', rows, h); assert.strictEqual(a.x - a.x0, 5); const m = E.mark('zener', h, rows, rings, r, typed(r)); assert.deepStrictEqual([m.math, m.level], [[], 'good'], `${n} ${r.vz} ${h.vz}`); }
+});
+test('input: the number of the question before the experiment is never the answer', () => { for (let n = 1; n <= 500; n++) { const { h, rows, rings } = marked('input', n), r = { ri: P.input.guess }; assert.strictEqual(E.mark('input', h, rows, rings, r, typed(r)).level, 'poor'); } });
 test('nobody is right by naming the usual mains frequency', () => { for (const id of ['rect', 'accap']) for (let n = 1; n <= 300; n++) for (const f of [50, 60]) assert.ok(Math.abs(f / made(id, n).f - 1) > 0.05); });

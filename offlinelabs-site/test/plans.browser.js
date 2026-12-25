@@ -77,7 +77,7 @@ const sheets = pdf => (pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || [
     const says = await p.innerText('.plan');
     await p.click('text=Open the practical');
     const listed = await p.locator('#selPractical').count(), names = [await p.innerText('#tabExam'), await p.innerText('#btnLock')];   // the titration lab has no list: the link fills the flask
-    if (listed) { assert.strictEqual(await p.inputValue('#selPractical'), practical); names.push(await p.$eval('#selPractical', s => s.selectedOptions[0].textContent)); }
+    if (listed) { assert.strictEqual(await p.inputValue('#selPractical'), practical); names.push((await p.$eval('#selPractical', s => s.selectedOptions[0].textContent)).replace(/^(Physics|Chemistry|Biology): /, '')); }   // the "Plan an experiment" lab puts the subject in front
     else assert.match(await p.innerText('#examAnalyteVol'), { carbonate: /Na₂CO₃/ }[practical]);
     for (const name of names) assert.ok(says.includes(`“${name.trim()}”`), `${id}: the plan does not name ${name}`);
   }

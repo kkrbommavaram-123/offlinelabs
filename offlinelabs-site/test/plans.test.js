@@ -55,6 +55,11 @@ test('English sentences are short', () => {
     for (const part of s.split(/(?<=[.?!:])\s+/)) assert.ok(part.split(/\s+/).length <= 21, `${id} ${key}: ${part}`);
 });
 
+test('no Arabic word stands inside the brackets of a formula with letters: it would turn the order of the formula round', () => {
+  for (const { id } of list) for (const [key, s] of Object.entries(open(id).ar)) for (const [part] of s.matchAll(/\([^()]*[×÷=][^()]*\)/g))
+    assert.ok(!(/[A-Za-z]\s*[×÷=−+]/.test(part) && /[\u0621-\u064a]/.test(part)) || /[.؟]/.test(part), `${id} ${key}: ${part}`);
+});
+
 test('a step with a line to lay names both taps on "Next": to the graph, and to the answers', () => {
   for (const { id } of list) for (const { code } of LANGS) for (const [key, s] of Object.entries(open(id).en))
     if (/^s\d/.test(key) && /\bdrag/.test(s) && s.includes('{btnSubmit}')) assert.ok(open(id)[code][key].split('{btnNext}').length > 2, `${id} ${code} ${key}: ${open(id)[code][key]}`);

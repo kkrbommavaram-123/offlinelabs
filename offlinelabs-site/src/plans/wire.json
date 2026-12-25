@@ -40,7 +40,7 @@
   "note": "हर फ़ोन का अपना तार और अपनी धारा है, इसलिए मान अलग-अलग होते हैं। 5% के भीतर का नतीजा प्रयोगशाला का अच्छा काम माना जाता है।",
   "q1": "प्रतिरोध हज़ार गुना बड़ा आया है।",
   "x1": "लैब k को mV/cm में माँगती है। प्रतिरोध के लिए k को V/cm में होना चाहिए। इसलिए पहले उसे 1000 से भाग दें।",
-  "q2": "लैब कोई मान स्वीकार नहीं करती।",
+  "q2": "लैब एक मान को स्वीकार नहीं करती।",
   "x2": "पैमाने पर सबसे पास की संख्या ढूँढें और वहाँ से छोटी रेखाएँ गिनें।",
   "q3": "“क्या तार धारा को ख़र्च कर देता है?”",
   "x3": "नहीं। तार के हर हिस्से से वही धारा बहती है। तार की लंबाई पर केवल वोल्टता बँटती है।",
@@ -225,7 +225,7 @@
   "reply": "1.8 V. Cada cm tem 0.02 V."
  },
  "sw": {
-  "title": "Waya mara mbili: volteji inaongezeka kiasi gani?",
+  "title": "Waya wenye urefu mara mbili: volteji inaongezeka kiasi gani?",
   "goal": "Wanafunzi wanapima jinsi volteji inavyokua kwenye waya na kupata ukinzani wa waya wote.",
   "age": "Umri wa miaka 14 hadi 17",
   "b": "Chora jedwali ubaoni: kikundi, volteji kwenye 40 cm, volteji kwenye 80 cm, ukinzani wa waya.",

@@ -29,9 +29,11 @@
   // In right-to-left text, "0.05 mL" or "HCl + NaOH" would otherwise be shown in the wrong order.
   // Each run of numbers, units and formulas is wrapped in invisible "left-to-right" marks.
   // Greek letters and signs such as Ω, µ and ° belong to the run, and so does a bracket whose partner is inside it.
-  const LTR_RUN = /(?:[+±−-](?=[\d½])|[(√]*°?[A-Za-z\u0370-\u03FFµΩ\d½])(?:[^\u0590-\u08FF\uFB50-\uFEFC\u2066-\u2069«»\n]*[A-Za-z\u0370-\u03FFµΩ°′\d½₀-₉ₐₓ⁰-⁹¹²³⁺⁻%×)])?/g;
+  // A text that has these marks already stays as it is.
+  const LTR_RUN = /\u2066[^\u2069]*\u2069|(?:[+±−-](?=[\d½])|[(√]*°?[A-Za-z\u0370-\u03FFµΩ\d½])(?:[^\u0590-\u08FF\uFB50-\uFEFC\u2066-\u2069«»\n]*[A-Za-z\u0370-\u03FFµΩ°′\d½₀-₉ₐₓ⁰-⁹¹²³⁺⁻%×)])?/g;
   const ISOLATE = s => '\u2066' + (/^[+±−-]?[\d½][\d.,½]* [^\s=×÷+−]+$/.test(s) ? s.replace(' ', '\u00a0') : s) + '\u2069';   // a number keeps its unit on the same line
   function wrapRun(run, at, whole) {
+    if (run[0] === '\u2066') return run;
     let a = 0, b = run.length, depth = 0;
     // Brackets around the whole run belong to the sentence, not to the run.
     if (run[0] === '(' && run[b - 1] === ')' && ![...run].slice(0, -1).some(c => (depth += (c === '(') - (c === ')')) === 0)) { a++; b--; }

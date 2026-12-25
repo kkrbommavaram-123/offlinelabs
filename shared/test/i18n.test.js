@@ -33,6 +33,10 @@ test('a number keeps its unit on the same line, and signs keep their spaces', ()
   assert.strictEqual(I.plain({ en: { x: '5 mL' }, ar: { x: 'نحو 5 mL' } }, 'ar', 'x'), 'نحو 5 mL');   // the browser tab gets ordinary spaces
 });
 
+test('what has the marks already is not marked again', () => {
+  assert.strictEqual(I.isolate('بُعد \u2066(cm)\u2069 هو 5', 'ar'), 'بُعد \u2066(cm)\u2069 هو \u20665\u2069');
+});
+
 test('a formula with an Arabic word in it goes from right to left as a whole', () => {
   // As one piece, "v = 2" would stand on the wrong side of "× slope", and "÷ 100 × 24" would read as "÷ 24 × 100"
   assert.strictEqual(show('إذن v = 2 × الميل، بوحدة m/s.'), 'إذن [v] = [2] × الميل، بوحدة [m/s].');

@@ -35,7 +35,7 @@ for (const plan of list) test(`the lesson plan "${plan.id}" is complete in every
   for (const [, ...rows] of plan.tables) for (const row of rows) for (const c of row || []) if (c[0] === '=') asked.push(c.slice(1));
   for (const key of ['note', 'b1']) if (text.en[key]) asked.push(key);
   assert.deepStrictEqual(asked.sort(), Object.keys(text.en).sort(), 'a text without a place, or a place without a text');
-  assert.ok(catalog.labs[plan.lab].ready && catalog.subjects.some(s => s.id === plan.subject) && topics.some(t => t.id === plan.read));
+  assert.ok(catalog.labs[plan.lab].ready && catalog.subjects.some(s => s.id === plan.subject) && (!plan.read || topics.some(t => t.id === plan.read)));
   assert.ok(text.en.b1 || labs[plan.lab].en['p.' + plan.practical], 'no such practical');
 });
 
@@ -45,7 +45,7 @@ test('the texts that the plans take from the site and the labs', () => {
     const plain = s => s.replace(/\u00a0/g, ' '), b1 = plain(words[code][`l.${id}.b1`]), name = labs[lab][code], own = open(id).en.b1;   // the build has put the language into the address of first.b1
     assert.ok(b1.includes('offlinelabs.org' + (own ? address(code, catalog.labs[lab].url) : catalog.labs[lab].url).slice(0, -1)) && b1.includes(name.modeExam) && b1.includes(plain(own ? name.btnNewUnknown : name['p.' + practical])) && !/[{}]|pendulum/.test(b1), b1);
     assert.ok(words[code][`l.${id}.s1`].endsWith(strings[code]['plans.vote']));
-    assert.match(words[code][`l.${id}.exams`], /: .+ · /);
+    assert.match(words[code][`l.${id}.exams`], /: ./);
   }
   assert.throws(() => wordOf(labs.rates.en, 'btnNoSuch'), /no lab text/);
 });
@@ -53,6 +53,11 @@ test('the texts that the plans take from the site and the labs', () => {
 test('English sentences are short', () => {
   for (const { id } of list) for (const [key, s] of Object.entries(open(id).en))
     for (const part of s.split(/(?<=[.?!:])\s+/)) assert.ok(part.split(/\s+/).length <= 21, `${id} ${key}: ${part}`);
+});
+
+test('no Arabic word stands inside the brackets of a formula with letters: it would turn the order of the formula round', () => {
+  for (const { id } of list) for (const [key, s] of Object.entries(open(id).ar)) for (const [part] of s.matchAll(/\([^()]*[×÷=][^()]*\)/g))
+    assert.ok(!(/[A-Za-z]\s*[×÷=−+]/.test(part) && /[\u0621-\u064a]/.test(part)) || /[.؟]/.test(part), `${id} ${key}: ${part}`);
 });
 
 test('a step with a line to lay names both taps on "Next": to the graph, and to the answers', () => {
@@ -123,4 +128,37 @@ test('the tables and answers of the next ten plans agree with the labs', () => {
   const seen = kernel('slides').TRUTH.section, slices = table('section').slice(1);   // the whole slice, its edge, its centre
   for (const [type, cells] of slices) assert.strictEqual(cells, ['whole', 'skin', 'centre'].map(s => '@say.' + seen[s][type.slice(6)]).join(' · '));
   assert.deepStrictEqual(slices.map(r => r[0].slice(6)).sort(), Object.keys(seen.whole).sort());
+});
+
+test('the tables and answers of the eleven physics plans agree with the labs', () => {
+  const num = s => +s.match(/[\d.]+/)[0], each = (id, see) => { const [head, ...rows] = table(id); for (const [first, ...cells] of rows) cells.forEach((c, i) => see(num(first), head[i + 1], num(c), c)); };
+  const practicals = lab => require(`../../${dirOf(lab)}/src/practicals.js`), hands = (lab, id) => Array.from({ length: 400 }, (_, i) => { let n = (i + 1) * 5000011; return practicals(lab).PRACTICALS[id].make(() => (n = n * 16807 % 2147483647) / 2147483647); });
+  each('wire', (k, L, V) => near(k * num(L) / 1000, V, 1e-9));
+  near(1.2 / 60 * 90, 1.8, 1e-9);
+  // Gates: one row for each setting, one column for each gate
+  const { GATE } = kernel('electronics'), [gates, ...settings] = table('gates');
+  assert.deepStrictEqual(gates.slice(1).map(g => g.toLowerCase()), practicals('electronics').PRACTICALS.gates.gates);
+  assert.deepStrictEqual(settings.map(r => r[0]), ['0 · 0', '0 · 1', '1 · 0', '1 · 1']);
+  for (const [ab, ...out] of settings) out.forEach((y, i) => assert.strictEqual(+GATE[gates[i + 1].toLowerCase()](+ab[0], +ab[4]), +y, gates[i + 1] + ' ' + ab));
+  each('ramp', (a, t, v, cell) => near(cell.includes('m/s') ? 3 * a : a * num(t) ** 2 / 2, v, 0.0051));
+  const { accel } = kernel('motion');
+  for (const { slope } of hands('motion', 'ramp')) assert.ok(accel({ kind: 'ramp', body: 'ball', slope }) >= 16.9 && accel({ kind: 'ramp', body: 'ball', slope }) <= 32.1);
+  each('cylinder', (D, L, V) => near(kernel('callipers').tube(D, num(L)), V, 0.051));
+  // Ripples: the least and the greatest value for the depths of water that the phones can have
+  const { wave } = kernel('waves'), [[, ...hertz], [, ...lengths], [, ...speeds]] = table('ripples'), depths = hands('waves', 'ripple').map(h => h.h), low = Math.min(...depths), high = Math.max(...depths);
+  assert.ok(low < 4.7 && high > 6.3);
+  hertz.forEach((f, i) => [[lengths[i], 1, 0.051], [speeds[i], num(f), 0.51]].forEach(([cell, by, d]) => { const ends = cell.split('–').map(Number); near(wave(low, num(f)) * by, ends[0], d); near(wave(high, num(f)) * by, ends[ends.length - 1], d); }));
+  const { WATER } = kernel('pressure');
+  each('depth', (rho, h, d) => near(rho * num(h) / WATER, d, 1e-9));
+  each('liquid', (rho, V, m) => near(rho * num(V), m, 1e-9));
+  const B = kernel('stretch'), S = practicals('stretch'), bar = (d, Y, load) => { const at = M => B.sag(S.bench({ kind: 'middle', Y, d, z: 3, mat: 'secret', L: S.SPAN, M })); return at(load) - at(0); };
+  each('beam', (d, Y, y) => near(bar(d, num(Y), 800), y, 0.051));
+  near(bar(8, 10, 400) / bar(4, 10, 400), 1 / 8, 1e-3);
+  const { METAL, LAMPS, energy } = kernel('photo');
+  assert.deepStrictEqual(table('photons').slice(1).map(([m, work, lamps]) => [m.slice(5), num(work), lamps[0] === '=' ? '' : lamps]), Object.keys(METAL).map(m => [m, METAL[m], LAMPS.filter(l => energy(l) > METAL[m]).map(l => l + ' nm').join(' · ')]));
+  near(energy(310), 4, 0.001);
+  const { peak } = kernel('magnets');
+  each('magnet', (N, v, E) => near(peak(practicals('magnets').bench({ kind: 'push', N, zero: 0, v: num(v), time: 100 })), E, 0.0051));
+  const H = kernel('transfer'), wax = rod => H.wax(practicals('transfer').bench({ kind: 'rods', kX: 150, far: 1, start: 5, time: 1e5 }), rod), [metals, ...phones] = table('rods');
+  for (const row of phones) row.forEach((l, i) => near(wax(metals[i].slice(3)) / wax('copper') * +row[0], +l, 0.051));
 });

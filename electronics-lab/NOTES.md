@@ -20,7 +20,7 @@ Six benches: a Zener diode with a resistor, an npn transistor in common emitter,
 
 ## Our own choices, to be checked by a teacher
 
-- The current gain (80 to 220), the Early voltage (40 to 80 V), and the resistance of the base (0.3 to 0.8 kΩ, more than in most small transistors, so that the upper part of the curve is nearly straight). `gain` leaves the Early voltage out.
+- The current gain (80 to 220), the Early voltage (40 to 80 V), and the resistance of the base (0.2 to 0.5 kΩ, still more than in many small transistors, so that the upper part of the curve is nearly straight). `gain` leaves the Early voltage out.
 - A silicon diode in the rectifiers takes 0.7 V as soon as it conducts. A real one takes less at a small current, so real peaks are a little rounder and higher.
 - The supply of `rect` and `accap` has 64 to 95 Hz, like a signal generator. With 50 or 60 Hz the answer could be guessed without a measurement.
 - Meters without errors. The voltmeter takes no current, so the capacitor does not empty through it. A cheap meter with 10 MΩ would shorten the time constant by about 1%.
@@ -40,9 +40,11 @@ The texts in the nine other languages are machine drafts. No teacher has read th
 ## How a practical is marked
 
 - `zener` 2.5 and 5%, `input` 12 and 24%, `output` 8 and 16%, `gain` 3 and 6%, `rect` 5 and 10% (effective voltage 6 and 12%), `charge` and `accap` 4 and 8%. With these limits a line that a hand lays 0.7% of the paper beside the best one is good in at least 94 of 100 cases.
-- `input`: a student who turns the slope upside down and works in µA per V still gets "good" in about 8 of 100 cases, because the input resistance (695 to 1,195 Ω) lies around 1,000. This is a coincidence of the numbers.
+- The hidden values keep away from answers that a wrong method gives (review of 25 December 2026). `zener`: VZ 5.6 to 7.5 V, so that the supply at which the current begins (8 V), or the last one without a current (4 V), is not the answer. `input`: the input resistance lies between 590 and 890 Ω, away from 1,000, because there the slope upside down gives the same number. The question before the experiment gives 1,500 Ω, far from every answer. `rect`: the supply has at least 6 V, because at 5 V the highest voltage behind the bridge was the effective voltage of the supply. `accap`: the closed box is never within 8% of a capacitor of the list, so naming the nearest one is not right.
 - "Good" also needs right readings, arithmetic that follows from the student's own line or table, and a line near the points (8% of the height of the graph, 4% of its width for the Zener diode, as in the other labs).
-- `zener`: the voltage read from the steep line at a larger current is only 2 to 4% higher. Many school books accept it, so it often counts as good here too.
+- `zener`: the arithmetic may be 2% off, not 3% as elsewhere, because the voltage at a large current is only 2 to 4% too high. That voltage is now named as wrong arithmetic. Near 13 mA it is less than 2% too high and still counts as good in about 4 of 10 cases: many school books accept it. The scale of V begins at 3 V, so that one small square is 0.2 V: a student who reads VZ off the graph, up to half a small square beside the line, is not blamed.
+- A practical that was saved with an older, larger hidden value gets a wider scale (`range` of `zener` and `input`), and a ring that would then stand beside the paper goes back to the start (`onPaper` in app.js).
+- The points of the line are printed with enough digits (`spot`), so that two rings close together still lead to the right answer.
 - `gates` and `morgan`: the student may go on only when the tests leave one gate for each chip. Three right gates are good, two are fair.
 - Set-up mistakes with their own message: the voltage of the diode, of the base or of the lamp forgotten, mA in place of A, µA mixed up with mA, a zero too few or too many for the third band.
 - Test numbers 256 to 264, the first ones above 255. A teacher page that was downloaded before them cannot read their results.

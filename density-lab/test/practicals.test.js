@@ -128,3 +128,7 @@ test('bars: two lines on top of each other are never good, also when the right n
     assert.deepStrictEqual([at(0).gap, at(0).level], [true, 'fair'], String(n)); assert.deepStrictEqual([at(0.8).gap, at(0.8).level], [false, 'good'], String(n));
   }
 });
+test('hidden values: the density is never that of water, so that V ÷ m and “it is 1” are wrong', () => { for (let n = 1; n <= 500; n++) {
+  const { h, rows, rings, result } = marked('liquid', n); assert.ok(Math.abs(h.rho - 1) > 0.075, String(h.rho)); for (const rho of [1, Number((1 / result.rho).toFixed(2))]) assert.notStrictEqual(E.mark('liquid', h, rows, rings, { rho }).level, 'good', `${h.rho}: ${rho}`);
+  assert.notStrictEqual(made('solid', n).rho, 1);
+} });

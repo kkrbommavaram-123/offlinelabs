@@ -376,7 +376,7 @@
     rows.forEach(({ a }) => {
       const own = a.from(line, e.h, e.rows), top = a.from(best, e.h, e.rows), q = t('ans.' + a.id, vars());
       if (own > 0 && top > 0) N.push(t(p.point ? 'fbLine' : 'fbRing', { q, a: ltr(withUnit(own, a)), b: ltr(withUnit(top, a)) }));
-      if (own > 0 && mark.math.includes(a.id)) N.push(t('fbMath', { q, m: ltr(withUnit(own, a)) }));
+      if (own > 0 && mark.math.includes(a.id)) N.push(mark.raw ? t('fbRaw', { q, ...vars() }) : t('fbMath', { q, m: ltr(withUnit(own, a)) }));
       if (mark.coarse.includes(a.id)) N.push(t('fbRound', { q }));
     });
     if (mark.off) N.push(t(p.point ? 'fbLineOff' : 'fbRingOff'));

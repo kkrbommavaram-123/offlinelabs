@@ -98,3 +98,8 @@ test('charge: among the four balls there is always one of each kind', () => { fo
 test('any dots that the bench takes can give good work, and it refuses the first dot when the compass has not been turned', () => {
   for (let n = 1; n <= 200; n++) { const roll = seeded(n * 31 + 5), h = made('map', n), rows = dotted(h, () => (2 * roll() - 1) * 0.6 * K.LIES), y = E.best('map', rows, h).y; assert.ok(rows.every(o => Math.abs(o.r[0]) <= K.LIES), 'a dot that the bench takes'); assert.strictEqual(E.mark('map', h, rows, [{ x: 0, y }], { high: Number(y.toFixed(1)), north: h.north }).level, 'good', JSON.stringify(h)); assert.ok(Math.abs(K.off(P.map.setup(h))) > K.LIES, 'the first dot'); }
 });
+test('hidden values: the current of no row holds the load, and 50 Hz is never right', () => { for (let n = 1; n <= 500; n++) {
+  const h = P.pull.settle(made('pull', n)), v = P.pull.answers(h)[0].value; assert.deepStrictEqual(P.pull.settle(h), h, 'settled once and for all'); for (const I of P.pull.list) assert.ok(Math.abs(I / v - 1) > P.pull.tol[0] / 100, `${n}: ${v}`);
+  const f = made('choke', n).f; assert.notStrictEqual(marked('choke', n, { answer: (v, q) => (q.id === 'mH' ? v * f / 50 : v) }).level, 'good', 'f ' + f);
+} });
+test('settle works for every load that a teacher can set', () => { for (let w = 30; w <= 60; w++) for (let k = 100; k <= 150; k++) { const h = P.pull.settle({ W: w / 10, k: k / 100 }); assert.strictEqual(h.W, w / 10); assert.ok(h.k >= 1 && h.k <= 1.5); } });

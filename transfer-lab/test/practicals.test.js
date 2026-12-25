@@ -78,3 +78,15 @@ test('free work: whatever the student heats, the thermometer still has a scale t
   }
   for (const sample in K.SAMPLES) assert.ok(E.masses(sample).includes(1000), sample + ' cannot be compared with the others');
 });
+test('marking: an answer from readings with the start of the scale left in is not good, and the lab says so', () => {
+  for (const id of ['rods', 'face']) {
+    let good = 0, named = 0, all = 0; for (let n = 1; n <= 200; n++) { const p = P[id], h = p.make(seeded(n * 7919)); for (const v of p.ways(work(id, h), h, 0).slice(2)) { const m = marked(id, n, { answer: () => v }); all++; good += m.level === 'good'; named += m.raw; } }
+    assert.ok(good <= 0.01 * all, `${id}: ${good} of ${all} good`); assert.ok(named > 0.75 * all, `${id}: ${named} of ${all} named`);   // from one row; with the mean or a line of their own the faults of high and low rods can cancel (NOTES.md)
+  }
+});
+test('marking: a careful student is never told that the start of the scale was left in, whichever way the answer was worked out', () => { for (const id of ['rods', 'face']) for (let n = 1; n <= 200; n++) {
+  const p = P[id], h = p.make(seeded(n * 7919)), rows = work(id, h); for (const v of [E.best(id, rows, h)].map(L => p.answers(h)[0].from(L, h, rows)).concat(p.ways(rows, h, E.setupValue(id, h)))) for (const got of [v, Number(v.toPrecision(2))]) assert.strictEqual(marked(id, n, { answer: () => got }).raw, false, `${id} ${n} ${got}`);
+} });
+test('hidden values: a value from a book is never right by luck', () => { for (let n = 1; n <= 500; n++) {
+  const at = id => P[id].make(seeded(n * 7919)); assert.ok(at('elec').c < 4, 'water'); const k = at('rods').kX; for (const rod of E.RODS.filter(r => r !== 'X')) assert.ok(Math.abs(K.RODS[rod] / k - 1) > 0.06, rod);
+} });

@@ -182,7 +182,7 @@
 
   // ---------- Practical Mode ----------
   function newExam(id, given) {
-    const h = given || P[id].make(Math.random);
+    const own = given || P[id].make(Math.random), h = P[id].settle ? P[id].settle(own) : own;
     state.exam = { id, run: Math.random(), h, step: 0, maxStep: 0, pred: null, checked: null, helped: false, passed: false, finished: false, rows: [], line: null, answers: {}, result: null };
     state.set = P[id].setup(h);
     [dom.in0, dom.in1, dom.inCheck, dom.inGuess, dom.selObs].forEach(e => { e.value = ''; });

@@ -1,7 +1,7 @@
 /* The three practicals: hidden values, set-ups, checks and answers. No page code and no text: messages are returned as keys of strings.json. */
 (function (root) {
   const K = root.DensityKernel || require('./kernel.js');
-  const between = (rnd, a, b, d) => Number((a + rnd() * (b - a)).toFixed(d)), half = (rnd, a, b) => Math.round(2 * (a + rnd() * (b - a))) / 2;
+  const between = (rnd, a, b, d) => Number((a + rnd() * (b - a)).toFixed(d)), half = (rnd, a, b) => Math.round(2 * (a + rnd() * (b - a))) / 2, pick = (make, ok) => { for (;;) { const v = make(); if (ok(v)) return v; } };
   const KINDS = ['liquid', 'solid', 'ball'];
 
   /* What is on the bench. liquid: V in a cylinder that weighs empty grams. solid: the sides l, b and h of a block. ball: it falls from H, k: the part of H that it bounces back to.
@@ -26,14 +26,15 @@
   const PRACTICALS = {
     liquid: {
       kind: 'liquid', list: [0, 1, 2, 3, 4, 5], need: 5, right: 1, cfg: 'curve', tol: [[3, 6]], read: [0.6, 0.06], digits: [1, 1], names: ['V', 'm'], unit: ['cm³', 'g'], rings: 2,
-      make: rnd => ({ rho: between(rnd, 0.79, 1.26, 2), empty: between(rnd, 60, 110, 1), fill: [[18, 24], [35, 41], [52, 58], [69, 75], [86, 94]].map(([a, b]) => half(rnd, a, b)), show: half(rnd, 32, 68) }),
+      // Never close to 1: V ÷ m would be as good as m ÷ V, and the density of water a lucky guess
+      make: rnd => ({ rho: pick(() => between(rnd, 0.79, 1.26, 2), v => Math.abs(v - 1) >= 0.0799), empty: between(rnd, 60, 110, 1), fill: [[18, 24], [35, 41], [52, 58], [69, 75], [86, 94]].map(([a, b]) => half(rnd, a, b)), show: half(rnd, 32, 68) }),
       setup: h => bench({ kind: 'liquid', rho: h.rho, mat: 'secret', empty: h.empty, V: 0 }),
       point: o => ({ x: o.r[0], y: o.r[1] }), range: rows => ({ x: 100, ...tight(rows.map(o => o.r[1]), 20), xl: 'V (cm³)', yl: 'm (g)' }),
       answers: h => [{ id: 'rho', value: h.rho, unit: 'g/cm³', digits: 2, from: L => L.m }], guess: () => 0.8, said: 'g/cm³'
     },
     solid: {
       kind: 'solid', list: [1, 2, 3, 4, 5], need: 4, right: 2, cfg: 'ruler', tol: [[4, 8]], read: [0.11, 0.11, 0.11, 0.06], digits: [1, 1, 1, 1], names: ['l', 'b', 'h', 'm'], unit: ['cm', 'cm', 'cm', 'g'], rings: 1,
-      make: rnd => ({ rho: Number((0.05 * between(rnd, 10, 58, 0)).toFixed(2)), sides: [[3, 2, 2], [4, 3, 2.2], [5, 3, 3], [5.4, 4, 3], [6, 4.4, 3.2]].map(q => q.map(v => between(rnd, v, v + 0.8, 1))), at: between(rnd, 1, 2, 1), show: between(rnd, 2.4, 4.2, 1) }),
+      make: rnd => ({ rho: pick(() => Number((0.05 * between(rnd, 10, 58, 0)).toFixed(2)), v => v !== 1), sides: [[3, 2, 2], [4, 3, 2.2], [5, 3, 3], [5.4, 4, 3], [6, 4.4, 3.2]].map(q => q.map(v => between(rnd, v, v + 0.8, 1))), at: between(rnd, 1, 2, 1), show: between(rnd, 2.4, 4.2, 1) }),
       setup: h => bench({ kind: 'solid', rho: h.rho, mat: 'secret', ...sides(h, 1) }),
       point: o => ({ x: o.r[0] * o.r[1] * o.r[2], y: o.r[3] }), range: (rows, pts) => ({ x: tall(pts.map(q => q.x), [40, 60, 80, 100, 120, 140]), y: tall(pts.map(q => q.y), [40, 60, 80, 100, 150, 200, 250, 300, 350, 400]), xl: 'V (cm³)', yl: 'm (g)' }),
       answers: h => [{ id: 'dens', value: h.rho, unit: 'g/cm³', digits: 2, from: L => L.m }], guess: () => 48, said: 'g'

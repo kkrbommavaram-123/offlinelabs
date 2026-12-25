@@ -116,7 +116,7 @@
     const wrote = rows.flatMap((o, i) => o.r.map((v, n) => [i, n])).filter(([i, n]) => Math.abs(rows[i].r[n] - rows[i].truth[n]) > p.read), late = id === 'dew' ? rows.map((o, i) => i).filter(i => Math.abs(rows[i].truth[0] - edge(rows[i], h)) > LATE) : [];
     const follows = (a, L) => { const v = a.from(L, h, rows); return v > 0 && (Math.abs(result[a.id] - v) <= 0.03 * v + 0.5 * 10 ** -a.digits || short(result[a.id], v)); };
     const near = (a, list, much) => list.some(v => Math.abs(result[a.id] - v) <= much * v + 0.5 * 10 ** -a.digits), zero = setupValue(id, h);
-    const raw = !!p.ways && p.answers(h).some(a => { const right = [...from.map(L => a.from(L, h, rows)), ...p.ways(rows, h, zero)]; return !near(a, right, 0.01) && !right.some(v => short(result[a.id], v)) && near(a, p.ways(rows, h, 0), 0.005); });
+    const raw = !!p.ways && p.answers(h).some(a => { const right = [...from.map(L => a.from(L, h, rows)), ...p.ways(rows, h, zero)]; return !near(a, right, 0.02) && !right.some(v => short(result[a.id], v)) && near(a, p.ways(rows, h, 0), 0.005); });
     const math = p.answers(h).filter(a => raw || !from.some(L => follows(a, L))).map(a => a.id);
     const off = away(id, h, rows, rings), coarse = p.answers(h).filter(a => Math.abs(result[a.id] / a.value - 1) * 100 > p.tol[0] && from.some(L => { const v = a.from(L, h, rows); return v > 0 && short(result[a.id], v) && Math.abs(v / a.value - 1) * 100 <= p.tol[0]; })).map(a => a.id);
     return { errors, wrote, late, math, raw, coarse, off, level: worst > p.tol[1] ? 'poor' : worst > p.tol[0] || wrote.length || late.length || math.length || off ? 'fair' : 'good' };

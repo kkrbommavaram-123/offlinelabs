@@ -93,7 +93,7 @@ const LABS = {
   pressure: { dir: 'pressure-lab', practicals: {
     depth: { n: 205, set: [{ at: 'rho', label: 'ans.rho', unit: '', list: steps(800, 1250, 5).filter(v => Math.abs(v - 1000) >= 40) }] },
     utube: { n: 206, set: [range('rd', 'ans.rd', '', 0.78, 0.9, 0.01)] },
-    hare: { n: 207, set: [range('rd', 'ans.rd', '', 1.1, 1.3, 0.01)] },
+    hare: { n: 207, set: [range('rd', 'ans.rd', '', 1.15, 1.3, 0.01)] },
     pipe: { n: 208, set: [range('thin', 'lbl.pipe', '', 7, 9, 0.1)] }
   } },
   plants: { dir: 'plants-lab', practicals: {
@@ -131,7 +131,7 @@ const LABS = {
   } },
   density: { dir: 'density-lab', practicals: {   // the range of physics is full, so these take numbers that were left free below 128
     liquid: { n: 89, set: [{ at: 'rho', label: 'ans.rho', unit: '', list: steps(0.79, 1.26, 0.01).filter(v => Math.abs(v - 1) >= 0.0799) }] },
-    solid: { n: 113, set: [{ at: 'rho', label: 'ans.dens', unit: '', list: steps(0.5, 2.9, 0.05).filter(v => v !== 1) }] },
+    solid: { n: 113, set: [{ at: 'rho', label: 'ans.dens', unit: '', list: steps(0.5, 2.9, 0.05).filter(v => Math.abs(v - 1) >= 0.0799) }] },
     bars: { n: 121, set: [range('k', 'ans.k', '', 0.5, 0.8, 0.01)] }
   } },
   waves: { dir: 'waves-lab', practicals: {

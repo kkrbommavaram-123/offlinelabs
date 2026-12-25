@@ -54,7 +54,7 @@
     },
     hare: {
       list: [10, 20, 30, 40, 50, 60], need: 5, right: 1, cfg: 'up', tol: [3, 6], read: CATCHES, digits: [1, 1], names: ['T₁', 'T₂'], unit: ['cm', 'cm'],
-      make: rnd => ({ rd: between(rnd, 1.1, 1.3, 2), z: between(rnd, 9, 13, 1) }), setup: h => bench({ kind: 'hare', rho: h.rd * 1000, liquid: 'secret', z: h.z, to: 10 }), step: x => x,
+      make: rnd => ({ rd: between(rnd, 1.15, 1.3, 2), z: between(rnd, 9, 13, 1) }), setup: h => bench({ kind: 'hare', rho: h.rd * 1000, liquid: 'secret', z: h.z, to: 10 }), step: x => x,
       point: (o, h) => ({ x: o.r[1] - h.z, y: o.r[0] - h.z }), range: () => ({ x: 70, y: 70, xl: 'h₂ (cm)', yl: 'h₁ (cm)' }),
       answers: h => [{ id: 'rd', value: h.rd, unit: '', digits: 2, from: L => L.m }], guess: () => 1.2, said: '',
       ways: (rows, h, at) => { const p = rows.map(o => ({ x: o.r[1] - at, y: o.r[0] - at })), one = p.map(q => q.y / q.x); return [K.fitZero(p).m, one.reduce((a, v) => a + v, 0) / one.length, ...one]; }
@@ -109,7 +109,7 @@
       if (pair) swap.push([n, ...bad]); else bad.forEach(i => wrote.push([n, i]));
     });
     const from = [drawn(id, rings), best(id, rows, h)], near = (a, all, much) => all.some(v => Math.abs(result[a.id] - v) <= much * v + 0.5 * 10 ** -a.digits);
-    const raw = !!p.ways && list.some(a => { const right = [...from.map(L => a.from(L, h)), ...p.ways(rows, h, setupValue(id, h))]; return !near(a, right, 0.002) && !right.some(v => short(result[a.id], v)) && near(a, p.ways(rows, h, 0), 0.002); });
+    const raw = !!p.ways && list.some(a => { const right = [...from.map(L => a.from(L, h)), ...p.ways(rows, h, setupValue(id, h))]; return !near(a, right, 0.01) && !right.some(v => short(result[a.id], v)) && near(a, p.ways(rows, h, 0), 0.002); });
     const math = list.filter(a => raw || !from.some(L => { const v = a.from(L, h); return v > 0 && (Math.abs(result[a.id] - v) <= 0.02 * v + 0.5 * 10 ** -a.digits || short(result[a.id], v)); })).map(a => a.id);
     const off = away(id, rows, h, rings), coarse = list.filter(a => Math.abs(result[a.id] / a.value - 1) * 100 > p.tol[0] && from.some(L => { const v = a.from(L, h); return v > 0 && short(result[a.id], v) && Math.abs(v / a.value - 1) * 100 <= p.tol[0]; })).map(a => a.id);
     return { errors, swap, wrote, math, raw, coarse, off, level: worst > p.tol[1] ? 'poor' : worst > p.tol[0] || swap.length || wrote.length || math.length || off ? 'fair' : 'good' };

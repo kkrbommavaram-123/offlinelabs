@@ -180,7 +180,7 @@
  "photo stop": { "code": "T7UT9TXB", "values": 2080889590 },
  "photo bright": { "code": "DHMZ5GNY", "values": 811915635 },
  "density liquid": { "code": "4TR7F69P", "values": 2119695034 },
- "density solid": { "code": "F245ZS35", "values": 529887299 },
+ "density solid": { "code": "ULDUZC8V", "values": 32418184 },
  "density bars": { "code": "D9EA3RTA", "values": 1005787347 },
  "catalyst iodide": { "code": "TC4R723W", "values": 2735481751 },
  "catalyst iodate": { "code": "ET75CB7A", "values": 2917901705 },
@@ -251,6 +251,6 @@
  "environ soil": { "code": "7L4R6ETZ", "values": 1245159578 },
  "pressure depth": { "code": "8TLG5JTM", "values": 2250996184 },
  "pressure utube": { "code": "N33D5N3S", "values": 4068875472 },
- "pressure hare": { "code": "KAP5LWVQ", "values": 3358624747 },
+ "pressure hare": { "code": "N8E5GXW7", "values": 3503263802 },
  "pressure pipe": { "code": "JJZ78KSN", "values": 1559685097 }
 }

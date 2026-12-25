@@ -90,3 +90,4 @@ test('marking: a careful student is never told that the start of the scale was l
 test('hidden values: a value from a book is never right by luck', () => { for (let n = 1; n <= 500; n++) {
   const at = id => P[id].make(seeded(n * 7919)); assert.ok(at('elec').c < 4, 'water'); const k = at('rods').kX; for (const rod of E.RODS.filter(r => r !== 'X')) assert.ok(Math.abs(K.RODS[rod] / k - 1) > 0.06, rod);
 } });
+test('marking: an answer read up to 2% beside the own line is not blamed on the start of the scale', () => { for (const id of ['rods', 'face']) for (let n = 1; n <= 200; n++) for (const k of [0.98, 0.99, 1.01, 1.02]) { const m = marked(id, n, { answer: v => k * v }); assert.deepStrictEqual([m.raw, m.level], [false, 'good'], `${id} ${n} ${k}`); } });

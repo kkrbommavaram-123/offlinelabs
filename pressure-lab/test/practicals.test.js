@@ -114,3 +114,4 @@ test('hidden values: water is never the liquid, and the speed of no row is the a
   assert.ok(Math.abs(made('depth', n).rho / 1000 - 1) > 0.03); const h = P.pipe.settle(made('pipe', n)); assert.deepStrictEqual(P.pipe.settle(h), h, 'settled once and for all');
   const v = P.pipe.answers(h)[0].value; for (const o of work('pipe', h, () => 0.5)) assert.ok(Math.abs(K.speed(o.r[0] / 5, h.thin) / v - 1) > P.pipe.tol[0] / 100, `${n}: ${v}`);
 } });
+test('Hare’s apparatus: an answer read up to 1% beside the own line is not blamed on the level in the beakers', () => { for (let n = 1; n <= 300; n++) { const { h, rows, rings } = marked('hare', n), v = E.drawn('hare', rings).m; for (const k of [0.99, 0.995, 1.005, 1.01]) { const m = E.mark('hare', h, rows, rings, { rd: Number((k * v).toFixed(3)) }); assert.deepStrictEqual([m.raw, m.level], [false, 'good'], `${n} ${k}`); } } });

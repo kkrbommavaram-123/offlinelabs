@@ -445,4 +445,5 @@
   new ResizeObserver(resize).observe(dom.bench);
   new ResizeObserver(() => drawPlot()).observe(dom.plotCanvas);
   if (document.fonts && document.fonts.load) document.fonts.load('600 14px "OL Barlow"').then(resize, () => {});
+  window.balance = { state, K, E };   // for the browser checks
 })();

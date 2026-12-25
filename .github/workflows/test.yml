@@ -30,12 +30,13 @@ jobs:
         include:
           - { name: reload, run: node shared/test/reload.browser.js }
           - { name: sheets, run: node shared/test/sheet.browser.js }
-          # If the puzzles get slow again, cut them into more parts: 1/4, 2/4, 3/4, 4/4. Every part must be listed.
+          # If the puzzles or the practicals (finish) get slow again, cut them into more parts: 1/4, 2/4, 3/4, 4/4. Every part must be listed.
           - { name: puzzles 1/3, run: node shared/test/discover.browser.js 1/3 }
           - { name: puzzles 2/3, run: node shared/test/discover.browser.js 2/3 }
           - { name: puzzles 3/3, run: node shared/test/discover.browser.js 3/3 }
           - { name: teacher tests, run: node shared/test/testmode.browser.js }
-          - { name: finish, run: node shared/test/finish.browser.js }
+          - { name: finish 1/2, run: node shared/test/finish.browser.js 1/2 }
+          - { name: finish 2/2, run: node shared/test/finish.browser.js 2/2 }
           - { name: lesson and reading, run: node offlinelabs-site/test/lesson.browser.js && node offlinelabs-site/test/reading.browser.js }
     steps:
       - uses: actions/checkout@v4

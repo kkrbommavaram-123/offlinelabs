@@ -388,4 +388,5 @@
   new ResizeObserver(() => drawPlot()).observe(dom.panelPlot);
   requestAnimationFrame(tick);
   if (document.fonts && document.fonts.load) document.fonts.load('600 14px "OL Barlow"').then(resize, () => {});
+  window.salt = { state, K, E };   // for the browser checks
 })();

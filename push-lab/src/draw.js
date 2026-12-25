@@ -115,7 +115,7 @@
     c.strokeStyle = 'rgba(255,255,255,.85)'; c.lineWidth = 4; c.beginPath(); c.moveTo(-7, -13); c.lineTo(-7, -h + 14); c.arc(0, -h + 14, 7, Math.PI, 0); c.lineTo(7, -13); c.stroke();
   }
   function cards(c, g, b, v, say) {
-    const L = g.cards, D = g.top, x = L.x, n = K.clips(b, b.extra), p = v.run == null ? (b.on ? 1 : 0) : v.run, big = b.clip === 'big', k = big ? 1.3 : 0.95, wide = big ? 38 : 27, high = big ? 38 : 29;
+    const L = g.cards, D = g.top, x = L.x, n = K.clips(b, b.extra), p = v.run == null ? (b.on ? 1 : 0) : v.run, big = b.clip === 'big', k = big ? 1.3 : 0.95, wide = big ? 31 : 27, high = big ? 38 : 29;
     const low = p < 0.5 ? p / 0.5 : 1 - (p - 0.5) / 0.5, rest = 104, foot = D - 58 - b.cards * 6, y = rest + (foot - rest) * low * low * (3 - 2 * low);   // y: the ends of the magnet
     // the tray with many clips
     const d = dice(big ? 7 : 3); box(c, x - 118 + 4, D - 36, 236, 42, 8, 'rgba(90,20,50,.2)'); box(c, x - 118, D - 40, 236, 40, 8, '#0f5b6a');
@@ -124,7 +124,9 @@
     line(c, [[x, 0], [x, y - 30]], '#46606a', 7); at(c, x, y, 0, () => block(c, b.magnet === 'strong')); box(c, x - 20, y - (b.magnet === 'strong' ? 58 : 40), 40, 13, 5, lin(c, 0, y - 58, 0, y - 28, PLANK));
     for (let i = 0; i < b.cards; i++) { box(c, x - 74, y + i * 6, 148, 5, 1, i % 2 ? '#d9a066' : '#c68a4c'); }
     const under = y + b.cards * 6;
+    c.save(); c.beginPath(); c.rect(0, 0, g.w, D - 16); c.clip();   // chains that are still in the tray stay behind its front
     if (p > 0.5 || b.on) for (let i = 0; i < n; i++) { const wideRow = Math.min(5, n), q = n < 5 ? i : PLACE[i % 5]; at(c, x + (q - (wideRow - 1) / 2) * wide, under + Math.floor(i / 5) * high, 0, () => clip(c, k, HUES[q])); }
+    c.restore();
     if (b.cards) text(c, b.cards + ' mm', x + 108, under - b.cards * 3, 17, INK);
   }
 

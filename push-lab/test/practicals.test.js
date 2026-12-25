@@ -54,7 +54,7 @@ test('a child who reads nothing as 0.1 N still finds that two things stick', () 
   assert.strictEqual(E.asks('stick', rows)[0].right, 2);
 });
 test('a typical slip in the last step is not marked right, whatever a child keeps the same', () => {
-  for (const toy of ['light', 'heavy']) for (const high of [2, 3]) { const r = rowsOf('chute', {}, { toy, high }), q = E.asks('chute', r)[0]; assert.ok(!E.right(q, String(E.rounded('chute', r[2].value - r[0].value))), 'the 30 cm parachute taken for the biggest'); }
+  for (const toy of ['light', 'heavy']) for (const high of [2, 3]) { const r = rowsOf('chute', {}, { toy, high }), q = E.asks('chute', r)[0]; assert.ok(!E.right(q, String(E.rounded('chute', r[2].value - r[0].value))), 'the 30 cm parachute taken for the biggest'); assert.ok(!E.right(q, String(E.rounded('chute', r[3].value - r[1].value))), 'the 20 cm parachute taken for the smallest'); }
   each('band', h => ['smooth', 'carpet'].forEach(floor => ['empty', 'full'].forEach(car => { const r = rowsOf('band', h, { floor, car }); assert.ok(!E.right(E.asks('band', r)[1], String(r[3].value)), 'the longest way given'); })));
 });
 test('what Play asks a child to try shows something', () => {

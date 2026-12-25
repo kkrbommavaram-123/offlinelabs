@@ -58,7 +58,7 @@
       make: () => ({}),
       read: b => (b.on ? K.fall(b) : 0), wait: 'waitDrop',
       asks: rows => [
-        { id: 'longer', right: most(rows, o => o.size).value - most(rows, o => -o.size).value, slack: 0.1, unit: 's' },
+        { id: 'longer', right: most(rows, o => o.size).value - most(rows, o => -o.size).value, slack: 0.05, unit: 's' },
         { id: 'why', of: ['air', 'weight', 'string'], text: 'slow', right: 'air' },
         { id: 'moon', of: ['slow', 'fast', 'up'], text: 'moon', right: 'fast' }]
     },

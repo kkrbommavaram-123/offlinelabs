@@ -11,7 +11,7 @@ test('a magnet pulls iron and steel, and nothing else on the bench', () => {
 });
 test('paper clips: fewer with each card, fewer big ones, none behind a thick book', () => {
   const n = o => K.clips(Object.assign({ cards: 0, magnet: 'strong', clip: 'small' }, o)), row = [0, 1, 2, 3, 4].map(cards => n({ cards }));
-  row.forEach((x, i) => assert.ok(!i || x < row[i - 1], row.join())); assert.strictEqual(n({ clip: 'big' }), n({}) / 2); assert.ok(n({ magnet: 'weak' }) < n({}));
+  row.forEach((x, i) => assert.ok(!i || x < row[i - 1], row.join())); assert.strictEqual(n({ clip: 'big' }), n({}) / 1.5); assert.ok(n({ clip: 'big', magnet: 'weak' }) > n({ clip: 'big', magnet: 'weak', cards: 1 }) && n({ clip: 'big', magnet: 'weak', cards: 1 }) > n({ clip: 'big', magnet: 'weak', cards: 2 })); assert.ok(n({ magnet: 'weak' }) < n({}));
   assert.strictEqual(K.clips({ cards: 20, magnet: 'strong', clip: 'small' }, 1.07), 0);
 });
 test('a boat floats until the water it pushes aside weighs less than the boat and its load', () => {

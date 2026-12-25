@@ -11,9 +11,9 @@
 
   // ---------- 2. through cardboard ----------
   /* Paper clips that hang under a magnet with 1 mm cards in between. The pull falls with the square of the distance,
-     counted from a point 2 mm inside the magnet. A big clip weighs twice as much as a small one. */
-  const CLIP = { small: 1, big: 2 };
-  const clips = ({ cards, magnet, clip }, extra = 1) => Math.round(18 * extra * MAGNET[magnet] / CLIP[clip] / (1 + cards / 2) ** 2);
+     counted from a point 2 mm inside the magnet. A big clip weighs half as much again as a small one. */
+  const CLIP = { small: 1, big: 1.5 }, HOLD = { strong: 1, weak: 0.7 };
+  const clips = ({ cards, magnet, clip }, extra = 1) => Math.round(18 * extra * HOLD[magnet] / CLIP[clip] / (1 + cards / 2) ** 2);
 
   // ---------- 3. a foil boat ----------
   /* A square boat with straight sides, folded from thick foil. It floats until the water it pushes aside weighs as much as
@@ -40,7 +40,7 @@
   const FLOOR = { smooth: 1, carpet: 0.5 }, CAR = { empty: 1, full: 0.5 };
   const roll = ({ back, floor, car }, extra = 1) => 4 * back * back * FLOOR[floor] * CAR[car] * extra;
 
-  const api = { PULL, MAGNET, SHEET, force, CLIP, clips, WATER, WEIGHT, shell, deep, carries, TOY, steady, fall, fallen, FLOOR, CAR, roll };
+  const api = { PULL, MAGNET, SHEET, force, CLIP, HOLD, clips, WATER, WEIGHT, shell, deep, carries, TOY, steady, fall, fallen, FLOOR, CAR, roll };
   root.PushKernel = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -379,7 +379,7 @@
   "q.bases.0": "A and T always sit in pairs",
   "q.bases.1": "A and T are the same base",
   "q.bases.2": "it is only by chance",
-  "q.gene": "Which change of a gene mostly harms the protein most?",
+  "q.gene": "Which change of a gene usually harms the protein most?",
   "q.gene.0": "one letter is swapped",
   "q.gene.1": "the gene is copied without a mistake",
   "q.gene.2": "one letter is lost",

@@ -1,6 +1,6 @@
 // Test mode: what a teacher can set in each practical. Used only in Node, by the builds of the labs and of the teacher's page.
 // Rules, because codes that teachers have already written down must keep working:
-//  - `n` is part of every code. Never change or reuse one; a new practical takes the next free number (at most 255) from the range of its subject: see CLAUDE.md.
+//  - `n` is part of every code. Never change or reuse one; 1 to 255 are all used. A new practical takes the next free number from the range of its subject: see CLAUDE.md.
 //  - Never change `from`, `to`, `step` or `list` of a practical that is live. Give it a new `n` instead.
 // name: key of the practical's name, when it is not p.<id>
 // set: the values the teacher chooses. An empty list means that the code alone decides the hidden values.

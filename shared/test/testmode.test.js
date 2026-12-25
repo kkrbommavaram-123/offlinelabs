@@ -47,14 +47,27 @@ test('numbers from 128 on have codes of their own', () => {
   }
 });
 
+test('the way to make a code stays the same on every page, also where no practical is yet', () => {
+  const set = [{ at: 'x', list: [1, 2, 3, 4, 5] }], code = n => C.encode({ n, set }, [2], 7);
+  assert.deepStrictEqual([1, 127, 128, 255, 256, 383, 384, 511].map(code), ['YUCVXNQV', 'G96VTZKZ', 'FEJYCTYY', 'QK6UJJYP', 'ULT57JVW', '9RBAUKPH', 'BB6UJJYP', 'NRP9PQTK']);
+});
+
 test('one wrong letter or two swapped letters are noticed', () => {
-  let missed = 0, tried = 0;
-  for (const { p } of all) {
-    const code = C.encode(p, p.set.map(() => 0), 500);
-    for (let i = 0; i < 8; i++) for (const c of C.LETTERS) if (c !== code[i]) { tried++; if (C.decode(code.slice(0, i) + c + code.slice(i + 1))) missed++; }
-    for (let i = 0; i < 7; i++) if (code[i] !== code[i + 1]) { tried++; if (C.decode(code.slice(0, i) + code[i + 1] + code[i] + code.slice(i + 2))) missed++; }
+  let missed = 0, opened = 0, tried = 0;
+  for (const { lab, p } of all) {
+    const code = C.encode(p, p.set.map(() => 0), 500), own = Object.values(LABS[lab].practicals);
+    const type = wrong => {
+      const d = C.decode(wrong), q = d && own.find(x => x.n === d.n); tried++;
+      if (d) missed++;
+      if (q && d.picks(q.set)) opened++;
+    };
+    for (let i = 0; i < 8; i++) for (const c of C.LETTERS) if (c !== code[i]) type(code.slice(0, i) + c + code.slice(i + 1));
+    for (let i = 0; i < 7; i++) if (code[i] !== code[i + 1]) type(code.slice(0, i) + code[i + 1] + code[i] + code.slice(i + 2));
   }
-  assert.ok(missed / tried < 0.004, `${missed} of ${tried} mistakes passed`);
+  // A mistake that opens a wrong experiment in the student's lab is the one that does harm. More pages do not make it more likely.
+  assert.ok(opened / tried < 0.0006, `${opened} of ${tried} mistakes opened an experiment`);
+  // The others that pass are told "this code belongs to another lab". One in 1024 for each page.
+  assert.ok(missed / tried < 1.2 * C.MANY / 128 / 1024, `${missed} of ${tried} mistakes passed`);
   for (const bad of ['', 'ABC', 'ABCDEFGHJ', 'O0O0O0O0', null]) assert.strictEqual(C.decode(bad), null);
 });
 

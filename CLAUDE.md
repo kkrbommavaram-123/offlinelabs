@@ -34,6 +34,6 @@ node shared/test/finish.browser.js crystals           # plays every practical of
 ## Working beside other threads
 
 - Start each branch from `main`, not from another open branch. If your work needs one that is not merged yet, say so and wait.
-- Two new labs always clash in the shared lists: `offlinelabs-site/src/catalog.json`, `offlinelabs-site/src/tracks/*.json`, `shared/unknowns.js`, `shared/test/codes.json` and the lab lists in `shared/test/*.js`. Both sides only add entries, so keep both. Never reuse a test number from `unknowns.js`: look at the open pull requests too. New practicals take: chemistry 128 to 169, physics 170 to 211, biology 212 to 255.
+- Two new labs always clash in the shared lists: `offlinelabs-site/src/catalog.json`, `offlinelabs-site/src/tracks/*.json`, `shared/unknowns.js`, `shared/test/codes.json` and the lab lists in `shared/test/*.js`. Both sides only add entries, so keep both. Never reuse a test number from `unknowns.js`: look at the open pull requests too. 1 to 255 are all used. New practicals take: physics 256 to 340, chemistry 341 to 425, biology 426 to 511. When a range is full, raise `PAGES` in `shared/testcode.js`: each page adds 128 numbers and no old code changes.
 - Merge `main` in just before you open the pull request, and name any open one that yours clashes with.
 - One lab or one topic per pull request.

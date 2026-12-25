@@ -396,6 +396,20 @@ const LABS = {
     teeth: Object.assign({ n: 434 }, bottles('PQR', 'f.u', ['human', 'dog', 'cat', 'sheep', 'rabbit', 'rat'], 'type.')),
     heart: { n: 435, set: [range('left', 'type.lv', 'mm', 11, 14, 0.5), range('right', 'type.rv', 'mm', 3, 4.5, 0.5)] },
     organs: { n: 436, set: [] }
+  } },
+  // Two of these specimens can have the same name, or a cyme must be there: then the code alone decides.
+  flowers: { dir: 'flowers-lab', practicals: {
+    parts: { n: 441, set: [] },
+    family: Object.assign({ n: 442 }, bottles('PQRS', 'f.u', ['solan', 'faba', 'lili', 'brassi', 'malva'], 'type.')),
+    inflo: { n: 443, set: [] },
+    agent: Object.assign({ n: 444 }, bottles('PQRS', 'f.u', ['maize', 'sage', 'coral', 'baobab', 'tobacco'], 'type.')),
+    cross: { n: 445, set: [] },
+    fruit: { n: 446, set: [] },
+    spread: { n: 447, set: [range('fall', 'type.parachute', 's', 4.6, 5.8, 0.1), range('spin', 'type.winged', 's', 1.7, 2.1, 0.1)] },
+    seed: { n: 448, set: [] },
+    sprout: { n: 449, set: [] },
+    kinds: { n: 450, set: [] },
+    partner: { n: 451, set: [] }
   } }
 };
 // What one lab needs to open a code: the same list without the words for the teacher

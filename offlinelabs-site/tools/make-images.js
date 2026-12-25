@@ -482,6 +482,14 @@ const icon = (r, s) => fs.readFileSync(path.join(__dirname, 'icon.svg'), 'utf8')
     await x.addStyleTag({ content: '.topbar,.toast{visibility:hidden}' });
     await x.locator('#bench').screenshot({ path: path.join(src, 'img', 'animals.jpg'), type: 'jpeg', quality: 78 });
   }
+  // Flowers, fruits and seeds: a flower cut in half, and its stigma under the glass
+  {
+    const x = await b.newPage({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 2 });
+    await x.goto(pathToFileURL(path.join(root, 'flowers-lab', 'dist', 'flowers-lab.html')).href + '#try-parts');
+    await x.click('.row-of .chip:has-text("stigma")'); await x.click('.row-look .chip >> nth=2'); await x.click('#btnGo'); await x.waitForFunction(() => flowers.state.free.n === 1);
+    await x.addStyleTag({ content: '.topbar,.toast{visibility:hidden}' });
+    await x.locator('#bench').screenshot({ path: path.join(src, 'img', 'flowers.jpg'), type: 'jpeg', quality: 78 });
+  }
   // Growth and movement: a seedling that has bent towards the lamp
   {
     const x = await b.newPage({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 2 });

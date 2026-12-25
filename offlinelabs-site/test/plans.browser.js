@@ -9,7 +9,7 @@ const path = require('path');
 const { execFileSync } = require('child_process');
 const { pathToFileURL } = require('url');
 const { chromium } = require('playwright');
-const { LANGS } = require('../../shared/i18n.js');
+const { LANGS, address } = require('../../shared/i18n.js');
 const plans = require('../src/plans/pages.json');
 const site = path.join(__dirname, '../public'), out = process.argv[2];
 const TYPES = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.woff2': 'font/woff2', '.png': 'image/png', '.jpg': 'image/jpeg' };
@@ -31,13 +31,14 @@ const sheets = pdf => (pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || [
   const context = await browser.newContext({ viewport: { width: 360, height: 760 }, serviceWorkers: 'block' });
   context.setDefaultTimeout(5000);
   const p = await context.newPage(); p.on('pageerror', e => errors.push(e.message));
+  const inEnglish = async url => { await p.goto(url); await p.selectOption('#langSelect', 'en'); await p.waitForFunction(() => document.documentElement.lang === 'en'); };
   const places = [['site', home + '/lessons/', ''], ...plans.flatMap(({ id }) => [['site', `${home}/lessons/${id}/`, id],
     ['ZIP', pathToFileURL(path.join(zip, `offlinelabs-lesson-${id}.html`)).href, id], ['file', pathToFileURL(path.join(site, `download/offlinelabs-lesson-${id}.html`)).href, id]])];
   for (const [where, url, id] of places) {
     await p.goto(url);
     for (const { code } of LANGS) {
       const what = `${id || 'list'} ${where} ${code}`;
-      await p.selectOption('#langSelect', code);
+      if (where === 'site') await p.goto(url.replace(home, home + address(code, '/').slice(0, -1))); else await p.selectOption('#langSelect', code);
       const text = await p.innerText('body');
       assert.ok(!/[{}@]/.test(text.replace('contact@offlinelabs.org', '').replace('contact@offlinelabs.org', '')) && !/\bl\.\w+\.\w|plans\.\w|undefined/.test(text), what + ': a gap in the text');
       for (const width of [360, 900]) {   // one column, and two
@@ -71,7 +72,7 @@ const sheets = pdf => (pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || [
 
   // Each plan opens the practical that it names, and the way in is where the plan says
   for (const { id, practical } of plans) {
-    await p.goto(`${home}/lessons/${id}/`); await p.selectOption('#langSelect', 'en');
+    await inEnglish(`${home}/lessons/${id}/`);
     const says = await p.innerText('.plan');
     await p.click('text=Open the practical');
     assert.strictEqual(await p.inputValue('#selPractical'), practical);
@@ -79,7 +80,7 @@ const sheets = pdf => (pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || [
   }
   // The ways in: the home page, the first lesson and the start page of the ZIP
   for (const [url, there] of [[home + '/', '/lessons/'], [home + '/first-lesson/', '/lessons/'], [pathToFileURL(path.join(zip, 'START-HERE.html')).href, 'offlinelabs-lesson-']]) {
-    await p.goto(url); await p.selectOption('#langSelect', 'en'); await p.click('main a:has-text("Lesson plans")');
+    await inEnglish(url); await p.click('main a:has-text("Lesson plans")');
     if (!url.startsWith('http')) await p.click('#lessons a >> nth=0');
     await p.waitForURL(to => String(to).includes(there));
     assert.ok(await p.isVisible('h1'), url);

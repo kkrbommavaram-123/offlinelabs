@@ -9,7 +9,7 @@ const path = require('path');
 const { execFileSync } = require('child_process');
 const { pathToFileURL } = require('url');
 const { chromium } = require('playwright');
-const { LANGS } = require('../../shared/i18n.js');
+const { LANGS, address } = require('../../shared/i18n.js');
 const site = path.join(__dirname, '../public'), out = process.argv[2];
 const TYPES = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.woff2': 'font/woff2', '.png': 'image/png', '.jpg': 'image/jpeg' };
 const sheets = pdf => (pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || []).length;
@@ -34,12 +34,12 @@ const sheets = pdf => (pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || [
     await p.goto(url);
     for (const { code } of LANGS) {
       const what = `${where} ${code}`;
-      await p.selectOption('#langSelect', code);
+      if (where === 'site') await p.goto(home + address(code, '/first-lesson/')); else await p.selectOption('#langSelect', code);
       const text = await p.innerText('main');
       assert.ok(!/[{}]|first\.\w|undefined/.test(text), what + ': a gap in the text');
       assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), what + ': too wide for a small phone');
       if (out && where === 'site') await p.screenshot({ path: path.join(out, `lesson-${code}.png`), fullPage: true });
-      for (const [id, link] of [['toTeacher', 'https://offlinelabs.org/first-lesson/'], ['toClass', 'https://offlinelabs.org/pendulum/#practical-mass']]) {
+      for (const [id, link] of [['toTeacher', `https://offlinelabs.org${address(code, '/first-lesson/')}`], ['toClass', `https://offlinelabs.org${address(code, '/pendulum/')}#practical-mass`]]) {
         await p.click(`[data-copy=${id}]`); await p.waitForSelector('#copied span:not([hidden])');
         const copied = await p.evaluate(() => navigator.clipboard.readText());
         assert.ok(copied.split(/\s/).includes(link), `${what}: the link in ${id}: ${copied}`);
@@ -59,7 +59,8 @@ const sheets = pdf => (pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || [
   }
 
   // The lesson itself, on a phone: every button that the page names is there when the page says so.
-  await p.goto(home + '/first-lesson/'); await p.selectOption('#langSelect', 'en');
+  const inEnglish = async url => { await p.goto(url); await p.selectOption('#langSelect', 'en'); await p.waitForFunction(() => document.documentElement.lang === 'en'); };
+  await inEnglish(home + '/first-lesson/');
   const says = name => p.innerText('.lesson').then(text => assert.ok(text.includes(`“${name}”`), 'the page does not name ' + name));
   for (const name of ['Practical Mode', 'Lock predictions', 'Read it for me', 'Start', 'Discover', 'Heavy or light?', 'I have a test code', 'Save the results file', 'Copy as a message', 'Add results files']) await says(name);
   await p.click('text=Open the practical');
@@ -74,7 +75,7 @@ const sheets = pdf => (pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || [
 
   // The ways in: the home page, the test page and the start page of the ZIP.
   for (const url of [home + '/', home + '/teachers/', pathToFileURL(path.join(zip, 'START-HERE.html')).href]) {
-    await p.goto(url); await p.selectOption('#langSelect', 'en'); await p.click('text=New here? A ready first lesson');
+    await inEnglish(url); await p.click('text=New here? A ready first lesson');
     assert.strictEqual(await p.innerText('h1'), 'Your first lesson', url);
   }
   assert.deepStrictEqual(errors, []);

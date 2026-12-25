@@ -188,6 +188,7 @@
     if (e.step === 2 && n !== 2 && state.set.phase === 'go') E.reset(state.set);
     e.step = n;
     if (n >= 3 && graphed() && !e.line) e.line = startLine();
+    if (n === 3) onPaper();
     everything(); toTop();
   }
   function lock() {
@@ -230,6 +231,8 @@
     return { pts: all, a: { x0, x, y0, y: Math.max(y, ...all.map(q => q.y * 1.1)), xl: F.names[0], yl: F.names[1] } };
   }
   const startLine = () => E.start(state.exam.id, graph().a);
+  // Work saved before a scale was changed can have a ring beside the paper, where no finger reaches it: then both start again
+  function onPaper() { const e = state.exam, a = E.graphed(e.id) && e.line && E.axes(e.id, e.rows, e.h); if (a && e.line.some(r => r.x < a.x0 || r.x > a.x || r.y < a.y0 || r.y > a.y)) e.line = E.start(e.id, a); }
   function plotBox(a) {
     const W = dom.plotCanvas.clientWidth, H = dom.plotCanvas.clientHeight, pad = { l: 52, r: 14, t: 12, b: 46 }, w = W - pad.l - pad.r, h = H - pad.t - pad.b;
     return { a, W, H, pad, w, h, X: v => pad.l + (v - a.x0) / (a.x - a.x0) * w, Y: v => pad.t + h - (v - a.y0) / (a.y - a.y0) * h, toX: q => a.x0 + (q - pad.l) / w * (a.x - a.x0), toY: q => a.y0 + (pad.t + h - q) / h * (a.y - a.y0) };
@@ -290,7 +293,7 @@
     });
   }
   function renderLineInfo() {
-    const e = state.exam, [p, q] = { zener: [2, 1], input: [3, 0], output: [1, 2], gain: [0, 2], charge: [1, 2], accap: [1, 1] }[e.id] || [2, 2], pair = r => ltr('(' + r.x.toFixed(p) + ',\u00a0' + r.y.toFixed(q) + ')'), w = e.line;
+    const e = state.exam, [p, q] = prac().spot || [2, 2], pair = r => ltr('(' + r.x.toFixed(p) + ',\u00a0' + r.y.toFixed(q) + ')'), w = e.line;
     show(dom.lineInfo, !!w); dom.lineInfo.textContent = !w ? '' : t('linePoints', { a: w.length > 1 ? pair(w[0]) : ltr('(0,\u00a00)'), b: pair(w[w.length - 1]) });
   }
 
@@ -330,7 +333,7 @@
     dom.lab0.textContent = ltr(read(p)[0]); dom.lab1.textContent = ltr(read(p)[1] || '');
     dom.btnUndo.disabled = !e.rows.length;
     const left = p.need - e.rows.length, more = p.gates ? E.open(e.id, e.rows) : [], ok = !more.length && (!!p.gates || left <= 0);
-    dom.needNote.textContent = ok ? t(p.gates || p.list.every(v => e.rows.some(o => o.x === v)) ? 'needAll' : 'needDone') : p.gates ? t('needChips', { p: chips() }) : e.id === 'rect' ? t('toastAll') : t('needMore', { n: left });
+    dom.needNote.textContent = ok ? t(p.gates ? 'needGates' : p.list.every(v => e.rows.some(o => o.x === v)) ? 'needAll' : 'needDone') : p.gates ? t('needChips', { p: chips() }) : e.id === 'rect' ? t('toastAll') : t('needMore', { n: left });
     dom.needNote.className = 'note' + (ok ? ' ok' : '');
     // 4 Plot, 5 Calculate
     dom.plotText.textContent = graphed() ? t('plot.' + e.id, vars()) : ''; renderLineInfo();
@@ -456,7 +459,7 @@
   const opened = window.OfflineSave.start({
     name: 'electronics', v: 1, link: wanted, explore: !!link && link[1] === 'try',
     pack: () => state.exam && { exam: Object.assign({}, state.exam, { set: exam() ? state.set : state.exam.set }) },
-    open(work, on) { if (!P[work.exam.id]) throw new Error('unknown practical'); state.exam = work.exam; paused = true; if (on) setMode('exam'); else renderExam(); },
+    open(work, on) { if (!P[work.exam.id]) throw new Error('unknown practical'); state.exam = work.exam; if (state.exam.step === 3) onPaper(); paused = true; if (on) setMode('exam'); else renderExam(); },
     again() { newExam(state.exam.id); everything(); toast(t('toastNew')); }
   });
   if (wanted && !opened) setMode('exam', wanted);

@@ -44,14 +44,14 @@ test('any part of the readings that the lab accepts is enough', () => {
   }
 });
 test('hidden values at both ends of their ranges work too', () => {
-  const ENDS = { zener: { vz: [5.6, 8.6], r: [5, 10] }, input: { v50: [0.66, 0.71], rb: [0.3, 0.8] }, output: { beta: [100, 190], va: [40, 80], RB: [82, 120] }, gain: { beta: [80, 220] }, rect: { f: [64, 95], top: [5, 7.8] }, charge: { R: [68, 100], C: [180, 400], V0: [8, 12] }, accap: { f: [64, 95], V: [4.2, 8.8], X: [1.6, 8.8] } };
+  const ENDS = { zener: { vz: [5.6, 7.5], r: [7, 10] }, input: { v50: [0.66, 0.71], rb: [0.2, 0.5] }, output: { beta: [100, 190], va: [40, 80], RB: [82, 120] }, gain: { beta: [80, 220] }, rect: { f: [64, 95], top: [6, 7.8] }, charge: { R: [68, 100], C: [180, 400], V0: [8, 12] }, accap: { f: [64, 95], V: [4.2, 8.8], X: [1.6, 8.8] } };
   for (const id in ENDS) { let all = [made(id, 1)]; for (const k in ENDS[id]) all = all.flatMap(h => ENDS[id][k].map(v => ({ ...h, [k]: v })));
     for (const h of all) for (let n = 1; n <= 20; n++) { const rows = work(id, h), rings = E.graphed(id) ? ringsOf(id, rows, h, seeded(n * 77)) : null, r = answer(id, h, E.drawn(id, rings), rows), a = E.axes(id, rows, h); E.points(id, rows, h).forEach(q => assert.ok(q.x >= a.x0 && q.x <= a.x && q.y >= a.y0 && q.y <= a.y, id + JSON.stringify(h))); assert.deepStrictEqual(CLEAN(E.mark(id, h, rows, rings, r, typed(r))), GOOD, `${id} ${JSON.stringify(h)}`); } }
 });
 test('the answers are what the physics says, worked out again here', () => {
   for (let n = 1; n <= 100; n++) {
     let h = made('output', n); const ic = v => h.beta * (4.3 / h.RB) * (1 + v / h.va); assert.ok(Math.abs(6 / (ic(9) - ic(3)) / E.answers('output', h)[0].value - 1) < 1e-9);
-    h = made('input', n); const r = E.answers('input', h)[0].value, chord = (K.base({ ...h, ib: 100 }) - K.base({ ...h, ib: 40 })) / 60e-6; assert.ok(Math.abs(r / chord - 1) < 0.04, `${r} ${chord}`); assert.ok(r > 600 && r < 1300, String(r));
+    h = made('input', n); const r = E.answers('input', h)[0].value, chord = (K.base({ ...h, ib: 100 }) - K.base({ ...h, ib: 40 })) / 60e-6; assert.ok(Math.abs(r / chord - 1) < 0.04, `${r} ${chord}`); assert.ok(r > 550 && r < 900, String(r));
     h = made('charge', n); assert.ok(Math.abs(E.answers('charge', h)[0].value - h.R * 1e3 * h.C * 1e-6) < 1e-9); h = made('accap', n); assert.ok(Math.abs(E.hiddenFlow(h) - 2 * Math.PI * h.f * h.X * 1e-6 * h.V * 1e3) < 0.006);
     h = made('rect', n); assert.ok(Math.abs(E.answers('rect', h)[2].value ** 2 - K.wave({ way: 'in', f: h.f, top: h.top }).reduce((a, v) => a + v * v, 0) / 200) < 1e-6, 'root of the mean square');
   }
@@ -122,4 +122,36 @@ test('rect: readings that are a tenth of a square beside the truth are mostly go
 test('charge: the timer opens the switch, a new choice fills the capacitor again, and the clock runs five times faster', () => {
   const h = made('charge', 2), s = P.charge.setup(h); E.choose('charge', s, 20, h); assert.strictEqual(E.unready(s), 'toastRun'); E.begin(s); assert.strictEqual(E.unready(s), 'toastWait'); let n = 0; while (s.phase === 'go') { E.step(s, 1 / 60); n++; } assert.ok(Math.abs(n / 60 - 4) < 0.05); assert.strictEqual(s.t, 20); assert.strictEqual(E.shows(s)[0], Number((h.V0 * Math.exp(-20 / K.tau(h))).toFixed(2))); E.choose('charge', s, 25, h); assert.deepStrictEqual([s.phase, s.t], ['rest', 0]);
 });
+test('a student who works from the printed points of the line is right, also when the two rings stand close together', () => {
+  for (const id of GRAPHS) for (const [low, high] of [[0.08, 0.95], [0.4, 0.6]]) for (let n = 1; n <= 300; n++) {
+    const h = made(id, n), rows = work(id, h), a = E.axes(id, rows, h), L = E.best(id, rows, h), up = E.steep(id), on = q => { if (up) { const y = a.y0 + q * (a.y - a.y0); return { x: L.c + L.m * y, y }; } const x = P[id].line === 'zero' ? q * Math.min(a.x, a.y / L.m) : a.x0 + q * (a.x - a.x0); return { x, y: L.c + L.m * x }; };
+    const rings = P[id].line === 'zero' ? [on(high)] : [on(low), on(high)], [p, q] = P[id].spot, seen = rings.map(r => ({ x: Number(r.x.toFixed(p)), y: Number(r.y.toFixed(q)) })), D = E.drawn(id, seen);
+    const result = Object.fromEntries(E.answers(id, h).map(b => [b.id, Number(b.from(D, h, rows).toPrecision(3))])), m = E.mark(id, h, rows, rings, result, typed(result)); assert.deepStrictEqual(CLEAN(m), GOOD, `${id} ${n} ${high} ${m.errors}`);
+  }
+});
+test('a wrong method is not right by luck, whatever the hidden values are', () => {
+  const last = rows => rows[rows.length - 1], flows = o => o.r[1] > 0.2, near = (h, f) => P.accap.list.filter(f).reduce((a, c) => (Math.abs(c - h.X) < Math.abs(a - h.X) ? c : a));
+  const WAYS = {
+    zener: { 'the voltage at the largest current': ['vz', (h, L, r) => last(r).r[0]], 'the supply when the current begins': ['vz', (h, L, r) => r.find(flows).x], 'the last supply without a current': ['vz', (h, L, r) => last(r.filter(o => !flows(o))).x] },
+    input: { 'the slope upside down, in µA per V': ['ri', (h, L) => 1 / L.m], 'the usual 1000 Ω': ['ri', () => 1000], 'the whole curve': ['ri', (h, L, r) => 1e6 * (last(r).r[0] - r[0].r[0]) / 95] },
+    rect: { 'the highest voltage behind the bridge': ['rms', (h, L, r) => r[2].r[0]], 'the highest voltage behind one diode, ÷ 1.41': ['rms', (h, L, r) => r[1].r[0] / 1.41] },
+    accap: { 'the nearest capacitor of the list': ['X', h => near(h, () => true)], 'the next smaller one': ['X', h => near(h, c => c <= h.X)], 'the next larger one': ['X', h => near(h, c => c >= h.X)] }
+  };
+  for (const id in WAYS) for (const way in WAYS[id]) for (let n = 1; n <= 1000; n++) { const { h, rows, rings, result } = marked(id, n), [key, f] = WAYS[id][way], r = { ...result, [key]: Number(f(h, E.drawn(id, rings), rows).toPrecision(3)) }; assert.notStrictEqual(E.mark(id, h, rows, rings, r, typed(r)).level, 'good', `${id}: ${way}, ${JSON.stringify(h)}`); }
+});
+test('a teacher can only choose values that the lab itself could draw', () => {
+  const { LABS } = require('../../shared/unknowns.js'), ends = { zener: { vz: [5.6, 7.5] }, rect: { top: [6, 7.8], f: [64, 95] } };
+  for (const id in ends) for (const at in ends[id]) { const s = LABS.electronics.practicals[id].set.find(q => q.at === at); assert.deepStrictEqual([s.from, s.to], ends[id][at]); }
+  const list = LABS.electronics.practicals.accap.set.find(q => q.at === 'X').list, seen = new Set(); for (let n = 1; n <= 3000; n++) seen.add(made('accap', n).X); assert.deepStrictEqual([...seen].sort((a, b) => a - b), list);
+});
+test('practicals that were saved with the older, larger hidden values stay on the paper and are marked as before', () => {
+  const OLD = { zener: { vz: [5.6, 8.6], r: [5, 10] }, input: { v50: [0.66, 0.71], rb: [0.3, 0.8] } };
+  for (const id in OLD) for (let n = 1; n <= 500; n++) { const rnd = seeded(n * 7919), h = made(id, n); for (const k in OLD[id]) h[k] = OLD[id][k][0] + rnd() * (OLD[id][k][1] - OLD[id][k][0]);
+    const rows = work(id, h), a = E.axes(id, rows, h), rings = ringsOf(id, rows, h, seeded(n * 31 + 7)), result = answer(id, h, E.drawn(id, rings), rows);
+    E.points(id, rows, h).forEach(q => assert.ok(q.x >= a.x0 && q.x <= a.x, `${id} ${q.x} ${JSON.stringify(h)}`)); assert.deepStrictEqual(CLEAN(E.mark(id, h, rows, rings, result, typed(result))), GOOD, `${id} ${JSON.stringify(h)}`); }
+});
+test('zener: a student who reads the voltage off the graph, up to half a small square beside the line, is not blamed', () => {
+  for (let n = 1; n <= 500; n++) for (const beside of [-0.1, 0.1]) { const { h, rows, rings, result } = marked('zener', n), r = { vz: Number((result.vz + beside).toFixed(2)) }, a = E.axes('zener', rows, h); assert.strictEqual(a.x - a.x0, 5); const m = E.mark('zener', h, rows, rings, r, typed(r)); assert.deepStrictEqual([m.math, m.level], [[], 'good'], `${n} ${r.vz} ${h.vz}`); }
+});
+test('input: the number of the question before the experiment is never the answer', () => { for (let n = 1; n <= 500; n++) { const { h, rows, rings } = marked('input', n), r = { ri: P.input.guess }; assert.strictEqual(E.mark('input', h, rows, rings, r, typed(r)).level, 'poor'); } });
 test('nobody is right by naming the usual mains frequency', () => { for (const id of ['rect', 'accap']) for (let n = 1; n <= 300; n++) for (const f of [50, 60]) assert.ok(Math.abs(f / made(id, n).f - 1) > 0.05); });

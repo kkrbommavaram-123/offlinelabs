@@ -77,7 +77,7 @@
       const bend = net ? 206 : 160; wire(c, [[74, ya], [bend, ya]], hot(s.A)); if (!one) wire(c, [[74, yb], [bend, yb]], hot(s.B)); wire(c, [[one ? 196 : net ? 262 : 214, m], [300, m]], hot(out)); toggle(ya, s.A, 'A'); if (!one) toggle(yb, s.B, 'B');
       if (s.shut) { box(c, 128, 58, 92, 112, 8, '#22282e', INK); for (let i = 0; i < 4; i++) [118, 220].forEach(x => box(c, x, 66 + i * 26, 10, 9, 1, '#c3cdd2')); disc(c, 174, 66, 5, '#3c454c'); text(c, s.name, 174, 116, 46, '#ffc94a'); wire(c, [[74, ya], [118, ya]], hot(s.A)); wire(c, [[74, yb], [118, yb]], hot(s.B)); wire(c, [[230, m], [300, m]], hot(out)); }
       else if (net) { [[ya, 1 - s.A], [yb, 1 - s.B]].forEach(([y, v], i) => { wire(c, [[156, y], [206, y], [206, m + (i ? 10 : -10)], [222, m + (i ? 10 : -10)]], hot(v)); gate(c, 138, y, 'not'); }); gate(c, 242, m, net.last); if (s.name) { box(c, 96, 14, 30, 30, 7, PINK); text(c, s.name, 111, 30, 20, '#fff'); } }
-      else { if (one) wire(c, [[160, ya], [160, m]], hot(s.A)); else { wire(c, [[160, ya], [160, m - 10], [180, m - 10]], hot(s.A)); wire(c, [[160, yb], [160, m + 10], [180, m + 10]], hot(s.B)); } gate(c, one ? 184 : 194, m, s.gate); }
+      else { if (one) wire(c, [[160, ya], [160, m], [166, m]], hot(s.A)); else { wire(c, [[160, ya], [160, m - 10], [180, m - 10]], hot(s.A)); wire(c, [[160, yb], [160, m + 10], [180, m + 10]], hot(s.B)); } gate(c, one ? 184 : 194, m, s.gate); }
       text(c, 'Y', 284, m - 16, 18, INK); wire(c, [[300, m], [318, m], [318, 200]], INK); led(c, 318, 140, !!out); resistor(c, 318, 182, true); line(c, [[304, 212], [332, 212]], INK, 3); line(c, [[309, 217], [327, 217]], INK, 2); line(c, [[318, 208], [318, 212]], INK, 3);
     },
     rc(c, s) {

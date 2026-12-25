@@ -8,7 +8,7 @@ const { pathToFileURL } = require('url');
 const { chromium } = require('playwright');
 const DONE = require('./done.js');
 const labs = require('../../offlinelabs-site/src/catalog.json').labs;
-const LABS = ['catalyst', 'crystals', 'electrodes', 'equilibrium', 'gases', 'hardwater', 'mixtures', 'organic', 'problems'];
+const LABS = ['body', 'catalyst', 'crystals', 'electrodes', 'environ', 'equilibrium', 'gases', 'growth', 'hardwater', 'mixtures', 'organic', 'osmosis', 'problems', 'respire', 'traits'];
 
 async function finish(open, lab, id, { fill }) {
   const p = await open('#practical-' + id), at = `${lab}, ${id}`, step = () => p.getAttribute('body', 'data-step');
@@ -24,9 +24,10 @@ async function finish(open, lab, id, { fill }) {
       const [i, k] = await p.evaluate(([lab, f, v]) => { const { state: { exam: e }, E } = window[lab], q = E.PRACTICALS[e.id].fields, all = typeof q === 'function' ? q(e.h, e.w) : q, i = all.findIndex(x => x[0] === f); return [i, all[i][1].findIndex(x => String(x) === String(v))]; }, [lab, f, r.w[f]]);
       await p.locator('#live > div').nth(i).locator('button').nth(k).click();
     }
-    const over = () => p.evaluate(lab => { const e = window[lab].state.exam; return e.phase ? e.phase === 'done' : !!e.n && !e.busy; }, lab), was = await over(); if (was && r.time != null) await p.click('#btnGo'); if (!was || r.time != null) await p.click('#btnGo');   // the test may still stand there, finished
+    const early = r.n === 0;   // a reading before the start
+    const over = () => p.evaluate(lab => { const e = window[lab].state.exam; return e.phase ? e.phase === 'done' : !!e.n && !e.busy; }, lab), was = early || await over(); if (was && r.time != null) await p.click('#btnGo'); if (!was || r.time != null) await p.click('#btnGo');   // the test may still stand there, finished
     if (r.time != null) { await p.evaluate(([lab, s]) => { window[lab].state.exam.time = s; }, [lab, r.time - 0.2]); await p.click('#btnGo'); }   // a clock that the student stops
-    await p.waitForFunction(lab => { const e = window[lab].state.exam; return e.phase ? e.phase === 'done' : e.n && !e.busy; }, lab);
+    if (!early) await p.waitForFunction(lab => { const e = window[lab].state.exam; return e.phase ? e.phase === 'done' : e.n && !e.busy; }, lab);
     const time = r.time == null ? null : await p.evaluate(lab => window[lab].state.exam.time, lab), v = time == null ? r.say === 'num' || r.say === 'mass' ? r.v : r.say || r.read : time.toFixed(1);
     for (const box of ['#selObs', '#selRead']) if (await p.isVisible(box)) await p.selectOption(box, String(v));
     for (const box of ['#numObs', '#inRead']) if (await p.isVisible(box)) await p.fill(box, String(v));

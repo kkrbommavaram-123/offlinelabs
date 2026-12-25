@@ -1,0 +1,14 @@
+{
+  "id": "senegal",
+  "kind": "country",
+  "check": true,
+  "groups": [
+    { "id": "t3", "practicals": [["lens", "optics", "lens"], ["igcse.white", "optics"], ["tracks.rubbing", "magnets", "charge"], ["cbse.ohm", "circuits", "ohm"], ["cbse.series", "circuits", "series"], ["cbse.acidtests", "metals", "bases"], ["spain.titration", "titration"], ["tracks.acidsolids", "metals", "acid"]] },
+    { "id": "l2", "practicals": [["tracks.induction", "magnets", "push"], ["cbse.slinky", "waves", "pulse"], ["tracks.ripplespeed", "waves", "ripple"], ["tracks.ripplebounce", "waves", "bounce"], ["tracks.ripplebend", "waves", "shallow"], ["tracks.ripplegap", "waves", "gap"], ["tracks.reflection", "mirrors", "plane"], ["cbse.slab", "optics", "slab"], ["cbse.slitlight", "mirrors", "slit"], ["tracks.photo", "photo", "leaf"], ["tracks.soap", "organic", "soap"]] },
+    { "id": "sp", "practicals": [["cbse.motiongraphs", "motion", "ramp"], ["cbse.secondlaw", "motion", "trolley"], ["tracks.fieldlines", "magnets", "map"], ["tracks.wirefield", "magnets", "wire"], ["tracks.coilfield", "magnets", "#try-coil"], ["tracks.wireforce", "magnets", "force"], ["tracks.induction", "magnets", "push"], ["cbse.inductor", "magnets", "choke"], ["igcse.pendulum", "pendulum", "second"], ["cbse.bobmass", "pendulum", "mass"], ["cbse.damping", "pendulum", "damping"], ["tracks.loadedspring", "motion", "spring"], ["tracks.photo", "photo", "leaf"]] },
+    { "id": "sc", "practicals": [["ester", "equilibrium", "ester"], ["tracks.soap", "organic", "soap"], ["cbse.thiosulphate", "rates", "conc"], ["cbse.thiotemp", "rates", "temp"], ["cbse.iodideclock", "catalyst", "iodide"], ["tracks.catalyst", "catalyst", "powder"], ["cbse.phsamples", "metals", "ph"], ["tracks.plantdye", "metals", "#try-ph"], ["cbse.phchange", "titration"], ["kuwait.vinegar", "titration"], ["cbse.neutral", "heat", "neut"], ["tracks.flames", "testtube", "flame"], ["tracks.negatives", "testtube", "negative"]] },
+    { "id": "sb", "practicals": [["tracks.pulse", "body", "pulse"], ["cbse.gametes", "slides", "newlife"], ["cbse.meiosis", "slides", "meiosis"], ["cbse.pedigree", "traits", "family"]] },
+    { "id": "sm", "practicals": [["cbse.musclefibres", "slides", "muscle"], ["cbse.mendel", "traits", "peas"]] },
+    { "id": "sv", "practicals": [["tracks.reflex", "body", "knee"], ["cbse.pollen", "microscope", "pollen"], ["cbse.stigma", "slides", "#try-stigma"]] }
+  ]
+}

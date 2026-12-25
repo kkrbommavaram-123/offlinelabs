@@ -209,7 +209,7 @@
   "s3": "Escolha uma massa, leia o ponteiro, digite o valor e toque em “{btnLog}”. Faça isso com as seis massas. A tabela calcula o alongamento x e a força F.",
   "s4": "Toque em “{btnNext}” e arraste o anel rosa até a reta que sai do zero se ajustar aos pontos. A rigidez é F ÷ x, com x em metros. Toque em “{btnSubmit}”.",
   "s5": "Cada grupo escreve os seus valores no quadro. Como é o alongamento com 200 g comparado ao de 100 g?",
-  "s6": "Quem tinha a mola mais rígida, e como é a reta dela? (A mais inclinada.) O que acontece quando uma mola é sobrecarregada? (Ela fica mais comprida.)",
+  "s6": "Quem tinha a mola mais rígida, e como é a reta dela? (A mais inclinada.) O que acontece quando uma mola é sobrecarregada? (Ela não volta ao tamanho de antes.)",
   "answer": "O dobro. Cada mola carrega a carga toda e estica por completo. Duas molas lado a lado dividem a carga e esticam a metade.",
   "see": "Alongamento em cm",
   "note": "Cada celular tem a sua própria mola, de 20 a 45 N/m. Um resultado com menos de 6% de erro conta como bom trabalho de laboratório.",

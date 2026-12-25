@@ -4,7 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('fs');
 const path = require('path');
-const { LANGS } = require('../../shared/i18n.js');
+const { LANGS, address } = require('../../shared/i18n.js');
 const { list, open, fill, wordOf, texts } = require('../plans.js');
 const json = f => JSON.parse(fs.readFileSync(path.join(__dirname, f), 'utf8'));
 const strings = json('../src/strings.json'), catalog = json('../src/catalog.json'), topics = json('../src/read/pages.json');
@@ -42,8 +42,8 @@ for (const plan of list) test(`the lesson plan "${plan.id}" is complete in every
 test('the texts that the plans take from the site and the labs', () => {
   const words = texts(strings, labs, catalog.labs);
   for (const { code } of LANGS) for (const { id, lab, practical } of list) {
-    const plain = s => s.replace(/\u00a0/g, ' '), b1 = plain(words[code][`l.${id}.b1`]), name = labs[lab][code];
-    assert.ok(b1.includes('offlinelabs.org' + catalog.labs[lab].url.slice(0, -1)) && b1.includes(name.modeExam) && b1.includes(plain(open(id).en.b1 ? name.btnNewUnknown : name['p.' + practical])) && !/[{}]|pendulum/.test(b1), b1);
+    const plain = s => s.replace(/\u00a0/g, ' '), b1 = plain(words[code][`l.${id}.b1`]), name = labs[lab][code], own = open(id).en.b1;   // the build has put the language into the address of first.b1
+    assert.ok(b1.includes('offlinelabs.org' + (own ? address(code, catalog.labs[lab].url) : catalog.labs[lab].url).slice(0, -1)) && b1.includes(name.modeExam) && b1.includes(plain(own ? name.btnNewUnknown : name['p.' + practical])) && !/[{}]|pendulum/.test(b1), b1);
     assert.ok(words[code][`l.${id}.s1`].endsWith(strings[code]['plans.vote']));
     assert.match(words[code][`l.${id}.exams`], /: .+ · /);
   }

@@ -185,7 +185,7 @@
   "t3": "Calor Q",
   "note": "Cada teléfono empieza con su propia temperatura, de 18 a 27 °C. La subida es la misma en todos. El laboratorio toma 57 kJ/mol como valor verdadero.",
   "q1": "Se les pasa la temperatura más alta.",
-  "x1": "Toca «{btnAgain}» y mezcla otra vez. En ×1 el máximo llega al cabo de medio minuto.",
+  "x1": "Toca «{btnAgain}» y mezcla otra vez. En ×1 el máximo llega tras medio minuto, más o menos.",
   "q2": "El resultado es mil veces más pequeño o más grande.",
   "x2": "Q está en kJ y n en mol. Toma los dos del mismo punto de la recta.",
   "q3": "«¿Por qué 50 g, si tengo 25 mL?»",

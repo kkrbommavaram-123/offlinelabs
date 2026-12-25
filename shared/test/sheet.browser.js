@@ -80,6 +80,11 @@ const pages = pdf => (pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || []
           e.line = mean + 0.15; e.result = Object.fromEntries(E.PRACTICALS[name].answers(e.h, e.mass).map(a => [a.id, Number(a.from(mean).toFixed(a.digits))]));
         });
         assert.ok(!((right.good || id === 'redox') && right.slip), `${id} ${name}: a right answer, and "check your arithmetic"`);
+        if (id === 'redox') {   // 0.8% is inside the limit for good work, so it is no slip either
+          const E = require('../../redox-lab/src/practicals.js');
+          const near = await box(e => { e.result = Object.fromEntries(E.PRACTICALS[name].answers(e.h, e.mass).map(a => [a.id, a.from(E.mean(e.rows)) * 1.008])); });
+          assert.ok(!near.slip, `${id} ${name}: an answer inside the limit, and "check your arithmetic"`);
+        }
         // An answer 4.5% beside the line and the readings: the arithmetic is named, and it is not good work, even inside the limit.
         for (const k of [1.045, 0.955]) {
           const wrong = await box(e => { for (const a in e.result) e.result[a] *= k; });

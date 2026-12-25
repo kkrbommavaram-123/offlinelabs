@@ -31,6 +31,12 @@ test('sixty careful students in each practical are all marked good, with no comp
     p.answers(h, g).forEach(a => { const got = value(a, v); assert.strictEqual(E.level(a, got), 0, `${id} ${a.id}: ${got} for ${a.value}`); assert.strictEqual(E.arithmetic(p, a, got, v, h, g), null, `${id} ${a.id}: ${got}`); });
   } }
 });
+test('an answer rounded to two figures is no slip in the arithmetic', () => {
+  for (const id in P) { const R = seeded(12); for (let n = 0; n < 60; n++) {
+    const { p, h, g, v } = student(id, R);
+    p.answers(h, g).filter(a => !a.whole).forEach(a => { const got = Number(a.from(v).toPrecision(2)); assert.strictEqual(E.arithmetic(p, a, got, v, h, g), null, `${id} ${a.id}: ${got} for ${a.from(v)}`); });
+  } }
+});
 test('the exact titres give the hidden values, and fit the burette', () => {
   for (const id in P) { const R = seeded(99); for (let n = 0; n < 200; n++) {
     const p = P[id], h = p.make(R), g = p.weigh ? p.weigh * (1 + (R() - 0.5) * 2 * p.near) : 0, v = K.exact(E.flaskOf(id, h, g, right(p)));

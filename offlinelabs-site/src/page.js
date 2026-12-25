@@ -12,6 +12,9 @@
   }
   var lang = STR ? I18N.saved(STR) : root.lang; // the lab uses the same saved choice
   if (STR) show(lang);
+  document.querySelectorAll('a[data-lang]').forEach(function (a) {   // the saved copy of a page was written in English
+    if (a.getAttribute('data-lang') === lang) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+  });
   if (select) {
     var codes = {};
     I18N.LANGS.forEach(function (l) { codes[l.code] = true; });
@@ -22,10 +25,13 @@
       location.href = I18N.address(select.value, path || '/') + location.hash;
     });
   }
-  // The links to the other languages at the foot of a page: the choice counts, or the saved one would win again
-  document.addEventListener('click', function (e) {
-    var a = e.target.closest && e.target.closest('a[data-lang]');
-    if (a) I18N.keep(a.getAttribute('data-lang'));
+  // The links to the other languages at the foot of a page: the choice counts, or the saved one would win again.
+  // The other two events are for a link that is opened in a new tab.
+  ['click', 'auxclick', 'contextmenu'].forEach(function (kind) {
+    document.addEventListener(kind, function (e) {
+      var a = e.target.closest && e.target.closest('a[data-lang]');
+      if (a) I18N.keep(a.getAttribute('data-lang'));
+    });
   });
 
   // Cache the whole site for offline use (only works over https or localhost).

@@ -56,7 +56,7 @@ const codes = LANGS.map(l => l.code), others = codes.filter(c => c !== 'en');
   // 2. A page as it comes from the site is what the saved copy for all languages shows. Links stay in the language.
   const p = await open(), q = await open();
   const see = page => page.evaluate(() => ({ lang: document.documentElement.lang, dir: document.documentElement.dir, title: document.title, words: !!window.SITE_STRINGS,
-    text: [...document.querySelectorAll('[data-i18n]')].map(e => e.getAttribute('data-i18n') + '=' + e.textContent), label: [...document.querySelectorAll('[aria-label]')].map(e => e.getAttribute('aria-label')),
+    foot: [...document.querySelectorAll('.langs [aria-current]')].map(e => e.lang), text: [...document.querySelectorAll('[data-i18n]')].map(e => e.getAttribute('data-i18n') + '=' + e.textContent), label: [...document.querySelectorAll('[aria-label]')].map(e => e.getAttribute('aria-label')),
     links: [...document.querySelectorAll('a')].map(e => e.getAttribute('href')), menu: document.getElementById('langSelect').value, wide: document.documentElement.scrollWidth > innerWidth }));
   // The service worker's answer: the English page under the address of another language
   await q.route('**/*', (route, req) => { const u = new URL(req.url()), m = /^\/([a-z]{2})(\/.*)$/.exec(u.pathname); return m && others.includes(m[1]) ? route.fetch({ url: home + m[2] }).then(r => route.fulfill({ response: r })) : route.continue(); });
@@ -67,7 +67,7 @@ const codes = LANGS.map(l => l.code), others = codes.filter(c => c !== 'en');
     await p.evaluate(() => { try { localStorage.clear(); } catch (e) { /* the empty first page */ } }); asked = [];   // a reader who comes for the first time
     await p.goto(home + at); const a = await see(p);
     assert.ok(!asked.includes('/words.js') && !a.words, at + ' loads all texts');
-    assert.deepStrictEqual([a.lang, a.dir, a.menu, a.wide], [code, info(code).dir, code, false], at);
+    assert.deepStrictEqual([a.lang, a.dir, a.menu, a.foot, a.wide], [code, info(code).dir, code, [code], false], at);
     const inner = a.links.filter(h => h && h[0] === '/' && !h.startsWith('/download/'));
     assert.ok(inner.length > 15 && inner.every(h => fs.existsSync(path.join(site, h.split(/[#?]/)[0], 'index.html'))), at + ' has a link that leads nowhere');
     assert.strictEqual(inner.filter(h => (others.includes(h.slice(1, 3)) && h[3] === '/' ? h.slice(1, 3) : 'en') !== code).length, codes.length - 1, at + ': only the foot leads to other languages');
@@ -84,9 +84,15 @@ const codes = LANGS.map(l => l.code), others = codes.filter(c => c !== 'en');
   await p.selectOption('#langSelect', 'en'); await p.waitForURL(home + '/young/'); await p.reload();
   assert.deepStrictEqual([await where(p), await p.innerText('h1')], ['/young/', strings.en['young.title']], 'English again');
   await p.goto(home + '/sw/'); await p.click('.langs a[lang=en]'); await p.waitForURL(home + '/'); assert.strictEqual(await p.innerText('h1'), strings.en['hero.title']);
+  // One link in another language does not undo a choice, and the menu tells the truth after "Back"
+  await p.goto(home + '/fr/topics/'); assert.strictEqual(await p.innerText('h1'), strings.fr['topics.title']); await p.goto(home + '/topics/'); assert.strictEqual(await where(p), '/topics/', 'English was chosen');
+  await p.goto(home + '/fr/topics/'); await p.selectOption('#langSelect', 'hi'); await p.waitForURL('**/hi/topics/'); await p.goBack(); await p.waitForURL('**/fr/topics/');
+  await p.waitForFunction(() => document.getElementById('langSelect').value === 'fr');
+  await p.goto(home + '/hi/about/'); const [tab] = await Promise.all([p.context().waitForEvent('page'), p.click('.langs a[lang=en]', { button: 'middle' })]);
+  await tab.waitForLoadState(); assert.deepStrictEqual([await where(tab), await tab.innerText('h1')], ['/about/', strings.en['about.title']], 'English in a new tab'); await tab.close();
   await p.goto(home + '/nothing/here'); assert.strictEqual(await p.innerText('h1'), strings.en['404.title']);
   await p.goto(home + '/ta/nothing'); assert.strictEqual(await p.innerText('h1'), strings.ta['404.title']);
-  await p.goto(home + '/nothing'); assert.strictEqual(await p.innerText('h1'), strings.ta['404.title']); await p.click('main .btn'); await p.waitForURL('**/ta/');
+  await p.evaluate(() => localStorage.clear()); await p.goto(home + '/ta/nothing'); await p.goto(home + '/nothing'); assert.strictEqual(await p.innerText('h1'), strings.ta['404.title'], 'a first reader keeps the language of the first link'); await p.click('main .btn'); await p.waitForURL('**/ta/');
   await p.goto(home + '/bn/read'); assert.strictEqual(await where(p), '/bn/read/');
   console.log('ok choosing a language');
 
@@ -98,7 +104,7 @@ const codes = LANGS.map(l => l.code), others = codes.filter(c => c !== 'en');
   assert.deepStrictEqual([await where(p), await p.getAttribute('html', 'dir'), await p.locator('#st0 input[type=radio]').nth(2).isChecked()], ['/ar/pendulum/', 'rtl', true], 'the practical after a reload');
   await p.goto(home + '/quadrats/'); assert.strictEqual(await where(p), '/ar/quadrats/'); await p.selectOption('#langSelect', 'en'); assert.strictEqual(await where(p), '/quadrats/');
   await p.goto(home + '/es/garden/'); await p.click('a.brand-icon'); await p.waitForURL('**/es/');
-  await p.goto(home + '/te/teachers/'); assert.strictEqual(await p.inputValue('#langSelect'), 'te'); assert.strictEqual(await p.getAttribute('a[href$="/first-lesson/"]', 'href'), '/te/first-lesson/');
+  await p.goto(home + '/te/teachers/'); assert.strictEqual(await p.inputValue('#langSelect'), 'te'); assert.strictEqual(await p.getAttribute('a[href$="/first-lesson/"]', 'href'), '/te/first-lesson/'); assert.ok((await p.textContent('#message')).includes('https://offlinelabs.org/te/'), 'the message with a test code');
   await p.goto(home + '/fr/motion/'); await p.selectOption('#langSelect', 'hi'); await p.click('a.brand-icon'); await p.waitForURL('**/hi/'); assert.strictEqual(await p.innerText('h1'), strings.hi['hero.title'], 'the way home after another choice');
   const r = await open(); await r.goto(pathToDownload('offlinelabs-pendulum.html')); await r.selectOption('#langSelect', 'fr'); assert.ok(r.url().endsWith('.html'), 'a file keeps its address');
   console.log('ok labs');
@@ -106,7 +112,7 @@ const codes = LANGS.map(l => l.code), others = codes.filter(c => c !== 'en');
   // 5. Without internet: one visit to one page in French, and everything is there, in every language
   const s = await open({ serviceWorkers: 'allow' }); await s.goto(home + '/fr/'); await s.evaluate(() => navigator.serviceWorker.ready); await s.waitForFunction(() => navigator.serviceWorker.controller, null, { timeout: 90000 });
   down = true;
-  for (const [u, code] of [['/fr/', 'fr'], ['/fr/read/heart/', 'fr'], ['/ar/tracks/cbse/', 'ar'], ['/sw/young/', 'sw'], ['/topics/', 'sw'], ['/hi/pendulum/', 'hi'], ['/bn/teachers/', 'bn'], ['/fr/not-there/', 'fr']]) {
+  for (const [u, code] of [['/fr/', 'fr'], ['/fr/read/heart/', 'fr'], ['/ar/tracks/cbse/', 'ar'], ['/sw/young/', 'sw'], ['/topics/', 'fr'], ['/hi/pendulum/', 'hi'], ['/bn/teachers/', 'bn'], ['/fr/not-there/', 'fr']]) {
     await s.goto(home + u); await s.waitForTimeout(150);
     assert.deepStrictEqual([await s.getAttribute('html', 'lang'), await s.inputValue('#langSelect')], [code, code], 'without internet: ' + u);
   }

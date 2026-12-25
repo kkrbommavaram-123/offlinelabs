@@ -30,11 +30,13 @@
   }
 
   // The language of the address, or else the reader's saved choice if `strings` has that language, or else the default.
+  // An address is remembered only by a reader who has not chosen yet: one French link must not undo the choice of Hindi.
   function saved(strings) {
     const here = place() !== null && named();
-    if (here && strings[here]) { keep(here); move(here); return here; }
-    let code = DEFAULT;
-    try { const l = localStorage.getItem(KEY); if (l && strings[l]) code = l; } catch (e) { /* storage may be blocked */ }
+    let code = null;
+    try { code = localStorage.getItem(KEY); } catch (e) { /* storage may be blocked */ }
+    if (here && strings[here]) { if (!code) keep(here); code = here; }
+    if (!code || !strings[code]) code = DEFAULT;
     move(code);
     return code;
   }
@@ -138,6 +140,8 @@
     const sort = () => { if (select.options[0].value !== select.value) fill(select.value); };
     ['mousedown', 'focus'].forEach(e => select.addEventListener(e, sort));
     select.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') sort(); });
+    // After "Back" a browser may put the old choice into the menu again, although the page is in its own language
+    window.addEventListener('pageshow', () => { select.value = document.documentElement.lang; });
   }
 
   const api = { LANGS, DEFAULT, KEY, info, address, saved, keep, save, isolate, older, text, plain, apply, menu };

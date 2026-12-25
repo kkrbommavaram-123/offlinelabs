@@ -215,3 +215,48 @@ test('the tables and answers of the fourteen chemistry plans agree with the kern
     for (const s of mine) { assert.strictEqual(S.run(s, 'dilute').obs, id(look), s); assert.strictEqual(tool === 'ester' ? S.run(s, 'ester').obs : S.run(s, 'dilute', tool).obs, seen, s); }
   }
 });
+
+test('the tables and answers of the ten biology plans agree with the kernels of the labs', () => {
+  const num = s => Number(s.replace('−', '-').match(/-?[\d.]+/)[0]), id = cell => cell.slice(cell.lastIndexOf('.') + 1), rows = (plan, key) => table(plan, key).slice(1), en = plan => open(plan).en;
+  const spread = (cell, values, d) => { const ends = cell.replace(/ (?=\d{3})/g, '').match(/[\d.]+/g).map(Number); near(Math.min(...values), ends[0], d); near(Math.max(...values), ends[ends.length - 1], d); };
+  const steps = (from, to) => Array.from({ length: to - from + 1 }, (_, i) => from + i), pairs = (a, b, f) => a.flatMap(x => b.map(y => f(x, y)));
+  // Mitosis: the mean of many hidden roots, for the stages in the order of the lab, and the share of dividing cells in the note
+  const roots = hands('microscope', 'mitosis').map(h => h.mix), dividing = roots.map(m => 100 * (1 - m[0]));
+  rows('mitosis').forEach(([, , mean], i) => near(100 * roots.reduce((a, m) => a + m[i], 0) / roots.length, num(mean), 0.7));
+  assert.ok(Math.min(...dividing) >= 10.9 && Math.max(...dividing) <= 17.1 && /From 11 to 17 of 100/.test(en('mitosis').note));
+  const O = kernel('osmosis'), [isos, ...solutions] = table('strip');
+  for (const [c, ...changes] of solutions) changes.forEach((v, i) => near(O.change({ c: c === '=t2' ? 0 : num(c), iso: num(isos[i + 1]) }), num(v), 0.051));
+  spread(en('strip').note.match(/between (.*?) mol/)[1], hands('osmosis', 'strip').map(h => h.iso), 1e-9);
+  const R = kernel('respire'), full = { kind: 'leaf', light: 'on', air: 'air', part: 'green', n: 1 };
+  assert.deepStrictEqual(rows('starch').map(r => id(r[1])), [{}, { light: 'off' }, { air: 'none' }, { part: 'white' }].map(x => R.sight({ ...full, ...x })));
+  const G = kernel('growth'), bends = hands('growth', 'tip');
+  for (const [seed, cell] of rows('tip')) spread(cell, bends.map(h => G.angle({ n: 1, a: h.a, light: seed === '=t1' ? 'turn' : 'side', seed: seed === '=t1' ? 'whole' : id(seed) })), 1e-9);
+  const people = hands('body', 'pulse'), beats = when => people.map(h => kernel('body').beats(practicals('body').PRACTICALS.pulse.bench(h, { when }, 1)));
+  rows('pulse').forEach(([, quarter, minute], i) => { const n = beats(['rest', 0][i]); spread(quarter, n, 1e-9); spread(minute, n.map(x => 4 * x), 1e-9); });
+  // Quadrats: the miss is two standard errors of a mean of ten squares, and 19 of 20 honest classes stay inside it
+  const [ds, fields, misses] = table('density');
+  ds.slice(1).forEach((d, i) => { assert.strictEqual(400 * d, +fields[i + 1]); near(2 * Math.sqrt(d / 10), num(misses[i + 1]), 0.051); });
+  spread(en('density').note.match(/with (.*?) plants/)[1], hands('quadrat', 'density').map(h => h.d), 1e-9);
+  for (const h of hands('traits', 'peas')) { const g = h.f2.reduce((a, b) => a + b, 0), r = Math.round(10 * (160 - g) / g) / 10; assert.ok(r >= 2.6 && r <= 3.6, r); }
+  const [[, ...top], ...boxes] = table('peas');
+  for (const [side, ...cells] of boxes) cells.forEach((c, i) => assert.strictEqual(c, [side, top[i]].sort().join('')));
+  // Two places: every dry bulb and every difference that the lab can draw
+  const A = kernel('environ'), places = hands('environ', 'air'), cells = Object.fromEntries(rows('air').map(([key, ...two]) => [key, two]));
+  ['open', 'trees'].forEach((at, i) => {
+    spread(cells['=t3'][i], places.map(h => h[at].dry), 1e-9);
+    spread(cells['=t4'][i], pairs(steps(...[[29, 34], [22, 31]][i]), steps(...[[6, 9], [1, 3]][i]), A.table), 1e-9);
+    spread(cells['=t5'][i], places.map(h => A.speed(h[at].turns)), 0.051); spread(cells['=t6'][i], places.map(h => h[at].light), 1);
+  });
+  const Z = kernel('animals');
+  assert.deepStrictEqual(Object.fromEntries(rows('teeth').map(([a, up, low]) => [id(a), [up, low]])), Z.TEETH);
+  for (const [a, , , all] of rows('teeth')) assert.strictEqual(Z.total(id(a)), num(all));
+  // Fruits: how each one is built names what carries it; the dandelion is on every phone, and its times give the speeds and distances of the note
+  const F = kernel('flowers'), flying = hands('flowers', 'spread'), [, slow, far] = en('spread').note.match(/speed is (.*?) m\/s and its distance (.*?) m\./);
+  assert.deepStrictEqual(rows('spread').map(r => id(r[0])).sort(), Object.values(F.TAB.spread).map(r => r.outside).sort());
+  for (const [look, time, by] of rows('spread')) {
+    const of = Object.keys(F.TAB.spread).find(x => F.TAB.spread[x].outside === id(look));
+    assert.strictEqual(F.NAME.spread[of], id(by)); spread(time, flying.map(h => F.number({ kind: 'spread', of, fall: h.fall, spin: h.spin })), 1e-9);
+  }
+  assert.ok(flying.every(h => ['P', 'Q', 'R', 'S', 'T'].some(u => h[u] === 'parachute')));
+  spread(slow, flying.map(h => F.HEIGHT / h.fall), 0.0051); spread(far, flying.map(h => F.WIND * h.fall), 0.41);
+});

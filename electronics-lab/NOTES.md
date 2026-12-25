@@ -31,13 +31,16 @@ Six benches: a Zener diode with a resistor, an npn transistor in common emitter,
 
 - Warming of the diode and of the transistor, the leakage current of the capacitor, and a pnp transistor.
 - The voltage gain of an amplifier. Some boards ask for it.
-- Real chips need a 74HC type to light the lamp from a high output. Older 7400 and 74LS chips can hardly do it.
+- The parts lists name 74HC chips, because older 7400 and 74LS chips can hardly light the lamp from a high output.
+- The bridge needs a supply that is not joined to earth: the minus side of many signal generators and the clip of most oscilloscopes are both joined to earth, and together they short-circuit one diode ([Hackaday](https://hackaday.com/2014/12/03/scope-noob-bridge-rectifier), [EE World](https://www.eeworldonline.com/perils-of-oscilloscope-ground-and-power-ground-faq/)). The page says so.
+- `accap` needs up to 52 mA at 8.8 V. A weak signal generator cannot give that, so the parts list asks for 60 mA. The resistor of `zener` turns up to 0.45 W into heat, so the list asks for 1 W.
 
 The texts in the nine other languages are machine drafts. No teacher has read them yet.
 
 ## How a practical is marked
 
 - `zener` 2.5 and 5%, `input` 12 and 24%, `output` 8 and 16%, `gain` 3 and 6%, `rect` 5 and 10% (effective voltage 6 and 12%), `charge` and `accap` 4 and 8%. With these limits a line that a hand lays 0.7% of the paper beside the best one is good in at least 94 of 100 cases.
+- `input`: a student who turns the slope upside down and works in µA per V still gets "good" in about 8 of 100 cases, because the input resistance (695 to 1,195 Ω) lies around 1,000. This is a coincidence of the numbers.
 - "Good" also needs right readings, arithmetic that follows from the student's own line or table, and a line near the points (8% of the height of the graph, 4% of its width for the Zener diode, as in the other labs).
 - `zener`: the voltage read from the steep line at a larger current is only 2 to 4% higher. Many school books accept it, so it often counts as good here too.
 - `gates` and `morgan`: the student may go on only when the tests leave one gate for each chip. Three right gates are good, two are fair.

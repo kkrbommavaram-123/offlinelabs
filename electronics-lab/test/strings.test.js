@@ -17,7 +17,7 @@ test('every language is complete and matches English', () => {
       assert.ok(S[code][k].trim(), code + '.' + k + ' is empty');
       assert.strictEqual(holes(S[code][k]), holes(S.en[k]), code + '.' + k + ' placeholders');
       assert.strictEqual(numbers(S[code][k]), numbers(S.en[k]), code + '.' + k + ' numbers');
-      if (/^(care|app)\./.test(k)) assert.strictEqual(S[code][k].split('|').length, S.en[k].split('|').length, code + '.' + k + ' parts');
+      if (/^(care|app|calc)\./.test(k)) assert.strictEqual(S[code][k].split('|').length, S.en[k].split('|').length, code + '.' + k + ' parts');
     }
   }
 });

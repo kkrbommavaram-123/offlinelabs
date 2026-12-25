@@ -47,6 +47,13 @@ test('a formula with an Arabic word in it goes from right to left as a whole', (
   assert.strictEqual(show('لدينا v = f × λ. إذن'), 'لدينا [v = f × λ]. إذن');
 });
 
+test('two sentences, and two lines of a list, never become one piece', () => {
+  // As one piece, "1. OR" would stand as "OR .1" for a reader who goes from right to left: the rule of OR would seem to belong to AND
+  assert.strictEqual(show('AND: الخرج 1. OR: عكس NOR.'), '[AND]: الخرج [1]. [OR]: عكس [NOR].');
+  assert.strictEqual(show('عكس AND.|NOR: عكس OR'), 'عكس [AND].|[NOR]: عكس [OR]');
+  assert.strictEqual(show('الجهد 0.05 V. 1000 mA = 1 A.'), 'الجهد [0.05 V]. [1000 mA = 1 A].');
+});
+
 test('a bracket goes with its partner', () => {
   assert.strictEqual(show('X = R (100 − l) ÷ l'), '[X = R (100 − l) ÷ l]');
   assert.strictEqual(show('الجهد (V)'), 'الجهد ([V])');

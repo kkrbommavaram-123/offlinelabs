@@ -335,7 +335,7 @@
     // 4 Plot, 5 Calculate
     dom.plotText.textContent = graphed() ? t('plot.' + e.id, vars()) : ''; renderLineInfo();
     dom.plotCanvas.tabIndex = e.step === 3 ? 0 : -1;
-    dom.calcText.textContent = t('calc.' + e.id, vars());
+    dom.calcText.textContent = t('calc.' + e.id, vars()).replace(/\|/g, '\n');
     dom.answers.textContent = '';
     E.answers(e.id, e.h).forEach(a => {
       const id = 'ans-' + a.id, inp = a.list ? el('select', { id, className: 'input-ctrl' }, new Option(t('choose'), ''), ...a.list.map(v => new Option(GATES[v], v))) : el('input', { type: 'number', id, className: 'input-ctrl', step: 'any', min: 0, inputMode: 'decimal' });
@@ -397,7 +397,7 @@
     return {
       id: e.id, title: t('p.' + e.id), aim: t('aim.' + e.id, vars()),
       tables: [{ heads: ['#', ...T.heads], rows: e.rows.map((o, i) => [i + 1, ...T.row(o, i)]) }],
-      graphs: graphed() ? [dom.plotCanvas.toDataURL()] : [], calc: [graphed() ? dom.lineInfo.textContent : '', dom.calcText.textContent].filter(Boolean),
+      graphs: graphed() ? [dom.plotCanvas.toDataURL()] : [], calc: [graphed() ? dom.lineInfo.textContent : '', ...dom.calcText.textContent.split('\n')].filter(Boolean),
       results: analyse().rows.map(({ a, got, err }) => [[titled(a), said(a, got)], [sure(a), said(a, a.value)], ...(a.list ? [] : [[t('fbErr'), ltr(err.toFixed(1) + '%')]])])
     };
   }

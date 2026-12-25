@@ -30,6 +30,7 @@ test('a short run stays on one line, a long one may break', () => {
   assert.strictEqual(I.isolate('نسبته المئوية ÷ 100 × 24', 'ar'), 'نسبته المئوية ÷ \u2066100\u00a0×\u00a024\u2069');
   assert.strictEqual(I.isolate('g = 4π² × L ÷ T²', 'ar'), '\u2066g = 4π² × L ÷ T²\u2069');
   assert.strictEqual(I.isolate('100 × 24', 'en'), '100 × 24');
+  assert.strictEqual(I.plain({ en: { x: 'Read · Offline Labs' }, ar: { x: 'اقرأ · Offline Labs' } }, 'ar', 'x'), 'اقرأ · Offline Labs');   // the browser tab gets ordinary spaces
 });
 
 test('a bracket goes with its partner', () => {

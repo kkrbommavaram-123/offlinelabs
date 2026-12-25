@@ -54,7 +54,7 @@
   }
 
   // The same text without the invisible marks, for places that may not support them (the browser tab).
-  const plain = (strings, code, key) => text(strings, code, key).replace(/[\u2066\u2069]/g, '');
+  const plain = (strings, code, key) => text(strings, code, key).replace(/[\u2066\u2069]/g, '').replace(/\u00a0/g, ' ');
 
   // Sets the page language and direction, and fills every data-i18n (text) and data-i18n-label (aria-label).
   function apply(strings, code) {

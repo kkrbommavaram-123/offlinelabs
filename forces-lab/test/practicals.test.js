@@ -29,9 +29,9 @@ test('card: five different holes inside the card, and threads that cross at a go
   }
 });
 test('knot: every pair of loads holds every hidden weight with both strings well above the level', () => {
-  for (let S = 3.2; S <= 4.4; S += 0.05) E.PAIRS.forEach(([p, q]) => { const a = K.lean({ P: p, Q: q, S }); assert.ok(a.p > 10 && a.q > 10 && a.p < 72 && a.q < 72, [p, q, S, a.p, a.q].join()); });
+  for (let S = 3.2; S <= 4.4; S += 0.05) E.PAIRS.forEach(([p, q]) => { const a = K.lean({ P: p, Q: q, S }); assert.ok(a.p > 10 && a.q > 10 && a.p < 74 && a.q < 74, [p, q, S, a.p, a.q].join()); });
 });
-test('lever: the 100 g mass always stays on the rule', () => { for (const X of [70, 145]) for (const cog of [48.6, 51.4]) for (const arm of E.ARMS) { const at = K.needs({ load: X, arm, eff: 100, cog }); assert.ok(at > 55 && at < 97, at); } });
+test('lever: the 100 g mass always stays on the rule', () => { for (const X of [70, 145]) for (const cog of [47.8, 52.2]) for (const arm of E.ARMS) { const at = K.needs({ load: X, arm, eff: 100, cog }); assert.ok(at > 54 && at < 97, at); } });
 test('a reading counts only when the bench has been worked', () => {
   assert.strictEqual(E.unready(E.bench({ load: 100, arm: 20, pos: 70 })), null); assert.strictEqual(E.unready(E.bench({ load: 100, arm: 20, pos: 75 })), 'toastTilt');
   assert.strictEqual(E.unready(E.bench({ kind: 'block' })), 'toastPull'); assert.strictEqual(E.unready(E.bench({ kind: 'block', phase: 'stopped', time: 9 })), null);
@@ -84,6 +84,27 @@ test('marking: an answer rounded to two figures is no mistake in the arithmetic'
   const h = P.lever.make(seeded(7919)); h.X = 106; const id = 'lever', rows = work(id, h).map(o => Object.assign(o, { truth: o.r[0] })), a = P[id].range(rows, h), b = E.best(id, rows, h), on = x => ({ x, y: b.c + b.m * x }), rings = [on(0), on(a.x)];
   assert.strictEqual(Number(b && P[id].answers(h)[0].from(b, h).toPrecision(2)), 110);
   assert.deepStrictEqual(E.mark(id, h, rows, rings, { X: 110 }).math, []); assert.deepStrictEqual(E.mark(id, h, rows, rings, { X: 111 }).math, ['X']);
+  h.X = 134; const more = work(id, h).map(o => Object.assign(o, { truth: o.r[0] })), m = E.best(id, more, h).m; assert.deepStrictEqual(E.mark(id, h, more, [on(0), { x: 20, y: 20 * m }], { X: 140 }).math, []);   // 134.5, then 135, then 140
+});
+test('knot: an answer without the angle is never right, whichever three pairs are used, or one alone', () => {
+  const plain = P.knot.list.map(i => Math.hypot(...E.PAIRS[i])).sort((a, b) => a - b); assert.ok((plain[0] + plain[1] + plain[2]) / 3 > 4.4 * 1.1, plain.join());
+  for (let n = 1; n <= 300; n++) {
+    assert.strictEqual(marked('knot', n, { answer: (v, q, L, rows) => rows.reduce((a, o) => a + Math.hypot(...E.PAIRS[o.x]), 0) / rows.length }).level, 'poor', 'mean ' + n);
+    assert.notStrictEqual(marked('knot', n, { answer: () => plain[0] }).level, 'good', 'one ' + n);
+  }
+});
+test('knot: work saved with the loads used before December 2026 is still read and marked', () => {
+  const h = { S: 3.8, show: 90 }, rows = work('knot', h, [0, 1, 2, 3, 4]).map(o => Object.assign(o, { truth: o.r[0] }));
+  assert.deepStrictEqual(E.PAIRS.slice(0, 5), [[2.5, 2.5], [2, 3], [3, 3], [3, 3.5], [4, 4]]); assert.strictEqual(E.mark('knot', h, rows, rows.map(o => E.arms(o).far), { S: 3.8 }).level, 'good');
+});
+test('lever: an answer with distances from 50 cm is named and never good, and the balancing point is never near 50 cm', () => {
+  for (let n = 1; n <= 300; n++) {
+    const h = P.lever.make(seeded(n * 7919)); assert.ok(Math.abs(h.cog - 50) > 1.45 && Math.abs(h.cog - 50) < 2.25, h.cog); assert.strictEqual(marked('lever', n).middle, false, 'right ' + n);
+    for (const f of [rows => rows.reduce((a, o) => a + (o.r[0] - 50) / o.x, 0) / rows.length, rows => K.fitZero(rows.map(o => ({ x: o.x, y: o.r[0] - 50 }))).m, rows => (rows[4].r[0] - 50) / rows[4].x]) {
+      let got; const m = marked('lever', n, { answer: (v, q, L, rows) => (got = Math.round(100 * f(rows))) }); if (got >= 100 && got % 10 === 0) continue;   // such as 150: it may also be a right 145, rounded to two figures
+      assert.ok(m.middle && m.level !== 'good', n + ' ' + JSON.stringify([h, m]));
+    }
+  }
 });
 test('marking: a line drawn 2 pixels off on a small phone is still good work', () => {
   for (let n = 1; n <= 60; n++) for (const [s, e] of [[2, -2], [-2, 2]]) for (const id of ['lever', 'block', 'slope', 'beam']) {

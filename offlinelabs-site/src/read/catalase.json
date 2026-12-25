@@ -51,7 +51,7 @@
   "q3": "त्वचा के कटे हुए हिस्से पर परॉक्साइड से झाग बनता है। क्यों?",
   "a3": "रक्त और टूटी कोशिकाओं में भी कैटेलेज़ होता है।",
   "try": "परॉक्साइड से चार ऊतक जाँचिए, और वह खोजिए जिसे उबाला गया था।",
-  "safe": "हाइड्रोजन परॉक्साइड त्वचा और आँखों को नुक़सान पहुँचाता है। चश्मा और दस्ताने पहनिए, और कच्चा मांस छूने के बाद हाथ धोइए।"
+  "safe": "हाइड्रोजन परॉक्साइड त्वचा और आँखों को नुक़सान पहुँचाता है। सुरक्षा चश्मा और दस्ताने पहनिए, और कच्चा मांस छूने के बाद हाथ धोइए।"
  },
  "te": {
   "fig": "హైడ్రోజన్ పెరాక్సైడ్ ఉన్న మూడు పరీక్ష నాళికలు: పచ్చి కాలేయంపై చాలా నురగ, పచ్చి బంగాళాదుంపపై కొంచెం, ఉడికించిన కాలేయంపై అసలు లేదు",
@@ -186,7 +186,7 @@
   "q3": "El peróxido hace espuma en un corte de la piel. ¿Por qué?",
   "a3": "La sangre y las células dañadas también tienen catalasa.",
   "try": "Prueba cuatro tejidos con peróxido y encuentra el que fue hervido.",
-  "safe": "El peróxido de hidrógeno daña la piel y los ojos. Ponte gafas y guantes, y lávate las manos después de tocar carne cruda."
+  "safe": "El peróxido de hidrógeno daña la piel y los ojos. Ponte gafas de protección y guantes, y lávate las manos después de tocar carne cruda."
  },
  "fr": {
   "fig": "Trois tubes à essai avec du peroxyde d’hydrogène : beaucoup de mousse sur du foie cru, un peu sur de la pomme de terre crue, et pas du tout sur du foie bouilli",
@@ -213,7 +213,7 @@
   "q3": "Le peroxyde mousse sur une coupure de la peau. Pourquoi ?",
   "a3": "Le sang et les cellules abîmées contiennent aussi de la catalase.",
   "try": "Testez quatre tissus avec du peroxyde, et trouvez celui qui a été bouilli.",
-  "safe": "Le peroxyde d’hydrogène abîme la peau et les yeux. Portez des lunettes et des gants, et lavez-vous les mains après avoir touché de la viande crue."
+  "safe": "Le peroxyde d’hydrogène abîme la peau et les yeux. Portez des lunettes de protection et des gants, et lavez-vous les mains après avoir touché de la viande crue."
  },
  "pt": {
   "fig": "Três tubos de ensaio com peróxido de hidrogênio: muita espuma sobre fígado cru, um pouco sobre batata crua e nenhuma sobre fígado fervido",
@@ -240,7 +240,7 @@
   "q3": "O peróxido faz espuma em um corte na pele. Por quê?",
   "a3": "O sangue e as células feridas também têm catalase.",
   "try": "Teste quatro tecidos com peróxido e encontre o que foi fervido.",
-  "safe": "O peróxido de hidrogênio machuca a pele e os olhos. Use óculos e luvas, e lave as mãos depois de tocar em carne crua."
+  "safe": "O peróxido de hidrogênio machuca a pele e os olhos. Use óculos de proteção e luvas, e lave as mãos depois de tocar em carne crua."
  },
  "sw": {
   "fig": "Mirija mitatu ya majaribio yenye peroksidi ya hidrojeni: povu jingi juu ya ini bichi, kidogo juu ya kiazi kibichi, na hakuna juu ya ini lililochemshwa",

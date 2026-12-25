@@ -286,7 +286,7 @@
   }
   const withUnit = (x, a) => tie(x.toFixed(a.digits) + ' ' + a.unit);
   function analyse() {
-    const e = state.exam, p = prac(), N = [], mark = E.mark(e.id, e.h, e.rows, e.result), list = p.answers(e.h), rows = list.map((a, i) => ({ a, got: e.result[a.id], err: mark.errors[i] }));
+    const e = state.exam, p = prac(), N = [], mark = E.mark(e.id, e.h, e.rows, e.result, e.answers), list = p.answers(e.h), rows = list.map((a, i) => ({ a, got: e.result[a.id], err: mark.errors[i] }));
     const val = (o, r) => { const v = E.total(e.id, o, r), d = places(e.id, o.g); return ltr((Number.isInteger(v) && !d ? String(v) : v.toFixed(Math.max(d, 0))) + ' ' + unitOf(e.id, o.g)); };
     e.rows.forEach((o, i) => { const q = { r: i + 1, a: val(o, o.truth), b: val(o) }; if (mark.half.includes(i)) N.push(t('fbHalf', q)); if (mark.wrote.includes(i)) N.push(t('fbWrote', q)); if (mark.outer.includes(i)) N.push(t('fbOuter', q)); });
     mark.math.forEach(([id, trap, own]) => { const a = list.find(x => x.id === id), q = titled(a); N.push(trap ? t(trap, { q, z: vars().z }) : t('fbOwn', { q, m: ltr(withUnit(own, a)) })); });

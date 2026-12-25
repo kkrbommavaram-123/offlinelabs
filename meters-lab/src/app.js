@@ -406,7 +406,7 @@
       const o = e.rows[i], is = o.truth[n]; if (plain()) { N.push(t('fbSaw', { r: o.x, a: '“' + t('saw.' + E.SIGN[is]) + '”' })); return; }
       const [unit, d] = UNITS[e.id][n]; N.push(t('fbWrote', { r: i + 1, a: ltr((is.toFixed(d) + ' ' + unit).trim()), b: String(o.r[n]) }));
     });
-    const slips = E.slips(e.id, e.h, e.rows, line, e.result), coarse = E.coarse(e.id, e.h, e.rows, line, e.result);
+    const slips = E.slips(e.id, e.h, e.rows, line, e.result, e.answers), coarse = E.coarse(e.id, e.h, e.rows, line, e.result, e.answers);
     rows.forEach(({ a }) => {
       const own = a.from(line, e.h, e.rows), top = a.table ? null : a.from(best, e.h, e.rows), q = t('ans.' + a.id, vars());
       if (own > 0 && top > 0) N.push(t('fbLine', { q, a: ltr(withUnit(own, a)), b: ltr(withUnit(top, a)) }));
@@ -419,7 +419,7 @@
     N.push(Math.abs(e.pred.guess / guess - 1) <= 0.02 ? t('fbPredYes', { a: said(sig(guess, 3)) }) : t('fbGuess', { a: said(sig(e.pred.guess, 4)), b: said(sig(guess, 3)) }));
     if (e.helped) N.push(t('fbHelped'));
     const names = plain() ? E.TUBES.map((b, i) => ({ b, got: e.result[b], is: e.h.order[i] })) : [];
-    return { rows, names, mark: E.mark(e.id, e.h, e.rows, line, e.result), notes: N };
+    return { rows, names, mark: E.mark(e.id, e.h, e.rows, line, e.result, e.answers), notes: N };
   }
   function renderFeedback() {
     const r = analyse(), box = dom.examFeedback, good = prac().tol[0], pass = r.mark === 'pass';

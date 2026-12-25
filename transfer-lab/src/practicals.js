@@ -105,20 +105,24 @@
   }
   // Is x the value v, rounded to two figures?
   const short = (x, v) => { const u = 10 ** (Math.floor(Math.log10(v)) - 1); return Math.abs(x / u - Math.round(x / u)) < 1e-6 && Math.abs(x - v) <= 0.55 * u; };
+  // How many figures were typed? 1.30 has three. The zeros at the end of 1100 do not count: it may be a rounded 1127
+  const figures = text => { const s = String(text).split(/e/i)[0], d = s.replace(/\D/g, '').replace(/^0+/, ''); return (/[.,]/.test(s) ? d : d.replace(/0+$/, '')).length; };
   /* The mark. result: the answers by id. wrote: the readings that are not what the scale showed, as [row, column]. late: the rows of the can
      that was stopped too long after the mist changed. math: the answers that follow neither from the student's drawing nor from the best one.
      raw: the answer fits the readings as they stand, from which the start of the scale was not taken away. It then counts as wrong arithmetic too.
      coarse: the answers that only the rounding to two figures took out of "good". off: the student's drawing does not lie close to the readings.
      A right answer is "good" only when the first three lists are empty and the drawing lies close. */
   const LATE = 0.9, edge = (o, h) => h.dew + (o.x === 'came' ? -K.EDGE : K.EDGE);
-  function mark(id, h, rows, rings, result) {
+  function mark(id, h, rows, rings, result, typed = {}) {
+    const brief = (a, v) => short(result[a.id], v) && !(parseFloat(typed[a.id]) === result[a.id] && figures(typed[a.id]) > 2);   // 1.30 is not rounded to two figures, 1.3 is
+    const exact = (a, v) => Number(Number(v).toPrecision(3)) === result[a.id];   // 330 for 330.3 is right to three figures
     const p = PRACTICALS[id], from = [drawn(id, rings), best(id, rows, h)], errors = p.answers(h).map(a => (result[a.id] / a.value - 1) * 100), worst = Math.max(...errors.map(Math.abs));
     const wrote = rows.flatMap((o, i) => o.r.map((v, n) => [i, n])).filter(([i, n]) => Math.abs(rows[i].r[n] - rows[i].truth[n]) > p.read), late = id === 'dew' ? rows.map((o, i) => i).filter(i => Math.abs(rows[i].truth[0] - edge(rows[i], h)) > LATE) : [];
-    const follows = (a, L) => { const v = a.from(L, h, rows); return v > 0 && (Math.abs(result[a.id] - v) <= 0.03 * v + 0.5 * 10 ** -a.digits || short(result[a.id], v)); };
+    const follows = (a, L) => { const v = a.from(L, h, rows); return v > 0 && (Math.abs(result[a.id] - v) <= 0.03 * v + 0.5 * 10 ** -a.digits || brief(a, v)); };
     const near = (a, list, much) => list.some(v => Math.abs(result[a.id] - v) <= much * v + 0.5 * 10 ** -a.digits), zero = setupValue(id, h);
-    const raw = !!p.ways && p.answers(h).some(a => { const right = [...from.map(L => a.from(L, h, rows)), ...p.ways(rows, h, zero)]; return !near(a, right, 0.02) && !right.some(v => short(result[a.id], v)) && near(a, p.ways(rows, h, 0), 0.005); });
+    const raw = !!p.ways && p.answers(h).some(a => { const right = [...from.map(L => a.from(L, h, rows)), ...p.ways(rows, h, zero)]; return !near(a, right, 0.02) && !right.some(v => brief(a, v)) && near(a, p.ways(rows, h, 0), 0.005); });
     const math = p.answers(h).filter(a => raw || !from.some(L => follows(a, L))).map(a => a.id);
-    const off = away(id, h, rows, rings), coarse = p.answers(h).filter(a => Math.abs(result[a.id] / a.value - 1) * 100 > p.tol[0] && from.some(L => { const v = a.from(L, h, rows); return v > 0 && short(result[a.id], v) && Math.abs(v / a.value - 1) * 100 <= p.tol[0]; })).map(a => a.id);
+    const off = away(id, h, rows, rings), coarse = p.answers(h).filter(a => Math.abs(result[a.id] / a.value - 1) * 100 > p.tol[0] && !from.some(L => exact(a, a.from(L, h, rows))) && from.some(L => { const v = a.from(L, h, rows); return v > 0 && brief(a, v) && Math.abs(v / a.value - 1) * 100 <= p.tol[0]; })).map(a => a.id);
     return { errors, wrote, late, math, raw, coarse, off, level: worst > p.tol[1] ? 'poor' : worst > p.tol[0] || wrote.length || late.length || math.length || off ? 'fair' : 'good' };
   }
 

@@ -87,20 +87,24 @@
   }
   // Is x the value v, rounded to two digits?
   const short = (x, v) => { const u = 10 ** (Math.floor(Math.log10(v)) - 1); return Math.abs(x / u - Math.round(x / u)) < 1e-9 && Math.abs(x - v) <= 0.55 * u; };
+  // How many figures were typed? 1.30 has three. The zeros at the end of 1100 do not count: it may be a rounded 1127
+  const figures = text => { const s = String(text).split(/e/i)[0], d = s.replace(/\D/g, '').replace(/^0+/, ''); return (/[.,]/.test(s) ? d : d.replace(/0+$/, '')).length; };
 
   /* The mark. swap: the rows in which two readings stand in each other's place. wrote: the other readings that are not what the lab showed, as [row, place].
      math: the answers that follow neither from the student's line nor from the best one. off: the student's line does not lie close to the points.
      round: the working is right, and only the rounding to two digits took the answer out of "good". A right answer is "good" only when the three lists are empty and the line lies close to the points. */
-  function mark(id, h, rows, rings, result) {
+  function mark(id, h, rows, rings, result, typed = {}) {
+    const brief = (a, v) => short(result[a.id], v) && !(parseFloat(typed[a.id]) === result[a.id] && figures(typed[a.id]) > 2);   // 1.30 is not rounded to two figures, 1.3 is
+    const exact = (a, v) => Number(Number(v).toPrecision(3)) === result[a.id];   // 330 for 330.3 is right to three figures
     const p = PRACTICALS[id], list = p.answers(h), errors = list.map(a => (result[a.id] / a.value - 1) * 100), worst = Math.max(...errors.map(e => (Number.isFinite(e) ? Math.abs(e) : Infinity)));
     const off = (o, i, j = i) => Math.abs(o.r[i] - o.truth[j]) > p.read[j], swap = [], wrote = [];
     rows.forEach((o, n) => {
       const bad = o.r.map((_, i) => i).filter(i => off(o, i)), pair = bad.length === 2 && !off(o, bad[0], bad[1]) && !off(o, bad[1], bad[0]);
       if (pair) swap.push([n, ...bad]); else bad.forEach(i => wrote.push([n, i]));
     });
-    const from = [drawn(id, rings), best(id, rows, h)], math = list.filter(a => !from.some(L => { const v = a.from(L, h); return v > 0 && (Math.abs(result[a.id] - v) <= 0.03 * v + 0.5 * 10 ** -a.digits || short(result[a.id], v)); })).map(a => a.id);
+    const from = [drawn(id, rings), best(id, rows, h)], math = list.filter(a => !from.some(L => { const v = a.from(L, h); return v > 0 && (Math.abs(result[a.id] - v) <= 0.03 * v + 0.5 * 10 ** -a.digits || brief(a, v)); })).map(a => a.id);
     const apart = away(id, rows, h, rings);
-    const round = worst > p.tol[0] && list.some(b => from.some(L => { const v = b.from(L, h); return v > 0 && short(result[b.id], v) && Math.abs(v / b.value - 1) * 100 <= p.tol[0]; }));
+    const round = worst > p.tol[0] && list.some(b => !from.some(L => exact(b, b.from(L, h))) && from.some(L => { const v = b.from(L, h); return v > 0 && brief(b, v) && Math.abs(v / b.value - 1) * 100 <= p.tol[0]; }));
     return { errors, swap, wrote, math, off: apart, round, level: worst > p.tol[1] ? 'poor' : worst > p.tol[0] || swap.length || wrote.length || math.length || apart ? 'fair' : 'good' };
   }
 

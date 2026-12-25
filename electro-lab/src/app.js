@@ -376,7 +376,7 @@
     rows.forEach(({ a, got }) => {
       const own = a.from(line, e.h), top = a.from(best, e.h), q = t('ans.' + a.id, vars());
       if (own > 0 && top > 0) N.push(t('fbLine', { q, a: ltr(withUnit(own, a)), b: ltr(withUnit(top, a)) }));
-      if (own > 0 && !(off && Math.abs(got / top - 1) <= 0.05) && Math.abs(got / own - 1) > Math.min(0.03, (a.tol || p.tol)[0] / 100)) N.push(t('fbMath', { q, m: ltr(withUnit(own, a)) }));
+      if (own > 0 && !(Math.abs(got / top - 1) <= (off ? 0.05 : Math.min(0.03, (a.tol || p.tol)[0] / 100))) && Math.abs(got / own - 1) > Math.min(0.03, (a.tol || p.tol)[0] / 100)) N.push(t('fbMath', { q, m: ltr(withUnit(own, a)) }));
     });
     if (off) N.push(t(p.line === 'step' || p.line === 'curve' ? 'fbRingOff' : 'fbLineOff'));
     N.push(t('fact.' + e.id, vars())); N.push(t(e.pred.pick === p.right ? 'fbPredYes' : 'fbPredNo', { a: '“' + t('q.' + e.id + '.' + p.right) + '”' }));

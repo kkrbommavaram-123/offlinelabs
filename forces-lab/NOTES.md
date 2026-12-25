@@ -20,7 +20,7 @@
 
 - The rule, the block and the roller give a straight line through zero. The beam balance gives a free line: its height at zero is the box, and its slope is one ball.
 - For the card the lab draws a line from each hole, and the student puts one ring where they cross. For the knot the student closes a parallelogram drawn to scale for each pair of weights, and the mean diagonal counts.
-- The student's drawing is compared with the best one for the readings, and the arithmetic with the student's own drawing.
+- The student's drawing is compared with the best one for the readings, and the arithmetic with the student's own drawing. For the knot, the feedback names the pairs of loads whose ring is off.
 - The feedback names each value written down wrongly.
 - Good and fair results: 6 and 12% for friction, 7 and 14% for the beam balance, 5 and 10% for the other four. A line drawn 2 pixels off on a small phone changes the mass of one ball by up to 5%.
 - A result is "good" only when no reading was written down wrongly and the arithmetic follows from the student's drawing or from the best one (to 3% and the rounding). Otherwise it is "fair" at most.

@@ -175,7 +175,7 @@
  },
  "es": {
   "fig": "Una bobina de cable alrededor de una barra de hierro, unida a una pila y a un interruptor. De la barra cuelga una placa de hierro con un peso",
-  "short": "Su imán es una bobina de cable alrededor de un trozo de hierro. Solo atrae mientras pasa una corriente. El conductor corta la corriente y el hierro pierde su magnetismo enseguida. Entonces el coche cae.",
+  "short": "Su imán es una bobina de cable alrededor de un trozo de hierro. Solo atrae mientras pasa una corriente. El operador corta la corriente y el hierro pierde su magnetismo enseguida. Entonces el coche cae.",
   "k1": "Bobina",
   "k1t": "La corriente de sus vueltas crea un campo magnético.",
   "k2": "Núcleo de hierro",

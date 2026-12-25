@@ -14,7 +14,8 @@
     const a = Object.keys(count).sort((x, y) => count[y] - count[x]).slice(0, 255);
     // Letter 0 to 254 is byte 1 to 255. Byte 0 announces any other character, written in the next two bytes.
     const bytes = text.split('').flatMap(c => (a.includes(c) ? [a.indexOf(c) + 1] : [0, c.charCodeAt(0) >> 8, c.charCodeAt(0) & 255]));
-    const small = require('zlib').deflateRawSync(Buffer.from(bytes), { level: 9, memLevel: 9 });
+    // memLevel decides how long the blocks are. Which length packs best depends on the text, so take the smallest result.
+    const small = [5, 6, 7, 8, 9].map(memLevel => require('zlib').deflateRawSync(Buffer.from(bytes), { level: 9, memLevel })).sort((x, y) => x.length - y.length)[0];
     let s = '';
     for (let i = 0; i < small.length; i += 4) {
       let v = 0, five = '';

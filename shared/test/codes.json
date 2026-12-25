@@ -276,5 +276,16 @@
  "animals limbs": { "code": "FXBZ6RF9", "values": 3312464927 },
  "animals teeth": { "code": "EKTDBT77", "values": 3641256468 },
  "animals heart": { "code": "DRFR4VJR", "values": 2495287646 },
- "animals organs": { "code": "M8B4SZCD", "values": 3312464927 }
+ "animals organs": { "code": "M8B4SZCD", "values": 3312464927 },
+ "flowers parts": { "code": "CJM2ZWMS", "values": 3312464927 },
+ "flowers family": { "code": "V6M7DP62", "values": 4151974621 },
+ "flowers inflo": { "code": "M2YBNNGX", "values": 3312464927 },
+ "flowers agent": { "code": "QTX5VFYV", "values": 2791197511 },
+ "flowers cross": { "code": "MPZP4JA9", "values": 3312464927 },
+ "flowers fruit": { "code": "EG942GZS", "values": 3312464927 },
+ "flowers spread": { "code": "K4AAZRTU", "values": 1180501789 },
+ "flowers seed": { "code": "UNRL8EKU", "values": 3312464927 },
+ "flowers sprout": { "code": "H4HAXC2G", "values": 3312464927 },
+ "flowers kinds": { "code": "7B6JRBAB", "values": 3312464927 },
+ "flowers partner": { "code": "P6ML3ZGM", "values": 3312464927 }
 }

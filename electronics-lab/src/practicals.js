@@ -3,7 +3,11 @@
   const K = root.ElectronicsKernel || require('./kernel.js');
   const between = (rnd, a, b, d) => Number((a + rnd() * (b - a)).toFixed(d)), pick = (rnd, list) => list[Math.floor(rnd() * list.length)];
   const deal = (rnd, list, names) => { const bag = list.slice(), h = {}; names.forEach(n => { h[n] = bag.splice(Math.floor(rnd() * bag.length), 1)[0]; }); return h; };
+  const cut = (x, d) => Number(x.toFixed(d));
   const KINDS = ['zener', 'trans', 'rect', 'logic', 'rc', 'ac'], CHIPS = ['P', 'Q', 'R'], GATES = ['and', 'or', 'nand', 'nor', 'xor'], SAME = GATES.slice(0, 4), NETS = Object.keys(K.NET);
+
+  // The capacitor in the closed box is never within 8% of one on the list: naming the nearest one must not be right
+  const ROW = [1, 2.2, 3.3, 4.7, 6.8, 10], BOXED = Array.from({ length: 73 }, (_, i) => cut(1.6 + i / 10, 1)).filter(x => ROW.every(c => Math.abs(c / x - 1) > 0.08));
 
   /* What is on the bench. The names are explained in kernel.js.
      zener: way 'back' or 'forward'.  rect: way 'in', 'half' or 'full';  vdiv, tdiv: V and ms for one square of the screen
@@ -21,7 +25,6 @@
   const finish = s => { if (s.kind === 'rc') { begin(s); step(s, 1e3); } return s; };   // all at once, for the tests
 
   // What the two digital meters show
-  const cut = (x, d) => Number(x.toFixed(d));
   const shows = s => ({ zener: () => { const q = K.zener(s); return [cut(q.V, 2), cut(q.I, 1)]; }, trans: () => [cut(K.base(s), 3), cut(K.collector(s), 2)], rect: () => [K.peak(s), K.period(s)], logic: () => [K.logic(s)], rc: () => [cut(K.volts(s, s.t), 2)], ac: () => [cut(K.flow(s), 2)] })[s.kind]();
 
   /* The base current of the output practical comes from 5 V through the resistor RB (kΩ): the base itself keeps 0.7 V */
@@ -30,27 +33,29 @@
   function zoom(low, high) { const span = [0.5, 1, 2, 2.5, 5].find(v => v >= 1.5 * (high - low)) || 10, y0 = Math.floor((low - 0.12 * span) / (span / 5)) * (span / 5); return { y0: cut(y0, 3), y: cut(y0 + span, 3) }; }
   function tall(list, sizes) { const top = 1.02 * Math.max(0, ...list); return sizes.find(v => v >= top) || Number((top * 1.1).toPrecision(2)); }
 
-  /* list: what the student changes from row to row, set(s, x, h): how it gets on the bench. need: readings asked for. tol: percent errors for "good" and "fair" of each answer.
+  /* list: what the student changes from row to row, set(s, x, h): how it gets on the bench. need: readings asked for. tol: percent errors for "good" and "fair" of each answer. sum: how far an answer may be from the student's own line, when 3% is too much.
      names, unit, digits: of the readings. read: how far each may be from the truth before the lab speaks up.
      line: 'zero' runs through zero, 'free' has two free ends, 'steep' too, but it is so steep that everything is compared sideways, 'none': no graph. on(o): is the reading on the part where the line belongs?
      point(o, h): the place of a row on the graph. from(L, h, rows): the answer that the work gives; table: it comes from the table and not from the line; own(result, h): the same, from another answer that was typed.
+     range: the scales of the graph. zener and input: a practical that was saved with an older, larger hidden value gets a wider scale, so that all its points stay on the paper.
+     spot: digits of a point on the line, enough to work out the answer from two rings that stand close together.
      setting(h): what the student has to type to check the set-up; near: how close is close enough; fix: what to say, and trap(h): a typical wrong value with its own message. */
   const PRACTICALS = {
     zener: {
-      kind: 'zener', list: [4, 8, 10, 12, 14, 16, 18], need: 6, right: 1, tol: [[2.5, 5]], line: 'steep', close: 0.04, names: ['V', 'I'], unit: ['V', 'mA'], digits: [2, 1], read: [0.02, 0.11],
-      make: rnd => ({ vz: between(rnd, 5.6, 8.6, 2), r: between(rnd, 5, 10, 1), most: pick(rnd, [40, 45, 50]) }),
+      kind: 'zener', list: [4, 8, 10, 12, 14, 16, 18], need: 6, right: 1, tol: [[2.5, 5]], sum: 0.02, line: 'steep', close: 0.04, names: ['V', 'I'], unit: ['V', 'mA'], digits: [2, 1], read: [0.02, 0.11],
+      make: rnd => ({ vz: between(rnd, 5.6, 7.5, 2), r: between(rnd, 7, 10, 1), most: pick(rnd, [40, 45, 50]) }),
       setup: h => bench({ kind: 'zener', vz: h.vz, r: h.r, R: 330, E: 4 }), set: (s, x) => { s.E = x; }, on: o => o.r[1] >= 2,
       setting: h => 1000 * (18 - 5) / h.most, near: 0.02, fix: 'chkLeast', trap: h => [[18000 / h.most, 'chkHeld'], [13 / h.most, 'chkMilli']],
-      point: o => ({ x: o.r[0], y: o.r[1] }), range: () => ({ x0: 0, x: 10, y0: 0, y: 40, xl: 'V (V)', yl: 'I (mA)' }),
-      answers: () => [{ id: 'vz', value: h => h.vz, unit: 'V', digits: 2, from: L => L.c }], guess: 12, said: 'mA'
+      point: o => ({ x: o.r[0], y: o.r[1] }), range: (rows, h) => ({ x0: 3, x: K.zener({ ...h, way: 'back', R: 330, E: 18 }).V < 7.95 ? 8 : 9, y0: 0, y: 40, xl: 'V (V)', yl: 'I (mA)' }),
+      answers: () => [{ id: 'vz', value: h => h.vz, unit: 'V', digits: 2, from: L => L.c }], spot: [2, 1], guess: 12, said: 'mA'
     },
     input: {
       kind: 'trans', list: [5, 10, 20, 40, 60, 80, 100], need: 6, right: 2, tol: [[12, 24]], line: 'steep', names: ['VBE'], unit: ['V'], digits: [3], read: [0.0015],
-      make: rnd => ({ v50: between(rnd, 0.66, 0.71, 3), rb: between(rnd, 0.3, 0.8, 2), beta: between(rnd, 100, 200, 0), pin: pick(rnd, [1, 2, 3]) }),
+      make: rnd => ({ v50: between(rnd, 0.66, 0.71, 3), rb: between(rnd, 0.2, 0.5, 2), beta: between(rnd, 100, 200, 0), pin: pick(rnd, [1, 2, 3]) }),
       setup: h => bench({ kind: 'trans', v50: h.v50, rb: h.rb, beta: h.beta, ib: 5, vce: 5 }), set: (s, x) => { s.ib = x; }, on: o => o.x >= 40,
       setting: h => h.pin, near: 0, fix: 'chkPin',
-      point: o => ({ x: o.r[0], y: o.x }), range: (rows, h) => { const x0 = cut(Math.floor((K.base({ ...h, ib: 5 }) - 0.005) / 0.02) * 0.02, 2); return { x0, x: cut(x0 + 0.2, 2), y0: 0, y: 100, xl: 'VBE (V)', yl: 'IB (µA)' }; },
-      answers: () => [{ id: 'ri', value: inputOhms, unit: 'Ω', digits: 0, from: L => 1e6 * L.m }], guess: 750, said: 'Ω'
+      point: o => ({ x: o.r[0], y: o.x }), range: (rows, h) => { const x0 = cut(Math.floor((K.base({ ...h, ib: 5 }) - 0.005) / 0.01) * 0.01, 2); return { x0, x: cut(x0 + (K.base({ ...h, ib: 100 }) < x0 + 0.147 ? 0.15 : 0.2), 2), y0: 0, y: 100, xl: 'VBE (V)', yl: 'IB (µA)' }; },
+      answers: () => [{ id: 'ri', value: inputOhms, unit: 'Ω', digits: 0, from: L => 1e6 * L.m }], spot: [4, 1], guess: 1500, said: 'Ω'
     },
     output: {
       kind: 'trans', list: [2, 4, 6, 8, 10], need: 5, right: 0, tol: [[8, 16]], line: 'free', names: ['IC'], unit: ['mA'], digits: [2], read: [0.015],
@@ -58,7 +63,7 @@
       setup: h => bench({ kind: 'trans', beta: h.beta, va: h.va, ib: baseFrom(h.RB), vce: 2 }), set: (s, x) => { s.vce = x; },
       setting: h => baseFrom(h.RB), near: 0.02, fix: 'chkBase', trap: h => [[5000 / h.RB, 'chkForgot'], [baseFrom(h.RB) / 1000, 'chkMicro']],
       point: o => ({ x: o.x, y: o.r[0] }), range: rows => ({ x0: 0, x: 10, xl: 'VCE (V)', yl: 'IC (mA)', ...zoom(Math.min(...rows.map(o => o.r[0]), 99), Math.max(...rows.map(o => o.r[0]), 0)) }),
-      answers: () => [{ id: 'ro', value: h => 1e3 * h.va / (h.beta * baseFrom(h.RB)), unit: 'kΩ', digits: 1, from: L => 1 / L.m }], guess: 12, said: 'kΩ'
+      answers: () => [{ id: 'ro', value: h => 1e3 * h.va / (h.beta * baseFrom(h.RB)), unit: 'kΩ', digits: 1, from: L => 1 / L.m }], spot: [1, 3], guess: 12, said: 'kΩ'
     },
     gain: {
       kind: 'trans', list: [10, 20, 30, 40, 50, 60], need: 5, right: 1, tol: [[3, 6]], line: 'zero', names: ['IC'], unit: ['mA'], digits: [2], read: [0.015],
@@ -66,11 +71,11 @@
       setup: h => bench({ kind: 'trans', beta: h.beta, va: 1e9, ib: 10, vce: 5 }), set: (s, x) => { s.ib = x; },
       setting: h => h.show, near: 1.01, fix: 'chkScale',
       point: o => ({ x: o.x, y: o.r[0] }), range: rows => ({ x0: 0, x: 70, y0: 0, y: tall(rows.map(o => o.r[0]), [5, 10, 15]), xl: 'IB (µA)', yl: 'IC (mA)' }),
-      answers: () => [{ id: 'beta', value: h => h.beta, unit: '', digits: 0, from: L => 1000 * L.m }], guess: 160, said: ''
+      answers: () => [{ id: 'beta', value: h => h.beta, unit: '', digits: 0, from: L => 1000 * L.m }], spot: [1, 2], guess: 160, said: ''
     },
     rect: {
       kind: 'rect', list: ['in', 'half', 'full'], need: 3, right: 0, tol: [[5, 10], [5, 10], [6, 12]], line: 'none', names: ['Vₚ', 'T'], unit: ['V', 'ms'], digits: [1, 1], read: [0.16, 0.16],
-      make: rnd => ({ f: between(rnd, 64, 95, 0), top: between(rnd, 5, 7.8, 1), cells: pick(rnd, [3, 4, 6, 7]), div: pick(rnd, [2, 5, 10]) }),
+      make: rnd => ({ f: between(rnd, 64, 95, 0), top: between(rnd, 6, 7.8, 1), cells: pick(rnd, [3, 4, 6, 7]), div: pick(rnd, [2, 5, 10]) }),
       setup: h => bench({ kind: 'rect', way: 'in', f: h.f, top: h.top }), set: (s, x) => { s.way = x; },
       setting: h => h.cells * h.div, near: 0.02, fix: 'chkSquares',
       answers: () => [
@@ -86,15 +91,15 @@
       setup: h => bench({ kind: 'rc', R: h.R, C: h.C, V0: h.V0, stop: 5 }), set: (s, x) => { reset(Object.assign(s, { stop: x })); },
       setting: h => h.R, near: 0.02, fix: 'chkBands', trap: h => [10, 100, 1000, 0.1, 0.01].map(q => [h.R * q, 'chkThird']),
       point: (o, h) => ({ x: o.x, y: o.r[0] > 0 ? Math.log(h.V0 / o.r[0]) : 0 }), range: () => ({ x0: 0, x: 32, y0: 0, y: 3, xl: 't (s)', yl: 'ln(V₀/V)' }),
-      answers: () => [{ id: 'tau', value: K.tau, unit: 's', digits: 1, from: L => 1 / L.m }, { id: 'C', value: h => h.C, unit: 'µF', digits: 0, from: (L, h) => 1000 / L.m / h.R, own: (r, h) => 1000 * r.tau / h.R }], guess: 10, said: 's'
+      answers: () => [{ id: 'tau', value: K.tau, unit: 's', digits: 1, from: L => 1 / L.m }, { id: 'C', value: h => h.C, unit: 'µF', digits: 0, from: (L, h) => 1000 / L.m / h.R, own: (r, h) => 1000 * r.tau / h.R }], spot: [1, 2], guess: 10, said: 's'
     },
     accap: {
-      kind: 'ac', list: [1, 2.2, 3.3, 4.7, 6.8, 10], need: 5, right: 0, tol: [[4, 8], [4, 8]], line: 'zero', names: ['I'], unit: ['mA'], digits: [2], read: [0.02],
-      make: rnd => ({ f: between(rnd, 64, 95, 0), V: 0.2 * between(rnd, 21, 44, 0), X: between(rnd, 1.6, 8.8, 1) }),
+      kind: 'ac', list: ROW, need: 5, right: 0, tol: [[4, 8], [4, 8]], line: 'zero', names: ['I'], unit: ['mA'], digits: [2], read: [0.02],
+      make: rnd => ({ f: between(rnd, 64, 95, 0), V: 0.2 * between(rnd, 21, 44, 0), X: pick(rnd, BOXED) }),
       setup: h => bench({ kind: 'ac', f: h.f, V: cut(h.V, 1), C: 1 }), set: (s, x) => { s.C = x; },
       setting: h => cut(h.V, 1), near: 0.11, fix: 'chkScale',
       point: o => ({ x: o.x, y: o.r[0] }), range: rows => ({ x0: 0, x: 11, y0: 0, y: tall(rows.map(o => o.r[0]), [15, 20, 25, 30, 40, 50, 60]), xl: 'C (µF)', yl: 'I (mA)' }),
-      answers: () => [{ id: 'freq', value: h => h.f, unit: 'Hz', digits: 1, from: (L, h) => 159.155 * L.m / h.V }, { id: 'X', value: h => h.X, unit: 'µF', digits: 2, from: (L, h) => hiddenFlow(h) / L.m }], guess: 15, said: 'mA'
+      answers: () => [{ id: 'freq', value: h => h.f, unit: 'Hz', digits: 1, from: (L, h) => 159.155 * L.m / h.V }, { id: 'X', value: h => h.X, unit: 'µF', digits: 2, from: (L, h) => hiddenFlow(h) / L.m }], spot: [2, 1], guess: 15, said: 'mA'
     }
   };
   // The two practicals with three closed boxes. One setting of the switches is a row: P01 is chip P with A = 0 and B = 1
@@ -132,7 +137,7 @@
   }
 
   /* Does the student's line lie away from the readings? At the first and the last point it may be at most 8% of the height of the graph from the best one
-     (a steep line: of its width; 4% for the Zener diode, where that is already 0.4 V).
+     (a steep line: of its width; 4% for the Zener diode, where that is 0.2 V).
      The answer that the line gives must also be at least "fair", beside the true one or that of the best line through all the readings.
      A line within 2% is always close enough (FINE): a finger on a small phone hardly lays it better.
      One reading may be a slip that the student rightly passed by, so a line close to the best one through the others is close enough, but its answer is still compared as above. */
@@ -163,7 +168,7 @@
     const errors = list.map(q => (result[q.id] / q.value - 1) * 100), L = drawn(id, rings);
     list.forEach((q, i) => {
       const x = result[q.id], own = q.from(L, h, rows); if (!(own > 0)) return;
-      const right = [own, q.own ? q.own(result, h) : own], near = v => Math.abs(x / v - 1) <= 0.03 || rounded(x, v, typed[q.id]);
+      const right = [own, q.own ? q.own(result, h) : own], near = v => Math.abs(x / v - 1) <= (p.sum || 0.03) || rounded(x, v, typed[q.id]);
       if (!right.some(near)) { math.push(q.id); if (right.some(v => [1e3, 1e-3, 1e6, 1e-6].some(f => Math.abs(x / v / f - 1) <= 0.03))) unit.push(q.id); }
       else if (Math.abs(errors[i]) > p.tol[i][0] && Math.abs(own / q.value - 1) * 100 <= p.tol[i][0] && rounded(x, own, typed[q.id]) && !exact(x, own)) coarse.push(q.id);
     });

@@ -17,14 +17,33 @@
   const KEY = 'titration.lang'; // kept from the first release, so saved choices still work
   const info = code => LANGS.find(l => l.code === code) || LANGS[0];
 
-  // The reader's saved choice if `strings` has that language, otherwise the default.
-  function saved(strings) {
-    try { const l = localStorage.getItem(KEY); if (l && strings[l]) return l; } catch (e) { /* storage may be blocked */ }
-    return DEFAULT;
+  // On the website every language has its own address, so that a link opens in one language and a search finds it:
+  // "/read/" is English, "/fr/read/" is French. <html data-path="/read/"> holds the address without the language.
+  // A file that was passed on, and the pages for Kiwix, have no data-path.
+  const address = (code, path) => (code === DEFAULT ? '' : '/' + code) + path;
+  const place = () => (typeof document === 'undefined' || !document.documentElement ? null : document.documentElement.getAttribute('data-path'));
+  const named = () => { const m = /^\/([a-z]{2})\//.exec(location.pathname); return m && info(m[1]).code === m[1] ? m[1] : ''; };
+  function move(code) {   // the address of this page, and its links, follow the language
+    const path = place(), other = href => href.replace(/^\/([a-z]{2})(?=\/)/, (whole, c) => (info(c).code === c ? '' : whole));
+    if (path !== null) document.querySelectorAll('a[href^="/"]:not([href^="/download/"]):not([data-lang])').forEach(a => a.setAttribute('href', address(code, other(a.getAttribute('href')))));
+    if (path && named() !== (code === DEFAULT ? '' : code)) try { history.replaceState(history.state, '', address(code, path) + location.search + location.hash); } catch (e) { /* the old address works too */ }
   }
-  function save(code) {
+
+  // The language of the address, or else the reader's saved choice if `strings` has that language, or else the default.
+  // An address is remembered only by a reader who has not chosen yet: one French link must not undo the choice of Hindi.
+  function saved(strings) {
+    const here = place() !== null && named();
+    let code = null;
+    try { code = localStorage.getItem(KEY); } catch (e) { /* storage may be blocked */ }
+    if (here && strings[here]) { if (!code) keep(here); code = here; }
+    if (!code || !strings[code]) code = DEFAULT;
+    move(code);
+    return code;
+  }
+  function keep(code) {
     try { localStorage.setItem(KEY, code); } catch (e) { /* storage may be blocked */ }
   }
+  function save(code) { keep(code); move(code); }
 
   // In right-to-left text, "0.05 mL" or "HCl + NaOH" would otherwise be shown in the wrong order.
   // Each run of numbers, units and formulas is wrapped in invisible "left-to-right" marks.
@@ -122,9 +141,11 @@
     const sort = () => { if (select.options[0].value !== select.value) fill(select.value); };
     ['mousedown', 'focus'].forEach(e => select.addEventListener(e, sort));
     select.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') sort(); });
+    // After "Back" a browser may put the old choice into the menu again, although the page is in its own language
+    if (typeof window !== 'undefined') window.addEventListener('pageshow', () => { select.value = document.documentElement.lang; });
   }
 
-  const api = { LANGS, DEFAULT, KEY, info, saved, save, isolate, older, text, plain, apply, menu };
+  const api = { LANGS, DEFAULT, KEY, info, address, saved, keep, save, isolate, older, text, plain, apply, menu };
   root.OfflineI18n = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -62,6 +62,22 @@ test('the tables follow the rules that the pages teach', () => {
 });
 
 const lab = name => require(`../../${name}-lab/src/kernel.js`);
+test('the numbers on the pages about animals, bones and teeth', () => {
+  const A = lab('animals'), cells = id => pages.find(p => p.id === id).table.slice(1), en = (id, key) => read(id + '.json').en[key];
+  for (const [femur, height] of table('skeleton')) near(femur * A.TIMES, height, 0.6);
+  const [femur] = said('skeleton', 'q1'), [height, , times, exact] = said('skeleton', 'a1'); near(femur * times, exact, 1e-9); near(exact, height, 0.5); assert.strictEqual(times, A.TIMES);
+  assert.ok(1 / A.TIMES > 0.25 && 1 / A.TIMES < 0.28, 'a little more than a quarter'); const [bones, axial, rest] = said('skeleton', 'd1'); assert.strictEqual(axial + rest, bones);
+  // Teeth and fingers are those of the skulls and limbs in the lab
+  cells('teeth').forEach(([, up, low, all], i) => { const of = ['human', 'dog', 'cat', 'sheep', 'rabbit'][i]; assert.deepStrictEqual([up, low], A.TEETH[of]); assert.strictEqual(Number(all), A.total(of)); });
+  assert.deepStrictEqual(said('teeth', 'p1').map(String), A.TEETH.human); assert.strictEqual(4 * A.add(said('teeth', 'q2')[0]), said('teeth', 'a2')[0]);
+  cells('sameplan').forEach(([name, , n], i) => { const of = ['human', 'bat', 'dolphin', 'cat', 'bird', 'horse'][i]; assert.strictEqual(en('sameplan', name.slice(1)).toLowerCase(), of); assert.strictEqual(Number(n), of === 'human' ? 5 : A.FINGERS[of]); });
+  // The heart: its left wall is about three times as thick, and the drawing uses the same millimetres
+  const [right] = said('heartinside', 'k1t'), [left] = said('heartinside', 'k2t'), [thick, thin] = said('heartinside', 'q1'); assert.strictEqual(left / right, 3); near(thick / thin, said('heartinside', 'a1')[0], 1e-9);
+  // The kinds of joints stand in the order of the lab, and each moves as the lab shows it
+  assert.deepStrictEqual(['c1', 'c2', 'c3', 'c4', 'c5', 'c6'].map(k => en('joints', k)), ['Ball and socket', 'Hinge', 'Pivot', 'Saddle', 'Gliding', 'Fixed']); assert.deepStrictEqual(A.JOINTS, ['ball', 'hinge', 'pivot', 'saddle', 'glide', 'fixed']);
+  assert.deepStrictEqual([said('outsideshell', 'k2t'), said('outsideshell', 'fact'), said('outsideshell', 'a3')], [[6, 8, 10], [6, 8], [6]]);
+});
+
 test('the tables of the second ten pages agree with the labs', () => {
   for (const [n, litres, c] of table('moles')) near(n / litres, c, 1e-9);
   const E = lab('electro').E0, pairs = [['zinc', 'iron'], ['iron', 'copper'], ['zinc', 'copper'], ['zinc', 'silver']];
@@ -245,19 +261,4 @@ test('the numbers on the pages about the body', () => {
   near(beats[0] * 60 * 24, beats[1], 1000); near(beats[0] * 60 * 24 * 365.25 * years, beats[2], 5e7); near(60 / beats[0], said('muscles', 'd2')[0], 0.05);
   const [kJ, atp] = said('bodyheat', 'd1'); near(2803 / 180.2, kJ, 0.5); near(100 * 30 * 38 / 2803, atp, 2);   // 30 ATP from one glucose, about 38 kJ/mol each in a cell
   assert.deepStrictEqual([said('bodyheat', 'p2'), said('germs', 'd1')], [[100, 37], [48]]);
-});
-test('the numbers on the pages about animals, bones and teeth', () => {
-  const A = lab('animals'), cells = id => pages.find(p => p.id === id).table.slice(1), en = (id, key) => read(id + '.json').en[key];
-  for (const [femur, height] of table('skeleton')) near(femur * A.TIMES, height, 0.6);
-  const [femur] = said('skeleton', 'q1'), [height, , times, exact] = said('skeleton', 'a1'); near(femur * times, exact, 1e-9); near(exact, height, 0.5); assert.strictEqual(times, A.TIMES);
-  assert.ok(1 / A.TIMES > 0.25 && 1 / A.TIMES < 0.28, 'a little more than a quarter'); const [bones, axial, rest] = said('skeleton', 'd1'); assert.strictEqual(axial + rest, bones);
-  // Teeth and fingers are those of the skulls and limbs in the lab
-  cells('teeth').forEach(([, up, low, all], i) => { const of = ['human', 'dog', 'cat', 'sheep', 'rabbit'][i]; assert.deepStrictEqual([up, low], A.TEETH[of]); assert.strictEqual(Number(all), A.total(of)); });
-  assert.deepStrictEqual(said('teeth', 'p1').map(String), A.TEETH.human); assert.strictEqual(4 * A.add(said('teeth', 'q2')[0]), said('teeth', 'a2')[0]);
-  cells('sameplan').forEach(([name, , n], i) => { const of = ['human', 'bat', 'dolphin', 'cat', 'bird', 'horse'][i]; assert.strictEqual(en('sameplan', name.slice(1)).toLowerCase(), of); assert.strictEqual(Number(n), of === 'human' ? 5 : A.FINGERS[of]); });
-  // The heart: its left wall is about three times as thick, and the drawing uses the same millimetres
-  const [right] = said('heartinside', 'k1t'), [left] = said('heartinside', 'k2t'), [thick, thin] = said('heartinside', 'q1'); assert.strictEqual(left / right, 3); near(thick / thin, said('heartinside', 'a1')[0], 1e-9);
-  // The kinds of joints stand in the order of the lab, and each moves as the lab shows it
-  assert.deepStrictEqual(['c1', 'c2', 'c3', 'c4', 'c5', 'c6'].map(k => en('joints', k)), ['Ball and socket', 'Hinge', 'Pivot', 'Saddle', 'Gliding', 'Fixed']); assert.deepStrictEqual(A.JOINTS, ['ball', 'hinge', 'pivot', 'saddle', 'glide', 'fixed']);
-  assert.deepStrictEqual([said('outsideshell', 'k2t'), said('outsideshell', 'fact'), said('outsideshell', 'a3')], [[6, 8, 10], [6, 8], [6]]);
 });

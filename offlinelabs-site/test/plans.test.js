@@ -5,10 +5,10 @@ const assert = require('node:assert');
 const fs = require('fs');
 const path = require('path');
 const { LANGS, address } = require('../../shared/i18n.js');
-const { list, open, fill, wordOf, boards, texts } = require('../plans.js');
+const { list, open, fill, wordOf, nameOf, boards, texts } = require('../plans.js');
 const json = f => JSON.parse(fs.readFileSync(path.join(__dirname, f), 'utf8'));
 const strings = json('../src/strings.json'), catalog = json('../src/catalog.json'), topics = json('../src/read/pages.json');
-const DIRS = { circuits: 'circuit-lab' }, dirOf = lab => DIRS[lab] || lab + '-lab';
+const DIRS = { circuits: 'circuit-lab', chance: 'measure-lab' }, dirOf = lab => DIRS[lab] || lab + '-lab';
 const labs = Object.fromEntries(list.map(p => [p.lab, json(`../../${dirOf(p.lab)}/src/strings.json`)]));
 const kernel = lab => require(`../../${dirOf(lab)}/src/kernel.js`);
 const numbers = s => (s.replace(/\{[^}]*\}/g, '').match(/\d+(?:\.\d+)?/g) || []).sort().join(' ');
@@ -35,15 +35,15 @@ for (const plan of list) test(`the lesson plan "${plan.id}" is complete in every
   for (const [, ...rows] of plan.tables) for (const row of rows) for (const c of row || []) if (c[0] === '=') asked.push(c.slice(1));
   for (const key of ['note', 'b1']) if (text.en[key]) asked.push(key);
   assert.deepStrictEqual([...new Set(asked)].sort(), Object.keys(text.en).sort(), 'a text without a place, or a place without a text');
-  assert.ok(catalog.labs[plan.lab].ready && catalog.subjects.some(s => s.id === plan.subject) && (!plan.read || topics.some(t => t.id === plan.read)));
-  assert.ok(text.en.b1 || labs[plan.lab].en['p.' + plan.practical], 'no such practical');
+  assert.ok(catalog.labs[plan.lab].ready && (plan.subject === 'young' ? catalog.young.some(y => y.lab === plan.lab) : catalog.subjects.some(s => s.id === plan.subject)) && (!plan.read || topics.some(t => t.id === plan.read)));
+  assert.ok(text.en.b1 || nameOf(labs[plan.lab].en, plan.practical), 'no such practical');
 });
 
 test('the texts that the plans take from the site and the labs', () => {
   const words = texts(strings, labs, catalog.labs);
   for (const { code } of LANGS) for (const { id, lab, practical } of list) {
     const plain = s => s.replace(/\u00a0/g, ' '), b1 = plain(words[code][`l.${id}.b1`]), name = labs[lab][code], own = open(id).en.b1;   // the build has put the language into the address of first.b1
-    assert.ok(b1.includes('offlinelabs.org' + (own ? address(code, catalog.labs[lab].url) : catalog.labs[lab].url).slice(0, -1)) && b1.includes(name.modeExam) && b1.includes(plain(own ? name.btnNewUnknown : name['p.' + practical])) && !/[{}]|pendulum/.test(b1), b1);
+    assert.ok(b1.includes('offlinelabs.org' + (own ? address(code, catalog.labs[lab].url) : catalog.labs[lab].url).slice(0, -1)) && b1.includes(name.modeExam) && b1.includes(plain(own ? name.btnNewUnknown : nameOf(name, practical))) && !/[{}]|pendulum/.test(b1), b1);
     assert.ok(words[code][`l.${id}.s1`].endsWith(strings[code]['plans.vote']));
     if (boards({ lab, practical }).length) assert.match(words[code][`l.${id}.exams`], /: ./); else assert.ok(!(`l.${id}.exams` in words[code]), id);
   }
@@ -259,4 +259,33 @@ test('the tables and answers of the ten biology plans agree with the kernels of 
   }
   assert.ok(flying.every(h => ['P', 'Q', 'R', 'S', 'T'].some(u => h[u] === 'parachute')));
   spread(slow, flying.map(h => F.HEIGHT / h.fall), 0.0051); spread(far, flying.map(h => F.WIND * h.fall), 0.41);
+});
+
+test('the tables and answers of the seven plans for young children agree with the kernels of the labs', () => {
+  const ends = cell => cell.match(/[\d.]+/g).map(Number), id = cell => cell.slice(cell.lastIndexOf('.') + 1), rows = plan => table(plan, 'see').slice(1), en = plan => open(plan).en;
+  const spread = (cell, values, d) => { near(Math.min(...values), ends(cell)[0], d); near(Math.max(...values), ends(cell).slice(-1)[0], d); };
+  const draws = (lab, what) => { let n = 7; return Array.from({ length: 3000 }, () => practicals(lab).ACTIVITIES[what].make(() => (n = n * 16807 % 2147483647) / 2147483647)); };
+  const water = kernel('kitchen'), depth = (filter, scatter) => water.seeDepth(water.cloudiness({ filter, mud: 2, cups: 1 }, scatter));
+  for (const [filter, cell] of rows('filter')) spread(cell, [1.15, 0.85].map(x => depth(id(filter), x)), 0.51);
+  for (const [light, cell] of rows('grow')) spread(cell, [0.94, 1.06].map(x => kernel('garden').height({ light: id(light), water: 'plenty' }, x)), 0.51);
+  // Seesaw: mark × blocks is the number that the lab draws, for every prize
+  const [, blocks, products] = table('seesaw', 'see'), marks = table('seesaw', 'see')[0].slice(1).map(Number);
+  marks.forEach((mark, i) => { assert.strictEqual(mark * blocks[i + 1], 12); assert.strictEqual(products[i + 1], '12'); });
+  for (const h of draws('balance', 'seesaw')) assert.ok(h.loadAt * h.gift === 12 && [2, 3, 4].includes(h.loadAt), JSON.stringify(h));
+  const fall = (size, toy) => kernel('push').fall({ size, toy, high: 3 });
+  for (const [size, ...cells] of rows('chute')) ['light', 'heavy'].forEach((toy, i) => near(fall(size === '=t4' ? 0 : parseFloat(size), toy), ends(cells[i])[0], 0.051));
+  // Shadow: the four examples are places and months that a phone can draw
+  const days = Object.fromEntries(draws('sky', 'shadow').map(h => [h.place + ' ' + h.month, h]));
+  ['delhi mar', 'nairobi mar', 'sydney sep', 'mexico jun'].forEach((day, i) => [8, 10, 12, 14, 16].forEach((hour, j) =>
+    near(practicals('sky').ACTIVITIES.shadow.read({ stick: 100, ...days[day], hour }), +rows('shadow')[i][j + 1], 0.51)));
+  for (const [long, cell] of rows('string')) spread(cell, [0.95, 1.05].map(x => kernel('glow').shakes({ long: parseFloat(long), pull: 'tight', thick: 'thin' }, x)), 0.51);
+  // Chance: the middle of many phones, and the part that nine of ten phones or more stay inside; one of the four gaps misses it on one phone in five
+  const M = kernel('chance'), phones = rows('chance').map(([throws, middle, most], n) => {
+    const gaps = Array.from({ length: 1000 }, (_, i) => { const s = M.spread(M.run({ what: 'coin', throws: +throws, kids: 10, seed: (i + 1) * 7919 + n * 104729 })); return Math.round(s.high) - Math.round(s.low); });
+    const sorted = gaps.slice().sort((a, b) => a - b), [low, high] = ends(most);
+    near(sorted[500], ends(middle)[0], 1);
+    for (const [name, count] of [['below', gaps.filter(gap => gap < low).length], ['above', gaps.filter(gap => gap > high).length]]) assert.ok(count >= 5 && count <= 65, `${throws} throws: ${count} of 1000 phones ${name}`);
+    return gaps.map(gap => gap < low || gap > high);
+  });
+  near(phones[0].filter((_, i) => phones.some(row => row[i])).length / 1000, 0.2, 0.04); assert.match(en('chance').note, /one phone in five, one of the four gaps/);
 });

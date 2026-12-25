@@ -1,5 +1,6 @@
 // The lesson plans for teachers: one lesson of 40 minutes with one lab, for each plan in src/plans/pages.json, with its text in
 // every language (<id>.json). A plan prints on one sheet.
+// "practical" is a guided practical of the lab, or an activity of a bench for children (subject "young").
 // In a text, "{btnLock}" takes the words of a button from the lab, and "{takeOne|u=A}" fills the gap {u} in them.
 // "read" is the reading page for homework; a plan without a page that fits leaves it out.
 // In a table, "=t1" is a text of the plan, "@n.starch" is a word from the lab, and anything else is shown as it is.
@@ -19,6 +20,7 @@ function wordOf(lab, what) {
   const [name, value] = gap.split('=');
   return lab[key].split('{' + name + '}').join(lab[value] == null ? value : lab[value]);
 }
+const nameOf = (lab, practical) => lab['p.' + practical] || lab['act.' + practical];
 const fill = (text, lab) => text.replace(/\{([^{}]+)\}/g, (_, what) => wordOf(lab, what));
 
 // Text of all plans, by language. "goal" of the plan "rate" gets the key l.rate.goal.
@@ -36,7 +38,7 @@ function texts(strings, labs, catalog) {
       }
       out[code][`title.plan.${plan.id}`] = fill(own[code].title, lab) + ' · Offline Labs';
       // A plan has a b1 of its own when its lab shows no list of practicals to choose from
-      if (!own.en.b1) put('b1', site['first.b1'].replace('/pendulum', catalog[plan.lab].url.replace(/\/$/, '')).replace('{exam}', lab.modeExam).replace('{practical}', lab['p.' + plan.practical]));
+      if (!own.en.b1) put('b1', site['first.b1'].replace('/pendulum', catalog[plan.lab].url.replace(/\/$/, '')).replace('{exam}', lab.modeExam).replace('{practical}', nameOf(lab, plan.practical)));
       if (boards(plan).length) put('exams', site['plans.exams'] + ' ' + boards(plan).map(id => site['track.' + id]).join(' · '));
       for (const [key, text] of words(plan)) put(key, text.replace(/@([\w.]+)/g, (_, name) => wordOf(lab, name)));
     }
@@ -78,4 +80,4 @@ ${plan.tables.map(table).join('\n')}
 </article></div>`;
 }
 
-module.exports = { list, texts, boards, article, open, wordOf, fill, url: id => `/lessons/${id}/`, file: id => `/download/offlinelabs-lesson-${id}.html` };
+module.exports = { list, texts, boards, article, open, wordOf, nameOf, fill, url: id => `/lessons/${id}/`, file: id => `/download/offlinelabs-lesson-${id}.html` };

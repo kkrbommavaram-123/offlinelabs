@@ -8,9 +8,9 @@ const list = JSON.parse(fs.readFileSync(path.join(dir, 'pages.json'), 'utf8'));
 
 // A number stays on one line with its unit, and so does a short formula, e.g. "T = 2π√(L ÷ g)": in Arabic, a formula that is
 // broken over two lines cannot be read. One with more than 24 characters may be broken in front of "=" or "→".
-const NB = '\u00a0', UNIT = '(?:°C|[kMG]?Pa|k?g(?:/(?:c?m³|mol))?|m?L|k?J(?:/mol)?|k?Hz|[mk]?V|[mµn]?A|[kM]?Ω|[kM]?N|[mµ]?T|[mkM]?W|eV|dB|cd|K|[ckmnµ]?m[²³]?|HCl|klx|lux|m²/s|m/s²?|s|m?mol(?:/L)?|(?:[A-Z][a-z]?[₀-₉]*)*[₀-₉][A-Za-z₀-₉]*[²³]?[⁺⁻]?|[A-Z][a-z]?[²³]?⁺)';
+const NB = '\u00a0', UNIT = '(?:°C|[kMG]?Pa|[kmµ]?g(?:/(?:c?m³|mol))?|m?L|k?J(?:/mol)?|k?Hz|[mk]?V|[mµn]?A|[kM]?Ω|[kM]?N|[mµ]?T|[mkM]?W|eV|dB|cd|K|D|[mµnp]?F|min|h|[ckmnµ]?m[²³]?|HCl|klx|lux|m²/s|m/s²?|s|m?mol(?:/L)?|(?:[A-Z][a-z]?[₀-₉]*)*[₀-₉][A-Za-z₀-₉]*[²³]?[⁺⁻]?|[A-Z][a-z]?[²³]?⁺)';
 const UNITS = new RegExp(`([\\d⁰-⁹]) (?=${UNIT}(?![\\p{L}\\d]))`, 'gu'), SIGN = /^[÷×=+−→]$/, END = /[.,;:?،؟।]+$/, GROUPS = /(?<![\d.])(\d{1,3}) (?=\d{3}(?!\d))/g;   // "250 000" is one number
-const PIECE = new RegExp(`^(?:\\d+/[a-z]|e\\^\\S+|pH|[(√]*(?:−?[\\d.]*\\d(?:${NB}\\d{3})*(?:%|[⁰¹²³⁴-⁹⁻]+)?|½|\\d*π|ΔH|[\\d½π√(]*\\[?(?:[A-Za-zλρη][²³]?){1,2}|[A-Z][a-z]?\\(OH\\)[₀-₉]|\\d*(?:[A-Z][a-z]?[₀-₉²³⁺⁻]*)+|e⁻)[)\\]]*)(?:${NB}${UNIT})?$`);
+const PIECE = new RegExp(`^(?:\\d+/[a-z]|e\\^\\S+|pH|[(√]*(?:−?[\\d.]*\\d(?:${NB}\\d{3})*(?:%|[⁰¹²³⁴-⁹⁻]+)?|½|\\d*π|ΔH|1${NB}÷${NB}[A-Za-z\\d.]+[₀-₉]?|[\\d½π√(]*\\[?(?:[A-Za-zλρη][²³]?){1,2}|[A-Z][a-z]?\\(OH\\)[₀-₉]|\\d*(?:[A-Z][a-z]?[₀-₉²³⁺⁻]*)+|e⁻)[)\\]]*[²³]?)(?:${NB}${UNIT})?$`);
 function tie(text) {
   const w = text.replace(GROUPS, '$1' + NB).replace(UNITS, '$1' + NB).replace(/ (?=[?!:;»])/g, NB).replace(/1 ÷ /g, `1${NB}÷${NB}`).replace(/« /g, '«' + NB).replace(/ C(?=[ .,:;?!।]|$)/g, NB + 'C').split(' '), out = [];   // French: no "?" alone on a line; "vitamin C" stays whole
   for (let i = 0; i < w.length;) {

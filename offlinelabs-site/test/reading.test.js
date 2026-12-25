@@ -230,6 +230,8 @@ test('formulas and units stay on one line', () => {
   assert.strictEqual(line(tie('6 CO₂ + 6 H₂O → C₆H₁₂O₆ + 6 O₂. The oxygen')), '6_CO₂_+_6_H₂O →_C₆H₁₂O₆_+_6_O₂. The oxygen');
   assert.strictEqual(line(tie('from + to −, 50 minutes, 5 A, 20 °C')), 'from + to −, 50 minutes, 5_A, 20_°C');
   assert.strictEqual(line(tie('from 3 mT, 60 W, 34 kΩ and 4.9 eV to 25 lux')), 'from 3_mT, 60_W, 34_kΩ and 4.9_eV to 25_lux');
+  assert.strictEqual(line(tie('For 5 mg, 47 µF, 20 min and −2 D, 1 ÷ F = 1 ÷ f₁ + 1 ÷ f₂. It rises by d × (1 − 1 ÷ n). For')), 'For 5_mg, 47_µF, 20_min and −2_D, 1_÷_F_=_1_÷_f₁_+_1_÷_f₂. It rises by d_×_(1_−_1_÷_n). For');
+  assert.strictEqual(line(tie('Here R² = r² + (R − h)². For')), 'Here R²_=_r²_+_(R_−_h)². For');
   assert.strictEqual(line(tie('« Et la pression ? »')), '«_Et la pression_?_»');
   assert.strictEqual(line(tie('250 000 times, or 225 000 km/s, so n = 300 000 ÷ 225 000 = 1.33')), '250_000 times, or 225_000_km/s, so n =_300_000_÷_225_000 =_1.33');
   assert.strictEqual(line(tie('Sugar and vitamin C')), 'Sugar and vitamin_C');

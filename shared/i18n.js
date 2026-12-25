@@ -55,6 +55,31 @@
   // The same text without the invisible marks, for places that may not support them (the browser tab).
   const plain = (strings, code, key) => text(strings, code, key).replace(/[\u2066\u2069]/g, '');
 
+  // Browsers from before about 2023 do not know these marks: an iPhone shows "mL 200", and Chrome turns whole words round in buttons,
+  // lists and drawings. There the marks from before 2013 do the same work. On both sides stands a mark with the direction of the text around them.
+  const older = (s, rtl) => { const m = rtl ? '\u200F' : '\u200E'; return s.replace(/\u2066/g, m + '\u202A').replace(/\u2069/g, '\u202C' + m); };
+  const MARKS = /[\u2066\u2069]/, rtl = e => getComputedStyle(e).direction === 'rtl';
+  function knowsMarks() {   // two drawings that must look the same, and "2 mL" in a button in Arabic
+    const draw = s => { const c = document.createElement('canvas'), x = c.getContext('2d'); c.width = 90; c.height = 20; x.fillText(s, 5, 14); return c.toDataURL(); };
+    if (draw('\u0627\u0628 \u20662 mL\u2069') !== draw(older('\u0627\u0628 \u20662 mL\u2069'))) return false;
+    const b = document.createElement('button'), at = i => { const q = document.createRange(); q.setStart(b.firstChild, i); q.setEnd(b.firstChild, i + 1); return q.getBoundingClientRect().left; };
+    b.dir = 'rtl'; b.textContent = '\u20662 mL\u2069'; b.style.cssText = 'position:absolute;top:0;visibility:hidden'; document.body.appendChild(b);
+    const ok = at(1) < at(3) && at(3) < at(4); b.remove(); return ok;
+  }
+  function mend() {
+    const P = CanvasRenderingContext2D.prototype;
+    ['fillText', 'measureText'].forEach(k => { const f = P[k]; P[k] = function (s, ...more) { return f.call(this, MARKS.test(s) ? older(String(s), rtl(this.canvas)) : s, ...more); }; });
+    const fix = n => {
+      if (n.nodeType === 3) { if (MARKS.test(n.data) && n.parentNode && !/^(SCRIPT|STYLE)$/.test(n.parentNode.nodeName)) n.data = older(n.data, rtl(n.parentNode)); } else n.childNodes.forEach(fix);
+    };
+    fix(document.body);
+    new MutationObserver(list => list.forEach(m => (m.type === 'characterData' ? fix(m.target) : m.addedNodes.forEach(fix)))).observe(document.body, { childList: true, characterData: true, subtree: true });
+  }
+  if (typeof document !== 'undefined') {
+    const start = () => { if (!knowsMarks()) mend(); };
+    if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);   // the website loads this file in its head
+  }
+
   // Sets the page language and direction, and fills every data-i18n (text) and data-i18n-label (aria-label).
   function apply(strings, code) {
     const el = document.documentElement;
@@ -82,7 +107,7 @@
     select.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') sort(); });
   }
 
-  const api = { LANGS, DEFAULT, KEY, info, saved, save, isolate, text, plain, apply, menu };
+  const api = { LANGS, DEFAULT, KEY, info, saved, save, isolate, older, text, plain, apply, menu };
   root.OfflineI18n = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

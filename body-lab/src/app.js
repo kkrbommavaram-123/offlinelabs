@@ -1,7 +1,7 @@
 /* The human body: the choices under the bench, the notebook, Practical Mode and the puzzles.
    Numbers come from BodyKernel, hidden values and marking from BodyPracticals, pictures from BodyDraw.
    All text comes from the JSON block with id "i18n". */
-{
+(function () {
   const K = window.BodyKernel, E = window.BodyPracticals, D = window.BodyDraw, P = E.PRACTICALS, I18N = window.OfflineI18n;
   const STR = window.OfflinePack.unpack(JSON.parse(document.getElementById('i18n').textContent));
   const dom = {};
@@ -278,4 +278,4 @@
     name: 'body', t, safe: true, puzzles: PUZZLES, hide: '#kindBox, #real, #hint', explore: () => { if (exam()) setMode('explore'); }, open: s => { state.free = s; everything(); }, pack: () => still(state.free)
   });
   window.body = { state, K, E, go };   // for the browser checks
-}
+})();

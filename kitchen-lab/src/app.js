@@ -1,7 +1,7 @@
 /* Kitchen and water lab: controls, graph and the investigations.
    Science comes from KitchenKernel, plans and marking from KitchenPracticals, pictures from KitchenDraw.
    All text comes from the JSON block with id "i18n". */
-{
+(function () {
   const K = window.KitchenKernel, E = window.KitchenPracticals, D = window.KitchenDraw, Voice = window.OfflineVoice;
   const STR = window.OfflinePack.unpack(JSON.parse(document.getElementById('i18n').textContent));
   const I18N = window.OfflineI18n, A = E.ACTIVITIES;
@@ -481,4 +481,4 @@
   new ResizeObserver(resize).observe(dom.bench);
   new ResizeObserver(() => drawPlot()).observe(dom.plotCanvas);
   if (document.fonts && document.fonts.load) document.fonts.load('600 14px "OL Barlow"').then(resize, () => {});
-}
+})();

@@ -1,7 +1,7 @@
 /* Hard water and soap: the choices under the bench, the notebook, Practical Mode and the puzzles.
    Numbers come from HardwaterKernel, hidden values and marking from HardwaterPracticals, pictures from HardwaterDraw.
    All text comes from the JSON block with id "i18n". */
-{
+(function () {
   const K = window.HardwaterKernel, E = window.HardwaterPracticals, D = window.HardwaterDraw, P = E.PRACTICALS, I18N = window.OfflineI18n;
   const STR = window.OfflinePack.unpack(JSON.parse(document.getElementById('i18n').textContent));
   const dom = {};
@@ -284,4 +284,4 @@
     name: 'hardwater', t, safe: true, puzzles: PUZZLES, hide: '#kindBox, #real, #hint', explore: () => { if (exam()) setMode('explore'); }, open: s => { state.free = s; everything(); }, pack: () => still(state.free)
   });
   window.hardwater = { state, K, E, go };   // for the browser checks
-}
+})();

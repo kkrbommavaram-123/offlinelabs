@@ -1,6 +1,6 @@
 /* Test-tube bench: the hands, the rack, the bottles, the notebook and Practical Mode.
    Chemistry comes from TubeKernel, unknowns and marking from TubePracticals, pictures from TubeDraw. All text comes from the JSON block with id "i18n". */
-{
+(function () {
   const K = window.TubeKernel, E = window.TubePracticals, D = window.TubeDraw, P = E.PRACTICALS, I18N = window.OfflineI18n;
   const TEXT = JSON.parse(document.getElementById('i18n').textContent);
   const STR = window.OfflinePack.unpack(TEXT);
@@ -536,4 +536,4 @@
     pack: () => ({ tubes: state.shelf.tubes.map(keep), now: state.shelf.now, bottle: state.bottle, dirty: state.dirty })
   });
   window.bench = { state, take, pickSlot, K, tubes };   // for the browser checks
-}
+})();

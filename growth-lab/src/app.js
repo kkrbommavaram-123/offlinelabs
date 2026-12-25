@@ -1,7 +1,7 @@
 /* Growth and movement: the choices under the bench, the notebook, Practical Mode and the puzzles.
    Numbers come from GrowthKernel, hidden values and marking from GrowthPracticals, pictures from GrowthDraw.
    All text comes from the JSON block with id "i18n". */
-{
+(function () {
   const K = window.GrowthKernel, E = window.GrowthPracticals, D = window.GrowthDraw, P = E.PRACTICALS, I18N = window.OfflineI18n;
   const STR = window.OfflinePack.unpack(JSON.parse(document.getElementById('i18n').textContent));
   const dom = {};
@@ -272,4 +272,4 @@
     name: 'growth', t, safe: true, puzzles: PUZZLES, hide: '#kindBox, #real, #hint', explore: () => { if (exam()) setMode('explore'); }, open: s => { state.free = s; everything(); }, pack: () => still(state.free)
   });
   window.growth = { state, K, E, go };   // for the browser checks
-}
+})();

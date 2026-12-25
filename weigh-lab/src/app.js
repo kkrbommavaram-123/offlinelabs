@@ -1,7 +1,7 @@
 /* Weigh and heat: the choices under the bench, the notebook, Practical Mode and the puzzles.
    Numbers come from WeighKernel, hidden values and marking from WeighPracticals, pictures from WeighDraw.
    All text comes from the JSON block with id "i18n". */
-{
+(function () {
   const K = window.WeighKernel, E = window.WeighPracticals, D = window.WeighDraw, P = E.PRACTICALS, I18N = window.OfflineI18n;
   const STR = window.OfflinePack.unpack(JSON.parse(document.getElementById('i18n').textContent));
   const dom = {};
@@ -262,4 +262,4 @@
     name: 'weigh', t, safe: true, puzzles: PUZZLES, hide: '#kindBox, #real, #hint', explore: () => { if (exam()) setMode('explore'); }, open: s => { state.free = s; everything(); }, pack: () => still(state.free, state.free.kind)
   });
   window.weigh = { state, K, E, go };   // for the browser checks
-}
+})();

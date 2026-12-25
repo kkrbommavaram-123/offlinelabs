@@ -1,7 +1,7 @@
 /* Pendulum lab: the clock, controls, graph and Practical Mode.
    Mechanics come from PendulumKernel, set-ups and marking from PendulumPracticals, pictures from PendulumDraw.
    All text comes from the JSON block with id "i18n". */
-{
+(function () {
   const K = window.PendulumKernel, E = window.PendulumPracticals, D = window.PendulumDraw;
   const STR = window.OfflinePack.unpack(JSON.parse(document.getElementById('i18n').textContent));
   const I18N = window.OfflineI18n, P = E.PRACTICALS, RAD = K.RAD;
@@ -623,4 +623,4 @@
   new ResizeObserver(resize).observe(dom.bench);
   new ResizeObserver(() => drawPlot()).observe(dom.panelPlot);
   if (document.fonts && document.fonts.load) document.fonts.load('600 14px "OL Barlow"').then(resize, () => {});
-}
+})();

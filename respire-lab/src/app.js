@@ -1,7 +1,7 @@
 /* Photosynthesis and respiration: the choices under the bench, the notebook, Practical Mode and the puzzles.
    Numbers come from RespireKernel, hidden values and marking from RespirePracticals, pictures from RespireDraw.
    All text comes from the JSON block with id "i18n". */
-{
+(function () {
   const K = window.RespireKernel, E = window.RespirePracticals, D = window.RespireDraw, P = E.PRACTICALS, I18N = window.OfflineI18n;
   const STR = window.OfflinePack.unpack(JSON.parse(document.getElementById('i18n').textContent));
   const dom = {};
@@ -272,4 +272,4 @@
     name: 'respire', t, safe: true, puzzles: PUZZLES, hide: '#kindBox, #real, #hint', explore: () => { if (exam()) setMode('explore'); }, open: s => { state.free = s; everything(); }, pack: () => still(state.free)
   });
   window.respire = { state, K, E, go };   // for the browser checks
-}
+})();

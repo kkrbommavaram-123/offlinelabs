@@ -1,7 +1,7 @@
 /* Measuring, graphs and chance: controls, graph and the investigations.
    Maths comes from MeasureKernel, plans and marking from MeasurePracticals, pictures from MeasureDraw.
    All text comes from the JSON block with id "i18n". */
-{
+(function () {
   const K = window.MeasureKernel, E = window.MeasurePracticals, D = window.MeasureDraw, Voice = window.OfflineVoice;
   const STR = window.OfflinePack.unpack(JSON.parse(document.getElementById('i18n').textContent));
   const I18N = window.OfflineI18n, A = E.ACTIVITIES;
@@ -471,4 +471,4 @@
   new ResizeObserver(resize).observe(dom.bench);
   new ResizeObserver(() => drawPlot()).observe(dom.plotCanvas);
   if (document.fonts && document.fonts.load) document.fonts.load('600 14px "OL Barlow"').then(resize, () => {});
-}
+})();

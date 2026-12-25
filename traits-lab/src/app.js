@@ -1,7 +1,7 @@
 /* Variation and inheritance: the choices under the bench, the notebook, Practical Mode and the puzzles.
    Numbers come from TraitsKernel, hidden values and marking from TraitsPracticals, pictures from TraitsDraw.
    All text comes from the JSON block with id "i18n". */
-{
+(function () {
   const K = window.TraitsKernel, E = window.TraitsPracticals, D = window.TraitsDraw, P = E.PRACTICALS, I18N = window.OfflineI18n;
   const STR = window.OfflinePack.unpack(JSON.parse(document.getElementById('i18n').textContent));
   const dom = {};
@@ -279,4 +279,4 @@
     name: 'traits', t, safe: true, puzzles: PUZZLES, hide: '#kindBox, #real, #hint', explore: () => { if (exam()) setMode('explore'); }, open: s => { state.free = s; everything(); }, pack: () => settled(state.free)
   });
   window.traits = { state, K, E, go };   // for the browser checks
-}
+})();

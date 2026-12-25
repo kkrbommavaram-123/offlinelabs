@@ -1,7 +1,7 @@
 /* Motion and oscillation: eleven benches, the clock, the graph and Practical Mode. It follows mirrors-lab/src/app.js.
    Physics comes from MotionKernel, set-ups and marking from MotionPracticals, pictures from MotionDraw.
    All text comes from the JSON block with id "i18n". */
-{
+(function () {
   const K = window.MotionKernel, E = window.MotionPracticals, D = window.MotionDraw;
   const STR = window.OfflinePack.unpack(JSON.parse(document.getElementById('i18n').textContent));
   const I18N = window.OfflineI18n, P = E.PRACTICALS;
@@ -508,4 +508,4 @@
   new ResizeObserver(() => drawPlot()).observe(dom.panelPlot);
   if (document.fonts && document.fonts.load) document.fonts.load('600 14px "OL Barlow"').then(resize, () => {});
   window.motion = { state, K, E };   // for the browser checks
-}
+})();

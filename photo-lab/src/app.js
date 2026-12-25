@@ -1,7 +1,7 @@
 /* The photoelectric effect: three benches, the window, the graphs and Practical Mode. It is built like fluids-lab/src/app.js.
    Physics comes from PhotoKernel, set-ups and marking from PhotoPracticals, pictures from PhotoDraw.
    All text comes from the JSON block with id "i18n". */
-{
+(function () {
   const K = window.PhotoKernel, E = window.PhotoPracticals, D = window.PhotoDraw;
   const STR = window.OfflinePack.unpack(JSON.parse(document.getElementById('i18n').textContent));
   const I18N = window.OfflineI18n, P = E.PRACTICALS;
@@ -470,4 +470,4 @@
   new ResizeObserver(() => drawPlot()).observe(dom.panelPlot);
   if (document.fonts && document.fonts.load) document.fonts.load('600 14px "OL Barlow"').then(resize, () => {});
   window.photo = { state, K, E };   // for the browser checks
-}
+})();

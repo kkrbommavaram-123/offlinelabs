@@ -1,7 +1,7 @@
 /* Osmosis and diffusion: the choices under the bench, the notebook, Practical Mode and the puzzles.
    Numbers come from OsmosisKernel, hidden values and marking from OsmosisPracticals, pictures from OsmosisDraw.
    All text comes from the JSON block with id "i18n". */
-{
+(function () {
   const K = window.OsmosisKernel, E = window.OsmosisPracticals, D = window.OsmosisDraw, P = E.PRACTICALS, I18N = window.OfflineI18n;
   const STR = window.OfflinePack.unpack(JSON.parse(document.getElementById('i18n').textContent));
   const dom = {};
@@ -278,4 +278,4 @@
     name: 'osmosis', t, safe: true, puzzles: PUZZLES, hide: '#kindBox, #real, #hint', explore: () => { if (exam()) setMode('explore'); }, open: s => { state.free = s; everything(); }, pack: () => still(state.free)
   });
   window.osmosis = { state, K, E, go };   // for the browser checks
-}
+})();

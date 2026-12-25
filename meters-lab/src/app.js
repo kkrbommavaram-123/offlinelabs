@@ -1,7 +1,7 @@
 /* Meters and wires: eleven benches, their meters, the graph and Practical Mode.
    Physics comes from MeterKernel, set-ups and marking from MeterPracticals, pictures from MeterDraw.
    All text comes from the JSON block with id "i18n". */
-{
+(function () {
   const K = window.MeterKernel, E = window.MeterPracticals, D = window.MeterDraw;
   const STR = window.OfflinePack.unpack(JSON.parse(document.getElementById('i18n').textContent));
   const I18N = window.OfflineI18n, P = E.PRACTICALS;
@@ -523,4 +523,4 @@
   new ResizeObserver(() => drawPlot()).observe(dom.panelPlot);
   if (document.fonts && document.fonts.load) document.fonts.load('600 14px "OL Barlow"').then(resize, () => {});
   window.meters = { state, K, E };   // for the browser checks
-}
+})();

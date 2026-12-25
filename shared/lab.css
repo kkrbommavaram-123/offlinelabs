@@ -20,7 +20,7 @@
     .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
     /* Top bar */
-    .topbar { background: var(--peacock-deep); color: #fff; padding: 8px 14px; padding: 8px max(14px, env(safe-area-inset-left)); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; position: sticky; top: 0; z-index: 30; }
+    .topbar { background: var(--peacock-deep); color: #fff; padding: 8px 14px; padding: 8px max(14px, env(safe-area-inset-left, 0px)); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; position: sticky; top: 0; z-index: 30; }
     .brand { display: flex; align-items: center; gap: 12px; flex: 1 1 220px; }
     .brand-icon { width: 44px; height: 44px; border-radius: 12px; background: var(--marigold); color: var(--peacock-deep); display: grid; place-items: center; font: 600 19px var(--num); flex: none; }
     .brand-title { font: 600 19px/1.25 var(--head); }
@@ -200,7 +200,8 @@
     @media (max-width: 360px) { .mode-tab { flex: 1 1 auto; padding-inline: 1px; font-size: 13px; } .lang-select { padding-inline: 8px; } }  /* small phones: long mode names */
     @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
     @supports not (inset: 0) {   /* phones from before 2021 know no space between the parts of a row or a column (gap in a flex box) */
-      .brand > * + *, .topbar-controls > * + *, .radio > * + *, .toggle-item > * + *, .submit-row > * + *, .legend-dot > * + *, .field-label > * + * { margin-inline-start: 9px; }
-      .btn-row > *, .picks > *, .puzzles > *, .things > *, .answers-row > *, .toggle-bar > *, .toggles-inline > *, .legend-items > *, .species-legend > * { margin: 2px; }
+      .brand > * + *, .topbar-controls > * + *, .radio > * + *, .toggle-item > * + *, .submit-row > * + *, .field-label > * + * { margin-inline-start: 9px; }
+      .btn-row > *, .picks > *, .puzzles > *, .things > *, .answers-row > *, .toggle-bar > *, .toggles-inline > *, .legend-items > *, .species-legend > * { margin: 2px; } .plot-legend > *, .legend-items > *, .species-legend > * { margin-inline-end: 14px; }
+      .legend-dot > :first-child, .species-legend > span > :first-child { margin-inline-end: 7px; }   /* the words behind the coloured square have no element of their own */
       .column > * + *, .controls-grid > * + *, .step-panel > * + * { margin-top: 14px; } .field > * + * { margin-top: 5px; }
     }

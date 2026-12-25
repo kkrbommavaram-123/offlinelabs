@@ -1,7 +1,7 @@
 /* Chemical equilibrium: the choices under the bench, the notebook, Practical Mode and the puzzles.
    Numbers come from EquilibriumKernel, hidden values and marking from EquilibriumPracticals, pictures from EquilibriumDraw.
    All text comes from the JSON block with id "i18n". */
-{
+(function () {
   const K = window.EquilibriumKernel, E = window.EquilibriumPracticals, D = window.EquilibriumDraw, P = E.PRACTICALS, I18N = window.OfflineI18n;
   const STR = window.OfflinePack.unpack(JSON.parse(document.getElementById('i18n').textContent));
   const dom = {};
@@ -297,4 +297,4 @@
     name: 'equilibrium', t, safe: true, puzzles: PUZZLES, hide: '#kindBox, #real, #hint', explore: () => { if (exam()) setMode('explore'); }, open: s => { state.free = s; everything(); }, pack: () => still(state.free)
   });
   window.equilibrium = { state, K, E, go };   // for the browser checks
-}
+})();

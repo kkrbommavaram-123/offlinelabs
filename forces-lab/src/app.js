@@ -1,7 +1,7 @@
 /* Forces and moments: six benches, their scales, the graph and Practical Mode. It follows fluids-lab/src/app.js.
    Physics comes from ForceKernel, set-ups and marking from ForcePracticals, pictures from ForceDraw.
    All text comes from the JSON block with id "i18n". */
-{
+(function () {
   const K = window.ForceKernel, E = window.ForcePracticals, D = window.ForceDraw;
   const STR = window.OfflinePack.unpack(JSON.parse(document.getElementById('i18n').textContent));
   const I18N = window.OfflineI18n, P = E.PRACTICALS;
@@ -507,4 +507,4 @@
   new ResizeObserver(() => drawPlot()).observe(dom.panelPlot);
   if (document.fonts && document.fonts.load) document.fonts.load('600 14px "OL Barlow"').then(resize, () => {});
   window.forces = { state, K, E };   // for the browser checks
-}
+})();

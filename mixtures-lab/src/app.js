@@ -1,7 +1,7 @@
 /* Separating mixtures: the choices under the bench, the notebook, Practical Mode and the puzzles.
    Science comes from MixturesKernel, hidden values and marking from MixturesPracticals, pictures from MixturesDraw.
    All text comes from the JSON block with id "i18n". */
-{
+(function () {
   const K = window.MixturesKernel, E = window.MixturesPracticals, D = window.MixturesDraw, P = E.PRACTICALS, I18N = window.OfflineI18n;
   const STR = window.OfflinePack.unpack(JSON.parse(document.getElementById('i18n').textContent));
   const dom = {};
@@ -296,4 +296,4 @@
     name: 'mixtures', t, safe: true, puzzles: PUZZLES, hide: '#kindBox, #real, #hint', explore: () => { if (exam()) setMode('explore'); }, open: s => { state.free = s; everything(); }, pack: () => still(state.free)
   });
   window.mixtures = { state, K, E, go };   // for the browser checks
-}
+})();

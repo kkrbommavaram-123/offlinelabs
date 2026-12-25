@@ -1,7 +1,7 @@
 /* Springs and fluids: seven benches, their scales, the stopwatch, the graph and Practical Mode.
    Physics comes from FluidKernel, set-ups and marking from FluidPracticals, pictures from FluidDraw.
    All text comes from the JSON block with id "i18n". */
-{
+(function () {
   const K = window.FluidKernel, E = window.FluidPracticals, D = window.FluidDraw;
   const STR = window.OfflinePack.unpack(JSON.parse(document.getElementById('i18n').textContent));
   const I18N = window.OfflineI18n, P = E.PRACTICALS;
@@ -491,4 +491,4 @@
   new ResizeObserver(() => drawPlot()).observe(dom.panelPlot);
   if (document.fonts && document.fonts.load) document.fonts.load('600 14px "OL Barlow"').then(resize, () => {});
   window.fluids = { state, K, E };   // for the browser checks
-}
+})();

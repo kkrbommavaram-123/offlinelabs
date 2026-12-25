@@ -22,7 +22,7 @@ p { text-wrap: pretty; }
 h1, h2, h3, .btn, .path { overflow-wrap: break-word; }
 ol { list-style: none; }
 img, svg { display: block; max-width: 100%; }
-.wrap { max-width: 1200px; margin-inline: auto; padding-inline: max(20px, env(safe-area-inset-left)); }
+.wrap { max-width: 1200px; margin-inline: auto; padding-inline-start: max(20px, env(safe-area-inset-left, 0px)); padding-inline-end: max(20px, env(safe-area-inset-left, 0px)); }
 .band { padding-block: clamp(48px, 7vw, 92px); }
 :focus-visible { outline: 3px solid var(--magenta); outline-offset: 3px; border-radius: 6px; }
 .skip { position: absolute; inset-inline-start: 12px; top: -60px; background: #fff; padding: 12px 16px; z-index: 9; }
@@ -56,7 +56,7 @@ img, svg { display: block; max-width: 100%; }
     linear-gradient(#157383, #0b5260) 0 100% / 100% calc(.3 * var(--sh)) no-repeat,
     linear-gradient(100deg, var(--wall), var(--wall-light)); }
 .hero .wrap { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 24px; align-items: end; }
-.hero .say { align-self: start; padding-block: clamp(12px, 3vw, 44px) calc(.3 * var(--sh) + 28px); }
+.hero .say { align-self: start; padding-block-start: clamp(12px, 3vw, 44px); padding-block-end: calc(.3 * var(--sh) + 28px); }
 .hero .lead { font-size: clamp(18px, 1.6vw, 21px); max-width: 34em; margin-block: 20px 26px; }
 .hero .note { font-size: 15px; margin-top: 18px; }
 .scene { position: relative; direction: ltr; height: var(--sh); width: var(--sh); aspect-ratio: 620 / 620; }
@@ -75,7 +75,7 @@ img, svg { display: block; max-width: 100%; }
 .small { font-size: 15px; color: var(--muted); }
 
 /* Chalkboard: planned labs are line drawings only */
-.board { background: #14363c; color: #f4f7f2; border-block: 14px solid var(--teak); box-shadow: inset 0 6px 0 rgba(0,0,0,.25); }
+.board { background: #14363c; color: #f4f7f2; border-block-start: 14px solid var(--teak); border-block-end: 14px solid var(--teak); box-shadow: inset 0 6px 0 rgba(0,0,0,.25); }
 .board > .wrap > p { max-width: 42em; margin-top: 16px; color: #cfdedb; }
 .chalks { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 40px 32px; margin-top: 40px; }
 .chalk svg { width: 100%; max-width: 230px; height: auto; margin-bottom: 14px; fill: none; stroke: #f4f7f2; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }

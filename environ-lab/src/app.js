@@ -1,7 +1,7 @@
 /* Measuring the environment: the choices under the bench, the notebook, Practical Mode and the puzzles.
    Numbers come from EnvironKernel, hidden values and marking from EnvironPracticals, pictures from EnvironDraw.
    All text comes from the JSON block with id "i18n". */
-{
+(function () {
   const K = window.EnvironKernel, E = window.EnvironPracticals, D = window.EnvironDraw, P = E.PRACTICALS, I18N = window.OfflineI18n;
   const STR = window.OfflinePack.unpack(JSON.parse(document.getElementById('i18n').textContent));
   const dom = {};
@@ -259,4 +259,4 @@
     name: 'environ', t, safe: true, puzzles: PUZZLES, hide: '#kindBox, #real, #hint', explore: () => { if (exam()) setMode('explore'); }, open: s => { state.free = s; everything(); }, pack: () => settled(state.free)
   });
   window.environ = { state, K, E, go };   // for the browser checks
-}
+})();

@@ -8,7 +8,7 @@
     const voice = voiceFor(lang);
     if (!voice) return;
     synth.cancel();
-    const u = new SpeechSynthesisUtterance(text.replace(/[\u2066\u2069]/g, '').replace(/\u00a0/g, ' '));
+    const u = new SpeechSynthesisUtterance(text.replace(/[\u200E\u200F\u202A-\u202C\u2066\u2069]/g, '').replace(/\u00a0/g, ' '));
     u.voice = voice; u.lang = voice.lang; u.rate = 0.9;
     if (done) u.onend = u.onerror = done;
     synth.speak(u);

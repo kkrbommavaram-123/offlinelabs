@@ -18,6 +18,12 @@ test('no lab uses a spelling that a browser from 2019 cannot read', () => {
   assert.deepStrictEqual(found, [], 'Old phones cannot read this. Write it in the older way: ' + found.join('; '));
 });
 
+test('every script stands in a function, not in a bare block', () => {
+  // { const dom = {}; function bind() { return dom; } bind(); }   An iPhone from before 2024 says "Can't find variable: dom" and shows an empty lab.
+  const found = scripts.filter(f => /^\{/m.test(read(f)));
+  assert.deepStrictEqual(found, [], 'Begin the script with (function () { and end it with })();  ' + found.join('; '));
+});
+
 test('no style hides or places something with words that a browser from 2019 skips', () => {
   const found = [];
   for (const f of styles) read(f).split('\n').forEach((line, i) => {
@@ -25,11 +31,19 @@ test('no style hides or places something with words that a browser from 2019 ski
     if (/:not\([^()]*,/.test(line)) found.push(`${f}:${i + 1} has a list in :not(), write :not(a):not(b)`);
     if (/[{;]\s*inset:/.test(line)) found.push(`${f}:${i + 1} uses inset, write top, right, bottom and left`);
   });
+  // An iPhone from 2020 takes 0 for these
+  for (const f of [...styles, 'offlinelabs-site/src/site.css']) read(f).split('\n').forEach((line, i) => { if (/(padding|margin|border)-(inline|block): [^;}]*(var|env)\(/.test(line)) found.push(`${f}:${i + 1} has var() or env() in ${RegExp.$1}-${RegExp.$2}, write -start and -end`); });
   assert.deepStrictEqual(found, [], found.join('; '));
 });
 
 test('every lab takes the script for old phones, and before its own scripts', () => {
   for (const d of labs) { const b = read(d + '/build.js'); assert.ok(b.includes("'<body>\\n' + r('../shared/noscript.html')"), d + '/build.js does not add shared/noscript.html right after <body>'); }
+});
+
+test('the older marks do the work of the new ones', () => {
+  const { older } = require('../i18n.js');
+  assert.strictEqual(older('كأس \u20662 mL\u2069 ماء', true), 'كأس \u200F\u202A2 mL\u202C\u200F ماء');
+  assert.strictEqual(older('\u20661\u2069 : \u20662\u2069', false), '\u200E\u202A1\u202C\u200E : \u200E\u202A2\u202C\u200E');
 });
 
 // The script itself, on objects that lack all of it

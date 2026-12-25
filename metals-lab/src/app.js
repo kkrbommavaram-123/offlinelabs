@@ -1,7 +1,7 @@
 /* Metals and reactions: the choices under the bench, the notebook, Practical Mode and the puzzles.
    Chemistry comes from MetalKernel, hidden values and marking from MetalPracticals, pictures from MetalDraw.
    All text comes from the JSON block with id "i18n". */
-{
+(function () {
   const K = window.MetalKernel, E = window.MetalPracticals, D = window.MetalDraw, P = E.PRACTICALS, I18N = window.OfflineI18n;
   const STR = window.OfflinePack.unpack(JSON.parse(document.getElementById('i18n').textContent));
   const dom = {};
@@ -284,4 +284,4 @@
     name: 'metals', t, safe: true, puzzles: PUZZLES, hide: '#kindBox, #real, #hint', explore: () => { if (exam()) setMode('explore'); }, open: s => { state.free = s; everything(); }, pack: () => still(state.free)
   });
   window.metals = { state, K, E, go };   // for the browser checks
-}
+})();

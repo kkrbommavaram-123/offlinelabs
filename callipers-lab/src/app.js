@@ -1,7 +1,7 @@
 /* Callipers and screw gauge: five instruments to work with, and Practical Mode. It is built like waves-lab/src/app.js, but it has no graph.
    The sizes come from CallipersKernel, benches and marking from CallipersPracticals, pictures from CallipersDraw.
    All text comes from the JSON block with id "i18n". */
-{
+(function () {
   const K = window.CallipersKernel, E = window.CallipersPracticals, D = window.CallipersDraw;
   const STR = window.OfflinePack.unpack(JSON.parse(document.getElementById('i18n').textContent));
   const I18N = window.OfflineI18n, P = E.PRACTICALS;
@@ -393,4 +393,4 @@
   new ResizeObserver(resize).observe(dom.bench);
   if (document.fonts && document.fonts.load) document.fonts.load('600 14px "OL Barlow"').then(resize, () => {});
   window.callipers = { state, K, E };   // for the browser checks
-}
+})();

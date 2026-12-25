@@ -1,7 +1,7 @@
 /* Comparing electrodes: the choices under the bench, the notebook, Practical Mode and the puzzles.
    Numbers come from ElectrodesKernel, hidden values and marking from ElectrodesPracticals, pictures from ElectrodesDraw.
    All text comes from the JSON block with id "i18n". */
-{
+(function () {
   const K = window.ElectrodesKernel, E = window.ElectrodesPracticals, D = window.ElectrodesDraw, P = E.PRACTICALS, I18N = window.OfflineI18n;
   const STR = window.OfflinePack.unpack(JSON.parse(document.getElementById('i18n').textContent));
   const dom = {};
@@ -266,4 +266,4 @@
     name: 'electrodes', t, safe: true, puzzles: PUZZLES, hide: '#kindBox, #real, #hint', explore: () => { if (exam()) setMode('explore'); }, open: s => { state.free = s; everything(); }, pack: () => still(state.free)
   });
   window.electrodes = { state, K, E, go };   // for the browser checks
-}
+})();

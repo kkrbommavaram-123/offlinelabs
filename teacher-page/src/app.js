@@ -1,6 +1,6 @@
 /* The teacher's side of test mode: makes a code for a practical, and reads the results files that students give back.
    Codes and files come from shared/testcode.js. Nothing leaves this device: results are kept in the browser's own database. */
-{
+(function () {
   const C = window.OfflineTestCode, I18N = window.OfflineI18n, LABS = /*@LABS@*/;
   const STR = window.OfflinePack.unpack(JSON.parse(document.getElementById('i18n').textContent));
   const dom = {};
@@ -172,4 +172,4 @@
   I18N.menu(dom.langSelect, STR, lang);
   applyLanguage();
   store('readonly', s => s.getAll()).then(all => { const have = results.map(r => r.id); results = all.filter(w => !have.includes(w.id)).concat(results); render(); }, () => { keeps = false; render(); });
-}
+})();

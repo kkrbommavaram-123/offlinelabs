@@ -1,7 +1,7 @@
 /* Mirrors, blocks and lenses: nine benches, the graph and Practical Mode. It follows magnets-lab/src/app.js.
    Physics comes from MirrorKernel, set-ups and marking from MirrorPracticals, pictures from MirrorDraw.
    All text comes from the JSON block with id "i18n". */
-{
+(function () {
   const K = window.MirrorKernel, E = window.MirrorPracticals, D = window.MirrorDraw;
   const STR = window.OfflinePack.unpack(JSON.parse(document.getElementById('i18n').textContent));
   const I18N = window.OfflineI18n, P = E.PRACTICALS;
@@ -475,4 +475,4 @@
   new ResizeObserver(() => drawPlot()).observe(dom.panelPlot);
   if (document.fonts && document.fonts.load) document.fonts.load('600 14px "OL Barlow"').then(resize, () => {});
   window.mirrors = { state, K, E };   // for the browser checks
-}
+})();

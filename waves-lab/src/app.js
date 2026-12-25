@@ -1,7 +1,7 @@
 /* Strings and waves: nine benches, the clock, the graph and Practical Mode. It is built like motion-lab/src/app.js.
    Physics comes from WavesKernel, set-ups and marking from WavesPracticals, pictures from WavesDraw.
    All text comes from the JSON block with id "i18n". */
-{
+(function () {
   const K = window.WavesKernel, E = window.WavesPracticals, D = window.WavesDraw;
   const STR = window.OfflinePack.unpack(JSON.parse(document.getElementById('i18n').textContent));
   const I18N = window.OfflineI18n, P = E.PRACTICALS;
@@ -498,4 +498,4 @@
   new ResizeObserver(() => drawPlot()).observe(dom.panelPlot);
   if (document.fonts && document.fonts.load) document.fonts.load('600 14px "OL Barlow"').then(resize, () => {});
   window.waves = { state, K, E };   // for the browser checks
-}
+})();

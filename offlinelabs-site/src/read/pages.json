@@ -176,7 +176,7 @@
   { "id": "lungs", "subject": "biology", "lab": "body", "at": "#practical-jar", "puzzle": ["body", "balloons"],
     "body": ["short", "fig 3", "h1", "p1", "h2", "p2", "table", "p3", "myth", "deep"],
     "table": [["=t1", "=t2", "=t3"], ["=c1", "21%", "16%"], ["=c2", "0.04%", "4%"], ["=c3", "78%", "78%"]] },
-  { "id": "kidneys", "subject": "biology", "lab": "body", "at": "#practical-urine", "puzzle": ["testtube", "gold"],
+  { "id": "kidneys", "subject": "biology", "lab": "body", "at": "#practical-urine", "puzzle": ["testtube", "starch"],
     "body": ["short", "fig 3", "h1", "p1", "h2", "table", "p2", "myth", "deep"],
     "table": [["=t1", "=t2", "=t3"], ["=c1", "=c2", "=c3"], ["=c4", "=c5", "=c6"]] },
   { "id": "blindspot", "subject": "biology", "lab": "body", "at": "#practical-eye", "puzzle": ["body", "dot"],

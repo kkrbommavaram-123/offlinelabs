@@ -227,14 +227,22 @@ test('formulas and units stay on one line', () => {
   assert.strictEqual(line(tie('MnO₄⁻ + 8 H⁺ + 5 Fe²⁺ → Mn²⁺ + 4 H₂O + 5 Fe³⁺. The')), 'MnO₄⁻_+_8_H⁺_+_5_Fe²⁺ →_Mn²⁺_+_4_H₂O_+_5_Fe³⁺. The');
 });
 
-test('the numbers on the pages about the body follow from each other', () => {
-  near(12 * 0.5, 6, 1e-9); near(16 * 0.5, 8, 1e-9);                                     // lungs: breaths in a minute, L of air
-  near(1 - 1.5 / 180, 0.99, 0.005);                                                     // kidneys: 1 to 2 L of 180 L leave the body
-  const at = (deg, side) => side / Math.tan(deg * Math.PI / 180), wide = (a, b, far) => far * (Math.tan(b * Math.PI / 180) - Math.tan(a * Math.PI / 180));
-  assert.ok(at(15.5 + 2.75, 6) < 25 && at(15.5 - 2.75, 6) > 25, 'the dot is gone at 25 cm'); near(at(12.75, 12) / at(12.75, 6), 2, 1e-9);
-  assert.ok(wide(12.5, 17.5, 60) > 5 && wide(12.75, 18.25, 60) < 6.5, 'the gap at 60 cm');
-  const [[, knee], [, ruler]] = table('reflex'); near(ruler / knee, 10, 1e-9); near(1 / 60, 0.017, 0.001);
-  const beats = pages.find(p => p.id === 'muscles').table.slice(1).map(r => Number(r[1].replace(/ /g, '')));
-  near(beats[0] * 60 * 24, beats[1], 1000); near(beats[0] * 60 * 24 * 365.25 * 70, beats[2], 5e7); near(60 / beats[0], 0.9, 0.05);
-  near(2803 / 180.2, 16, 0.5);                                                          // bodyheat: kJ from 1 g of glucose
+// The numbers in one text of a page, in order. They are the same in every language (see above).
+const said = (id, key) => (read(id + '.json').en[key].match(/\d+(?:\.\d+)?/g) || []).map(Number);
+test('the numbers on the pages about the body', () => {
+  const [slow, fast, breath, low, high] = said('lungs', 'd1'); near(slow * breath, low, 1e-9); near(fast * breath, high, 1e-9); assert.deepStrictEqual(said('lungs', 'd2'), [70]);
+  const [filtered, least, most, back] = said('kidneys', 'd1'); assert.strictEqual(filtered, 180); near(100 * (1 - (least + most) / 2 / filtered), back, 0.5);
+  assert.deepStrictEqual(said('kidneys', 'd2'), [1.8, 1]);
+  // The blind spot: the dot vanishes when it stands at the near edge of the spot, as in the lab
+  const [side, wide] = said('blindspot', 'd1'), tan = deg => Math.tan(deg * Math.PI / 180), edge = side - wide / 2, [, , far, gapLow, gapHigh] = said('blindspot', 'd1');
+  const [apart, gone] = said('blindspot', 'p1'), [apart2] = said('blindspot', 'q2'), [gone2] = said('blindspot', 'a2');
+  near(apart / tan(edge), gone, 0.5); near(apart2 / tan(edge), gone2, 0.5); near(gone2 / apart2, 4.6, 0.3);
+  const gap = far * (tan(side + wide / 2) - tan(edge)); assert.ok(gap > gapLow && gap < gapHigh, 'the gap at ' + far + ' cm: ' + gap);
+  const [[, knee], [, ruler]] = table('reflex'), [speed, way, time] = said('reflex', 'd2'); near(ruler / knee, 10, 1e-9); assert.strictEqual(time, knee); assert.ok(way / speed < time && way / speed > 0.8 * time);
+  const [dot, dots] = [said('skin', 'p2')[0], said('skin', 'k1t')]; assert.ok(dots[0] < dot && dot < dots[1], 'a fingertip can feel the dots of Braille');
+  assert.deepStrictEqual([said('skin', 'k2t'), said('skin', 'k3t'), said('skin', 'q3')], [[10], [35], [15]]); assert.strictEqual(2 ** 6, said('skin', 'd1')[1]);
+  const beats = pages.find(p => p.id === 'muscles').table.slice(1).map(r => Number(r[1].replace(/ /g, ''))), [years] = said('muscles', 'c3');
+  near(beats[0] * 60 * 24, beats[1], 1000); near(beats[0] * 60 * 24 * 365.25 * years, beats[2], 5e7); near(60 / beats[0], said('muscles', 'd2')[0], 0.05);
+  const [kJ, atp] = said('bodyheat', 'd1'); near(2803 / 180.2, kJ, 0.5); near(100 * 30 * 38 / 2803, atp, 2);   // 30 ATP from one glucose, about 38 kJ/mol each in a cell
+  assert.deepStrictEqual([said('bodyheat', 'p2'), said('germs', 'd1')], [[100, 37], [48]]);
 });

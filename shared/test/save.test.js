@@ -28,9 +28,11 @@ test('a reload opens this tab\'s own work', () => {
   assert.strictEqual(choose(mine, null, 'c'), mine);                                   // storage blocked, old address
   const newer = { id: 'a', run: 1, at: 20, begun: true };
   assert.strictEqual(choose(mine, newer, null), newer);                                // same work, carried on elsewhere
-  const next = { id: 'b', run: 2, at: 30, begun: true, work: { exam: { run: 2 }, others: [{ run: 1 }] } };
-  assert.strictEqual(choose(mine, next, null), next);                                  // the same child, one activity further
-  assert.strictEqual(choose(mine, Object.assign({}, next, { work: { exam: { run: 2 }, others: [{ run: 5 }] } }), null), mine);
+  // Older Safari can refuse to change this tab's copy. Then the other copy is the newer one, also after a new start or in another activity.
+  const old = Object.assign({ tab: 0.4 }, mine), next = { tab: 0.4, id: 'b', run: 2, at: 30, begun: true };
+  assert.strictEqual(choose(old, next, null), next);
+  assert.strictEqual(choose(old, Object.assign({}, next, { tab: 0.7 }), null), old);   // another tab
+  assert.strictEqual(choose(mine, Object.assign({}, next, { tab: undefined }), null), mine);   // saved before tabs had a mark
 });
 
 test('a new visit opens started work, unless a link asks for another practical', () => {

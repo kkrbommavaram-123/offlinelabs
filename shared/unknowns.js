@@ -384,6 +384,18 @@ const LABS = {
     make: { n: 342, set: [range('y', 'ask.make.yield', '%', 60, 88, 1)] },
     wind: { n: 426, set: [range('base', 'set.base', 'mm', 40, 56, 1)] },
     dough: { n: 427, set: [range('rise', 'set.rise', '%', 90, 130, 2)] }
+  } },
+  // Where the five animals must come from five groups, or a wing and a flipper must be there, the code alone decides.
+  animals: { dir: 'animals-lab', practicals: {
+    groups: { n: 428, set: [] },
+    classes: { n: 429, set: [] },
+    bones: { n: 430, set: [range('femur', 'type.femur', 'cm', 40, 49, 0.5)] },
+    spine: Object.assign({ n: 431 }, bottles('PQRST', 'f.u', ['atlas', 'axis', 'neck', 'chest', 'loin', 'sacrum'], 'type.')),
+    joints: Object.assign({ n: 432 }, bottles('PQRST', 'f.u', ['ball', 'hinge', 'pivot', 'saddle', 'glide', 'fixed'], 'type.')),
+    limbs: { n: 433, set: [] },
+    teeth: Object.assign({ n: 434 }, bottles('PQR', 'f.u', ['human', 'dog', 'cat', 'sheep', 'rabbit', 'rat'], 'type.')),
+    heart: { n: 435, set: [range('left', 'type.lv', 'mm', 11, 14, 0.5), range('right', 'type.rv', 'mm', 3, 4.5, 0.5)] },
+    organs: { n: 436, set: [] }
   } }
 };
 // What one lab needs to open a code: the same list without the words for the teacher

@@ -27,7 +27,7 @@ test('the lab has every listed language, and English is the default', () => {
 });
 
 test('numbers and formulas stay left to right inside Arabic', () => {
-  const iso = s => I18N.isolate(s, 'ar').replace(/\u2066/g, '[').replace(/\u2069/g, ']');
+  const iso = s => I18N.isolate(s, 'ar').replace(/\u2066/g, '[').replace(/\u2069/g, ']').replace(/\u00a0/g, ' ');
   assert.strictEqual(iso('حجم (0.05 mL).'), 'حجم ([0.05 mL]).');
   assert.strictEqual(iso('حمض + NaOH'), 'حمض + [NaOH]');
   assert.strictEqual(iso('+½ قطرة'), '[+½] قطرة');

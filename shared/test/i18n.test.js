@@ -4,7 +4,7 @@ const assert = require('node:assert');
 const fs = require('node:fs');
 const path = require('node:path');
 const I = require('../i18n.js');
-const show = s => I.isolate(s, 'ar').replace(/\u2066/g, '[').replace(/\u2069/g, ']');
+const show = s => I.isolate(s, 'ar').replace(/\u2066/g, '[').replace(/\u2069/g, ']').replace(/\u00a0/g, ' ');
 
 test('signs and Greek letters belong to the run', () => {
   assert.strictEqual(show('المقاومة 100 Ω.'), 'المقاومة [100 Ω].');
@@ -22,8 +22,28 @@ test('small letters below the line belong to the run', () => {
 });
 
 test('a times sign before a word stands between the number and the word', () => {
-  assert.strictEqual(show('المولات = 5 × 0.100 × الحجم ÷ 1000'), 'المولات = [5 × 0.100] × الحجم ÷ [1000]');
+  assert.strictEqual(show('المولات = 5 × 0.100 × الحجم ÷ 1000'), 'المولات = [5] × [0.100] × الحجم ÷ [1000]');
   assert.strictEqual(show('عدسة 10× هنا'), 'عدسة [10×] هنا');
+});
+
+test('a number keeps its unit on the same line, and signs keep their spaces', () => {
+  assert.strictEqual(I.isolate('قطرة (0.05 mL)', 'ar'), 'قطرة (\u20660.05\u00a0mL\u2069)');
+  assert.strictEqual(I.isolate('100 × 24', 'ar'), '\u2066100 × 24\u2069');   // the labs cut their formulas at " × "
+  assert.strictEqual(I.isolate('5 mL', 'en'), '5 mL');
+  assert.strictEqual(I.plain({ en: { x: '5 mL' }, ar: { x: 'نحو 5 mL' } }, 'ar', 'x'), 'نحو 5 mL');   // the browser tab gets ordinary spaces
+});
+
+test('what has the marks already is not marked again', () => {
+  assert.strictEqual(I.isolate('بُعد \u2066(cm)\u2069 هو 5', 'ar'), 'بُعد \u2066(cm)\u2069 هو \u20665\u2069');
+});
+
+test('a formula with an Arabic word in it goes from right to left as a whole', () => {
+  // As one piece, "v = 2" would stand on the wrong side of "× slope", and "÷ 100 × 24" would read as "÷ 24 × 100"
+  assert.strictEqual(show('إذن v = 2 × الميل، بوحدة m/s.'), 'إذن [v] = [2] × الميل، بوحدة [m/s].');
+  assert.strictEqual(show('زمن الطور = نسبته المئوية ÷ 100 × 24.'), 'زمن الطور = نسبته المئوية ÷ [100] × [24].');
+  assert.strictEqual(show('الضوء 50% = x₁ + (50 − y₁) ÷ الميل'), 'الضوء [50%] = [x₁] + [(50 − y₁)] ÷ الميل');
+  assert.strictEqual(show('الميل = (y₂ − y₁) ÷ (x₂ − x₁) لنقطتين'), 'الميل = [(y₂ − y₁) ÷ (x₂ − x₁)] لنقطتين');   // no word among the signs: one piece
+  assert.strictEqual(show('لدينا v = f × λ. إذن'), 'لدينا [v = f × λ]. إذن');
 });
 
 test('a bracket goes with its partner', () => {

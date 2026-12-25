@@ -103,6 +103,24 @@ test('the tables of the second ten pages agree with the labs', () => {
   assert.strictEqual(time(60), Infinity);
 });
 
+test('the numbers on the pages about flowers, fruits and seeds agree with the lab', () => {
+  const F = lab('flowers'), cells = id => pages.find(p => p.id === id).table.slice(1), en = (id, key) => read(id + '.json').en[key], nums = s => (s.match(/\d+(?:\.\d+)?/g) || []).map(Number);
+  // Floral formulas: the counts in the table, and the two formulas in the text
+  ['solan', 'faba', 'lili', 'brassi', 'malva'].forEach((of, i) => {
+    const f = F.FORMULA[of], sum = part => nums((new RegExp(part + '([(\\d+)∞]+)').exec(f) || ['', ''])[1]).reduce((a, b) => a + b, 0), [petals, stamens] = [`x${i + 1}`, `y${i + 1}`].map(k => en('flowerfamilies', k));
+    assert.strictEqual(nums(petals)[0], sum(of === 'lili' ? 'P' : 'C')); if (of !== 'malva') assert.strictEqual(nums(stamens)[0], sum('A'));
+  });
+  assert.ok(en('flowerfamilies', 'd1').includes(F.FORMULA.brassi)); assert.ok(F.FORMULA.faba.includes('A(9)+1') && en('flowerfamilies', 'q3').includes('A(9)+1')); assert.deepStrictEqual(said('flowerfamilies', 'a3'), [10, 9, 1]);
+  // Falling 2 m, and how far the wind carries a fruit
+  assert.strictEqual(said('travelseeds', 't2')[0], F.HEIGHT); assert.strictEqual(said('travelseeds', 't3')[0], F.WIND);
+  for (const [, time, way] of cells('travelseeds')) if (way[0] !== '=') assert.strictEqual(parseFloat(time) * F.WIND, parseFloat(way));
+  near(F.HEIGHT / parseFloat(cells('travelseeds')[0][1]), said('travelseeds', 'k1t')[0], 0.01); near(F.HEIGHT / parseFloat(cells('travelseeds')[1][1]), said('travelseeds', 'k2t')[0], 0.01); assert.strictEqual(parseFloat(cells('travelseeds')[2][1]), F.FALL.guava);
+  // Seedlings: how many seed leaves, and where; the pairs that live together
+  cells('seedlings').forEach(([, n, where], i) => { const see = F.TAB.sprout[['bean', 'castor', 'onion', 'pea', 'maize'][i]]; assert.strictEqual(n, { one: '1', two: '2' }[see.number]); assert.strictEqual(where, { above: '=up', below: '=down' }[see.leaves]); });
+  cells('partners').forEach(([, one, other], i) => { assert.strictEqual(one, '=g'); assert.strictEqual(other, { better: '=g', weaker: '=l', same: '=n' }[F.TAB.partner[['nodule', 'cuscuta', 'mistletoe', 'orchid'][i]].host]); });
+  assert.deepStrictEqual(said('pollinators', 'd2'), [115, 87]); const [low, high] = said('seedlings', 'q3').filter((_, i) => i % 2 === 0); assert.strictEqual((high - low) / 2, said('seedlings', 'a3')[0]);
+});
+
 test('the tables of the third ten pages agree with the labs', () => {
   for (const [h, o] of table('splitwater')) near(h / o, 2, 1e-9);
   near(1 * 965 / 96485, 0.01, 1e-5); near(0.005 * lab('electro').molar(20), 120, 1);    // 1 A for 965 s, in mL of hydrogen

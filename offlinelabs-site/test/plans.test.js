@@ -163,7 +163,7 @@ test('the tables and answers of the eleven physics plans agree with the labs', (
   for (const row of phones) row.forEach((l, i) => near(wax(metals[i].slice(3)) / wax('copper') * +row[0], +l, 0.051));
 });
 
-test('the tables and answers of the fourteen chemistry plans agree with the kernels of the labs', () => {
+test('the tables and answers of the chemistry plans agree with the kernels of the labs', () => {
   const num = s => +s.match(/[\d.]+/)[0], id = cell => cell.slice(cell.lastIndexOf('.') + 1), rows = (plan, key) => table(plan, key).slice(1), en = plan => open(plan).en;
   const spread = (cell, values, d) => { const ends = cell.match(/[\d.]+/g).map(Number); near(Math.min(...values), ends[0], d); near(Math.max(...values), ends[ends.length - 1], d); };
   const E = kernel('electro');
@@ -184,6 +184,10 @@ test('the tables and answers of the fourteen chemistry plans agree with the kern
   const { rf } = Object.values(kernel('mixtures').PAPER).find(p => p.rf.erythrosine), fronts = hands('mixtures', 'dyes').map(h => h.front);
   assert.ok(Math.min(...fronts) >= 80 && Math.max(...fronts) <= 94, 'the table shows the least and the greatest front');
   for (const [dye, value, short, long] of rows('dyes')) { assert.strictEqual(rf[id(dye)], +value); near(rf[id(dye)] * 80, +short, 0.51); near(rf[id(dye)] * 94, +long, 0.51); }
+  const K = kernel('columns'), holds = hands('columns', 'order').map(h => h.hold);
+  assert.ok(Math.min(...holds) >= 16 && Math.max(...holds) <= 24, 'the table shows the least and the greatest volume of a column');
+  for (const [sub, value, short, long] of rows('order')) { near(K.rfOf(K.HALF[id(sub)], K.SHARE), +value, 0.0051); near(K.volume(id(sub), 16, K.SHARE), +short, 0.51); near(K.volume(id(sub), 24, K.SHARE), +long, 0.51); }
+  assert.deepStrictEqual(rows('order').map(r => id(r[0])), K.inOrder(K.SUBS));
   const C = kernel('crystals');
   assert.deepStrictEqual(rows('excess').map(r => num(r[0])), C.ACIDS);
   for (const [c, reacts, least, full] of rows('excess')) { near(0.05 * num(c) * 79.55, num(reacts), 0.0051); assert.strictEqual(C.least(num(c)), num(least)); near(0.05 * num(c) * 249.7, num(full), 0.0051); }

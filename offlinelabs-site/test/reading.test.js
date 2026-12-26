@@ -223,6 +223,7 @@ test('the tables and numbers of the ten pages from the exam labs agree with the 
   assert.deepStrictEqual([E.zinc, E.iron, E.copper, E.silver], [-0.76, -0.44, 0.34, 0.8]);
   const { rf } = lab('mixtures').PAPER.dyes;
   table('chromatography').forEach(([, mm, r], i) => { near(mm / 100, r, 1e-9); assert.strictEqual(r, rf[['brilliant', 'tartrazine', 'sunset'][i]]); });
+  table('silica').forEach(([, r, volumes], i) => { assert.strictEqual(r, lab('columns').PAIR[i]); near(1 / r, volumes, 0.005); });
   // Diffusion of oxygen in water, 2 × 10⁻⁹ m²/s
   const spread = mm => (mm / 1000) ** 2 / (2 * 2e-9);
   near(spread(0.01), table('diffusion')[0][1], 1e-9); near(spread(0.1), table('diffusion')[1][1], 1e-9); near(spread(1) / 60, 4, 0.2); near(spread(10) / 3600, 7, 0.1);

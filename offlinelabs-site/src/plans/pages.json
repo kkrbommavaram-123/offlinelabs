@@ -242,5 +242,10 @@
   { "id": "chance", "lab": "chance", "practical": "chance", "subject": "young", "stuck": 3,
     "steps": [[5, "ask"], [5, "setup"], [13, "measure"], [7, "draw"], [4, "compare"], [6, "talk"]],
     "tables": [["see", ["=t1", "=t2", "=t3"],
-        ["10", "50%", "30–70%"], ["50", "22%", "12–32%"], ["200", "11%", "7–16%"], ["1000", "5%", "3–7%"]]] }
+        ["10", "50%", "30–70%"], ["50", "22%", "12–32%"], ["200", "11%", "7–16%"], ["1000", "5%", "3–7%"]]] },
+  { "id": "order", "lab": "columns", "practical": "order", "subject": "chemistry", "read": "silica", "stuck": 3,
+    "steps": [[5, "ask"], [4, "setup"], [12, "measure"], [7, "conclude"], [5, "compare"], [7, "talk"]],
+    "tables": [["see", ["", "Rf", "=t1", "24 mL"],
+        ["@s.naph", "0.94", "17", "26"], ["@s.ester", "0.74", "22", "33"], ["@s.ketone", "0.53", "30", "45"],
+        ["@s.amide", "0.33", "49", "74"], ["@s.alcohol", "0.23", "69", "103"], ["@s.aniline", "0.19", "83", "124"]]] }
 ]

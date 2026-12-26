@@ -223,6 +223,15 @@ const icon = (r, s) => fs.readFileSync(path.join(__dirname, 'icon.svg'), 'utf8')
     await x.waitForTimeout(600);
     await x.locator('.bench-wrapper').screenshot({ path: path.join(src, 'img', 'crystals.jpg'), type: 'jpeg', quality: 78 });
   }
+  // Making organic compounds: yellow crystals of dibenzalacetone
+  {
+    const x = await b.newPage({ viewport: { width: 1290, height: 1000 }, deviceScaleFactor: 1.5 });
+    await x.goto(pathToFileURL(path.join(root, 'synthesis-lab', 'dist', 'synthesis-lab.html')).href + '#try-dba');
+    await x.click('#btnGo'); await x.waitForFunction(() => synthesis.state.free.phase === 'done');
+    await x.addStyleTag({ content: '.topbar,.toast{visibility:hidden}' });
+    await x.waitForTimeout(600);
+    await x.locator('.bench-wrapper').screenshot({ path: path.join(src, 'img', 'synthesis.jpg'), type: 'jpeg', quality: 78 });
+  }
   // The rate lab with the cross half gone
   {
     const x = await b.newPage({ viewport: { width: 1290, height: 1000 }, deviceScaleFactor: 1.5 });

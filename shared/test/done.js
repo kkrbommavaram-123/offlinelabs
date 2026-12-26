@@ -272,6 +272,19 @@ const DONE = {
       e.result = Object.fromEntries(P[e.id].ask(e.h).map(([q, list, truth]) => [q, list ? truth : truth.toFixed(q === 'mass' ? 2 : 1)]));
     } };
   },
+  synthesis: () => {   // the tests that settle every question
+    const E = use('synthesis-lab/src/practicals.js'), K = use('synthesis-lab/src/kernel.js'), { PRACTICALS: P } = E, vary = (key, list, more) => list.map(v => Object.assign({}, more, { [key]: v }));
+    const TESTS = {
+      dba: () => [...vary('ratio', K.RATIOS, { step: 'mix' }), ...vary('sample', ['crude', 'pure'], { step: 'melt' }), { step: 'weigh' }],
+      pair: () => [...vary('sub', K.TESTS, { step: 'test' }), ...vary('made', E.MADE, { step: 'melt' })],
+      amide: h => [...vary('agent', ['anhydride', 'acid'], { step: 'pour' }), ...vary('zinc', ['with', 'without'], { step: 'colour' }), ...vary('second', [K.fits(h) - 1, K.fits(h)], { step: 'weigh' })],
+      iodoform: () => [...vary('liquid', E.LIQUIDS, { step: 'test' }), ...vary('amount', ['few', 'enough'], { step: 'alkali' }), { step: 'weigh' }]
+    };
+    return { list: Object.keys(P), last: 3, fill: e => {
+      e.rows = TESTS[e.id](e.h).map(w => E.row(e.id, e.h, w, E.truthOf(P[e.id].bench(e.h, w)))); e.passed = true;
+      e.result = Object.fromEntries(P[e.id].ask(e.h).map(([q, list, truth]) => [q, list ? truth : truth.toFixed(q === 'need' ? 2 : 0)]));
+    } };
+  },
   mixtures: () => {   // the tests that settle every question
     const E = use('mixtures-lab/src/practicals.js'), K = use('mixtures-lab/src/kernel.js'), { PRACTICALS: P } = E;
     const paper = (h, spray) => ['front', 'low', 'high', ...h.mix.split('+')].map(read => Object.assign({}, spray, { read }));

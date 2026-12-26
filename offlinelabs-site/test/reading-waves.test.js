@@ -38,6 +38,7 @@ test('waves: sound and its echo', () => {
   const [s, km] = said('echoes', 'p1'); near(1000 * km / W.sound(20), s, 0.1);
   const [, m, claps, t, , , one, , , , v] = said('echoes', 'd1'); near(t / claps, one, 1e-9); near(2 * m / one, v, 1e-9);
   const [ear, way, wall, v0, , k, c, v20] = said('echoes', 'd2'); near(ear * v, way, 1e-9); assert.strictEqual(wall, way / 2); near(v0 * root(1 + c / k), v20, 0.5); near(W.sound(c), v20, 0.5);
+  for (const [t, v] of table('echoes')) assert.strictEqual(Math.round(v0 * root(1 + t / k)), v);      // the formula on the page gives every row of its table
   const [t2, u] = said('echoes', 'q1'); assert.strictEqual(said('echoes', 'a1')[0], t2 * u / 2); const [sea, t3] = said('echoes', 'q3'); near(sea * t3 / 2, said('echoes', 'a3')[0], 1e-9);
   assert.strictEqual(said('echoes', 'a2')[0], said('echoes', 'q2')[0] / said('echoes', 'p1')[2]);
 });

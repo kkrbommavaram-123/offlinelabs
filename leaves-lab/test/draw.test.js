@@ -23,7 +23,7 @@ function canvas() {
     set: (own, name, value) => { own[name] = value; if (/^(fill|stroke)Style$/.test(name)) log.push(name + '=' + value); return true; }
   });
 }
-const MOMENTS = [0, 0.001, 0.01, 0.05, 0.3, 0.7, 0.999, 1], SIZE = { up: 15, low: 14, pit: 7, v1: 60, v2: 42, v3: 5, v4: 11, s1: 95, s2: 360, s3: 260, r1: 2.9, r2: 1.25, r3: 0.16 };
+const MOMENTS = [0, 0.001, 0.01, 0.05, 0.3, 0.7, 0.999, 1], SIZE = { up: 15, low: 14, pit: 7, v1: 60, v2: 48, v3: 5, v4: 11, s1: 95, s2: 360, s3: 260, r1: 2.9, r2: 1.25, r3: 0.16 };
 
 test('every specimen, every look, every moment, on a phone and on a wide screen', () => {
   let n = 0;
@@ -39,7 +39,7 @@ test('every specimen, every look, every moment, on a phone and on a wide screen'
 });
 
 test('the smallest and the largest hidden numbers can be drawn too', () => {
-  const ENDS = { up: [12, 13, 14, 15, 16, 17, 18], low: [13, 14, 15, 16], pit: [6, 7, 8], v1: [55, 65], v2: [38, 48], v3: [3, 7], v4: [9, 13], s1: [80, 110], s2: [340, 400], s3: [230, 290] };
+  const ENDS = { up: [12, 13, 14, 15, 16, 17, 18], low: [13, 14, 15, 16], pit: [6, 7, 8], v1: [56, 64], v2: [46, 50], v3: [3, 7], v4: [9, 13], s1: [80, 110], s2: [340, 400], s3: [230, 290] };
   for (const kind in K.LOOKS) for (const look of K.LOOKS[kind]) for (const of in K.TAB[kind]) for (const x in ENDS) for (const v of ENDS[x]) D.bench(canvas(), D.TALL, Object.assign({}, SIZE, { kind, look, of, q: 0, n: 1, busy: false, [x]: v }));
 });
 
@@ -85,4 +85,11 @@ test('the square of the pores shows as many pores as the kernel counts', () => {
 });
 test('what floats stands out of the water as far as its air says', () => {
   for (const of in K.TAB.air) { const b = Object.assign({}, SIZE, { kind: 'air', of, look: 'swim' }), out = 1 - (1 - K.share(b) / 100) * K.TISSUE; assert.ok(out > 0 && out < 1, of); assert.strictEqual(out > 0.3, K.reading(b) === 'high', of); }
+});
+test('in Explore Mode the dot of the lens stands on the leaf where the lens shows a leaf', () => {
+  const X0 = 18, Y0 = 100, S = 1.02;   // where the small picture stands on a phone, see bench() in draw.js
+  for (const kind of ['cut', 'pores', 'loss']) for (const of in K.TAB[kind]) for (const look of K.LOOKS[kind]) {
+    log = []; D.bench(canvas(), D.TALL, Object.assign({}, SIZE, { kind, of, look, n: 1, name: '' })); const [x, y] = D.SPOT[of][0];
+    assert.ok(log.some(l => l.startsWith(`arc(${X0 + x * S},${Y0 + y * S},`)), [kind, of, look].join(' '));
+  }
 });

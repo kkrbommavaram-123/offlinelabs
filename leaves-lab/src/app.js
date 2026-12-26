@@ -9,7 +9,7 @@
   /* What stands on a bench: kind; w: the choices, for each kind; n: 1 once the closer look is over; q: how far it has gone; busy: it is going on.
      In Practical Mode the exam holds w, n, q and busy itself. */
   const WS = { place: { of: 'cactus', look: 'leaf' }, cut: { of: 'oleander', look: 'skin' }, pores: { of: 'lily', look: 'top' }, air: { of: 'hyacinth', look: 'swim' }, loss: { of: 'oleander', look: 'area' } };
-  const SIZE = { up: 15, low: 14, pit: 7, v1: 60, v2: 42, v3: 5, v4: 11, s1: 95, s2: 360, s3: 260, r1: 2.9, r2: 1.25, r3: 0.16 };   // Explore Mode: what a hidden number is there
+  const SIZE = { up: 15, low: 14, pit: 7, v1: 60, v2: 48, v3: 5, v4: 11, s1: 95, s2: 360, s3: 260, r1: 2.9, r2: 1.25, r3: 0.16 };   // Explore Mode: what a hidden number is there
   const fresh = kind => ({ kind, w: JSON.parse(JSON.stringify(WS)), n: 0, q: 0, busy: false });
   const state = { lang: I18N.saved(STR), mode: 'explore', free: fresh('place'), exam: null };
   const exam = () => state.mode === 'exam', prac = () => P[state.exam.id], cur = () => (exam() ? state.exam : state.free), kind = () => (exam() ? state.exam.id : state.free.kind), w = () => (exam() ? state.exam.w : state.free.w[state.free.kind]);

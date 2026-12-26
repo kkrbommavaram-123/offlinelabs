@@ -85,7 +85,7 @@
   const mudy = y => [`M-6 ${y}q28 -6 56 0t56 0V106H-6z`, MUD, '#4a3a2c', 1.6], sandy = y => [[`M-6 ${y}q28 5 56 0t56 0V106H-6z`, SAND, '#8a6a34', 1.6], [dots(spray(26, i => [noise(i) * 100, y + 6 + noise(i + 40) * (92 - y)]), 1), '#a8803c']], earth = y => [[`M-6 ${y}q28 -5 56 0t56 0V106H-6z`, SOIL, '#4a3018', 1.6], [dots(spray(22, i => [noise(i) * 100, y + 6 + noise(i + 40) * (92 - y)]), 1.7), 'rgba(60,34,12,.4)']];
   const three = (x, y, s, a = 0) => put(x, y, a, s, [stem('M0 0L0 -34', 2.6), leaf(0, -22, -76, 38, 27), leaf(0, -22, 76, 38, 27), leaf(0, -33, 0, 42, 30)]);
   // Where the leaf, the stem and the roots are in the picture of the whole plant
-  const SPOT = { hyacinth: [[60, 73], [60, 90], [60, 126]], lily: [[35, 65], [41, 158], [32, 163]], hydrilla: [[66, 56], [60, 90], [60, 163]], cactus: [[36, 65], [60, 108], [66, 140]], mangrove: [[60, 63], [60, 97], [12, 133]], orchid: [[29, 49], [60, 58], [60, 133]], bean: [[60, 24], [60, 90], [60, 143]] };
+  const SPOT = { hyacinth: [[60, 73], [60, 90], [60, 126]], lily: [[35, 65], [41, 158], [32, 163]], hydrilla: [[66, 56], [60, 90], [60, 163]], cactus: [[36, 65], [60, 108], [66, 140]], mangrove: [[60, 63], [60, 97], [12, 133]], orchid: [[29, 49], [60, 58], [60, 133]], bean: [[60, 24], [60, 90], [60, 143]], oleander: [[74, 37]], marram: [[36, 80]], aloe: [[60, 84]], maize: [[39, 89]] };
   const PLACE = {
     leaf: {
       sponge: ['#d8eef5', [[oval(50, 4, 40, 18), LEAFG, EDGE, 2], ['M42 18C38 30 20 42 22 66C24 88 40 98 42 106H58C60 98 76 88 78 66C80 42 62 30 58 18z', '#c4dc92>#86b456', EDGE, 2.4], ['M46 24C43 38 27 46 29 66C31 84 44 92 46 100H54C56 92 69 84 71 66C73 46 57 38 54 24z', '#f2f8dc'], [spray(11, j => spray(6, i => { const y = 38 + j * 5.2, hw = 20 - Math.abs(y - 65) * 0.36, x = 50 - 17.5 + i * 7 + (j % 2) * 3.5; return Math.abs(x - 50) < hw - 2.6 ? dot(x, y, 2.5) : ''; }).join('')).join(''), '#a9cfe0', '#8fae5c', 0.9]]],
@@ -189,7 +189,7 @@
   // ---------- the bench ----------
   function bench(c, g, b) {
     const W = big(g), on = b.n ? 1 : b.busy ? ease(b.q) : 0, s = W ? 1.6 : 1.02, x0 = W ? 80 : 18, y0 = W ? 90 : 100; at(c, x0, y0, s, b.secret ? STAND[b.kind] : PLANT[b.of]); label(c, b.name, W ? 48 : 36, W ? 100 : 98, 24);
-    const R = W ? 142 : 113, lx = W ? 470 : 250, ly = W ? 230 : 278, r = R * (b.n ? 1 : 0.3 + 0.7 * on), spot = (b.kind === 'place' && !b.secret && SPOT[b.of][K.LOOKS.place.indexOf(b.look)]) || [60, 90],
+    const R = W ? 142 : 113, lx = W ? 470 : 250, ly = W ? 230 : 278, r = R * (b.n ? 1 : 0.3 + 0.7 * on), spot = b.secret || b.kind === 'air' ? [60, 90] : SPOT[b.of][b.kind === 'place' ? K.LOOKS.place.indexOf(b.look) : 0],
       from = [x0 + spot[0] * s, y0 + (b.secret ? { place: 114, cut: 96, pores: 96, air: 114, loss: 80 }[b.kind] : spot[1]) * s];
     if (!on) { line(c, [[lx + 22, ly + 22], [lx + 58, ly + 58]], '#7a5a34', 12); disc(c, lx, ly, 34, 'rgba(214,236,242,.8)'); ring(c, lx, ly, 34, '#0f5c6b', 6); draw(c, [[`M${lx - 17} ${ly - 8}q7 -12 19 -11`, null, '#fff', 4]]); return; }
     const pic = (back, list) => look(c, lx, ly, r, from, back, () => at(c, lx - r, ly - r, r / 50, list)), n = K.inst(b) === 'see' ? 0 : K.number(b), num = d => n.toFixed(d);
@@ -203,7 +203,7 @@
     const say = K.TAB[b.kind][b.of][b.look], P = PIC[b.kind][b.look]; pic(...(P[say + ' ' + b.of] || P[say]));
   }
   const PIC = { place: PLACE, cut: CUT, pores: { close: CLOSE } };
-  const api = { TALL, WIDE, room, bench, PIC, PLANT, STAND };
+  const api = { TALL, WIDE, room, bench, PIC, PLANT, STAND, SPOT };
   root.LeavesDraw = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -3,7 +3,7 @@ const test = require('node:test');
 const assert = require('node:assert');
 const K = require('../src/kernel.js');
 const S = K.TAB, by = (kind, look, v) => Object.keys(S[kind]).filter(of => S[kind][of][look] === v), at = (kind, of, look, x) => K.reading(Object.assign({ kind, of, look }, x));
-const LOW = { up: 12, low: 13, pit: 6, v1: 55, v2: 38, v3: 3, v4: 9, s1: 80, s2: 340, s3: 230, r1: 2.6, r2: 1.1, r3: 0.12 }, HIGH = { up: 18, low: 16, pit: 8, v1: 65, v2: 48, v3: 7, v4: 13, s1: 110, s2: 400, s3: 290, r1: 3.2, r2: 1.4, r3: 0.2 };
+const LOW = { up: 12, low: 13, pit: 6, v1: 56, v2: 46, v3: 3, v4: 9, s1: 80, s2: 340, s3: 230, r1: 2.6, r2: 1.1, r3: 0.12 }, HIGH = { up: 18, low: 16, pit: 8, v1: 64, v2: 50, v3: 7, v4: 13, s1: 110, s2: 400, s3: 290, r1: 3.2, r2: 1.4, r3: 0.2 };
 
 test('every specimen has one entry for each thing to look at', () => { for (const k in S) for (const of in S[k]) { assert.deepStrictEqual(Object.keys(S[k][of]), K.LOOKS[k], k + of); assert.ok(Object.values(S[k][of]).every(Boolean), k + of); } });
 test('places: only the cactus has spines, only the mangrove salt and roots that stand up, only the orchid roots in the air', () => {

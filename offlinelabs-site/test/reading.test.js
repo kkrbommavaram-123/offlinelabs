@@ -314,3 +314,11 @@ test('the numbers on the page about salt in dough', () => {
   assert.deepStrictEqual([said('saltdough', 'k2t')[0], said('saltdough', 'k3t')[0]], [2, 6]); assert.ok(SALTED(2) > 0.85 && SALTED(2) < 1 && SALTED(6) < 0.5);
   const [start, end] = said('saltdough', 'q1'), [p, gained, , , share] = said('saltdough', 'a1'); assert.strictEqual(end - start, gained); near(gained / start, share, 1e-9); near(100 * share, p, 1e-9);
 });
+
+test('the page about food names what the lab finds in each food', () => {
+  // The page leads straight to the lab, and there peanuts turn iodine solution weakly blue-black.
+  const { FOODS, FOOD_TESTS } = require('../../testtube-lab/src/kernel.js'), S = read('food.json').en, rows = pages.find(p => p.id === 'food').table.slice(1).map(r => r.map(c => S[c.slice(1)]));
+  const NAME = { 'Cooked rice': 'rice', Lentils: 'lentils', Milk: 'milk', Peanuts: 'peanuts', Oranges: 'orange' }, WORD = { starch: /starch/i, sugar: /sugar/i, protein: /protein/i, fat: /\bfat\b/i, vitaminC: /vitamin C/i };
+  assert.strictEqual(rows.length, 5);
+  for (const [food, has] of rows) FOOD_TESTS.forEach((n, i) => assert.strictEqual(WORD[n].test(has), FOODS[NAME[food]][i] > 0, `${food}: ${n}`));
+});

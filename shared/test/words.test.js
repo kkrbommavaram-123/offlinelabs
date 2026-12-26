@@ -31,3 +31,12 @@ test('the English does not call a solution strong or weak when it means concentr
   const site = [['site', JSON.parse(fs.readFileSync(path.join(root, 'offlinelabs-site/src/strings.json'), 'utf8'))]];
   for (const [name, S] of [...labs, ...pages, ...plans, ...site]) for (const k in S.en) assert.doesNotMatch(String(S.en[k]), BAD, `${name} ${k}`);
 });
+
+// CBSE writes sulphur, sulphate and sulphuric. A student should not meet two spellings of one substance on the site
+test('the English spells sulphur and its compounds with ph', () => {
+  const site = [['site', JSON.parse(fs.readFileSync(path.join(root, 'offlinelabs-site/src/strings.json'), 'utf8'))]], build = fs.readFileSync(path.join(root, 'offlinelabs-site/build.js'), 'utf8').split('\n').filter(l => /^\s*about:/.test(l));
+  const words = v => typeof v === 'string' ? [v] : v && typeof v === 'object' ? Object.values(v).flatMap(words) : []; let seen = 0;
+  const check = (name, list) => { for (const s of list) { seen += (s.match(/sulph/gi) || []).length; assert.doesNotMatch(s, /sulf/i, name); } };
+  for (const [name, S] of [...labs, ...pages, ...plans, ...site]) check(name, words(S.en));
+  check('build.js', build); assert.ok(build.length > 40 && seen > 400, `only ${seen} words in ${build.length} descriptions`);
+});

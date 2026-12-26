@@ -413,7 +413,7 @@
   "app.light": "LDR, small lamp with a steady supply, metre scale, multimeter, dark room or black tube",
   "care.light": "Keep all other light away|Do not change the brightness of the lamp|Let the LDR face the lamp straight on|Wait a few seconds after each move",
   "viva.light.0.q": "What is an LDR made of?",
-  "viva.light.0.a": "A semiconductor, often cadmium sulfide, in a thin zigzag track.",
+  "viva.light.0.a": "A semiconductor, often cadmium sulphide, in a thin zigzag track.",
   "viva.light.1.q": "Why does its resistance fall in the light?",
   "viva.light.1.a": "The light gives electrons enough energy to move freely, so more of them can carry the current.",
   "viva.light.2.q": "How does the light of a small lamp change with distance?",

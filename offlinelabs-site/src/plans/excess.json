@@ -1,10 +1,10 @@
 {
  "en": {
   "title": "How do you know that no acid is left?",
-  "goal": "Students make blue copper(II) sulfate crystals, find how much powder they need and work out the yield.",
+  "goal": "Students make blue copper(II) sulphate crystals, find how much powder they need and work out the yield.",
   "age": "Ages 14 to 16",
   "b": "Write on the board: CuO + H₂SO₄ → CuSO₄ + H₂O. Draw a table below it: group, mass of powder, yield.",
-  "s1": "“I stir black copper oxide into warm sulfuric acid, a little at a time. It dissolves. What do I see when all the acid is used up: more dissolving, black powder that stays or white crystals?”",
+  "s1": "“I stir black copper oxide into warm sulphuric acid, a little at a time. It dissolves. What do I see when all the acid is used up: more dissolving, black powder that stays or white crystals?”",
   "s2": "Groups choose their guess, answer the question below it and tap “{btnLock}”. They choose how to add the powder and tap “{btnCheck}”.",
   "s3": "Choose “{step.stir}” and 1.0 g, and tap “{go.do}”. Choose what you see and tap “{btnLog}”. Go up step by step until black powder stays. Then choose “{step.heat}” and try both ways of heating. Last, choose “{step.weigh}” and the last mass, tap “{go.do}”, read the balance and write the value down.",
   "s4": "Tap “{btnNext}” and answer the questions. The full mass of crystals is 0.0500 × c × 249.7 g. Here c is the concentration of the acid. The yield is the mass weighed ÷ the full mass × 100. Tap “{btnSubmit}”.",

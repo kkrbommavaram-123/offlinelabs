@@ -7,6 +7,7 @@ const os = require('os');
 const path = require('path');
 const { pathToFileURL } = require('url');
 const { chromium } = require('playwright');
+const SLOW = 30000;   // a bench moves on by at most 0.1 s in each picture, so its 6 s take far longer on a busy machine that draws only a few pictures a second
 const site = path.join(__dirname, '../../offlinelabs-site');
 const labs = JSON.parse(fs.readFileSync(path.join(site, 'src/catalog.json'), 'utf8')).labs;
 const track = Object.values(JSON.parse(fs.readFileSync(path.join(site, 'src/tracks/cbse.json'), 'utf8')).groups).flatMap(g => g.practicals);
@@ -49,17 +50,17 @@ const LOG = {
     assert.strictEqual(await p.evaluate(() => { window.dispatchEvent(new Event('pagehide')); return JSON.parse(history.state).work.exam.rows.length; }), 1, 'callipers ' + id + ': the reading was not logged');
   },
   metals: async p => {   // one test, and what was seen
-    await p.click('#btnGo'); await p.waitForFunction(() => metals.state.exam.phase === 'done', null, { timeout: 9000 });
+    await p.click('#btnGo'); await p.waitForFunction(() => metals.state.exam.phase === 'done', null, { timeout: SLOW });
     await p.selectOption('#selObs', { index: 2 }); await p.click('#btnLog');
     assert.strictEqual(await p.evaluate(() => { window.dispatchEvent(new Event('pagehide')); return JSON.parse(history.state).work.exam.rows.length; }), 1, 'metals: the test was not written down');
   },
   osmosis: async p => {   // the waiting, and then a number or what was seen
-    await p.click('#btnGo'); await p.waitForFunction(() => !osmosis.state.exam.busy, null, { timeout: 9000 });
+    await p.click('#btnGo'); await p.waitForFunction(() => !osmosis.state.exam.busy, null, { timeout: SLOW });
     if (await p.isVisible('#selRead')) { await p.selectOption('#selRead', { index: 1 }); await p.click('#btnLog'); } else await log(p);
     assert.strictEqual(await p.evaluate(() => { window.dispatchEvent(new Event('pagehide')); return JSON.parse(history.state).work.exam.rows.length; }), 1, 'osmosis: the reading was not written down');
   },
   respire: async p => {   // the waiting, and then a number or what was seen
-    await p.click('#btnGo'); await p.waitForFunction(() => !respire.state.exam.busy, null, { timeout: 9000 });
+    await p.click('#btnGo'); await p.waitForFunction(() => !respire.state.exam.busy, null, { timeout: SLOW });
     if (await p.isVisible('#selRead')) { await p.selectOption('#selRead', { index: 1 }); await p.click('#btnLog'); } else await log(p);
     assert.strictEqual(await p.evaluate(() => { window.dispatchEvent(new Event('pagehide')); return JSON.parse(history.state).work.exam.rows.length; }), 1, 'respire: the reading was not written down');
   },
@@ -72,32 +73,32 @@ const LOG = {
     assert.strictEqual(await p.evaluate(() => { window.dispatchEvent(new Event('pagehide')); return JSON.parse(history.state).work.exam.rows.length; }), 1, 'slides: what was seen was not written down');
   },
   body: async p => {   // the waiting, and then a number or what was seen
-    await p.click('#btnGo'); await p.waitForFunction(() => !body.state.exam.busy, null, { timeout: 9000 });
+    await p.click('#btnGo'); await p.waitForFunction(() => !body.state.exam.busy, null, { timeout: SLOW });
     if (await p.isVisible('#selRead')) { await p.selectOption('#selRead', { index: 1 }); await p.click('#btnLog'); } else await log(p);
     assert.strictEqual(await p.evaluate(() => { window.dispatchEvent(new Event('pagehide')); return JSON.parse(history.state).work.exam.rows.length; }), 1, 'body: the reading was not written down');
   },
   animals: async p => {   // the closer look, and then a number or what was seen
-    await p.click('#btnGo'); await p.waitForFunction(() => !animals.state.exam.busy, null, { timeout: 9000 });
+    await p.click('#btnGo'); await p.waitForFunction(() => !animals.state.exam.busy, null, { timeout: SLOW });
     if (await p.isVisible('#selRead')) { await p.selectOption('#selRead', { index: 1 }); await p.click('#btnLog'); } else await log(p);
     assert.strictEqual(await p.evaluate(() => { window.dispatchEvent(new Event('pagehide')); return JSON.parse(history.state).work.exam.rows.length; }), 1, 'animals: what was seen was not written down');
   },
   flowers: async p => {   // the closer look, and then a number or what was seen
-    await p.click('#btnGo'); await p.waitForFunction(() => !flowers.state.exam.busy, null, { timeout: 9000 });
+    await p.click('#btnGo'); await p.waitForFunction(() => !flowers.state.exam.busy, null, { timeout: SLOW });
     if (await p.isVisible('#selRead')) { await p.selectOption('#selRead', { index: 1 }); await p.click('#btnLog'); } else await log(p);
     assert.strictEqual(await p.evaluate(() => { window.dispatchEvent(new Event('pagehide')); return JSON.parse(history.state).work.exam.rows.length; }), 1, 'flowers: what was seen was not written down');
   },
   dna: async p => {   // the closer look, and then a number or what was seen
-    await p.click('#btnGo'); await p.waitForFunction(() => !dna.state.exam.busy, null, { timeout: 9000 });
+    await p.click('#btnGo'); await p.waitForFunction(() => !dna.state.exam.busy, null, { timeout: SLOW });
     if (await p.isVisible('#selRead')) { await p.selectOption('#selRead', { index: 1 }); await p.click('#btnLog'); } else await log(p);
     assert.strictEqual(await p.evaluate(() => { window.dispatchEvent(new Event('pagehide')); return JSON.parse(history.state).work.exam.rows.length; }), 1, 'dna: what was seen was not written down');
   },
   growth: async p => {   // the waiting, and then a number or what was seen
-    await p.click('#btnGo'); await p.waitForFunction(() => !growth.state.exam.busy, null, { timeout: 9000 });
+    await p.click('#btnGo'); await p.waitForFunction(() => !growth.state.exam.busy, null, { timeout: SLOW });
     if (await p.isVisible('#selRead')) { await p.selectOption('#selRead', { index: 1 }); await p.click('#btnLog'); } else await log(p);
     assert.strictEqual(await p.evaluate(() => { window.dispatchEvent(new Event('pagehide')); return JSON.parse(history.state).work.exam.rows.length; }), 1, 'growth: the reading was not written down');
   },
   equilibrium: async p => {   // a short wait, and then a number or what was seen
-    await p.click('#btnGo'); await p.waitForFunction(() => !equilibrium.state.exam.busy, null, { timeout: 9000 });
+    await p.click('#btnGo'); await p.waitForFunction(() => !equilibrium.state.exam.busy, null, { timeout: SLOW });
     if (await p.isVisible('#selRead')) { await p.selectOption('#selRead', { index: 1 }); await p.click('#btnLog'); } else await log(p);
     assert.strictEqual(await p.evaluate(() => { window.dispatchEvent(new Event('pagehide')); return JSON.parse(history.state).work.exam.rows.length; }), 1, 'equilibrium: the reading was not written down');
   },
@@ -106,33 +107,33 @@ const LOG = {
     assert.strictEqual(await p.evaluate(() => { window.dispatchEvent(new Event('pagehide')); return JSON.parse(history.state).work.exam.rows.length; }), 1, 'environ: the reading was not written down');
   },
   hardwater: async p => {   // a short wait, and then a number or what was seen
-    await p.click('#btnGo'); await p.waitForFunction(() => !hardwater.state.exam.busy, null, { timeout: 9000 });
+    await p.click('#btnGo'); await p.waitForFunction(() => !hardwater.state.exam.busy, null, { timeout: SLOW });
     if (await p.isVisible('#selRead')) { await p.selectOption('#selRead', { index: 1 }); await p.click('#btnLog'); } else await log(p);
     assert.strictEqual(await p.evaluate(() => { window.dispatchEvent(new Event('pagehide')); return JSON.parse(history.state).work.exam.rows.length; }), 1, 'hardwater: the reading was not written down');
   },
   electrodes: async p => {   // a short wait, and then a number or what was seen
-    await p.click('#btnGo'); await p.waitForFunction(() => !electrodes.state.exam.busy, null, { timeout: 9000 });
+    await p.click('#btnGo'); await p.waitForFunction(() => !electrodes.state.exam.busy, null, { timeout: SLOW });
     if (await p.isVisible('#selRead')) { await p.selectOption('#selRead', { index: 1 }); await p.click('#btnLog'); } else await log(p);
     assert.strictEqual(await p.evaluate(() => { window.dispatchEvent(new Event('pagehide')); return JSON.parse(history.state).work.exam.rows.length; }), 1, 'electrodes: the reading was not written down');
   },
   gases: async p => {   // a short wait, and then a number or what was seen
-    await p.click('#btnGo'); await p.waitForFunction(() => !gases.state.exam.busy, null, { timeout: 9000 });
+    await p.click('#btnGo'); await p.waitForFunction(() => !gases.state.exam.busy, null, { timeout: SLOW });
     if (await p.isVisible('#selRead')) { await p.selectOption('#selRead', { index: 1 }); await p.click('#btnLog'); } else await log(p);
     assert.strictEqual(await p.evaluate(() => { window.dispatchEvent(new Event('pagehide')); return JSON.parse(history.state).work.exam.rows.length; }), 1, 'gases: the reading was not written down');
   },
   plan: async p => {   // the helper carries the plan out, and then the instruments of one run or what was seen
-    await p.click('#btnGo'); await p.waitForFunction(() => !plan.state.exam.busy, null, { timeout: 9000 });
+    await p.click('#btnGo'); await p.waitForFunction(() => !plan.state.exam.busy, null, { timeout: SLOW });
     if (await p.isVisible('#selRead')) await p.selectOption('#selRead', { index: 1 }); else for (const x of await p.locator('#reads input').all()) await x.fill('12.5'); await p.click('#btnLog');
     assert.strictEqual(await p.evaluate(() => { window.dispatchEvent(new Event('pagehide')); return JSON.parse(history.state).work.exam.rows.length; }), 1, 'plan: the reading was not written down');
   },
   catalyst: async p => {   // a clock that is stopped, or the waiting, and then a number or what was seen
-    await p.click('#btnGo'); if (await p.isEnabled('#btnGo')) { await p.waitForTimeout(300); await p.click('#btnGo'); } await p.waitForFunction(() => !catalyst.state.exam.busy, null, { timeout: 9000 });
+    await p.click('#btnGo'); if (await p.isEnabled('#btnGo')) { await p.waitForTimeout(300); await p.click('#btnGo'); } await p.waitForFunction(() => !catalyst.state.exam.busy, null, { timeout: SLOW });
     if (await p.isVisible('#selRead')) { await p.selectOption('#selRead', { index: 1 }); await p.click('#btnLog'); } else await log(p);
     assert.strictEqual(await p.evaluate(() => { window.dispatchEvent(new Event('pagehide')); return JSON.parse(history.state).work.exam.rows.length; }), 1, 'catalyst: the reading was not written down');
   },
-  crystals: async p => { await p.click('#btnGo'); await p.waitForFunction(() => crystals.state.exam.phase === 'done', null, { timeout: 9000 }); await twice(p, 'crystals'); },
-  mixtures: async p => { await p.click('#btnGo'); await p.waitForFunction(() => mixtures.state.exam.phase === 'done', null, { timeout: 9000 }); await twice(p, 'mixtures'); },
-  organic: async p => { await p.click('#btnGo'); await p.waitForFunction(() => organic.state.exam.phase === 'done', null, { timeout: 9000 }); await twice(p, 'organic'); },
+  crystals: async p => { await p.click('#btnGo'); await p.waitForFunction(() => crystals.state.exam.phase === 'done', null, { timeout: SLOW }); await twice(p, 'crystals'); },
+  mixtures: async p => { await p.click('#btnGo'); await p.waitForFunction(() => mixtures.state.exam.phase === 'done', null, { timeout: SLOW }); await twice(p, 'mixtures'); },
+  organic: async p => { await p.click('#btnGo'); await p.waitForFunction(() => organic.state.exam.phase === 'done', null, { timeout: SLOW }); await twice(p, 'organic'); },
   rates: async p => {   // the clock is started and stopped, and the reading goes into the table
     if (await p.locator('#live .bob-btn').count()) await p.locator('#live .bob-btn').last().click();
     await p.click('#btnGo'); await p.waitForTimeout(300); await p.click('#btnGo'); await log(p);
@@ -207,7 +208,7 @@ const LOG = {
     assert.strictEqual(await p.evaluate(() => { window.dispatchEvent(new Event('pagehide')); return JSON.parse(history.state).work.exam.rows.length; }), 1, 'stretch: the reading was not logged');
   },
   pressure: async p => {   // a value is chosen, the bench comes to rest, and all its scales go into the table
-    await p.locator('#live .bob-btn').first().click(); await p.click('#btnGo'); await p.waitForFunction(() => pressure.state.set.phase === 'done', null, { timeout: 9000 });
+    await p.locator('#live .bob-btn').first().click(); await p.click('#btnGo'); await p.waitForFunction(() => pressure.state.set.phase === 'done', null, { timeout: SLOW });
     const all = await p.evaluate(() => pressure.E.reads(pressure.state.set).map(v => v.toFixed(1))); for (let i = 0; i < all.length; i++) await p.fill('#in' + i, all[i]); await p.click('#btnLog');
     assert.strictEqual(await p.evaluate(() => { window.dispatchEvent(new Event('pagehide')); return JSON.parse(history.state).work.exam.rows.length; }), 1, 'pressure: the reading was not logged');
   },

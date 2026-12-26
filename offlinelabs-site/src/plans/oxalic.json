@@ -8,7 +8,7 @@
   "s2": "Groups answer the two questions and tap “{btnLock}”. They weigh about 3.15 g of oxalic acid and choose “{acidS}”. Then they tap “{btnCheck}”.",
   "s3": "Read the full burette at the upper edge, at eye level. Tap “{btnHeat}”, and at 60 °C tap “{btnHeatOff}”. Let permanganate run in, at the end drop by drop, until a pale pink stays. Read again, type both values and tap “{btnLog}”. Tap “{btnFresh}” and repeat it all: one rough trial and two careful ones.",
   "s4": "Tap “{btnNext}” and drag the pink line to the trials that agree. Tap “{btnNext}” again. First M₁ = mass ÷ (126.07 × 0.250). Then M₂ = 2 × M₁ × 10.0 ÷ (5 × titre). The strength is M₂ × 158.03. Type both and tap “{btnSubmit}”.",
-  "s5": "Each group writes its values on the board. What does a larger titre say about the permanganate? (It is weaker.)",
+  "s5": "Each group writes its values on the board. What does a larger titre say about the permanganate? (It is less concentrated.)",
   "s6": "Why is no indicator needed? (Permanganate shows the end by its own colour.) Why do we add sulphuric acid? (Without acid, brown manganese dioxide forms and hides the end point.)",
   "answer": "When no oxalic acid is left. Until then, the acid takes the colour from every drop. The first drop too many makes the flask pink.",
   "see": "Molarity in mol/L when the oxalic acid is 0.100 mol/L",

@@ -21,7 +21,7 @@
   "p3": "The zinc metal and the copper ions are slowly used up. When too little is left, the battery is flat. In a rechargeable battery, the charger pushes the electrons back, and the reaction runs the other way.",
   "myth": "“A battery is a box full of electricity.”",
   "fact": "It holds substances that can react. Their reaction pushes electrons round the circuit, but only while the circuit is closed.",
-  "d1": "The strength of the solutions matters a little. Make the zinc solution ten times weaker, and this cell gives 0.03 V more. The Nernst equation tells you how much.",
+  "d1": "The concentration of the solutions matters a little. Make the zinc solution ten times more dilute, and this cell gives 0.03 V more. The Nernst equation tells you how much.",
   "d2": "The size of a cell does not change its voltage. A big cell and a small cell of the same kind both give 1.5 V, but the big one lasts longer.",
   "q1": "Both strips are copper, and both solutions are the same. What is the voltage?",
   "a1": "0 V. Both sides pull equally hard.",
@@ -29,7 +29,7 @@
   "a2": "Iron, because it gives away electrons more easily than copper.",
   "q3": "A torch needs 4.5 V. How many cells of 1.5 V must stand in a row?",
   "a3": "4.5 ÷ 1.5 = 3 cells. In a row, their voltages add up.",
-  "try": "Make a cell from two metals, change the strength of one solution, and read the voltage.",
+  "try": "Make a cell from two metals, change the concentration of one solution, and read the voltage.",
   "safe": "Never open or heat a battery. Keep button batteries away from small children: a swallowed one can kill."
  },
  "hi": {

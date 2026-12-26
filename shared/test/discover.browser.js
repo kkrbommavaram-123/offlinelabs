@@ -6,6 +6,7 @@ const fs = require('fs');
 const path = require('path');
 const { pathToFileURL } = require('url');
 const { chromium } = require('playwright');
+const SLOW = 30000;   // a bench moves on by at most 0.1 s in each picture, so its 6 s take far longer on a busy machine that draws only a few pictures a second
 const site = path.join(__dirname, '../../offlinelabs-site');
 const labs = JSON.parse(fs.readFileSync(path.join(site, 'src/catalog.json'), 'utf8')).labs;
 
@@ -14,8 +15,8 @@ const bench = async p => (await state(p)).bench;
 const range = (p, n, v) => p.locator('#live input[type=range]').nth(n).evaluate((e, v) => { e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); }, v);
 const clicks = async (p, sel, n) => { for (let i = 0; i < n; i++) await p.click(sel); };
 const said = p => p.locator('.told').innerText();
-const lens = async p => { if (await p.evaluate(() => flowers.state.free.n === 0)) await p.click('#btnGo'); await p.waitForFunction(() => flowers.state.free.n === 1 && !flowers.state.free.busy, null, { timeout: 9000 }); };
-const scope = async p => { if (await p.evaluate(() => dna.state.free.n === 0)) await p.click('#btnGo'); await p.waitForFunction(() => dna.state.free.n === 1 && !dna.state.free.busy, null, { timeout: 9000 }); };
+const lens = async p => { if (await p.evaluate(() => flowers.state.free.n === 0)) await p.click('#btnGo'); await p.waitForFunction(() => flowers.state.free.n === 1 && !flowers.state.free.busy, null, { timeout: SLOW }); };
+const scope = async p => { if (await p.evaluate(() => dna.state.free.n === 0)) await p.click('#btnGo'); await p.waitForFunction(() => dna.state.free.n === 1 && !dna.state.free.busy, null, { timeout: SLOW }); };
 const glass = async p => { if (await p.evaluate(() => animals.state.free.n === 0)) await p.click('#btnGo'); await p.waitForFunction(() => animals.state.free.n === 1 && !animals.state.free.busy); };
 const refused = async (p, act, what) => { await act(); await p.click('#btnPuzzle'); assert.ok(await said(p), what + ': nothing was said'); assert.strictEqual(await p.locator('.told.good').count(), 0, what + ' was accepted'); };
 const until = async (what, ok, act, most = 60) => { for (let i = 0; !(await ok()); i++) { assert.ok(i < most, what + ': never happened'); await act(); } };
@@ -423,26 +424,26 @@ const SOLVE = {
     starch: async (p, tested) => { await clicks(p, '#btnDrop', 4); await until('iodine', tested, () => p.waitForTimeout(100)); return /blue-black/.test(await p.innerText('#seen')) ? 1 : 0; }
   }
 };
-async function weigh(p, times = 1) { for (let i = 0; i < times; i++) { await p.click('#btnGo'); await p.waitForFunction(() => !weigh.state.free.busy, null, { timeout: 9000 }); } }
-async function soak(p) { await p.click('#btnGo'); await p.waitForFunction(() => !osmosis.state.free.busy, null, { timeout: 9000 }); await p.waitForTimeout(400); }
-async function seep(p) { await p.click('#btnGo'); await p.waitForFunction(() => !environ.state.free.busy, null, { timeout: 9000 }); await p.waitForTimeout(400); }
-async function sow(p) { await p.click('#btnGo'); await p.waitForFunction(() => !traits.state.free.busy, null, { timeout: 9000 }); await p.waitForTimeout(200); }
+async function weigh(p, times = 1) { for (let i = 0; i < times; i++) { await p.click('#btnGo'); await p.waitForFunction(() => !weigh.state.free.busy, null, { timeout: SLOW }); } }
+async function soak(p) { await p.click('#btnGo'); await p.waitForFunction(() => !osmosis.state.free.busy, null, { timeout: SLOW }); await p.waitForTimeout(400); }
+async function seep(p) { await p.click('#btnGo'); await p.waitForFunction(() => !environ.state.free.busy, null, { timeout: SLOW }); await p.waitForTimeout(400); }
+async function sow(p) { await p.click('#btnGo'); await p.waitForFunction(() => !traits.state.free.busy, null, { timeout: SLOW }); await p.waitForTimeout(200); }
 // Prepared slides: bring a part under the middle of the eyepiece and tap it
 async function tapOn(p, part, width) { await p.evaluate(([part, width]) => slides.look(...slides.place(part), width), [part, width]); const b = await p.locator('#viewHit').boundingBox(); await p.mouse.click(b.x + b.width / 2, b.y + b.height / 2); }
-async function beat(p) { await p.click('#btnGo'); await p.waitForFunction(() => !body.state.free.busy, null, { timeout: 9000 }); await p.waitForTimeout(400); }
-async function live(p) { await p.click('#btnGo'); await p.waitForFunction(() => !respire.state.free.busy, null, { timeout: 9000 }); await p.waitForTimeout(400); }
-async function sprout(p) { await p.click('#btnGo'); await p.waitForFunction(() => !growth.state.free.busy, null, { timeout: 9000 }); await p.waitForTimeout(400); }
-async function tipped(p) { await p.click('#btnGo'); await p.waitForFunction(() => !equilibrium.state.free.busy, null, { timeout: 9000 }); await p.waitForTimeout(300); }
-async function shaken(p) { await p.click('#btnGo'); await p.waitForFunction(() => !hardwater.state.free.busy, null, { timeout: 9000 }); await p.waitForTimeout(300); }
-async function flowed(p) { await p.click('#btnGo'); await p.waitForFunction(() => !electrodes.state.free.busy, null, { timeout: 9000 }); await p.waitForTimeout(300); }
-async function caught(p) { await p.click('#btnGo'); await p.waitForFunction(() => !gases.state.free.busy, null, { timeout: 9000 }); await p.waitForTimeout(300); }
-async function carried(p) { await p.click('#btnGo'); await p.waitForFunction(() => !plan.state.free.busy, null, { timeout: 9000 }); await p.waitForTimeout(300); }
+async function beat(p) { await p.click('#btnGo'); await p.waitForFunction(() => !body.state.free.busy, null, { timeout: SLOW }); await p.waitForTimeout(400); }
+async function live(p) { await p.click('#btnGo'); await p.waitForFunction(() => !respire.state.free.busy, null, { timeout: SLOW }); await p.waitForTimeout(400); }
+async function sprout(p) { await p.click('#btnGo'); await p.waitForFunction(() => !growth.state.free.busy, null, { timeout: SLOW }); await p.waitForTimeout(400); }
+async function tipped(p) { await p.click('#btnGo'); await p.waitForFunction(() => !equilibrium.state.free.busy, null, { timeout: SLOW }); await p.waitForTimeout(300); }
+async function shaken(p) { await p.click('#btnGo'); await p.waitForFunction(() => !hardwater.state.free.busy, null, { timeout: SLOW }); await p.waitForTimeout(300); }
+async function flowed(p) { await p.click('#btnGo'); await p.waitForFunction(() => !electrodes.state.free.busy, null, { timeout: SLOW }); await p.waitForTimeout(300); }
+async function caught(p) { await p.click('#btnGo'); await p.waitForFunction(() => !gases.state.free.busy, null, { timeout: SLOW }); await p.waitForTimeout(300); }
+async function carried(p) { await p.click('#btnGo'); await p.waitForFunction(() => !plan.state.free.busy, null, { timeout: SLOW }); await p.waitForTimeout(300); }
 async function electrodesSeen(p) { return (await p.innerText('#seen')).includes('bleached') ? 1 : 0; }
-async function mixed(p) { await p.click('#btnGo'); await p.waitForFunction(() => !catalyst.state.free.busy, null, { timeout: 9000 }); await p.waitForTimeout(400); }
-async function react(p) { await p.click('#btnGo'); await p.waitForFunction(() => metals.state.free.phase === 'done', null, { timeout: 9000 }); }
-async function test(p) { await p.click('#btnGo'); await p.waitForFunction(() => organic.state.free.phase === 'done', null, { timeout: 9000 }); }
-async function grow(p) { await p.click('#btnGo'); await p.waitForFunction(() => crystals.state.free.phase === 'done', null, { timeout: 9000 }); }
-async function mix(p) { await p.click('#btnGo'); await p.waitForFunction(() => mixtures.state.free.phase === 'done', null, { timeout: 9000 }); }
+async function mixed(p) { await p.click('#btnGo'); await p.waitForFunction(() => !catalyst.state.free.busy, null, { timeout: SLOW }); await p.waitForTimeout(400); }
+async function react(p) { await p.click('#btnGo'); await p.waitForFunction(() => metals.state.free.phase === 'done', null, { timeout: SLOW }); }
+async function test(p) { await p.click('#btnGo'); await p.waitForFunction(() => organic.state.free.phase === 'done', null, { timeout: SLOW }); }
+async function grow(p) { await p.click('#btnGo'); await p.waitForFunction(() => crystals.state.free.phase === 'done', null, { timeout: SLOW }); }
+async function mix(p) { await p.click('#btnGo'); await p.waitForFunction(() => mixtures.state.free.phase === 'done', null, { timeout: SLOW }); }
 async function seen(p, words) { await p.waitForTimeout(3500); const s = await p.innerText('#panelSalt'); return words.test(s) ? 1 : 0; }
 async function loudest(p, from, to) {
   for (let at = from; at <= to; at += 0.5) { await range(p, 0, at); await p.click('#btnPuzzle'); if (await p.locator('.told.good').count()) return; }

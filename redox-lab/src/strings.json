@@ -133,11 +133,11 @@
   "p.oxalic": "Permanganate with oxalic acid",
   "p.mohr": "Permanganate with Mohr's salt",
   "p.tablet": "Iron in a tablet",
-  "p.peroxide": "Strength of hydrogen peroxide",
+  "p.peroxide": "Concentration of hydrogen peroxide",
   "aim.oxalic": "Weigh oxalic acid to make a standard solution, and use it to find the molarity of potassium permanganate.",
   "aim.mohr": "Weigh Mohr's salt to make a standard solution, and use it to find the molarity of potassium permanganate.",
   "aim.tablet": "Five iron tablets were dissolved and made up to 250 mL. Find the mass of iron in one tablet.",
-  "aim.peroxide": "10.0 mL from an old bottle of hydrogen peroxide was made up to 250 mL. Find how strong the bottle still is.",
+  "aim.peroxide": "10.0 mL from an old bottle of hydrogen peroxide was made up to 250 mL. Find how concentrated the peroxide in the bottle still is.",
   "q.oxalic": "What shows the end point?",
   "q.oxalic.0": "an indicator that turns blue",
   "q.oxalic.1": "the pink of permanganate itself",
@@ -178,7 +178,7 @@
   "fact.oxalic": "The first drops fade slowly because Mn²⁺, which speeds the reaction up, is not there yet. The reaction makes its own catalyst.",
   "fact.mohr": "Mohr's salt makes a good standard because air turns its iron(II) into iron(III) much more slowly than in plain iron(II) sulphate.",
   "fact.tablet": "Iron tablets hold iron(II), the form that the body takes up best. Air slowly turns it into iron(III), which permanganate cannot oxidise.",
-  "fact.peroxide": "Hydrogen peroxide often takes electrons, but it can also give them. Permanganate pulls electrons strongly enough to take them, so here the peroxide turns into oxygen. A bottle weakens with time because peroxide breaks down into water and oxygen.",
+  "fact.peroxide": "Hydrogen peroxide often takes electrons, but it can also give them. Permanganate pulls electrons strongly enough to take them, so here the peroxide turns into oxygen. A bottle holds less and less peroxide with time, because peroxide breaks down into water and oxygen.",
   "footNote": "Reactions, their speed, the temperature and the colour are worked out in small steps of time, and every electron is counted. The speeds are fitted to what is seen at the bench. Runs offline from this one file.",
   "app.oxalic": "Burette, 10 mL pipette, 250 mL measuring flask, conical flask, balance, burner, thermometer, white tile, oxalic acid crystals, dilute sulphuric acid, potassium permanganate solution",
   "care.oxalic": "Use a pipette filler, never your mouth|Warm the flask to between 50 and 70 °C and do not boil it|Add enough dilute sulphuric acid|Read the upper edge of the dark meniscus at eye level|Near the end, add one drop at a time and swirl",
@@ -248,9 +248,9 @@
   "d.noacid.hint": "Add 1 mL of the purple liquid to each flask. Compare the colours.",
   "d.noacid.why": "Without acid, the purple turns into a brown solid. With enough acid, it loses its colour.",
   "d.oldest.name": "The oldest bottle",
-  "d.oldest.task": "Hydrogen peroxide gets weaker as it gets older. Which of these three is the weakest?",
+  "d.oldest.task": "As a bottle of hydrogen peroxide gets older, less peroxide is left in it. Which of these three is the most dilute?",
   "d.oldest.hint": "Add purple to each one until the pink stays. Write down how much each one needs.",
-  "d.oldest.why": "Weak peroxide has less in it to react. So it uses up the least purple."
+  "d.oldest.why": "Dilute peroxide has less in it to react. So it uses up the least purple."
  },
  "hi": {
   "appTitle": "परमैंगनेट अनुमापन",
@@ -431,7 +431,7 @@
   "fact.oxalic": "पहली बूँदों का रंग धीरे उड़ता है क्योंकि अभिक्रिया तेज़ करने वाला Mn²⁺ अभी नहीं बना। यह अभिक्रिया अपना उत्प्रेरक स्वयं बनाती है।",
   "fact.mohr": "मोर लवण अच्छा मानक है क्योंकि हवा इसके आयरन(II) को साधारण आयरन(II) सल्फेट की तुलना में बहुत धीरे आयरन(III) में बदलती है।",
   "fact.tablet": "आयरन की गोलियों में आयरन(II) होता है, जिसे शरीर सबसे अच्छी तरह सोखता है। हवा इसे धीरे-धीरे आयरन(III) बना देती है, जिसे परमैंगनेट ऑक्सीकृत नहीं कर सकता।",
-  "fact.peroxide": "हाइड्रोजन परॉक्साइड प्रायः इलेक्ट्रॉन लेता है, पर दे भी सकता है। परमैंगनेट इलेक्ट्रॉनों को इतनी प्रबलता से खींचता है कि उससे ले लेता है, इसलिए यहाँ परॉक्साइड ऑक्सीजन में बदलता है। समय के साथ बोतल कमज़ोर होती है क्योंकि परॉक्साइड जल और ऑक्सीजन में टूटता है।",
+  "fact.peroxide": "हाइड्रोजन परॉक्साइड प्रायः इलेक्ट्रॉन लेता है, पर दे भी सकता है। परमैंगनेट इलेक्ट्रॉनों को इतनी प्रबलता से खींचता है कि उससे ले लेता है, इसलिए यहाँ परॉक्साइड ऑक्सीजन में बदलता है। समय के साथ बोतल में परॉक्साइड घटता जाता है क्योंकि परॉक्साइड जल और ऑक्सीजन में टूटता है।",
   "footNote": "अभिक्रियाएँ, उनकी गति, ताप और रंग समय के छोटे चरणों में निकाले जाते हैं और हर इलेक्ट्रॉन गिना जाता है। गतियाँ प्रयोगशाला में दिखने वाले व्यवहार से मिलाई गई हैं। यह एक ही फ़ाइल बिना इंटरनेट चलती है।",
   "app.oxalic": "ब्यूरेट, 10 mL पिपेट, 250 mL मापक फ्लास्क, शंक्वाकार फ्लास्क, तुला, बर्नर, थर्मामीटर, सफ़ेद टाइल, ऑक्सैलिक अम्ल के क्रिस्टल, तनु सल्फ्यूरिक अम्ल, पोटैशियम परमैंगनेट विलयन",
   "care.oxalic": "पिपेट फ़िलर लें, मुँह से कभी न खींचें|फ्लास्क को 50 से 70 °C के बीच गर्म करें, उबालें नहीं|तनु सल्फ्यूरिक अम्ल पर्याप्त डालें|गहरे नवचंद्रक का ऊपरी किनारा आँख की सीध में पढ़ें|अंत के पास एक-एक बूँद डालें और हिलाते रहें",
@@ -501,9 +501,9 @@
   "d.noacid.hint": "हर फ्लास्क में 1 mL बैंगनी द्रव डालें। रंगों की तुलना करें।",
   "d.noacid.why": "अम्ल न हो, तो बैंगनी रंग भूरे ठोस में बदल जाता है। पर्याप्त अम्ल हो, तो उसका रंग उड़ जाता है।",
   "d.oldest.name": "सबसे पुरानी बोतल",
-  "d.oldest.task": "हाइड्रोजन परॉक्साइड पुराना होने पर कमज़ोर हो जाता है। इन तीनों में सबसे कमज़ोर कौन सा है?",
+  "d.oldest.task": "हाइड्रोजन परॉक्साइड पुराना होने पर कम सांद्र हो जाता है। इन तीनों में सबसे कम सांद्र कौन सा है?",
   "d.oldest.hint": "हर एक में बैंगनी डालें, जब तक गुलाबी टिक न जाए। लिखें कि किसमें कितना लगा।",
-  "d.oldest.why": "कमज़ोर परॉक्साइड में अभिक्रिया करने वाला पदार्थ कम होता है। इसलिए उसमें सबसे कम बैंगनी लगता है।"
+  "d.oldest.why": "तनु परॉक्साइड में अभिक्रिया करने वाला पदार्थ कम होता है। इसलिए उसमें सबसे कम बैंगनी लगता है।"
  },
  "te": {
   "appTitle": "పర్మాంగనేట్ టైట్రేషన్",
@@ -684,7 +684,7 @@
   "fact.oxalic": "చర్యను వేగవంతం చేసే Mn²⁺ ఇంకా లేనందున మొదటి చుక్కల రంగు నెమ్మదిగా పోతుంది. ఈ చర్య తన ఉత్ప్రేరకాన్ని తానే తయారు చేసుకుంటుంది.",
   "fact.mohr": "మోర్ లవణం మంచి ప్రమాణ పదార్థం, ఎందుకంటే సాధారణ ఐరన్(II) సల్ఫేట్ కంటే దాని ఐరన్(II)ని గాలి చాలా నెమ్మదిగా ఐరన్(III)గా మారుస్తుంది.",
   "fact.tablet": "ఐరన్ మాత్రల్లో శరీరం బాగా గ్రహించే ఐరన్(II) ఉంటుంది. గాలి దాన్ని నెమ్మదిగా ఐరన్(III)గా మారుస్తుంది, దాన్ని పర్మాంగనేట్ ఆక్సీకరణం చేయలేదు.",
-  "fact.peroxide": "హైడ్రోజన్ పెరాక్సైడ్ తరచుగా ఎలక్ట్రాన్లు తీసుకుంటుంది, కానీ ఇవ్వగలదు కూడా. పర్మాంగనేట్ ఎలక్ట్రాన్లను దాని నుండి తీసుకునేంత బలంగా లాగుతుంది కాబట్టి ఇక్కడ పెరాక్సైడ్ ఆక్సిజన్‌గా మారుతుంది. పెరాక్సైడ్ నీరు, ఆక్సిజన్‌గా విడిపోతుంది కాబట్టి కాలక్రమేణా సీసా బలహీనమవుతుంది.",
+  "fact.peroxide": "హైడ్రోజన్ పెరాక్సైడ్ తరచుగా ఎలక్ట్రాన్లు తీసుకుంటుంది, కానీ ఇవ్వగలదు కూడా. పర్మాంగనేట్ ఎలక్ట్రాన్లను దాని నుండి తీసుకునేంత బలంగా లాగుతుంది కాబట్టి ఇక్కడ పెరాక్సైడ్ ఆక్సిజన్‌గా మారుతుంది. పెరాక్సైడ్ నీరు, ఆక్సిజన్‌గా విడిపోతుంది కాబట్టి కాలక్రమేణా సీసాలో దాని గాఢత తగ్గుతుంది.",
   "footNote": "చర్యలు, వాటి వేగం, ఉష్ణోగ్రత, రంగు అన్నీ చిన్న కాల దశల్లో లెక్కించబడతాయి, ప్రతి ఎలక్ట్రాన్ లెక్కలోకి వస్తుంది. వేగాలను ప్రయోగశాలలో కనిపించే దానికి సరిపోయేలా ఎంచుకున్నాం. ఈ ఒక్క ఫైల్ ఇంటర్నెట్ లేకుండా పనిచేస్తుంది.",
   "app.oxalic": "బ్యూరెట్, 10 mL పిపెట్, 250 mL ప్రమాణ ఫ్లాస్క్, శంఖాకార ఫ్లాస్క్, త్రాసు, బర్నర్, థర్మామీటర్, తెల్లని టైల్, ఆక్సాలిక్ ఆమ్ల స్ఫటికాలు, విలీన సల్ఫ్యూరిక్ ఆమ్లం, పొటాషియం పర్మాంగనేట్ ద్రావణం",
   "care.oxalic": "పిపెట్ ఫిల్లర్ వాడండి, నోటితో ఎప్పుడూ పీల్చకండి|ఫ్లాస్క్‌ను 50 నుండి 70 °C మధ్య వేడి చేయండి, మరిగించకండి|విలీన సల్ఫ్యూరిక్ ఆమ్లం సరిపడా వేయండి|ముదురు నెలవంక పై అంచును కంటి మట్టంలో చదవండి|చివర్లో ఒక్కో చుక్క వేస్తూ తిప్పుతూ కలపండి",
@@ -754,9 +754,9 @@
   "d.noacid.hint": "ప్రతి ఫ్లాస్క్‌లో 1 mL ఊదా ద్రవం కలపండి. రంగులు పోల్చండి.",
   "d.noacid.why": "ఆమ్లం లేకపోతే ఊదా గోధుమ రంగు ఘనపదార్థంగా మారుతుంది. తగినంత ఆమ్లం ఉంటే దాని రంగు పోతుంది.",
   "d.oldest.name": "అతి పాత సీసా",
-  "d.oldest.task": "హైడ్రోజన్ పెరాక్సైడ్ పాతబడే కొద్దీ బలహీనమవుతుంది. ఈ మూడిటిలో ఏది అతి బలహీనం?",
+  "d.oldest.task": "హైడ్రోజన్ పెరాక్సైడ్ పాతబడే కొద్దీ దాని గాఢత తగ్గుతుంది. ఈ మూడిటిలో దేని గాఢత అతి తక్కువ?",
   "d.oldest.hint": "గులాబీ నిలిచే వరకు ప్రతిదానిలో ఊదా కలపండి. దేనికి ఎంత పట్టిందో రాసుకోండి.",
-  "d.oldest.why": "బలహీనమైన పెరాక్సైడ్‌లో చర్య జరిపే పదార్థం తక్కువ. అందుకే అది అతి తక్కువ ఊదాను వాడుకుంటుంది."
+  "d.oldest.why": "తక్కువ గాఢత గల పెరాక్సైడ్‌లో చర్య జరిపే పదార్థం తక్కువ. అందుకే అది అతి తక్కువ ఊదాను వాడుకుంటుంది."
  },
  "ta": {
   "appTitle": "பெர்மாங்கனேட் தரம் பார்த்தல்",
@@ -937,7 +937,7 @@
   "fact.oxalic": "வினையை விரைவுபடுத்தும் Mn²⁺ இன்னும் உருவாகாததால் முதல் துளிகளின் நிறம் மெதுவாக மறைகிறது. இந்த வினை தன் வினையூக்கியைத் தானே உருவாக்குகிறது.",
   "fact.mohr": "மோர் உப்பு நல்ல திட்டப் பொருள். சாதாரண இரும்பு(II) சல்பேட்டை விட அதன் இரும்பு(II)-ஐக் காற்று மிக மெதுவாகவே இரும்பு(III) ஆக மாற்றும்.",
   "fact.tablet": "இரும்பு மாத்திரைகளில் உடல் நன்கு ஏற்கும் இரும்பு(II) உள்ளது. காற்று அதை மெதுவாக இரும்பு(III) ஆக மாற்றும், அதைப் பெர்மாங்கனேட்டால் ஆக்சிஜனேற்ற முடியாது.",
-  "fact.peroxide": "ஹைட்ரஜன் பெராக்சைடு பெரும்பாலும் எலக்ட்ரான்களை ஏற்கும், ஆனால் கொடுக்கவும் முடியும். பெர்மாங்கனேட் அதனிடமிருந்து எலக்ட்ரான்களை எடுக்கும் அளவுக்கு வலுவாக ஈர்க்கிறது, எனவே இங்கே பெராக்சைடு ஆக்சிஜனாக மாறுகிறது. பெராக்சைடு நீராகவும் ஆக்சிஜனாகவும் சிதைவதால் காலப்போக்கில் புட்டி வலுவிழக்கும்.",
+  "fact.peroxide": "ஹைட்ரஜன் பெராக்சைடு பெரும்பாலும் எலக்ட்ரான்களை ஏற்கும், ஆனால் கொடுக்கவும் முடியும். பெர்மாங்கனேட் அதனிடமிருந்து எலக்ட்ரான்களை எடுக்கும் அளவுக்கு வலுவாக ஈர்க்கிறது, எனவே இங்கே பெராக்சைடு ஆக்சிஜனாக மாறுகிறது. பெராக்சைடு நீராகவும் ஆக்சிஜனாகவும் சிதைவதால் காலப்போக்கில் புட்டியில் அதன் செறிவு குறையும்.",
   "footNote": "வினைகள், அவற்றின் வேகம், வெப்பநிலை, நிறம் ஆகியவை சிறு நேரப் படிகளில் கணக்கிடப்படுகின்றன, ஒவ்வொரு எலக்ட்ரானும் எண்ணப்படுகிறது. வேகங்கள் ஆய்வகத்தில் காண்பதற்கு ஏற்பப் பொருத்தப்பட்டவை. இந்த ஒரே கோப்பு இணையம் இல்லாமல் இயங்கும்.",
   "app.oxalic": "பியூரெட், 10 mL பிப்பெட், 250 mL அளவுக் குடுவை, கூம்புக் குடுவை, தராசு, சுடரடுப்பு, வெப்பமானி, வெள்ளை ஓடு, ஆக்சாலிக் அமிலப் படிகங்கள், நீர்த்த சல்பியூரிக் அமிலம், பொட்டாசியம் பெர்மாங்கனேட் கரைசல்",
   "care.oxalic": "பிப்பெட் நிரப்பியைப் பயன்படுத்தவும், வாயால் ஒருபோதும் உறிஞ்ச வேண்டாம்|குடுவையை 50 முதல் 70 °C வரை சூடாக்கவும், கொதிக்க விட வேண்டாம்|போதுமான நீர்த்த சல்பியூரிக் அமிலம் சேர்க்கவும்|அடர்நிறப் பிறைத்தளத்தின் மேல் விளிம்பைக் கண் மட்டத்தில் படிக்கவும்|முடிவுக்கு அருகில் ஒவ்வொரு துளியாகச் சேர்த்துச் சுழற்றவும்",
@@ -1007,9 +1007,9 @@
   "d.noacid.hint": "ஒவ்வொரு குடுவையிலும் 1 mL ஊதா நீர்மம் சேருங்கள். நிறங்களை ஒப்பிடுங்கள்.",
   "d.noacid.why": "அமிலம் இல்லாவிட்டால் ஊதா பழுப்புத் திண்மமாக மாறும். போதிய அமிலம் இருந்தால் அது நிறத்தை இழக்கும்.",
   "d.oldest.name": "மிகப் பழைய புட்டி",
-  "d.oldest.task": "ஹைட்ரஜன் பெராக்சைடு பழையதாகும்போது வலிமை குறையும். இந்த மூன்றில் மிக வலிமை குறைந்தது எது?",
+  "d.oldest.task": "ஹைட்ரஜன் பெராக்சைடு பழையதாகும்போது அதன் செறிவு குறையும். இந்த மூன்றில் மிகச் செறிவு குறைந்தது எது?",
   "d.oldest.hint": "இளஞ்சிவப்பு நிலைக்கும் வரை ஒவ்வொன்றிலும் ஊதா சேருங்கள். எதற்கு எவ்வளவு தேவை என்று எழுதுங்கள்.",
-  "d.oldest.why": "வலிமை குறைந்த பெராக்சைடில் வினைபுரியும் பொருள் குறைவு. அதனால் அது மிகக் குறைந்த ஊதாவைப் பயன்படுத்தும்."
+  "d.oldest.why": "செறிவு குறைந்த பெராக்சைடில் வினைபுரியும் பொருள் குறைவு. அதனால் அது மிகக் குறைந்த ஊதாவைப் பயன்படுத்தும்."
  },
  "bn": {
   "appTitle": "পারম্যাঙ্গানেট টাইট্রেশন",
@@ -1145,11 +1145,11 @@
   "p.oxalic": "অক্সালিক অ্যাসিড দিয়ে পারম্যাঙ্গানেট",
   "p.mohr": "মোর লবণ দিয়ে পারম্যাঙ্গানেট",
   "p.tablet": "ট্যাবলেটে আয়রন",
-  "p.peroxide": "হাইড্রোজেন পারক্সাইডের শক্তি",
+  "p.peroxide": "হাইড্রোজেন পারক্সাইডের গাঢ়ত্ব",
   "aim.oxalic": "অক্সালিক অ্যাসিড ওজন করে প্রমাণ দ্রবণ বানান এবং তা দিয়ে পটাশিয়াম পারম্যাঙ্গানেটের মোলারিটি বের করুন।",
   "aim.mohr": "মোর লবণ ওজন করে প্রমাণ দ্রবণ বানান এবং তা দিয়ে পটাশিয়াম পারম্যাঙ্গানেটের মোলারিটি বের করুন।",
   "aim.tablet": "পাঁচটি আয়রন ট্যাবলেট গুলে 250 mL করা হয়েছে। একটি ট্যাবলেটে আয়রনের ভর বের করুন।",
-  "aim.peroxide": "হাইড্রোজেন পারক্সাইডের পুরনো বোতল থেকে 10.0 mL নিয়ে 250 mL করা হয়েছে। বোতলটির শক্তি এখন কত তা বের করুন।",
+  "aim.peroxide": "হাইড্রোজেন পারক্সাইডের পুরনো বোতল থেকে 10.0 mL নিয়ে 250 mL করা হয়েছে। বোতলের পারক্সাইডের গাঢ়ত্ব এখন কত তা বের করুন।",
   "q.oxalic": "কী দেখে প্রান্তবিন্দু বোঝা যায়?",
   "q.oxalic.0": "নীল হয়ে যাওয়া নির্দেশক",
   "q.oxalic.1": "পারম্যাঙ্গানেটের নিজের গোলাপি রং",
@@ -1190,7 +1190,7 @@
   "fact.oxalic": "প্রথম ফোঁটাগুলির রং ধীরে মিলায়, কারণ বিক্রিয়া দ্রুত করে যে Mn²⁺, তা তখনও নেই। বিক্রিয়াটি নিজের অনুঘটক নিজেই তৈরি করে।",
   "fact.mohr": "মোর লবণ ভালো প্রমাণ পদার্থ, কারণ সাধারণ আয়রন(II) সালফেটের তুলনায় বাতাস এর আয়রন(II)-কে অনেক ধীরে আয়রন(III)-এ বদলায়।",
   "fact.tablet": "আয়রন ট্যাবলেটে আয়রন(II) থাকে, যা শরীর সবচেয়ে ভালো শোষণ করে। বাতাস একে ধীরে ধীরে আয়রন(III)-এ বদলায়, যাকে পারম্যাঙ্গানেট জারিত করতে পারে না।",
-  "fact.peroxide": "হাইড্রোজেন পারক্সাইড প্রায়ই ইলেকট্রন নেয়, তবে দিতেও পারে। পারম্যাঙ্গানেট এত জোরে ইলেকট্রন টানে যে তার কাছ থেকে নিয়ে নেয়, তাই এখানে পারক্সাইড অক্সিজেনে পরিণত হয়। পারক্সাইড জল ও অক্সিজেনে ভেঙে যায় বলে সময়ের সঙ্গে বোতলের শক্তি কমে।",
+  "fact.peroxide": "হাইড্রোজেন পারক্সাইড প্রায়ই ইলেকট্রন নেয়, তবে দিতেও পারে। পারম্যাঙ্গানেট এত জোরে ইলেকট্রন টানে যে তার কাছ থেকে নিয়ে নেয়, তাই এখানে পারক্সাইড অক্সিজেনে পরিণত হয়। পারক্সাইড জল ও অক্সিজেনে ভেঙে যায় বলে সময়ের সঙ্গে বোতলে তার গাঢ়ত্ব কমে।",
   "footNote": "বিক্রিয়া, তার গতি, তাপমাত্রা ও রং সময়ের ছোট ছোট ধাপে হিসাব করা হয় এবং প্রতিটি ইলেকট্রন গোনা হয়। গতিগুলি পরীক্ষাগারে যা দেখা যায় তার সঙ্গে মেলানো। এই একটি ফাইল ইন্টারনেট ছাড়াই চলে।",
   "app.oxalic": "বুরেট, 10 mL পিপেট, 250 mL আয়তনমাপক ফ্লাস্ক, শঙ্কু আকৃতির ফ্লাস্ক, তুলাযন্ত্র, বার্নার, থার্মোমিটার, সাদা টাইল, অক্সালিক অ্যাসিডের কেলাস, লঘু সালফিউরিক অ্যাসিড, পটাশিয়াম পারম্যাঙ্গানেট দ্রবণ",
   "care.oxalic": "পিপেট ফিলার নিন, কখনও মুখ দিয়ে টানবেন না|ফ্লাস্ক 50 থেকে 70 °C-এর মধ্যে গরম করুন, ফোটাবেন না|যথেষ্ট লঘু সালফিউরিক অ্যাসিড দিন|গাঢ় মেনিসকাসের উপরের কিনারা চোখ সমান রেখে পড়ুন|শেষের কাছে এক ফোঁটা করে দিন এবং ঘুরিয়ে নাড়ুন",
@@ -1260,9 +1260,9 @@
   "d.noacid.hint": "প্রতিটি ফ্লাস্কে 1 mL বেগুনি তরল দিন। রং তুলনা করুন।",
   "d.noacid.why": "অ্যাসিড না থাকলে বেগুনি বাদামি কঠিন পদার্থে বদলে যায়। যথেষ্ট অ্যাসিড থাকলে রং চলে যায়।",
   "d.oldest.name": "সবচেয়ে পুরোনো বোতল",
-  "d.oldest.task": "হাইড্রোজেন পারক্সাইড পুরোনো হলে দুর্বল হয়। এই তিনটির মধ্যে কোনটি সবচেয়ে দুর্বল?",
+  "d.oldest.task": "হাইড্রোজেন পারক্সাইড পুরোনো হলে তার গাঢ়ত্ব কমে। এই তিনটির মধ্যে কোনটি সবচেয়ে কম গাঢ়?",
   "d.oldest.hint": "গোলাপি থেকে না যাওয়া পর্যন্ত প্রতিটিতে বেগুনি দিন। কোনটিতে কতটা লাগল লিখে রাখুন।",
-  "d.oldest.why": "দুর্বল পারক্সাইডে বিক্রিয়া করার পদার্থ কম। তাই এতে সবচেয়ে কম বেগুনি লাগে।"
+  "d.oldest.why": "লঘু পারক্সাইডে বিক্রিয়া করার পদার্থ কম। তাই এতে সবচেয়ে কম বেগুনি লাগে।"
  },
  "ar": {
   "appTitle": "المعايرة بالبرمنغنات",
@@ -1443,7 +1443,7 @@
   "fact.oxalic": "تزول ألوان القطرات الأولى ببطء لأن Mn²⁺ الذي يسرّع التفاعل لم يتكون بعد. هذا التفاعل يصنع محفّزه بنفسه.",
   "fact.mohr": "ملح مور مادة قياسية جيدة لأن الهواء يحوّل ما فيه من الحديد(II) إلى الحديد(III) أبطأ بكثير مما في كبريتات الحديد(II) العادية.",
   "fact.tablet": "في أقراص الحديد حديد(II)، وهو الشكل الذي يمتصه الجسم أفضل. يحوّله الهواء ببطء إلى حديد(III)، ولا تستطيع البرمنغنات أكسدته.",
-  "fact.peroxide": "يأخذ بيروكسيد الهيدروجين الإلكترونات غالبًا، لكنه يستطيع أن يمنحها أيضًا. تجذب البرمنغنات الإلكترونات بقوة تكفي لأخذها منه، لذلك يتحول البيروكسيد هنا إلى أكسجين. وتضعف الزجاجة مع الوقت لأن البيروكسيد يتفكك إلى ماء وأكسجين.",
+  "fact.peroxide": "يأخذ بيروكسيد الهيدروجين الإلكترونات غالبًا، لكنه يستطيع أن يمنحها أيضًا. تجذب البرمنغنات الإلكترونات بقوة تكفي لأخذها منه، لذلك يتحول البيروكسيد هنا إلى أكسجين. ويقل التركيز في الزجاجة مع الوقت لأن البيروكسيد يتفكك إلى ماء وأكسجين.",
   "footNote": "تُحسب التفاعلات وسرعتها ودرجة الحرارة واللون في خطوات زمنية صغيرة، ويُعدّ كل إلكترون. ضُبطت السرعات لتوافق ما يُرى في المختبر. يعمل دون إنترنت من هذا الملف وحده.",
   "app.oxalic": "سحاحة، ماصة 10 mL، دورق حجمي 250 mL، دورق مخروطي، ميزان، موقد، مقياس حرارة، بلاطة بيضاء، بلورات حمض الأكساليك، حمض الكبريتيك المخفف، محلول برمنغنات البوتاسيوم",
   "care.oxalic": "استعمل مضخة الماصة ولا تسحب بالفم أبدًا|سخّن الدورق إلى ما بين 50 و 70 °C ولا تغلِه|أضف ما يكفي من حمض الكبريتيك المخفف|اقرأ الحافة العليا للسطح الهلالي الداكن بمستوى العين|قرب النهاية أضف قطرة قطرة وحرّك حركة دائرية",
@@ -1513,9 +1513,9 @@
   "d.noacid.hint": "أضف 1 mL من السائل البنفسجي إلى كل دورق. قارن الألوان.",
   "d.noacid.why": "بلا حمض يتحول البنفسجي إلى مادة صلبة بنية. ومع حمض كافٍ يفقد لونه.",
   "d.oldest.name": "أقدم زجاجة",
-  "d.oldest.task": "يضعف بيروكسيد الهيدروجين مع الزمن. أي هذه الثلاثة هو الأضعف؟",
+  "d.oldest.task": "يقل تركيز بيروكسيد الهيدروجين مع الزمن. أي هذه الثلاثة هو الأقل تركيزًا؟",
   "d.oldest.hint": "أضف البنفسجي إلى كل منها حتى يبقى الوردي. اكتب كم احتاج كل منها.",
-  "d.oldest.why": "في البيروكسيد الضعيف مادة أقل للتفاعل. لذلك يستهلك أقل كمية من البنفسجي."
+  "d.oldest.why": "في البيروكسيد المخفف مادة أقل للتفاعل. لذلك يستهلك أقل كمية من البنفسجي."
  },
  "es": {
   "appTitle": "Titulación con permanganato",
@@ -1696,7 +1696,7 @@
   "fact.oxalic": "Las primeras gotas pierden el color despacio porque aún no hay Mn²⁺, que acelera la reacción. La reacción fabrica su propio catalizador.",
   "fact.mohr": "La sal de Mohr es un buen patrón porque el aire convierte su hierro(II) en hierro(III) mucho más despacio que en el sulfato de hierro(II) común.",
   "fact.tablet": "Los comprimidos llevan hierro(II), la forma que mejor absorbe el cuerpo. El aire lo convierte poco a poco en hierro(III), que el permanganato no puede oxidar.",
-  "fact.peroxide": "El peróxido de hidrógeno suele tomar electrones, pero también puede cederlos. El permanganato atrae electrones con fuerza suficiente para quitárselos, así que aquí el peróxido se convierte en oxígeno. La botella se debilita con el tiempo porque el peróxido se descompone en agua y oxígeno.",
+  "fact.peroxide": "El peróxido de hidrógeno suele tomar electrones, pero también puede cederlos. El permanganato atrae electrones con fuerza suficiente para quitárselos, así que aquí el peróxido se convierte en oxígeno. La concentración en la botella baja con el tiempo porque el peróxido se descompone en agua y oxígeno.",
   "footNote": "Las reacciones, su velocidad, la temperatura y el color se calculan en pequeños pasos de tiempo, y se cuenta cada electrón. Las velocidades se ajustaron a lo que se ve en el laboratorio. Funciona sin internet desde este único archivo.",
   "app.oxalic": "Bureta, pipeta de 10 mL, matraz aforado de 250 mL, matraz cónico, balanza, mechero, termómetro, azulejo blanco, cristales de ácido oxálico, ácido sulfúrico diluido, disolución de permanganato de potasio",
   "care.oxalic": "Usa un aspirador de pipetas, nunca la boca|Calienta el matraz entre 50 y 70 °C, sin hervir|Añade bastante ácido sulfúrico diluido|Lee el borde superior del menisco oscuro a la altura de los ojos|Cerca del final, añade gota a gota y agita en círculos",
@@ -1766,9 +1766,9 @@
   "d.noacid.hint": "Añade 1 mL del líquido morado a cada matraz. Compara los colores.",
   "d.noacid.why": "Sin ácido, el morado se convierte en un sólido marrón. Con ácido suficiente, pierde su color.",
   "d.oldest.name": "El frasco más viejo",
-  "d.oldest.task": "El peróxido de hidrógeno pierde fuerza con el tiempo. ¿Cuál de estos tres es el más débil?",
+  "d.oldest.task": "El peróxido de hidrógeno pierde concentración con el tiempo. ¿Cuál de estos tres es el menos concentrado?",
   "d.oldest.hint": "Añade morado a cada uno hasta que se quede el rosa. Anota cuánto necesita cada uno.",
-  "d.oldest.why": "El peróxido débil tiene menos que pueda reaccionar. Por eso gasta menos morado."
+  "d.oldest.why": "El peróxido diluido tiene menos que pueda reaccionar. Por eso gasta menos morado."
  },
  "fr": {
   "appTitle": "Titrage au permanganate",
@@ -1949,7 +1949,7 @@
   "fact.oxalic": "Les premières gouttes se décolorent lentement car Mn²⁺, qui accélère la réaction, n'est pas encore là. La réaction fabrique son propre catalyseur.",
   "fact.mohr": "Le sel de Mohr est un bon étalon, car l'air change son fer(II) en fer(III) bien plus lentement que dans le sulfate de fer(II) ordinaire.",
   "fact.tablet": "Les comprimés contiennent du fer(II), la forme que le corps absorbe le mieux. L'air le change peu à peu en fer(III), que le permanganate ne peut pas oxyder.",
-  "fact.peroxide": "Le peroxyde d'hydrogène prend souvent des électrons, mais il peut aussi en céder. Le permanganate attire assez fortement les électrons pour les lui prendre, donc ici le peroxyde se transforme en dioxygène. Un flacon s'affaiblit avec le temps, car le peroxyde se décompose en eau et en dioxygène.",
+  "fact.peroxide": "Le peroxyde d'hydrogène prend souvent des électrons, mais il peut aussi en céder. Le permanganate attire assez fortement les électrons pour les lui prendre, donc ici le peroxyde se transforme en dioxygène. La concentration dans un flacon baisse avec le temps, car le peroxyde se décompose en eau et en dioxygène.",
   "footNote": "Les réactions, leur vitesse, la température et la couleur sont calculées par petits pas de temps, et chaque électron est compté. Les vitesses sont ajustées à ce que l'on voit au laboratoire. Fonctionne sans internet depuis ce seul fichier.",
   "app.oxalic": "Burette, pipette de 10 mL, fiole jaugée de 250 mL, erlenmeyer, balance, bec, thermomètre, carreau blanc, cristaux d'acide oxalique, acide sulfurique dilué, solution de permanganate de potassium",
   "care.oxalic": "Utilisez une poire à pipeter, jamais la bouche|Chauffez l'erlenmeyer entre 50 et 70 °C, sans faire bouillir|Ajoutez assez d'acide sulfurique dilué|Lisez le bord supérieur du ménisque foncé à hauteur des yeux|Vers la fin, versez goutte à goutte en agitant",
@@ -2019,9 +2019,9 @@
   "d.noacid.hint": "Ajoutez 1 mL de liquide violet dans chaque fiole. Comparez les couleurs.",
   "d.noacid.why": "Sans acide, le violet devient un solide brun. Avec assez d'acide, il perd sa couleur.",
   "d.oldest.name": "Le plus vieux flacon",
-  "d.oldest.task": "Le peroxyde d'hydrogène s'affaiblit en vieillissant. Lequel de ces trois est le plus faible ?",
+  "d.oldest.task": "La concentration du peroxyde d'hydrogène baisse avec le temps. Lequel de ces trois est le moins concentré ?",
   "d.oldest.hint": "Ajoutez du violet dans chacun jusqu'à ce que le rose reste. Notez la quantité qu'il faut à chacun.",
-  "d.oldest.why": "Un peroxyde faible contient moins de produit qui réagit. Il utilise donc le moins de violet."
+  "d.oldest.why": "Un peroxyde dilué contient moins de produit qui réagit. Il utilise donc le moins de violet."
  },
  "pt": {
   "appTitle": "Titulação com permanganato",
@@ -2202,7 +2202,7 @@
   "fact.oxalic": "As primeiras gotas perdem a cor devagar porque o Mn²⁺, que acelera a reação, ainda não existe ali. A reação produz seu próprio catalisador.",
   "fact.mohr": "O sal de Mohr é um bom padrão porque o ar transforma seu ferro(II) em ferro(III) muito mais devagar do que no sulfato de ferro(II) comum.",
   "fact.tablet": "Os comprimidos têm ferro(II), a forma que o corpo absorve melhor. O ar o transforma aos poucos em ferro(III), que o permanganato não consegue oxidar.",
-  "fact.peroxide": "O peróxido de hidrogênio costuma receber elétrons, mas também pode cedê-los. O permanganato atrai elétrons com força suficiente para tirá-los dele, então aqui o peróxido se transforma em oxigênio. Um frasco enfraquece com o tempo porque o peróxido se decompõe em água e oxigênio.",
+  "fact.peroxide": "O peróxido de hidrogênio costuma receber elétrons, mas também pode cedê-los. O permanganato atrai elétrons com força suficiente para tirá-los dele, então aqui o peróxido se transforma em oxigênio. A concentração no frasco cai com o tempo porque o peróxido se decompõe em água e oxigênio.",
   "footNote": "As reações, sua velocidade, a temperatura e a cor são calculadas em pequenos passos de tempo, e cada elétron é contado. As velocidades foram ajustadas ao que se vê na bancada. Funciona sem internet a partir deste único arquivo.",
   "app.oxalic": "Bureta, pipeta de 10 mL, balão volumétrico de 250 mL, erlenmeyer, balança, bico de gás, termômetro, azulejo branco, cristais de ácido oxálico, ácido sulfúrico diluído, solução de permanganato de potássio",
   "care.oxalic": "Use uma pera de pipetar, nunca a boca|Aqueça o erlenmeyer entre 50 e 70 °C, sem ferver|Junte bastante ácido sulfúrico diluído|Leia a borda superior do menisco escuro na altura dos olhos|Perto do fim, junte uma gota de cada vez e agite em círculos",
@@ -2272,9 +2272,9 @@
   "d.noacid.hint": "Adicione 1 mL do líquido roxo a cada frasco. Compare as cores.",
   "d.noacid.why": "Sem ácido, o roxo vira um sólido marrom. Com ácido suficiente, ele perde a cor.",
   "d.oldest.name": "O frasco mais antigo",
-  "d.oldest.task": "O peróxido de hidrogênio enfraquece com o tempo. Qual destes três é o mais fraco?",
+  "d.oldest.task": "O peróxido de hidrogênio perde concentração com o tempo. Qual destes três é o menos concentrado?",
   "d.oldest.hint": "Adicione roxo a cada um até o rosa ficar. Anote quanto cada um precisa.",
-  "d.oldest.why": "O peróxido fraco tem menos para reagir. Por isso gasta menos roxo."
+  "d.oldest.why": "O peróxido diluído tem menos para reagir. Por isso gasta menos roxo."
  },
  "sw": {
   "appTitle": "Titresheni ya pamanganeti",
@@ -2410,11 +2410,11 @@
   "p.oxalic": "Pamanganeti na asidi oksaliki",
   "p.mohr": "Pamanganeti na chumvi ya Mohr",
   "p.tablet": "Chuma katika kidonge",
-  "p.peroxide": "Nguvu ya peroksidi ya hidrojeni",
+  "p.peroxide": "Ukolezi wa peroksidi ya hidrojeni",
   "aim.oxalic": "Pima asidi oksaliki kwa mizani ili kutengeneza myeyusho sanifu, na uutumie kutafuta molariti ya pamanganeti ya potasiamu.",
   "aim.mohr": "Pima chumvi ya Mohr kwa mizani ili kutengeneza myeyusho sanifu, na uutumie kutafuta molariti ya pamanganeti ya potasiamu.",
   "aim.tablet": "Vidonge vitano vya chuma viliyeyushwa na kujazwa hadi 250 mL. Tafuta masi ya chuma katika kidonge kimoja.",
-  "aim.peroxide": "10.0 mL kutoka chupa ya zamani ya peroksidi ya hidrojeni ilijazwa hadi 250 mL. Tafuta nguvu ambayo chupa hiyo bado inayo.",
+  "aim.peroxide": "10.0 mL kutoka chupa ya zamani ya peroksidi ya hidrojeni ilijazwa hadi 250 mL. Tafuta ukolezi wa peroksidi iliyo kwenye chupa hiyo sasa.",
   "q.oxalic": "Nini huonyesha pointi ya mwisho?",
   "q.oxalic.0": "kiashiria kinachogeuka bluu",
   "q.oxalic.1": "rangi ya waridi ya pamanganeti yenyewe",
@@ -2455,7 +2455,7 @@
   "fact.oxalic": "Matone ya kwanza hupoteza rangi polepole kwa sababu Mn²⁺, inayoharakisha mmenyuko, bado haipo. Mmenyuko huu hutengeneza kichocheo chake wenyewe.",
   "fact.mohr": "Chumvi ya Mohr ni kiwango kizuri kwa sababu hewa hubadilisha chuma(II) yake kuwa chuma(III) polepole zaidi kuliko katika salfeti ya kawaida ya chuma(II).",
   "fact.tablet": "Vidonge vya chuma vina chuma(II), aina ambayo mwili hufyonza vizuri zaidi. Hewa huibadilisha polepole kuwa chuma(III), ambayo pamanganeti haiwezi kuioksidisha.",
-  "fact.peroxide": "Mara nyingi peroksidi ya hidrojeni huchukua elektroni, lakini pia inaweza kuzitoa. Pamanganeti huvuta elektroni kwa nguvu ya kutosha kuzichukua kutoka kwake, kwa hiyo hapa peroksidi hugeuka kuwa oksijeni. Chupa hupoteza nguvu kwa muda kwa sababu peroksidi huvunjika kuwa maji na oksijeni.",
+  "fact.peroxide": "Mara nyingi peroksidi ya hidrojeni huchukua elektroni, lakini pia inaweza kuzitoa. Pamanganeti huvuta elektroni kwa nguvu ya kutosha kuzichukua kutoka kwake, kwa hiyo hapa peroksidi hugeuka kuwa oksijeni. Ukolezi katika chupa hupungua kwa muda kwa sababu peroksidi huvunjika kuwa maji na oksijeni.",
   "footNote": "Mimenyuko, kasi yake, joto na rangi hukokotolewa kwa hatua ndogo za muda, na kila elektroni huhesabiwa. Kasi zimelinganishwa na kinachoonekana maabarani. Inafanya kazi bila intaneti kutoka faili hili moja.",
   "app.oxalic": "Bureti, pipeti ya 10 mL, chupa ya ujazo ya 250 mL, chupa ya koni, mizani, kichomeo, kipimajoto, kigae cheupe, fuwele za asidi oksaliki, asidi sulfuriki iliyozimuliwa, myeyusho wa pamanganeti ya potasiamu",
   "care.oxalic": "Tumia kifyonzi cha pipeti, kamwe usitumie mdomo|Pasha chupa hadi kati ya 50 na 70 °C, usichemshe|Ongeza asidi sulfuriki iliyozimuliwa ya kutosha|Soma ukingo wa juu wa meniski yenye rangi nzito kwa usawa wa jicho|Karibu na mwisho, ongeza tone moja moja huku ukizungusha chupa",
@@ -2525,8 +2525,8 @@
   "d.noacid.hint": "Ongeza 1 mL ya kimiminika cha zambarau kwenye kila chupa. Linganisha rangi.",
   "d.noacid.why": "Bila asidi, zambarau hugeuka kuwa kitu kigumu cha kahawia. Kukiwa na asidi ya kutosha, hupoteza rangi.",
   "d.oldest.name": "Chupa ya zamani zaidi",
-  "d.oldest.task": "Peroksidi ya hidrojeni hupungua nguvu inapokaa muda mrefu. Ipi kati ya hizi tatu ni dhaifu zaidi?",
+  "d.oldest.task": "Ukolezi wa peroksidi ya hidrojeni hupungua inapokaa muda mrefu. Ipi kati ya hizi tatu ina ukolezi mdogo zaidi?",
   "d.oldest.hint": "Ongeza zambarau kwenye kila moja hadi waridi ibaki. Andika kiasi ambacho kila moja inahitaji.",
-  "d.oldest.why": "Peroksidi dhaifu ina kidogo cha kujibizana. Kwa hiyo hutumia zambarau kidogo zaidi."
+  "d.oldest.why": "Peroksidi iliyozimuliwa ina kidogo cha kujibizana. Kwa hiyo hutumia zambarau kidogo zaidi."
  }
 }

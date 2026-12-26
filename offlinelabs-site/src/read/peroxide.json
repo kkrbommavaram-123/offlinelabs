@@ -28,7 +28,7 @@
   "q3": "All the peroxide in a bottle has fallen apart. What is left in it?",
   "a3": "Only water. The oxygen has gone into the air.",
   "try": "Find out how strong an old bottle still is.",
-  "safe": "Strong peroxide burns skin and eyes, and it can set wood on fire. Wear goggles and gloves. Never drink it, and never mix it with other cleaners."
+  "safe": "Concentrated peroxide burns skin and eyes, and it can set wood on fire. Wear goggles and gloves. Never drink it, and never mix it with other cleaners."
  },
  "hi": {
   "fig": "बुलबुलों वाली भूरी बोतल, दो कण जो पानी और ऑक्सीजन बनते हैं, और फ्लास्क में गिरती बैंगनी बूँदें",
@@ -59,7 +59,7 @@
   "q3": "बोतल का सारा परॉक्साइड टूट चुका है। उसमें क्या बचा है?",
   "a3": "केवल पानी। ऑक्सीजन हवा में चली गई है।",
   "try": "पता कीजिए कि पुरानी बोतल अब कितनी सांद्र है।",
-  "safe": "तेज़ परॉक्साइड त्वचा और आँखों को जलाता है, और लकड़ी में आग लगा सकता है। सुरक्षा चश्मा और दस्ताने पहनिए। इसे कभी मत पीजिए, और सफ़ाई की दूसरी चीज़ों में कभी मत मिलाइए।"
+  "safe": "सांद्र परॉक्साइड त्वचा और आँखों को जलाता है, और लकड़ी में आग लगा सकता है। सुरक्षा चश्मा और दस्ताने पहनिए। इसे कभी मत पीजिए, और सफ़ाई की दूसरी चीज़ों में कभी मत मिलाइए।"
  },
  "te": {
   "fig": "బుడగలున్న గోధుమ సీసా, నీరు, ఆక్సిజన్‌గా మారే రెండు కణాలు, ఫ్లాస్క్‌లో పడే ఊదా చుక్కలు",
@@ -152,7 +152,7 @@
   "q3": "একটি বোতলের সব পারক্সাইড ভেঙে গেছে। তাতে কী পড়ে আছে?",
   "a3": "শুধু জল। অক্সিজেন বাতাসে চলে গেছে।",
   "try": "বের করুন পুরনো বোতলের শক্তি এখন কত।",
-  "safe": "কড়া পারক্সাইড চামড়া ও চোখ পুড়িয়ে দেয়, কাঠে আগুনও ধরাতে পারে। নিরাপত্তা চশমা ও দস্তানা পরুন। কখনও খাবেন না, আর পরিষ্কার করার অন্য জিনিসের সঙ্গে কখনও মেশাবেন না।"
+  "safe": "গাঢ় পারক্সাইড চামড়া ও চোখ পুড়িয়ে দেয়, কাঠে আগুনও ধরাতে পারে। নিরাপত্তা চশমা ও দস্তানা পরুন। কখনও খাবেন না, আর পরিষ্কার করার অন্য জিনিসের সঙ্গে কখনও মেশাবেন না।"
  },
  "ar": {
   "fig": "زجاجة بنية فيها فقاعات، وجسيمان يصبحان ماءً وأكسجينًا، وقطرات بنفسجية تسقط في دورق",
@@ -183,7 +183,7 @@
   "q3": "تفكك كل البيروكسيد في زجاجة. ماذا بقي فيها؟",
   "a3": "الماء فقط. ذهب الأكسجين إلى الهواء.",
   "try": "اكتشف ما تركيز زجاجة قديمة الآن.",
-  "safe": "البيروكسيد القوي يحرق الجلد والعينين، وقد يشعل الخشب. البس نظارات واقية وقفازات. لا تشربه أبدًا، ولا تخلطه أبدًا بمواد تنظيف أخرى."
+  "safe": "البيروكسيد المركز يحرق الجلد والعينين، وقد يشعل الخشب. البس نظارات واقية وقفازات. لا تشربه أبدًا، ولا تخلطه أبدًا بمواد تنظيف أخرى."
  },
  "es": {
   "fig": "Una botella marrón con burbujas, dos partículas que se convierten en agua y oxígeno, y gotas violetas que caen en un matraz",
@@ -276,7 +276,7 @@
   "q3": "Todo o peróxido de um frasco se decompôs. O que resta nele?",
   "a3": "Só água. O oxigênio foi para o ar.",
   "try": "Descubra que concentração um frasco antigo ainda tem.",
-  "safe": "O peróxido forte queima a pele e os olhos, e pode pôr fogo em madeira. Use óculos de proteção e luvas. Nunca o beba nem o misture com outros produtos de limpeza."
+  "safe": "O peróxido concentrado queima a pele e os olhos, e pode pôr fogo em madeira. Use óculos de proteção e luvas. Nunca o beba nem o misture com outros produtos de limpeza."
  },
  "sw": {
   "fig": "Chupa ya kahawia yenye viputo, chembe mbili zinazogeuka kuwa maji na oksijeni, na matone ya zambarau yanayoingia kwenye chupa ya koni",
@@ -307,6 +307,6 @@
   "q3": "Peroksidi yote ya chupa imevunjika. Nini kimebaki ndani yake?",
   "a3": "Maji tu. Oksijeni imeingia hewani.",
   "try": "Tafuta chupa ya zamani bado ina nguvu kiasi gani.",
-  "safe": "Peroksidi kali huunguza ngozi na macho, na inaweza kuwasha mbao moto. Vaa miwani ya kinga na glavu. Usiinywe kamwe, na usiichanganye kamwe na dawa nyingine za kusafishia."
+  "safe": "Peroksidi iliyokolea huunguza ngozi na macho, na inaweza kuwasha mbao moto. Vaa miwani ya kinga na glavu. Usiinywe kamwe, na usiichanganye kamwe na dawa nyingine za kusafishia."
  }
 }

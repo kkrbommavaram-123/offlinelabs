@@ -17,6 +17,7 @@
 
 ## Choices
 
+- The texts say "concentrated" and "dilute", never "strong" and "weak": in chemistry those words tell how far an acid splits up. `shared/test/words.test.js` checks the English.
 - In 0.5 mol/L each bag speaks for itself (one loses, one stays, one gains). In water all three have to be compared.
 - "What makes diffusion faster?" counts only pairs of runs that differ in one thing.
 - Questions that no reading can answer (`know` in `practicals.js`) are called right, not "proved".

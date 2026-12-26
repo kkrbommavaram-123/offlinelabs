@@ -21,3 +21,11 @@ test('the line for a wrong answer says that at least one is wrong, not that all 
   assert.ok(with1.length >= 20, 'only ' + with1.length + ' labs were found');
   for (const [name, S] of with1) for (const code in ONE) assert.match(S[code].fbNot, ONE[code], `${name} ${code}`);
 });
+
+// A strong acid splits up fully in water, however little of it there is. So for how much is dissolved the English says concentrated and dilute, never strong and weak
+test('the English does not call a solution strong or weak when it means concentrated or dilute', () => {
+  const BAD = /\b(strong|weak)(er|est)? (sugar|salt|solution|liquid|soap)|\bstrength of (the |a )?(\w+ )?solutions?|\bsolutions? (is|are) (equally |more |as )?(strong|weak)|\bsolutions? of (the same|different) strength/i;
+  for (const bad of ['in strong sugar solution', 'the stronger solution', 'the strength of the solution', 'The solution is stronger than']) assert.match(bad, BAD);
+  const site = [['site', JSON.parse(fs.readFileSync(path.join(root, 'offlinelabs-site/src/strings.json'), 'utf8'))]];
+  for (const [name, S] of [...labs, ...pages, ...plans, ...site]) for (const k in S.en) assert.doesNotMatch(String(S.en[k]), BAD, `${name} ${k}`);
+});

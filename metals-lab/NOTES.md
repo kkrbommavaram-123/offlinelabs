@@ -49,7 +49,7 @@ An answer counts as proved only when the student's own right notes leave no othe
 - Zinc with dilute sodium hydroxide is slow. Some books use a concentrated and hot solution. The bench warms it in hot water and shows it after 5 minutes.
 - Speeds: a strip is shown after 30 minutes and an acid test after 5 minutes. Oxides dissolve without heat here, though a real one often needs warming.
 - pH: dilute hydrochloric acid 1, lemon juice 2.2, vinegar 2.9, rain 5.6, pure water 7, baking soda 8.3, soapy water 9.8, limewater 12.4, dilute sodium hydroxide 13, milk 6.6, washing soda 11.4.
-- Soapy water 9.8 has no good source. Lists give 7.5 to 10. Only "alkaline" and the reading on the chart are marked.
+- Soapy water 9.8: in a study of 64 bar soaps in Kerala, 53 had a pH between 9.01 and 10 (Tarun and others 2014, PMC4171909). Other lists give 7.5 to 10. Only "alkaline" and the reading on the chart are marked.
 - Calcium with steam: school sources disagree on how violent it is, so the lab says "can be violent".
 - Universal indicator has many brands. The chart here is the common school one, with violet from pH 11 up.
 - Rust after one week: some in water, much in salt water. Real nails depend on the steel, the weather and the tube.

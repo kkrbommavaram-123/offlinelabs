@@ -59,7 +59,7 @@
       make: rnd => ({ air: between(rnd, 12, 15.5, 1), ask: pick(rnd, [12, 28, 42, 58, 72]), show: between(rnd, 18, 62, 0) }),
       setup: h => bench({ kind: 'warm', air: h.air, bath: 20 }),
       point: o => ({ x: o.x, y: o.r[0] }), range: () => ({ x0: -300, x: 100, y0: 0, y: 20, xl: 't (°C)', yl: 'L (cm)' }),
-      answers: h => [{ id: 'zero', value: -K.ZERO, unit: '°C', digits: 0, from: L => L.c / L.m }, { id: 'long', value: K.airLength({ air: h.air, bath: h.ask }), unit: 'cm', digits: 1, from: (L, h) => L.c + L.m * h.ask }], guess: () => 80, unit: 'mL'
+      answers: h => [{ id: 'zero', signed: true, value: -K.ZERO, unit: '°C', digits: 0, from: L => L.c / L.m }, { id: 'long', value: K.airLength({ air: h.air, bath: h.ask }), unit: 'cm', digits: 1, from: (L, h) => L.c + L.m * h.ask }], guess: () => 80, unit: 'mL'
     },
     // Five painted blocks of one metal. Their volumes are not told: the water has to show them.
     density: {
@@ -105,7 +105,10 @@
   const NEAR = { spring: 0.06, float: 0.05, ball: 0.015, tube: 0.06, gas: 2.5, warm: 0.6, density: 0.6 }, FIX = { spring: 'chkRuler', float: 'chkBalance', ball: 'chkGauge', tube: 'chkMeniscus', gas: 'chkDial', warm: 'chkThermo', density: 'chkCylinder' };
   const check = (id, h, read) => (!(read >= 0) ? 'chkEmpty' : Math.abs(read - setupValue(id, h)) <= NEAR[id] + 1e-9 ? null : FIX[id]);
 
-  const api = { PRACTICALS, MASSES, DIPS, BORES, RADII, VOLUMES, BATHS, SIZES, PIECES, LEAST, bench, reading, bestLine, drawn, start, away, missing, setupValue, check };
+  // The number a student typed. signed: books give this value with a minus sign, so −273 and 273 are the same answer.
+  const number = (a, text) => (a.signed ? Math.abs(parseFloat(text)) : parseFloat(text));
+
+  const api = { PRACTICALS, MASSES, DIPS, BORES, RADII, VOLUMES, BATHS, SIZES, PIECES, LEAST, bench, reading, bestLine, drawn, start, away, missing, setupValue, check, number };
   root.FluidPracticals = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

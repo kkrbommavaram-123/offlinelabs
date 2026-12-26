@@ -131,3 +131,15 @@ test('a line that passes by a misread point is not blamed; the reading is', () =
   }
 });
 
+test('the focal length of a convex mirror and of a concave lens may be typed with or without a minus sign', () => {
+  const signed = Object.keys(E.PRACTICALS).flatMap(id => E.PRACTICALS[id].answers(E.PRACTICALS[id].make(() => 0.5)).filter(a => a.signed).map(a => id + ' ' + a.id));
+  assert.deepStrictEqual(signed, ['convex fm', 'concave fl']);
+  assert.deepStrictEqual(['-20', '20', '0', ''].map(v => E.number({ signed: true }, v)), [20, 20, 0, NaN]); assert.strictEqual(E.number({}, '-20'), -20, 'any other answer keeps its sign');
+});
+test('a focal length typed as -20.0 is marked like 20.0', () => {
+  for (const id of ['convex', 'concave']) for (let n = 1; n <= 100; n++) {
+    const h = made(id, n), rows = work(id, h, seeded(n + 13)), line = lineOf(id, rows, h), a = E.PRACTICALS[id].answers(h)[0], text = a.from(E.drawn(id, line), h).toFixed(1);
+    const [plain, minus] = [text, '-' + text].map(typed => E.mark(id, h, rows, line, { [a.id]: E.number(a, typed) }, { [a.id]: typed }));
+    assert.deepStrictEqual(minus, plain); assert.strictEqual(minus.level, 'good', id + ' ' + JSON.stringify(h));
+  }
+});

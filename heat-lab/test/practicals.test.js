@@ -36,3 +36,8 @@ test('the set-up checks accept a correct set-up only', () => {
   assert.deepStrictEqual(at('cool', { room: 21.5 }, [21.5, 21.7, 22, NaN]), [null, null, 'chkThermo', 'chkEmpty']);
   assert.deepStrictEqual(at('mix', { water: 101.4 }, [101.4, 101.5, 201.4]), [null, null, 'chkWeigh']); assert.deepStrictEqual(at('neut', { take: 1.4 }, [0.035, 35, 1.4]), [null, 'chkMoles', 'chkMoles']);
 });
+test('the heat of neutralisation may be typed as -57, as ΔH, or as 57', () => {
+  const signed = Object.keys(E.PRACTICALS).flatMap(id => E.PRACTICALS[id].answers(E.PRACTICALS[id].make(() => 0.5)).filter(a => a.signed).map(a => id + ' ' + a.id));
+  assert.deepStrictEqual(signed, ['neut dh']);
+  assert.deepStrictEqual(['-57', '57', '0', ''].map(v => E.number({ signed: true }, v)), [57, 57, 0, NaN]); assert.strictEqual(E.number({}, '-57'), -57, 'any other answer keeps its sign');
+});

@@ -336,7 +336,7 @@
     dom.calcText.textContent = t('calc.' + e.id, vars());
     dom.answers.textContent = '';
     p.answers(e.h).forEach(a => {
-      const id = 'ans-' + a.id, now = e.answers[a.id] == null ? '' : e.answers[a.id], inp = a.list ? el('select', { id, className: 'input-ctrl' }, new Option(t('pickOne'), ''), ...a.list.map(v => new Option(named(a, v), v))) : el('input', { type: 'number', id, className: 'input-ctrl', step: 'any', min: 0, inputMode: 'decimal' });
+      const id = 'ans-' + a.id, now = e.answers[a.id] == null ? '' : e.answers[a.id], inp = a.list ? el('select', { id, className: 'input-ctrl' }, new Option(t('pickOne'), ''), ...a.list.map(v => new Option(named(a, v), v))) : el('input', { type: 'number', id, className: 'input-ctrl', step: 'any', min: a.signed ? '' : 0, inputMode: 'decimal' });
       inp.value = now; inp.oninput = () => { e.answers[a.id] = inp.value; };
       dom.answers.append(el('div', { className: 'field' }, el('label', { className: 'field-label', htmlFor: id, textContent: titled(a) }), inp));
     });
@@ -351,8 +351,8 @@
   const titled = a => t('ans.' + a.id, vars()), named = (a, v) => (v == null || v === '' ? '–' : ltr((v > 0 ? '+' : '−') + Math.abs(v) + ' cm'));
   function submit() {
     const e = state.exam, list = prac().answers(e.h);
-    if (list.some(a => (a.list ? !e.answers[a.id] : !(parseFloat(e.answers[a.id]) > 0)))) { toast(t('toastAnswers')); return; }
-    e.result = {}; list.forEach(a => { e.result[a.id] = a.list ? e.answers[a.id] : parseFloat(e.answers[a.id]); });
+    if (list.some(a => (a.list ? !e.answers[a.id] : !(E.number(a, e.answers[a.id]) > 0)))) { toast(t('toastAnswers')); return; }
+    e.result = {}; list.forEach(a => { e.result[a.id] = a.list ? e.answers[a.id] : E.number(a, e.answers[a.id]); });
     renderExam();
   }
   const withUnit = (x, a) => (a.list ? named(a, x) : tie(x.toFixed(a.digits) + (a.unit === '°' ? '' : ' ') + a.unit).trim());

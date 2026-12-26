@@ -67,7 +67,7 @@
       make: rnd => ({ seed: seed(rnd), sap: between(rnd, 0.24, 0.42, 2) }),
       slide: (h, s, v) => S.slide('rhoeo', h.seed + Math.round(v.sugar * 10), { sap: h.sap, sugar: v.sugar, rot: 0.3 }),
       line: () => 'cross', curve: true, point: r => ({ x: r[0], y: 100 * r[1] / (r[1] + r[2]) }), range: () => ({ x0: 0, x: 0.7, y0: 0, y: 100, xl: 'mol/L', yl: '%' }),
-      answers: h => [{ id: 'half', value: h.sap, unit: 'mol/L', digits: 2, from: L => L[0] && L[0].x }, { id: 'psi', value: -K.waterPotential(h.sap), unit: 'MPa', digits: 2, from: L => L[0] && -K.waterPotential(L[0].x) }]
+      answers: h => [{ id: 'half', value: h.sap, unit: 'mol/L', digits: 2, from: L => L[0] && L[0].x }, { id: 'psi', signed: true, value: -K.waterPotential(h.sap), unit: 'MPa', digits: 2, from: L => L[0] && -K.waterPotential(L[0].x) }]
     },
     mitosis: {
       stages: ['one'], need: [3], right: 0, prep: ['root'], obj: HIGH, kind: () => 'count', classes: S.PHASES, least: 25,
@@ -138,7 +138,10 @@
     return off(rows) && !(how !== 'bars' && rows.length > LEAST && rows.some(o => !off(rows.filter(q => q !== o))));
   }
 
-  const api = { PRACTICALS, PREP, AREA, HOURS, LEAST, RARE, passed, patches, points, best, drawn, start, barsOff, away };
+  // The number a student typed. signed: books give this value with a minus sign, so −0.75 and 0.75 are the same answer.
+  const number = (a, text) => (a.signed ? Math.abs(parseFloat(text)) : parseFloat(text));
+
+  const api = { PRACTICALS, PREP, AREA, HOURS, LEAST, RARE, passed, patches, points, best, drawn, start, barsOff, away, number };
   root.ScopePracticals = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

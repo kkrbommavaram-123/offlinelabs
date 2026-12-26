@@ -2,7 +2,7 @@
 const test = require('node:test');
 const assert = require('node:assert');
 const K = require('../src/kernel.js');
-const { PRACTICALS: P, PREP, passed, patches, points, best } = require('../src/practicals.js');
+const { PRACTICALS: P, PREP, passed, patches, points, best, number } = require('../src/practicals.js');
 let seed = 7;
 const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 const FIELDS = [[-700, -300], [0, 0], [700, 300], [-100, 480]];
@@ -52,4 +52,9 @@ test('mitosis: cells that were passed over count when the student picked the div
     assert.ok(only.picked && only.truth < 40, 'only dividing cells marked, yet the true value is ' + only.truth);
   }
   assert.deepStrictEqual(patches([{ states: [0, 1] }]).all, [0, 1], 'a practical saved before this change still opens');
+});
+test('the water potential may be typed with or without its minus sign', () => {
+  const signed = Object.keys(P).flatMap(id => P[id].answers(P[id].make(() => 0.5), [[], []]).filter(a => a.signed).map(a => id + ' ' + a.id));
+  assert.deepStrictEqual(signed, ['plasmolysis psi']);
+  assert.deepStrictEqual(['-0.75', '0.75', '0', ''].map(v => number({ signed: true }, v)), [0.75, 0.75, 0, NaN]); assert.strictEqual(number({}, '-0.75'), -0.75, 'any other answer keeps its sign');
 });

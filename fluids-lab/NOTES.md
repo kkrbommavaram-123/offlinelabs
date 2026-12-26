@@ -20,6 +20,7 @@
 ## How a practical is marked
 
 - Every graph is a straight line through zero, except the one of the heated gas. There the line is free, and its lower ring slides along the axis, where the length is zero.
+- The first answer of the heated gas may be typed as 273 or as −273 (`number()` in `practicals.js`). The page asks for it without the minus sign, but −273 °C is what a student has learned.
 - The student's line is compared with the best line through the readings, and the arithmetic with both: an answer that follows from either line is right.
 - The feedback names each value written down wrongly, and each ball timed with a late start or stop.
 - Good and fair results: 6 and 12% for the spring and the tube, 8 and 16% for the density, 10 and 20% for the viscosity, 5 and 10% for the pressed gas, 5 and 10% for the density of a metal, 6 and 12% for the heated gas. That one is wider because the line is drawn far beyond the points.

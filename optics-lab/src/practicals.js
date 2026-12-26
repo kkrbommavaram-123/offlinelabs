@@ -28,7 +28,7 @@
       start: s => { s.pos.scr = s.pos.opt + 24; },
       line: 'level', point: (r, s, n) => ({ x: n + 1, y: Math.abs(r[1] - r[0]) }),
       range: pts => Object.assign({ x0: 0, x: Math.max(5, pts.length + 1), xl: '#', yl: 'f (cm)' }, span(pts.length ? pts.map(p => p.y) : [15], 1, 0.6)),
-      answers: h => [0, 1].map(s => ({ id: s ? 'fm' : 'fl', value: h.f[s], unit: 'cm', digits: 1, from: L => L[s] && L[s].c }))
+      answers: h => [0, 1].map(s => ({ id: s ? 'fm' : 'fl', signed: s === 1, value: h.f[s], unit: 'cm', digits: 1, from: L => L[s] && L[s].c }))
     },
     lens: {
       stages: ['one'], need: 5, right: 0,
@@ -46,7 +46,7 @@
       setup: h => bench({ shape: 'concaveMirror', f: h.f, pos: { obj: Math.round(2.4 * h.f), opt: 0, scr: Math.round(2.4 / 1.4 * h.f) }, height: { opt: h.up, scr: -h.up }, move: ['obj', 'scr'] }),
       start: (s, h) => { s.pos.obj = 50; s.pos.scr = Math.round(3 * h.f); },
       line: uv.line, range: uv.range, point: uv.point,
-      answers: h => [{ id: 'f', value: h.f, unit: 'cm', digits: 1, from: L => L[0] && uv.from(L[0]) }],
+      answers: h => [{ id: 'f', signed: true, value: h.f, unit: 'cm', digits: 1, from: L => L[0] && uv.from(L[0]) }],
       ask: h => ({ a: h.label, b: 3 * h.label }), guess: h => 1.5 * h.label
     },
     slab: {
@@ -123,7 +123,10 @@
     return off(rows) && !(rows.length > LEAST && rows.some(o => !off(rows.filter(q => q !== o))));
   }
 
-  const api = { PRACTICALS, drawn, bestLine, start, away, LEAST, bench, board, check, uv, fromZero, agrees };
+  // The number a student typed. signed: books give this value with a minus sign, so −15 and 15 are the same answer.
+  const number = (a, text) => (a.signed ? Math.abs(parseFloat(text)) : parseFloat(text));
+
+  const api = { PRACTICALS, drawn, bestLine, start, away, LEAST, bench, board, check, uv, fromZero, agrees, number };
   root.OpticsPracticals = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

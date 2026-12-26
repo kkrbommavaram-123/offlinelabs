@@ -17,6 +17,7 @@
 ## How a practical is marked
 
 - The clock runs only while the page is looked at. Pausing it stops the heat too, which no real clock can do.
+- The heat for one mole of water may be typed as 57 or as −57 (`number()` in `practicals.js`), because books write ΔH with a minus sign for heat given out.
 - In the slow practicals the clock shows minutes with one decimal, so the student can type what it shows.
 - The feedback names each reading taken more than 0.4 °C below the highest temperature, and each value written down wrongly. Then it compares the student's line with the best line, and the arithmetic with both: an answer that follows from either line is right.
 - The graph of the freezing point opens only when three readings are level and a later one is lower. The end of the curve is level too, at the temperature of the room, so only a level part before a later fall counts.

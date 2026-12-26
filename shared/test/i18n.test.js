@@ -119,3 +119,9 @@ test('when the language menu opens, the chosen language is first and every other
     assert.deepStrictEqual(now(), before, 'arrow keys on a closed menu must not move the list');
   } finally { globalThis.Option = had; }
 });
+test('a typed "-273" keeps its minus sign in front in Arabic: every box for a number goes from left to right', () => {
+  const root = path.join(__dirname, '..', '..'), read = f => fs.readFileSync(path.join(root, f), 'utf8');
+  assert.match(read('shared/lab.css'), /\[dir="rtl"\] \.input-ctrl\[type="number"\], \[dir="rtl"\] \.input-ctrl\[inputmode="decimal"\] \{ direction: ltr; text-align: right; \}/);
+  for (const lab of fs.readdirSync(root).filter(f => f.endsWith('-lab'))) for (const f of ['shell.html', 'app.js']) for (const [box] of read(`${lab}/src/${f}`).matchAll(/<input[^>]*>|'input', \{[^}]*\}/g))
+    if (/number|decimal|numeric/.test(box)) assert.match(box, /input-ctrl/, `${lab}/src/${f}: this box has not the style of the others: ${box}`);
+});

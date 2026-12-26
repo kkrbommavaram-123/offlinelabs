@@ -329,7 +329,7 @@
     dom.calcText.textContent = t('calc.' + e.id, vars());
     dom.answers.textContent = '';
     p.answers(e.h).forEach(a => {
-      const id = 'ans-' + a.id, inp = el('input', { type: 'number', id, className: 'input-ctrl', step: 'any', min: 0, inputMode: 'decimal', value: e.answers[a.id] == null ? '' : e.answers[a.id] });
+      const id = 'ans-' + a.id, inp = el('input', { type: 'number', id, className: 'input-ctrl', step: 'any', min: a.signed ? '' : 0, inputMode: 'decimal', value: e.answers[a.id] == null ? '' : e.answers[a.id] });
       inp.oninput = () => { e.answers[a.id] = inp.value; };
       dom.answers.append(el('div', { className: 'field' }, el('label', { className: 'field-label', htmlFor: id, textContent: t('ans.' + a.id, vars()) }), inp));
     });
@@ -342,8 +342,8 @@
   const vars = () => { const h = state.exam.h; return { t: ltr(h.room + ' °C'), hot: ltr((h.hot || 0) + ' °C'), c: ltr((h.take || 0) + ' mol/L'), s: h.sample ? t('s.' + h.sample) : h.metal ? t('m.' + h.metal) : '' }; };
   function submit() {
     const e = state.exam, list = prac().answers(e.h);
-    if (list.some(a => !(parseFloat(e.answers[a.id]) > 0))) { toast(t('toastAnswers')); return; }
-    e.result = {}; list.forEach(a => { e.result[a.id] = parseFloat(e.answers[a.id]); });
+    if (list.some(a => !(E.number(a, e.answers[a.id]) > 0))) { toast(t('toastAnswers')); return; }
+    e.result = {}; list.forEach(a => { e.result[a.id] = E.number(a, e.answers[a.id]); });
     renderExam();
   }
   const withUnit = (x, a) => tie(x.toFixed(a.digits) + (a.unit ? ' ' + a.unit : ''));

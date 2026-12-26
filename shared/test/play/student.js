@@ -60,6 +60,8 @@ module.exports = async (context, url, { name, id, seed, say, tick = 100, submit 
     }
     return rings();
   };
+  // Where books give a value with a minus sign, this student writes it (signed, in practicals.js)
+  s.minus = a => (a.signed ? '-' : '');
   // Writes the answers down and hands them in. Everything has to be right.
   s.answer = async list => { for (const q in list) await p.fill(`[id="ans-${q}"]`, String(list[q])); };
   s.handIn = async () => {

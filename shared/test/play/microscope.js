@@ -46,6 +46,6 @@ const play = async s => {
     const to = { cross: () => [{ x: b.x, y: 50 }], bars: () => b.bars.map((y, i) => ({ x: i + 1, y })), level: () => [{ x: 0, y: b.c }], slope: () => [Math.min(...xs), Math.max(...xs)].map(x => ({ x, y: b.c + b.m * x })) }[how]();
     lines.push(E.drawn(how, await s.lay(to)));
   }
-  await p.click('#btnToCalc'); await s.at(4); await s.answer(Object.fromEntries(P.answers(e.h, e.rows).map(a => [a.id, a.from(lines).toFixed(a.digits)])));
+  await p.click('#btnToCalc'); await s.at(4); await s.answer(Object.fromEntries(P.answers(e.h, e.rows).map(a => [a.id, s.minus(a) + a.from(lines).toFixed(a.digits)])));
 };
 module.exports = { microscope: { play, list: Object.keys(E.PRACTICALS) } };

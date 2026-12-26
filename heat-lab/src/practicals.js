@@ -46,7 +46,7 @@
       make: rnd => ({ room: half(between(rnd, 18, 27, 1)), take: pick(rnd, [0.6, 1, 1.4, 1.8]) }),
       setup: h => bench({ kind: 'react', change: 'acid', c: STRENGTHS[0], room: h.room }),
       point: (o, h) => ({ x: o.m * 0.025, y: K.foamGain(h, o.r[0]) / 1000 }), range: () => ({ x0: 0, x: 0.06, y0: 0, y: 4, xl: 'n (mol)', yl: 'Q (kJ)' }),
-      answers: () => [{ id: 'dh', value: K.CHANGES.acid, unit: 'kJ/mol', digits: 0, from: L => L.m }],
+      answers: () => [{ id: 'dh', signed: true, value: K.CHANGES.acid, unit: 'kJ/mol', digits: 0, from: L => L.m }],
       guess: () => 2.2, unit: 'kJ'
     }
   };
@@ -107,7 +107,10 @@
     return off <= { thermo: 0.3, weigh: 0.15, moles: 0.0004 }[p.cfg] + 1e-9 ? null : { thermo: 'chkThermo', weigh: 'chkWeigh', moles: 'chkMoles' }[p.cfg];
   }
 
-  const api = { PRACTICALS, WATERS, PURE, METALS, MASSES, STRENGTHS, BENCH, LEAST, bench, level, bestLine, drawn, start, away, missing, setupValue, check };
+  // The number a student typed. signed: books give this value with a minus sign, so −57 and 57 are the same answer.
+  const number = (a, text) => (a.signed ? Math.abs(parseFloat(text)) : parseFloat(text));
+
+  const api = { PRACTICALS, WATERS, PURE, METALS, MASSES, STRENGTHS, BENCH, LEAST, bench, level, bestLine, drawn, start, away, missing, setupValue, check, number };
   root.HeatPracticals = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -16,7 +16,7 @@ const untilTime = async (s, t) => { for (;;) { const [left, speed, on] = await s
 async function finish(s, E, line, from) {
   const { p } = s; await p.click('#btnToPlot'); const e = await s.see(() => { const { id, h, rows } = L.state.exam; return { id, h, rows }; }), P = E.PRACTICALS[s.id]; let L = null;
   if (P.line !== 'none') { await s.at(3); const own = await s.lay(line(e)); L = !E.drawn ? E.bestLine(s.id, own) : E.drawn.length > 1 ? E.drawn(s.id, own) : E.drawn(own); await p.click('#btnToCalc'); }
-  await s.at(4); await s.answer(Object.fromEntries(P.answers(e.h).map(a => [a.id, from(a, L, e)]).filter(a => a[1] != null))); return e;
+  await s.at(4); await s.answer(Object.fromEntries(P.answers(e.h).map(a => [a.id, from(a, L, e), s.minus(a)]).filter(a => a[1] != null).map(([q, v, minus]) => [q, minus + v]))); return e;
 }
 const fixed = f => (a, L, e) => Number(f(a, L, e)).toFixed(a.digits);
 

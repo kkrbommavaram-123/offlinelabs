@@ -155,3 +155,8 @@ test('zener: a student who reads the voltage off the graph, up to half a small s
 });
 test('input: the number of the question before the experiment is never the answer', () => { for (let n = 1; n <= 500; n++) { const { h, rows, rings } = marked('input', n), r = { ri: P.input.guess }; assert.strictEqual(E.mark('input', h, rows, rings, r, typed(r)).level, 'poor'); } });
 test('nobody is right by naming the usual mains frequency', () => { for (const id of ['rect', 'accap']) for (let n = 1; n <= 300; n++) for (const f of [50, 60]) assert.ok(Math.abs(f / made(id, n).f - 1) > 0.05); });
+test('the breakdown voltage may be typed with or without a minus sign', () => {
+  const signed = Object.keys(E.PRACTICALS).flatMap(id => E.answers(id, E.PRACTICALS[id].make(() => 0.5)).filter(a => a.signed).map(a => id + ' ' + a.id));
+  assert.deepStrictEqual(signed, ['zener vz']);
+  assert.deepStrictEqual(['-7.16', '7.16', '0', ''].map(v => E.number({ signed: true }, v)), [7.16, 7.16, 0, NaN]); assert.strictEqual(E.number({}, '-7.16'), -7.16, 'any other answer keeps its sign');
+});

@@ -28,6 +28,7 @@ test('a times sign before a word stands between the number and the word', () => 
 
 test('a number keeps its unit on the same line, and signs keep their spaces', () => {
   assert.strictEqual(I.isolate('قطرة (0.05 mL)', 'ar'), 'قطرة (\u20660.05\u00a0mL\u2069)');
+  assert.strictEqual(I.isolate('حيث pH = −log [H⁺]، و[H⁺] بوحدة mol/L', 'ar'), 'حيث \u2066pH = −log [H⁺]\u2069، و\u2066[H⁺]\u2069 بوحدة \u2066mol/L\u2069');   // square brackets belong to the formula
   assert.strictEqual(I.isolate('100 × 24', 'ar'), '\u2066100 × 24\u2069');   // the labs cut their formulas at " × "
   assert.strictEqual(show('الجهد Vₚ للمصدر'), 'الجهد [Vₚ] للمصدر');   // a letter below the line belongs to its symbol
   assert.strictEqual(I.isolate('5 mL', 'en'), '5 mL');

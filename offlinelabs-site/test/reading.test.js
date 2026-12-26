@@ -256,6 +256,8 @@ test('formulas and units stay on one line', () => {
   assert.strictEqual(line(tie('« Et la pression ? »')), '«_Et la pression_?_»');
   assert.strictEqual(line(tie('250 000 times, or 225 000 km/s, so n = 300 000 ÷ 225 000 = 1.33')), '250_000 times, or 225_000_km/s, so n_=_300_000_÷_225_000 =_1.33');
   assert.strictEqual(line(tie('Sugar and vitamin C')), 'Sugar and vitamin_C');
+  assert.strictEqual(line(tie('Crece sin luz y no es tan alto. Usa sin 30° y tan θ')), 'Crece sin luz y no es tan alto. Usa sin_30° y tan_θ');   // Spanish "sin" and "tan" are words
+  assert.strictEqual(line(tie('It is 8.1 ÷ 10 = 0.81 of it')), 'It is 8.1_÷_10_=_0.81 of it');
   assert.strictEqual(line(tie('A field 0.45 mm wide has π × 0.225² = 0.159 mm². It is 3.7² ÷ 81.')), 'A field 0.45_mm wide has π_×_0.225²_=_0.159_mm². It is 3.7²_÷_81.');
   assert.strictEqual(line(tie('so E = h × c ÷ λ. It is 3.4 × 10⁻¹⁹ J, or 8 µm')), 'so E_=_h_×_c_÷_λ. It is 3.4_×_10⁻¹⁹_J, or 8_µm');
   assert.strictEqual(line(tie('CaCO₃ + 2 HCl → CaCl₂ + CO₂ + H₂O. Take')), 'CaCO₃_+_2_HCl →_CaCl₂_+_CO₂_+_H₂O. Take');

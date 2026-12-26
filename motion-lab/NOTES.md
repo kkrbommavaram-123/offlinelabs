@@ -49,6 +49,7 @@ g = 9.8 N/kg everywhere. The tests follow the bodies step by step under their fo
 - Double inclined plane: the CBSE Class 11 activity, in a copy of the NCERT text (learncbse.in).
 - Whirled bung, with a mark below the tube: the search results of the Institute of Physics (TAP 225) and Save My Exams. The pages themselves were not read.
 - Densities at 20 °C: ethanol 0.79, water 1.00, water with 20% salt 1.15 and glycerol 1.26 g/cm³, from Simon Fraser University, "Density of common fluids".
+- Reading page about springs: astronauts on the Space Station find their mass from the bounces on a Russian device with a spring; the American one measures an acceleration (Space.com, "How do astronauts weigh themselves in space?"; Science News).
 - Not from a source: the sizes and masses on the benches, the friction, how far the coin may slide, and the scatter of a hand on a watch.
 
 ## In the exam lists

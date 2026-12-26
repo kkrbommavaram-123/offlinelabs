@@ -424,6 +424,14 @@ const LABS = {
     plate: { n: 462, set: [range('m', 'look.quarter', '', 10, 18, 1)] },
     disc: { n: 463, set: [] },
     keep: { n: 464, set: [] }
+  } },
+  // Seven plants in five places are more than a code can hold, so there the code alone decides.
+  leaves: { dir: 'leaves-lab', practicals: {
+    place: { n: 465, set: [] },
+    cut: Object.assign({ n: 466 }, bottles('PQRST', 'f.u', ['oleander', 'marram', 'aloe', 'lily', 'hydrilla', 'bean'], 'type.')),
+    pores: { n: 467, set: [range('up', 'type.lily', '', 12, 18, 1), range('low', 'type.bean', '', 13, 16, 1), range('pit', 'type.oleander', '', 6, 8, 1)] },
+    air: { n: 468, set: [range('v1', 'type.hyacinth', '%', 55, 65, 1), range('v2', 'type.lily', '%', 38, 48, 1), range('v3', 'type.bean', '%', 3, 7, 1), range('v4', 'type.cactus', '%', 9, 13, 1)] },
+    loss: { n: 469, set: [range('r1', 'type.lily', 'mg/cm²/h', 2.6, 3.2, 0.05), range('r2', 'type.bean', 'mg/cm²/h', 1.1, 1.4, 0.05), range('r3', 'type.oleander', 'mg/cm²/h', 0.12, 0.2, 0.01)] }
   } }
 };
 // What one lab needs to open a code: the same list without the words for the teacher

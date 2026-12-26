@@ -227,6 +227,7 @@ ${el('h2', 'about.body')}<ul>${['about.body1', 'about.body2', 'about.body3'].map
 ${el('h2', 'about.animals')}<ul>${['about.animals1', 'about.animals2', 'about.animals3'].map(k => el('li', k)).join('')}</ul>
 ${el('h2', 'about.flowers')}<ul>${['about.flowers1', 'about.flowers2', 'about.flowers3'].map(k => el('li', k)).join('')}</ul>
 ${el('h2', 'about.dna')}<ul>${['about.dna1', 'about.dna2', 'about.dna3'].map(k => el('li', k)).join('')}</ul>
+${el('h2', 'about.leaves')}<ul>${['about.leaves1', 'about.leaves2', 'about.leaves3'].map(k => el('li', k)).join('')}</ul>
 ${el('h2', 'about.growth')}<ul>${['about.growth1', 'about.growth2', 'about.growth3'].map(k => el('li', k)).join('')}</ul>
 ${el('h2', 'about.quadrat')}<ul>${['about.quadrat1', 'about.quadrat2', 'about.quadrat3'].map(k => el('li', k)).join('')}</ul>
 ${el('h2', 'about.environ')}<ul>${['about.environ1', 'about.environ2', 'about.environ3'].map(k => el('li', k)).join('')}</ul>

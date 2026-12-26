@@ -498,6 +498,14 @@ const icon = (r, s) => fs.readFileSync(path.join(__dirname, 'icon.svg'), 'utf8')
     await x.addStyleTag({ content: '.topbar,.toast{visibility:hidden}' });
     await x.locator('#bench').screenshot({ path: path.join(src, 'img', 'dna.jpg'), type: 'jpeg', quality: 78 });
   }
+  // Leaves of dry and wet places: a leaf of marram grass, rolled up in dry air
+  {
+    const x = await b.newPage({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 2 });
+    await x.goto(pathToFileURL(path.join(root, 'leaves-lab', 'dist', 'leaves-lab.html')).href + '#try-cut');
+    await x.click('.row-of .chip:has-text("marram")'); await x.click('.row-look .chip:has-text("inside")'); await x.click('#btnGo'); await x.waitForFunction(() => leaves.state.free.n === 1);
+    await x.addStyleTag({ content: '.topbar,.toast{visibility:hidden}' });
+    await x.locator('#bench').screenshot({ path: path.join(src, 'img', 'leaves.jpg'), type: 'jpeg', quality: 78 });
+  }
   // Growth and movement: a seedling that has bent towards the lamp
   {
     const x = await b.newPage({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 2 });

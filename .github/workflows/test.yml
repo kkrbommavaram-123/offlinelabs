@@ -37,8 +37,9 @@ jobs:
           - { name: puzzles 3/3, run: node shared/test/discover.browser.js 3/3 }
           - { name: graphs stay put, run: node shared/test/drag.browser.js }
           - { name: teacher tests, run: node shared/test/testmode.browser.js }
-          - { name: finish 1/2, run: node shared/test/finish.browser.js 1/2 }
-          - { name: finish 2/2, run: node shared/test/finish.browser.js 2/2 }
+          - { name: finish 1/3, run: node shared/test/finish.browser.js 1/3 }
+          - { name: finish 2/3, run: node shared/test/finish.browser.js 2/3 }
+          - { name: finish 3/3, run: node shared/test/finish.browser.js 3/3 }
           - { name: lesson and reading, run: node offlinelabs-site/test/lesson.browser.js && node offlinelabs-site/test/plans.browser.js && node offlinelabs-site/test/reading.browser.js }
     steps:
       - uses: actions/checkout@v4

@@ -6,14 +6,14 @@
   "k1t": "It is full of water and presses against its wall.",
   "k2": "Soft cell",
   "k2t": "It has lost some water. Nothing presses against the wall now.",
-  "k3": "Cell in strong salt water",
+  "k3": "Cell in very salty water",
   "k3t": "It has lost very much water. The living part has come away from the wall.",
   "h1": "Which way does the water go?",
-  "p1": "The liquid in the cells holds sugar and salts. Pure water holds none, so water moves into the cells. Strong salt water holds more than the cells, so water moves out of them.",
+  "p1": "The liquid in the cells holds sugar and salts. Pure water holds none, so water moves into the cells. Very salty water holds more than the cells, so water moves out of them.",
   "h2": "Potato strips in sugar solution",
   "t1": "Sugar in the solution (mol/L)",
   "t2": "Change of the mass",
-  "p2": "These are values from our lab, after one hour. In one solution the strip keeps its mass. This solution is as strong as the liquid in the cells.",
+  "p2": "These are values from our lab, after one hour. In one solution the strip keeps its mass. This solution is as concentrated as the liquid in the cells.",
   "myth": "“The carrot gets firm because it is wet.”",
   "fact": "In salt water the carrot is wet too, but it gets even softer. It gets firm only when water moves into its cells.",
   "d1": "The pressure of a full cell against its wall is called turgor. It is often higher than the pressure in the tyre of a car.",
@@ -24,7 +24,7 @@
   "a2": "Now the water in the soil holds more dissolved salts than the cells of the roots. So the roots lose water.",
   "q3": "Why does a cooked carrot not get crisp in cold water?",
   "a3": "Heat has destroyed its membranes. The cells can no longer hold the water in.",
-  "try": "Weigh potato strips in sugar solutions, and find the one that is as strong as the liquid in the cells."
+  "try": "Weigh potato strips in sugar solutions, and find the one that is as concentrated as the liquid in the cells."
  },
  "hi": {
   "fig": "तीन पादप कोशिकाएँ: एक भरी और कड़ी, एक नरम, और तीसरी में जीवित भाग भित्ति से अलग हो गया है",

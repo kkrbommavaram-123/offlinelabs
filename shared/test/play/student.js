@@ -38,8 +38,9 @@ module.exports = async (context, url, { name, id, seed, say, tick = 100, submit 
     await p.click('#btnLock'); await s.at(1); await s.setUp();
   };
   // The rings lie at to[]. A ring that cannot move, such as the zero of the axes, has to lie there already.
-  const rings = () => see(() => { const e = L.state.exam, l = e.lines ? e.lines[e.lineTab || 0] : e.line; return Array.isArray(l) ? l.map(q => ({ x: q.x, y: q.y })) : [{ x: 0, y: l }]; });
-  s.lay = async to => {
+  const rings = () => see(() => { const e = L.state.exam, l = e.lines ? e.lines[e.lineTab || 0] : e.line; return typeof l === 'number' ? [{ x: 0, y: l }] : [].concat(l).map(q => ({ x: q.x, y: q.y })); });
+  // next(j): the key that takes hold of the next ring, or of ring j
+  s.lay = async (to, next = () => 'Enter') => {
     const press = async (key, times = 1) => { for (let i = 0; i < times; i++) await p.keyboard.press(key); };
     await p.focus('#plotCanvas');
     for (const [j, goal] of to.entries()) {
@@ -47,7 +48,7 @@ module.exports = async (context, url, { name, id, seed, say, tick = 100, submit 
       if (await near()) continue;
       const moves = async key => { const a = (await rings())[j]; await press(key); const b = (await rings())[j]; return { x: b.x - a.x, y: b.y - a.y }; }, free = {};
       for (let turn = 0; !free.x && !free.y; turn++) {
-        if (turn > to.length) await stop(`ring ${j + 1} of the line cannot be moved`); if (turn) await press('Enter');
+        if (turn > to.length) await stop(`ring ${j + 1} of the line cannot be moved`); if (turn) await press(next(j));
         for (const ax in KEYS) for (const key of KEYS[ax]) free[ax] = (await moves(key))[ax] || free[ax];
       }
       // Big steps first, then small ones. One key press shows how long a step is.

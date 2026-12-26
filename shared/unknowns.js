@@ -336,7 +336,9 @@ const LABS = {
     dba: { n: 360, set: [range('m', 'CH₃COCH₃', 'g', 1, 2, 0.1), range('y', 'ans.yield', '%', 60, 85, 1)] },
     pair: { n: 361, set: [{ at: 'X', label: 'ask.pair.X', list: ['benzal', 'cinnamal', 'tolual'], text: 's.' }, { at: 'Y', label: 'ask.pair.Y', list: ['propanone', 'pentanone', 'hexanone'], text: 's.' }] },
     amide: { n: 362, set: [{ at: 'size', label: 'C₆H₅NH₂', unit: 'g', list: [0, 1, 2, 3], say: (w, v) => ['4.0', '5.0', '6.0', '7.0'][v] }, range('y', 'ans.yield', '%', 55, 80, 1)] },
-    iodoform: { n: 363, set: [{ at: 'alcohol', label: 's.propan2', list: ['P', 'Q'], say: (w, v) => w.ansBottle.replace('{u}', v) }, { at: 'ketone', label: 's.pentan2', list: ['R', 'S'], say: (w, v) => w.ansBottle.replace('{u}', v) }, range('y', 'ans.yield', '%', 50, 80, 1)] }
+    iodoform: { n: 363, set: [{ at: 'alcohol', label: 's.propan2', list: ['P', 'Q'], say: (w, v) => w.ansBottle.replace('{u}', v) }, { at: 'ketone', label: 's.pentan2', list: ['R', 'S'], say: (w, v) => w.ansBottle.replace('{u}', v) }, range('y', 'ans.yield', '%', 50, 80, 1)] },
+    nitro: { n: 364, set: [{ at: 'para', label: 'p.nitro', list: ['A', 'B'], say: (w, v) => w.ansPowder.replace('{u}', v) }, range('m', 'C₆H₅NHCOCH₃', 'g', 3, 5, 0.1), range('y', 'ans.yield', '%', 50, 75, 1)] },
+    yellow: { n: 365, set: [range('m', 'C₆H₅NH₂', 'g', 2, 4, 0.1), range('y', 'ans.yield', '%', 40, 65, 1)] }
   } },
   problems: { dir: 'problems-lab', practicals: {
     water: { n: 144, set: [{ at: 'x', label: 'ans.x', list: [1, 7, 10], say: (w, v) => 'Na₂CO₃·' + v + 'H₂O' }] },

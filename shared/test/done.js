@@ -278,7 +278,9 @@ const DONE = {
       dba: () => [...vary('ratio', K.RATIOS, { step: 'mix' }), ...vary('sample', ['crude', 'pure'], { step: 'melt' }), { step: 'weigh' }],
       pair: () => [...vary('sub', K.TESTS, { step: 'test' }), ...vary('made', E.MADE, { step: 'melt' })],
       amide: h => [...vary('agent', ['anhydride', 'acid'], { step: 'pour' }), ...vary('zinc', ['with', 'without'], { step: 'colour' }), ...vary('second', [K.fits(h) - 1, K.fits(h)], { step: 'weigh' })],
-      iodoform: () => [...vary('liquid', E.LIQUIDS, { step: 'test' }), ...vary('amount', ['few', 'enough'], { step: 'alkali' }), { step: 'weigh' }]
+      iodoform: () => [...vary('liquid', E.LIQUIDS, { step: 'test' }), ...vary('amount', ['few', 'enough'], { step: 'alkali' }), { step: 'weigh' }],
+      nitro: () => [...vary('start', K.STARTS, { step: 'nitrate' }), ...vary('powder', E.POWDERS, { step: 'melt' }), { step: 'weigh' }],
+      yellow: () => [...vary('medium', K.MEDIA, { step: 'couple' }), ...vary('stage', Object.keys(K.STAGES), { step: 'melt' }), { step: 'weigh' }]
     };
     return { list: Object.keys(P), last: 3, fill: e => {
       e.rows = TESTS[e.id](e.h).map(w => E.row(e.id, e.h, w, E.truthOf(P[e.id].bench(e.h, w)))); e.passed = true;

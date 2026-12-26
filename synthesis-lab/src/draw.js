@@ -1,4 +1,4 @@
-/* Pictures of the four benches. Knows nothing about controls or words: it is given what stands on the bench and how far the work has gone (s.q, 0 to 1).
+/* Pictures of the six benches. Knows nothing about controls or words: it is given what stands on the bench and how far the work has gone (s.q, 0 to 1).
    Sizes are in scene units: 390 x 464 on a phone and 650 x 440 on a wide screen. Only formulas, letters and numbers are written on the canvas. */
 (function (root) {
   const K = root.SynthesisKernel || require('./kernel.js');
@@ -125,7 +125,7 @@
     box(c, x - 26, g.rim - 22, 8, D - g.rim - 60, 4, 'rgba(240,248,250,.95)'); const H = Math.min(1, now / 250) * (D - g.rim - 130); box(c, x - 23.4, D - 112 - H, 2.8, H + 26, 1, '#d62828');
     card(c, X - 52, T, 104, B - T); c.save(); c.beginPath(); c.rect(X - 52, T, 104, B - T); c.clip(); box(c, X + 8, T - 9, 24, B - T + 20, 0, 'rgba(226,241,244,.95)'); const v = 11, z = m => cy - (m - now) * v; box(c, X + 16, cy, 8, B, 0, '#d62828');
     for (let m = Math.floor(now - 15); m <= now + 15; m++) { const w = m % 10 ? (m % 5 ? 9 : 14) : 20; line(c, [[X + 8, z(m)], [X + 8 - w, z(m)]], '#10282f', m % 10 ? 1 : 1.8); if (m % 5 === 0) text(c, String(m), X - 32, z(m), 17, '#10282f'); } if (s.phase === 'done') line(c, [[X - 50, cy], [X + 40, cy]], 'rgba(196,18,106,.8)', 1.4); c.restore(); text(c, '°C', X + 41, T + 14, 13, '#10282f');
-    const W = 62, k = s.phase === 'done' ? 1 : on ? step(q, 0.93, 1) : 0, b = B - 26, h = 92; card(c, Z - W / 2, T, W, B - T, true); c.save(); shape(c, Z, T + 40, b, 17); c.closePath(); c.clip(); c.fillStyle = 'rgba(226,241,244,.25)'; c.fillRect(Z - 17, T, 34, B - T); if (k < 1) grains(c, Z, b - 4 - 20 * k, 15, h * (1 - k), 200, GOLD, 2.1); if (k > 0) { c.fillStyle = 'rgba(240,206,70,.8)'; c.fillRect(Z - 17, b - h * 0.6 * k, 34, h); c.fillStyle = 'rgba(255,255,255,.6)'; c.fillRect(Z - 17, b - h * 0.6 * k, 34, 2); } c.restore(); glass(c, Z, T + 40, b, 17);
+    const W = 62, k = s.phase === 'done' ? 1 : on ? step(q, 0.93, 1) : 0, b = B - 26, h = 92; card(c, Z - W / 2, T, W, B - T, true); c.save(); shape(c, Z, T + 40, b, 17); c.closePath(); c.clip(); c.fillStyle = 'rgba(226,241,244,.25)'; c.fillRect(Z - 17, T, 34, B - T); if (k < 1) grains(c, Z, b - 4 - 20 * k, 15, h * (1 - k), 200, s.kind === 'nitro' ? PALE : GOLD, 2.1); if (k > 0) { c.fillStyle = s.kind === 'nitro' ? 'rgba(236,222,150,.8)' : 'rgba(240,206,70,.8)'; c.fillRect(Z - 17, b - h * 0.6 * k, 34, h); c.fillStyle = 'rgba(255,255,255,.6)'; c.fillRect(Z - 17, b - h * 0.6 * k, 34, 2); } c.restore(); glass(c, Z, T + 40, b, 17);
   }
   const p01 = q => Math.max(0, Math.min(1, (q - 0.05) / 0.9));
 
@@ -156,7 +156,33 @@
     dropper(c, x, g.rim - 42, 'NaOH'); if (on && q < 0.5) drops(c, x, g.rim + 26, level, time, '#a9d6e2', 1.2); label(c, 'I₂', x - 62, g.rim + 6, 50); label(c, s.tag || FORM[s.sub], x, D + 26, 150);
   }
 
-  const SCENES = { dba: dbaBench, pair: pairBench, amide: amideBench, iodoform: iodoformBench };
+  // ---------- p-nitroacetanilide ----------
+  function nitroBench(c, g, s, time) {   // the cold mixture with the acids is poured onto ice
+    const D = g.desk, x = g.mid, on = s.phase !== 'ready', q = s.q, y = D - 6; card(c, x - 118, g.rim - 22, 236, D - g.rim + 16);
+    if (s.step === 'weigh') { weigh(c, x, D, s, 6, 70, 7, PALE); label(c, 'C₆H₅NHCOCH₃  ' + s.m.toFixed(1) + ' g', x, g.rim + 6, 200); return; }
+    const good = s.start === 'anilide', tip = on ? step(q, 0.05, 0.4) : 0, k = on ? step(q, 0.25, 0.75) : 0, low = on ? step(q, 0.65, 1) : 0, top = y - 84 - 14 * tip;
+    beaker(c, x, y, 146, 138, () => {
+      const L = fluid(WATER, good ? ['#e3ecd2', 0.62] : ['#8a5a2c', 0.72], k); c.fillStyle = rgba(L[0], L[1]); c.fillRect(x - 73, top, 146, y - top);
+      if (good && k) { c.fillStyle = rgba(PALE, 0.85 * k * (1 - 0.85 * low)); c.fillRect(x - 73, top, 146, y - top); c.fillStyle = rgba(PALE, k * low); c.fillRect(x - 73, y - 22 * low, 146, 26); grains(c, x, y - 3, 66, 28 + 56 * (1 - low), 220 * k, PALE, 2); }
+      if (!good) for (let i = 0; i < 12 * k; i++) { const d = SPOT[i * 7 + 3]; oval(c, x + d.u * 48, y - 7 - d.v * (10 + 50 * (1 - low)), 13 + 9 * d.r, 7 + 4 * d.r, i % 3 ? '#3a2012' : '#54301a'); }
+      cubes(c, x, top + 22, 60, 30, 9, 9);
+    });
+    pourer(c, x + 86, g.rim + 30, tip, ['#ead9a0', 0.8], 1 - (on ? step(q, 0.12, 0.4) : 0)); if (on && q > 0.1 && q < 0.42) drops(c, x + 46, g.rim + 48, top, time, '#ead9a0', 1.3);
+    label(c, good ? 'C₆H₅NHCOCH₃' : 'C₆H₅NH₂', x - 42, g.rim - 8, 140); label(c, 'HNO₃ + H₂SO₄', x - 42, g.rim + 20, 140); label(c, 'H₂O', x, D + 26, 60);
+  }
+
+  // ---------- aniline yellow ----------
+  function yellowBench(c, g, s, time) {   // cold aniline is poured into the cold diazonium solution, which stands in ice
+    const D = g.desk, x = g.mid, on = s.phase !== 'ready', q = s.q; card(c, x - 118, g.rim - 22, 236, D - g.rim + 16);
+    if (s.step === 'weigh') { weigh(c, x, D, s, 6, 70, 7, GOLD); label(c, 'C₆H₅NH₂  ' + s.m.toFixed(1) + ' g', x, g.rim + 6, 200); return; }
+    const y = D - 16, good = s.medium === 'ethanoate', tip = on ? step(q, 0.05, 0.4) : 0, k = on && good ? step(q, 0.25, 0.75) : 0, low = on ? step(q, 0.65, 1) : 0, top = y - 72 - 18 * tip;
+    beaker(c, x, D - 6, 206, 92, () => { c.fillStyle = 'rgba(190,226,238,.7)'; c.fillRect(x - 103, D - 84, 206, 84); cubes(c, x - 82, D - 34, 10, 46, 4, 9); cubes(c, x + 82, D - 34, 10, 46, 4, 31); });
+    beaker(c, x, y, 122, 136, () => { c.fillStyle = 'rgba(232,238,214,.6)'; c.fillRect(x - 61, top, 122, y - top); if (k) { c.fillStyle = rgba(GOLD, 0.75 * k * (1 - 0.7 * low)); c.fillRect(x - 61, top, 122, y - top); grains(c, x, y - 3, 55, 26 + 44 * (1 - low), 220 * k, GOLD, 2.1); } });
+    pourer(c, x + 82, g.rim + 34, tip, ['#efe6c8', 0.75], 1 - (on ? step(q, 0.12, 0.4) : 0)); if (on && q > 0.1 && q < 0.42) drops(c, x + 44, g.rim + 52, top, time, '#e6dcb4', 1.3);
+    label(c, 'C₆H₅NH₂', x - 58, g.rim - 8, 110); label(c, good ? 'CH₃COONa' : 'HCl', x - 58, g.rim + 20, 110); label(c, 'C₆H₅N₂Cl', x, D + 26, 110);
+  }
+
+  const SCENES = { dba: dbaBench, pair: pairBench, amide: amideBench, iodoform: iodoformBench, nitro: nitroBench, yellow: yellowBench };
   const api = { TALL, WIDE, FORM, room, bench: (c, g, s, time) => (s.step === 'melt' ? meltBench : SCENES[s.kind])(c, g, s, time) };
   root.SynthesisDraw = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

@@ -1,4 +1,4 @@
-// The four practicals and their marking. Run: node --test synthesis-lab/test/*.test.js
+// The six practicals and their marking. Run: node --test synthesis-lab/test/*.test.js
 const test = require('node:test');
 const assert = require('node:assert');
 const K = require('../src/kernel.js');
@@ -17,6 +17,7 @@ const many = (id, n, f) => { for (let i = 1; i < n; i++) f(P[id].make(seeded(i *
 test('hidden values are fair, and every right answer can be chosen', () => {
   for (const id in P) many(id, 500, h => { for (const [q, list, truth, far] of P[id].ask(h)) assert.ok(list ? list.includes(truth) : truth > 0 && far > 0, `${id} ${q} ${JSON.stringify(h)}`); });
   many('dba', 500, h => assert.ok(h.m >= 1 && h.m <= 2 && h.y >= 60 && h.y <= 85)); many('amide', 500, h => assert.ok(h.size in K.FIRSTS && h.y >= 55 && h.y <= 80)); many('iodoform', 500, h => assert.ok(h.m >= 7 && h.m <= 10 && h.y >= 50 && h.y <= 80));
+  many('nitro', 500, h => assert.ok(h.m >= 3 && h.m <= 5 && h.y >= 50 && h.y <= 75)); many('yellow', 500, h => assert.ok(h.m >= 2 && h.m <= 4 && h.y >= 40 && h.y <= 65));
 });
 
 test('everything that a bench can show can be written down, and the other way round', () => {
@@ -39,6 +40,7 @@ test('numbers worked out by hand from the readings are right, also with a mass r
   for (let i = 10; i <= 20; i++) { const m = i / 10, n = Number((m / 58.08).toFixed(4)); ok('dba', { m, y: 70 }, 'need', 2 * n * 106.12); for (let y = 60; y <= 85; y++) { const h = { m, y }, w = g('dba', h, { step: 'weigh' }); for (const v of masses(w)) ok('dba', h, 'yield', v / (m / 58.08 * 234.29) * 100); ok('dba', h, 'yield', w / (n * 234.29) * 100); } }
   for (let size = 0; size < 4; size++) for (let y = 55; y <= 80; y++) { const h = { size, y }, w = g('amide', h, { step: 'weigh', second: K.fits(h) }), a = K.firstOf(h); for (const v of masses(w)) ok('amide', h, 'yield', v / (a / 93.13 * 135.17) * 100); ok('amide', h, 'yield', w / (Number((a / 93.13).toFixed(3)) * 135.17) * 100); }
   for (let i = 70; i <= 100; i++) for (let y = 50; y <= 80; y++) { const h = { m: i / 10, y }, w = g('iodoform', h, { step: 'weigh' }); for (const v of masses(w)) ok('iodoform', h, 'yield', v / (h.m / 253.8 / 3 * 393.7) * 100); ok('iodoform', h, 'yield', w / (Number((h.m / 253.8 / 3).toFixed(4)) * 394) * 100); }
+  for (const [id, from, to, low, high, start, end] of [['nitro', 30, 50, 50, 75, 135.17, 180.16], ['yellow', 20, 40, 40, 65, 93.13, 197.24]]) for (let i = from; i <= to; i++) for (let y = low; y <= high; y++) { const h = { m: i / 10, y, para: 'A' }, w = g(id, h, { step: 'weigh' }); for (const v of masses(w)) ok(id, h, 'yield', v / (h.m / start * end) * 100); ok(id, h, 'yield', w / (Number((h.m / start).toFixed(4)) * end) * 100); }
 });
 
 // What the advice asks for, as tests
@@ -46,7 +48,9 @@ const ASKS = {
   'help.dba.ratio': () => K.RATIOS.map(ratio => ({ step: 'mix', ratio })), 'help.dba.mp': () => [{ step: 'melt', sample: 'pure' }], 'help.dba.yield': () => [{ step: 'weigh' }],
   'help.pair.sub': m => [{ step: 'test', sub: m.s }], 'help.pair.melt': () => [{ step: 'melt', made: 'XY' }],
   'help.amide.agent': () => ['anhydride', 'acid'].map(agent => ({ step: 'pour', agent })), 'help.amide.zinc': () => ['with', 'without'].map(zinc => ({ step: 'colour', zinc })), 'help.amide.second': m => [m.a, m.b].map(second => ({ step: 'weigh', second })), 'help.amide.yield': m => [{ step: 'weigh', second: m.b }],
-  'help.iodoform.alcohol': () => [{ step: 'test', liquid: 'P' }], 'help.iodoform.ketone': () => [{ step: 'test', liquid: 'S' }], 'help.iodoform.amount': () => ['few', 'enough'].map(amount => ({ step: 'alkali', amount })), 'help.iodoform.yield': () => [{ step: 'weigh' }]
+  'help.iodoform.alcohol': () => [{ step: 'test', liquid: 'P' }], 'help.iodoform.ketone': () => [{ step: 'test', liquid: 'S' }], 'help.iodoform.amount': () => ['few', 'enough'].map(amount => ({ step: 'alkali', amount })), 'help.iodoform.yield': () => [{ step: 'weigh' }],
+  'help.nitro.start': () => K.STARTS.map(start => ({ step: 'nitrate', start })), 'help.nitro.para': () => [{ step: 'melt', powder: 'B' }], 'help.nitro.yield': () => [{ step: 'weigh' }],
+  'help.yellow.medium': () => K.MEDIA.map(medium => ({ step: 'couple', medium })), 'help.yellow.stage': () => [{ step: 'melt', stage: 'warmed' }], 'help.yellow.yield': () => [{ step: 'weigh' }]
 };
 test('the advice always leads to a proof', () => {
   for (const id in P) many(id, 120, h => {
@@ -72,11 +76,13 @@ test('typical slips are named', () => {
   each('pair', { X: 'benzal', Y: 'hexanone' }, [['propanone', 'no', 'has'], ['acetophenone', 'no', 'has'], ['benzophenone', 'yes', 'none'], ['dimethyl', 'yes', 'none'], ['X', 'tolual', 'table'], ['Y', 'propanone', 'table']]);
   each('amide', { size: 2, y: 70 }, [['agent', 'acid', 'slow'], ['zinc', 'without', 'zinc'], ['second', '6', 'equal'], ['second', '4', 'short'], ['second', '9', 'over']]);
   each('iodoform', { alcohol: 'P', ketone: 'S', m: 8, y: 66 }, [['alcohol', 'Q', 'alcohol'], ['ketone', 'R', 'ketone'], ['amount', 'few', 'few'], ['yield', '22', 'three'], ['yield', '33', 'atoms'], ['yield', '0.66', 'fraction']]);
+  each('nitro', { para: 'B', m: 4, y: 65 }, [['start', 'aniline', 'tar'], ['para', 'A', 'ortho'], ['yield', '0.65', 'fraction'], ['yield', '115', 'swapped'], ['yield', '45', 'aniline']]);
+  each('yellow', { m: 3, y: 50 }, [['medium', 'hcl', 'salt'], ['stage', 'first', 'first'], ['yield', '100', 'twice'], ['yield', '224', 'swapped'], ['yield', '0.5', 'fraction']]);
 });
 
 test('yields: a fraction upside down, grams, and the wrong substance are never right, and mostly named', () => {
   let named = 0, all = 0;
-  for (const id of ['dba', 'amide', 'iodoform']) many(id, 150, h => {
+  for (const id of ['dba', 'amide', 'iodoform', 'nitro', 'yellow']) many(id, 150, h => {
     const x = begin(id, h), g = E.weighed(id, h), F = E.full(id, h), first = id === 'amide' ? K.firstOf(h) : h.m, wrong = { upside: F / g * 100, grams: g, moles: g / first * 100 }; if (id === 'amide') wrong.limit = g / (K.fits(h) / K.M.anhydride * K.M.amide) * 100;
     for (const k in wrong) { const s = wrong[k].toFixed(1); if (Math.abs(Number(s) - h.y) <= 2.05) continue; all++; assert.ok(!marks(x, { yield: s }).yield.right, id + k); const found = slip(x, { yield: s }); assert.strictEqual(found.length, 1, `${id} ${k} ${JSON.stringify(h)}`); if (found[0] === 'slip.' + k) named++; }
   });
@@ -112,4 +118,18 @@ test('acetanilide: working with the substance left over is wrong for every hidde
     const h = { size, y }, x = begin('amide', h), g = E.weighed('amide', h); x.rows = [...x.rows.filter(r => r.w.step !== 'weigh'), E.row('amide', h, { step: 'weigh', second }, g)];
     const v = (g / (second / 102.09 * 135.17) * 100).toFixed(digits); assert.ok(!marks(x, { yield: v }).yield.right, `${size} ${y} ${second} ${v}`); assert.deepStrictEqual(slip(x, { yield: v }), ['slip.limit'], `${size} ${y} ${second} ${v}`);
   }
+});
+
+test('p-nitroacetanilide: one melting point names both powders, whichever letter it has', () => {
+  for (const para of ['A', 'B']) for (const powder of ['A', 'B']) for (const off of [-1.5, 0, 1.5]) {
+    const x = begin('nitro', { para, m: 4, y: 65 }), v = (powder === para ? 215 : 93) + off; note(x, { step: 'melt', powder }, v); assert.ok(x.rows[0].ok); assert.ok(marks(x).para.proved && marks(x).para.right);
+  }
+});
+
+test('aniline yellow: the melting point of the first solid alone does not prove which solid is the dye', () => {
+  const x = begin('yellow', { m: 3, y: 50 }); note(x, { step: 'melt', stage: 'first' }); assert.ok(!marks(x).stage.proved); note(x, { step: 'melt', stage: 'warmed' }); assert.ok(marks(x).stage.proved);
+});
+
+test('the page may ask every practical for its full mass, also one in which nothing is weighed', () => {
+  for (const id in P) { const h = P[id].make(() => 0.5), g = all(P[id], h).some(w => K.unit(P[id].bench(h, w)) === 'g'); assert.strictEqual(E.full(id, h) > 0, g, id); }
 });

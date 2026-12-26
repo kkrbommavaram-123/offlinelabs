@@ -47,7 +47,8 @@ const pages = pdf => (pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || []
         await p.click('#btnSheet');
         await p.waitForFunction(() => [...document.images].every(i => i.complete)); await p.waitForTimeout(30);
         const text = await p.locator('.lab-sheet').innerText();
-        assert.ok(!/undefined|NaN|null|app\.|care\.|viva\./.test(text), at + ': ' + (text.match(/.*(undefined|NaN|null|app\.|care\.|viva\.).*/) || [])[0]);
+        // NaNO₂ is sodium nitrite, not a missing number
+        assert.ok(!/undefined|NaN(?!O₂)|null|app\.|care\.|viva\./.test(text), at + ': ' + (text.match(/.*(undefined|NaN(?!O₂)|null|app\.|care\.|viva\.).*/) || [])[0]);
         assert.strictEqual(await p.evaluate(() => getComputedStyle(document.querySelector('.lab-sheet')).direction), dir, at);
         const wide = await p.evaluate(() => { const s = document.querySelector('.lab-sheet'); return s.scrollWidth - s.clientWidth; });
         assert.ok(wide <= 1, `${at}: ${wide}px too wide`);

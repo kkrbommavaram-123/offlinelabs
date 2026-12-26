@@ -103,6 +103,24 @@ test('the tables of the second ten pages agree with the labs', () => {
   assert.strictEqual(time(60), Infinity);
 });
 
+test('the numbers on the pages about flowers, fruits and seeds agree with the lab', () => {
+  const F = lab('flowers'), cells = id => pages.find(p => p.id === id).table.slice(1), en = (id, key) => read(id + '.json').en[key], nums = s => (s.match(/\d+(?:\.\d+)?/g) || []).map(Number);
+  // Floral formulas: the counts in the table, and the two formulas in the text
+  ['solan', 'faba', 'lili', 'brassi', 'malva'].forEach((of, i) => {
+    const f = F.FORMULA[of], sum = part => nums((new RegExp(part + '([(\\d+)∞]+)').exec(f) || ['', ''])[1]).reduce((a, b) => a + b, 0), [petals, stamens] = [`x${i + 1}`, `y${i + 1}`].map(k => en('flowerfamilies', k));
+    assert.strictEqual(nums(petals)[0], sum(of === 'lili' ? 'P' : 'C')); if (of !== 'malva') assert.strictEqual(nums(stamens)[0], sum('A'));
+  });
+  assert.ok(en('flowerfamilies', 'd1').includes(F.FORMULA.brassi)); assert.ok(F.FORMULA.faba.includes('A(9)+1') && en('flowerfamilies', 'q3').includes('A(9)+1')); assert.deepStrictEqual(said('flowerfamilies', 'a3'), [10, 9, 1]);
+  // Falling 2 m, and how far the wind carries a fruit
+  assert.strictEqual(said('travelseeds', 't2')[0], F.HEIGHT); assert.strictEqual(said('travelseeds', 't3')[0], F.WIND);
+  for (const [, time, way] of cells('travelseeds')) if (way[0] !== '=') assert.strictEqual(parseFloat(time) * F.WIND, parseFloat(way));
+  near(F.HEIGHT / parseFloat(cells('travelseeds')[0][1]), said('travelseeds', 'k1t')[0], 0.01); near(F.HEIGHT / parseFloat(cells('travelseeds')[1][1]), said('travelseeds', 'k2t')[0], 0.01); assert.strictEqual(parseFloat(cells('travelseeds')[2][1]), F.FALL.guava);
+  // Seedlings: how many seed leaves, and where; the pairs that live together
+  cells('seedlings').forEach(([, n, where], i) => { const see = F.TAB.sprout[['bean', 'castor', 'onion', 'pea', 'maize'][i]]; assert.strictEqual(n, { one: '1', two: '2' }[see.number]); assert.strictEqual(where, { above: '=up', below: '=down' }[see.leaves]); });
+  cells('partners').forEach(([, one, other], i) => { assert.strictEqual(one, '=g'); assert.strictEqual(other, { better: '=g', weaker: '=l', same: '=n' }[F.TAB.partner[['nodule', 'cuscuta', 'mistletoe', 'orchid'][i]].host]); });
+  assert.deepStrictEqual(said('pollinators', 'd2'), [115, 87]); const [low, high] = said('seedlings', 'q3').filter((_, i) => i % 2 === 0); assert.strictEqual((high - low) / 2, said('seedlings', 'a3')[0]);
+});
+
 test('the tables of the third ten pages agree with the labs', () => {
   for (const [h, o] of table('splitwater')) near(h / o, 2, 1e-9);
   near(1 * 965 / 96485, 0.01, 1e-5); near(0.005 * lab('electro').molar(20), 120, 1);    // 1 A for 965 s, in mL of hydrogen
@@ -229,7 +247,14 @@ test('formulas and units stay on one line', () => {
   assert.strictEqual(line(tie('It is ½ × m × v². Lift it 5 cm, to 1 m/s.')), 'It is ½_×_m_×_v². Lift it 5_cm, to 1_m/s.');
   assert.strictEqual(line(tie('6 CO₂ + 6 H₂O → C₆H₁₂O₆ + 6 O₂. The oxygen')), '6_CO₂_+_6_H₂O →_C₆H₁₂O₆_+_6_O₂. The oxygen');
   assert.strictEqual(line(tie('from + to −, 50 minutes, 5 A, 20 °C')), 'from + to −, 50 minutes, 5_A, 20_°C');
+  assert.strictEqual(line(tie('from 3 mT, 60 W, 34 kΩ and 4.9 eV to 25 lux')), 'from 3_mT, 60_W, 34_kΩ and 4.9_eV to 25_lux');
+  assert.strictEqual(line(tie('For 5 mg, 47 µF, 20 min and −2 D, 1 ÷ F = 1 ÷ f₁ + 1 ÷ f₂. It rises by d × (1 − 1 ÷ n). For')), 'For 5_mg, 47_µF, 20_min and −2_D, 1_÷_F_=_1_÷_f₁_+_1_÷_f₂. It rises by d_×_(1_−_1_÷_n). For');
+  assert.strictEqual(line(tie('Here R² = r² + (R − h)². For')), 'Here R²_=_r²_+_(R_−_h)². For');
+  assert.strictEqual(line(tie('where a × sin θ = λ. So sin C = 1 ÷ n, and sin r = n × sin i. At 30°, 10 × sin 30° = 5 N')), 'where a_×_sin_θ_=_λ. So sin_C_=_1_÷_n, and sin_r_=_n_×_sin_i. At 30°, 10_×_sin_30°_=_5_N');
+  assert.strictEqual(line(tie('is at x = (m₁ × x₁ + m₂ × x₂) ÷ (m₁ + m₂). With')), 'is at x_=_(m₁_×_x₁_+_m₂_×_x₂) ÷_(m₁_+_m₂). With');
+  assert.strictEqual(line(tie('Here R² = P² + Q² + 2 × P × Q × cos θ. For')), 'Here R²_=_P²_+_Q² +_2_×_P_×_Q_×_cos_θ. For');
   assert.strictEqual(line(tie('« Et la pression ? »')), '«_Et la pression_?_»');
+  assert.strictEqual(line(tie('250 000 times, or 225 000 km/s, so n = 300 000 ÷ 225 000 = 1.33')), '250_000 times, or 225_000_km/s, so n_=_300_000_÷_225_000 =_1.33');
   assert.strictEqual(line(tie('Sugar and vitamin C')), 'Sugar and vitamin_C');
   assert.strictEqual(line(tie('A field 0.45 mm wide has π × 0.225² = 0.159 mm². It is 3.7² ÷ 81.')), 'A field 0.45_mm wide has π_×_0.225²_=_0.159_mm². It is 3.7²_÷_81.');
   assert.strictEqual(line(tie('so E = h × c ÷ λ. It is 3.4 × 10⁻¹⁹ J, or 8 µm')), 'so E_=_h_×_c_÷_λ. It is 3.4_×_10⁻¹⁹_J, or 8_µm');
@@ -239,8 +264,22 @@ test('formulas and units stay on one line', () => {
   assert.strictEqual(line(tie('is 193 ÷ 10 = 19.3 g/cm³. For')), 'is 193_÷_10_=_19.3_g/cm³. For');
   assert.strictEqual(line(tie('so 5 × 0.2 = 1 mmol of iron')), 'so 5_×_0.2_=_1_mmol of iron');
   assert.strictEqual(line(tie('is F = 6π × η × r × v. At 45 klx')), 'is F_=_6π_×_η_×_r_×_v. At 45_klx');
-  assert.strictEqual(line(tie('is K = [B] ÷ [A] = 80 ÷ 20 = 4. D is 2 × 10⁻⁹ m²/s. For')), 'is K =_[B]_÷_[A] =_80_÷_20 =_4. D is 2_×_10⁻⁹_m²/s. For');
+  assert.strictEqual(line(tie('is K = [B] ÷ [A] = 80 ÷ 20 = 4. D is 2 × 10⁻⁹ m²/s. For')), 'is K_=_[B]_÷_[A] =_80_÷_20 =_4. D is 2_×_10⁻⁹_m²/s. For');
   assert.strictEqual(line(tie('MnO₄⁻ + 8 H⁺ + 5 Fe²⁺ → Mn²⁺ + 4 H₂O + 5 Fe³⁺. The')), 'MnO₄⁻_+_8_H⁺_+_5_Fe²⁺ →_Mn²⁺_+_4_H₂O_+_5_Fe³⁺. The');
+});
+
+test('long Swahili words in tables may break after a syllable, with a hyphen', () => {
+  const { soft, texts } = require('../reading.js'), show = s => s.replace(/\u00ad/g, '-');
+  assert.strictEqual(show(soft('Kinachopatikana, Msongamano: kimeng’enya', 3)), 'Kina-cho-pa-ti-kana, Mso-nga-mano: kime-ng’e-nya');
+  // A word that fits into its column stays whole: a sheep in three columns, but not in four
+  assert.strictEqual(show(soft('meno yaliyo kooni, Sungura, Benedict', 3)), 'meno yaliyo kooni, Sungura, Benedict'); assert.strictEqual(show(soft('Sungura', 4)), 'Su-ngu-ra');
+  // Only cells of tables, only in Swahili
+  const all = texts(strings);
+  for (const { code } of LANGS) for (const key in all[code]) if (all[code][key].includes('\u00ad')) {
+    const [, id, name] = key.split('.'), page = pages.find(p => p.id === id);
+    assert.ok(code === 'sw' && page.table.flat().includes('=' + name), code + ' ' + key);
+  }
+  assert.strictEqual(show(all.sw['r.hedge.' + pages.find(p => p.id === 'hedge').table[0][1].slice(1)]).includes('-'), true);
 });
 
 // The numbers in one text of a page, in order. They are the same in every language (see above).

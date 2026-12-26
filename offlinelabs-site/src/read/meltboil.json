@@ -1,7 +1,7 @@
 {
  "en": {
   "fig": "A curve shows the temperature while ice gets more and more heat. It rises, stays level at 0 °C, rises to 100 °C and then stays level for a very long time",
-  "short": "To melt ice, heat has to free its particles from their places. This heat does not make the ice warmer, so people call it hidden heat. The ice takes it from the drink, and so the drink gets cold.",
+  "short": "To melt ice, heat has to free its particles from their places. This heat does not make the ice warmer, so people call it hidden heat, or latent heat. The ice takes it from the drink, and so the drink gets cold.",
   "k1": "Ice melts",
   "k1t": "The temperature stays at 0 °C.",
   "k2": "Water gets warmer",
@@ -32,7 +32,7 @@
  },
  "hi": {
   "fig": "एक वक्र दिखाता है कि बर्फ़ को ज़्यादा से ज़्यादा ऊष्मा मिलने पर तापमान कैसे बदलता है। वह बढ़ता है, 0 °C पर समतल रहता है, 100 °C तक बढ़ता है और फिर बहुत देर तक समतल रहता है",
-  "short": "बर्फ़ पिघलाने के लिए ऊष्मा को उसके कणों को उनकी जगह से छुड़ाना पड़ता है। यह ऊष्मा बर्फ़ को गरम नहीं करती, इसलिए लोग इसे छिपी हुई ऊष्मा कहते हैं। बर्फ़ इसे पेय से लेती है, और पेय ठंडा हो जाता है।",
+  "short": "बर्फ़ पिघलाने के लिए ऊष्मा को उसके कणों को उनकी जगह से छुड़ाना पड़ता है। यह ऊष्मा बर्फ़ को गरम नहीं करती, इसलिए लोग इसे छिपी हुई ऊष्मा या गुप्त ऊष्मा कहते हैं। बर्फ़ इसे पेय से लेती है, और पेय ठंडा हो जाता है।",
   "k1": "बर्फ़ पिघलती है",
   "k1t": "तापमान 0 °C पर रहता है।",
   "k2": "पानी गरम होता है",
@@ -63,7 +63,7 @@
  },
  "te": {
   "fig": "మంచుకు ఇంకా ఇంకా ఉష్ణం ఇస్తుంటే ఉష్ణోగ్రత ఎలా మారుతుందో ఒక వక్రరేఖ చూపుతుంది. అది పెరుగుతుంది, 0 °C వద్ద సమతలంగా ఉంటుంది, 100 °C వరకు పెరుగుతుంది, తర్వాత చాలా సేపు సమతలంగా ఉంటుంది",
-  "short": "మంచు కరగాలంటే ఉష్ణం దాని కణాలను వాటి చోటుల నుండి విడిపించాలి. ఈ ఉష్ణం మంచును వేడి చేయదు, కాబట్టి దీన్ని దాగిన ఉష్ణం అంటారు. మంచు దీన్ని పానీయం నుండి తీసుకుంటుంది, అందుకే పానీయం చల్లబడుతుంది.",
+  "short": "మంచు కరగాలంటే ఉష్ణం దాని కణాలను వాటి చోటుల నుండి విడిపించాలి. ఈ ఉష్ణం మంచును వేడి చేయదు, కాబట్టి దీన్ని దాగిన ఉష్ణం లేదా గుప్తోష్ణం అంటారు. మంచు దీన్ని పానీయం నుండి తీసుకుంటుంది, అందుకే పానీయం చల్లబడుతుంది.",
   "k1": "మంచు కరుగుతుంది",
   "k1t": "ఉష్ణోగ్రత 0 °C వద్దే ఉంటుంది.",
   "k2": "నీరు వేడెక్కుతుంది",
@@ -94,7 +94,7 @@
  },
  "ta": {
   "fig": "பனிக்கட்டிக்கு மேலும் மேலும் வெப்பம் தரும்போது வெப்பநிலை எப்படி மாறுகிறது என்பதை ஒரு வளைகோடு காட்டுகிறது. அது உயர்ந்து, 0 °C இல் சமமாக நின்று, 100 °C வரை உயர்ந்து, பிறகு மிக நீண்ட நேரம் சமமாக நிற்கிறது",
-  "short": "பனிக்கட்டியை உருக்க, வெப்பம் அதன் துகள்களை அவற்றின் இடத்திலிருந்து விடுவிக்க வேண்டும். இந்த வெப்பம் பனிக்கட்டியைச் சூடாக்குவதில்லை; எனவே இதை மறைந்திருக்கும் வெப்பம் என்கிறோம். பனிக்கட்டி இதைப் பானத்திலிருந்து எடுக்கிறது, அதனால் பானம் குளிர்கிறது.",
+  "short": "பனிக்கட்டியை உருக்க, வெப்பம் அதன் துகள்களை அவற்றின் இடத்திலிருந்து விடுவிக்க வேண்டும். இந்த வெப்பம் பனிக்கட்டியைச் சூடாக்குவதில்லை; எனவே இதை மறைந்திருக்கும் வெப்பம் அல்லது உள்ளுறை வெப்பம் என்கிறோம். பனிக்கட்டி இதைப் பானத்திலிருந்து எடுக்கிறது, அதனால் பானம் குளிர்கிறது.",
   "k1": "பனிக்கட்டி உருகுகிறது",
   "k1t": "வெப்பநிலை 0 °C இலேயே இருக்கிறது.",
   "k2": "நீர் சூடாகிறது",
@@ -125,7 +125,7 @@
  },
  "bn": {
   "fig": "একটি রেখা দেখায়, বরফকে আরও আরও তাপ দিলে তাপমাত্রা কীভাবে বদলায়। তা বাড়ে, 0 °C-এ সমান থাকে, 100 °C পর্যন্ত বাড়ে, তারপর অনেকক্ষণ সমান থাকে",
-  "short": "বরফ গলাতে হলে তাপকে তার কণাগুলোকে নিজের জায়গা থেকে মুক্ত করতে হয়। এই তাপ বরফকে গরম করে না, তাই একে লুকানো তাপ বলে। বরফ তা পানীয় থেকে নেয়, আর তাই পানীয় ঠান্ডা হয়।",
+  "short": "বরফ গলাতে হলে তাপকে তার কণাগুলোকে নিজের জায়গা থেকে মুক্ত করতে হয়। এই তাপ বরফকে গরম করে না, তাই একে লুকানো তাপ বা লীনতাপ বলে। বরফ তা পানীয় থেকে নেয়, আর তাই পানীয় ঠান্ডা হয়।",
   "k1": "বরফ গলে",
   "k1t": "তাপমাত্রা 0 °C-এই থাকে।",
   "k2": "জল গরম হয়",
@@ -156,7 +156,7 @@
  },
  "ar": {
   "fig": "منحنى يبيّن درجة الحرارة حين يأخذ الجليد حرارة أكثر فأكثر. ترتفع، ثم تثبت عند 0 °C، ثم ترتفع إلى 100 °C، ثم تثبت مدة طويلة جدًا",
-  "short": "لصهر الجليد يجب أن تحرر الحرارة جسيماته من أماكنها. وهذه الحرارة لا تجعل الجليد أدفأ، لذلك تسمى حرارة خفية. ويأخذها الجليد من الشراب، فيبرد الشراب.",
+  "short": "لصهر الجليد يجب أن تحرر الحرارة جسيماته من أماكنها. وهذه الحرارة لا تجعل الجليد أدفأ، لذلك تسمى حرارة خفية أو حرارة كامنة. ويأخذها الجليد من الشراب، فيبرد الشراب.",
   "k1": "الجليد ينصهر",
   "k1t": "تبقى درجة الحرارة عند 0 °C.",
   "k2": "الماء يسخن",
@@ -187,7 +187,7 @@
  },
  "es": {
   "fig": "Una curva muestra la temperatura del hielo mientras recibe más y más calor. Sube, queda plana a 0 °C, sube hasta 100 °C y luego queda plana durante mucho tiempo",
-  "short": "Para fundir hielo, el calor tiene que soltar sus partículas de su sitio. Este calor no calienta el hielo, y por eso se llama calor escondido. El hielo lo toma de la bebida, y así la bebida se enfría.",
+  "short": "Para fundir hielo, el calor tiene que soltar sus partículas de su sitio. Este calor no calienta el hielo, y por eso se llama calor escondido o calor latente. El hielo lo toma de la bebida, y así la bebida se enfría.",
   "k1": "El hielo se funde",
   "k1t": "La temperatura se queda en 0 °C.",
   "k2": "El agua se calienta",
@@ -218,7 +218,7 @@
  },
  "fr": {
   "fig": "Une courbe montre la température de la glace qui reçoit de plus en plus de chaleur. Elle monte, reste plate à 0 °C, monte jusqu’à 100 °C, puis reste plate très longtemps",
-  "short": "Pour faire fondre la glace, la chaleur doit libérer ses particules de leur place. Cette chaleur ne réchauffe pas la glace, on l’appelle donc chaleur cachée. La glace la prend à la boisson, et la boisson devient froide.",
+  "short": "Pour faire fondre la glace, la chaleur doit libérer ses particules de leur place. Cette chaleur ne réchauffe pas la glace, on l’appelle donc chaleur cachée ou chaleur latente. La glace la prend à la boisson, et la boisson devient froide.",
   "k1": "La glace fond",
   "k1t": "La température reste à 0 °C.",
   "k2": "L’eau se réchauffe",
@@ -249,7 +249,7 @@
  },
  "pt": {
   "fig": "Uma curva mostra a temperatura do gelo enquanto ele recebe mais e mais calor. Ela sobe, fica reta em 0 °C, sobe até 100 °C e depois fica reta por muito tempo",
-  "short": "Para derreter o gelo, o calor precisa soltar as partículas do seu lugar. Esse calor não esquenta o gelo, e por isso se chama calor escondido. O gelo o tira da bebida, e assim a bebida esfria.",
+  "short": "Para derreter o gelo, o calor precisa soltar as partículas do seu lugar. Esse calor não esquenta o gelo, e por isso se chama calor escondido ou calor latente. O gelo o tira da bebida, e assim a bebida esfria.",
   "k1": "O gelo derrete",
   "k1t": "A temperatura fica em 0 °C.",
   "k2": "A água esquenta",
@@ -280,7 +280,7 @@
  },
  "sw": {
   "fig": "Mkunjo unaonyesha halijoto wakati barafu inapata joto zaidi na zaidi. Inapanda, inabaki palepale kwa 0 °C, inapanda hadi 100 °C, kisha inabaki palepale kwa muda mrefu sana",
-  "short": "Ili kuyeyusha barafu, joto lazima lizitoe chembe zake mahali pake. Joto hili haliipi barafu joto zaidi, kwa hiyo huitwa joto lililojificha. Barafu hulichukua kutoka kwenye kinywaji, na hivyo kinywaji hupoa.",
+  "short": "Ili kuyeyusha barafu, joto lazima lizitoe chembe zake mahali pake. Joto hili halipandishi halijoto ya barafu, kwa hiyo huitwa joto lililojificha au joto fiche. Barafu hulichukua kutoka kwenye kinywaji, na hivyo kinywaji hupoa.",
   "k1": "Barafu inayeyuka",
   "k1t": "Halijoto inabaki kwa 0 °C.",
   "k2": "Maji yanapata joto",

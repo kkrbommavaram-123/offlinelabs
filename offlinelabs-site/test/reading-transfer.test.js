@@ -21,7 +21,7 @@ test('water that goes round', () => {
 });
 
 test('heat rays', () => {
-  const faces = ['black', 'white', 'dull', 'shiny'], s = { zero: 0, hot: 90, room: 22 }; cells('radiation').forEach((r, i) => near(K.signal(s, faces[i]), nums(r[1])[0], 0.05));
+  const faces = ['black', 'white', 'dull', 'shiny'], s = { zero: 0, hot: said('radiation', 'h1')[0], room: 22 }; cells('radiation').forEach((r, i) => near(K.signal(s, faces[i]), nums(r[1])[0], 0.05));
   const at = (hot, room) => K.signal({ zero: 0, hot, room }, 'black'), [room, hot, more, warm, far, close, two] = said('radiation', 'd2'); near(at(hot, room) / at(warm, room), more, 0.05); assert.deepStrictEqual([far, close, two], [hot - room, warm - room, (hot - room) / (warm - room)]);
   const plate = en('radiation', 'd1').split('sends out ')[2]; near(K.FACES.black * 5.67e-8 * 300 ** 4, nums(plate).slice(-1)[0], 0.5); assert.strictEqual(nums(plate)[0], K.FACES.black);
 });

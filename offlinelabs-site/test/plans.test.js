@@ -50,6 +50,11 @@ test('the texts that the plans take from the site and the labs', () => {
   assert.throws(() => wordOf(labs.rates.en, 'btnNoSuch'), /no lab text/);
 });
 
+test('a plan that asks for a felt pen says that a permanent marker will not do: its ink does not climb with water', () => {
+  const pens = list.map(p => open(p.id)).filter(t => /felt pen/.test(t.en.real));
+  assert.ok(pens.length >= 2); for (const t of pens) assert.match(t.en.real, /ink must wash off, so take no permanent marker/);
+});
+
 test('English sentences are short', () => {
   for (const { id } of list) for (const [key, s] of Object.entries(open(id).en))
     for (const part of s.split(/(?<=[.?!:])\s+/)) assert.ok(part.split(/\s+/).length <= 21, `${id} ${key}: ${part}`);

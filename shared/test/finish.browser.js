@@ -92,6 +92,7 @@ async function play(room, url, lab, id) {
 (async () => {
   const only = process.argv[2], part = /^(\d+)\/(\d+)$/.exec(only || ''), from = process.env.FROM, browser = await chromium.launch(); let count = 0, turn = 0;   // FROM: another address of the labs, such as the live site
   const wrong = [], known = [...LABS, ...Object.keys(PLAY)]; assert.ok(!only || part || known.includes(only), `${only} is not one of ${known.join(', ')}`);
+  const none = Object.keys(labs).filter(lab => labs[lab].ready && !known.includes(lab)); assert.deepStrictEqual(none, [], 'labs that nobody plays to the end: add them to LABS or to a file in play/');
   for (const lab of known) {
     if (only && !part && only !== lab) continue; const done = PLAY[lab] || DONE[lab](), url = from ? from + labs[lab].url : pathToFileURL(path.join(__dirname, '../../offlinelabs-site/public', labs[lab].file)).href;
     for (const id of done.list) {

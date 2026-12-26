@@ -28,6 +28,20 @@
 
 - **Wax.** That a thick layer of wax means little water lost is what schools teach and what mark schemes ask for. Research reviews do not support it as a general rule: how much water passes does not follow the thickness of the cuticle or the amount of wax (Riederer and Schreiber, J. Exp. Bot. 2001), and Schuster and others (2017) find no proof that this barrier is adapted to dry places. The lab keeps the school answer, for whole leaves with closed or hidden pores.
 
+## Sources for the five reading pages
+
+The pages `wheregrow`, `savewater`, `floatleaf`, `stalkair` and `leafloss` take their numbers from Explore Mode (`SIZE` in `src/app.js`). `offlinelabs-site/test/reading-leaves.test.js` stops when the two differ. Read as search extracts, not as full papers:
+
+- **Giant water lily.** Leaves up to 3 m wide that carry a small child ([PMC8827653](https://pmc.ncbi.nlm.nih.gov/articles/PMC8827653)).
+- **Water hyacinth** doubles in 6 to 18 days ([University of Florida](https://edis.ifas.ufl.edu/publication/AG385/pdf)). The page says "can double in two weeks" in warm water.
+- **Yellow water lily.** Several litres of air a day go in through the young leaves and come out through older ones (Dacey, Science 1980, 210:1017).
+- **Carbon dioxide** spreads about 10 000 times more slowly in water than in air ([PMC2707917](https://pmc.ncbi.nlm.nih.gov/articles/PMC2707917/)).
+- **Hydrilla.** The leaf is mostly two layers of cells ([report ADA242194](https://apps.dtic.mil/sti/pdfs/ADA242194.pdf)). School sites disagree on whether it has pores. Most say none, and so does the lab.
+- **Cactus.** Spines are changed leaves, the stem makes the food, and the roots lie shallow and spread wide ([Bristol](https://botanic-garden.bristol.ac.uk/?p=2702)).
+- **Marram grass** gets less carbon dioxide when it is rolled up, and grows slowly ([University of Melbourne](https://ila-online-tutorials.science.unimelb.edu.au/ilt-plants-arid-land/grassland/marramGrassLeaf1.html)).
+- **Picked leaves** lose water fast at first and slowly once their pores are closed ([Duursma and others 2018](https://hal.inrae.fr/hal-02627387)).
+- **Guesses.** The air in the roll of a leaf (18 g of water vapour in each m³) is an example, and the page says "say". That small holes let water into only a few rooms of a stalk follows from the thin walls between them. No source was found for a number.
+
 ## Choices
 
 - Everything is a simple drawing, not to scale. The lens shows one sign at a time, and the red dot in the small picture shows where.

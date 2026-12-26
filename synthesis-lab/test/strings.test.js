@@ -16,7 +16,7 @@ for (const [, k] of rules.matchAll(/'((?:help|slip)(?:\.\w+)+)'/g)) add(k);
 const FIELDS = ['step', 'ratio', 'sample', 'sub', 'made', 'ald', 'ket', 'agent', 'zinc', 'second', 'liquid', 'amount', 'start', 'powder', 'medium', 'stage'];
 add('pick', 'noRows', 'appTitle', 'go.do', 'hint.start', 'withKet', 'ansBottle', 'ansPowder', 'why.product', 'why.enough', 'ask.pair.sub', 'fbTrue'); list('f.', FIELDS); list('s.', [...K.TESTS, ...K.ALDS, ...K.KETS, ...K.SHELF]);
 list('step.', ['mix', 'melt', 'weigh', 'test', 'pour', 'colour', 'alkali', 'nitrate', 'couple']); list('ratio.', K.RATIOS); list('sample.', ['crude', 'pure']); list('why.', ['crude', 'pure']); list('made.', ['XY', 'X', 'Y']); list('agent.', ['anhydride', 'acid']); list('zinc.', ['with', 'without']); list('amount.', ['few', 'enough']); list('has.', ['yes', 'no']);
-list('start.', K.STARTS); list('powder.', ['crystals', 'left']); list('medium.', K.MEDIA); list('stage.', Object.keys(K.STAGES)); list('why.', ['para', 'ortho', ...Object.keys(K.STAGES)]);
+list('start.', K.STARTS); list('powder.', ['crystals', 'left']); list('medium.', K.MEDIA); list('stage.', Object.keys(K.STAGES)); list('why.', ['para', 'ortho', ...Object.keys(K.STAGES)]); list('s.', Object.keys(K.STAGES));
 list('num.', ['g', 'deg']); list('lblRead.', ['g', 'deg']); list('ans.', ['need', 'mp', 'yield']); list('why.weigh.', ['dba', 'amide', 'iodoform', 'nitro', 'yellow']);
 for (const id in P) {
   ['p.', 'real.', 'aim.', 'q.', 'cfg.', 'fact.', 'meas.'].forEach(x => add(x + id)); [0, 1, 2].forEach(i => add(`q.${id}.${i}`, `cfg.${id}.${i}`)); add(`cfg.${id}.no`); P[id].says.forEach(k => add('o.' + k)); add(...require('../../shared/sheet.js').keys(id));

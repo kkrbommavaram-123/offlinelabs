@@ -113,6 +113,7 @@
       if (m.id === 'yield') {
         const g = weighed(id, h), F = full(id, h), list = [['slip.upside', F / g * 100], ['slip.grams', g, Math.max(0.051, 0.02 * g)], ['slip.grams', F, Math.max(0.051, 0.02 * F)], ['slip.fraction', m.truth / 100, 0.02], ['slip.moles', g / (id === 'amide' ? K.firstOf(h) : h.m) * 100]];
         if (id === 'dba') list.push(['slip.half', m.truth / 2], ['slip.moles', g / K.needBenzal(h.m) * 100], ['slip.moles', g / (h.m + K.needBenzal(h.m)) * 100]); if (id === 'iodoform') list.push(['slip.three', m.truth / 3], ['slip.atoms', m.truth / 2]); if (id === 'yellow') list.push(['slip.twice', 2 * m.truth]);
+        if (id === 'nitro' || id === 'yellow') { const [from, to] = id === 'nitro' ? [K.M.amide, K.M.nitro] : [K.M.aniline, K.M.dye]; list.push(['slip.swapped', m.truth * to / from * to / from]); if (id === 'nitro') list.push(['slip.aniline', m.truth * K.M.aniline / K.M.amide]); }
         if (id === 'amide') {   // only masses that the student weighed; the substance left over is the likelier slip when two lie close together
           const used = [...new Set((rows || []).filter(r => r.ok && r.w.step === 'weigh').map(r => r.w.second))], over = used.filter(x => x >= K.fits(h)); if (!over.length) over.push(K.fits(h));
           if (nearest(v, over.map(x => ['slip.limit', g / (x / K.M.anhydride * K.M.amide) * 100]))) continue;

@@ -76,8 +76,8 @@ test('typical slips are named', () => {
   each('pair', { X: 'benzal', Y: 'hexanone' }, [['propanone', 'no', 'has'], ['acetophenone', 'no', 'has'], ['benzophenone', 'yes', 'none'], ['dimethyl', 'yes', 'none'], ['X', 'tolual', 'table'], ['Y', 'propanone', 'table']]);
   each('amide', { size: 2, y: 70 }, [['agent', 'acid', 'slow'], ['zinc', 'without', 'zinc'], ['second', '6', 'equal'], ['second', '4', 'short'], ['second', '9', 'over']]);
   each('iodoform', { alcohol: 'P', ketone: 'S', m: 8, y: 66 }, [['alcohol', 'Q', 'alcohol'], ['ketone', 'R', 'ketone'], ['amount', 'few', 'few'], ['yield', '22', 'three'], ['yield', '33', 'atoms'], ['yield', '0.66', 'fraction']]);
-  each('nitro', { para: 'B', m: 4, y: 65 }, [['start', 'aniline', 'tar'], ['para', 'A', 'ortho'], ['yield', '0.65', 'fraction']]);
-  each('yellow', { m: 3, y: 50 }, [['medium', 'hcl', 'salt'], ['stage', 'first', 'first'], ['yield', '100', 'twice'], ['yield', '0.5', 'fraction']]);
+  each('nitro', { para: 'B', m: 4, y: 65 }, [['start', 'aniline', 'tar'], ['para', 'A', 'ortho'], ['yield', '0.65', 'fraction'], ['yield', '115', 'swapped'], ['yield', '45', 'aniline']]);
+  each('yellow', { m: 3, y: 50 }, [['medium', 'hcl', 'salt'], ['stage', 'first', 'first'], ['yield', '100', 'twice'], ['yield', '224', 'swapped'], ['yield', '0.5', 'fraction']]);
 });
 
 test('yields: a fraction upside down, grams, and the wrong substance are never right, and mostly named', () => {

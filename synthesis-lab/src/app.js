@@ -22,7 +22,8 @@
 
   // ---------- text ----------
   const PART = /[A-Z][A-Za-z₀-₉()\[\]]*[₀-₉²³⁺⁻](?:[A-Za-z₀-₉()\[\]·²³⁺⁻]*[A-Za-z₀-₉)⁺⁻])?/g;   // a formula inside a sentence keeps its direction in Arabic
-  const t = (key, vars) => (rtl() ? I18N.text(STR, state.lang, key, vars).replace(PART, x => '\u2066' + x + '\u2069').replace(/((?:\d+ )?)°\u2066C\u2069/g, '\u2066$1°C\u2069').replace(/–(\u2066[^\u2069]*\u2069+)(–?)/g, '\u2066–$1$2\u2069') : I18N.text(STR, state.lang, key, vars)).replace(/(\d) (?=(?:°C|g|%|g\/mol)(?![A-Za-z]))/g, '$1\u00a0');
+  // \u2060: no line break between a dash and its group, as in –NH₂ or p-nitro
+  const t = (key, vars) => (rtl() ? I18N.text(STR, state.lang, key, vars).replace(PART, x => '\u2066' + x + '\u2069').replace(/((?:\d+ )?)°\u2066C\u2069/g, '\u2066$1°C\u2069').replace(/–(\u2066[^\u2069]*\u2069+)(–?)/g, '\u2066–$1$2\u2069') : I18N.text(STR, state.lang, key, vars)).replace(/–(?=\u2066*[A-Z])/g, '–\u2060').replace(/(\b[op]-)(?=\S)/g, '$1\u2060').replace(/(\d) (?=(?:°C|g|%|g\/mol)(?![A-Za-z]))/g, '$1\u00a0');
   const showSheet = window.OfflineSheet.start({ t: (key, vars) => t(key, vars), data: () => sheetData() });
   const showTest = window.OfflineTest.start({   // a teacher's test (shared/testmode.js)
     name: 'synthesis', practicals: /*@UNKNOWNS@*/, t: (key, vars) => t(key, vars), exam: () => state.exam, data: () => sheetData(), notes: () => { const v = verdicts(); return v.lines.map(x => x.title + '. ' + x.out.join(' ')).concat(v.notes); },
@@ -58,7 +59,7 @@
     if (id === 'pair') return K.ALDS.map(a => cap(matter(a)) + ': ' + list(K.KETS.map(k => t('withKet', { v: ltr(K.product(a, k) + '\u00a0°C'), s: low(matter(k)) }))));
     if (id === 'amide') return ['C₆H₅NH₂: ' + m(K.firstOf(h)) + K.M.aniline + ' g/mol', mol('(CH₃CO)₂O', K.M.anhydride), mol('C₆H₅NHCOCH₃', K.M.amide), K.EQ.amide].map(ltr);
     if (id === 'nitro') return ['C₆H₅NHCOCH₃: ' + m(h.m) + K.M.amide + ' g/mol', mol('O₂NC₆H₄NHCOCH₃', K.M.nitro), 'p-O₂NC₆H₄NHCOCH₃: ' + K.NITRO.para + ' °C', 'o-O₂NC₆H₄NHCOCH₃: ' + K.NITRO.ortho + ' °C'].map(ltr);
-    if (id === 'yellow') return ['C₆H₅NH₂: ' + m(h.m) + K.M.aniline + ' g/mol', mol('C₆H₅N=NC₆H₄NH₂', K.M.dye), 'C₆H₅N=NC₆H₄NH₂: ' + K.STAGES.warmed + ' °C', 'C₆H₅N=NNHC₆H₅: ' + K.STAGES.first + ' °C'].map(ltr);
+    if (id === 'yellow') return ['C₆H₅NH₂: ' + m(h.m) + K.M.aniline + ' g/mol', mol('C₆H₅N=NC₆H₄NH₂', K.M.dye)].map(ltr).concat([['warmed', 'C₆H₅N=NC₆H₄NH₂'], ['first', 'C₆H₅N=NNHC₆H₅']].map(([k, f]) => matter(k) + ': ' + ltr(f + ', ' + K.STAGES[k] + '\u00a0°C')));
     return ['P, Q: CH₃CH₂CH₂OH, CH₃CH(OH)CH₃', 'R, S: CH₃COCH₂CH₂CH₃, CH₃CH₂COCH₂CH₃', 'I₂: ' + m(h.m) + K.M.iodine + ' g/mol', mol('CHI₃', K.M.iodoform), K.EQ.iodoform].map(ltr);
   }
   const words = () => ({});   // for the sentences of a practical

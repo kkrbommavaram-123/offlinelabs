@@ -247,7 +247,14 @@ test('formulas and units stay on one line', () => {
   assert.strictEqual(line(tie('It is ½ × m × v². Lift it 5 cm, to 1 m/s.')), 'It is ½_×_m_×_v². Lift it 5_cm, to 1_m/s.');
   assert.strictEqual(line(tie('6 CO₂ + 6 H₂O → C₆H₁₂O₆ + 6 O₂. The oxygen')), '6_CO₂_+_6_H₂O →_C₆H₁₂O₆_+_6_O₂. The oxygen');
   assert.strictEqual(line(tie('from + to −, 50 minutes, 5 A, 20 °C')), 'from + to −, 50 minutes, 5_A, 20_°C');
+  assert.strictEqual(line(tie('from 3 mT, 60 W, 34 kΩ and 4.9 eV to 25 lux')), 'from 3_mT, 60_W, 34_kΩ and 4.9_eV to 25_lux');
+  assert.strictEqual(line(tie('For 5 mg, 47 µF, 20 min and −2 D, 1 ÷ F = 1 ÷ f₁ + 1 ÷ f₂. It rises by d × (1 − 1 ÷ n). For')), 'For 5_mg, 47_µF, 20_min and −2_D, 1_÷_F_=_1_÷_f₁_+_1_÷_f₂. It rises by d_×_(1_−_1_÷_n). For');
+  assert.strictEqual(line(tie('Here R² = r² + (R − h)². For')), 'Here R²_=_r²_+_(R_−_h)². For');
+  assert.strictEqual(line(tie('where a × sin θ = λ. So sin C = 1 ÷ n, and sin r = n × sin i. At 30°, 10 × sin 30° = 5 N')), 'where a_×_sin_θ_=_λ. So sin_C_=_1_÷_n, and sin_r_=_n_×_sin_i. At 30°, 10_×_sin_30°_=_5_N');
+  assert.strictEqual(line(tie('is at x = (m₁ × x₁ + m₂ × x₂) ÷ (m₁ + m₂). With')), 'is at x_=_(m₁_×_x₁_+_m₂_×_x₂) ÷_(m₁_+_m₂). With');
+  assert.strictEqual(line(tie('Here R² = P² + Q² + 2 × P × Q × cos θ. For')), 'Here R²_=_P²_+_Q² +_2_×_P_×_Q_×_cos_θ. For');
   assert.strictEqual(line(tie('« Et la pression ? »')), '«_Et la pression_?_»');
+  assert.strictEqual(line(tie('250 000 times, or 225 000 km/s, so n = 300 000 ÷ 225 000 = 1.33')), '250_000 times, or 225_000_km/s, so n_=_300_000_÷_225_000 =_1.33');
   assert.strictEqual(line(tie('Sugar and vitamin C')), 'Sugar and vitamin_C');
   assert.strictEqual(line(tie('A field 0.45 mm wide has π × 0.225² = 0.159 mm². It is 3.7² ÷ 81.')), 'A field 0.45_mm wide has π_×_0.225²_=_0.159_mm². It is 3.7²_÷_81.');
   assert.strictEqual(line(tie('so E = h × c ÷ λ. It is 3.4 × 10⁻¹⁹ J, or 8 µm')), 'so E_=_h_×_c_÷_λ. It is 3.4_×_10⁻¹⁹_J, or 8_µm');
@@ -257,7 +264,7 @@ test('formulas and units stay on one line', () => {
   assert.strictEqual(line(tie('is 193 ÷ 10 = 19.3 g/cm³. For')), 'is 193_÷_10_=_19.3_g/cm³. For');
   assert.strictEqual(line(tie('so 5 × 0.2 = 1 mmol of iron')), 'so 5_×_0.2_=_1_mmol of iron');
   assert.strictEqual(line(tie('is F = 6π × η × r × v. At 45 klx')), 'is F_=_6π_×_η_×_r_×_v. At 45_klx');
-  assert.strictEqual(line(tie('is K = [B] ÷ [A] = 80 ÷ 20 = 4. D is 2 × 10⁻⁹ m²/s. For')), 'is K =_[B]_÷_[A] =_80_÷_20 =_4. D is 2_×_10⁻⁹_m²/s. For');
+  assert.strictEqual(line(tie('is K = [B] ÷ [A] = 80 ÷ 20 = 4. D is 2 × 10⁻⁹ m²/s. For')), 'is K_=_[B]_÷_[A] =_80_÷_20 =_4. D is 2_×_10⁻⁹_m²/s. For');
   assert.strictEqual(line(tie('MnO₄⁻ + 8 H⁺ + 5 Fe²⁺ → Mn²⁺ + 4 H₂O + 5 Fe³⁺. The')), 'MnO₄⁻_+_8_H⁺_+_5_Fe²⁺ →_Mn²⁺_+_4_H₂O_+_5_Fe³⁺. The');
 });
 

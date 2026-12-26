@@ -33,7 +33,7 @@ An answer counts as proved only when the student's own right notes leave no othe
 
 ## Simplifications and open guesses
 
-- Guesses of our own: the share at which each of the six compounds, benzyl acetate and benzyl alcohol has Rf 0.5; the power 1.3; how sharp the peaks are; the two compounds in the solvent practical; that 1 mg in a tube still gives a spot; how fast the reaction runs; and that the solvent never climbs exactly as far.
+- Guesses of our own: the share at which each of the six compounds, benzyl acetate and benzyl alcohol has Rf 0.5; the power 1.3; how sharp the peaks are (800 plates, a very well packed column; with 500, the feet of two peaks in the puzzle "Three peaks, please" still touched); the two compounds in the solvent practical; that 1 mg in a tube still gives a spot; how fast the reaction runs; and that the solvent never climbs exactly as far.
 - A plate runs in seconds here, and in several minutes in a real lab. Real spots smear, and real peaks have tails.
 - Rf values change with the plate, the damp in the air and the jar. The values of the tablet come from one report.
 - The colours of the peaks in the third practical only tell them apart. The compounds have no colour.

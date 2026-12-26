@@ -28,7 +28,7 @@
   /* b: { kind, X: [three compounds], hold: V0 in mL, share, run: X, blank or a compound, peak: 1, 2, 3 }.
      A lamp at the tap shows when something comes out. PLATES: how sharp the peaks are. blank: a compound that does not stick at all. */
   const TRIOS = [['naph', 'ketone', 'aniline'], ['naph', 'ketone', 'alcohol'], ['naph', 'ester', 'aniline'], ['naph', 'ester', 'alcohol'], ['ketone', 'amide', 'aniline'], ['naph', 'amide', 'aniline']];
-  const PLATES = 500, SHARE = 20, LONGEST = 150, volume = (sub, hold, share) => tenth(hold / rfOf(HALF[sub], share)), inOrder = X => X.slice().sort((a, b) => HALF[a] - HALF[b]);
+  const PLATES = 800, SHARE = 20, LONGEST = 150, volume = (sub, hold, share) => tenth(hold / rfOf(HALF[sub], share)), inOrder = X => X.slice().sort((a, b) => HALF[a] - HALF[b]);
   const nth = b => (b.run === 'X' ? inOrder(b.X)[b.peak - 1] : b.run), wash = b => b.share || SHARE;
   const comes = b => (b.run === 'blank' ? b.hold : volume(nth(b), b.hold, wash(b)));
 

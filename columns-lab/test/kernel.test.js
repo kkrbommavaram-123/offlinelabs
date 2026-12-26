@@ -65,3 +65,15 @@ test('the equation under the bench uses the numbers that the bench shows', () =>
   assert.strictEqual(K.equation({ kind: 'tablet', X: ['caffeine', 'aspirin'], front: 80, read: 'high', lamp: 'uv' }), 'Rf = 36.0 mm ÷ 80.0 mm = 0.45'); assert.strictEqual(K.equation({ kind: 'tablet', X: ['caffeine', 'aspirin'], front: 80, read: 'high', lamp: 'day' }), null);
   assert.strictEqual(K.equation({ kind: 'order', run: 'blank', hold: 20 }), null); assert.match(K.equation({ kind: 'order', run: 'ketone', hold: 20 }), /^Rf = 20\.0 mL ÷ 37\.4 mL = 0\.53$/);
 });
+
+test('the puzzle "Three peaks, please": only in the best mix do the three peaks stay apart down to the base line', () => {
+  // How high two neighbours cross, as a part of the whole height of a peak
+  const cross = (a, b) => Math.exp(-Math.pow((b - a) * Math.sqrt(K.PLATES) / (a + b), 2) / 2), X = K.inOrder(K.TRIOS[3]);
+  const worst = share => { const v = X.map(s => K.volume(s, 20, share)); return v[2] > K.LONGEST ? 1 : Math.max(cross(v[0], v[1]), cross(v[1], v[2])); };
+  assert.ok(worst(20) < 0.005, 'the feet of two peaks touch'); for (const share of K.SHARES) if (share !== 20) assert.ok(worst(share) > 0.2, share + ' % would be a second answer');
+});
+
+test('a tube without a spot can still hold a little, and the text says so', () => {
+  const b = { kind: 'tubes', load: 120, hold: 18, tube: 7 }, none = K.COLUMNS.flatMap(hold => K.TUBES.map(tube => ({ ...b, hold, tube }))).filter(b => K.holds(b, b.tube) === 'tube.none');
+  assert.ok(none.some(b => K.mass(b, b.tube) > 0)); assert.match(require('../src/strings.json').en['why.tube.none'], /too little/);
+});

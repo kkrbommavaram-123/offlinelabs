@@ -16,7 +16,7 @@ const untilTime = async (s, t) => { for (;;) { const [left, speed, on] = await s
 async function finish(s, E, line, from) {
   const { p } = s; await p.click('#btnToPlot'); const e = await s.see(() => { const { id, h, rows } = L.state.exam; return { id, h, rows }; }), P = E.PRACTICALS[s.id]; let L = null;
   if (P.line !== 'none') { await s.at(3); const own = await s.lay(line(e)); L = !E.drawn ? E.bestLine(s.id, own) : E.drawn.length > 1 ? E.drawn(s.id, own) : E.drawn(own); await p.click('#btnToCalc'); }
-  await s.at(4); await s.answer(Object.fromEntries(P.answers(e.h).map(a => [a.id, from(a, L, e)]).filter(a => a[1] != null))); return e;
+  await s.at(4); await s.answer(Object.fromEntries(P.answers(e.h).map(a => [a.id, from(a, L, e), s.minus(a)]).filter(a => a[1] != null).map(([q, v, minus]) => [q, minus + v]))); return e;
 }
 const fixed = f => (a, L, e) => Number(f(a, L, e)).toFixed(a.digits);
 
@@ -122,7 +122,7 @@ const electronics = async s => {
   });
   await p.click('#btnToPlot'); const e = await see(() => { const { id, h, rows } = L.state.exam; return { id, h, rows }; }); let line = null;
   if (E.graphed(id)) { await s.at(3); const all = {}; DONE.electronics().fill(Object.assign(all, e)); line = E.drawn(id, await s.lay(all.line)); await p.click('#btnToCalc'); }
-  await s.at(4); if (P.gates) for (const c of E.CHIPS) await p.selectOption('#ans-' + c, E.table(id, e.rows, c, 'r')[0]); else await s.answer(Object.fromEntries(E.answers(id, e.h).map(a => [a.id, a.from(line, e.h, e.rows).toFixed(a.digits)])));
+  await s.at(4); if (P.gates) for (const c of E.CHIPS) await p.selectOption('#ans-' + c, E.table(id, e.rows, c, 'r')[0]); else await s.answer(Object.fromEntries(E.answers(id, e.h).map(a => [a.id, s.minus(a) + a.from(line, e.h, e.rows).toFixed(a.digits)])));
 };
 
 module.exports = Object.fromEntries(Object.entries({ rates, heat, fluids, electro, plants, quadrat, meters, electronics }).map(([lab, play]) => [lab, { play, list: Object.keys(use(lab).E.PRACTICALS) }]));

@@ -516,7 +516,7 @@
     dom.calcText.textContent = t('calc.' + e.id); dom.answers.textContent = '';
     if (e.step === 4) { const now = e.lines.map((L, i) => own(L, i)).filter(Boolean); if (now.length) dom.answers.append(el('p', { className: 'note strong', textContent: t('yourGraph') + ' ' + now.map(ltr).join(', ') })); }
     p.answers(e.h, e.rows).forEach(a => {
-      const id = 'ans-' + a.id, inp = el('input', { type: 'number', id, className: 'input-ctrl', step: 'any', min: 0, inputMode: 'decimal', value: e.answers[a.id] == null ? '' : e.answers[a.id] });
+      const id = 'ans-' + a.id, inp = el('input', { type: 'number', id, className: 'input-ctrl', step: 'any', min: a.signed ? '' : 0, inputMode: 'decimal', value: e.answers[a.id] == null ? '' : e.answers[a.id] });
       inp.oninput = () => { e.answers[a.id] = inp.value; };
       dom.answers.append(el('div', { className: 'field' }, el('label', { className: 'field-label', htmlFor: id, textContent: t('ans.' + a.id) }), inp));
     });
@@ -534,8 +534,8 @@
   // ---------- marking ----------
   function submit() {
     const e = state.exam, list = task().answers(e.h, e.rows);
-    if (list.some(a => !(parseFloat(e.answers[a.id]) > 0))) { toast(t('toastAnswers')); return; }
-    e.result = {}; list.forEach(a => { e.result[a.id] = parseFloat(e.answers[a.id]); });
+    if (list.some(a => !(E.number(a, e.answers[a.id]) > 0))) { toast(t('toastAnswers')); return; }
+    e.result = {}; list.forEach(a => { e.result[a.id] = E.number(a, e.answers[a.id]); });
     renderExam();
   }
   const withUnit = (x, a) => x.toFixed(a.digits) + (a.unit === '%' ? '%' : ' ' + a.unit);

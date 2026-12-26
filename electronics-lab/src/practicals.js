@@ -47,7 +47,7 @@
       setup: h => bench({ kind: 'zener', vz: h.vz, r: h.r, R: 330, E: 4 }), set: (s, x) => { s.E = x; }, on: o => o.r[1] >= 2,
       setting: h => 1000 * (18 - 5) / h.most, near: 0.02, fix: 'chkLeast', trap: h => [[18000 / h.most, 'chkHeld'], [13 / h.most, 'chkMilli']],
       point: o => ({ x: o.r[0], y: o.r[1] }), range: (rows, h) => ({ x0: 3, x: K.zener({ ...h, way: 'back', R: 330, E: 18 }).V < 7.95 ? 8 : 9, y0: 0, y: 40, xl: 'V (V)', yl: 'I (mA)' }),
-      answers: () => [{ id: 'vz', value: h => h.vz, unit: 'V', digits: 2, from: L => L.c }], spot: [2, 1], guess: 12, said: 'mA'
+      answers: () => [{ id: 'vz', signed: true, value: h => h.vz, unit: 'V', digits: 2, from: L => L.c }], spot: [2, 1], guess: 12, said: 'mA'
     },
     input: {
       kind: 'trans', list: [5, 10, 20, 40, 60, 80, 100], need: 6, right: 2, tol: [[12, 24]], line: 'steep', names: ['VBE'], unit: ['V'], digits: [3], read: [0.0015],
@@ -153,7 +153,7 @@
   const short = (x, v) => { const u = 10 ** (Math.floor(Math.log10(v)) - 1); return Math.abs(x / u - Math.round(x / u)) < 1e-6 && Math.abs(x - v) <= 0.55 * u; };
   const figures = text => { const s = String(text).split(/e/i)[0], d = s.replace(/\D/g, '').replace(/^0+/, ''); return (/[.,]/.test(s) ? d : d.replace(/0+$/, '')).length; };
   const exact = (x, v) => x === Number(v.toPrecision(3));   // 330 for 330.3 is right to three figures
-  const rounded = (x, v, text) => short(x, v) && !(parseFloat(text) === x && figures(text) > 2);
+  const rounded = (a, x, v, text) => short(x, v) && !(number(a, text) === x && figures(text) > 2);
 
   // What the tests of one chip leave open: the gates that would have done the same
   const table = (id, rows, c, key = 'truth') => { const list = rows.filter(o => o.x[0] === c); return PRACTICALS[id].gates.filter(g => list.every(o => K.GATE[g](Number(o.x[1]), Number(o.x[2])) === o[key][0])); };
@@ -168,9 +168,9 @@
     const errors = list.map(q => (result[q.id] / q.value - 1) * 100), L = drawn(id, rings);
     list.forEach((q, i) => {
       const x = result[q.id], own = q.from(L, h, rows); if (!(own > 0)) return;
-      const right = [own, q.own ? q.own(result, h) : own], near = v => Math.abs(x / v - 1) <= (p.sum || 0.03) || rounded(x, v, typed[q.id]);
+      const right = [own, q.own ? q.own(result, h) : own], near = v => Math.abs(x / v - 1) <= (p.sum || 0.03) || rounded(q, x, v, typed[q.id]);
       if (!right.some(near)) { math.push(q.id); if (right.some(v => [1e3, 1e-3, 1e6, 1e-6].some(f => Math.abs(x / v / f - 1) <= 0.03))) unit.push(q.id); }
-      else if (Math.abs(errors[i]) > p.tol[i][0] && Math.abs(own / q.value - 1) * 100 <= p.tol[i][0] && rounded(x, own, typed[q.id]) && !exact(x, own)) coarse.push(q.id);
+      else if (Math.abs(errors[i]) > p.tol[i][0] && Math.abs(own / q.value - 1) * 100 <= p.tol[i][0] && rounded(q, x, own, typed[q.id]) && !exact(x, own)) coarse.push(q.id);
     });
     const within = n => errors.every((e, i) => Math.abs(e) <= p.tol[i][n]), off = away(id, rows, h, rings), clean = !wrote.length && !math.length && !off;
     return { errors, wrote, math, unit, coarse, wrong, off, level: !within(1) ? 'poor' : !within(0) || !clean ? 'fair' : 'good' };
@@ -190,7 +190,10 @@
   // What "work it out for me" types
   const helped = (id, h) => String(Number(PRACTICALS[id].setting(h).toPrecision(3)));
 
-  const api = { PRACTICALS, KINDS, CHIPS, GATES, SAME, NETS, SPEED, LEAST, bench, begin, step, reset, finish, shows, choose, answers, graphed, steep, row, points, fitted, axes, best, drawn, start, away, table, open, mark, missing, unready, check, helped, baseFrom, inputOhms, hiddenFlow };
+  // The number a student typed. signed: this value can also be written with a minus sign, so −7.2 and 7.2 are the same answer.
+  const number = (a, text) => (a.signed ? Math.abs(parseFloat(text)) : parseFloat(text));
+
+  const api = { PRACTICALS, KINDS, CHIPS, GATES, SAME, NETS, SPEED, LEAST, bench, begin, step, reset, finish, shows, choose, answers, graphed, steep, row, points, fitted, axes, best, drawn, start, away, table, open, mark, missing, unready, check, helped, baseFrom, inputOhms, hiddenFlow, number };
   root.ElectronicsPracticals = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

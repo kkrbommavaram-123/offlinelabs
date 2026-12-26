@@ -33,6 +33,7 @@ The scale starts at the plane mirror, and the middle of the lens is 0.7 to 1.2 c
 - Until the first reading the bench shows the set-up that the text describes, with the same value on its scale (`scene` in `src/practicals.js`).
 - The corrections from the set-up (`zero`, `gap`, `half`) are large enough that a student who forgets one is not "good". With the smaller ones of the first version most answers without the correction still were (562 of 600 for `convex`). A test counts this.
 - Accepted: in `pool` the short rule n = h₁ ÷ h₂, without d, is "good" too, because that is the usual method for a thin layer.
+- Accepted: the focal lengths of the convex mirror and of the concave lens with or without a minus sign (`number()` in `practicals.js`). A concave lens has a negative focal length in every sign convention, a convex mirror only where real is positive; with the convention of the NCERT books it is positive.
 - A reading of `plane`, `half` or `slit` may be one small line beside the nearest one, as in the set-up: the true value often lies between two lines.
 - An answer typed with three figures, such as 1.30, does not count as rounded to two.
 - A reading that cannot be worked out, such as a ray at 90°, is refused at once. Other wrong readings are taken and named in the feedback.

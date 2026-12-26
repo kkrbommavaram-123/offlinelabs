@@ -62,3 +62,8 @@ test('a right calculation from any point on the line is accepted, a wrong one is
   assert.deepStrictEqual([0.04, 1.26 / 30, 4.06 / 100, 4.46 / 110, 0.045, 0.036].map(ok), [true, true, true, true, false, false]);
   assert.strictEqual(E.fromZero({ m: 2, c: 0 }, rings, pts).m, 2);
 });
+test('the focal length of a concave mirror may be typed with or without a minus sign, that of a convex lens only without', () => {
+  const signed = Object.keys(E.PRACTICALS).flatMap(id => E.PRACTICALS[id].answers(E.PRACTICALS[id].make(() => 0.5)).filter(a => a.signed).map(a => id + ' ' + a.id));
+  assert.deepStrictEqual(signed, ['focal fm', 'mirror f']);
+  assert.deepStrictEqual(['-15', '15', '0', ''].map(v => E.number({ signed: true }, v)), [15, 15, 0, NaN]); assert.strictEqual(E.number({}, '-15'), -15, 'any other answer keeps its sign');
+});

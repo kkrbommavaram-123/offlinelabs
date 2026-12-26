@@ -42,13 +42,13 @@
       field: 'u', list: [24, 26, 28, 30, 33], need: 5, right: 0, cfg: 'rule', graph: 'level', tol: [5, 10], read: 0.11,
       make: rnd => ({ f: between(rnd, 10, 16, 1), gap: between(rnd, 1.4, 2.2, 1) }), setup: h => bench({ kind: 'convex', R: 2 * h.f, gap: h.gap, u: 24, at: { mirror: 60, pin: 70 } }),
       point: (o, h, i) => ({ x: i + 1, y: o.r[1] - o.r[0] - h.gap }), range: rows => ({ x0: 0, x: Math.max(6, rows.length + 1), y0: 10, y: 40, xl: '#', yl: 'R (cm)' }),
-      answers: h => [{ id: 'fm', value: h.f, unit: 'cm', digits: 1, from: L => L.y / 2 }], guess: () => 15, unit: 'cm'
+      answers: h => [{ id: 'fm', signed: true, value: h.f, unit: 'cm', digits: 1, from: L => L.y / 2 }], guess: () => 15, unit: 'cm'
     },
     concave: {
       field: 'u', list: [6, 7, 8, 9, 10], need: 5, right: 1, cfg: 'rule', graph: 'zero', tol: [5, 10], read: 0.11,
       make: rnd => ({ f: between(rnd, 16, 24, 1), spot: between(rnd, 70, 80, 1) }), setup: h => bench({ kind: 'concave', f: h.f, spot: h.spot, u: 6, at: { one: 100 } }),
       point: (o, h) => { const v = o.r[0] - h.spot + o.x; return { x: v - o.x, y: v * o.x }; }, range: (rows, h) => ({ x0: 0, x: tall(rows.map(o => 1.05 * (o.r[0] - h.spot)), [8, 10, 14, 18]), y0: 0, y: 300, xl: 'v − u (cm)', yl: 'u × v (cm²)' }),
-      answers: h => [{ id: 'fl', value: h.f, unit: 'cm', digits: 1, from: L => L.m }], guess: () => 20, unit: 'cm'
+      answers: h => [{ id: 'fl', signed: true, value: h.f, unit: 'cm', digits: 1, from: L => L.m }], guess: () => 20, unit: 'cm'
     },
     liquid: {
       field: 'R', list: [10, 12, 15, 18, 22], need: 5, right: 0, cfg: 'rule', graph: 'zero', tol: [2, 4], read: 0.11,
@@ -114,7 +114,7 @@
      chosen wrongly. off: the student's line lies away from the readings. A right answer is "good" only when all these lists are empty and the line is laid.
      coarse: the answers that only the rounding to two figures took out of "good". */
   function mark(id, h, rows, ring, result, typed = {}) {
-    const brief = (a, v) => short(result[a.id], v) && !(parseFloat(typed[a.id]) === result[a.id] && figures(typed[a.id]) > 2);   // 1.30 is not rounded to two figures, 1.3 is
+    const brief = (a, v) => short(result[a.id], v) && !(number(a, typed[a.id]) === result[a.id] && figures(typed[a.id]) > 2);   // 1.30 is not rounded to two figures, 1.3 is
     const exact = (a, v) => Number(Number(v).toPrecision(3)) === result[a.id];   // 330 for 330.3 is right to three figures
     const p = PRACTICALS[id], list = p.answers(h), wrong = list.filter(a => a.list && Number(result[a.id]) !== a.value).map(a => a.id), num = list.filter(a => !a.list), errors = list.map(a => (a.list ? null : (result[a.id] / a.value - 1) * 100)), worst = Math.max(...errors.map(e => (e == null ? 0 : Number.isFinite(e) ? Math.abs(e) : Infinity)));
     const cells = rows.flatMap((o, i) => o.r.map((v, n) => [i, n])), wrote = cells.filter(([i, n]) => Math.abs(rows[i].r[n] - rows[i].truth[n]) > p.read), wide = K.FOCUS[id] ? K.FOCUS[id][3] + 1e-9 : 0, blurred = wide ? cells.filter(([i, n]) => Math.abs(rows[i].blur[n]) > wide) : [];
@@ -140,7 +140,10 @@
   const NEAR = { rule: 0.11, fine: 0.011, tape: 0.011, angle: 1.1 };
   const check = (id, h, read) => (!(read >= 0) ? 'chkEmpty' : Math.abs(read - setupValue(id, h)) <= NEAR[PRACTICALS[id].cfg] + 1e-9 ? null : Math.abs(read - shown(id, h)) <= NEAR[PRACTICALS[id].cfg] + 1e-9 ? 'chkNormal' : 'chkScale');
 
-  const api = { PRACTICALS, LENSES, KINDS, LEAST, bench, settle, eyes, wanted, row, points, axes, best, drawn, start, away, mark, missing, unready, possible, scene, takes, setupValue, shown, check };
+  // The number a student typed. signed: books give this value with a minus sign, so −20 and 20 are the same answer.
+  const number = (a, text) => (a.signed ? Math.abs(parseFloat(text)) : parseFloat(text));
+
+  const api = { PRACTICALS, LENSES, KINDS, LEAST, bench, settle, eyes, wanted, row, points, axes, best, drawn, start, away, mark, missing, unready, possible, scene, takes, setupValue, shown, check, number };
   root.MirrorPracticals = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

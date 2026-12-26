@@ -31,3 +31,8 @@ test('density: the five blocks have different volumes, stay under the 100 mL mar
     E.PIECES.forEach(piece => { const [, level] = E.reading({ ...s, piece }), v = h.sizes[piece - 1]; assert.ok(level < 90 && v > (piece > 1 ? h.sizes[piece - 2] : 0), JSON.stringify(h)); assert.ok(level * 2.6 > v * 3.3 + 5, 'the block sticks out of the water in the picture'); });
   }
 });
+test('absolute zero may be typed as -273 or 273', () => {
+  const signed = Object.keys(E.PRACTICALS).flatMap(id => E.PRACTICALS[id].answers(E.PRACTICALS[id].make(() => 0.5)).filter(a => a.signed).map(a => id + ' ' + a.id));
+  assert.deepStrictEqual(signed, ['warm zero']);
+  assert.deepStrictEqual(['-273', '273', '0', ''].map(v => E.number({ signed: true }, v)), [273, 273, 0, NaN]); assert.strictEqual(E.number({}, '-273'), -273, 'any other answer keeps its sign');
+});

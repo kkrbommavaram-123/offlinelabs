@@ -61,7 +61,7 @@ const optics = async s => {
     if (n) await p.locator('#lineTabs button').nth(n).click(); const b = E.bestLine(id, e.rows[n], n);
     lines.push(E.drawn(await s.lay(P.line === 'level' ? [{ x: 0, y: b.c }] : ends(e.rows[n].map((o, i) => P.point(o.r, n, i).x), b))));
   }
-  await p.click('#btnToCalc'); await s.at(4); await s.answer(Object.fromEntries(P.answers(e.h).map(a => [a.id, a.from(lines).toFixed(a.digits)])));
+  await p.click('#btnToCalc'); await s.at(4); await s.answer(Object.fromEntries(P.answers(e.h).map(a => [a.id, s.minus(a) + a.from(lines).toFixed(a.digits)])));
 };
 
 const pendulum = async s => {

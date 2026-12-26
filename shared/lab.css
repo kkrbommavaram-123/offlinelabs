@@ -115,6 +115,8 @@
     .field-val { font: 600 16px var(--num); font-variant-numeric: tabular-nums; color: var(--peacock); white-space: nowrap; }
     .input-ctrl { width: 100%; padding: 8px 12px; border: 1.5px solid var(--line-strong); border-radius: 12px; font-size: 16px; min-height: 48px; background: #fff; }
     .input-ctrl:focus { border-color: var(--peacock); }
+    /* A typed "-273" must not turn into "273-" in Arabic */
+    [dir="rtl"] .input-ctrl[type="number"], [dir="rtl"] .input-ctrl[inputmode="decimal"] { direction: ltr; text-align: right; }
 
     /* Practical Mode */
     .stepper { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); padding: 14px 10px 0; }

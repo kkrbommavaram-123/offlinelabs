@@ -30,7 +30,7 @@ async function finish(s, lab, E, next) {
     const own = await s.lay([].concat(ideal.line), next); line = E.drawn(id, lab === 'mirrors' ? own[0] : own); await p.click('#btnToCalc');
   }
   await s.at(4);
-  for (const a of P.answers(e.h, e.rows)) { const box = p.locator(`[id="ans-${a.id}"]`); if (a.list) await box.selectOption(String(a.value)); else await box.fill(a.from(line, e.h, e.rows).toFixed(a.digits)); }
+  for (const a of P.answers(e.h, e.rows)) { const box = p.locator(`[id="ans-${a.id}"]`); if (a.list) await box.selectOption(String(a.value)); else await box.fill(s.minus(a) + a.from(line, e.h, e.rows).toFixed(a.digits)); }
 }
 // The usual practical: for each value of the list, work(x, n) sets the bench up and gives what is read
 const usual = (lab, work, next = () => ' ') => async s => {

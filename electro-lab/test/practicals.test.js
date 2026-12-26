@@ -27,3 +27,8 @@ test('the set-up checks accept a correct set-up only', () => {
   assert.deepStrictEqual(at('cell', { ask: 0.05, cr: 0.2 }, [0.25, 4, NaN]), [null, 'chkRatio', 'chkEmpty']); assert.deepStrictEqual(at('plate', { amps: 1.35 }, [1.35, 1.3, 1.5]), [null, 'chkAmmeter', 'chkAmmeter']);
   assert.deepStrictEqual(at('water', { show: 23.5 }, [23.5, 23.7, 24]), [null, null, 'chkBurette']); assert.deepStrictEqual(at('distil', { show: 78.5 }, [78.5, 79]), [null, 'chkThermo']); assert.deepStrictEqual(at('crystal', { ask: 6 }, [60, 6]), [null, 'chkTenfold']);
 });
+test('the change for ten times may be typed with or without the minus sign of the slope', () => {
+  const signed = Object.keys(E.PRACTICALS).flatMap(id => E.PRACTICALS[id].answers(E.PRACTICALS[id].make(() => 0.5)).filter(a => a.signed).map(a => id + ' ' + a.id));
+  assert.deepStrictEqual(signed, ['cell step']);
+  assert.deepStrictEqual(['-29.6', '29.6', '0', ''].map(v => E.number({ signed: true }, v)), [29.6, 29.6, 0, NaN]); assert.strictEqual(E.number({}, '-29.6'), -29.6, 'any other answer keeps its sign');
+});

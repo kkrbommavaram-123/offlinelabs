@@ -348,7 +348,7 @@
     dom.calcText.textContent = t('calc.' + e.id, vars());
     dom.answers.textContent = '';
     p.answers(e.h).forEach(a => {
-      const id = 'ans-' + a.id, inp = el('input', { type: 'number', id, className: 'input-ctrl', step: 'any', min: 0, inputMode: 'decimal', value: e.answers[a.id] == null ? '' : e.answers[a.id] });
+      const id = 'ans-' + a.id, inp = el('input', { type: 'number', id, className: 'input-ctrl', step: 'any', min: a.signed ? '' : 0, inputMode: 'decimal', value: e.answers[a.id] == null ? '' : e.answers[a.id] });
       inp.oninput = () => { e.answers[a.id] = inp.value; };
       dom.answers.append(el('div', { className: 'field' }, el('label', { className: 'field-label', htmlFor: id, textContent: t('ans.' + a.id, vars()) }), inp));
     });
@@ -361,8 +361,8 @@
   const vars = () => { const h = state.exam.h; return { v: ltr((h.ask || 0) + (state.exam.id === 'warm' ? ' °C' : ' mL')), z: ltr((h.zero || h.weight || h.start || 0) + (h.zero ? ' cm' : h.start ? ' mL' : ' N')), m: h.metal ? t('b.' + h.metal) : '', c: K.stokes({ ball: 'steel', thick: 'glycerine' }).toFixed(2) }; };
   function submit() {
     const e = state.exam, list = prac().answers(e.h);
-    if (list.some(a => !(parseFloat(e.answers[a.id]) > 0))) { toast(t('toastAnswers')); return; }
-    e.result = {}; list.forEach(a => { e.result[a.id] = parseFloat(e.answers[a.id]); });
+    if (list.some(a => !(E.number(a, e.answers[a.id]) > 0))) { toast(t('toastAnswers')); return; }
+    e.result = {}; list.forEach(a => { e.result[a.id] = E.number(a, e.answers[a.id]); });
     renderExam();
   }
   const withUnit = (x, a) => tie(x.toFixed(a.digits) + (a.unit ? ' ' + a.unit : ''));

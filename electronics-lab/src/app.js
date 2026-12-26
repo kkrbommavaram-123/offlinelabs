@@ -341,7 +341,7 @@
     dom.calcText.textContent = t('calc.' + e.id, vars()).replace(/\|/g, '\n');
     dom.answers.textContent = '';
     E.answers(e.id, e.h).forEach(a => {
-      const id = 'ans-' + a.id, inp = a.list ? el('select', { id, className: 'input-ctrl' }, new Option(t('choose'), ''), ...a.list.map(v => new Option(GATES[v], v))) : el('input', { type: 'number', id, className: 'input-ctrl', step: 'any', min: 0, inputMode: 'decimal' });
+      const id = 'ans-' + a.id, inp = a.list ? el('select', { id, className: 'input-ctrl' }, new Option(t('choose'), ''), ...a.list.map(v => new Option(GATES[v], v))) : el('input', { type: 'number', id, className: 'input-ctrl', step: 'any', min: a.signed ? '' : 0, inputMode: 'decimal' });
       inp.value = e.answers[a.id] == null ? '' : e.answers[a.id]; inp.oninput = () => { e.answers[a.id] = inp.value; };
       dom.answers.append(el('div', { className: 'field' }, el('label', { className: 'field-label', htmlFor: id, textContent: titled(a) }), inp));
     });
@@ -356,8 +356,8 @@
   const titled = a => (a.list ? t('ans.chip', { u: ltr(a.id) }) : t('ans.' + a.id, vars()));
   function submit() {
     const e = state.exam, list = E.answers(e.id, e.h);
-    if (list.some(a => (a.list ? !e.answers[a.id] : !(parseFloat(e.answers[a.id]) > 0)))) { toast(t('toastAnswers')); return; }
-    e.result = {}; list.forEach(a => { e.result[a.id] = a.list ? e.answers[a.id] : parseFloat(e.answers[a.id]); });
+    if (list.some(a => (a.list ? !e.answers[a.id] : !(E.number(a, e.answers[a.id]) > 0)))) { toast(t('toastAnswers')); return; }
+    e.result = {}; list.forEach(a => { e.result[a.id] = a.list ? e.answers[a.id] : E.number(a, e.answers[a.id]); });
     renderExam();
   }
   const withUnit = (x, a) => (a.list ? GATES[x] : tie((x.toFixed(a.digits) + ' ' + a.unit).trim()));

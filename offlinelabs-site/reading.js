@@ -11,7 +11,7 @@ const list = JSON.parse(fs.readFileSync(path.join(dir, 'pages.json'), 'utf8'));
 // is still longer than 28 also once in front of a sign outside the brackets.
 const NB = '\u00a0', UNIT = '(?:°C|[kMGh]?Pa|[kmµ]?g(?:/(?:c?m³|mol))?|m?L|k?J(?:/mol)?|k?Hz|[mk]?V|[mµn]?A|[kM]?Ω|[kM]?N|[mµ]?T|[mkM]?W|eV|dB|cd|K|D|[mµnp]?F|min|h|[ckmnµ]?m[²³]?|HCl|klx|lux|m²/s|m/s²?|s|m?mol(?:/L)?|(?:[A-Z][a-z]?[₀-₉]*)*[₀-₉][A-Za-z₀-₉]*[²³]?[⁺⁻]?|[A-Z][a-z]?[²³]?⁺)';
 const UNITS = new RegExp(`([\\d⁰-⁹]) (?=${UNIT}(?![\\p{L}\\d]))`, 'gu'), SIGN = /^[÷×=+−→]$/, END = /[.,;:?،؟।]+$/;
-const GROUPS = /(?<![\d.])(\d{1,3}) (?=\d{3}(?!\d))/g, ANGLES = /(?<!\p{L})(sin|cos|tan) (?=[\d\p{L}])/gu;   // "250 000" is one number, and "sin θ" is one thing
+const GROUPS = /(?<![\d.])(\d{1,3}) (?=\d{3}(?!\d))/g, ANGLES = /(?<!\p{L})(sin|cos|tan) (?=[\d\u0370-\u03FF]|[A-Za-z](?!\p{L}))/gu;   // "250 000" is one number, and "sin θ" is one thing. In Spanish, "sin sal" means without salt
 const LETTER = '[A-Za-z\\u0370-\\u03FF][₀-₉]?[²³⁴]?';
 const PIECE = new RegExp(`^(?:\\d+/[a-z]|e\\^\\S+|pH|[(√]*(?:−?[\\d.]*\\d(?:${NB}\\d{3})*(?:%|[⁰¹²³⁴-⁹⁻]+)?|½|\\d*π|ΔH|1${NB}÷${NB}[A-Za-z\\d.]+[₀-₉]?|[\\d½π√(]*\\[?(?:${LETTER}){1,2}|(?:sin|cos|tan)${NB}[\\d\\p{L}]+°?|[A-Z][a-z]?\\(OH\\)[₀-₉]|\\d*(?:[A-Z][a-z]?[₀-₉²³⁺⁻]*)+|e⁻)[)\\]]*[²³]?)(?:${NB}${UNIT})?$`, 'u');
 function lines(words) {   // a long formula, with a space where it may be broken
@@ -24,7 +24,7 @@ function lines(words) {   // a long formula, with a space where it may be broken
   }).map(q => q.join(NB)).join(' ');
 }
 function tie(text) {
-  const w = text.replace(GROUPS, '$1' + NB).replace(UNITS, '$1' + NB).replace(ANGLES, '$1' + NB).replace(/ (?=[?!:;»])/g, NB).replace(/1 ÷ /g, `1${NB}÷${NB}`).replace(/« /g, '«' + NB).replace(/ C(?=[ .,:;?!।]|$)/g, NB + 'C').split(' '), out = [];   // French: no "?" alone on a line; "vitamin C" stays whole
+  const w = text.replace(GROUPS, '$1' + NB).replace(UNITS, '$1' + NB).replace(ANGLES, '$1' + NB).replace(/ (?=[?!:;»])/g, NB).replace(/(?<![\d.])1 ÷ /g, `1${NB}÷${NB}`).replace(/« /g, '«' + NB).replace(/ C(?=[ .,:;?!।]|$)/g, NB + 'C').split(' '), out = [];   // French: no "?" alone on a line; "vitamin C" stays whole
   for (let i = 0; i < w.length;) {
     let n = i;   // the last word of the formula that starts here
     while (PIECE.test(w[n]) && SIGN.test(w[n + 1]) && PIECE.test((w[n + 2] || '').replace(END, ''))) n += 2;

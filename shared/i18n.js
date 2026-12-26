@@ -51,7 +51,7 @@
   // A sign that touches a number or a letter belongs to it: "−5", "−k", "×¼". So does the "/" at the end of an address.
   // A run never crosses the end of a sentence, or a "|", which parts the lines of a list.
   // A text that has these marks already stays as it is.
-  const LTR_RUN = /\u2066[^\u2069]*\u2069|(?:[+±−×-](?=[\d½¼])|[+±−](?=[A-Za-z\u0370-\u03FF])|[(√]*°?[A-Za-z\u0370-\u03FFµΩ\d½¼])(?:(?:(?!\. )[^\u0590-\u08FF\uFB50-\uFEFC\u2066-\u2069«»|\n])*[A-Za-z\u0370-\u03FFµΩ°′\d½¼₀-₉ₐ-ₜ⁰-⁹¹²³⁺⁻%×)](?:\/(?!\S))?)?/g;
+  const LTR_RUN = /\u2066[^\u2069]*\u2069|(?:[+±−×-](?=[\d½¼])|[+±−](?=[A-Za-z\u0370-\u03FF])|[(\[√]*°?[A-Za-z\u0370-\u03FFµΩ\d½¼])(?:(?:(?!\. )[^\u0590-\u08FF\uFB50-\uFEFC\u2066-\u2069«»|\n])*[A-Za-z\u0370-\u03FFµΩ°′\d½¼₀-₉ₐ-ₜ⁰-⁹¹²³⁺⁻%×)\]](?:\/(?!\S))?)?/g;
   const ISOLATE = s => '\u2066' + (/^[+±−-]?[\d½][\d.,½]* [^\s=×÷+−]+$/.test(s) ? s.replace(' ', '\u00a0') : s) + '\u2069';   // a number keeps its unit on the same line
   function wrapRun(run, at, whole) {
     if (run[0] === '\u2066') return run;

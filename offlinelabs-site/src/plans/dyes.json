@@ -22,7 +22,7 @@
   "q3": "“Why must the spots stay above the solvent at the start?”",
   "x3": "Below it, the dyes would dissolve in the jar and not climb the paper.",
   "one": "Only one phone? Before the solvent climbs, the class guesses which dye will go furthest. Everybody works out Rf in the notebook.",
-  "real": "If you can, make a dot with a black felt pen on a strip of coffee filter. Let only the end below the dot hang in water. Which colours appear?",
+  "real": "If you can, make a dot with a black felt pen on a strip of coffee filter. Its ink must wash off, so take no permanent marker. Let only the end below the dot hang in water. Which colours appear?",
   "last": "The solvent climbs 80 mm. A spot climbs 40 mm. What is its Rf value?",
   "reply": "0.5, because 40 ÷ 80 = 0.5."
  },
@@ -49,7 +49,7 @@
   "q3": "“शुरू में धब्बे विलायक से ऊपर क्यों होने चाहिए?”",
   "x3": "उससे नीचे हों तो रंजक जार में घुल जाएँगे और काग़ज़ पर नहीं चढ़ेंगे।",
   "one": "एक ही फ़ोन है? विलायक चढ़ने से पहले कक्षा अंदाज़ा लगाए कि कौन-सा रंजक सबसे ऊपर जाएगा। सब कॉपी में Rf निकालें।",
-  "real": "हो सके तो कॉफ़ी फ़िल्टर की पट्टी पर काले स्केच पेन से एक बिंदु बनाएँ। केवल बिंदु के नीचे का सिरा पानी में लटकाएँ। कौन-से रंग दिखते हैं?",
+  "real": "हो सके तो कॉफ़ी फ़िल्टर की पट्टी पर काले स्केच पेन से एक बिंदु बनाएँ। उसकी स्याही पानी से धुलने वाली हो, इसलिए परमानेंट मार्कर न लें। केवल बिंदु के नीचे का सिरा पानी में लटकाएँ। कौन-से रंग दिखते हैं?",
   "last": "विलायक 80 mm चढ़ता है। एक धब्बा 40 mm चढ़ता है। उसका Rf मान कितना है?",
   "reply": "0.5, क्योंकि 40 ÷ 80 = 0.5।"
  },
@@ -76,7 +76,7 @@
   "q3": "“మొదట్లో మచ్చలు ద్రావణి పైన ఎందుకు ఉండాలి?”",
   "x3": "దాని కింద ఉంటే, రంజనాలు కాగితంపై ఎక్కకుండా జాడీలో కరిగిపోతాయి.",
   "one": "ఒకే ఫోన్ ఉందా? ద్రావణి ఎక్కకముందే, ఏ రంజనం ఎక్కువ దూరం వెళ్తుందో తరగతి అంచనా వేయాలి. అందరూ నోటుపుస్తకంలో Rf లెక్కించాలి.",
-  "real": "వీలైతే, కాఫీ ఫిల్టర్ పట్టీపై నల్ల స్కెచ్ పెన్నుతో ఒక చుక్క పెట్టండి. చుక్క కింది చివర మాత్రమే నీటిలో మునగాలి. ఏ రంగులు కనిపిస్తాయి?",
+  "real": "వీలైతే, కాఫీ ఫిల్టర్ పట్టీపై నల్ల స్కెచ్ పెన్నుతో ఒక చుక్క పెట్టండి. దాని సిరా నీటితో పోయేదై ఉండాలి, కాబట్టి పర్మనెంట్ మార్కర్ వాడకండి. చుక్క కింది చివర మాత్రమే నీటిలో మునగాలి. ఏ రంగులు కనిపిస్తాయి?",
   "last": "ద్రావణి 80 mm ఎక్కుతుంది. ఒక మచ్చ 40 mm ఎక్కుతుంది. దాని Rf విలువ ఎంత?",
   "reply": "0.5, ఎందుకంటే 40 ÷ 80 = 0.5."
  },
@@ -103,7 +103,7 @@
   "q3": "“தொடக்கத்தில் புள்ளிகள் ஏன் கரைப்பானுக்கு மேலே இருக்க வேண்டும்?”",
   "x3": "அதற்குக் கீழே இருந்தால், சாயங்கள் தாளில் ஏறாமல் ஜாடியில் கரைந்துவிடும்.",
   "one": "ஒரே தொலைபேசியா? கரைப்பான் ஏறும் முன், எந்தச் சாயம் அதிகத் தொலைவு செல்லும் என்று வகுப்பு கணிக்கவும். எல்லோரும் குறிப்பேட்டில் Rf-ஐக் கணக்கிடவும்.",
-  "real": "முடிந்தால், காபி வடிதாள் பட்டையில் கருப்பு ஸ்கெட்ச் பேனாவால் ஒரு புள்ளி வைக்கவும். புள்ளிக்குக் கீழுள்ள முனை மட்டும் நீரில் தொங்கட்டும். எந்த நிறங்கள் தோன்றுகின்றன?",
+  "real": "முடிந்தால், காபி வடிதாள் பட்டையில் கருப்பு ஸ்கெட்ச் பேனாவால் ஒரு புள்ளி வைக்கவும். அதன் மை நீரில் கழுவினால் போக வேண்டும், எனவே பெர்மனன்ட் மார்க்கர் வேண்டாம். புள்ளிக்குக் கீழுள்ள முனை மட்டும் நீரில் தொங்கட்டும். எந்த நிறங்கள் தோன்றுகின்றன?",
   "last": "கரைப்பான் 80 mm ஏறுகிறது. ஒரு புள்ளி 40 mm ஏறுகிறது. அதன் Rf மதிப்பு என்ன?",
   "reply": "0.5, ஏனெனில் 40 ÷ 80 = 0.5."
  },
@@ -130,7 +130,7 @@
   "q3": "“শুরুতে দাগগুলি দ্রাবকের উপরে থাকতে হবে কেন?”",
   "x3": "তার নিচে থাকলে রঞ্জকগুলি কাগজ বেয়ে না উঠে জারে গুলে যাবে।",
   "one": "একটিই ফোন আছে? দ্রাবক ওঠার আগে ক্লাস অনুমান করবে কোন রঞ্জক সবচেয়ে দূরে যাবে। সবাই খাতায় Rf বের করবে।",
-  "real": "সম্ভব হলে কফি ফিল্টারের একটি ফালিতে কালো স্কেচ পেন দিয়ে একটি ফোঁটা দিন। শুধু ফোঁটার নিচের প্রান্তটি জলে ঝুলিয়ে রাখুন। কোন কোন রং দেখা দেয়?",
+  "real": "সম্ভব হলে কফি ফিল্টারের একটি ফালিতে কালো স্কেচ পেন দিয়ে একটি ফোঁটা দিন। তার কালি যেন জলে ধুয়ে যায়, তাই পার্মানেন্ট মার্কার নেবেন না। শুধু ফোঁটার নিচের প্রান্তটি জলে ঝুলিয়ে রাখুন। কোন কোন রং দেখা দেয়?",
   "last": "দ্রাবক 80 mm ওঠে। একটি দাগ 40 mm ওঠে। তার Rf মান কত?",
   "reply": "0.5, কারণ 40 ÷ 80 = 0.5।"
  },
@@ -157,7 +157,7 @@
   "q3": "«لماذا يجب أن تبقى البقع فوق المذيب في البداية؟»",
   "x3": "لو كانت تحته لذابت الأصباغ في الوعاء ولم تصعد على الورق.",
   "one": "هاتف واحد فقط؟ قبل أن يصعد المذيب، يتوقع الصف أي صبغة ستصل أبعد. يحسب الجميع Rf في الدفتر.",
-  "real": "إن أمكن، ضع نقطة بقلم فلوماستر أسود على شريط من مرشح القهوة. دع الطرف الذي تحت النقطة وحده يتدلى في الماء. أي ألوان تظهر؟",
+  "real": "إن أمكن، ضع نقطة بقلم فلوماستر أسود على شريط من مرشح القهوة. يجب أن يزول حبره بالماء، فلا تستعمل قلمًا دائم الحبر. دع الطرف الذي تحت النقطة وحده يتدلى في الماء. أي ألوان تظهر؟",
   "last": "يصعد المذيب 80 mm. وتصعد بقعة 40 mm. ما قيمة Rf لها؟",
   "reply": "0.5، لأن 40 ÷ 80 = 0.5."
  },
@@ -184,7 +184,7 @@
   "q3": "«¿Por qué deben quedar las manchas por encima del disolvente al empezar?»",
   "x3": "Por debajo, los colorantes se disolverían en el frasco y no subirían por el papel.",
   "one": "¿Solo hay un teléfono? Antes de que suba el disolvente, la clase adivina qué colorante llegará más lejos. Todos calculan Rf en el cuaderno.",
-  "real": "Si puedes, haz un punto con rotulador negro en una tira de filtro de café. Deja colgar en agua solo el extremo de debajo del punto. ¿Qué colores aparecen?",
+  "real": "Si puedes, haz un punto con rotulador negro en una tira de filtro de café. Su tinta debe irse con agua, así que no uses un rotulador permanente. Deja colgar en agua solo el extremo de debajo del punto. ¿Qué colores aparecen?",
   "last": "El disolvente sube 80 mm. Una mancha sube 40 mm. ¿Cuál es su valor Rf?",
   "reply": "0.5, porque 40 ÷ 80 = 0.5."
  },
@@ -211,7 +211,7 @@
   "q3": "« Pourquoi les taches doivent-elles rester au-dessus du solvant au début ? »",
   "x3": "En dessous, les colorants se dissoudraient dans le bocal et ne monteraient pas sur le papier.",
   "one": "Un seul téléphone ? Avant que le solvant monte, la classe devine quel colorant ira le plus loin. Chacun calcule Rf dans son cahier.",
-  "real": "Si vous le pouvez, faites un point au feutre noir sur une bande de filtre à café. Laissez seulement le bout sous le point tremper dans l’eau. Quelles couleurs apparaissent ?",
+  "real": "Si vous le pouvez, faites un point au feutre noir sur une bande de filtre à café. Son encre doit partir à l’eau : ne prenez pas de marqueur permanent. Laissez seulement le bout sous le point tremper dans l’eau. Quelles couleurs apparaissent ?",
   "last": "Le solvant monte de 80 mm. Une tache monte de 40 mm. Quelle est sa valeur Rf ?",
   "reply": "0.5, car 40 ÷ 80 = 0.5."
  },
@@ -238,7 +238,7 @@
   "q3": "“Por que as manchas devem ficar acima do solvente no começo?”",
   "x3": "Abaixo dele, os corantes se dissolveriam no frasco e não subiriam pelo papel.",
   "one": "Só há um celular? Antes de o solvente subir, a turma adivinha que corante vai mais longe. Todos calculam Rf no caderno.",
-  "real": "Se puder, faça um ponto com caneta hidrográfica preta numa tira de filtro de café. Deixe só a ponta abaixo do ponto na água. Que cores aparecem?",
+  "real": "Se puder, faça um ponto com caneta hidrográfica preta numa tira de filtro de café. A tinta deve sair com água, por isso não use marcador permanente. Deixe só a ponta abaixo do ponto na água. Que cores aparecem?",
   "last": "O solvente sobe 80 mm. Uma mancha sobe 40 mm. Qual é o seu valor Rf?",
   "reply": "0.5, porque 40 ÷ 80 = 0.5."
  },
@@ -265,7 +265,7 @@
   "q3": "“Kwa nini madoa yawe juu ya kiyeyushi mwanzoni?”",
   "x3": "Yakiwa chini yake, rangi zingeyeyuka ndani ya mtungi na zisingepanda kwenye karatasi.",
   "one": "Simu ni moja tu? Kabla ya kiyeyushi kupanda, darasa linakisia rangi gani itaenda mbali zaidi. Kila mtu anakokotoa Rf kwenye daftari.",
-  "real": "Ukiweza, weka nukta kwa kalamu nyeusi ya rangi ya maji kwenye kipande cha karatasi ya kuchujia kahawa. Acha ncha iliyo chini ya nukta tu iguse maji. Rangi gani zinaonekana?",
+  "real": "Ukiweza, weka nukta kwa kalamu nyeusi ya rangi ya maji kwenye kipande cha karatasi ya kuchujia kahawa. Wino wake lazima utoke kwa maji, kwa hiyo usitumie kalamu ya wino wa kudumu. Acha ncha iliyo chini ya nukta tu iguse maji. Rangi gani zinaonekana?",
   "last": "Kiyeyushi kinapanda 80 mm. Doa linapanda 40 mm. Thamani yake ya Rf ni ngapi?",
   "reply": "0.5, kwa sababu 40 ÷ 80 = 0.5."
  }

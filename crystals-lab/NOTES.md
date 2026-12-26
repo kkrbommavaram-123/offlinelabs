@@ -18,7 +18,7 @@ Teacher test numbers: 136 to 143.
 - **Recrystallising.** Solubility at the hot temperature, at 20 °C and at 0 °C says how much dissolves and how much comes back. Alum and copper sulfate bring water of their own, and this is counted.
 - **Melting points.** Mixtures are worked out as ideal ones: ln x = -H/R (1/T - 1/Tm). A mixture starts to melt at the eutectic point and is all liquid at the higher of the two curves. Urea and cinnamic acid both melt at 133 °C, so only a mixture tells them apart.
 - **Mohr's salt and potash alum.** The two salts join in the ratio of their formula. The first mass is given, and the student finds the smallest second mass that uses it up.
-- **Potassium iron(III) oxalate.** One mole of FeCl₃ gives one mole of K₃[Fe(C₂O₄)₃]·3H₂O. All the other substances are in excess.
+- **Potassium iron(III) oxalate.** One mole of FeCl₃ gives one mole of K₃[Fe(C₂O₄)₃]·3H₂O. All the other substances are in excess. The mass is worked out for the salt without water, 162.2 g/mol, so the list of materials says "anhydrous". The source gives 3.5 g of "FeCl₃" and does not say which form. With as much FeCl₃·6H₂O, 270.3 g/mol, a student gets at most 60% of the mass that the lab works out.
 
 ## How a practical is marked
 

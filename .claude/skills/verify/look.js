@@ -35,7 +35,7 @@ const TYPES = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascrip
   const look = async (p, name) => {
     await p.waitForTimeout(250);
     const seen = await p.evaluate(() => {
-      const gap = document.body.innerText.match(/.*(undefined|NaN|\{\w+\}).*/);
+      const gap = document.body.innerText.match(/.*(undefined|NaN(?!O₂)|\{\w+\}).*/);
       const wide = [...document.querySelectorAll('body *')].filter(e => { const b = e.getBoundingClientRect(); return b.width && b.height && (b.right > innerWidth + 1 || b.left < -1) && !e.closest('svg, .toast') && !(() => { for (let q = e.parentElement; q; q = q.parentElement) if (/auto|scroll|hidden/.test(getComputedStyle(q).overflowX) && q !== document.body && q !== document.documentElement) return true; })(); });
       return { gap: gap && gap[0].slice(0, 90), wide: wide.slice(0, 3).map(e => `${e.tagName.toLowerCase()}${e.id ? '#' + e.id : ''} "${e.textContent.trim().slice(0, 40)}"`) };
     });

@@ -111,7 +111,7 @@ const LABS = {
   crystals: { dir: 'crystals-lab', mark: '5H₂O',
     about: 'Free offline simulator of making and purifying salts in ten languages. Choose the right method for a salt, grow copper sulphate, Mohr\'s salt and alum crystals, clean an impure sample, find a melting point and work out the percentage yield.' },
   synthesis: { dir: 'synthesis-lab', mark: 'C=C',
-    about: 'Free offline simulator of making organic compounds in ten languages. Make dibenzalacetone by a crossed aldol condensation, find out which compounds have alpha hydrogen, name an aldehyde and a ketone from a melting point, make acetanilide from aniline, and use the iodoform reaction.' },
+    about: 'Free offline simulator of making organic compounds in ten languages. Make dibenzalacetone by a crossed aldol condensation, find out which compounds have alpha hydrogen, name an aldehyde and a ketone from a melting point, make acetanilide, p-nitroacetanilide and the azo dye aniline yellow, and use the iodoform reaction.' },
   rates: { dir: 'rates-lab', mark: '1/t',
     about: 'Free offline reaction rate simulator in ten languages. Time a cross that disappears in cloudy sulphur, collect gas from marble chips in a syringe, find an activation energy and the temperature at which an enzyme works fastest.' },
   catalyst: { dir: 'catalyst-lab', mark: '½ t',

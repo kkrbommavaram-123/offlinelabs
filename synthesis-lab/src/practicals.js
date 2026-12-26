@@ -1,4 +1,4 @@
-/* The four practicals: what is hidden, what a student can write down, and the marking.
+/* The six practicals: what is hidden, what a student can write down, and the marking.
    No page code and no text: messages are returned as keys of strings.json.
    A row of the notebook is { w, say, ok, truth }: w names what was done, say is the key of what the student saw.
    When the student reads an instrument, say is "num", v is the reading, unit its unit and truth the right value.
@@ -7,7 +7,7 @@
   const K = root.SynthesisKernel || require('./kernel.js');
   const pick = (rnd, list) => list[Math.floor(rnd() * list.length)], some = (rnd, from, to, step) => Math.round((from + Math.floor(rnd() * (Math.round((to - from) / step) + 1)) * step) * 100) / 100;
   const texts = list => list.map(String), same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
-  const ALCOHOLS = ['P', 'Q'], KETONES = ['R', 'S'], LIQUIDS = [...ALCOHOLS, ...KETONES], MADE = ['XY', 'X', 'Y'], YES = ['yes', 'no'];
+  const ALCOHOLS = ['P', 'Q'], KETONES = ['R', 'S'], LIQUIDS = [...ALCOHOLS, ...KETONES], MADE = ['XY', 'X', 'Y'], YES = ['yes', 'no'], POWDERS = ['A', 'B'];
   const behind = (h, u) => (ALCOHOLS.includes(u) ? (u === h.alcohol ? 'propan2' : 'propan1') : u === h.ketone ? 'pentan2' : 'pentan3');   // what a bottle holds
   const parts = (h, made) => ({ ald: made === 'Y' ? 'benzal' : h.X, ket: made === 'X' ? 'propanone' : h.Y });   // XY: both unknowns;  X: with propanone;  Y: with benzaldehyde
   /* right: the right prediction.  cfg: the right choice in the set-up.  need: rows before the end can be reached.
@@ -38,6 +38,19 @@
       fields: (h, w) => [['step', ['test', 'alkali', 'weigh']], ...(w.step === 'alkali' ? [['amount', ['few', 'enough']]] : w.step === 'weigh' ? [] : [['liquid', LIQUIDS]])],
       bench: (h, w) => ({ kind: 'iodoform', m: h.m, y: h.y, step: w.step, sub: w.step === 'test' ? behind(h, w.liquid) : 'propanone', amount: w.amount || 'enough', tag: w.liquid }),
       ask: h => [['alcohol', ALCOHOLS, h.alcohol], ['ketone', KETONES, h.ketone], ['amount', ['few', 'enough'], 'enough'], ['yield', null, h.y, 2]]
+    },
+    // para: the powder that came out of the cold ethanol. In Explore Mode the powders have names instead of letters
+    nitro: {
+      right: 1, cfg: 2, need: 4, says: ['solid.nitro', 'tar'], make: rnd => ({ para: pick(rnd, POWDERS), m: some(rnd, 3, 5, 0.1), y: some(rnd, 50, 75, 1) }),
+      fields: (h, w) => [['step', ['nitrate', 'melt', 'weigh']], ...(w.step === 'melt' ? [['powder', POWDERS]] : w.step === 'weigh' ? [] : [['start', K.STARTS]])],
+      bench: (h, w) => ({ kind: 'nitro', m: h.m, y: h.y, step: w.step, start: w.start || 'anilide', powder: w.powder === h.para || w.powder === 'crystals' ? 'para' : 'ortho' }),
+      ask: h => [['start', K.STARTS, 'anilide'], ['para', POWDERS, h.para], ['yield', null, h.y, 2]]
+    },
+    yellow: {
+      right: 2, cfg: 1, need: 4, says: ['solid.first', 'clear'], make: rnd => ({ m: some(rnd, 2, 4, 0.1), y: some(rnd, 40, 65, 1) }),
+      fields: (h, w) => [['step', ['couple', 'melt', 'weigh']], ...(w.step === 'melt' ? [['stage', Object.keys(K.STAGES)]] : w.step === 'weigh' ? [] : [['medium', K.MEDIA]])],
+      bench: (h, w) => ({ kind: 'yellow', m: h.m, y: h.y, step: w.step, medium: w.medium || 'ethanoate', stage: w.stage || 'warmed' }),
+      ask: h => [['medium', K.MEDIA, 'ethanoate'], ['stage', Object.keys(K.STAGES), 'warmed'], ['yield', null, h.y, 2]]
     }
   };
   for (const id in PRACTICALS) PRACTICALS[id].kind = id;
@@ -74,6 +87,12 @@
         if (q === 'alcohol') proved = ALCOHOLS.some(liquid => saw({ step: 'test', liquid })); if (q === 'ketone') proved = KETONES.some(liquid => saw({ step: 'test', liquid }));
         if (q === 'amount') proved = saw({ amount: 'few' }) && saw({ amount: 'enough' }); if (q === 'yield') proved = saw({ step: 'weigh' });
       }
+      if (id === 'nitro') {   // the list gives both melting points, so one powder settles the other
+        if (q === 'start') proved = K.STARTS.every(start => saw({ step: 'nitrate', start })); if (q === 'para') proved = saw({ step: 'melt' }); if (q === 'yield') proved = saw({ step: 'weigh' });
+      }
+      if (id === 'yellow') {
+        if (q === 'medium') proved = K.MEDIA.every(medium => saw({ step: 'couple', medium })); if (q === 'stage') proved = saw({ step: 'melt', stage: 'warmed' }); if (q === 'yield') proved = saw({ step: 'weigh' });
+      }
       const got = answers[q], right = list ? got === truth : Math.abs(number(got) - truth) <= far + 1e-9;
       return { id: q, truth, got, right, proved, help: proved ? null : help };
     });
@@ -83,8 +102,8 @@
      some: right, but not all proved;  not: an answer is wrong */
   function grade(exam, marks) { return !marks.every(m => m.right) ? 'not' : !marks.every(m => m.proved) ? 'some' : exam.rows.every(r => r.ok) ? 'all' : 'notes'; }
 
-  // The largest mass that can form, and what the balance shows when enough of everything else was used
-  const full = (id, h) => (id === 'dba' ? K.fullDba(h) : id === 'amide' ? K.fullAmide(h) : K.fullIodoform(h)), weighed = (id, h) => K.value(PRACTICALS[id].bench(h, { step: 'weigh' }));
+  // The largest mass that can form, and what the balance shows when enough of everything else was used; NaN for a practical in which nothing is weighed
+  const full = (id, h) => (id in K.FULL ? K.FULL[id](h) : NaN), weighed = (id, h) => K.value(PRACTICALS[id].bench(h, { step: 'weigh' }));
   // Slips that lead to a wrong answer, found in the answers. Each is told once.
   function slips(exam) {
     const { id, h, rows } = exam, out = new Set(), wrong = mark(exam).filter(m => m.got && !m.right), less = m => Number(m.got) < Number(m.truth);
@@ -93,7 +112,7 @@
       const v = number(m.got);
       if (m.id === 'yield') {
         const g = weighed(id, h), F = full(id, h), list = [['slip.upside', F / g * 100], ['slip.grams', g, Math.max(0.051, 0.02 * g)], ['slip.grams', F, Math.max(0.051, 0.02 * F)], ['slip.fraction', m.truth / 100, 0.02], ['slip.moles', g / (id === 'amide' ? K.firstOf(h) : h.m) * 100]];
-        if (id === 'dba') list.push(['slip.half', m.truth / 2], ['slip.moles', g / K.needBenzal(h.m) * 100], ['slip.moles', g / (h.m + K.needBenzal(h.m)) * 100]); if (id === 'iodoform') list.push(['slip.three', m.truth / 3], ['slip.atoms', m.truth / 2]);
+        if (id === 'dba') list.push(['slip.half', m.truth / 2], ['slip.moles', g / K.needBenzal(h.m) * 100], ['slip.moles', g / (h.m + K.needBenzal(h.m)) * 100]); if (id === 'iodoform') list.push(['slip.three', m.truth / 3], ['slip.atoms', m.truth / 2]); if (id === 'yellow') list.push(['slip.twice', 2 * m.truth]);
         if (id === 'amide') {   // only masses that the student weighed; the substance left over is the likelier slip when two lie close together
           const used = [...new Set((rows || []).filter(r => r.ok && r.w.step === 'weigh').map(r => r.w.second))], over = used.filter(x => x >= K.fits(h)); if (!over.length) over.push(K.fits(h));
           if (nearest(v, over.map(x => ['slip.limit', g / (x / K.M.anhydride * K.M.amide) * 100]))) continue;
@@ -105,12 +124,13 @@
         if (m.id === 'need') nearest(v, [['slip.one', m.truth / 2], ['slip.equal', h.m, 0.005], ['slip.equal', 2 * h.m, 0.005], ['slip.turned', h.m / K.M.benzal * K.M.acetone], ['slip.turned', 2 * h.m / K.M.benzal * K.M.acetone]]);
       } else if (id === 'pair') out.add(m.id === 'X' || m.id === 'Y' ? 'slip.table' : m.got === 'yes' ? 'slip.none' : 'slip.has');
       else if (id === 'amide') out.add(m.id === 'agent' ? 'slip.slow' : m.id === 'zinc' ? 'slip.zinc' : Number(m.got) === K.firstOf(h) ? 'slip.equal' : less(m) ? 'slip.short' : 'slip.over');
+      else if (id === 'nitro') out.add(m.id === 'start' ? 'slip.tar' : 'slip.ortho'); else if (id === 'yellow') out.add(m.id === 'medium' ? 'slip.salt' : 'slip.first');
       else out.add({ alcohol: 'slip.alcohol', ketone: 'slip.ketone', amount: 'slip.few' }[m.id]);
     }
     return [...out];
   }
 
-  const api = { PRACTICALS, LIQUIDS, MADE, same, behind, parts, full, weighed, truthOf, row, suspects, mark, grade, slips, number };
+  const api = { PRACTICALS, LIQUIDS, POWDERS, MADE, same, behind, parts, full, weighed, truthOf, row, suspects, mark, grade, slips, number };
   root.SynthesisPracticals = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -13,10 +13,11 @@ const used = new Set([...src('shell.html').matchAll(/data-i18n(?:-label)?="([^"]
 const add = (...k) => k.forEach(x => used.add(x)), list = (pre, a) => a.forEach(x => add(pre + x));
 for (const [, k] of app.matchAll(/'((?:toast|fb|btn|hint|need|chk|did|col|help|lbl|why|ans|tube)(?:[A-Z]\w*|\.\w+(?:\.\w+)*))'/g)) add(k);
 for (const [, k] of rules.matchAll(/'((?:help|slip)(?:\.\w+)+)'/g)) add(k);
-const FIELDS = ['step', 'ratio', 'sample', 'sub', 'made', 'ald', 'ket', 'agent', 'zinc', 'second', 'liquid', 'amount'];
-add('pick', 'noRows', 'appTitle', 'go.do', 'hint.start', 'withKet', 'ansBottle', 'why.product', 'why.enough', 'ask.pair.sub', 'fbTrue'); list('f.', FIELDS); list('s.', [...K.TESTS, ...K.ALDS, ...K.KETS, ...K.SHELF]);
-list('step.', ['mix', 'melt', 'weigh', 'test', 'pour', 'colour', 'alkali']); list('ratio.', K.RATIOS); list('sample.', ['crude', 'pure']); list('why.', ['crude', 'pure']); list('made.', ['XY', 'X', 'Y']); list('agent.', ['anhydride', 'acid']); list('zinc.', ['with', 'without']); list('amount.', ['few', 'enough']); list('has.', ['yes', 'no']);
-list('num.', ['g', 'deg']); list('lblRead.', ['g', 'deg']); list('ans.', ['need', 'mp', 'yield']); list('why.weigh.', ['dba', 'amide', 'iodoform']);
+const FIELDS = ['step', 'ratio', 'sample', 'sub', 'made', 'ald', 'ket', 'agent', 'zinc', 'second', 'liquid', 'amount', 'start', 'powder', 'medium', 'stage'];
+add('pick', 'noRows', 'appTitle', 'go.do', 'hint.start', 'withKet', 'ansBottle', 'ansPowder', 'why.product', 'why.enough', 'ask.pair.sub', 'fbTrue'); list('f.', FIELDS); list('s.', [...K.TESTS, ...K.ALDS, ...K.KETS, ...K.SHELF]);
+list('step.', ['mix', 'melt', 'weigh', 'test', 'pour', 'colour', 'alkali', 'nitrate', 'couple']); list('ratio.', K.RATIOS); list('sample.', ['crude', 'pure']); list('why.', ['crude', 'pure']); list('made.', ['XY', 'X', 'Y']); list('agent.', ['anhydride', 'acid']); list('zinc.', ['with', 'without']); list('amount.', ['few', 'enough']); list('has.', ['yes', 'no']);
+list('start.', K.STARTS); list('powder.', ['crystals', 'left']); list('medium.', K.MEDIA); list('stage.', Object.keys(K.STAGES)); list('why.', ['para', 'ortho', ...Object.keys(K.STAGES)]);
+list('num.', ['g', 'deg']); list('lblRead.', ['g', 'deg']); list('ans.', ['need', 'mp', 'yield']); list('why.weigh.', ['dba', 'amide', 'iodoform', 'nitro', 'yellow']);
 for (const id in P) {
   ['p.', 'real.', 'aim.', 'q.', 'cfg.', 'fact.', 'meas.'].forEach(x => add(x + id)); [0, 1, 2].forEach(i => add(`q.${id}.${i}`, `cfg.${id}.${i}`)); add(`cfg.${id}.no`); P[id].says.forEach(k => add('o.' + k)); add(...require('../../shared/sheet.js').keys(id));
 P[id].ask(P[id].make(() => 0.5)).forEach(([q]) => { if (!(q in K.SUBS)) add(`ask.${id}.${q}`); }); E.mark({ id, h: P[id].make(() => 0.5), rows: [], answers: {} }).forEach(m => add(m.help.k));
@@ -47,7 +48,7 @@ test('every language is complete and matches English', () => {
 test('things that must look different have different names in every language', () => {
   for (const code in S) {
     const t = S[code], unlike = keys => { const v = keys.map(k => t[k].toLowerCase()); v.forEach((x, i) => assert.strictEqual(v.indexOf(x), i, `${code}: ${keys[i]} and ${keys[v.indexOf(x)]} are both ${x}`)); };
-    for (const pre of ['f.', 's.', 'step.', 'ratio.', 'sample.', 'made.', 'agent.', 'zinc.', 'amount.', 'has.', 'ans.', 'p.']) unlike(Object.keys(t).filter(k => k.startsWith(pre)));
+    for (const pre of ['f.', 's.', 'step.', 'ratio.', 'sample.', 'made.', 'agent.', 'zinc.', 'amount.', 'has.', 'ans.', 'p.', 'start.', 'powder.', 'medium.', 'stage.']) unlike(Object.keys(t).filter(k => k.startsWith(pre)));
     for (const id in P) { unlike(P[id].says.map(k => 'o.' + k)); unlike([0, 1, 2].map(i => `q.${id}.${i}`)); unlike([0, 1, 2].map(i => `cfg.${id}.${i}`)); }
   }
 });

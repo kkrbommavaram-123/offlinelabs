@@ -98,7 +98,7 @@ const at = (h, where) => where.split('.').reduce((o, k) => o[k], h);
       const to = path.join(temp, saved.length + download.suggestedFilename()); await download.saveAs(to);
       const text = fs.readFileSync(to, 'utf8'), work = C.unseal(text)[0];
       assert.ok(work && work.tables[0].rows.length && work.score.length && work.said.length, what + ': the results file');
-      assert.ok(!text.split('OLR1')[0].match(/undefined|null|NaN/), what);
+      assert.ok(!text.split('OLR1')[0].match(/undefined|null|NaN(?!O₂)/), what);
       assert.ok(!real || !work.said.some(s => s.includes('check your arithmetic')), `${what}: the readings do not give the teacher’s value: ${work.said[0]}`);
       if (result !== true) for (const r of work.score) assert.ok(r[0] && r[1] && r[2], what + ': ' + r);
       saved.push({ to, what, text });
@@ -153,7 +153,7 @@ const at = (h, where) => where.split('.').reduce((o, k) => o[k], h);
     await teacher.locator('#table .open').first().click();
     assert.strictEqual(await teacher.evaluate(() => document.documentElement.dir), dir);
     const text = await teacher.innerText('main');
-    assert.ok(!/\btch\.|sheet\.|ans\.|undefined|NaN|\{\w\}/.test(text), code + ': ' + (text.match(/.*(\btch\.|sheet\.|ans\.|undefined|NaN|\{\w\}).*/) || [])[0]);
+    assert.ok(!/\btch\.|sheet\.|ans\.|undefined|NaN(?!O₂)|\{\w\}/.test(text), code + ': ' + (text.match(/.*(\btch\.|sheet\.|ans\.|undefined|NaN(?!O₂)|\{\w\}).*/) || [])[0]);
     for (const width of [360, 1200]) {
       await teacher.setViewportSize({ width, height: 900 });
       assert.ok(await teacher.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `teacher's page ${code}: too wide at ${width}`);

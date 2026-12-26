@@ -16,7 +16,7 @@ function all(p, h) { const go = w => { const next = p.fields(h, w).find(([f]) =>
 
 test('before a test starts, the bench gives nothing away about what is hidden', () => {
   // What the student is told: the mass of what is used up
-  const told = { dba: h => h.m, amide: h => h.size, iodoform: h => h.m };
+  const told = { dba: h => h.m, amide: h => h.size, iodoform: h => h.m, nitro: h => h.m, yellow: h => h.m };
   for (const id in P) {
     const seen = {};
     for (let i = 1; i < 150; i++) { const h = P[id].make(seeded(i * 7919)); for (const w of all(P[id], h)) { const key = JSON.stringify([told[id] ? told[id](h) : '', w]); (seen[key] = seen[key] || new Set()).add(picture(P[id].bench(h, w), 'ready', 0)); } }

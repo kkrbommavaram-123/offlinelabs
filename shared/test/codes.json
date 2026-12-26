@@ -312,5 +312,7 @@
  "synthesis dba": { "code": "46NCW2QK", "values": 563132100 },
  "synthesis pair": { "code": "CFMB2982", "values": 4118549663 },
  "synthesis amide": { "code": "CPJ82982", "values": 2415508128 },
- "synthesis iodoform": { "code": "6YCTSZCD", "values": 2263889662 }
+ "synthesis iodoform": { "code": "6YCTSZCD", "values": 2263889662 },
+ "synthesis nitro": { "code": "WUZK233D", "values": 1707652716 },
+ "synthesis yellow": { "code": "SWHA93T4", "values": 3105661256 }
 }

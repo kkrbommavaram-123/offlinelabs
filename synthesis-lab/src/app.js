@@ -10,10 +10,11 @@
      secret: in a puzzle, the letter of a sample that must not be named. In Practical Mode the exam holds w, q and phase itself. */
   const WS = {
     dba: { step: 'mix', ratio: 'two', sample: 'pure' }, pair: { step: 'test', sub: 'propanone', ald: 'benzal', ket: 'propanone' },
-    amide: { step: 'pour', agent: 'anhydride', zinc: 'with', second: 7 }, iodoform: { step: 'test', liquid: 'propanone', amount: 'enough' }
+    amide: { step: 'pour', agent: 'anhydride', zinc: 'with', second: 7 }, iodoform: { step: 'test', liquid: 'propanone', amount: 'enough' },
+    nitro: { step: 'nitrate', start: 'anilide', powder: 'crystals' }, yellow: { step: 'couple', medium: 'ethanoate', stage: 'warmed' }
   };
   // Explore Mode: what a practical hides is fixed here
-  const FREE = { dba: { m: 1.5, y: 75 }, pair: { X: 'benzal', Y: 'propanone' }, amide: { size: 2, y: 70 }, iodoform: { alcohol: 'P', ketone: 'R', m: 8, y: 70 } };
+  const FREE = { dba: { m: 1.5, y: 75 }, pair: { X: 'benzal', Y: 'propanone' }, amide: { size: 2, y: 70 }, iodoform: { alcohol: 'P', ketone: 'R', m: 8, y: 70 }, nitro: { para: 'A', m: 4, y: 65 }, yellow: { m: 3, y: 55 } };
   const fresh = kind => ({ kind, w: JSON.parse(JSON.stringify(WS)), q: 0, phase: 'ready', secret: '' });
   const state = { lang: I18N.saved(STR), mode: 'explore', free: fresh('dba'), exam: null };
   const exam = () => state.mode === 'exam', prac = () => P[state.exam.id], cur = () => (exam() ? state.exam : state.free), kind = () => (exam() ? prac().kind : state.free.kind), w = () => (exam() ? state.exam.w : state.free.w[state.free.kind]);
@@ -21,7 +22,7 @@
 
   // ---------- text ----------
   const PART = /[A-Z][A-Za-z₀-₉()\[\]]*[₀-₉²³⁺⁻](?:[A-Za-z₀-₉()\[\]·²³⁺⁻]*[A-Za-z₀-₉)⁺⁻])?/g;   // a formula inside a sentence keeps its direction in Arabic
-  const t = (key, vars) => (rtl() ? I18N.text(STR, state.lang, key, vars).replace(PART, x => '\u2066' + x + '\u2069').replace(/((?:\d+ )?)°\u2066C\u2069/g, '\u2066$1°C\u2069') : I18N.text(STR, state.lang, key, vars)).replace(/(\d) (?=(?:°C|g|%|g\/mol)(?![A-Za-z]))/g, '$1\u00a0');
+  const t = (key, vars) => (rtl() ? I18N.text(STR, state.lang, key, vars).replace(PART, x => '\u2066' + x + '\u2069').replace(/((?:\d+ )?)°\u2066C\u2069/g, '\u2066$1°C\u2069').replace(/–(\u2066[^\u2069]*\u2069+)(–?)/g, '\u2066–$1$2\u2069') : I18N.text(STR, state.lang, key, vars)).replace(/(\d) (?=(?:°C|g|%|g\/mol)(?![A-Za-z]))/g, '$1\u00a0');
   const showSheet = window.OfflineSheet.start({ t: (key, vars) => t(key, vars), data: () => sheetData() });
   const showTest = window.OfflineTest.start({   // a teacher's test (shared/testmode.js)
     name: 'synthesis', practicals: /*@UNKNOWNS@*/, t: (key, vars) => t(key, vars), exam: () => state.exam, data: () => sheetData(), notes: () => { const v = verdicts(); return v.lines.map(x => x.title + '. ' + x.out.join(' ')).concat(v.notes); },
@@ -34,15 +35,16 @@
   const low = s => (/^(?:.[A-ZÀ-Þ]|[A-Z][a-z]?[₀-₉²³⁺])/.test(s) ? s : s.replace(/^./, m => m.toLocaleLowerCase(state.lang)));   // inside a sentence
 
   // ---------- names ----------
-  const letter = v => E.LIQUIDS.includes(v), amount = (v, unit) => ltr((typeof v === 'number' && unit !== '°C' ? v.toFixed(2) : String(v)) + '\u00a0' + unit);
+  const letter = v => E.LIQUIDS.includes(v) || E.POWDERS.includes(v), amount = (v, unit) => ltr((typeof v === 'number' && unit !== '°C' ? v.toFixed(2) : String(v)) + '\u00a0' + unit);
   // What can be chosen on a bench of Explore Mode. In Practical Mode the practical says it.
   function freeFields(k, x) {
     if (k === 'pair' && x.step === 'melt') return [P.pair.fields({}, x)[0], ['ald', K.ALDS], ['ket', K.KETS]];
-    return P[k].fields(FREE[k], x).map(([f, v]) => [f, f === 'liquid' ? K.SHELF : v]);
+    return P[k].fields(FREE[k], x).map(([f, v]) => [f, f === 'liquid' ? K.SHELF : f === 'powder' ? ['crystals', 'left'] : v]);
   }
   const fields = () => (exam() ? prac().fields(state.exam.h, w()) : freeFields(kind(), w())), own = () => Object.fromEntries(fields().map(([f]) => [f, w()[f]]));
   const matter = v => t('s.' + v), grams = v => ltr(Number(v).toFixed(1) + '\u00a0g');
-  const name = (f, v) => (f === 'liquid' ? (letter(v) ? t('ansBottle', { u: v }) : matter(v)) : /^(?:sub|ald|ket)$/.test(f) ? matter(v) : f === 'second' ? grams(v) : t(f + '.' + v));
+  const holder = v => t(E.POWDERS.includes(v) ? 'ansPowder' : 'ansBottle', { u: v });
+  const name = (f, v) => (letter(v) ? holder(v) : f === 'liquid' ? matter(v) : /^(?:sub|ald|ket)$/.test(f) ? matter(v) : f === 'second' ? grams(v) : t(f + '.' + v));
   // The two lines on a chip: a number or a letter, and a name in words
   const chip = (f, v) => (letter(v) ? [v, ''] : f === 'second' ? [name(f, v), ''] : ['', name(f, v)]);
   // What a row of the notebook is about, in words
@@ -55,12 +57,14 @@
     if (id === 'dba') return ['CH₃COCH₃: ' + m(h.m) + K.M.acetone + ' g/mol', mol('C₆H₅CHO', K.M.benzal), mol('(C₆H₅CH=CH)₂CO', K.M.dba)].map(ltr);
     if (id === 'pair') return K.ALDS.map(a => cap(matter(a)) + ': ' + list(K.KETS.map(k => t('withKet', { v: ltr(K.product(a, k) + '\u00a0°C'), s: low(matter(k)) }))));
     if (id === 'amide') return ['C₆H₅NH₂: ' + m(K.firstOf(h)) + K.M.aniline + ' g/mol', mol('(CH₃CO)₂O', K.M.anhydride), mol('C₆H₅NHCOCH₃', K.M.amide), K.EQ.amide].map(ltr);
+    if (id === 'nitro') return ['C₆H₅NHCOCH₃: ' + m(h.m) + K.M.amide + ' g/mol', mol('O₂NC₆H₄NHCOCH₃', K.M.nitro), 'p-O₂NC₆H₄NHCOCH₃: ' + K.NITRO.para + ' °C', 'o-O₂NC₆H₄NHCOCH₃: ' + K.NITRO.ortho + ' °C'].map(ltr);
+    if (id === 'yellow') return ['C₆H₅NH₂: ' + m(h.m) + K.M.aniline + ' g/mol', mol('C₆H₅N=NC₆H₄NH₂', K.M.dye), 'C₆H₅N=NC₆H₄NH₂: ' + K.STAGES.warmed + ' °C', 'C₆H₅N=NNHC₆H₅: ' + K.STAGES.first + ' °C'].map(ltr);
     return ['P, Q: CH₃CH₂CH₂OH, CH₃CH(OH)CH₃', 'R, S: CH₃COCH₂CH₂CH₃, CH₃CH₂COCH₂CH₃', 'I₂: ' + m(h.m) + K.M.iodine + ' g/mol', mol('CHI₃', K.M.iodoform), K.EQ.iodoform].map(ltr);
   }
   const words = () => ({});   // for the sentences of a practical
 
   // ---------- the bench ----------
-  const LENGTH = { dba: 5, pair: 5, amide: 5, iodoform: 5 };
+  const LENGTH = { dba: 5, pair: 5, amide: 5, iodoform: 5, nitro: 5, yellow: 5 };
   // Everything the picture and the chemistry need to know
   function bench() {
     const c = cur(), k = kind(), x = w(); let s;
@@ -95,7 +99,7 @@
   const UNIT = { '°C': 'deg', g: 'g' };   // the unit in the name of a text
   function seenNow(s) { if (cur().phase !== 'done') return []; const u = K.unit(s); return u ? [t('num.' + UNIT[u], { v: ltr(K.value(s).toFixed(u === '°C' ? 0 : 2) + '\u00a0' + u) })] : [t('o.' + [...K.truths(s)][0])]; }
   function why(s) {
-    if (K.unit(s)) return t(s.step === 'weigh' ? 'why.weigh.' + s.kind : s.kind === 'pair' ? 'why.product' : 'why.' + s.sample);
+    if (K.unit(s)) return t(s.step === 'weigh' ? 'why.weigh.' + s.kind : s.kind === 'pair' ? 'why.product' : 'why.' + (s.kind === 'nitro' ? s.powder : s.kind === 'yellow' ? s.stage : s.sample));
     const k = [...K.truths(s)][0]; return t(k === 'solid.pale' && s.step === 'alkali' ? 'why.enough' : 'why.' + k);
   }
 
@@ -169,7 +173,7 @@
   const askText = (id, q, short) => (K.TESTS.includes(q) ? (short ? matter(q) : t('ask.pair.sub', { s: low(matter(q)) })) : short && AMOUNT[q] ? t('ans.' + q) : t('ask.' + id + '.' + q));
   function answerText(id, q, v) {
     if (AMOUNT[q]) { const u = AMOUNT[q]; return ltr((typeof v === 'number' ? v.toFixed(u === 'g' ? 2 : 0) : String(E.number(v))) + '\u00a0' + u); }
-    if (id === 'pair') return q === 'X' || q === 'Y' ? matter(v) : t('has.' + v); if (letter(v)) return t('ansBottle', { u: v });
+    if (id === 'pair') return q === 'X' || q === 'Y' ? matter(v) : t('has.' + v); if (letter(v)) return holder(v); if (q === 'start' || q === 'medium' || q === 'stage') return t(q + '.' + v);
     return q === 'second' ? grams(v) : t(q + '.' + v);
   }
   function renderExam() {
@@ -211,6 +215,7 @@
     if (id === 'dba') return q === 'ratio' ? [K.EQ.dba] : q === 'need' ? [`2 × ${h.m.toFixed(1)} g ÷ ${M.acetone} g/mol × ${M.benzal} g/mol = ${K.needBenzal(h.m).toFixed(2)} g`] : q === 'yield' ? [`${h.m.toFixed(1)} g ÷ ${M.acetone} g/mol × ${M.dba} g/mol = ${F.toFixed(2)} g`, pc()] : [];
     if (id === 'pair') return [{ propanone: K.EQ.dba, acetophenone: K.EQ.chalcone, benzophenone: 'C₆H₅COC₆H₅', dimethyl: '(CH₃)₃CCHO', X: '', Y: '' }[q]].filter(Boolean);
     if (id === 'amide') { const a = `${K.firstOf(h).toFixed(1)} g ÷ ${M.aniline} g/mol × `; return q === 'second' ? [a + `${M.anhydride} g/mol = ${(K.firstOf(h) / M.aniline * M.anhydride).toFixed(2)} g`] : q === 'yield' ? [a + `${M.amide} g/mol = ${F.toFixed(2)} g`, pc()] : q === 'agent' ? [K.EQ.amide] : []; }
+    if (id === 'nitro' || id === 'yellow') return q === 'yield' ? [`${h.m.toFixed(1)} g ÷ ${id === 'nitro' ? M.amide : M.aniline} g/mol × ${id === 'nitro' ? M.nitro : M.dye} g/mol = ${F.toFixed(2)} g`, pc()] : q === 'start' ? [K.EQ.nitro] : q === 'medium' ? [K.EQ.diazo, K.EQ.couple] : q === 'stage' ? [K.EQ.turn] : [];
     return q === 'alcohol' ? [K.EQ.propan2] : q === 'ketone' ? [K.EQ.pentan2] : q === 'yield' ? [`${h.m.toFixed(1)} g ÷ (3 × ${M.iodine} g/mol) × ${M.iodoform} g/mol = ${F.toFixed(2)} g`, pc()] : [];
   }
   function helpText(m) {

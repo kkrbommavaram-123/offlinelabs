@@ -1,7 +1,7 @@
 {
  "en": {
   "fig": "At the top, blue crystals and white powder with an arrow in each direction. At the bottom, white sugar and black carbon with an arrow in one direction only",
-  "short": "A change can go back if nothing has escaped and nothing is destroyed. Heat drives the water out of blue copper(II) sulfate crystals, and a white powder is left. Add water, and it turns blue again. Green copper(II) carbonate is different. Heat drives out carbon dioxide, and the gas is lost in the air. Heat also breaks sugar apart for good.",
+  "short": "A change can go back if nothing is destroyed and you can put back what has left. Heat drives the water out of blue copper(II) sulfate crystals, and a white powder is left. Add water, and it turns blue again. Green copper(II) carbonate is different. Heat drives out carbon dioxide, and the gas is lost in the air. Heat also breaks sugar apart for good.",
   "k1": "Blue crystals",
   "k1t": "Water is built into them.",
   "k2": "White powder",
@@ -39,7 +39,7 @@
  },
  "hi": {
   "fig": "ऊपर नीले क्रिस्टल और सफ़ेद चूर्ण, दोनों दिशाओं में एक-एक तीर के साथ। नीचे सफ़ेद चीनी और काला कार्बन, केवल एक दिशा में तीर के साथ",
-  "short": "बदलाव वापस हो सकता है, अगर कुछ निकल न गया हो और कुछ नष्ट न हुआ हो। ऊष्मा कॉपर(II) सल्फेट के नीले क्रिस्टलों से पानी निकाल देती है, और सफ़ेद चूर्ण बचता है। पानी मिलाएँ, तो वह फिर नीला हो जाता है। हरा कॉपर(II) कार्बोनेट अलग है। ऊष्मा कार्बन डाइऑक्साइड निकाल देती है, और गैस हवा में खो जाती है। चीनी भी गरमी से हमेशा के लिए टूट जाती है।",
+  "short": "बदलाव वापस हो सकता है, अगर कुछ नष्ट न हुआ हो और जो निकल गया है उसे आप लौटा सकें। ऊष्मा कॉपर(II) सल्फेट के नीले क्रिस्टलों से पानी निकाल देती है, और सफ़ेद चूर्ण बचता है। पानी मिलाएँ, तो वह फिर नीला हो जाता है। हरा कॉपर(II) कार्बोनेट अलग है। ऊष्मा कार्बन डाइऑक्साइड निकाल देती है, और गैस हवा में खो जाती है। चीनी भी गरमी से हमेशा के लिए टूट जाती है।",
   "k1": "नीले क्रिस्टल",
   "k1t": "इनके अंदर पानी बँधा होता है।",
   "k2": "सफ़ेद चूर्ण",
@@ -77,7 +77,7 @@
  },
  "te": {
   "fig": "పైన నీలి స్ఫటికాలు, తెల్లని పొడి, రెండు దిశల్లోనూ ఒక్కో బాణం. కింద తెల్లని చక్కెర, నల్లని కార్బన్, ఒకే దిశలో బాణం",
-  "short": "ఏదీ బయటకు పోకుండా, ఏదీ నాశనం కాకుండా ఉంటే మార్పు వెనక్కి రాగలదు. వేడి కాపర్(II) సల్ఫేట్ నీలి స్ఫటికాల నుండి నీటిని తరిమేస్తుంది, తెల్లని పొడి మిగులుతుంది. నీరు కలిపితే అది మళ్లీ నీలంగా మారుతుంది. ఆకుపచ్చ కాపర్(II) కార్బొనేట్ వేరు. వేడి కార్బన్ డయాక్సైడ్‌ను బయటకు పంపుతుంది, ఆ వాయువు గాలిలో కలిసిపోతుంది. చక్కెర కూడా వేడికి శాశ్వతంగా విడిపోతుంది.",
+  "short": "ఏదీ నాశనం కాకుండా, బయటకు పోయినదాన్ని మీరు తిరిగి కలపగలిగితే మార్పు వెనక్కి రాగలదు. వేడి కాపర్(II) సల్ఫేట్ నీలి స్ఫటికాల నుండి నీటిని తరిమేస్తుంది, తెల్లని పొడి మిగులుతుంది. నీరు కలిపితే అది మళ్లీ నీలంగా మారుతుంది. ఆకుపచ్చ కాపర్(II) కార్బొనేట్ వేరు. వేడి కార్బన్ డయాక్సైడ్‌ను బయటకు పంపుతుంది, ఆ వాయువు గాలిలో కలిసిపోతుంది. చక్కెర కూడా వేడికి శాశ్వతంగా విడిపోతుంది.",
   "k1": "నీలి స్ఫటికాలు",
   "k1t": "వాటి నిర్మాణంలో నీరు ఉంటుంది.",
   "k2": "తెల్లని పొడి",
@@ -115,7 +115,7 @@
  },
  "ta": {
   "fig": "மேலே நீலப் படிகங்களும் வெள்ளைத் தூளும், ஒவ்வொரு திசையிலும் ஓர் அம்பு. கீழே வெள்ளைச் சர்க்கரையும் கருப்புக் கார்பனும், ஒரு திசையில் மட்டும் அம்பு",
-  "short": "எதுவும் வெளியேறாமலும் எதுவும் அழியாமலும் இருந்தால் ஒரு மாற்றம் திரும்ப முடியும். வெப்பம் நீல காப்பர்(II) சல்பேட் படிகங்களிலிருந்து நீரை வெளியேற்றுகிறது, வெள்ளைத் தூள் மீதமாகிறது. நீர் சேர்த்தால் அது மீண்டும் நீலமாகிறது. பச்சை காப்பர்(II) கார்பனேட் வேறுபட்டது. வெப்பம் கார்பன் டைஆக்சைடை வெளியேற்றுகிறது, அந்த வாயு காற்றில் கலந்துவிடுகிறது. வெப்பம் சர்க்கரையையும் நிரந்தரமாகச் சிதைக்கிறது.",
+  "short": "எதுவும் அழியாமல், வெளியேறியதை நீங்கள் திரும்பச் சேர்க்க முடிந்தால், ஒரு மாற்றம் திரும்ப முடியும். வெப்பம் நீல காப்பர்(II) சல்பேட் படிகங்களிலிருந்து நீரை வெளியேற்றுகிறது, வெள்ளைத் தூள் மீதமாகிறது. நீர் சேர்த்தால் அது மீண்டும் நீலமாகிறது. பச்சை காப்பர்(II) கார்பனேட் வேறுபட்டது. வெப்பம் கார்பன் டைஆக்சைடை வெளியேற்றுகிறது, அந்த வாயு காற்றில் கலந்துவிடுகிறது. வெப்பம் சர்க்கரையையும் நிரந்தரமாகச் சிதைக்கிறது.",
   "k1": "நீலப் படிகங்கள்",
   "k1t": "அவற்றின் அமைப்பிலேயே நீர் உள்ளது.",
   "k2": "வெள்ளைத் தூள்",
@@ -153,7 +153,7 @@
  },
  "bn": {
   "fig": "উপরে নীল কেলাস আর সাদা গুঁড়ো, দুই দিকেই একটি করে তির। নিচে সাদা চিনি আর কালো কার্বন, শুধু এক দিকে তির",
-  "short": "কিছু বেরিয়ে না গেলে আর কিছু নষ্ট না হলে পরিবর্তন ফিরে যেতে পারে। তাপ কপার(II) সালফেটের নীল কেলাস থেকে জল বের করে দেয়, আর সাদা গুঁড়ো পড়ে থাকে। জল মেশালে তা আবার নীল হয়। সবুজ কপার(II) কার্বনেট আলাদা। তাপ কার্বন ডাইঅক্সাইড বের করে দেয়, আর গ্যাসটি হাওয়ায় হারিয়ে যায়। চিনিও তাপে চিরকালের মতো ভেঙে যায়।",
+  "short": "কিছু নষ্ট না হলে, আর যা বেরিয়ে গেছে তা আপনি আবার ফিরিয়ে দিতে পারলে, পরিবর্তন ফিরে যেতে পারে। তাপ কপার(II) সালফেটের নীল কেলাস থেকে জল বের করে দেয়, আর সাদা গুঁড়ো পড়ে থাকে। জল মেশালে তা আবার নীল হয়। সবুজ কপার(II) কার্বনেট আলাদা। তাপ কার্বন ডাইঅক্সাইড বের করে দেয়, আর গ্যাসটি হাওয়ায় হারিয়ে যায়। চিনিও তাপে চিরকালের মতো ভেঙে যায়।",
   "k1": "নীল কেলাস",
   "k1t": "এর গঠনের মধ্যেই জল আছে।",
   "k2": "সাদা গুঁড়ো",
@@ -191,7 +191,7 @@
  },
  "ar": {
   "fig": "في الأعلى بلورات زرقاء ومسحوق أبيض، وسهم في كل اتجاه. وفي الأسفل سكر أبيض وكربون أسود، وسهم في اتجاه واحد فقط",
-  "short": "يمكن للتغيّر أن يعود إذا لم يخرج شيء ولم يتلف شيء. تطرد الحرارة الماء من بلورات كبريتات النحاس(II) الزرقاء، فيبقى مسحوق أبيض. أضف ماء فيعود أزرق. أما كربونات النحاس(II) الخضراء فمختلفة. تطرد الحرارة ثاني أكسيد الكربون، فيضيع الغاز في الهواء. والحرارة تفكك السكر أيضًا بلا رجعة.",
+  "short": "يمكن للتغيّر أن يعود إذا لم يتلف شيء وأمكنك أن تعيد ما خرج. تطرد الحرارة الماء من بلورات كبريتات النحاس(II) الزرقاء، فيبقى مسحوق أبيض. أضف ماء فيعود أزرق. أما كربونات النحاس(II) الخضراء فمختلفة. تطرد الحرارة ثاني أكسيد الكربون، فيضيع الغاز في الهواء. والحرارة تفكك السكر أيضًا بلا رجعة.",
   "k1": "بلورات زرقاء",
   "k1t": "الماء جزء من بنائها.",
   "k2": "مسحوق أبيض",
@@ -229,7 +229,7 @@
  },
  "es": {
   "fig": "Arriba, cristales azules y polvo blanco con una flecha en cada sentido. Abajo, azúcar blanco y carbono negro con una flecha en un solo sentido",
-  "short": "Un cambio puede volver atrás si nada se ha escapado y nada está destruido. El calor expulsa el agua de los cristales azules de sulfato de cobre(II), y queda un polvo blanco. Añade agua y se vuelve azul otra vez. El carbonato de cobre(II) verde es distinto. El calor expulsa dióxido de carbono, y el gas se pierde en el aire. El calor también descompone el azúcar para siempre.",
+  "short": "Un cambio puede volver atrás si nada está destruido y puedes devolver lo que ha salido. El calor expulsa el agua de los cristales azules de sulfato de cobre(II), y queda un polvo blanco. Añade agua y se vuelve azul otra vez. El carbonato de cobre(II) verde es distinto. El calor expulsa dióxido de carbono, y el gas se pierde en el aire. El calor también descompone el azúcar para siempre.",
   "k1": "Cristales azules",
   "k1t": "Llevan agua en su estructura.",
   "k2": "Polvo blanco",
@@ -267,7 +267,7 @@
  },
  "fr": {
   "fig": "En haut, des cristaux bleus et une poudre blanche, avec une flèche dans chaque sens. En bas, du sucre blanc et du carbone noir, avec une flèche dans un seul sens",
-  "short": "Un changement peut revenir en arrière si rien ne s’est échappé et si rien n’est détruit. La chaleur chasse l’eau des cristaux bleus de sulfate de cuivre(II), et il reste une poudre blanche. Ajoutez de l’eau, et elle redevient bleue. Le carbonate de cuivre(II) vert est différent. La chaleur chasse du dioxyde de carbone, et le gaz se perd dans l’air. La chaleur décompose aussi le sucre pour toujours.",
+  "short": "Un changement peut revenir en arrière si rien n’est détruit et si vous pouvez remettre ce qui est parti. La chaleur chasse l’eau des cristaux bleus de sulfate de cuivre(II), et il reste une poudre blanche. Ajoutez de l’eau, et elle redevient bleue. Le carbonate de cuivre(II) vert est différent. La chaleur chasse du dioxyde de carbone, et le gaz se perd dans l’air. La chaleur décompose aussi le sucre pour toujours.",
   "k1": "Cristaux bleus",
   "k1t": "L’eau fait partie de leur structure.",
   "k2": "Poudre blanche",
@@ -287,7 +287,7 @@
   "y3": "oui, là où le verre est froid",
   "y4": "non, le gaz s’est échappé",
   "y5": "non, le sucre est détruit",
-  "p1": "Rien ne peut s’échapper d’un récipient fermé. Là, beaucoup de réactions vont dans les deux sens en même temps, et un équilibre se forme.",
+  "p1": "Rien ne peut s’échapper d’un récipient fermé. Là, bien des réactions vont dans les deux sens, et un équilibre se forme.",
   "h2": "Gâteaux et batteries",
   "p2": "Un gâteau cuit ne redevient jamais de la pâte. La batterie d’un téléphone est faite pour le chemin du retour. Quand vous la chargez, le courant défait ce qui s’est passé pendant l’utilisation. Mais la batterie s’affaiblit avec les années.",
   "myth": "« On ne peut jamais défaire un changement chimique. »",
@@ -305,7 +305,7 @@
  },
  "pt": {
   "fig": "Em cima, cristais azuis e pó branco com uma seta em cada sentido. Embaixo, açúcar branco e carbono preto com uma seta em um só sentido",
-  "short": "Uma mudança pode voltar atrás se nada escapou e nada foi destruído. O calor expulsa a água dos cristais azuis de sulfato de cobre(II), e sobra um pó branco. Adicione água, e ele fica azul de novo. O carbonato de cobre(II) verde é diferente. O calor expulsa dióxido de carbono, e o gás se perde no ar. O calor também decompõe o açúcar para sempre.",
+  "short": "Uma mudança pode voltar atrás se nada foi destruído e você pode devolver o que saiu. O calor expulsa a água dos cristais azuis de sulfato de cobre(II), e sobra um pó branco. Adicione água, e ele fica azul de novo. O carbonato de cobre(II) verde é diferente. O calor expulsa dióxido de carbono, e o gás se perde no ar. O calor também decompõe o açúcar para sempre.",
   "k1": "Cristais azuis",
   "k1t": "A água faz parte da estrutura deles.",
   "k2": "Pó branco",
@@ -325,12 +325,12 @@
   "y3": "sim, onde o vidro está frio",
   "y4": "não, o gás escapou",
   "y5": "não, o açúcar está destruído",
-  "p1": "De um recipiente fechado nada escapa. Ali muitas reações vão nos dois sentidos ao mesmo tempo, e se forma um equilíbrio.",
+  "p1": "De um recipiente fechado nada escapa. Ali muitas reações vão nos dois sentidos, e se forma um equilíbrio.",
   "h2": "Bolos e baterias",
   "p2": "Um bolo assado nunca volta a ser massa. A bateria de um celular é feita para o caminho de volta. Quando você a carrega, a corrente desfaz o que aconteceu durante o uso. Mas a bateria enfraquece com os anos.",
   "myth": "“Uma mudança química nunca pode ser desfeita.”",
-  "fact": "Muitas podem. O sulfato de cobre(II) branco fica azul de novo com água.",
-  "d1": "O sinal ⇌ mostra que uma reação vai nos dois sentidos: NH₄Cl ⇌ NH₃ + HCl e 2CrO₄²⁻ + 2H⁺ ⇌ Cr₂O₇²⁻ + H₂O. O ácido traz íons hidrogênio, e o cromato amarelo vira dicromato laranja. A base retira os íons hidrogênio, e o amarelo volta.",
+  "fact": "Muitas podem. O sulfato de cobre(II) branco fica azul com água.",
+  "d1": "O sinal ⇌ mostra que uma reação vai nos dois sentidos: NH₄Cl ⇌ NH₃ + HCl e 2CrO₄²⁻ + 2H⁺ ⇌ Cr₂O₇²⁻ + H₂O. O ácido traz íons hidrogênio, e o cromato amarelo vira dicromato laranja. A base os retira, e o amarelo volta.",
   "d2": "O calcário se decompõe do mesmo jeito: CaCO₃ ⇌ CaO + CO₂. Num recipiente fechado, isso para quando há gás suficiente. Num forno aberto o gás sai, então a reação continua até não sobrar calcário. Aí 100 g de calcário dão 56 g de cal viva e 44 g de gás.",
   "q1": "Você aqueceu cristais azuis até ficarem brancos. Como trazer o azul de volta?",
   "a1": "Adicione um pouco de água. O pó fica azul, e também esquenta.",
@@ -343,7 +343,7 @@
  },
  "sw": {
   "fig": "Juu, fuwele za bluu na unga mweupe, na mshale mmoja kila upande. Chini, sukari nyeupe na kaboni nyeusi, na mshale wa upande mmoja tu",
-  "short": "Badiliko linaweza kurudi nyuma ikiwa hakuna kilichotoroka na hakuna kilichoharibiwa. Joto hufukuza maji kutoka kwenye fuwele za bluu za salfeti ya shaba(II), na unga mweupe hubaki. Ongeza maji, nao huwa bluu tena. Kaboneti ya kijani ya shaba(II) ni tofauti. Joto hufukuza dioksidi ya kaboni, na gesi hupotea hewani. Joto pia huvunja sukari kabisa.",
+  "short": "Badiliko linaweza kurudi nyuma ikiwa hakuna kilichoharibiwa na unaweza kurudisha kilichotoka. Joto hufukuza maji kutoka kwenye fuwele za bluu za salfeti ya shaba(II), na unga mweupe hubaki. Ongeza maji, nao huwa bluu tena. Kaboneti ya kijani ya shaba(II) ni tofauti. Joto hufukuza dioksidi ya kaboni, na gesi hupotea hewani. Joto pia huvunja sukari kabisa.",
   "k1": "Fuwele za bluu",
   "k1t": "Maji ni sehemu ya muundo wake.",
   "k2": "Unga mweupe",

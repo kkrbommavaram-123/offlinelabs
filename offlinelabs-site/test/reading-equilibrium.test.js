@@ -23,6 +23,7 @@ test('changes that go back', () => {
 
 test('limescale', () => {
   const w = W.WATERS.both, all = said('limescale', 'p1')[0]; assert.strictEqual(all, w.temp + w.perm); ['filter', 'boil', 'soda', 'distil'].forEach((how, i) => assert.strictEqual(one(rows('limescale')[i][1]), W.after(how, w)));
+  assert.strictEqual(said('limescale', 'p1')[1], w.perm); assert.ok(W.after('boil', w) > w.perm && W.after('soda', w) > 0); assert.match(en('limescale', 'p1'), /a little of it stays dissolved/); assert.match(en('limescale', 'a3'), /almost all/);
   const [was, left, mg, L2, g, days, , year] = said('limescale', 'd2'); assert.deepStrictEqual([was, left], [all, W.after('boil', w)]); assert.strictEqual(mg, was - left); near(L2 * mg / 1000, g, 1e-9); near(days * g, year, 0.5); assert.ok(W.solid({ how: 'boil', ...w }) === mg);
 });
 

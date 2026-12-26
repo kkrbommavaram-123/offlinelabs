@@ -181,7 +181,7 @@
  },
  "es": {
   "fig": "Dos vasos están en un baño de agua caliente con un termómetro. En el de la izquierda se ha disuelto todo el sólido blanco. En el de la derecha queda una parte en el fondo",
-  "short": "Remueve un sólido en agua, cada vez más, hasta que quede algo en el fondo. Ahora el agua no puede disolver más. La disolución está saturada. La solubilidad dice cuántos gramos se disuelven en 100 g de agua. También tienes que decir la temperatura, porque la mayoría de los sólidos se disuelven mejor en agua caliente.",
+  "short": "Remueve un sólido en agua y añade cada vez más sólido, hasta que quede algo en el fondo. Ahora el agua no puede disolver más. La disolución está saturada. La solubilidad dice cuántos gramos se disuelven en 100 g de agua. También tienes que decir la temperatura, porque la mayoría de los sólidos se disuelven mejor en agua caliente.",
   "k1": "Aún no saturada",
   "k1t": "Se ha disuelto todo el sólido.",
   "k2": "Saturada",
@@ -211,7 +211,7 @@
  },
  "fr": {
   "fig": "Deux béchers sont dans un bain d’eau chaude avec un thermomètre. Dans celui de gauche, tout le solide blanc s’est dissous. Dans celui de droite, il en reste au fond",
-  "short": "Mélangez un solide à de l’eau, de plus en plus, jusqu’à ce qu’il en reste au fond. L’eau ne peut plus en dissoudre. La solution est saturée. La solubilité dit combien de grammes se dissolvent dans 100 g d’eau. Il faut aussi donner la température, car la plupart des solides se dissolvent mieux dans l’eau chaude.",
+  "short": "Mélangez un solide à de l’eau et ajoutez-en de plus en plus, jusqu’à ce qu’il en reste au fond. L’eau ne peut plus en dissoudre. La solution est saturée. La solubilité dit combien de grammes se dissolvent dans 100 g d’eau. Il faut aussi donner la température, car la plupart des solides se dissolvent mieux dans l’eau chaude.",
   "k1": "Pas encore saturée",
   "k1t": "Tout le solide s’est dissous.",
   "k2": "Saturée",
@@ -241,7 +241,7 @@
  },
  "pt": {
   "fig": "Dois béqueres estão num banho de água morna com um termômetro. No da esquerda, todo o sólido branco se dissolveu. No da direita, uma parte dele está no fundo",
-  "short": "Mexa um sólido em água, cada vez mais, até ficar um pouco no fundo. Agora a água não consegue dissolver mais. A solução está saturada. A solubilidade diz quantos gramas se dissolvem em 100 g de água. Você também precisa dizer a temperatura, porque a maioria dos sólidos se dissolve melhor em água quente.",
+  "short": "Mexa um sólido em água e adicione cada vez mais sólido, até ficar um pouco no fundo. Agora a água não consegue dissolver mais. A solução está saturada. A solubilidade diz quantos gramas se dissolvem em 100 g de água. Você também precisa dizer a temperatura, porque a maioria dos sólidos se dissolve melhor em água quente.",
   "k1": "Ainda não saturada",
   "k1t": "Todo o sólido se dissolveu.",
   "k2": "Saturada",

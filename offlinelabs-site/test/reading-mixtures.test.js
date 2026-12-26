@@ -41,11 +41,13 @@ test('pure crystals', () => {
 
 test('melting points', () => {
   assert.deepStrictEqual(cells('meltpoint').map(r => nums(cell('meltpoint', r[1])).slice(0, 2)), [X.range('benzoic', 'clean'), X.range('benzoic', 'crude', 10), X.range('benzoic', 'cinnamic')]); assert.deepStrictEqual(said('meltpoint', 'q1'), X.range('benzoic', 'crude', 10));
+  assert.match(en('meltpoint', 'p1'), /Only 109\s°C is a value that we chose/);   // the lab's own setting: see range() and NOTES.md
   const [T0, H] = X.MELT.benzoic, fall = x => 8.314 * (T0 + 273) ** 2 * x / (H * 1000); near(fall(0.02), said('meltpoint', 'fact')[1], 0.06); const x = whole('meltpoint', 'd1'); for (const v of [T0 + 273, H * 1000, 5, 0.05, 3.6]) assert.ok(x.includes(v), v); near(fall(0.05), 3.6, 0.05);
   assert.deepStrictEqual([X.MELT.urea[0], X.MELT.cinnamic[0]], [133, 133]); assert.ok(en('meltpoint', 'q3').includes('133')); assert.ok(X.range('urea', 'cinnamic')[0] < 133);
 });
 
 test('iodine clock', () => {
+  assert.match(en('clocks', 'p1'), /^The liquids are at 25\s°C\./);   // the table holds at this temperature only
   for (const [v, t] of cells('clocks').map(r => r.map(one))) near(C.blueTime({ c: C.BLUE.stock, v, t: 25 }), t, 0.5);
   const [thio, used, t, , , rate] = said('clocks', 'd2').filter((x, i, a) => x >= 0.0000001 && !(i === 1 && x === 1)); assert.strictEqual(thio, C.BLUE.thio); assert.strictEqual(used, thio / 2); near(C.blueTime({ c: 0.1, v: 10, t: 25 }), t, 0.5); near(used / t, rate, 0.0000005); near(C.blueTime({ c: 0.1, v: 10, t: 35 }) / C.blueTime({ c: 0.1, v: 10, t: 25 }), 0.5, 0.05);
 });

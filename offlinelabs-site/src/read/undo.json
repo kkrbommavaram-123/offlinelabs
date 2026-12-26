@@ -1,7 +1,7 @@
 {
  "en": {
   "fig": "At the top, blue crystals and white powder with an arrow in each direction. At the bottom, white sugar and black carbon with an arrow in one direction only",
-  "short": "A change can go back if nothing is destroyed and you can put back what has left. Heat drives the water out of blue copper(II) sulfate crystals, and a white powder is left. Add water, and it turns blue again. Green copper(II) carbonate is different. Heat drives out carbon dioxide, and the gas is lost in the air. Heat also breaks sugar apart for good.",
+  "short": "A change can go back if nothing is destroyed and you can put back what has left. Heat drives the water out of blue copper(II) sulphate crystals, and a white powder is left. Add water, and it turns blue again. Green copper(II) carbonate is different. Heat drives out carbon dioxide, and the gas is lost in the air. Heat also breaks sugar apart for good.",
   "k1": "Blue crystals",
   "k1t": "Water is built into them.",
   "k2": "White powder",
@@ -11,7 +11,7 @@
   "h1": "Can it go back?",
   "t1": "What you do",
   "t2": "Way back",
-  "x1": "heat blue copper(II) sulfate",
+  "x1": "heat blue copper(II) sulphate",
   "x2": "add acid to yellow chromate",
   "x3": "heat ammonium chloride",
   "x4": "heat green copper(II) carbonate",
@@ -25,7 +25,7 @@
   "h2": "Cakes and batteries",
   "p2": "A baked cake never turns back into dough. The battery of a phone is built for the way back. When you charge it, the current undoes what happened while you used it. But the battery gets weaker over the years.",
   "myth": "“A chemical change can never be undone.”",
-  "fact": "Many can. With water, white copper(II) sulfate turns blue again.",
+  "fact": "Many can. With water, white copper(II) sulphate turns blue again.",
   "d1": "The sign ⇌ shows that a reaction goes both ways: NH₄Cl ⇌ NH₃ + HCl and 2CrO₄²⁻ + 2H⁺ ⇌ Cr₂O₇²⁻ + H₂O. Acid brings hydrogen ions, and yellow chromate turns into orange dichromate. Alkali takes the hydrogen ions away, and the yellow comes back.",
   "d2": "Limestone breaks up in the same way: CaCO₃ ⇌ CaO + CO₂. In a closed vessel it stops when enough gas is there. In an open kiln the gas leaves, so the reaction goes on until no limestone is left. Then 100 g of limestone give 56 g of quicklime and 44 g of gas.",
   "q1": "You have heated blue crystals until they are white. How do you get the blue back?",

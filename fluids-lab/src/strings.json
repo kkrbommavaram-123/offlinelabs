@@ -279,7 +279,7 @@
   "kind.warm": "A gas that is heated",
   "do.warm": "Temperature of the water",
   "hint.warm": "Read the ruler at the lower end of the brown drop of oil, where the air ends. A small line is 1 mm.",
-  "real.warm": "In a real lab: hot water scalds, and thin glass breaks easily. Wear goggles. The drop is often concentrated sulfuric acid, which keeps the air dry but burns skin and eyes. Only a teacher should handle it.",
+  "real.warm": "In a real lab: hot water scalds, and thin glass breaks easily. Wear goggles. The drop is often concentrated sulphuric acid, which keeps the air dry but burns skin and eyes. Only a teacher should handle it.",
   "plot.free.warm": "Record several temperatures. Lay a ruler along your points: where would the length be zero? Then try another amount of air.",
   "propAir": "Length of the air at 20 °C",
   "outLong": "Length of the air",

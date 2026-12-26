@@ -1,7 +1,7 @@
 {
  "en": {
   "fig": "Damp gas with drops of water comes from the left. It flows through a tube full of white lumps. On the right, the gas comes out without water",
-  "short": "Some substances hold on to water. Pass a damp gas through them, and the water stays behind. But the substance must not react with the gas. Quicklime dries ammonia, but it would hold back carbon dioxide too. Sulfuric acid does the opposite.",
+  "short": "Some substances hold on to water. Pass a damp gas through them, and the water stays behind. But the substance must not react with the gas. Quicklime dries ammonia, but it would hold back carbon dioxide too. Sulphuric acid does the opposite.",
   "k1": "Damp gas",
   "k1t": "It brings water vapour with it.",
   "k2": "Drying agent",
@@ -10,19 +10,19 @@
   "k3t": "It comes out without the water.",
   "h1": "Which drying agent lets the gas through?",
   "t1": "Gas",
-  "t2": "Sulfuric acid",
+  "t2": "Sulphuric acid",
   "t3": "Quicklime",
   "x1": "ammonia",
   "x2": "carbon dioxide",
   "x3": "hydrogen",
   "y": "yes",
   "n": "no",
-  "p1": "Quicklime is a base, so it reacts with gases that form acids. Sulfuric acid reacts with ammonia, which is a base. Calcium chloride is a drying agent too, but it binds ammonia.",
+  "p1": "Quicklime is a base, so it reacts with gases that form acids. Sulphuric acid reacts with ammonia, which is a base. Calcium chloride is a drying agent too, but it binds ammonia.",
   "h2": "The small bag in the shoe box",
   "p2": "Small bags with grains of silica gel lie in boxes of shoes, cameras and medicines. The grains take water out of the air and keep things dry. Do not eat them. In a warm oven they give the water back, and you can use them again.",
   "myth": "“A gas that has bubbled through water is dry.”",
   "fact": "It may be cleaner, but it is damp. Some of the water evaporates into the bubbles.",
-  "d1": "Quicklime holds back carbon dioxide: CaO + CO₂ → CaCO₃. Sulfuric acid holds back ammonia: 2NH₃ + H₂SO₄ → (NH₄)₂SO₄. Calcium chloride does the same: CaCl₂ + 8NH₃ → CaCl₂·8NH₃.",
+  "d1": "Quicklime holds back carbon dioxide: CaO + CO₂ → CaCO₃. Sulphuric acid holds back ammonia: 2NH₃ + H₂SO₄ → (NH₄)₂SO₄. Calcium chloride does the same: CaCl₂ + 8NH₃ → CaCl₂·8NH₃.",
   "d2": "Quicklime takes up water in a reaction: CaO + H₂O → Ca(OH)₂. Calcium chloride builds the water into its crystals. A gas that was caught over water at 20 °C holds about 17 mg of water in each litre.",
   "q1": "What do you take to dry ammonia?",
   "a1": "Quicklime. Both are bases, so they do not react with each other.",
@@ -31,7 +31,7 @@
   "q3": "Why must you not dry carbon dioxide with quicklime?",
   "a3": "The two react and make calcium carbonate. No gas comes out.",
   "try": "Find out which tube dries the gas and still lets it through.",
-  "safe": "Concentrated sulfuric acid and quicklime burn skin and eyes. Only a teacher should use them."
+  "safe": "Concentrated sulphuric acid and quicklime burn skin and eyes. Only a teacher should use them."
  },
  "hi": {
   "fig": "पानी की बूँदों वाली नम गैस बाईं ओर से आती है। वह सफ़ेद डलियों से भरी नली से गुज़रती है। दाईं ओर गैस बिना पानी के निकलती है",

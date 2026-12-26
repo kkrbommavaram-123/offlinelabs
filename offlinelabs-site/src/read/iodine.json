@@ -1,7 +1,7 @@
 {
  "en": {
   "fig": "Three flasks from left to right. In the first one, the liquid is brown. In the second one, it is deep blue after starch went in. In the third one, it is colourless",
-  "short": "Even a trace of iodine turns starch deep blue. The drops from the burette hold thiosulfate, which turns iodine into colourless iodide. As long as a little iodine is left, the flask stays blue. The drop that uses up the last of it takes the colour away.",
+  "short": "Even a trace of iodine turns starch deep blue. The drops from the burette hold thiosulphate, which turns iodine into colourless iodide. As long as a little iodine is left, the flask stays blue. The drop that uses up the last of it takes the colour away.",
   "k1": "Much iodine",
   "k1t": "The liquid is brown, and later pale yellow.",
   "k2": "With starch",
@@ -21,11 +21,11 @@
   "p2": "Put a drop of iodine solution on a slice of potato, on bread or on rice. It turns blue-black, because there is starch inside. Do not eat it afterwards. Bleach sets iodine free from potassium iodide. So this titration also shows how concentrated a bleach is.",
   "myth": "“Iodine is blue.”",
   "fact": "Iodine vapour is violet, and iodine solution is brown. It gets blue only together with starch, when it sits inside the coils of the starch.",
-  "d1": "The reaction is I₂ + 2S₂O₃²⁻ → 2I⁻ + S₄O₆²⁻. In 25.0 mL of thiosulfate with 0.100 mol/L, there are 0.100 × 25.0 = 2.50 mmol. They use up half as many moles of iodine, 1.25 mmol. In 25.0 mL of iodine solution, this is 1.25 ÷ 25.0 = 0.050 mol/L.",
+  "d1": "The reaction is I₂ + 2S₂O₃²⁻ → 2I⁻ + S₄O₆²⁻. In 25.0 mL of thiosulphate with 0.100 mol/L, there are 0.100 × 25.0 = 2.50 mmol. They use up half as many moles of iodine, 1.25 mmol. In 25.0 mL of iodine solution, this is 1.25 ÷ 25.0 = 0.050 mol/L.",
   "d2": "Iodine hardly dissolves in water. With iodide ions, it forms I₃⁻, which dissolves well. Some minutes after the end point, the blue can come back. Oxygen from the air slowly turns iodide into iodine again. This is not a part of the titration.",
   "q1": "You add the starch at the very start. What goes wrong?",
   "a1": "Starch holds on to some of the iodine. So the blue goes away too late.",
-  "q2": "How many thiosulfate ions does one iodine molecule use up?",
+  "q2": "How many thiosulphate ions does one iodine molecule use up?",
   "a2": "Two.",
   "q3": "A drop of iodine solution on cheese stays brown. What does this tell you?",
   "a3": "There is no starch in the cheese.",

@@ -28,7 +28,7 @@
   "q3": "Why do you not weigh the crucible while it is hot?",
   "a3": "Warm air rises around it, so the balance shows too little.",
   "try": "Drive the water out of crystals, and find the x in their formula.",
-  "safe": "A hot crucible looks like a cold one, so use tongs. Barium chloride is poisonous."
+  "safe": "A hot crucible looks like a cold one, so use tongs. Barium chloride is poisonous, and copper(II) sulfate is harmful."
  },
  "hi": {
   "fig": "बाएँ से दाएँ तीन चरण। पहले क्रूसिबल में नीले क्रिस्टल। फिर लौ क्रूसिबल को गरम करती है, और भाप उठती है। आख़िर में चूर्ण सफ़ेद है, और जहाँ पानी की बूँद गिरती है वहाँ नीला हो जाता है",
@@ -59,7 +59,7 @@
   "q3": "गरम क्रूसिबल को क्यों नहीं तोलते?",
   "a3": "उसके आसपास गरम हवा ऊपर उठती है, इसलिए तुला कम दिखाती है।",
   "try": "क्रिस्टलों से पानी निकालें, और उनके सूत्र का x पता करें।",
-  "safe": "गरम क्रूसिबल ठंडे जैसा ही दिखता है, इसलिए चिमटा काम में लें। बेरियम क्लोराइड ज़हरीला है।"
+  "safe": "गरम क्रूसिबल ठंडे जैसा ही दिखता है, इसलिए चिमटा काम में लें। बेरियम क्लोराइड ज़हरीला है, और कॉपर(II) सल्फेट हानिकारक।"
  },
  "te": {
   "fig": "ఎడమ నుండి కుడికి మూడు దశలు. మొదట క్రూసిబుల్‌లో నీలి స్ఫటికాలు. తర్వాత మంట క్రూసిబుల్‌ను వేడి చేస్తుంది, ఆవిరి లేస్తుంది. చివరగా పొడి తెల్లగా ఉంది, నీటి చుక్క పడిన చోట నీలంగా మారుతుంది",
@@ -76,7 +76,7 @@
   "x1": "కాపర్(II) సల్ఫేట్, CuSO₄·5H₂O",
   "x2": "మెగ్నీషియం సల్ఫేట్, MgSO₄·7H₂O",
   "x3": "బేరియం క్లోరైడ్, BaCl₂·2H₂O",
-  "p1": "ఫార్ములాలోని చుక్క అంటే ఈ నీరు స్ఫటికంలో భాగమని అర్థం. ద్రవ్యరాశి మారకుండా ఉండే వరకు మళ్లీ మళ్లీ వేడి చేసి తూకం వేయండి. అప్పుడే నీరంతా పోయినట్లు.",
+  "p1": "ఫార్ములాలోని చుక్క అంటే ఈ నీరు స్ఫటికంలో భాగమని అర్థం. ద్రవ్యరాశి మారడం ఆగే వరకు మళ్లీ మళ్లీ వేడి చేసి తూకం వేయండి. అప్పుడే నీరంతా పోయినట్లు.",
   "h2": "గట్టిపడే ప్లాస్టర్",
   "p2": "ప్లాస్టర్ పొడి అంటే ఎక్కువ నీటిని కోల్పోయిన కాల్షియం సల్ఫేట్. దాన్ని నీటితో కలిపితే అది నీటిని తిరిగి తీసుకుంటుంది. కొత్త స్ఫటికాలు ఒకదానిలో ఒకటి అల్లుకుని పెరుగుతాయి, ప్లాస్టర్ గట్టిపడుతుంది. అది వెచ్చబడుతుంది కూడా.",
   "myth": "“నీరు ఉన్న స్ఫటికాలు తడిగా ఉంటాయి.”",
@@ -90,7 +90,7 @@
   "q3": "వేడిగా ఉన్నప్పుడు క్రూసిబుల్‌ను ఎందుకు తూకం వేయరు?",
   "a3": "దాని చుట్టూ వేడి గాలి పైకి లేస్తుంది, అందుకే త్రాసు తక్కువ చూపిస్తుంది.",
   "try": "స్ఫటికాల నుండి నీటిని పంపేసి, వాటి ఫార్ములాలోని x ను కనుక్కోండి.",
-  "safe": "వేడి క్రూసిబుల్ చల్లనిదానిలాగే కనిపిస్తుంది, కాబట్టి పటకారు వాడండి. బేరియం క్లోరైడ్ విషపూరితం."
+  "safe": "వేడి క్రూసిబుల్ చల్లనిదానిలాగే కనిపిస్తుంది, కాబట్టి పటకారు వాడండి. బేరియం క్లోరైడ్ విషపూరితం, కాపర్(II) సల్ఫేట్ హానికరం."
  },
  "ta": {
   "fig": "இடமிருந்து வலமாக மூன்று படிகள். முதலில் புடக்குகையில் நீலப் படிகங்கள். பிறகு சுடர் புடக்குகையைச் சூடாக்குகிறது, நீராவி எழுகிறது. கடைசியாகத் தூள் வெள்ளையாக உள்ளது, நீர்த்துளி விழும் இடத்தில் நீலமாகிறது",
@@ -107,7 +107,7 @@
   "x1": "காப்பர்(II) சல்பேட், CuSO₄·5H₂O",
   "x2": "மெக்னீசியம் சல்பேட், MgSO₄·7H₂O",
   "x3": "பேரியம் குளோரைடு, BaCl₂·2H₂O",
-  "p1": "வாய்பாட்டில் உள்ள புள்ளி, இந்த நீர் படிகத்தைச் சேர்ந்தது என்று காட்டுகிறது. நிறை மாறாமல் இருக்கும் வரை மீண்டும் மீண்டும் சூடாக்கி எடை போடுங்கள். அப்போதுதான் நீர் முழுவதும் போயிருக்கும்.",
+  "p1": "வாய்பாட்டில் உள்ள புள்ளி, இந்த நீர் படிகத்தைச் சேர்ந்தது என்று காட்டுகிறது. நிறை மாறுவது நிற்கும் வரை மீண்டும் மீண்டும் சூடாக்கி எடை போடுங்கள். அப்போதுதான் நீர் முழுவதும் போயிருக்கும்.",
   "h2": "கெட்டியாகும் பிளாஸ்டர்",
   "p2": "பிளாஸ்டர் தூள் என்பது நீரில் பெரும்பகுதியை இழந்த கால்சியம் சல்பேட். அதை நீருடன் கலந்தால், அது நீரைத் திரும்ப எடுத்துக்கொள்கிறது. புதிய படிகங்கள் ஒன்றுக்குள் ஒன்று வளர்கின்றன, பிளாஸ்டர் கெட்டியாகிறது. அது சூடாகவும் ஆகிறது.",
   "myth": "“நீர் உள்ள படிகங்கள் ஈரமானவை.”",
@@ -121,7 +121,7 @@
   "q3": "சூடாக இருக்கும்போது புடக்குகையை ஏன் எடை போடுவதில்லை?",
   "a3": "அதைச் சுற்றி வெப்பக் காற்று மேலே எழுவதால் தராசு குறைவாகக் காட்டும்.",
   "try": "படிகங்களிலிருந்து நீரை வெளியேற்றி, அவற்றின் வாய்பாட்டில் உள்ள x ஐக் கண்டறியுங்கள்.",
-  "safe": "சூடான புடக்குகை குளிர்ந்ததுபோலவே தோன்றும், எனவே இடுக்கி பயன்படுத்துங்கள். பேரியம் குளோரைடு நச்சு."
+  "safe": "சூடான புடக்குகை குளிர்ந்ததுபோலவே தோன்றும், எனவே இடுக்கி பயன்படுத்துங்கள். பேரியம் குளோரைடு நச்சு, காப்பர்(II) சல்பேட் தீங்கானது."
  },
  "bn": {
   "fig": "বাঁ থেকে ডানে তিনটি ধাপ। প্রথমে একটি ক্রুসিবলে নীল কেলাস। তারপর একটি শিখা ক্রুসিবলটি গরম করে, আর বাষ্প ওঠে। শেষে গুঁড়োটি সাদা, আর যেখানে এক ফোঁটা জল পড়ে সেখানে নীল হয়",
@@ -138,7 +138,7 @@
   "x1": "কপার(II) সালফেট, CuSO₄·5H₂O",
   "x2": "ম্যাগনেশিয়াম সালফেট, MgSO₄·7H₂O",
   "x3": "বেরিয়াম ক্লোরাইড, BaCl₂·2H₂O",
-  "p1": "সংকেতের বিন্দুটি বোঝায় যে এই জল কেলাসেরই অংশ। বারবার গরম করে ওজন করুন, যতক্ষণ না ভর একই থাকে। তখনই সব জল বেরিয়ে গেছে।",
+  "p1": "সংকেতের বিন্দুটি বোঝায় যে এই জল কেলাসেরই অংশ। বারবার গরম করে ওজন করুন, যতক্ষণ না ভরের বদল থামে। তখনই সব জল বেরিয়ে গেছে।",
   "h2": "শক্ত হয়ে যাওয়া প্লাস্টার",
   "p2": "প্লাস্টারের গুঁড়ো হলো ক্যালসিয়াম সালফেট, যার বেশির ভাগ জল বেরিয়ে গেছে। জল মেশালে তা জল ফিরিয়ে নেয়। নতুন কেলাসগুলি একে অন্যের মধ্যে বেড়ে ওঠে, আর প্লাস্টার শক্ত হয়। তা গরমও হয়।",
   "myth": "“যেসব কেলাসে জল আছে, সেগুলি ভেজা।”",
@@ -152,7 +152,7 @@
   "q3": "গরম অবস্থায় ক্রুসিবল ওজন করেন না কেন?",
   "a3": "তার চারপাশে গরম বাতাস উপরে ওঠে, তাই নিক্তি কম দেখায়।",
   "try": "কেলাস থেকে জল বের করে দিন, আর তাদের সংকেতের x বের করুন।",
-  "safe": "গরম ক্রুসিবল দেখতে ঠান্ডাটির মতোই, তাই চিমটা ব্যবহার করুন। বেরিয়াম ক্লোরাইড বিষাক্ত।"
+  "safe": "গরম ক্রুসিবল দেখতে ঠান্ডাটির মতোই, তাই চিমটা ব্যবহার করুন। বেরিয়াম ক্লোরাইড বিষাক্ত, আর কপার(II) সালফেট ক্ষতিকর।"
  },
  "ar": {
   "fig": "ثلاث خطوات من اليسار إلى اليمين. أولًا بلورات زرقاء في بوتقة. ثم يسخّن لهب البوتقة فيصعد البخار. وأخيرًا يكون المسحوق أبيض، ويصبح أزرق حيث تسقط عليه قطرة ماء",
@@ -183,7 +183,7 @@
   "q3": "لماذا لا تزن البوتقة وهي ساخنة؟",
   "a3": "يصعد الهواء الدافئ حولها، فيُظهر الميزان أقل من الحقيقة.",
   "try": "اطرد الماء من البلورات، وجد قيمة x في صيغتها.",
-  "safe": "البوتقة الساخنة تشبه الباردة، فاستعمل الملقط. وكلوريد الباريوم سام."
+  "safe": "البوتقة الساخنة تشبه الباردة، فاستعمل الملقط. وكلوريد الباريوم سام، وكبريتات النحاس(II) ضارة."
  },
  "es": {
   "fig": "Tres pasos de izquierda a derecha. Primero, cristales azules en un crisol. Después, una llama calienta el crisol, y sube vapor. Al final, el polvo es blanco, y se vuelve azul donde le cae una gota de agua",
@@ -214,7 +214,7 @@
   "q3": "¿Por qué no pesas el crisol mientras está caliente?",
   "a3": "El aire caliente sube a su alrededor, y la balanza marca de menos.",
   "try": "Saca el agua de unos cristales y halla la x de su fórmula.",
-  "safe": "Un crisol caliente parece uno frío, así que usa pinzas. El cloruro de bario es venenoso."
+  "safe": "Un crisol caliente parece uno frío, así que usa pinzas. El cloruro de bario es venenoso, y el sulfato de cobre(II) es dañino."
  },
  "fr": {
   "fig": "Trois étapes de gauche à droite. D’abord, des cristaux bleus dans un creuset. Ensuite, une flamme chauffe le creuset, et de la vapeur monte. Enfin, la poudre est blanche, et elle devient bleue là où tombe une goutte d’eau",
@@ -245,7 +245,7 @@
   "q3": "Pourquoi ne pesez-vous pas le creuset quand il est chaud ?",
   "a3": "L’air chaud monte autour de lui, et la balance indique trop peu.",
   "try": "Chassez l’eau de cristaux et trouvez le x de leur formule.",
-  "safe": "Un creuset chaud ressemble à un creuset froid, alors prenez une pince. Le chlorure de baryum est toxique."
+  "safe": "Un creuset chaud ressemble à un creuset froid, alors prenez une pince. Le chlorure de baryum est toxique, et le sulfate de cuivre(II) est nocif."
  },
  "pt": {
   "fig": "Três etapas da esquerda para a direita. Primeiro, cristais azuis num cadinho. Depois, uma chama aquece o cadinho, e sobe vapor. No fim, o pó é branco, e fica azul onde cai uma gota de água",
@@ -276,7 +276,7 @@
   "q3": "Por que você não pesa o cadinho enquanto ele está quente?",
   "a3": "O ar quente sobe em volta dele, e a balança mostra menos do que devia.",
   "try": "Tire a água de cristais e ache o x da fórmula deles.",
-  "safe": "Um cadinho quente parece um frio, então use uma pinça. O cloreto de bário é venenoso."
+  "safe": "Um cadinho quente parece um frio, então use uma pinça. O cloreto de bário é venenoso, e o sulfato de cobre(II) é nocivo."
  },
  "sw": {
   "fig": "Hatua tatu kutoka kushoto kwenda kulia. Kwanza fuwele za bluu kwenye krusibo. Kisha mwali unapasha moto krusibo, na mvuke unapanda. Mwishowe unga ni mweupe, na unakuwa wa bluu pale tone la maji linapoangukia",
@@ -307,6 +307,6 @@
   "q3": "Kwa nini hupimi krusibo ikiwa ya moto?",
   "a3": "Hewa ya joto inapanda kuizunguka, kwa hiyo mizani inaonyesha pungufu.",
   "try": "Toa maji kwenye fuwele, na utafute x kwenye fomula yake.",
-  "safe": "Krusibo ya moto huonekana kama iliyo baridi, kwa hiyo tumia koleo. Kloridi ya bariamu ni sumu."
+  "safe": "Krusibo ya moto huonekana kama iliyo baridi, kwa hiyo tumia koleo. Kloridi ya bariamu ni sumu, na salfeti ya shaba(II) ina madhara."
  }
 }

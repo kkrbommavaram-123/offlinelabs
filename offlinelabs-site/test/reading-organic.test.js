@@ -31,8 +31,8 @@ test('soap and dye', () => {
 });
 
 test('mass in a reaction', () => {
-  const b = { kind: 'flask', mix: 'soda', total: 100, n: 1 }; for (const [soda, shut, open] of cells('masskept').map(r => r.map(one))) { near(100 - W.shown({ ...b, salt: soda, neck: 'closed' }).mass, shut, 1e-9); near(100 - W.shown({ ...b, salt: soda, neck: 'open' }).mass, open, 0.05); }
-  const [left, right] = nums(en('masskept', 'fig')).slice(-2); near(left - right, one(cells('masskept')[0][2]), 1e-9);
+  const b = { kind: 'flask', mix: 'soda', total: 100, n: 1 }; for (const [soda, shut, open] of cells('masskept').map(r => r.map(one))) { near(100 - W.shown({ ...b, salt: soda, neck: 'closed' }).mass, shut, 1e-9); near(100 - W.shown({ ...b, salt: soda, neck: 'open' }).mass, open, 0.005); assert.ok(soda <= 1, 'NOTES.md of the lab: at most 1 g of carbonate in a closed bottle'); }
+  const [left, right] = nums(en('masskept', 'fig')).slice(-2); near(left - right, one(cells('masskept')[2][2]), 1e-9);
   const x = said('masskept', 'd1').slice(2), [M, co2, m, m2, c2, M2, out] = x; assert.deepStrictEqual([M, co2, m2, c2, M2], [W.M.Na2CO3, W.M.CO2, m, co2, M]); near(m * co2 / M, out, 0.005); near(44 / 24, said('masskept', 'fact')[0], 0.05);
   const [stone, lime] = said('masskept', 'q2'); near(stone - lime, said('masskept', 'a2')[0], 1e-9); near(stone * 44.01 / 100.09, said('masskept', 'a2')[0], 0.05);
 });

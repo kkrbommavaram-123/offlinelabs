@@ -96,7 +96,7 @@
     "table": [["=t1", "=t2"], ["3 °C", "100%"], ["15 °C", "50%"], ["30 °C", "12%"]] },
   { "id": "masskept", "subject": "chemistry", "lab": "weigh", "puzzle": ["weigh", "lighter"],
     "body": ["short", "fig 3", "h1", "table", "p1", "h2", "p2", "myth", "deep"],
-    "table": [["=t1", "=t2", "=t3"], ["5.3 g", "0 g", "2.2 g"], ["10.6 g", "0 g", "4.4 g"], ["21.2 g", "0 g", "8.8 g"]] },
+    "table": [["=t1", "=t2", "=t3"], ["0.25 g", "0 g", "0.10 g"], ["0.50 g", "0 g", "0.21 g"], ["1.00 g", "0 g", "0.42 g"]] },
   { "id": "air", "subject": "chemistry", "lab": "weigh", "at": "#practical-air", "puzzle": ["weigh", "fifth"],
     "body": ["short", "fig 3", "h1", "table", "p1", "h2", "p2", "myth", "deep"],
     "table": [["=t1", "=t2"], ["=x1", "78%"], ["=x2", "21%"], ["=x3", "0.9%"], ["=x4", "0.04%"]] },

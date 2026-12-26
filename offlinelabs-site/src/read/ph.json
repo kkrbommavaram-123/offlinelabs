@@ -1,7 +1,7 @@
 {
  "en": {
   "fig": "A row of thirteen fields for pH 1 to 13. The colours run from red over orange and yellow to green, and then over blue to violet. A lemon stands at the red end, and a drop of water in the middle. A bar of soap stands at the blue part",
-  "short": "An indicator is a dye that changes its colour with the pH. Litmus gets red in acids and blue in alkalis. Universal indicator is a mixture of dyes. It is red in strong acids, green in pure water and violet in strong alkalis. So it shows the pH as well.",
+  "short": "An indicator is a dye that changes its colour with the pH. Litmus gets red in acids and blue in alkalis. Universal indicator is a mixture of dyes. It is red in very acidic liquids, green in pure water and violet in very alkaline liquids. So it shows the pH as well.",
   "k1": "Lemon juice",
   "k1t": "It has a pH of about 2, so it is acidic.",
   "k2": "Pure water",
@@ -35,7 +35,7 @@
  },
  "hi": {
   "fig": "pH 1 से 13 तक के तेरह खानों की पंक्ति। रंग लाल से नारंगी और पीले होते हुए हरे तक, फिर नीले से जामुनी तक जाते हैं। लाल सिरे पर नींबू है, और बीच में पानी की बूँद। नीले हिस्से पर साबुन की टिकिया है",
-  "short": "सूचक ऐसा रंजक है जो pH के साथ अपना रंग बदलता है। लिटमस अम्लों में लाल और क्षारों में नीला हो जाता है। सार्वत्रिक सूचक कई रंजकों का मिश्रण है। वह प्रबल अम्लों में लाल, शुद्ध पानी में हरा और प्रबल क्षारों में जामुनी होता है। इसलिए वह pH भी दिखाता है।",
+  "short": "सूचक ऐसा रंजक है जो pH के साथ अपना रंग बदलता है। लिटमस अम्लों में लाल और क्षारों में नीला हो जाता है। सार्वत्रिक सूचक कई रंजकों का मिश्रण है। वह बहुत अम्लीय द्रवों में लाल, शुद्ध पानी में हरा और बहुत क्षारीय द्रवों में जामुनी होता है। इसलिए वह pH भी दिखाता है।",
   "k1": "नींबू का रस",
   "k1t": "इसका pH लगभग 2 है, इसलिए यह अम्लीय है।",
   "k2": "शुद्ध पानी",
@@ -69,7 +69,7 @@
  },
  "te": {
   "fig": "pH 1 నుండి 13 వరకు పదమూడు గడుల వరుస. రంగులు ఎరుపు నుండి నారింజ, పసుపు మీదుగా ఆకుపచ్చకు, తర్వాత నీలం మీదుగా వంకాయ రంగుకు వెళ్తాయి. ఎరుపు చివర నిమ్మకాయ, మధ్యలో నీటి చుక్క ఉన్నాయి. నీలి భాగంలో సబ్బు బిళ్ళ ఉంది",
-  "short": "సూచిక అంటే pH తో రంగు మార్చే రంజకం. లిట్మస్ ఆమ్లాల్లో ఎర్రగా, క్షారాల్లో నీలంగా మారుతుంది. సార్వత్రిక సూచిక అనేక రంజకాల మిశ్రమం. అది బలమైన ఆమ్లాల్లో ఎరుపు, శుద్ధమైన నీటిలో ఆకుపచ్చ, బలమైన క్షారాల్లో వంకాయ రంగులో ఉంటుంది. కాబట్టి అది pH ను కూడా చూపుతుంది.",
+  "short": "సూచిక అంటే pH తో రంగు మార్చే రంజకం. లిట్మస్ ఆమ్లాల్లో ఎర్రగా, క్షారాల్లో నీలంగా మారుతుంది. సార్వత్రిక సూచిక అనేక రంజకాల మిశ్రమం. అది చాలా ఆమ్లంగా ఉన్న ద్రవాల్లో ఎరుపు, శుద్ధమైన నీటిలో ఆకుపచ్చ, చాలా క్షారంగా ఉన్న ద్రవాల్లో వంకాయ రంగులో ఉంటుంది. కాబట్టి అది pH ను కూడా చూపుతుంది.",
   "k1": "నిమ్మరసం",
   "k1t": "దీని pH దాదాపు 2, కాబట్టి ఇది ఆమ్లం.",
   "k2": "శుద్ధమైన నీరు",
@@ -103,7 +103,7 @@
  },
  "ta": {
   "fig": "pH 1 முதல் 13 வரை பதின்மூன்று கட்டங்களின் வரிசை. நிறங்கள் சிவப்பிலிருந்து ஆரஞ்சு, மஞ்சள் வழியாகப் பச்சைக்கும், பிறகு நீலம் வழியாக கத்தரிப்பூ நிறத்துக்கும் செல்கின்றன. சிவப்பு முனையில் எலுமிச்சையும் நடுவில் ஒரு நீர்த்துளியும் உள்ளன. நீலப் பகுதியில் ஒரு சோப்புக் கட்டி உள்ளது",
-  "short": "நிறங்காட்டி என்பது pH உடன் நிறம் மாறும் சாயம். லிட்மஸ் அமிலங்களில் சிவப்பாகவும் காரங்களில் நீலமாகவும் மாறும். பொது நிறங்காட்டி பல சாயங்களின் கலவை. அது வலிமையான அமிலங்களில் சிவப்பு, தூய நீரில் பச்சை, வலிமையான காரங்களில் கத்தரிப்பூ நிறம். எனவே அது pH ஐயும் காட்டுகிறது.",
+  "short": "நிறங்காட்டி என்பது pH உடன் நிறம் மாறும் சாயம். லிட்மஸ் அமிலங்களில் சிவப்பாகவும் காரங்களில் நீலமாகவும் மாறும். பொது நிறங்காட்டி பல சாயங்களின் கலவை. அது அமிலத்தன்மை மிக அதிகமான திரவங்களில் சிவப்பு, தூய நீரில் பச்சை, காரத்தன்மை மிக அதிகமான திரவங்களில் கத்தரிப்பூ நிறம். எனவே அது pH ஐயும் காட்டுகிறது.",
   "k1": "எலுமிச்சைச் சாறு",
   "k1t": "இதன் pH ஏறத்தாழ 2, எனவே இது அமிலத்தன்மை உடையது.",
   "k2": "தூய நீர்",
@@ -137,7 +137,7 @@
  },
  "bn": {
   "fig": "pH 1 থেকে 13 পর্যন্ত তেরোটি ঘরের একটি সারি। রং লাল থেকে কমলা ও হলুদ হয়ে সবুজে, তারপর নীল হয়ে নীলচে বেগুনিতে যায়। লাল প্রান্তে একটি লেবু, আর মাঝে এক ফোঁটা জল। নীল অংশে একটি সাবান",
-  "short": "নির্দেশক এমন রঞ্জক, যা pH-এর সঙ্গে রং বদলায়। লিটমাস অ্যাসিডে লাল আর ক্ষারে নীল হয়। সর্বজনীন নির্দেশক কয়েকটি রঞ্জকের মিশ্রণ। তা তীব্র অ্যাসিডে লাল, বিশুদ্ধ জলে সবুজ আর তীব্র ক্ষারে নীলচে বেগুনি। তাই তা pH-ও দেখায়।",
+  "short": "নির্দেশক এমন রঞ্জক, যা pH-এর সঙ্গে রং বদলায়। লিটমাস অ্যাসিডে লাল আর ক্ষারে নীল হয়। সর্বজনীন নির্দেশক কয়েকটি রঞ্জকের মিশ্রণ। তা খুব আম্লিক তরলে লাল, বিশুদ্ধ জলে সবুজ আর খুব ক্ষারীয় তরলে নীলচে বেগুনি। তাই তা pH-ও দেখায়।",
   "k1": "লেবুর রস",
   "k1t": "এর pH প্রায় 2, তাই তা আম্লিক।",
   "k2": "বিশুদ্ধ জল",
@@ -171,7 +171,7 @@
  },
  "ar": {
   "fig": "صف من ثلاث عشرة خانة من pH 1 إلى 13. تمتد الألوان من الأحمر عبر البرتقالي والأصفر إلى الأخضر، ثم عبر الأزرق إلى البنفسجي. عند الطرف الأحمر ليمونة، وفي الوسط قطرة ماء. وعند الجزء الأزرق قطعة صابون",
-  "short": "الكاشف صبغة يتغير لونها مع pH. فدوّار الشمس يصبح أحمر في الأحماض وأزرق في القواعد. والكاشف العام مزيج من صبغات. وهو أحمر في الأحماض القوية وأخضر في الماء النقي وبنفسجي في القواعد القوية. لذلك يبيّن قيمة pH أيضًا.",
+  "short": "الكاشف صبغة يتغير لونها مع pH. فدوّار الشمس يصبح أحمر في الأحماض وأزرق في القواعد. والكاشف العام مزيج من صبغات. وهو أحمر في السوائل الشديدة الحموضة وأخضر في الماء النقي وبنفسجي في السوائل الشديدة القلوية. لذلك يبيّن قيمة pH أيضًا.",
   "k1": "عصير الليمون",
   "k1t": "قيمة pH فيه نحو 2، إذن هو حمضي.",
   "k2": "ماء نقي",
@@ -205,7 +205,7 @@
  },
  "es": {
   "fig": "Una fila de trece casillas de pH 1 a 13. Los colores van del rojo, por el naranja y el amarillo, al verde, y luego por el azul al violeta. En el extremo rojo hay un limón, y en el centro, una gota de agua. En la parte azul hay una pastilla de jabón",
-  "short": "Un indicador es un colorante que cambia de color con el pH. El tornasol se vuelve rojo en los ácidos y azul en los álcalis. El indicador universal es una mezcla de colorantes. Es rojo en ácidos fuertes, verde en agua pura y violeta en álcalis fuertes. Por eso también muestra el pH.",
+  "short": "Un indicador es un colorante que cambia de color con el pH. El tornasol se vuelve rojo en los ácidos y azul en los álcalis. El indicador universal es una mezcla de colorantes. Es rojo en líquidos muy ácidos, verde en agua pura y violeta en líquidos muy alcalinos. Por eso también muestra el pH.",
   "k1": "Jugo de limón",
   "k1t": "Tiene un pH de unos 2, así que es ácido.",
   "k2": "Agua pura",
@@ -239,7 +239,7 @@
  },
  "fr": {
   "fig": "Une rangée de treize cases de pH 1 à 13. Les couleurs vont du rouge au vert en passant par l’orange et le jaune, puis du bleu au violet. Au bout rouge, il y a un citron, et au milieu, une goutte d’eau. Du côté bleu, il y a un savon",
-  "short": "Un indicateur est un colorant qui change de couleur avec le pH. Le tournesol devient rouge dans les acides et bleu dans les bases. L’indicateur universel est un mélange de colorants. Il est rouge dans les acides forts, vert dans l’eau pure et violet dans les bases fortes. Il montre donc aussi le pH.",
+  "short": "Un indicateur est un colorant qui change de couleur avec le pH. Le tournesol devient rouge dans les acides et bleu dans les bases. L’indicateur universel est un mélange de colorants. Il est rouge dans les liquides très acides, vert dans l’eau pure et violet dans les liquides très basiques. Il montre donc aussi le pH.",
   "k1": "Jus de citron",
   "k1t": "Son pH est d’environ 2, donc il est acide.",
   "k2": "Eau pure",
@@ -273,7 +273,7 @@
  },
  "pt": {
   "fig": "Uma fila de treze quadros de pH 1 a 13. As cores vão do vermelho, pelo laranja e o amarelo, até o verde, e depois pelo azul até o violeta. Na ponta vermelha há um limão, e no meio, uma gota de água. Na parte azul há um sabonete",
-  "short": "Um indicador é um corante que muda de cor com o pH. O tornassol fica vermelho nos ácidos e azul nos álcalis. O indicador universal é uma mistura de corantes. Ele é vermelho em ácidos fortes, verde em água pura e violeta em álcalis fortes. Por isso ele também mostra o pH.",
+  "short": "Um indicador é um corante que muda de cor com o pH. O tornassol fica vermelho nos ácidos e azul nos álcalis. O indicador universal é uma mistura de corantes. Ele é vermelho em líquidos muito ácidos, verde em água pura e violeta em líquidos muito alcalinos. Por isso ele também mostra o pH.",
   "k1": "Suco de limão",
   "k1t": "Tem pH de cerca de 2, então é ácido.",
   "k2": "Água pura",
@@ -307,7 +307,7 @@
  },
  "sw": {
   "fig": "Safu ya miraba kumi na mitatu kutoka pH 1 hadi 13. Rangi zinatoka nyekundu, kupitia machungwa na njano, hadi kijani, kisha kupitia bluu hadi zambarau. Kwenye ncha nyekundu kuna limau, na katikati tone la maji. Kwenye sehemu ya bluu kuna sabuni",
-  "short": "Kiashiria ni rangi inayobadilika kulingana na pH. Litmasi huwa nyekundu kwenye asidi na bluu kwenye alkali. Kiashiria cha jumla ni mchanganyiko wa rangi. Ni nyekundu kwenye asidi zenye nguvu, kijani kwenye maji safi na zambarau kwenye alkali zenye nguvu. Kwa hiyo huonyesha pia pH.",
+  "short": "Kiashiria ni rangi inayobadilika kulingana na pH. Litmasi huwa nyekundu kwenye asidi na bluu kwenye alkali. Kiashiria cha jumla ni mchanganyiko wa rangi. Ni nyekundu kwenye vimiminika vyenye asidi nyingi, kijani kwenye maji safi na zambarau kwenye vimiminika vyenye alkali nyingi. Kwa hiyo huonyesha pia pH.",
   "k1": "Maji ya limau",
   "k1t": "Yana pH ya takriban 2, kwa hiyo ni ya asidi.",
   "k2": "Maji safi",

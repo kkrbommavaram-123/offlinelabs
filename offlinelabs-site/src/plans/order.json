@@ -21,7 +21,7 @@
   "q3": "“Why do the peaks have colours?”",
   "x3": "Only to tell them apart. The real compounds have no colour, so a UV lamp at the tap finds them.",
   "one": "Only one phone? Before each run, the class guesses where the peak will be. Everybody works out Rf in the notebook.",
-  "real": "If you can, draw a ring with a black felt pen low on a stick of white chalk. Stand the chalk in a little water, with the ring above the water. Which colours climb up?",
+  "real": "If you can, draw a ring with a black felt pen low on a stick of white chalk. Its ink must wash off, so take no permanent marker. Stand the chalk in a little water, with the ring above the water. Which colours climb up?",
   "last": "Asked in JEE Main 2020: aniline, acetophenone and benzanilide run through a silica column. In which order do they leave?",
   "reply": "Acetophenone, then benzanilide, then aniline. Aniline sticks most strongly."
  },
@@ -47,7 +47,7 @@
   "q3": "“शिखरों के रंग क्यों हैं?”",
   "x3": "केवल उन्हें अलग पहचानने के लिए। असली यौगिकों का कोई रंग नहीं होता, इसलिए टोंटी पर लगा UV लैंप उन्हें खोजता है।",
   "one": "केवल एक फ़ोन है? हर बार चलाने से पहले कक्षा अनुमान लगाती है कि शिखर कहाँ बनेगा। सब अपनी कॉपी में Rf निकालते हैं।",
-  "real": "हो सके तो सफ़ेद चॉक के निचले हिस्से पर काले फ़ेल्ट पेन से एक घेरा बनाएँ। चॉक को थोड़े पानी में खड़ा करें, घेरा पानी से ऊपर रहे। कौन से रंग ऊपर चढ़ते हैं?",
+  "real": "हो सके तो सफ़ेद चॉक के निचले हिस्से पर काले स्केच पेन से एक घेरा बनाएँ। उसकी स्याही पानी से धुलने वाली हो, इसलिए परमानेंट मार्कर न लें। चॉक को थोड़े पानी में खड़ा करें, घेरा पानी से ऊपर रहे। कौन से रंग ऊपर चढ़ते हैं?",
   "last": "JEE Main 2020 में पूछा गया: ऐनिलीन, ऐसीटोफ़ीनोन और बेंज़ैनिलाइड सिलिका के कॉलम से गुज़रते हैं। वे किस क्रम में निकलते हैं?",
   "reply": "पहले ऐसीटोफ़ीनोन, फिर बेंज़ैनिलाइड, फिर ऐनिलीन। ऐनिलीन सबसे मज़बूती से चिपकती है।"
  },
@@ -73,7 +73,7 @@
   "q3": "“శిఖరాలకు రంగులు ఎందుకు ఉన్నాయి?”",
   "x3": "వాటిని వేరుగా గుర్తించడానికి మాత్రమే. నిజమైన సమ్మేళనాలకు రంగు లేదు, కాబట్టి కుళాయి దగ్గరి UV దీపం వాటిని కనుక్కుంటుంది.",
   "one": "ఒకే ఫోన్ ఉందా? ప్రతిసారీ నడిపే ముందు శిఖరం ఎక్కడ వస్తుందో తరగతి ఊహిస్తుంది. అందరూ నోటుపుస్తకంలో Rf లెక్కిస్తారు.",
-  "real": "వీలైతే, తెల్లని సుద్దముక్క కింది భాగంలో నల్ల ఫెల్ట్ పెన్‌తో ఒక వలయం గీయండి. వలయం నీటికి పైన ఉండేలా సుద్దముక్కను కొద్ది నీటిలో నిలబెట్టండి. ఏ రంగులు పైకి ఎక్కుతాయి?",
+  "real": "వీలైతే, తెల్లని సుద్దముక్క కింది భాగంలో నల్ల స్కెచ్ పెన్నుతో ఒక వలయం గీయండి. దాని సిరా నీటితో పోయేదై ఉండాలి, కాబట్టి పర్మనెంట్ మార్కర్ వాడకండి. వలయం నీటికి పైన ఉండేలా సుద్దముక్కను కొద్ది నీటిలో నిలబెట్టండి. ఏ రంగులు పైకి ఎక్కుతాయి?",
   "last": "JEE Main 2020 లో అడిగారు: అనిలీన్, అసిటోఫినోన్, బెంజనిలైడ్ సిలికా కాలమ్ గుండా వెళతాయి. అవి ఏ క్రమంలో బయటకు వస్తాయి?",
   "reply": "మొదట అసిటోఫినోన్, తర్వాత బెంజనిలైడ్, తర్వాత అనిలీన్. అనిలీన్ అన్నిటికంటే బలంగా అంటుకుంటుంది."
  },
@@ -99,7 +99,7 @@
   "q3": "“உச்சிகளுக்கு ஏன் நிறங்கள் உள்ளன?”",
   "x3": "அவற்றை வேறுபடுத்திக் காட்ட மட்டுமே. உண்மையான சேர்மங்களுக்கு நிறம் இல்லை, எனவே திருகின் அருகிலுள்ள UV விளக்கு அவற்றைக் கண்டுபிடிக்கிறது.",
   "one": "ஒரே கைபேசிதானா? ஒவ்வொரு முறையும் ஓட்டுவதற்கு முன், உச்சி எங்கே வரும் என்று வகுப்பு கணிக்கிறது. எல்லோரும் குறிப்பேட்டில் Rf-ஐக் கணக்கிடுகிறார்கள்.",
-  "real": "முடிந்தால், வெள்ளைச் சுண்ணக்கட்டியின் கீழ்ப்பகுதியில் கறுப்பு ஃபெல்ட் பேனாவால் ஒரு வளையம் வரையுங்கள். வளையம் நீருக்கு மேலே இருக்கும்படி சுண்ணக்கட்டியைச் சிறிது நீரில் நிறுத்துங்கள். எந்த நிறங்கள் மேலே ஏறுகின்றன?",
+  "real": "முடிந்தால், வெள்ளைச் சுண்ணக்கட்டியின் கீழ்ப்பகுதியில் கறுப்பு ஸ்கெட்ச் பேனாவால் ஒரு வளையம் வரையுங்கள். அதன் மை நீரில் கழுவினால் போக வேண்டும், எனவே பெர்மனன்ட் மார்க்கர் வேண்டாம். வளையம் நீருக்கு மேலே இருக்கும்படி சுண்ணக்கட்டியைச் சிறிது நீரில் நிறுத்துங்கள். எந்த நிறங்கள் மேலே ஏறுகின்றன?",
   "last": "JEE Main 2020-இல் கேட்கப்பட்டது: அனிலீன், அசிட்டோஃபீனோன், பென்சனிலைடு ஆகியவை சிலிக்கா பத்தி வழியே செல்கின்றன. அவை எந்த வரிசையில் வெளிவரும்?",
   "reply": "முதலில் அசிட்டோஃபீனோன், பிறகு பென்சனிலைடு, பிறகு அனிலீன். அனிலீன் மிக வலுவாக ஒட்டுகிறது."
  },
@@ -125,7 +125,7 @@
   "q3": "“শিখরগুলির রং আছে কেন?”",
   "x3": "কেবল আলাদা করে চেনার জন্য। আসল যৌগগুলির রং নেই, তাই কলের কাছের UV বাতি সেগুলি খুঁজে নেয়।",
   "one": "একটিই ফোন? প্রতিবার চালানোর আগে ক্লাস অনুমান করে শিখর কোথায় হবে। সবাই খাতায় Rf হিসাব করে।",
-  "real": "সম্ভব হলে সাদা চকের নিচের দিকে কালো ফেল্ট পেন দিয়ে একটি বলয় আঁকুন। চকটি অল্প জলে দাঁড় করান, বলয় যেন জলের উপরে থাকে। কোন কোন রং উপরে ওঠে?",
+  "real": "সম্ভব হলে সাদা চকের নিচের দিকে কালো স্কেচ পেন দিয়ে একটি বলয় আঁকুন। তার কালি যেন জলে ধুয়ে যায়, তাই পার্মানেন্ট মার্কার নেবেন না। চকটি অল্প জলে দাঁড় করান, বলয় যেন জলের উপরে থাকে। কোন কোন রং উপরে ওঠে?",
   "last": "JEE Main 2020-তে এসেছিল: অ্যানিলিন, অ্যাসিটোফেনোন ও বেঞ্জানিলাইড সিলিকার কলাম দিয়ে যায়। সেগুলি কোন ক্রমে বেরোয়?",
   "reply": "আগে অ্যাসিটোফেনোন, তারপর বেঞ্জানিলাইড, তারপর অ্যানিলিন। অ্যানিলিন সবচেয়ে জোরে লেগে থাকে।"
  },
@@ -151,7 +151,7 @@
   "q3": "«لماذا للقمم ألوان؟»",
   "x3": "لتمييز بعضها من بعض فقط. فالمركبات الحقيقية لا لون لها، ويعثر عليها مصباح UV عند الصنبور.",
   "one": "هاتف واحد فقط؟ قبل كل تشغيل يتوقع الصف أين ستكون القمة. ويحسب الجميع قيمة Rf في الدفتر.",
-  "real": "إن أمكن، ارسم حلقة بقلم لبّاد أسود قرب أسفل إصبع طباشير أبيض. أوقف الطباشير في قليل من الماء، والحلقة فوق الماء. أي ألوان تصعد؟",
+  "real": "إن أمكن، ارسم حلقة بقلم فلوماستر أسود قرب أسفل إصبع طباشير أبيض. يجب أن يزول حبره بالماء، فلا تستعمل قلمًا دائم الحبر. أوقف الطباشير في قليل من الماء، والحلقة فوق الماء. أي ألوان تصعد؟",
   "last": "سؤال من امتحان JEE Main 2020: يمر الأنيلين والأسيتوفينون والبنزانيليد عبر عمود سيليكا. بأي ترتيب تخرج؟",
   "reply": "الأسيتوفينون، ثم البنزانيليد، ثم الأنيلين. فالأنيلين أشدها التصاقًا."
  },
@@ -177,7 +177,7 @@
   "q3": "«¿Por qué tienen colores los picos?»",
   "x3": "Solo para distinguirlos. Los compuestos reales no tienen color, así que los encuentra una lámpara UV junto a la llave.",
   "one": "¿Solo un teléfono? Antes de cada pasada, la clase predice dónde estará el pico. Todos calculan Rf en el cuaderno.",
-  "real": "Si puedes, dibuja un anillo con un rotulador negro en la parte baja de una tiza blanca. Pon la tiza de pie en un poco de agua, con el anillo por encima del agua. ¿Qué colores suben?",
+  "real": "Si puedes, dibuja un anillo con un rotulador negro en la parte baja de una tiza blanca. Su tinta debe irse con agua, así que no uses un rotulador permanente. Pon la tiza de pie en un poco de agua, con el anillo por encima del agua. ¿Qué colores suben?",
   "last": "Preguntado en JEE Main 2020: anilina, acetofenona y benzanilida pasan por una columna de sílice. ¿En qué orden salen?",
   "reply": "Acetofenona, luego benzanilida y luego anilina. La anilina es la que más se pega."
  },
@@ -203,7 +203,7 @@
   "q3": "« Pourquoi les pics ont-ils des couleurs ? »",
   "x3": "Seulement pour les distinguer. Les vrais composés sont incolores : une lampe UV près du robinet les trouve.",
   "one": "Un seul téléphone ? Avant chaque passage, la classe devine où sera le pic. Chacun calcule Rf dans son cahier.",
-  "real": "Si possible, tracez un anneau au feutre noir vers le bas d’une craie blanche. Posez la craie debout dans un peu d’eau, l’anneau au-dessus de l’eau. Quelles couleurs montent ?",
+  "real": "Si possible, tracez un anneau au feutre noir vers le bas d’une craie blanche. Son encre doit partir à l’eau : ne prenez pas de marqueur permanent. Posez la craie debout dans un peu d’eau, l’anneau au-dessus de l’eau. Quelles couleurs montent ?",
   "last": "Posé au JEE Main 2020 : l’aniline, l’acétophénone et le benzanilide passent dans une colonne de silice. Dans quel ordre sortent-ils ?",
   "reply": "L’acétophénone, puis le benzanilide, puis l’aniline. L’aniline adhère le plus fortement."
  },
@@ -229,7 +229,7 @@
   "q3": "“Por que os picos têm cores?”",
   "x3": "Só para distingui-los. Os compostos de verdade não têm cor, então uma lâmpada UV perto da torneira os encontra.",
   "one": "Só um celular? Antes de cada passagem, a turma prevê onde estará o pico. Todos calculam Rf no caderno.",
-  "real": "Se puder, desenhe um anel com caneta hidrográfica preta na parte de baixo de um giz branco. Ponha o giz em pé num pouco de água, com o anel acima da água. Que cores sobem?",
+  "real": "Se puder, desenhe um anel com caneta hidrográfica preta na parte de baixo de um giz branco. A tinta deve sair com água, por isso não use marcador permanente. Ponha o giz em pé num pouco de água, com o anel acima da água. Que cores sobem?",
   "last": "Caiu no JEE Main 2020: anilina, acetofenona e benzanilida passam por uma coluna de sílica. Em que ordem elas saem?",
   "reply": "Acetofenona, depois benzanilida e depois anilina. A anilina é a que gruda com mais força."
  },
@@ -255,7 +255,7 @@
   "q3": "“Kwa nini vilele vina rangi?”",
   "x3": "Ili kuvitofautisha tu. Misombo halisi haina rangi, kwa hiyo taa ya UV iliyo karibu na bomba huitafuta.",
   "one": "Simu moja tu? Kabla ya kila zoezi, darasa hukisia kilele kitakuwa wapi. Kila mtu hukokotoa Rf kwenye daftari.",
-  "real": "Ukiweza, chora pete kwa kalamu nyeusi ya wino wa rangi karibu na chini ya chaki nyeupe. Simamisha chaki kwenye maji kidogo, pete ikiwa juu ya maji. Rangi zipi hupanda juu?",
+  "real": "Ukiweza, chora pete kwa kalamu nyeusi ya rangi ya maji karibu na chini ya chaki nyeupe. Wino wake lazima utoke kwa maji, kwa hiyo usitumie kalamu ya wino wa kudumu. Simamisha chaki kwenye maji kidogo, pete ikiwa juu ya maji. Rangi zipi hupanda juu?",
   "last": "Liliulizwa katika JEE Main 2020: anilini, asetofenoni na benzanilaidi hupita kwenye safu ya silika. Hutoka kwa mpangilio upi?",
   "reply": "Asetofenoni, kisha benzanilaidi, kisha anilini. Anilini hushikamana zaidi ya yote."
  }

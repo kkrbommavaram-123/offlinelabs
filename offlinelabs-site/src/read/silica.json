@@ -1,6 +1,6 @@
 {
  "en": {
-  "fig": "A glass tube is packed with silica, with solvent above it. A yellow band has nearly reached the tap at the bottom, and an orange band is still in the middle",
+  "fig": "A glass tube is packed with silica, with solvent above it. A yellow band has nearly reached the tap at the bottom, and an orange band is still much higher up",
   "short": "The compound that sticks least to the silica leaves first. Solvent runs down through the silica and takes the compounds along. A compound that sticks strongly stops more often, so it falls behind.",
   "k1": "The solvent",
   "k1t": "More of it is poured in at the top all the time.",
@@ -16,8 +16,8 @@
   "t1": "Compound",
   "t2": "Rf on the plate",
   "t3": "Column volumes",
-  "c1": "Ferrocene (yellow)",
-  "c2": "Acetylferrocene (orange)",
+  "c1": "Yellow ferrocene",
+  "c2": "Orange acetylferrocene",
   "p3": "One column volume is the liquid that fits into the packed column. Say it is 10 mL. Then ferrocene comes out after about 13 mL, and acetylferrocene after about 32 mL.",
   "h3": "What it is good for",
   "p4": "After a reaction, the product is often mixed with other substances. A column pulls them apart, and each one runs into its own tubes. Chemists clean new substances in this way.",
@@ -34,7 +34,7 @@
   "try": "A mixture hides three of six compounds. Send it through a column, and find out in which order they leave."
  },
  "hi": {
-  "fig": "काँच की एक नली में सिलिका भरी है, और उसके ऊपर विलायक है। एक पीला पट्ट नीचे की टोंटी तक लगभग पहुँच गया है, और एक नारंगी पट्ट अभी बीच में है",
+  "fig": "काँच की एक नली में सिलिका भरी है, और उसके ऊपर विलायक है। एक पीला पट्ट नीचे की टोंटी तक लगभग पहुँच गया है, और एक नारंगी पट्ट अभी काफ़ी ऊपर है",
   "short": "जो यौगिक सिलिका से सबसे कम चिपकता है, वह पहले निकलता है। विलायक सिलिका में से नीचे बहता है और यौगिकों को साथ ले जाता है। मज़बूती से चिपकने वाला यौगिक ज़्यादा बार रुकता है, इसलिए पीछे रह जाता है।",
   "k1": "विलायक",
   "k1t": "इसे ऊपर से लगातार डाला जाता है।",
@@ -46,10 +46,10 @@
   "p1": "सिलिका एक सफ़ेद चूर्ण है, जो साफ़ रेत वाले उन्हीं दो तत्वों से बना है। यौगिक एक कण से चिपकता है, छूटता है, विलायक के साथ आगे बढ़ता है और फिर चिपकता है। नीचे जाते हुए ऐसा बहुत बार होता है।",
   "h2": "एक छोटी प्लेट क्रम बता देती है",
   "p2": "कॉलम चलाने से पहले रसायनज्ञ मिश्रण की एक बूँद सिलिका लगी छोटी प्लेट पर जाँचते हैं। वहाँ विलायक ऊपर चढ़ता है। जिस यौगिक का धब्बा सबसे ऊपर हो, वही कॉलम से पहले निकलेगा। उसका Rf मान यह भी बताता है कि कब।",
-  "rule": "कॉलम के आयतन = 1 ÷ Rf",
+  "rule": "कॉलम आयतनों की संख्या = 1 ÷ Rf",
   "t1": "यौगिक",
   "t2": "प्लेट पर Rf",
-  "t3": "कॉलम के आयतन",
+  "t3": "कॉलम आयतनों की संख्या",
   "c1": "फ़ेरोसीन (पीला)",
   "c2": "ऐसीटिलफ़ेरोसीन (नारंगी)",
   "p3": "कॉलम का एक आयतन वह द्रव है जो भरे हुए कॉलम में समाता है। मान लें कि यह 10 mL है। तब फ़ेरोसीन लगभग 13 mL के बाद निकलता है, और ऐसीटिलफ़ेरोसीन लगभग 32 mL के बाद।",
@@ -68,7 +68,7 @@
   "try": "एक मिश्रण में छह यौगिकों में से तीन छिपे हैं। उसे कॉलम से गुज़ारें, और पता करें कि वे किस क्रम में निकलते हैं।"
  },
  "te": {
-  "fig": "ఒక గాజు గొట్టంలో సిలికా నింపి ఉంది, దాని పైన ద్రావణి ఉంది. ఒక పసుపు పట్టీ కింది కుళాయికి దాదాపు చేరింది, ఒక నారింజ పట్టీ ఇంకా మధ్యలో ఉంది",
+  "fig": "ఒక గాజు గొట్టంలో సిలికా నింపి ఉంది, దాని పైన ద్రావణి ఉంది. ఒక పసుపు పట్టీ కింది కుళాయికి దాదాపు చేరింది, ఒక నారింజ పట్టీ ఇంకా చాలా పైన ఉంది",
   "short": "సిలికాకు అన్నిటికంటే తక్కువ అంటుకునే సమ్మేళనం మొదట బయటకు వస్తుంది. ద్రావణి సిలికా గుండా కిందికి పారుతూ సమ్మేళనాలను తనతో తీసుకెళుతుంది. బలంగా అంటుకునే సమ్మేళనం ఎక్కువసార్లు ఆగుతుంది, కాబట్టి వెనుకబడుతుంది.",
   "k1": "ద్రావణి",
   "k1t": "దీన్ని పై నుండి ఎప్పటికప్పుడు పోస్తూ ఉంటారు.",
@@ -102,7 +102,7 @@
   "try": "ఒక మిశ్రమంలో ఆరు సమ్మేళనాల్లో మూడు దాగి ఉన్నాయి. దాన్ని కాలమ్ గుండా పంపి, అవి ఏ క్రమంలో బయటకు వస్తాయో కనుక్కోండి."
  },
  "ta": {
-  "fig": "ஒரு கண்ணாடிக் குழாயில் சிலிக்கா நிரப்பப்பட்டுள்ளது, அதன் மேலே கரைப்பான் உள்ளது. ஒரு மஞ்சள் பட்டை கீழே உள்ள திருகை ஏறக்குறைய அடைந்துவிட்டது, ஓர் ஆரஞ்சுப் பட்டை இன்னும் நடுவில் உள்ளது",
+  "fig": "ஒரு கண்ணாடிக் குழாயில் சிலிக்கா நிரப்பப்பட்டுள்ளது, அதன் மேலே கரைப்பான் உள்ளது. ஒரு மஞ்சள் பட்டை கீழே உள்ள திருகை ஏறக்குறைய அடைந்துவிட்டது, ஓர் ஆரஞ்சுப் பட்டை இன்னும் மிக மேலே உள்ளது",
   "short": "சிலிக்காவில் மிகக் குறைவாக ஒட்டும் சேர்மம் முதலில் வெளிவரும். கரைப்பான் சிலிக்கா வழியே கீழே ஓடி, சேர்மங்களைத் தன்னுடன் எடுத்துச் செல்கிறது. வலுவாக ஒட்டும் சேர்மம் அதிக முறை நிற்பதால், பின்தங்குகிறது.",
   "k1": "கரைப்பான்",
   "k1t": "இது மேலிருந்து தொடர்ந்து ஊற்றப்படுகிறது.",
@@ -136,7 +136,7 @@
   "try": "ஒரு கலவையில் ஆறு சேர்மங்களில் மூன்று மறைந்துள்ளன. அதைப் பத்தி வழியே அனுப்பி, அவை எந்த வரிசையில் வெளிவருகின்றன என்று கண்டறியுங்கள்."
  },
  "bn": {
-  "fig": "একটি কাচের নলে সিলিকা ভরা, তার উপরে দ্রাবক। একটি হলুদ পটি নিচের কলের কাছে প্রায় পৌঁছে গেছে, আর একটি কমলা পটি এখনও মাঝখানে",
+  "fig": "একটি কাচের নলে সিলিকা ভরা, তার উপরে দ্রাবক। একটি হলুদ পটি নিচের কলের কাছে প্রায় পৌঁছে গেছে, আর একটি কমলা পটি এখনও অনেক উপরে",
   "short": "যে যৌগ সিলিকায় সবচেয়ে কম লেগে থাকে, সেটি আগে বেরোয়। দ্রাবক সিলিকার ভিতর দিয়ে নিচে বয়ে যায় আর যৌগগুলিকে সঙ্গে নেয়। যে যৌগ জোরে লেগে থাকে, সেটি বেশি বার থামে, তাই পিছিয়ে পড়ে।",
   "k1": "দ্রাবক",
   "k1t": "উপর থেকে এটি সমানে ঢালা হয়।",
@@ -170,7 +170,7 @@
   "try": "একটি মিশ্রণে ছয়টি যৌগের তিনটি লুকিয়ে আছে। সেটিকে কলাম দিয়ে পাঠান, আর সেগুলি কোন ক্রমে বেরোয় তা বের করুন।"
  },
  "ar": {
-  "fig": "أنبوب زجاجي معبأ بالسيليكا وفوقها مذيب. اقترب شريط أصفر من الصنبور في الأسفل، وما زال شريط برتقالي في الوسط",
+  "fig": "أنبوب زجاجي معبأ بالسيليكا وفوقها مذيب. اقترب شريط أصفر من الصنبور في الأسفل، وما زال شريط برتقالي أعلى منه بكثير",
   "short": "المركب الأقل التصاقًا بالسيليكا يخرج أولًا. ينساب المذيب إلى الأسفل عبر السيليكا ويحمل المركبات معه. والمركب الذي يلتصق بقوة يتوقف مرات أكثر، لذلك يتأخر.",
   "k1": "المذيب",
   "k1t": "يُسكب المزيد منه من الأعلى طوال الوقت.",
@@ -204,7 +204,7 @@
   "try": "يخفي مخلوط ثلاثة من ستة مركبات. مرّره عبر عمود، واعرف بأي ترتيب تخرج."
  },
  "es": {
-  "fig": "Un tubo de vidrio está relleno de sílice, con disolvente encima. Una banda amarilla casi ha llegado a la llave de abajo y una banda naranja sigue en el medio",
+  "fig": "Un tubo de vidrio está relleno de sílice, con disolvente encima. Una banda amarilla casi ha llegado a la llave de abajo y una banda naranja sigue mucho más arriba",
   "short": "El compuesto que menos se pega a la sílice sale primero. El disolvente baja por la sílice y arrastra los compuestos. Un compuesto que se pega con fuerza se detiene más veces, así que se queda atrás.",
   "k1": "El disolvente",
   "k1t": "Se echa más por arriba todo el tiempo.",
@@ -238,7 +238,7 @@
   "try": "Una mezcla esconde tres de seis compuestos. Pásala por una columna y averigua en qué orden salen."
  },
  "fr": {
-  "fig": "Un tube de verre est rempli de silice, avec du solvant au-dessus. Une bande jaune a presque atteint le robinet en bas, et une bande orange est encore au milieu",
+  "fig": "Un tube de verre est rempli de silice, avec du solvant au-dessus. Une bande jaune a presque atteint le robinet en bas, et une bande orange est encore bien plus haut",
   "short": "Le composé qui adhère le moins à la silice sort en premier. Le solvant descend à travers la silice et entraîne les composés. Un composé qui adhère fortement s’arrête plus souvent, il prend donc du retard.",
   "k1": "Le solvant",
   "k1t": "On en verse sans cesse par le haut.",
@@ -272,7 +272,7 @@
   "try": "Un mélange cache trois composés parmi six. Faites-le passer dans une colonne et trouvez dans quel ordre ils sortent."
  },
  "pt": {
-  "fig": "Um tubo de vidro está cheio de sílica, com solvente por cima. Uma banda amarela quase chegou à torneira embaixo, e uma banda laranja ainda está no meio",
+  "fig": "Um tubo de vidro está cheio de sílica, com solvente por cima. Uma banda amarela quase chegou à torneira embaixo, e uma banda laranja ainda está bem mais acima",
   "short": "O composto que menos gruda na sílica sai primeiro. O solvente desce pela sílica e leva os compostos junto. Um composto que gruda com força para mais vezes, por isso fica para trás.",
   "k1": "O solvente",
   "k1t": "Mais solvente é posto por cima o tempo todo.",
@@ -306,7 +306,7 @@
   "try": "Uma mistura esconde três de seis compostos. Passe-a por uma coluna e descubra em que ordem eles saem."
  },
  "sw": {
-  "fig": "Mrija wa kioo umejazwa silika, na juu yake kuna kiyeyushi. Mkanda wa njano umekaribia kufika kwenye bomba lililo chini, na mkanda wa machungwa bado uko katikati",
+  "fig": "Mrija wa kioo umejazwa silika, na juu yake kuna kiyeyushi. Mkanda wa njano umekaribia kufika kwenye bomba lililo chini, na mkanda wa machungwa bado uko juu zaidi",
   "short": "Msombo unaoshikamana na silika hafifu kuliko yote hutoka kwanza. Kiyeyushi hutiririka chini kupitia silika na kubeba misombo. Msombo unaoshikamana sana husimama mara nyingi zaidi, kwa hiyo hubaki nyuma.",
   "k1": "Kiyeyushi",
   "k1t": "Kingine humiminwa juu wakati wote.",

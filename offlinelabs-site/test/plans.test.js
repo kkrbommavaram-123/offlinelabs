@@ -261,6 +261,21 @@ test('the tables and answers of the ten biology plans agree with the kernels of 
   spread(slow, flying.map(h => F.HEIGHT / h.fall), 0.0051); spread(far, flying.map(h => F.WIND * h.fall), 0.41);
 });
 
+test('the DNA plan: its table names every tube, and the tests that it asks for prove every answer', () => {
+  const { TAB } = kernel('dna'), P = practicals('dna'), id = cell => cell.slice(cell.lastIndexOf('.') + 1), own = { '=t1': ['threads', 'violet'], '=t2': ['threads', 'nopro'] };
+  const signs = Object.fromEntries(table('dna').slice(1).map(([type, cell]) => [id(type), own[cell] || [id(cell)]])), has = (of, list) => list.every(sign => Object.values(TAB.thread[of]).includes(sign));
+  assert.match(open('dna').en.t1, /threads, violet in the biuret/); assert.match(open('dna').en.t2, /threads, blue in the biuret/);
+  assert.deepStrictEqual(Object.keys(signs).sort(), Object.keys(TAB.thread).sort());
+  for (const of in signs) assert.deepStrictEqual(Object.keys(TAB.thread).filter(x => has(x, signs[of])), [of]);   // no other tube shows these signs
+  assert.strictEqual(Object.values(TAB.thread).filter(t => t.alcohol !== 'threads').length, 3);
+  for (const h of hands('dna', 'thread')) {   // cells and alcohol of all four tubes, then the biuret test where there are threads
+    const tubes = ['P', 'Q', 'R', 'S'], see = (u, look) => P.row('thread', h, { u, look }, 1, TAB.thread[h[u]][look]);
+    const rows = [...tubes.map(u => see(u, 'cells')), ...tubes.map(u => see(u, 'alcohol')), ...tubes.filter(u => TAB.thread[h[u]].alcohol === 'threads').map(u => see(u, 'biuret'))];
+    const exam = { id: 'thread', h, rows, answers: { P: h.P, Q: h.Q, R: h.R, S: h.S, cold: 'nodissolve', rna: 'ribonuclease' } };
+    assert.ok(rows.length > P.PRACTICALS.thread.need); assert.strictEqual(P.grade(exam, P.mark(exam)), 'all', JSON.stringify(h));
+  }
+});
+
 test('the tables and answers of the seven plans for young children agree with the kernels of the labs', () => {
   const ends = cell => cell.match(/[\d.]+/g).map(Number), id = cell => cell.slice(cell.lastIndexOf('.') + 1), rows = plan => table(plan, 'see').slice(1), en = plan => open(plan).en;
   const spread = (cell, values, d) => { near(Math.min(...values), ends(cell)[0], d); near(Math.max(...values), ends(cell).slice(-1)[0], d); };

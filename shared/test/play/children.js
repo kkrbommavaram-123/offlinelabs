@@ -1,12 +1,12 @@
-// Plays the four children's benches: kitchen, balance, sky and measuring (its lab id is "chance").
-const FILES = { kitchen: 'kitchen', balance: 'balance', sky: 'sky', chance: 'measure' };
+// Plays the seven children's benches: kitchen, balance, sky, measuring (its lab id is "chance"), garden, light and sound ("glow"), pushes and pulls ("push").
+const FILES = { kitchen: 'kitchen', balance: 'balance', sky: 'sky', chance: 'measure', garden: 'garden', glow: 'glow', push: 'push' };
 const use = lab => ({ E: require(`../../../${FILES[lab]}-lab/src/practicals.js`), en: require(`../../../${FILES[lab]}-lab/src/strings.json`).en });
 
 // What the slider has to show before the reading is right: where the disc vanishes, the seesaw is level, the brick slides, and so on
 const goal = () => {
   const e = L.state.exam, b = e.bench, { K, E } = L, f = {
     filter: () => Math.round(Math.min(K.TUBE, K.seeDepth(E.ntu(b)))), seesaw: () => K.blocksFor(b.place, E.weighs(b), b.loadAt), pulley: () => E.LIFT * b.ropes, slope: () => b.length,
-    tilt: () => (E.slips ? Math.ceil(E.slips(b)) : E.FULL), season: () => Math.max(0, Math.round(E.sun(b).height)), eclipse: () => E.MIDDLE, angle: () => Math.round(E.corner(b)), tile: () => K.tiles(b)
+    tilt: () => (E.slips ? Math.ceil(E.slips(b)) : E.FULL), season: () => Math.max(0, Math.round(E.sun(b).height)), eclipse: () => E.MIDDLE, angle: () => Math.round(E.corner(b)), tile: () => K.tiles(b), sprout: () => Math.min(E.LAST, K.comesUp(b))
   }[e.id]; return f ? f() : null;
 };
 const play = lab => async s => {
@@ -18,14 +18,15 @@ const play = lab => async s => {
     await live.locator('.group', { has: p.locator('.group-name', { hasText: name }) }).locator('.seg-btn,.tile').nth(n).click();
   };
   const press = async () => { await live.locator('.btn-primary').first().click(); await wait(1500); };
-  const waits = () => see(() => { const e = L.state.exam; return L.E.ACTIVITIES[e.id].wait(e.bench); });   // why there is nothing to read yet
+  const waits = () => see(() => { const e = L.state.exam, w = L.E.ACTIVITIES[e.id].wait; return typeof w === 'string' ? (e.bench.on ? null : w) : w(e.bench); });   // why there is nothing to read yet
   const ready = async () => {   // everything the bench asks for before a reading can be taken
     if (['filter', 'slide', 'mix', 'chance'].includes(id) && await see(() => { const b = L.state.exam.bench; return !(b.ran || b.gone || b.poured || b.seed != null); })) await press();
+    if (await see(() => L.state.exam.bench.on === false) && await waits()) { await press(); for (let k = 0; await waits() && k < 20; k++) await wait(1000); }   // garden, glow and push: a lamp stays on, all else is done once more
     if (id === 'colour') await press(); const v = await see(goal); if (v != null) await s.slide(live.locator('input[type=range]').first(), v); await wait(1500); return !await waits();
   };
   const write = async bad => {
     if (id === 'colour') { const turned = await see(() => L.E.turned(L.state.exam.bench)); for (let i = 0; i < 3; i++) await p.locator('#strips > *').nth(i).locator('button').nth(turned[i] ^ (bad ? 1 : 0)).click(); }
-    else await p.fill('#in0', (await see(() => { const e = L.state.exam; return L.E.ACTIVITIES[e.id].read(e.bench); }) + (bad ? 30 : 0)).toFixed(['ruler', 'spring'].includes(id) ? 1 : 0));
+    else await p.fill('#in0', (await see(() => { const e = L.state.exam; return L.E.ACTIVITIES[e.id].read(e.bench); }) + (bad ? 30 : 0)).toFixed(E.ACTIVITIES[id].digits || (['ruler', 'spring'].includes(id) ? 1 : 0)));
     await p.click('#btnLog');
   };
   let n = 0; const wrong = async () => { await write(true); await s.want(n); }, log = async () => { await write(false); await s.want(++n); };   // a wrong reading is not taken

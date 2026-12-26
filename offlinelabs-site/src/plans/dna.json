@@ -23,8 +23,8 @@
   "x3": "No. Blue is the colour of the biuret liquid itself. This test looks for protein, and only violet shows it.",
   "one": "Only one phone? One student taps. The class says what it sees, and everybody writes it into a table: tube, cells, alcohol, biuret test.",
   "real": "Mash half a ripe banana with a little water, salt and washing-up liquid, and filter it. The teacher lets ice-cold alcohol (90% or more) run slowly down the side of the glass. It burns easily, so keep every flame away. White threads form in the alcohol. Nobody may eat or drink any of it.",
-  "last": "You take DNA out of cells from the inside of your cheek. Which step is not needed, and why?",
-  "reply": "The crushing. Cheek cells have no cell wall, so the washing-up liquid can reach their membranes at once."
+  "last": "You take DNA out of cells from the inside of your cheek. Why do you not need to crush them?",
+  "reply": "Cheek cells have no cell wall, so the washing-up liquid can reach their membranes at once."
  },
  "hi": {
   "title": "क्या DNA बिना सूक्ष्मदर्शी के दिख सकता है?",
@@ -50,8 +50,8 @@
   "x3": "नहीं। नीला रंग बाइयूरेट द्रव का अपना रंग है। यह परीक्षण प्रोटीन ढूँढ़ता है, और केवल बैंगनी रंग प्रोटीन दिखाता है।",
   "one": "एक ही फ़ोन है? एक विद्यार्थी टैप करे। कक्षा बताए कि क्या दिखता है, और सब उसे सारणी में लिखें: नली, कोशिकाएँ, ऐल्कोहॉल, बाइयूरेट परीक्षण।",
   "real": "पके केले का आधा भाग थोड़े पानी, नमक और बर्तन धोने के द्रव के साथ मसलें और छान लें। शिक्षक बर्फ़ जैसा ठंडा ऐल्कोहॉल (90% या ज़्यादा) गिलास की दीवार के सहारे धीरे-धीरे डालें। वह आसानी से जलता है, इसलिए हर लौ दूर रखें। ऐल्कोहॉल में सफ़ेद धागे बनते हैं। इसमें से कुछ भी कोई न खाए, न पिए।",
-  "last": "आप अपने गाल के अंदर की कोशिकाओं से DNA निकालते हैं। कौन सा चरण ज़रूरी नहीं है, और क्यों?",
-  "reply": "कुचलना। गाल की कोशिकाओं में कोशिका भित्ति नहीं होती, इसलिए बर्तन धोने का द्रव सीधे उनकी झिल्लियों तक पहुँच जाता है।"
+  "last": "आप अपने गाल के अंदर की कोशिकाओं से DNA निकालते हैं। उन्हें कुचलने की ज़रूरत क्यों नहीं है?",
+  "reply": "गाल की कोशिकाओं में कोशिका भित्ति नहीं होती, इसलिए बर्तन धोने का द्रव सीधे उनकी झिल्लियों तक पहुँच जाता है।"
  },
  "te": {
   "title": "సూక్ష్మదర్శిని లేకుండా DNA కనిపిస్తుందా?",
@@ -77,8 +77,8 @@
   "x3": "కాదు. నీలం బైయూరెట్ ద్రవానికే ఉన్న రంగు. ఈ పరీక్ష ప్రోటీన్ కోసం, ఊదా రంగు మాత్రమే దాన్ని చూపిస్తుంది.",
   "one": "ఒకే ఫోన్ ఉందా? ఒక విద్యార్థి నొక్కాలి. ఏం కనిపిస్తుందో తరగతి చెప్పాలి, అందరూ దాన్ని పట్టికలో రాయాలి: గొట్టం, కణాలు, ఆల్కహాల్, బైయూరెట్ పరీక్ష.",
   "real": "పండిన అరటిపండులో సగాన్ని కొద్దిగా నీరు, ఉప్పు, గిన్నెలు కడిగే ద్రవంతో మెత్తగా చిదిమి, వడపోయండి. టీచర్ మంచులా చల్లని ఆల్కహాల్‌ను (90% లేదా ఎక్కువ) గ్లాసు పక్క గోడ మీదుగా నెమ్మదిగా పోయాలి. అది సులభంగా మండుతుంది, కాబట్టి ప్రతి మంటనూ దూరంగా ఉంచండి. ఆల్కహాల్‌లో తెల్లని దారాలు ఏర్పడతాయి. దీనిలో దేన్నీ ఎవరూ తినకూడదు, తాగకూడదు.",
-  "last": "మీ బుగ్గ లోపలి కణాల నుండి DNA తీస్తున్నారు. ఏ దశ అవసరం లేదు, ఎందుకు?",
-  "reply": "నలగగొట్టడం. బుగ్గ కణాలకు కణ కవచం ఉండదు, కాబట్టి గిన్నెలు కడిగే ద్రవం వాటి త్వచాలను వెంటనే చేరగలదు."
+  "last": "మీ బుగ్గ లోపలి కణాల నుండి DNA తీస్తున్నారు. వాటిని ఎందుకు నలగగొట్టనవసరం లేదు?",
+  "reply": "బుగ్గ కణాలకు కణ కవచం ఉండదు, కాబట్టి గిన్నెలు కడిగే ద్రవం వాటి త్వచాలను వెంటనే చేరగలదు."
  },
  "ta": {
   "title": "நுண்ணோக்கி இல்லாமல் DNA-வைப் பார்க்க முடியுமா?",
@@ -104,8 +104,8 @@
   "x3": "இல்லை. நீலம் பையூரெட் திரவத்தின் சொந்த நிறம். இந்தச் சோதனை புரதத்தைத் தேடுகிறது, ஊதா மட்டுமே அதைக் காட்டும்.",
   "one": "ஒரே தொலைபேசியா? ஒரு மாணவர் தட்டவும். வகுப்பு காண்பதைச் சொல்லி அட்டவணையில் எழுதவும்: குழாய், செல்கள், ஆல்கஹால், பையூரெட் சோதனை.",
   "real": "பழுத்த வாழைப்பழத்தில் பாதியைச் சிறிது நீர், உப்பு, பாத்திரம் கழுவும் திரவத்துடன் மசித்து வடிகட்டவும். ஆசிரியர் பனி போன்ற குளிர்ந்த ஆல்கஹாலை (90% அல்லது மேல்) கண்ணாடிக் குவளையின் சுவர் வழியாக மெதுவாக ஊற்றவும். அது எளிதில் எரியும், எனவே எல்லாத் தீயையும் தள்ளி வைக்கவும். ஆல்கஹாலில் வெள்ளை நூலிழைகள் உருவாகும். இதில் எதையும் யாரும் உண்ணவோ குடிக்கவோ கூடாது.",
-  "last": "உங்கள் கன்னத்தின் உட்புறச் செல்களிலிருந்து DNA எடுக்கிறீர்கள். எந்தப் படி தேவையில்லை, ஏன்?",
-  "reply": "நசுக்குதல். கன்னச் செல்களுக்குச் செல் சுவர் இல்லை, எனவே பாத்திரம் கழுவும் திரவம் அவற்றின் சவ்வுகளை உடனே அடையும்."
+  "last": "உங்கள் கன்னத்தின் உட்புறச் செல்களிலிருந்து DNA எடுக்கிறீர்கள். அவற்றை ஏன் நசுக்க வேண்டியதில்லை?",
+  "reply": "கன்னச் செல்களுக்குச் செல் சுவர் இல்லை, எனவே பாத்திரம் கழுவும் திரவம் அவற்றின் சவ்வுகளை உடனே அடையும்."
  },
  "bn": {
   "title": "মাইক্রোস্কোপ ছাড়া কি DNA দেখা যায়?",
@@ -131,8 +131,8 @@
   "x3": "না। নীল হল বাইইউরেট তরলের নিজের রং। এই পরীক্ষা প্রোটিন খোঁজে, আর শুধু বেগুনি রংই তা দেখায়।",
   "one": "একটিই ফোন আছে? একজন শিক্ষার্থী ট্যাপ করবে। ক্লাস বলবে কী দেখা যাচ্ছে, আর সবাই তা সারণিতে লিখবে: নল, কোষ, অ্যালকোহল, বাইইউরেট পরীক্ষা।",
   "real": "আধখানা পাকা কলা অল্প জল, নুন আর বাসন ধোয়ার তরল দিয়ে চটকান আর ছেঁকে নিন। শিক্ষক বরফ-ঠান্ডা অ্যালকোহল (90% বা বেশি) গ্লাসের গা বেয়ে ধীরে ধীরে ঢালবেন। তা সহজে জ্বলে, তাই সব আগুন দূরে রাখুন। অ্যালকোহলে সাদা সুতো তৈরি হয়। এর কিছুই কেউ খাবে না, পানও করবে না।",
-  "last": "আপনি নিজের গালের ভেতরের কোষ থেকে DNA বের করছেন। কোন ধাপটির দরকার নেই, আর কেন?",
-  "reply": "থেঁতো করার। গালের কোষে কোষপ্রাচীর নেই, তাই বাসন ধোয়ার তরল সোজা তাদের পর্দায় পৌঁছায়।"
+  "last": "আপনি নিজের গালের ভেতরের কোষ থেকে DNA বের করছেন। সেগুলি থেঁতো করার দরকার নেই কেন?",
+  "reply": "গালের কোষে কোষপ্রাচীর নেই, তাই বাসন ধোয়ার তরল সোজা তাদের পর্দায় পৌঁছায়।"
  },
  "ar": {
   "title": "هل يمكن أن نرى DNA بلا مجهر؟",
@@ -158,8 +158,8 @@
   "x3": "لا. الأزرق هو لون سائل بيوريت نفسه. هذا الاختبار يبحث عن البروتين، ولا يدل عليه إلا البنفسجي.",
   "one": "هاتف واحد فقط؟ يضغط طالب واحد. ويقول الصف ما يراه، ويكتبه الجميع في جدول: الأنبوب، الخلايا، الكحول، اختبار بيوريت.",
   "real": "اهرس نصف موزة ناضجة مع قليل من الماء والملح وسائل غسل الأطباق، ثم رشّح الخليط. يصب المعلم كحولًا مثلّجًا (90% أو أكثر) ببطء على جدار الكأس من الداخل. وهو يشتعل بسهولة، فأبعد عنه كل لهب. تتكوّن خيوط بيضاء في الكحول. لا يأكل أحد شيئًا من هذا ولا يشربه.",
-  "last": "تستخرج DNA من خلايا باطن خدك. أي خطوة لا تحتاج إليها، ولماذا؟",
-  "reply": "السحق. ليس لخلايا الخد جدار خلوي، فيصل سائل غسل الأطباق إلى أغشيتها مباشرة."
+  "last": "تستخرج DNA من خلايا باطن خدك. لماذا لا تحتاج إلى سحقها؟",
+  "reply": "ليس لخلايا الخد جدار خلوي، فيصل سائل غسل الأطباق إلى أغشيتها مباشرة."
  },
  "es": {
   "title": "¿Se puede ver el ADN sin microscopio?",
@@ -185,8 +185,8 @@
   "x3": "No. El azul es el color del propio líquido de Biuret. Esta prueba busca proteínas, y solo el violeta las muestra.",
   "one": "¿Solo hay un teléfono? Un estudiante toca la pantalla. La clase dice lo que ve y todos lo anotan en una tabla: tubo, células, alcohol, prueba de Biuret.",
   "real": "Aplasta medio plátano maduro con un poco de agua, sal y lavavajillas, y fíltralo. El profesor deja caer despacio alcohol helado (90% o más) por la pared del vaso. Arde con facilidad, así que aleja cualquier llama. En el alcohol se forman hilos blancos. Nadie debe comer ni beber nada de esto.",
-  "last": "Sacas ADN de células del interior de tu mejilla. ¿Qué paso no hace falta, y por qué?",
-  "reply": "Machacar. Las células de la mejilla no tienen pared celular, así que el lavavajillas llega enseguida a sus membranas."
+  "last": "Sacas ADN de células del interior de tu mejilla. ¿Por qué no hace falta machacarlas?",
+  "reply": "Las células de la mejilla no tienen pared celular, así que el lavavajillas llega enseguida a sus membranas."
  },
  "fr": {
   "title": "Peut-on voir l’ADN sans microscope ?",
@@ -212,8 +212,8 @@
   "x3": "Non. Le bleu est la couleur du liquide de biuret lui-même. Ce test cherche les protéines, et seul le violet les montre.",
   "one": "Un seul téléphone ? Un élève touche l’écran. La classe dit ce qu’elle voit et le note : tube, cellules, alcool, test du biuret.",
   "real": "Écrasez une demi-banane mûre avec un peu d’eau, du sel et du liquide vaisselle, puis filtrez. Le professeur fait couler lentement de l’alcool glacé (90% ou plus) le long du verre. Il brûle facilement, donc éloignez toute flamme. Des fils blancs se forment dans l’alcool. Personne ne doit en manger ni en boire.",
-  "last": "Vous extrayez l’ADN de cellules prises à l’intérieur de votre joue. Quelle étape est inutile, et pourquoi ?",
-  "reply": "L’écrasement. Les cellules de la joue n’ont pas de paroi, donc le liquide vaisselle atteint aussitôt leurs membranes."
+  "last": "Vous extrayez l’ADN de cellules prises à l’intérieur de votre joue. Pourquoi est-il inutile de les écraser ?",
+  "reply": "Les cellules de la joue n’ont pas de paroi, donc le liquide vaisselle atteint aussitôt leurs membranes."
  },
  "pt": {
   "title": "Dá para ver o DNA sem microscópio?",
@@ -239,8 +239,8 @@
   "x3": "Não. O azul é a cor do próprio líquido de biureto. Este teste procura proteína, e só o violeta mostra que ela está lá.",
   "one": "Só há um celular? Um aluno toca na tela. A turma diz o que vê, e todos anotam numa tabela: tubo, células, álcool, teste do biureto.",
   "real": "Amasse meia banana madura com um pouco de água, sal e detergente de louça, e filtre. O professor deixa escorrer devagar álcool gelado (90% ou mais) pela parede do copo. Ele pega fogo com facilidade, então afaste qualquer chama. Fios brancos se formam no álcool. Ninguém deve comer nem beber nada disso.",
-  "last": "Você tira DNA de células da parte de dentro da sua bochecha. Qual etapa não é necessária, e por quê?",
-  "reply": "Amassar. As células da bochecha não têm parede celular, então o detergente chega logo às membranas delas."
+  "last": "Você tira DNA de células da parte de dentro da sua bochecha. Por que não é preciso amassá-las?",
+  "reply": "As células da bochecha não têm parede celular, então o detergente chega logo às membranas delas."
  },
  "sw": {
   "title": "Je, unaweza kuona DNA bila hadubini?",
@@ -261,12 +261,12 @@
   "q1": "“Hakuna nyuzi, kwa hiyo hakuna DNA katika mrija huu.”",
   "x1": "DNA ipo. Tazama seli kwanza: je, ni nzima, au viini vyake ni vizima? Basi DNA bado iko ndani. Kama seli zimefunguka, fanya jaribio la difenilamini. Bluu inaonyesha kwamba DNA imeyeyuka katika kioevu.",
   "q2": "“Je, uzi mmoja mweupe ni mnyororo mmoja wa DNA?”",
-  "x2": "Hapana. Unene wa DNA ni takriban sehemu 2 tu kati ya milioni za milimita moja. Uzi ni fundo la minyororo mingi mno.",
+  "x2": "Hapana. Unene wa DNA ni takriban sehemu 2 tu kati ya milioni moja za milimita. Uzi ni fundo la minyororo mingi mno.",
   "q3": "“Katika jaribio la biureti kioevu ni cha bluu. Je, hiyo ni DNA?”",
   "x3": "Hapana. Bluu ni rangi ya kioevu cha biureti chenyewe. Jaribio hili hutafuta protini, na urujuani pekee ndio huionyesha.",
   "one": "Simu ni moja tu? Mwanafunzi mmoja anagusa. Darasa linasema linaona nini, na kila mtu anaandika katika jedwali: mrija, seli, alkoholi, jaribio la biureti.",
   "real": "Ponda nusu ya ndizi mbivu pamoja na maji kidogo, chumvi na sabuni ya maji ya kuoshea vyombo, kisha uchuje. Mwalimu anamimina polepole alkoholi baridi kama barafu (90% au zaidi) kando ya ukuta wa glasi. Huwaka kwa urahisi, kwa hiyo weka moto wowote mbali. Nyuzi nyeupe hujitokeza katika alkoholi. Mtu yeyote asile wala kunywa mchanganyiko huu.",
-  "last": "Unatoa DNA kwenye seli za ndani ya shavu lako. Ni hatua gani haihitajiki, na kwa nini?",
-  "reply": "Kuponda. Seli za shavu hazina ukuta wa seli, kwa hiyo sabuni ya maji hufikia utando wake mara moja."
+  "last": "Unatoa DNA kwenye seli za ndani ya shavu lako. Kwa nini huhitaji kuziponda?",
+  "reply": "Seli za shavu hazina ukuta wa seli, kwa hiyo sabuni ya maji hufikia utando wake mara moja."
  }
 }

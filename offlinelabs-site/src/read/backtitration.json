@@ -166,7 +166,7 @@
   "h1": "قطعة من الحجر الجيري كتلتها 1.00 g",
   "t1": "الحمض",
   "t2": "الكمية",
-  "x1": "الموضوع",
+  "x1": "ما وُضع في البداية",
   "x2": "المتبقي في النهاية",
   "x3": "ما استهلكه الحجر",
   "p1": "1 mmol هو جزء من ألف من المول. وكل وحدة من كربونات الكالسيوم تحتاج إلى وحدتين من الحمض. لذلك استهلكت 18.0 mmol من الحمض 9.0 mmol منها، وهذا يساوي 0.90 g. فالحجر نقي بنسبة 90%.",
@@ -305,7 +305,7 @@
   "q2": "Kwa nini usifanye titresheni ya chokaa mawe moja kwa moja?",
   "a2": "Haiyeyuki kwenye maji, na karibu na mwisho humenyuka polepole sana.",
   "q3": "Mapovu yanapotoka, asidi kidogo inaruka nje. Je, matokeo ni ya juu mno au ya chini mno?",
-  "a3": "Ya juu mno. Asidi kidogo zaidi inabaki, kwa hiyo jiwe linaonekana kutumia zaidi.",
+  "a3": "Ya juu mno. Asidi inayobaki ni kidogo kuliko inavyopaswa, kwa hiyo jiwe linaonekana kutumia zaidi.",
   "try": "Gundua chokaa mawe ni safi kiasi gani.",
   "safe": "Asidi hurukaruka inapotoa mapovu. Vaa miwani ya kinga."
  }

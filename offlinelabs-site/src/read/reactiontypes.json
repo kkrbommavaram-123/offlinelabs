@@ -27,7 +27,7 @@
   "q3": "Hydrogen burns and becomes water. Which type is this?",
   "a3": "Combination. Hydrogen and oxygen join and become one substance.",
   "try": "Carry out four reactions, and say which type each one is.",
-  "safe": "Quicklime gets very hot with water and can splash. Only a teacher should mix them."
+  "safe": "Quicklime gets very hot with water and can splash. Only a teacher should mix them. Barium chloride is poisonous, so wash your hands."
  },
  "hi": {
   "fig": "रंगीन गेंदों वाले चार चित्र। पहले में दो गेंदें जुड़ती हैं। दूसरे में एक जोड़ी टूटती है। तीसरे में एक अकेली गेंद किसी जोड़ी में दूसरी गेंद की जगह लेती है। चौथे में दो जोड़ियाँ साथी बदलती हैं",
@@ -57,7 +57,7 @@
   "q3": "हाइड्रोजन जलकर पानी बनती है। यह किस प्रकार की है?",
   "a3": "संयोजन। हाइड्रोजन और ऑक्सीजन जुड़कर एक पदार्थ बनते हैं।",
   "try": "चार अभिक्रियाएँ करें, और बताएँ कि हर एक किस प्रकार की है।",
-  "safe": "बिना बुझा चूना पानी से बहुत गरम हो जाता है और छलक सकता है। उन्हें केवल शिक्षक मिलाएँ।"
+  "safe": "बिना बुझा चूना पानी से बहुत गरम हो जाता है और छलक सकता है। उन्हें केवल शिक्षक मिलाएँ। बेरियम क्लोराइड ज़हरीला है, इसलिए हाथ धोएँ।"
  },
  "te": {
   "fig": "రంగు బంతులున్న నాలుగు చిత్రాలు. మొదటిదానిలో రెండు బంతులు కలుస్తాయి. రెండవదానిలో ఒక జంట విడిపోతుంది. మూడవదానిలో ఒంటరి బంతి ఒక జంటలో మరొకదాని చోటు తీసుకుంటుంది. నాలుగవదానిలో రెండు జంటలు భాగస్వాములను మార్చుకుంటాయి",
@@ -87,7 +87,7 @@
   "q3": "హైడ్రోజన్ మండి నీరవుతుంది. ఇది ఏ రకం?",
   "a3": "సంయోగం. హైడ్రోజన్, ఆక్సిజన్ కలిసి ఒక పదార్థం అవుతాయి.",
   "try": "నాలుగు చర్యలు చేసి, ఒక్కొక్కటి ఏ రకమో చెప్పండి.",
-  "safe": "పొడి సున్నం నీటితో చాలా వేడెక్కి చిందవచ్చు. ఉపాధ్యాయులు మాత్రమే వాటిని కలపాలి."
+  "safe": "పొడి సున్నం నీటితో చాలా వేడెక్కి చిందవచ్చు. ఉపాధ్యాయులు మాత్రమే వాటిని కలపాలి. బేరియం క్లోరైడ్ విషపూరితం, కాబట్టి చేతులు కడుక్కోండి."
  },
  "ta": {
   "fig": "வண்ணப் பந்துகள் உள்ள நான்கு படங்கள். முதலாவதில் இரண்டு பந்துகள் சேர்கின்றன. இரண்டாவதில் ஒரு சோடி பிரிகிறது. மூன்றாவதில் தனியான ஒரு பந்து ஒரு சோடியில் மற்றொன்றின் இடத்தை எடுக்கிறது. நான்காவதில் இரண்டு சோடிகள் துணைகளை மாற்றிக்கொள்கின்றன",
@@ -117,7 +117,7 @@
   "q3": "ஹைட்ரஜன் எரிந்து நீராகிறது. இது எந்த வகை?",
   "a3": "சேர்க்கை வினை. ஹைட்ரஜனும் ஆக்சிஜனும் சேர்ந்து ஒரு பொருளாகின்றன.",
   "try": "நான்கு வினைகளைச் செய்து, ஒவ்வொன்றும் எந்த வகை என்று சொல்லுங்கள்.",
-  "safe": "சுட்ட சுண்ணாம்பு நீருடன் மிகவும் சூடாகித் தெறிக்கலாம். ஆசிரியர் மட்டுமே அவற்றைக் கலக்க வேண்டும்."
+  "safe": "சுட்ட சுண்ணாம்பு நீருடன் மிகவும் சூடாகித் தெறிக்கலாம். ஆசிரியர் மட்டுமே அவற்றைக் கலக்க வேண்டும். பேரியம் குளோரைடு நச்சு, எனவே கைகளைக் கழுவுங்கள்."
  },
  "bn": {
   "fig": "রঙিন বলের চারটি ছবি। প্রথমটিতে দুটি বল জোড়া লাগে। দ্বিতীয়টিতে একটি জোড়া ভেঙে যায়। তৃতীয়টিতে একটি একা বল কোনো জোড়ায় অন্য একটির জায়গা নেয়। চতুর্থটিতে দুটি জোড়া সঙ্গী বদলায়",
@@ -147,7 +147,7 @@
   "q3": "হাইড্রোজেন পুড়ে জল হয়। এটি কোন ধরনের?",
   "a3": "সংযোজন। হাইড্রোজেন আর অক্সিজেন জুড়ে একটি পদার্থ হয়।",
   "try": "চারটি বিক্রিয়া করুন, আর বলুন প্রতিটি কোন ধরনের।",
-  "safe": "পোড়া চুন জলে খুব গরম হয় আর ছিটকাতে পারে। শুধু শিক্ষক এগুলো মেশাবেন।"
+  "safe": "পোড়া চুন জলে খুব গরম হয় আর ছিটকাতে পারে। শুধু শিক্ষক এগুলো মেশাবেন। বেরিয়াম ক্লোরাইড বিষাক্ত, তাই হাত ধুয়ে নিন।"
  },
  "ar": {
   "fig": "أربع صور فيها كرات ملونة. في الأولى تتحد كرتان. وفي الثانية يتفكك زوج. وفي الثالثة تأخذ كرة منفردة مكان كرة أخرى في زوج. وفي الرابعة يتبادل زوجان شريكيهما",
@@ -177,7 +177,7 @@
   "q3": "يحترق الهيدروجين ويصبح ماءً. من أي نوع هذا؟",
   "a3": "اتحاد. يتحد الهيدروجين والأكسجين ويصبحان مادة واحدة.",
   "try": "أجرِ أربعة تفاعلات، وقل من أي نوع كل منها.",
-  "safe": "يسخن الجير الحي جدًا مع الماء وقد يتناثر. لا يمزجهما إلا معلم."
+  "safe": "يسخن الجير الحي جدًا مع الماء وقد يتناثر. لا يمزجهما إلا معلم. كلوريد الباريوم سام، فاغسل يديك."
  },
  "es": {
   "fig": "Cuatro dibujos con bolas de colores. En el primero, dos bolas se unen. En el segundo, una pareja se separa. En el tercero, una bola sola ocupa el lugar de otra en una pareja. En el cuarto, dos parejas se intercambian los compañeros",
@@ -207,7 +207,7 @@
   "q3": "El hidrógeno arde y se convierte en agua. ¿De qué tipo es esta reacción?",
   "a3": "Combinación. El hidrógeno y el oxígeno se unen en una sustancia.",
   "try": "Haz cuatro reacciones y di de qué tipo es cada una.",
-  "safe": "La cal viva se calienta mucho con agua y puede salpicar. Solo un profesor debe mezclarlas."
+  "safe": "La cal viva se calienta mucho con agua y puede salpicar. Solo un profesor debe mezclarlas. El cloruro de bario es venenoso, así que lávate las manos."
  },
  "fr": {
   "fig": "Quatre images avec des boules colorées. Dans la première, deux boules s’unissent. Dans la deuxième, une paire se sépare. Dans la troisième, une boule seule prend la place d’une autre dans une paire. Dans la quatrième, deux paires échangent leurs partenaires",
@@ -237,7 +237,7 @@
   "q3": "L’hydrogène brûle et devient de l’eau. De quel type est cette réaction ?",
   "a3": "C’est une synthèse. L’hydrogène et l’oxygène s’unissent en une seule substance.",
   "try": "Faites quatre réactions et dites de quel type est chacune.",
-  "safe": "La chaux vive devient très chaude avec l’eau et peut éclabousser. Seul un professeur doit les mélanger."
+  "safe": "La chaux vive devient très chaude avec l’eau et peut éclabousser. Seul un professeur doit les mélanger. Le chlorure de baryum est toxique, alors lavez-vous les mains."
  },
  "pt": {
   "fig": "Quatro desenhos com bolas coloridas. No primeiro, duas bolas se unem. No segundo, um par se separa. No terceiro, uma bola sozinha toma o lugar de outra num par. No quarto, dois pares trocam de parceiros",
@@ -267,7 +267,7 @@
   "q3": "O hidrogênio queima e vira água. De que tipo é esta reação?",
   "a3": "Síntese. O hidrogênio e o oxigênio se unem em uma substância.",
   "try": "Faça quatro reações e diga de que tipo é cada uma.",
-  "safe": "A cal viva fica muito quente com água e pode espirrar. Só um professor deve misturá-las."
+  "safe": "A cal viva fica muito quente com água e pode espirrar. Só um professor deve misturá-las. O cloreto de bário é venenoso, por isso lave as mãos."
  },
  "sw": {
   "fig": "Picha nne zenye mipira ya rangi. Katika ya kwanza mipira miwili inaungana. Katika ya pili jozi inatengana. Katika ya tatu mpira mmoja pekee unachukua nafasi ya mwingine katika jozi. Katika ya nne jozi mbili zinabadilishana wenzi",
@@ -297,6 +297,6 @@
   "q3": "Hidrojeni inaungua na kuwa maji. Hii ni ya aina gani?",
   "a3": "Muungano. Hidrojeni na oksijeni huungana kuwa kitu kimoja.",
   "try": "Fanya mimenyuko minne na useme kila mmoja ni wa aina gani.",
-  "safe": "Chokaa hai hupata joto kali sana na maji na inaweza kurukaruka. Mwalimu tu ndiye anayepaswa kuvichanganya."
+  "safe": "Chokaa hai hupata joto kali sana na maji na inaweza kurukaruka. Mwalimu tu ndiye anayepaswa kuvichanganya. Kloridi ya bariamu ni sumu, kwa hiyo osha mikono yako."
  }
 }

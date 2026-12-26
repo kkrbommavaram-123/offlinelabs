@@ -325,6 +325,12 @@ const LABS = {
     double: { n: 142, set: [{ at: 'salt', label: 'f.salt', list: ['mohr', 'alum'], text: 's.' }, range('y', 'ans.yield', '%', 60, 88, 1)] },
     oxalate: { n: 143, set: [range('m', 'FeCl₃', 'g', 3, 4.5, 0.1), range('y', 'ans.yield', '%', 60, 88, 1)] }
   } },
+  synthesis: { dir: 'synthesis-lab', practicals: {
+    dba: { n: 360, set: [range('m', 'CH₃COCH₃', 'g', 1, 2, 0.1), range('y', 'ans.yield', '%', 60, 85, 1)] },
+    pair: { n: 361, set: [{ at: 'X', label: 'ask.pair.X', list: ['benzal', 'cinnamal', 'tolual'], text: 's.' }, { at: 'Y', label: 'ask.pair.Y', list: ['propanone', 'pentanone', 'hexanone'], text: 's.' }] },
+    amide: { n: 362, set: [{ at: 'size', label: 'C₆H₅NH₂', unit: 'g', list: [0, 1, 2, 3], say: (w, v) => ['4.0', '5.0', '6.0', '7.0'][v] }, range('y', 'ans.yield', '%', 55, 80, 1)] },
+    iodoform: { n: 363, set: [{ at: 'alcohol', label: 's.propan2', list: ['P', 'Q'], say: (w, v) => w.ansBottle.replace('{u}', v) }, { at: 'ketone', label: 's.pentan2', list: ['R', 'S'], say: (w, v) => w.ansBottle.replace('{u}', v) }, range('y', 'ans.yield', '%', 50, 80, 1)] }
+  } },
   problems: { dir: 'problems-lab', practicals: {
     water: { n: 144, set: [{ at: 'x', label: 'ans.x', list: [1, 7, 10], say: (w, v) => 'Na₂CO₃·' + v + 'H₂O' }] },
     basic: { n: 145, set: [{ at: 'acid', label: 'lblWhich', list: ['ethanoic', 'lactic', 'malonic', 'succinic', 'malic', 'tartaric', 'citric'], text: 'acid.' }] },

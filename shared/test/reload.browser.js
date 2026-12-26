@@ -137,6 +137,7 @@ const LOG = {
     assert.strictEqual(await p.evaluate(() => { window.dispatchEvent(new Event('pagehide')); return JSON.parse(history.state).work.exam.rows.length; }), 1, 'catalyst: the reading was not written down');
   },
   crystals: async p => { await p.click('#btnGo'); await p.waitForFunction(() => crystals.state.exam.phase === 'done', null, { timeout: SLOW }); await twice(p, 'crystals'); },
+  synthesis: async p => { await p.click('#btnGo'); await p.waitForFunction(() => synthesis.state.exam.phase === 'done', null, { timeout: SLOW }); await twice(p, 'synthesis'); },
   mixtures: async p => { await p.click('#btnGo'); await p.waitForFunction(() => mixtures.state.exam.phase === 'done', null, { timeout: SLOW }); await twice(p, 'mixtures'); },
   organic: async p => { await p.click('#btnGo'); await p.waitForFunction(() => organic.state.exam.phase === 'done', null, { timeout: SLOW }); await twice(p, 'organic'); },
   rates: async p => {   // the clock is started and stopped, and the reading goes into the table

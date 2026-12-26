@@ -303,5 +303,9 @@
  "leaves cut": { "code": "Z2NC6LJ6", "values": 2890172472 },
  "leaves pores": { "code": "PLGWJVFN", "values": 3548519456 },
  "leaves air": { "code": "D6RJ6TDA", "values": 3620803976 },
- "leaves loss": { "code": "ATRYZLNX", "values": 991998385 }
+ "leaves loss": { "code": "ATRYZLNX", "values": 991998385 },
+ "synthesis dba": { "code": "46NCW2QK", "values": 563132100 },
+ "synthesis pair": { "code": "CFMB2982", "values": 4118549663 },
+ "synthesis amide": { "code": "CPJ82982", "values": 2415508128 },
+ "synthesis iodoform": { "code": "6YCTSZCD", "values": 2263889662 }
 }

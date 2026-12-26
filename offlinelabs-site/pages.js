@@ -255,6 +255,7 @@ ${el('h2', 'about.weigh')}<ul>${['about.weigh1', 'about.weigh2', 'about.weigh3']
 ${el('h2', 'about.organic')}<ul>${['about.organic1', 'about.organic2', 'about.organic3'].map(k => el('li', k)).join('')}</ul>
 ${el('h2', 'about.mixtures')}<ul>${['about.mixtures1', 'about.mixtures2', 'about.mixtures3'].map(k => el('li', k)).join('')}</ul>
 ${el('h2', 'about.crystals')}<ul>${['about.crystals1', 'about.crystals2', 'about.crystals3'].map(k => el('li', k)).join('')}</ul>
+${el('h2', 'about.synthesis')}<ul>${['about.synthesis1', 'about.synthesis2', 'about.synthesis3'].map(k => el('li', k)).join('')}</ul>
 ${el('h2', 'about.rates')}<ul>${['about.rates1', 'about.rates2', 'about.rates3'].map(k => el('li', k)).join('')}</ul>
 ${el('h2', 'about.catalyst')}<ul>${['about.catalyst1', 'about.catalyst2', 'about.catalyst3'].map(k => el('li', k)).join('')}</ul>
 ${el('h2', 'about.equilibrium')}<ul>${['about.equilibrium1', 'about.equilibrium2', 'about.equilibrium3'].map(k => el('li', k)).join('')}</ul>

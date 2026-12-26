@@ -418,6 +418,12 @@ const SOLVE = {
     early: async p => { await grow(p); return -await p.evaluate(() => parseFloat(document.querySelector('#seen').innerText.match(/(\d+)\D*°C/)[1])); },
     save: async p => { await refused(p, async () => {}, 'nothing weighed'); await refused(p, () => grow(p), 'far too much water'); await p.click('#live [data-v=ice]'); await refused(p, () => grow(p), 'too much water'); await p.click('#live [data-v="20"]'); await grow(p); }
   },
+  synthesis: {
+    gold: async p => { await refused(p, async () => {}, 'nothing mixed'); await refused(p, () => made(p), 'too much benzaldehyde'); await p.click('#live [data-v=ketone]'); await refused(p, () => made(p), 'too much propanone'); await p.click('#live [data-v=two]'); await made(p); },
+    white: async p => { await refused(p, async () => {}, 'nothing done'); await refused(p, () => made(p), 'no zinc'); await p.click('#live [data-v=with]'); await made(p); },
+    fade: async p => { await refused(p, async () => {}, 'nothing added'); await refused(p, () => made(p), 'a few drops'); await p.click('#live [data-v=enough]'); await made(p); },
+    bottle: async p => { await made(p); return (await p.innerText('#seen')).includes('yellow solid') ? 1 : 0; }
+  },
   mixtures: {
     ghost: async p => { await mix(p); return (await p.innerText('#seen')).includes('bright path') ? 1 : 0; },
     ink: async p => { await mix(p); return p.evaluate(() => (mixtures.state.free.w.dyes.ink === 3 ? 1 : 0)); },
@@ -451,6 +457,7 @@ async function mixed(p) { await p.click('#btnGo'); await p.waitForFunction(() =>
 async function react(p) { await p.click('#btnGo'); await p.waitForFunction(() => metals.state.free.phase === 'done', null, { timeout: SLOW }); }
 async function test(p) { await p.click('#btnGo'); await p.waitForFunction(() => organic.state.free.phase === 'done', null, { timeout: SLOW }); }
 async function grow(p) { await p.click('#btnGo'); await p.waitForFunction(() => crystals.state.free.phase === 'done', null, { timeout: SLOW }); }
+async function made(p) { await p.click('#btnGo'); await p.waitForFunction(() => synthesis.state.free.phase === 'done', null, { timeout: SLOW }); }
 async function mix(p) { await p.click('#btnGo'); await p.waitForFunction(() => mixtures.state.free.phase === 'done', null, { timeout: SLOW }); }
 async function seen(p, words) { await p.waitForTimeout(3500); const s = await p.innerText('#panelSalt'); return words.test(s) ? 1 : 0; }
 async function loudest(p, from, to) {

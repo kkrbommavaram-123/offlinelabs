@@ -44,3 +44,8 @@ test('every lab carries the message for viewers without scripts, in every listed
     assert.ok(fs.readFileSync(root + '/' + lab + '/src/shell.html', 'utf8').includes('<body>'), lab + ' has no <body> for the message to follow');
   }
 });
+
+test('the lists show the same formulas in every language', () => {
+  const formulas = s => (s.match(/[A-Z][A-Za-z₀-₉]*[A-Z₀-₉][A-Za-z₀-₉]*/g) || []).sort().join();
+  for (const code in files.lab) for (const k in files.lab.en) if (/^sys[A-Z]/.test(k)) assert.strictEqual(formulas(files.lab[code][k]), formulas(files.lab.en[k]), code + '.' + k);
+});

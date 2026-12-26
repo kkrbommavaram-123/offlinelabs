@@ -61,6 +61,33 @@ test('a bracket goes with its partner', () => {
   assert.strictEqual(show('الحجم (نحو 5 mL)'), 'الحجم (نحو [5 mL])');
 });
 
+test('a sign that touches a letter, a number or a fraction belongs to it', () => {
+  // Outside the run, the minus of "−k" stands behind the letter: "k−"
+  assert.strictEqual(show('خط مستقيم ميله −k. ثم'), 'خط مستقيم ميله [−k]. ثم');
+  assert.strictEqual(show('جهد الماء = −R × T × التركيز'), 'جهد الماء = [−R] × [T] × التركيز');
+  assert.strictEqual(show('عند ×¼ يكون الوقت أوسع'), 'عند [×¼] يكون الوقت أوسع');
+  assert.strictEqual(show('الكتلة − x'), 'الكتلة − [x]');   // between two things it stays between them
+  assert.strictEqual(show('الرابط: https://offlinelabs.org/first-lesson/\n'), 'الرابط: [https://offlinelabs.org/first-lesson/]\n');
+});
+
+test('a bracket that opened before the run closes after it', () => {
+  assert.strictEqual(show('النمو = (الارتفاع في اليوم 8 − الارتفاع في اليوم 6) ÷ 2'), 'النمو = (الارتفاع في اليوم [8] − الارتفاع في اليوم [6]) ÷ [2]');
+  assert.strictEqual(show('الباقي = (حجم الأنبوب 0) × 1.00 ÷ 1000'), 'الباقي = (حجم الأنبوب [0]) × [1.00] ÷ [1000]');
+});
+
+test('in every Arabic text of the labs, plans and reading pages arrows point the way the text goes, and brackets are balanced', () => {
+  const root = path.join(__dirname, '..', '..'), src = path.join(root, 'offlinelabs-site/src'), read = f => JSON.parse(fs.readFileSync(f, 'utf8')).ar || {};
+  const check = (o, where) => {
+    if (typeof o !== 'string') { for (const k in o) check(o[k], where + ' ' + k); return; }
+    const runs = /\u2066[^\u2069]*\u2069/g, out = I.isolate(o.replace(/\{\w+\}/g, '5'), 'ar');
+    if (/[\u0600-\u06FF]/.test(out)) assert.ok(!out.replace(runs, '').includes('→'), where + ': an arrow to the right between Arabic words: ' + o);
+    for (const run of out.match(runs) || []) assert.strictEqual(run.split('(').length, run.split(')').length, where + ': ' + run);
+  };
+  for (const lab of fs.readdirSync(root).filter(d => d.endsWith('-lab'))) check(read(path.join(root, lab, 'src/strings.json')), lab);
+  check(read(path.join(src, 'strings.json')), 'site');
+  for (const dir of ['read', 'plans']) for (const f of fs.readdirSync(path.join(src, dir)).filter(f => f.endsWith('.json'))) check(read(path.join(src, dir, f)), dir + '/' + f);
+});
+
 test('in every Arabic text the marks are paired, never nested, and hold balanced brackets', () => {
   const root = path.join(__dirname, '..', '..');
   for (const dir of ['titration-lab', 'circuit-lab', 'optics-lab', 'microscope-lab', 'pendulum-lab', 'offlinelabs-site']) {

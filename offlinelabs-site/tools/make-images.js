@@ -205,6 +205,15 @@ const icon = (r, s) => fs.readFileSync(path.join(__dirname, 'icon.svg'), 'utf8')
     await x.waitForTimeout(600);
     await x.locator('.bench-wrapper').screenshot({ path: path.join(src, 'img', 'mixtures.jpg'), type: 'jpeg', quality: 78 });
   }
+  // Column chromatography: the yellow and the orange compound in ten tubes
+  {
+    const x = await b.newPage({ viewport: { width: 1290, height: 1000 }, deviceScaleFactor: 1.5 });
+    await x.goto(pathToFileURL(path.join(root, 'columns-lab', 'dist', 'columns-lab.html')).href + '#try-tubes');
+    await x.click('#btnGo'); await x.waitForFunction(() => columns.state.free.phase === 'done');
+    await x.addStyleTag({ content: '.topbar,.toast{visibility:hidden}' });
+    await x.waitForTimeout(600);
+    await x.locator('.bench-wrapper').screenshot({ path: path.join(src, 'img', 'columns.jpg'), type: 'jpeg', quality: 78 });
+  }
   // Making and purifying salts: blue crystals of copper sulfate
   {
     const x = await b.newPage({ viewport: { width: 1290, height: 1000 }, deviceScaleFactor: 1.5 });

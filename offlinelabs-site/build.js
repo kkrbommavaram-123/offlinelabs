@@ -106,6 +106,8 @@ const LABS = {
     about: 'Free offline organic chemistry simulator in ten languages. Name carbon compounds with bromine water, Tollens\' reagent, Fehling\'s solution and other tests, find nitrogen, sulphur and halogens, and make soap and an azo dye.' },
   mixtures: { dir: 'mixtures-lab', mark: 'Rf',
     about: 'Free offline simulator of colloids and separating mixtures in ten languages. Tell solutions, colloids and suspensions apart, separate dyes and metal ions on paper, make and clean a sol, test emulsifiers and treat muddy water.' },
+  columns: { dir: 'columns-lab', mark: 'SiO₂',
+    about: 'Free offline simulator of column and thin-layer chromatography in ten languages. Find the substances in a tablet, choose the solvent, learn what leaves a silica column first, collect pure tubes and follow a reaction on plates.' },
   crystals: { dir: 'crystals-lab', mark: '5H₂O',
     about: 'Free offline simulator of making and purifying salts in ten languages. Choose the right method for a salt, grow copper sulphate, Mohr\'s salt and alum crystals, clean an impure sample, find a melting point and work out the percentage yield.' },
   rates: { dir: 'rates-lab', mark: '1/t',

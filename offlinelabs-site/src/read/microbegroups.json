@@ -157,7 +157,7 @@
   "q3": "মাশরুম, ছাতা আর ইস্ট কোন দলের?",
   "a3": "ছত্রাকের।",
   "try": "চারটি অণুজীবের দল চিনুন, আর ব্যাকটেরিয়া আসলে কত লম্বা হিসেব করুন।",
-  "safe": "পুকুরের জল বা ছাতা নিয়ে কাজ করার পরে হাত ধোন।"
+  "safe": "পুকুরের জল বা ছাতা-পড়া জিনিস নিয়ে কাজ করার পরে হাত ধোন।"
  },
  "ar": {
   "fig": "ثلاثة ميكروبات، كلها مرسومة أكبر من حجمها بكثير. الأول عصا في داخلها تشابك مفكوك. والثاني خلية مستديرة لها نواة وبرعم صغير. والثالث كرة عليها أشواك",
@@ -303,12 +303,12 @@
   "x2": "bakteria",
   "x3": "seli ya hamira",
   "x4": "Paramecium, protozoa",
-  "p1": "µm moja ni sehemu ya elfu moja ya milimita. Hadubini ya shule huonyesha bakteria kama vijinukta na vijiti vidogo sana tu. Haiwezi kuonyesha virusi vingi, kwa sababu ni vidogo kuliko mawimbi ya mwanga. Hadubini ya elektroni inaweza.",
+  "p1": "µm moja ni sehemu ya elfu moja ya milimita. Hadubini ya shule huonyesha bakteria kama vijinukta na vijiti vidogo sana tu. Haiwezi kuonyesha virusi vilivyo vingi, kwa sababu ni vidogo kuliko mawimbi ya mwanga. Hadubini ya elektroni inaweza.",
   "h2": "Wasaidizi wadogo",
   "p2": "Bakteria huozesha vitu vilivyokufa, hutusaidia kumeng’enya chakula na hugandisha maziwa. Hamira huumua unga uliokandwa. Baadhi ya bakteria wa kijani hutengeneza chakula chao kwa mwanga, na hutoa oksijeni.",
   "myth": "“Vijidudu vyote hutufanya tuugue.”",
-  "fact": "Vingi havitudhuru. Bila vijidudu, majani makavu hayangeoza, na mimea ingekosa madini upesi.",
-  "d1": "DNA ya bakteria wengi ni pete. Wengi pia wana pete ndogo za ziada, yaani plasmidi. Wanaweza kupeana. Baadhi ya plasmidi zina jeni inayomkinga bakteria dhidi ya antibiotiki.",
+  "fact": "Vilivyo vingi havitudhuru. Bila vijidudu, majani makavu hayangeoza, na mimea ingekosa madini upesi.",
+  "d1": "DNA ya bakteria walio wengi ni pete. Wengi pia wana pete ndogo za ziada, yaani plasmidi. Wanaweza kupeana. Baadhi ya plasmidi zina jeni inayomkinga bakteria dhidi ya antibiotiki.",
   "d2": "Katika picha, bakteria ana urefu wa 20 mm, mkubwa mara 10 000 kuliko alivyo kweli. Kwa hiyo urefu wake halisi ni 20 ÷ 10 000 = 0.002 mm, yaani 2 µm. Safu ya 1 mm hutosha 1 ÷ 0.002 = 500 kati yao, au virusi 10 000 vya 0.1 µm.",
   "q1": "Uzi wa kijani hauna kiini wala kloroplasti. Uko katika kundi gani?",
   "a1": "Kundi la bakteria. Aina hii hutengeneza chakula chake kwa mwanga.",

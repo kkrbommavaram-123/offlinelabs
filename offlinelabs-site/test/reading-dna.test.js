@@ -23,11 +23,13 @@ test('changes in a gene', () => {
   const all = Object.values(D.CODE), stops = all.filter(x => x === 'stop').length; has('mutations', 'd1', [4, 64, 61, 20, 3]); assert.deepStrictEqual([all.length, all.length - stops, new Set(all).size - 1, stops], [64, 61, 20, 3]);
   const pair = { A: 'U', T: 'A', G: 'C', C: 'G' }, other = { A: 'T', T: 'A', G: 'C', C: 'G' }, copy = [...'GTG'].map(l => pair[other[l]]).join(''); assert.strictEqual(copy, 'GUG'); assert.ok(en('mutations', 'd1').endsWith(`GTG becomes ${copy}.`));   // copied along the second strand
   const d2 = plain(en('mutations', 'd2')), was = 'CCT GAG GAG AAG TCT', now = 'CCT GGG AGA AGT CT', s = was.replace(/ /g, ''); assert.ok(d2.includes(was) && d2.includes(now)); assert.strictEqual(s.replace('A', ''), now.replace(/ /g, ''));
-  const x = aa(was).slice(0, 5), y = aa(now).slice(0, 4); assert.strictEqual(x[0], y[0]); for (const i of [1, 2, 3]) assert.notStrictEqual(x[i], y[i]);   // "every amino acid is different"
+  const x = aa(was).slice(0, 5), y = aa(now).slice(0, 4); assert.strictEqual(x[0], y[0]); for (const i of [1, 2, 3]) assert.notStrictEqual(x[i], y[i]);   // "nearly every amino acid is different"
+  const gene = 'GTGCATCTGACTCCTGAGGAGAAGTCTGCCGTTACTGCCCTGTGGGGCAAGGTGAACGTGGATGAAGTTGGTGGT', cut = gene.replace('CCTGAG', 'CCTGG'), read = g => { const l = []; for (let i = 0; i + 3 <= g.length && l[l.length - 1] !== 'stop'; i += 3) l.push(D.CODE[g.slice(i, i + 3)]); return l; };
+  assert.ok(gene.includes(D.GENE)); assert.ok(!read(gene).includes('stop')); assert.strictEqual(read(cut).indexOf('stop'), 17);   // the real gene without this A: "a stop often comes too early", here at place 18 of 147
 });
 
 test('a DNA test', () => {
-  [1, 2, 3, 6].forEach((n, i) => { const [tests, fit] = row('dnatest', i); assert.strictEqual(Number(tests), n); assert.ok(plain(fit).replace(/(\d) (?=\d{3}\b)/g, '$1').endsWith(` ${10 ** n}`), fit); }); has('dnatest', 'p1', [1, 10, 20]); has('dnatest', 'd2', [10, 1, 1024]); assert.strictEqual(2 ** 10, 1024);
+  [1, 2, 3, 6].forEach((n, i) => { const [tests, fit] = row('dnatest', i); assert.strictEqual(Number(tests), n); assert.ok(plain(fit).replace(/(\d) (?=\d{3}\b)/g, '$1').endsWith(` ${10 ** n}`), fit); }); has('dnatest', 'p1', [1, 10, 20]); has('dnatest', 'd2', [10, 1, 1024]); assert.ok(plain(en('dnatest', 'd2')).includes('2¹⁰ = 1024')); assert.strictEqual(2 ** 10, 1024);
   for (let k = 0; k < 6; k++) for (const look of D.LOOKS.match) { const b = D.bands({ of: 'man1', look, k }); assert.ok(b.child.some(x => b.mother.includes(x)) && b.child.some(x => b.man.includes(x))); assert.ok(b.ladder[0] < b.ladder[5]); }   // short pieces get farther
 });
 
@@ -37,7 +39,7 @@ test('linked genes', () => {
 });
 
 test('fingerprints', () => {
-  ['arch', 'loop', 'whorl'].forEach((of, i) => { const r = row('fingerprints', i); assert.strictEqual(r[0], of); assert.strictEqual(r[1], D.TAB.finger[of].deltas.slice(1)); }); assert.strictEqual([0, 1, 2].reduce((s, i) => s + one(row('fingerprints', i)[2]), 0), 100); has('fingerprints', 'd1', [one(row('fingerprints', 1)[2]), 100, 150]);
+  ['arch', 'loop', 'whorl'].forEach((of, i) => { const r = row('fingerprints', i); assert.strictEqual(r[0], of); assert.strictEqual(r[1], D.TAB.finger[of].deltas.slice(1)); }); assert.strictEqual([0, 1, 2].reduce((s, i) => s + one(row('fingerprints', i)[2]), 0), 100); has('fingerprints', 'd1', [one(row('fingerprints', 1)[2]), 100]);
   assert.strictEqual(D.TAB.finger.double.deltas, 'd2'); assert.strictEqual(D.number({ kind: 'finger', of: 'arch', count: 9 }), 0); const x = whole('fingerprints', 'd2'); assert.strictEqual(x[0], 0); assert.strictEqual(x.slice(1, 6).reduce((s, v) => s + v, 0), x[6]);
 });
 

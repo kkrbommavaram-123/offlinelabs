@@ -431,6 +431,13 @@ const SOLVE = {
     friends: async p => { await refused(p, () => mix(p), 'nothing added'); await p.click('#live [data-v=sugar]'); await refused(p, () => mix(p), 'sugar'); await p.click('#live [data-v=eggYolk]'); await mix(p); },
     mud: async p => { await refused(p, () => mix(p), 'no alum'); await p.click('#live [data-v="60"]'); await refused(p, () => mix(p), 'too much alum'); await p.click('#live [data-v="30"]'); await mix(p); }
   },
+  columns: {
+    empty: async p => { await refused(p, async () => {}, 'no plate yet'); await refused(p, () => plate(p), 'daylight'); await p.click('#live [data-v=iodine]'); await plate(p); },
+    awake: async p => { await plate(p); return p.evaluate(() => (columns.state.free.w.tablet.x === 1 ? 1 : 0)); },
+    climb: async p => { await refused(p, () => plate(p), 'a weak solvent'); await p.click('#live [data-v="20"]'); await refused(p, () => plate(p), 'nearly half'); await p.click('#live [data-v="40"]'); await plate(p); },
+    squeeze: async p => { await refused(p, () => plate(p), 'a strong solvent'); await p.click('#live [data-v="40"]'); await refused(p, () => plate(p), 'two peaks touch'); await p.click('#live [data-v="20"]'); await plate(p); },
+    gone: async p => { await refused(p, () => plate(p), 'too early'); await p.click('#live [data-v="25"]'); await refused(p, () => plate(p), 'not the first plate'); await p.click('#live [data-v="20"]'); await plate(p); }
+  },
   testtube: {
     gold: async p => { await refused(p, async () => { await p.click('.bottle.naoh'); await clicks(p, '#btnDrop', 3); await p.waitForTimeout(500); }, 'a white solid'); await p.click('#btnPuzzleAgain'); await p.click('.bottle.ki'); await clicks(p, '#btnDrop', 3); await p.waitForTimeout(500); },
     deep: async p => { await refused(p, async () => { await p.click('.bottle.ammonia'); await clicks(p, '#btnDrop', 2); await p.waitForTimeout(500); }, 'a pale blue solid'); await until('deep blue', solved(p), async () => { await p.click('#btnDrop'); await p.waitForTimeout(350); }); },
@@ -458,6 +465,7 @@ async function react(p) { await p.click('#btnGo'); await p.waitForFunction(() =>
 async function test(p) { await p.click('#btnGo'); await p.waitForFunction(() => organic.state.free.phase === 'done', null, { timeout: SLOW }); }
 async function grow(p) { await p.click('#btnGo'); await p.waitForFunction(() => crystals.state.free.phase === 'done', null, { timeout: SLOW }); }
 async function made(p) { await p.click('#btnGo'); await p.waitForFunction(() => synthesis.state.free.phase === 'done', null, { timeout: SLOW }); }
+async function plate(p) { await p.click('#btnGo'); await p.waitForFunction(() => columns.state.free.phase === 'done', null, { timeout: SLOW }); }
 async function mix(p) { await p.click('#btnGo'); await p.waitForFunction(() => mixtures.state.free.phase === 'done', null, { timeout: SLOW }); }
 async function seen(p, words) { await p.waitForTimeout(3500); const s = await p.innerText('#panelSalt'); return words.test(s) ? 1 : 0; }
 async function loudest(p, from, to) {

@@ -18,7 +18,7 @@ Teacher test numbers: 360 (dibenzalacetone), 361 (which compounds can condense),
 
 ## How a practical is marked
 
-An answer counts as proved only when the student's own right notes leave no other answer. If one is missing, the lab names the test that would settle it. "Everything right" is only said when no note is wrong. A yield is right within 2 points, the mass of benzaldehyde within 3 %, and the melting point within 2 °C. A reading of the balance may be rounded to 0.1 g, and one of the thermometer may be 1.5 °C off. Typical slips have a sentence of their own, such as equal masses instead of moles, only one benzaldehyde for each propanone, or a fraction that is upside down.
+An answer counts as proved only when the student's own right notes leave no other answer. If one is missing, the lab names the test that would settle it. "Everything right" is only said when no note is wrong. A yield is right within 2 points (1.5 for acetanilide, where working with the substance left over is only 2.3 points off in the closest case), the mass of benzaldehyde within 3 %, and the melting point within 2 °C. A reading of the balance may be rounded to 0.1 g, and one of the thermometer may be 1.5 °C off. Typical slips have a sentence of their own, such as equal masses instead of moles, only one benzaldehyde for each propanone, or a fraction that is upside down.
 
 ## Sources
 
@@ -32,7 +32,7 @@ An answer counts as proved only when the student's own right notes leave no othe
 
 ## Simplifications and open guesses
 
-- Guesses of our own: all yields; what exactly 4 mol to 1 mol looks like, both ways; the colours; that ethanoic acid alone gives no solid at all after 15 minutes.
+- Guesses of our own: all yields; what exactly 4 mol to 1 mol looks like, both ways; the colours; how little solid ethanoic acid alone gives after 15 minutes. The lab says "hardly any", and asks what turns *most* of the aniline into acetanilide. That the acid is much slower than the anhydride is not in doubt, but no source was found with this time. **For a teacher:** please look at this one first.
 - Propanone and iodine also react without alkali, but slowly. The lab does not show this.
 - Benzalacetophenone (chalcone) is shown only as a yellow solid. Its low melting point, about 57 °C, is not used.
 - Benzophenone is a solid. It is dissolved in ethanol for the test, so the step is called "Test a compound", not "Test a liquid".

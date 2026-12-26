@@ -270,6 +270,13 @@ const LABS = {
     emulsion: Object.assign({ n: 134 }, bottles('ABC', 'ansSample', ['soap', 'detergent', 'eggYolk', 'sugar', 'saltAdd'], 'agent.')),
     water: { n: 135, set: [{ at: 'best', label: 'ask.dose', unit: 'mg/L', list: [20, 30, 40, 50] }] }
   } },
+  columns: { dir: 'columns-lab', practicals: {
+    tablet: { n: 343, set: [{ at: 'mix', label: 'run.X', list: ['caffeine+paracetamol', 'caffeine+aspirin', 'caffeine+ibuprofen', 'paracetamol+aspirin', 'paracetamol+ibuprofen'], say: (w, v) => v.split('+').map(k => w['s.' + k]).join(' + ') }] },
+    solvent: { n: 344, set: [{ at: 'best', label: 'ask.best', unit: '%', list: [10, 20, 40] }] },
+    order: { n: 345, set: [{ at: 'mix', label: 'run.X', list: ['naph+ketone+aniline', 'naph+ketone+alcohol', 'naph+ester+aniline', 'naph+ester+alcohol', 'ketone+amide+aniline', 'naph+amide+aniline'], say: (w, v) => v.split('+').map(k => w['s.' + k]).join(' + ') }] },
+    tubes: { n: 346, set: [range('load', 'q.tubes.0', 'mg', 110, 130, 1)] },
+    watch: { n: 347, set: [{ at: 'done', label: 'ask.time', unit: 'min', list: [15, 20, 25, 30] }] }
+  } },
   respire: { dir: 'respire-lab', practicals: {
     starch: { n: 219, set: [] },
     warm: { n: 220, set: [range('best', 'ask.warm.best', '°C', 24, 36, 2)] },

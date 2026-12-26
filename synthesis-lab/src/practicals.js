@@ -28,10 +28,10 @@
       ask: h => [...K.TESTS.map(s => [s, YES, K.SUBS[s] ? 'yes' : 'no']), ['X', K.ALDS, h.X], ['Y', K.KETS, h.Y]]
     },
     amide: {
-      right: 2, cfg: 0, need: 6, says: ['solid.white', 'stays.clear', 'white.crystals', 'brown.crystals'], make: rnd => ({ size: Math.floor(rnd() * 4), y: some(rnd, 55, 80, 1) }),
+      right: 2, cfg: 0, need: 6, says: ['solid.white', 'little.solid', 'white.crystals', 'brown.crystals'], make: rnd => ({ size: Math.floor(rnd() * 4), y: some(rnd, 55, 80, 1) }),
       fields: (h, w) => [['step', ['pour', 'colour', 'weigh']], w.step === 'colour' ? ['zinc', ['with', 'without']] : w.step === 'weigh' ? ['second', K.SECONDS] : ['agent', ['anhydride', 'acid']]],
       bench: (h, w) => ({ kind: 'amide', size: h.size, y: h.y, step: w.step, agent: w.agent || 'anhydride', zinc: w.zinc || 'with', second: w.second || K.fits(h) }),
-      ask: h => [['agent', ['anhydride', 'acid'], 'anhydride'], ['zinc', ['with', 'without'], 'with'], ['second', texts(K.SECONDS), String(K.fits(h))], ['yield', null, h.y, 2]]
+      ask: h => [['agent', ['anhydride', 'acid'], 'anhydride'], ['zinc', ['with', 'without'], 'with'], ['second', texts(K.SECONDS), String(K.fits(h))], ['yield', null, h.y, 1.5]]   // 1.5: with 7 g of aniline, working with the substance left over is only 2.3 points off
     },
     iodoform: {
       right: 0, cfg: 1, need: 5, says: ['solid.pale', 'fades', 'brown.stays'], make: rnd => ({ alcohol: pick(rnd, ALCOHOLS), ketone: pick(rnd, KETONES), m: some(rnd, 7, 10, 0.1), y: some(rnd, 50, 80, 1) }),
@@ -87,14 +87,19 @@
   const full = (id, h) => (id === 'dba' ? K.fullDba(h) : id === 'amide' ? K.fullAmide(h) : K.fullIodoform(h)), weighed = (id, h) => K.value(PRACTICALS[id].bench(h, { step: 'weigh' }));
   // Slips that lead to a wrong answer, found in the answers. Each is told once.
   function slips(exam) {
-    const { id, h } = exam, out = new Set(), wrong = mark(exam).filter(m => m.got && !m.right), less = m => Number(m.got) < Number(m.truth);
-    const nearest = (v, list) => { const off = ([, a]) => Math.abs(v - a), x = list.filter(x => off(x) <= (x[2] || 0.02 * x[1])).sort((a, b) => off(a) - off(b))[0]; if (x) out.add(x[0]); };
+    const { id, h, rows } = exam, out = new Set(), wrong = mark(exam).filter(m => m.got && !m.right), less = m => Number(m.got) < Number(m.truth);
+    const nearest = (v, list) => { const off = ([, a]) => Math.abs(v - a), x = list.filter(x => off(x) <= (x[2] || 0.02 * x[1])).sort((a, b) => off(a) - off(b))[0]; if (x) out.add(x[0]); return !!x; };
     for (const m of wrong) {
       const v = number(m.got);
       if (m.id === 'yield') {
-        const g = weighed(id, h), F = full(id, h), list = [['slip.upside', F / g * 100], ['slip.grams', g, Math.max(0.051, 0.02 * g)], ['slip.grams', F, Math.max(0.051, 0.02 * F)], ['slip.moles', g / (id === 'amide' ? K.firstOf(h) : h.m) * 100]];
-        if (id === 'dba') list.push(['slip.half', m.truth / 2], ['slip.moles', g / K.needBenzal(h.m) * 100]); if (id === 'iodoform') list.push(['slip.three', m.truth / 3]);
-        if (id === 'amide') K.SECONDS.filter(x => x >= K.fits(h)).forEach(x => list.push(['slip.limit', g / (x / K.M.anhydride * K.M.amide) * 100], ['slip.moles', g / x * 100])); nearest(v, list);
+        const g = weighed(id, h), F = full(id, h), list = [['slip.upside', F / g * 100], ['slip.grams', g, Math.max(0.051, 0.02 * g)], ['slip.grams', F, Math.max(0.051, 0.02 * F)], ['slip.fraction', m.truth / 100, 0.02], ['slip.moles', g / (id === 'amide' ? K.firstOf(h) : h.m) * 100]];
+        if (id === 'dba') list.push(['slip.half', m.truth / 2], ['slip.moles', g / K.needBenzal(h.m) * 100], ['slip.moles', g / (h.m + K.needBenzal(h.m)) * 100]); if (id === 'iodoform') list.push(['slip.three', m.truth / 3], ['slip.atoms', m.truth / 2]);
+        if (id === 'amide') {   // only masses that the student weighed; the substance left over is the likelier slip when two lie close together
+          const used = [...new Set((rows || []).filter(r => r.ok && r.w.step === 'weigh').map(r => r.w.second))], over = used.filter(x => x >= K.fits(h)); if (!over.length) over.push(K.fits(h));
+          if (nearest(v, over.map(x => ['slip.limit', g / (x / K.M.anhydride * K.M.amide) * 100]))) continue;
+          over.forEach(x => list.push(['slip.moles', g / x * 100])); used.filter(x => x < K.fits(h)).forEach(x => list.push(['slip.short', K.value(PRACTICALS.amide.bench(h, { step: 'weigh', second: x })) / F * 100]));
+        }
+        nearest(v, list);
       } else if (id === 'dba') {
         if (m.id === 'ratio') out.add(m.got === 'ketone' ? 'slip.oil' : 'slip.sticky'); if (m.id === 'mp') nearest(v, [['slip.crude', 106, 2.9]]);
         if (m.id === 'need') nearest(v, [['slip.one', m.truth / 2], ['slip.equal', h.m, 0.005], ['slip.equal', 2 * h.m, 0.005], ['slip.turned', h.m / K.M.benzal * K.M.acetone], ['slip.turned', 2 * h.m / K.M.benzal * K.M.acetone]]);

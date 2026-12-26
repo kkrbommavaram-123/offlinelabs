@@ -140,7 +140,7 @@
     }
     // the warm mixture is poured into ice water
     const y = D - 6, tip = on ? step(q, 0.05, 0.4) : 0, k = on && s.agent === 'anhydride' ? step(q, 0.25, 0.7) : 0, low = on ? step(q, 0.65, 1) : 0, top = y - 84 - 14 * tip;
-    beaker(c, x, y, 146, 138, () => { c.fillStyle = rgba(WATER[0], WATER[1]); c.fillRect(x - 73, top, 146, y - top); if (k) { c.fillStyle = rgba('#f7f9f7', 0.9 * k * (1 - 0.8 * low)); c.fillRect(x - 73, top, 146, y - top); c.fillStyle = rgba('#f7f9f7', k * low); c.fillRect(x - 73, y - 26 * low, 146, 28); grains(c, x, y - 3, 66, 30 + 56 * (1 - low), 220 * k, '#ffffff', 2.2); } cubes(c, x, top + 22, 60, 30, 9, 9); });
+    beaker(c, x, y, 146, 138, () => { c.fillStyle = rgba(WATER[0], WATER[1]); c.fillRect(x - 73, top, 146, y - top); if (k) { c.fillStyle = rgba('#f7f9f7', 0.9 * k * (1 - 0.8 * low)); c.fillRect(x - 73, top, 146, y - top); c.fillStyle = rgba('#f7f9f7', k * low); c.fillRect(x - 73, y - 26 * low, 146, 28); grains(c, x, y - 3, 66, 30 + 56 * (1 - low), 220 * k, '#ffffff', 2.2); } else if (on) grains(c, x, y - 3, 60, 6, 24 * step(q, 0.5, 0.95), '#ffffff', 2.2); cubes(c, x, top + 22, 60, 30, 9, 9); });
     pourer(c, x + 86, g.rim + 26, tip, ['#e6d6a8', 0.8], 1 - (on ? step(q, 0.12, 0.4) : 0)); if (on && q > 0.1 && q < 0.42) drops(c, x + 46, g.rim + 44, top, time, '#e6d6a8', 1.3);
     label(c, 'C₆H₅NH₂ + ' + (s.agent === 'acid' ? 'CH₃COOH' : '(CH₃CO)₂O'), x - 14, g.rim - 8, 200); label(c, 'H₂O', x, y - 40, 60);
   }

@@ -71,7 +71,7 @@ test('typical slips are named', () => {
   each('dba', { m: 1.5, y: 72 }, [['ratio', 'ketone', 'oil'], ['ratio', 'aldehyde', 'sticky'], ['need', '2.74', 'one'], ['need', '1.5', 'equal'], ['need', '3', 'equal'], ['need', '0.82', 'turned'], ['need', '1.64', 'turned'], ['mp', '107', 'crude'], ['mp', '105.5', 'crude'], ['yield', '36', 'half']]);
   each('pair', { X: 'benzal', Y: 'hexanone' }, [['propanone', 'no', 'has'], ['acetophenone', 'no', 'has'], ['benzophenone', 'yes', 'none'], ['dimethyl', 'yes', 'none'], ['X', 'tolual', 'table'], ['Y', 'propanone', 'table']]);
   each('amide', { size: 2, y: 70 }, [['agent', 'acid', 'slow'], ['zinc', 'without', 'zinc'], ['second', '6', 'equal'], ['second', '4', 'short'], ['second', '9', 'over']]);
-  each('iodoform', { alcohol: 'P', ketone: 'S', m: 8, y: 66 }, [['alcohol', 'Q', 'alcohol'], ['ketone', 'R', 'ketone'], ['amount', 'few', 'few'], ['yield', '22', 'three']]);
+  each('iodoform', { alcohol: 'P', ketone: 'S', m: 8, y: 66 }, [['alcohol', 'Q', 'alcohol'], ['ketone', 'R', 'ketone'], ['amount', 'few', 'few'], ['yield', '22', 'three'], ['yield', '33', 'atoms'], ['yield', '0.66', 'fraction']]);
 });
 
 test('yields: a fraction upside down, grams, and the wrong substance are never right, and mostly named', () => {
@@ -104,5 +104,12 @@ test('the page uses only functions and values that exist', () => {
       if (!code.includes(letter + ' = window.') && !code.includes(letter + ' = root.')) continue;
       const used = [...new Set([...code.matchAll(new RegExp(`(?<![\\w.$])${letter}\\.([A-Za-z_]\\w*)`, 'g'))].map(m => m[1]))]; assert.ok(used.length > 2, file + ' ' + letter); assert.deepStrictEqual(used.filter(name => !(name in api)), [], file + '.js ' + letter);
     }
+  }
+});
+
+test('acetanilide: working with the substance left over is wrong for every hidden set, and is named', () => {
+  for (let size = 0; size < 4; size++) for (let y = 55; y <= 80; y++) for (const second of K.SECONDS.filter(m => m >= K.fits({ size }))) for (const digits of [0, 1, 2]) {
+    const h = { size, y }, x = begin('amide', h), g = E.weighed('amide', h); x.rows = [...x.rows.filter(r => r.w.step !== 'weigh'), E.row('amide', h, { step: 'weigh', second }, g)];
+    const v = (g / (second / 102.09 * 135.17) * 100).toFixed(digits); assert.ok(!marks(x, { yield: v }).yield.right, `${size} ${y} ${second} ${v}`); assert.deepStrictEqual(slip(x, { yield: v }), ['slip.limit'], `${size} ${y} ${second} ${v}`);
   }
 });

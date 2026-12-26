@@ -301,6 +301,20 @@ const DONE = {
       e.result = Object.fromEntries(p.ask(e.h).map(([q, list, truth]) => [q, list ? truth : truth.toFixed(q === 'rf' ? 2 : 1)]));
     } };
   },
+  columns: () => {   // the tests that settle every question
+    const E = use('columns-lab/src/practicals.js'), K = use('columns-lab/src/kernel.js'), { PRACTICALS: P } = E;
+    const TESTS = {
+      tablet: h => ['front', 'low', 'high', ...h.mix.split('+')].map(read => ({ lamp: 'uv', read })), order: h => [1, 2, 3].map(peak => ({ run: 'X', peak })).concat(['blank', ...h.mix.split('+')].map(run => ({ run }))),
+      solvent: h => [-1, 0, 1].flatMap(d => ['front', 'low'].map(read => ({ share: K.SHARES[K.SHARES.indexOf(h.best) + d], read }))).concat({ share: h.best, read: 'high' }),
+      tubes: h => K.TUBES.map(tube => ({ tube, look: 'spot' })).concat(K.pure(h, 1).map(tube => ({ tube, look: 'weigh' }))),
+      watch: h => K.TIMES.filter(time => time <= h.done).map(time => ({ time, read: 'lane' })).concat(['front', 'low'].map(read => ({ time: h.done, read })))
+    };
+    return { list: Object.keys(P), last: 3, fill: e => {
+      const p = P[e.id], round = b => (/^m[mL]$/.test(K.unit(b)) ? Math.round(K.value(b)) : E.truthOf(b));
+      e.rows = TESTS[e.id](e.h).map(w => E.row(e.id, e.h, w, round(p.bench(e.h, w)))); e.passed = true;
+      e.result = Object.fromEntries(p.ask(e.h).map(([q, list, truth]) => [q, list ? truth : truth.toFixed(q === 'share' ? 1 : 2)]));
+    } };
+  },
   organic: () => {   // the tests that settle every question: for the bottles all of them, for soap and dye the ones a careful student needs
     const E = use('organic-lab/src/practicals.js'), K = use('organic-lab/src/kernel.js'), { PRACTICALS: P } = E;
     return { list: Object.keys(P), last: 3, fill: e => {

@@ -39,7 +39,7 @@
   const near = b => ({ '°C': 1.51, g: 0.051 }[unit(b)]);   // how far off a reading may be: the thermometer is read by eye; the balance shows digits, which may be rounded
   function truth(b) {
     if (b.kind === 'dba') return MIXED[b.ratio]; if (b.kind === 'pair') return SUBS[b.sub] ? 'solid.yellow' : 'no.solid';
-    if (b.kind === 'amide') return b.step === 'pour' ? (b.agent === 'anhydride' ? 'solid.white' : 'stays.clear') : b.zinc === 'with' ? 'white.crystals' : 'brown.crystals';
+    if (b.kind === 'amide') return b.step === 'pour' ? (b.agent === 'anhydride' ? 'solid.white' : 'little.solid') : b.zinc === 'with' ? 'white.crystals' : 'brown.crystals';
     return b.step === 'alkali' ? (b.amount === 'few' ? 'brown.stays' : 'solid.pale') : LIQUIDS[b.sub] ? 'solid.pale' : 'fades';
   }
   const truths = b => new Set(unit(b) ? [] : [truth(b)]);

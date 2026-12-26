@@ -44,7 +44,7 @@ test('every language is complete and matches English', () => {
       const here = S[code][k], what = `${code}.${k}: ${here}`;
       assert.ok(here.trim() && !/\s{2}|^\s|\s$|</.test(here), what);
       assert.strictEqual(holes(here), holes(EN[k]), what + ' | placeholders'); assert.strictEqual(digits(here), digits(EN[k]), what + ' | numbers');
-      assert.strictEqual(here.split('|').length, EN[k].split('|').length, what + ' | parts'); assert.strictEqual((here.match(/→/g) || []).length, (EN[k].match(/→/g) || []).length, what);
+      assert.strictEqual(here.split('|').length, EN[k].split('|').length, what + ' | parts'); assert.strictEqual((here.match(/[→←]/g) || []).length, (EN[k].match(/→/g) || []).length, what);
       if (code !== 'en' && !/[→⇌]/.test(here) && wordless(here).length > 14) assert.notStrictEqual(here, EN[k], what + ' | still English');
     }
   }

@@ -44,3 +44,14 @@ test('every lab carries the message for viewers without scripts, in every listed
     assert.ok(fs.readFileSync(root + '/' + lab + '/src/shell.html', 'utf8').includes('<body>'), lab + ' has no <body> for the message to follow');
   }
 });
+
+test('the lists show the same formulas in every language', () => {
+  const formulas = s => (s.match(/[A-Z][A-Za-z₀-₉]*[A-Z₀-₉][A-Za-z₀-₉]*/g) || []).sort().join();
+  for (const code in files.lab) for (const k in files.lab.en) if (/^sys[A-Z]/.test(k)) assert.strictEqual(formulas(files.lab[code][k]), formulas(files.lab.en[k]), code + '.' + k);
+});
+
+test('in Arabic the formula beside the name of an acid or a base is its own', () => {
+  // "acetic acid CH₃COOH + NaOH" would be one run from left to right, with NaOH beside the word "acid"
+  const show = k => I18N.isolate(files.lab.ar[k], 'ar').replace(/\u2066/g, '[').replace(/\u2069/g, ']');
+  assert.match(show('sysWeakAcid'), /الأسيتيك \[CH₃COOH\] /); assert.match(show('sysWeakBase'), /الأمونيا \[NH₃\] /);
+});

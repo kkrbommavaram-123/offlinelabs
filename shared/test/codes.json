@@ -298,5 +298,10 @@
  "dna gram": { "code": "M653ASD6", "values": 3312464927 },
  "dna plate": { "code": "G6PAYXW9", "values": 2243532556 },
  "dna disc": { "code": "Z76Z89R7", "values": 3312464927 },
- "dna keep": { "code": "JM2GK9CA", "values": 3312464927 }
+ "dna keep": { "code": "JM2GK9CA", "values": 3312464927 },
+ "leaves place": { "code": "X6A8D9AF", "values": 3312464927 },
+ "leaves cut": { "code": "Z2NC6LJ6", "values": 2890172472 },
+ "leaves pores": { "code": "PLGWJVFN", "values": 3548519456 },
+ "leaves air": { "code": "D6RJ6TDA", "values": 3620803976 },
+ "leaves loss": { "code": "ATRYZLNX", "values": 991998385 }
 }

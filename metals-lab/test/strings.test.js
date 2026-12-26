@@ -42,7 +42,7 @@ test('every language is complete and matches English', () => {
       const here = S[code][k], what = `${code}.${k}: ${here}`;
       assert.ok(here.trim() && !/\s{2}|^\s|\s$|</.test(here), what);
       assert.strictEqual(holes(here), holes(EN[k]), what + ' | placeholders'); assert.strictEqual(digits(here), digits(EN[k]), what + ' | numbers');
-      assert.strictEqual(here.split('|').length, EN[k].split('|').length, what + ' | parts'); assert.strictEqual((here.match(/→/g) || []).length, (EN[k].match(/→/g) || []).length, what);
+      assert.strictEqual(here.split('|').length, EN[k].split('|').length, what + ' | parts'); assert.strictEqual((here.match(/[→←]/g) || []).length, (EN[k].match(/→/g) || []).length, what);
       if (code !== 'en' && wordless(here).length > 14) assert.notStrictEqual(here, EN[k], what + ' | still English');
     }
   }
@@ -52,5 +52,13 @@ test('things that must look different have different names in every language', (
     const t = S[code], unlike = keys => { const v = keys.map(k => t[k].toLowerCase()); v.forEach((x, i) => assert.strictEqual(v.indexOf(x), i, `${code}: ${keys[i]} and ${keys[v.indexOf(x)]} are both ${x}`)); };
     for (const pre of ['m.', 's.', 'sm.', 'ind.', 'nail.', 'u.', 'check.', 'way.', 'o.h.', 'o.cold.', 'o.scale.', 'r.', 'hw.', 'k.', 'h.', 'ty.', 'sort.', 'n.', 'a.', 'rank.', 'kind.', 'o.rust.', 'o.top.', 'o.turn.', 'o.coat.', 'o.sign.', 'p.']) unlike(Object.keys(t).filter(k => k.startsWith(pre)));
     for (const id in P) { unlike(['none', ...P[id].says].filter(k => !k.startsWith('ph.')).map(k => 'o.' + k)); unlike([0, 1, 2].map(i => `q.${id}.${i}`)); unlike([0, 1, 2].map(i => `cfg.${id}.${i}`)); }
+  }
+});
+test('the halogen lines name both halogens, never "the first" and "the second"', () => {
+  // The bench lists the salt first and the added halogen second, so "the first" could mean either
+  const count = (s, x) => s.split(x).length - 1;
+  for (const code in S) for (const k of ['why.halOn', 'why.halOff']) {
+    const s = S[code][k]; assert.ok(count(s, '{b}') === (code === 'fr' ? 1 : 2) && count(s, '{a}') >= 1, `${code}.${k}: ${s}`);
+    assert.ok(!/primer|segundo|premier|second|primeiro|முதல|இரண்டாவ/.test(s), `${code}.${k}: ${s}`);
   }
 });

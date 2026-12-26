@@ -92,6 +92,11 @@ const LOG = {
     if (await p.isVisible('#selRead')) { await p.selectOption('#selRead', { index: 1 }); await p.click('#btnLog'); } else await log(p);
     assert.strictEqual(await p.evaluate(() => { window.dispatchEvent(new Event('pagehide')); return JSON.parse(history.state).work.exam.rows.length; }), 1, 'dna: what was seen was not written down');
   },
+  leaves: async p => {   // the closer look, and then a number or what was seen
+    await p.click('#btnGo'); await p.waitForFunction(() => !leaves.state.exam.busy, null, { timeout: SLOW });
+    if (await p.isVisible('#selRead')) { await p.selectOption('#selRead', { index: 1 }); await p.click('#btnLog'); } else await log(p);
+    assert.strictEqual(await p.evaluate(() => { window.dispatchEvent(new Event('pagehide')); return JSON.parse(history.state).work.exam.rows.length; }), 1, 'leaves: what was seen was not written down');
+  },
   growth: async p => {   // the waiting, and then a number or what was seen
     await p.click('#btnGo'); await p.waitForFunction(() => !growth.state.exam.busy, null, { timeout: SLOW });
     if (await p.isVisible('#selRead')) { await p.selectOption('#selRead', { index: 1 }); await p.click('#btnLog'); } else await log(p);

@@ -12,7 +12,7 @@ const DONE = require('./done.js');
 const student = require('./play/student.js');
 const PLAY = Object.assign({}, ...['chemistry', 'physics', 'graphs', 'microscope', 'children', 'planning', 'benches', 'notebook'].map(f => require(`./play/${f}.js`)));
 const labs = require('../../offlinelabs-site/src/catalog.json').labs;
-const LABS = ['animals', 'body', 'catalyst', 'crystals', 'dna', 'electrodes', 'environ', 'equilibrium', 'flowers', 'gases', 'growth', 'hardwater', 'mixtures', 'organic', 'osmosis', 'problems', 'respire', 'traits'];
+const LABS = ['animals', 'body', 'catalyst', 'crystals', 'dna', 'electrodes', 'environ', 'equilibrium', 'flowers', 'gases', 'growth', 'hardwater', 'leaves', 'mixtures', 'organic', 'osmosis', 'problems', 'respire', 'traits'];
 
 async function finish(open, lab, id, { fill }) {
   const p = await open('#practical-' + id), at = `${lab}, ${id}`, step = () => p.getAttribute('body', 'data-step');

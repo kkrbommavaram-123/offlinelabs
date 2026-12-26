@@ -138,6 +138,7 @@ const LOG = {
   },
   crystals: async p => { await p.click('#btnGo'); await p.waitForFunction(() => crystals.state.exam.phase === 'done', null, { timeout: SLOW }); await twice(p, 'crystals'); },
   mixtures: async p => { await p.click('#btnGo'); await p.waitForFunction(() => mixtures.state.exam.phase === 'done', null, { timeout: SLOW }); await twice(p, 'mixtures'); },
+  columns: async p => { await p.click('#btnGo'); await p.waitForFunction(() => columns.state.exam.phase === 'done', null, { timeout: SLOW }); await twice(p, 'columns'); },
   organic: async p => { await p.click('#btnGo'); await p.waitForFunction(() => organic.state.exam.phase === 'done', null, { timeout: SLOW }); await twice(p, 'organic'); },
   rates: async p => {   // the clock is started and stopped, and the reading goes into the table
     if (await p.locator('#live .bob-btn').count()) await p.locator('#live .bob-btn').last().click();

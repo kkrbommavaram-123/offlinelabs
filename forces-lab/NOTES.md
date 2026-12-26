@@ -33,6 +33,7 @@
 - Coefficients of friction of a wooden block, in Explore Mode: sandpaper 0.7, wood 0.4, glass 0.2, rollers 0.03. Wood on wood agrees with OpenStax University Physics 6.2 (0.5 at rest, 0.3 sliding) and the Engineering Toolbox (0.25 to 0.5), and rolling friction with an example of 0.02 at Vedantu. No source was found for wood on glass and wood on sandpaper: they are estimates. Real surfaces differ widely. In Practical Mode the value is hidden, between 0.25 and 0.55.
 - Balls: wood 1.6 g, glass 5.2 g, steel 16.4 g. These are balls of about 16 mm in diameter, worked out from the densities.
 - The other hidden values are chosen so that all readings stay on the scales.
+- Reading page about the centre of gravity: a high jumper's can pass below the bar (Scientific American, "The Physics of the Olympic High Jump"); that of a person who stands lies in the pelvis, at about 55% of the height (Physiopedia; University of Oklahoma).
 
 ## In the exam lists
 

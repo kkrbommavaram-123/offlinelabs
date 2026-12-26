@@ -79,7 +79,7 @@ const pages = pdf => (pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || []
           const E = require('../../redox-lab/src/practicals.js'), mean = E.mean(e.rows);   // one line, at a volume: the answer comes from the mean of the two trials that agree
           e.line = mean + 0.15; e.result = Object.fromEntries(E.PRACTICALS[name].answers(e.h, e.mass).map(a => [a.id, Number(a.from(mean).toFixed(a.digits))]));
         });
-        assert.ok(!((right.good || id === 'redox') && right.slip), `${id} ${name}: a right answer, and "check your arithmetic"`);
+        assert.ok(!right.slip, `${id} ${name}: a right answer, and "check your arithmetic"`);
         if (id === 'redox') {   // 0.8% is inside the limit for good work, so it is no slip either
           const E = require('../../redox-lab/src/practicals.js');
           const near = await box(e => { e.result = Object.fromEntries(E.PRACTICALS[name].answers(e.h, e.mass).map(a => [a.id, a.from(E.mean(e.rows)) * 1.008])); });

@@ -483,12 +483,16 @@ function rings(E, e) {
   const edge = [a.y0, a.y].map(y => (y - b.c) / b.m).sort((p, q) => p - q), from = Math.max(a.x0, edge[0]), to = Math.min(a.x, edge[1]);   // where the line comes into the graph and leaves it
   return [on(from + (to - from) * 0.2), on(from + (to - from) * 0.8)];
 }
+// Here the readings do not give the hidden value closely: whole hours move the place where the line meets the axis, and the jump lies anywhere between two readings.
+// So the answer is worked out from the best line, as a student does it.
+const BY_LINE = ['sprout', 'distil'];
 function graphLab(id, rowsOf) {
   const E = use(id + '-lab/src/practicals.js'), K = use(id + '-lab/src/kernel.js'), { PRACTICALS: P } = E;
   return { list: Object.keys(P), real: true, fill: e => {   // real: the readings are the true ones, so the line has to give the answer
     e.rows = rowsOf(e, P, E, K).map(o => Object.assign({ truth: id === 'fluids' && o.r.length < 2 ? o.r[0] : o.r }, o));
     e.line = rings(E, e);
     e.result = answers(P[e.id].answers(e.h)); e.passed = e.finished = true;
+    if (BY_LINE.includes(e.id)) { const best = E.bestLine(e.id, e.rows.map(o => P[e.id].point(o, e.h)), e.h); P[e.id].answers(e.h).forEach(a => { e.result[a.id] = Number(a.from(best, e.h).toFixed(a.digits)); }); }
   } };
 }
 module.exports = DONE;

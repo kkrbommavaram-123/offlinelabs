@@ -41,6 +41,7 @@ Left out: the drag of the air on the ball, the change of k with the speed, and t
 - Steepest and shallowest line within the bars, half of the difference as the uncertainty: savemyexams.com, on uncertainties and graphs for A level physics.
 - A new tennis ball of the usual types 2 and 3 falls from 254 cm and must come back to between 135 and 147 cm: ITF, Rules of Tennis 2026, Appendix I (the range) and Wikipedia, "Tennis ball" (the height). The fast type 1 has 138 to 151 cm.
 - Densities: ajdesigner.com, "Density of common materials" (ethanol 0.789, olive oil 0.915, glass 2.5, aluminium 2.7, iron 7.87, pine 0.5, oak 0.75); engineeringtoolbox.com (ethanol 0.789 at 20 °C, glycerol 1.26); hypertextbook.com (cooking oils 0.91 to 0.93). Acrylic 1.18: Wikipedia, "Poly(methyl methacrylate)". Salt water of 1.15 is about 20% salt.
+- Reading page about oil and water: never water on burning oil, but a lid (Fire and Rescue NSW, "Cooking fire safety"; South Australian Metropolitan Fire Service, "Cooking safety").
 - Not from a source: the old tennis ball (0.45), the rubber ball (0.80), the scatter of 5 cm, and the sizes on the benches.
 
 ## In the exam lists

@@ -44,10 +44,10 @@ test('density: oil on water, and five drops of a ball', () => {
 });
 
 test('stretch: wires, rules and beams', () => {
-  const [Lm, kg] = said('stretchy', 'h1'); [['steel', 1], ['steel', .5], ['copper', .5], ['aluminium', .5]].forEach(([metal, d], i) => { const [, dd, mm] = table('stretchy')[i]; assert.strictEqual(dd, d); near(S.stretch({ M: kg, L: Lm, d, Y: S.METAL[metal] }), mm, 0.005); });
+  const [Lm, kg] = said('stretchy', 'h1'); [['steel', 1], ['steel', .5], ['copper', .5], ['aluminium', .5]].forEach(([metal, d], i) => { const [, dd, mm] = table('stretchy')[i]; assert.strictEqual(dd, d); near(S.stretch({ M: kg, L: Lm, d, Y: S.METAL[metal] }), mm, 0.005); }); near(table('stretchy')[1][2] / table('stretchy')[0][2], 4, 1e-9);                    // half as thick: exactly four times as far, also in the table
   const w = { M: kg, L: Lm, d: .5, Y: S.METAL.steel }, [stress, dl, len, strain, , , MPa, GPa] = big('stretchy', 'd1'); near(S.stress(w), stress, 0.5); near(dl / len, strain, 1e-9); near(stress / strain, MPa, 1e-6); assert.strictEqual(MPa / 1000, GPa); assert.strictEqual(GPa, S.METAL.steel);
   const [mm, k1, k2] = said('stretchy', 'q3'); near(mm / k1 * k2, said('stretchy', 'a3')[0], 1e-9);
-  const [b, d] = said('bending', 'p1'), [load] = said('bending', 'h1'), rule = { kind: 'end', M: load, b, d, Y: S.RULE.wood.Y, lie: 'flat' }; for (const [L, sink] of table('bending')) near(10 * S.sag({ ...rule, L }), sink, sink < 10 ? 0.05 : 0.5);
+  const [b, d] = said('bending', 'p1'), [load] = said('bending', 'h1'), rule = { kind: 'end', M: load, b, d, Y: S.RULE.wood.Y, lie: 'flat' }; for (const [L, sink] of table('bending')) near(10 * S.sag({ ...rule, L }), sink, sink < 1 ? 0.005 : sink < 20 ? 0.05 : 0.5); near(table('bending')[2][1] / table('bending')[0][1], 27, 0.1);
   near(S.sag({ ...rule, L: 60 }) / S.sag({ ...rule, L: 20 }), 27, 1e-9); near(S.sag({ ...rule, L: 40 }) / S.sag({ ...rule, L: 20 }), 8, 1e-9);
   const beam = { kind: 'middle', M: 10000, L: 200, b: 40, Y: S.RULE.wood.Y, lie: 'flat' }; for (const [cm, sink] of table('beams')) near(10 * S.sag({ ...beam, d: cm * 10 }), sink, sink < 1 ? 0.005 : sink < 10 ? 0.05 : 0.5);
   assert.deepStrictEqual(said('beams', 'h1'), [2, 10]); near(10 * S.sag({ ...beam, d: 40 }), 7, 0.05); near(S.sag({ ...beam, b: 80, d: 40, lie: 'flat' }) / S.sag({ ...beam, b: 80, d: 40, lie: 'edge' }), 4, 1e-9);

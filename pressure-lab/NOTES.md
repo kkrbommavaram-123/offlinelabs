@@ -38,6 +38,7 @@ Left out: friction, surface tension, the stiffness of the rubber skin and the sm
 - The middle hole sends its water furthest, 2 √(h₁ h₂): MIT Technical Services Group, demonstration PR8.
 - Why "fast air, so low pressure" is not the whole reason when air is blown between two things: University of Maryland, lecture demonstration F5-03.
 - Densities: physics.info, "Density" (ethanol 789, kerosene 810, olive oil 918, glycerine 1260). Strong salt water, 1150, is the value of the lab "Springs and fluids", under the limit of 1200 for salt that no longer dissolves.
+- Reading page about the air that pushes: a pump at the top manages about 7 to 8 m in practice, not 10.3 m (KNF, "Understanding suction height", found by the independent review).
 - Not from a source: the sizes on the benches, the volume of the bottle, and the range of the flow.
 
 ## In the exam lists

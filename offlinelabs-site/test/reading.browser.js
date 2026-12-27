@@ -14,6 +14,8 @@ const pages = require('../reading.js').list;   // those for young children, too
 const site = path.join(__dirname, '../public'), out = process.argv[2];
 const TYPES = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.woff2': 'font/woff2', '.png': 'image/png', '.jpg': 'image/jpeg' };
 const sheets = pdf => (pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || []).length;
+// The Tamil letters of Android phones are wide, and with them a page can need a second sheet. They are only for this test: the website does not send them to anybody.
+const ANDROID = [400, 700].map(w => `@font-face { font-family: "Noto Sans Tamil"; font-weight: ${w}; src: url(data:font/woff2;base64,${fs.readFileSync(path.join(__dirname, `fonts/noto-sans-tamil-tamil-${w}-normal.woff2`), 'base64')}); }`).join('\n');
 
 (async () => {
   const server = http.createServer((req, res) => {
@@ -69,10 +71,18 @@ const sheets = pdf => (pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || [
       if (out && where === 'site') await p.screenshot({ path: path.join(out, `${id}-${code}.png`), fullPage: true });
       if (where !== 'ZIP') continue;
       await p.evaluate(() => document.querySelectorAll('details').forEach(d => { d.open = false; }));
-      for (const format of ['A4', 'Letter']) {
-        const n = sheets(await p.pdf({ format, preferCSSPageSize: false, printBackground: false }));
-        assert.strictEqual(n, 1, `${what}: ${n} sheets of ${format}`);
-      }
+      const oneSheet = async letters => {
+        for (const format of ['A4', 'Letter']) {
+          const n = sheets(await p.pdf({ format, preferCSSPageSize: false, printBackground: false }));
+          assert.strictEqual(n, 1, `${what}: ${n} sheets of ${format}${letters}`);
+        }
+      };
+      await oneSheet('');
+      if (code !== 'ta') continue;
+      const letters = await p.addStyleTag({ content: ANDROID });
+      assert.ok(await p.evaluate(() => Promise.all([400, 700].map(w => document.fonts.load(`${w} 16px "Noto Sans Tamil"`, '\u0b85'))).then(x => x.every(y => y.length))), what + ': no Tamil letters of Android');
+      await oneSheet(' with the Tamil letters of Android');
+      await letters.evaluate(e => e.remove());
     }
     for (const href of await p.$$eval('main a[href]', a => a.map(x => x.getAttribute('href')))) {
       const to = href.replace('https://offlinelabs.org', '').split('#')[0];

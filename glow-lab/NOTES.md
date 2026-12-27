@@ -24,7 +24,7 @@ NCERT Curiosity Class 7, chapter 11 (Light: Shadows and Reflections) and Class 8
 
 ## Sources
 
-- Seconds divided by 3 give the distance in kilometres; a house or a closed car with a metal roof is safe, and nobody should go out until 30 minutes after the last thunder: [NOAA fast facts](https://noaa.gov/node/10810), [NOAA lightning safety](https://www.noaa.gov/jetstream/lightning-safety).
+- Seconds divided by 3 give the distance in kilometres; a house or a closed car with a metal roof is safe, and nobody should stand near a window or a door, or go out until 30 minutes after the last thunder: [NOAA fast facts](https://noaa.gov/node/10810), [NOAA lightning safety](https://www.noaa.gov/jetstream/lightning-safety).
 - Speed of sound in dry air: 331.3 + 0.606 × temperature in °C, in m/s (the usual school formula).
 - Copy paper of 80 g/m² has an optical density of about 0.5 through a yellow filter, so about a third of the light ([US patent 8,088,474](https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/8088474)). Coated paper lets 20% or less through. The 25% here lies between the two.
 

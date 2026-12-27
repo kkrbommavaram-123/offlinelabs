@@ -44,7 +44,7 @@
   { "id": "colours", "lab": "kitchen", "at": "#try-colour", "from": {"k1": "liquid.lemon", "k2": "liquid.sugar", "k3": "liquid.soap"} },
   { "id": "shadow", "lab": "sky", "at": "#try-shadow", "from": {"t1": "thing.name.hour", "safe": "footNote|0|-1"},
     "table": [["=t1", "=t2"], ["8:00", "101 cm"], ["10:00", "42 cm"], ["12:00", "27 cm"]] },
-  { "id": "earthlean", "activity": "lean", "lab": "sky", "at": "#try-tilt", "from": {"t1": "thing.name.place", "t2": "month.jun", "t3": "month.dec", "c1": "place.tromso", "c2": "place.delhi", "c3": "place.nairobi", "c4": "place.sydney"},
+  { "id": "earthlean", "activity": "lean", "lab": "sky", "at": "#try-tilt", "from": {"t1": "thing.name.place", "c1": "place.tromso", "c2": "place.delhi", "c3": "place.nairobi", "c4": "place.sydney"},
     "table": [["=t1", "=t2", "=t3"], ["=c1", "24 h", "0 h"], ["=c2", "14 h", "10 h"], ["=c3", "12 h", "12 h"], ["=c4", "10 h", "14 h"]] },
   { "id": "eclipse", "lab": "sky", "at": "#try-eclipse", "from": {"safe": "footNote|0|-1"} }
 ]

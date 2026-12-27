@@ -12,11 +12,13 @@
   "myth": "“The Earth rocks back and forth during the year.”",
   "fact": "The Earth always leans the same way. But it goes round the Sun. So in June the north is turned to the Sun, and in December the south.",
   "q1": "Look at the table. How much longer is it light in Delhi in June than in December?",
-  "a1": "4 hours, because 14 − 10 = 4.",
+  "a1": "About 4 hours, because 14 − 10 = 4.",
   "q2": "Which place in the table has long days in December?",
   "a2": "Sydney. It is in the south, and then the south leans towards the Sun.",
   "q3": "Why do the days in Nairobi stay the same all year?",
-  "a3": "Nairobi is near the equator, the line round the middle of the Earth. The lean changes very little there."
+  "a3": "Nairobi is near the equator, the line round the middle of the Earth. The lean changes very little there.",
+  "t2": "Light in June",
+  "t3": "Light in December"
  },
  "hi": {
   "fig": "जून में पृथ्वी, सूरज बाईं ओर है। उत्तर सूरज की ओर झुका है। उत्तर की एक जगह का रास्ता ज़्यादातर उजाले में है, और दक्षिण की एक जगह का रास्ता ज़्यादातर अँधेरे में",
@@ -31,11 +33,13 @@
   "myth": "“पृथ्वी साल भर आगे-पीछे झूलती है।”",
   "fact": "पृथ्वी हमेशा एक ही तरफ़ झुकी रहती है। पर वह सूरज के चारों ओर घूमती है। इसलिए जून में उत्तर सूरज की ओर होता है, और दिसंबर में दक्षिण।",
   "q1": "तालिका देखो। दिल्ली में दिसंबर के मुक़ाबले जून में उजाला कितना ज़्यादा रहता है?",
-  "a1": "4 घंटे, क्योंकि 14 − 10 = 4।",
+  "a1": "लगभग 4 घंटे, क्योंकि 14 − 10 = 4।",
   "q2": "तालिका में किस जगह पर दिसंबर में दिन लंबे होते हैं?",
   "a2": "सिडनी। वह दक्षिण में है, और तब दक्षिण सूरज की ओर झुका होता है।",
   "q3": "नैरोबी में दिन साल भर एक जैसे क्यों रहते हैं?",
-  "a3": "नैरोबी भूमध्य रेखा के पास है, जो पृथ्वी के बीचोंबीच चारों ओर जाती है। वहाँ झुकाव से बहुत कम फ़र्क़ पड़ता है।"
+  "a3": "नैरोबी भूमध्य रेखा के पास है, जो पृथ्वी के बीचोंबीच चारों ओर जाती है। वहाँ झुकाव से बहुत कम फ़र्क़ पड़ता है।",
+  "t2": "जून में उजाला",
+  "t3": "दिसंबर में उजाला"
  },
  "te": {
   "fig": "జూన్‌లో భూమి, సూర్యుడు ఎడమవైపు ఉన్నాడు. ఉత్తరం సూర్యుడి వైపు వంగి ఉంది. ఉత్తరంలోని ఒక చోటు తిరిగే దారి ఎక్కువగా వెలుగులో ఉంది, దక్షిణంలోని ఒక చోటు తిరిగే దారి ఎక్కువగా చీకటిలో ఉంది",
@@ -50,11 +54,13 @@
   "myth": "“భూమి ఏడాది పొడవునా అటూ ఇటూ ఊగుతుంది.”",
   "fact": "భూమి ఎప్పుడూ ఒకే వైపుకు వంగి ఉంటుంది. కానీ అది సూర్యుడి చుట్టూ తిరుగుతుంది. అందుకే జూన్‌లో ఉత్తరం సూర్యుడి వైపు ఉంటుంది, డిసెంబర్‌లో దక్షిణం.",
   "q1": "పట్టిక చూడు. ఢిల్లీలో డిసెంబర్ కంటే జూన్‌లో వెలుగు ఎంత ఎక్కువసేపు ఉంటుంది?",
-  "a1": "4 గంటలు, ఎందుకంటే 14 − 10 = 4.",
+  "a1": "దాదాపు 4 గంటలు, ఎందుకంటే 14 − 10 = 4.",
   "q2": "పట్టికలో ఏ చోట డిసెంబర్‌లో పగళ్ళు పొడవుగా ఉంటాయి?",
   "a2": "సిడ్నీ. అది దక్షిణంలో ఉంది, అప్పుడు దక్షిణం సూర్యుడి వైపు వంగి ఉంటుంది.",
   "q3": "నైరోబిలో పగళ్ళు ఏడాది పొడవునా ఎందుకు ఒకేలా ఉంటాయి?",
-  "a3": "నైరోబి భూమధ్యరేఖ దగ్గర ఉంది. ఆ గీత భూమి మధ్యలో చుట్టూ వెళ్తుంది. అక్కడ వంపు వల్ల చాలా కొంచెమే తేడా వస్తుంది."
+  "a3": "నైరోబి భూమధ్యరేఖ దగ్గర ఉంది. ఆ గీత భూమి మధ్యలో చుట్టూ వెళ్తుంది. అక్కడ వంపు వల్ల చాలా కొంచెమే తేడా వస్తుంది.",
+  "t2": "జూన్‌లో వెలుగు",
+  "t3": "డిసెంబర్‌లో వెలుగు"
  },
  "ta": {
   "fig": "ஜூனில் பூமி, சூரியன் இடப்பக்கம் உள்ளது. வடக்கு சூரியனை நோக்கிச் சாய்ந்துள்ளது. வடக்கில் உள்ள ஓர் இடம் சுழலும் பாதை பெரும்பாலும் வெளிச்சத்தில் உள்ளது, தெற்கில் உள்ள ஓர் இடம் சுழலும் பாதை பெரும்பாலும் இருட்டில் உள்ளது",
@@ -69,11 +75,13 @@
   "myth": "“பூமி ஆண்டு முழுவதும் முன்னும் பின்னும் ஆடுகிறது.”",
   "fact": "பூமி எப்போதும் ஒரே பக்கமாகவே சாய்ந்துள்ளது. ஆனால் அது சூரியனைச் சுற்றுகிறது. அதனால் ஜூனில் வடக்கு சூரியனை நோக்கி இருக்கும், டிசம்பரில் தெற்கு.",
   "q1": "அட்டவணையைப் பார். டெல்லியில் டிசம்பரைவிட ஜூனில் எவ்வளவு அதிக நேரம் வெளிச்சம் இருக்கும்?",
-  "a1": "4 மணி நேரம், ஏனெனில் 14 − 10 = 4.",
+  "a1": "சுமார் 4 மணி நேரம், ஏனெனில் 14 − 10 = 4.",
   "q2": "அட்டவணையில் எந்த இடத்தில் டிசம்பரில் பகல் நீளம்?",
   "a2": "சிட்னி. அது தெற்கில் உள்ளது, அப்போது தெற்கு சூரியனை நோக்கிச் சாய்ந்திருக்கும்.",
   "q3": "நைரோபியில் பகல் ஆண்டு முழுவதும் ஏன் ஒரே அளவாக உள்ளது?",
-  "a3": "நைரோபி நிலநடுக்கோட்டுக்கு அருகில் உள்ளது. அந்தக் கோடு பூமியின் நடுவைச் சுற்றிச் செல்கிறது. அங்கே சாய்வால் மிகச் சிறிய மாற்றமே வரும்."
+  "a3": "நைரோபி நிலநடுக்கோட்டுக்கு அருகில் உள்ளது. அந்தக் கோடு பூமியின் நடுவைச் சுற்றிச் செல்கிறது. அங்கே சாய்வால் மிகச் சிறிய மாற்றமே வரும்.",
+  "t2": "ஜூனில் வெளிச்சம்",
+  "t3": "டிசம்பரில் வெளிச்சம்"
  },
  "bn": {
   "fig": "জুনে পৃথিবী, সূর্য বাঁ দিকে। উত্তর দিক সূর্যের দিকে হেলে আছে। উত্তরের একটা জায়গার ঘোরার পথ বেশির ভাগটাই আলোয়, আর দক্ষিণের একটা জায়গার পথ বেশির ভাগটাই অন্ধকারে",
@@ -88,11 +96,13 @@
   "myth": "“পৃথিবী সারা বছর সামনে-পিছনে দোলে।”",
   "fact": "পৃথিবী সব সময় একই দিকে হেলে থাকে। কিন্তু সে সূর্যের চারদিকে ঘোরে। তাই জুনে উত্তর দিক সূর্যের দিকে থাকে, আর ডিসেম্বরে দক্ষিণ দিক।",
   "q1": "সারণিটা দেখো। দিল্লিতে ডিসেম্বরের চেয়ে জুনে কতক্ষণ বেশি আলো থাকে?",
-  "a1": "4 ঘণ্টা, কারণ 14 − 10 = 4।",
+  "a1": "প্রায় 4 ঘণ্টা, কারণ 14 − 10 = 4।",
   "q2": "সারণির কোন জায়গায় ডিসেম্বরে দিন বড়?",
   "a2": "সিডনি। তা দক্ষিণে, আর তখন দক্ষিণ দিক সূর্যের দিকে হেলে থাকে।",
   "q3": "নাইরোবিতে সারা বছর দিন একই রকম থাকে কেন?",
-  "a3": "নাইরোবি বিষুবরেখার কাছে। সেই রেখা পৃথিবীর ঠিক মাঝ বরাবর ঘুরে যায়। হেলে থাকায় সেখানে খুব কম তফাত হয়।"
+  "a3": "নাইরোবি বিষুবরেখার কাছে। সেই রেখা পৃথিবীর ঠিক মাঝ বরাবর ঘুরে যায়। হেলে থাকায় সেখানে খুব কম তফাত হয়।",
+  "t2": "জুনে আলো",
+  "t3": "ডিসেম্বরে আলো"
  },
  "ar": {
   "fig": "الأرض في يونيو والشمس على اليسار. الشمال مائل نحو الشمس. مسار مكان في الشمال يقع أكثره في الضوء، ومسار مكان في الجنوب يقع أكثره في الظلام",
@@ -107,11 +117,13 @@
   "myth": "«تتأرجح الأرض ذهابًا وإيابًا خلال السنة.»",
   "fact": "تميل الأرض دائمًا إلى الجهة نفسها. لكنها تدور حول الشمس. لذلك يكون الشمال نحو الشمس في يونيو، والجنوب في ديسمبر.",
   "q1": "انظر إلى الجدول. كم يزيد وقت الضوء في دلهي في يونيو عنه في ديسمبر؟",
-  "a1": "4 ساعات، لأن 14 − 10 = 4.",
+  "a1": "نحو 4 ساعات، لأن 14 − 10 = 4.",
   "q2": "أي مكان في الجدول نهاره طويل في ديسمبر؟",
   "a2": "سيدني. فهي في الجنوب، وعندها يميل الجنوب نحو الشمس.",
   "q3": "لماذا يبقى النهار في نيروبي كما هو طوال السنة؟",
-  "a3": "نيروبي قريبة من خط الاستواء، وهو الخط حول وسط الأرض. وهناك لا يغيّر الميل إلا القليل جدًا."
+  "a3": "نيروبي قريبة من خط الاستواء، وهو الخط حول وسط الأرض. وهناك لا يغيّر الميل إلا القليل جدًا.",
+  "t2": "الضوء في يونيو",
+  "t3": "الضوء في ديسمبر"
  },
  "es": {
   "fig": "La Tierra en junio, con el Sol a la izquierda. El norte se inclina hacia el Sol. El camino de un lugar del norte está más en la luz que en la oscuridad, y el de un lugar del sur está más en la oscuridad que en la luz",
@@ -126,11 +138,13 @@
   "myth": "«La Tierra se balancea de un lado a otro durante el año».",
   "fact": "La Tierra se inclina siempre hacia el mismo lado. Pero da vueltas alrededor del Sol. Por eso en junio el norte mira hacia el Sol, y en diciembre el sur.",
   "q1": "Mira la tabla. ¿Cuánto más dura la luz en Delhi en junio que en diciembre?",
-  "a1": "4 horas, porque 14 − 10 = 4.",
+  "a1": "Unas 4 horas, porque 14 − 10 = 4.",
   "q2": "¿Qué lugar de la tabla tiene días largos en diciembre?",
   "a2": "Sídney. Está en el sur, y entonces el sur se inclina hacia el Sol.",
   "q3": "¿Por qué los días en Nairobi son iguales todo el año?",
-  "a3": "Nairobi está cerca del ecuador, la línea que rodea la Tierra por la mitad. Allí la inclinación cambia muy poco."
+  "a3": "Nairobi está cerca del ecuador, la línea que rodea la Tierra por la mitad. Allí la inclinación cambia muy poco.",
+  "t2": "Luz en junio",
+  "t3": "Luz en diciembre"
  },
  "fr": {
   "fig": "La Terre en juin, avec le Soleil à gauche. Le nord penche vers le Soleil. Le chemin d’un lieu du nord est surtout à la lumière, et le chemin d’un lieu du sud est surtout dans le noir",
@@ -145,11 +159,13 @@
   "myth": "« La Terre se balance d’avant en arrière pendant l’année. »",
   "fact": "La Terre penche toujours du même côté. Mais elle tourne autour du Soleil. Alors en juin, c’est le nord qui est tourné vers le Soleil, et en décembre, c’est le sud.",
   "q1": "Regarde le tableau. Combien de temps fait-il jour en plus à Delhi en juin qu’en décembre ?",
-  "a1": "4 heures, car 14 − 10 = 4.",
+  "a1": "Environ 4 heures, car 14 − 10 = 4.",
   "q2": "Quel lieu du tableau a de longs jours en décembre ?",
   "a2": "Sydney. C’est au sud, et à ce moment-là le sud penche vers le Soleil.",
   "q3": "Pourquoi les jours à Nairobi restent-ils les mêmes toute l’année ?",
-  "a3": "Nairobi est près de l’équateur, la ligne qui fait le tour de la Terre en son milieu. L’inclinaison y change très peu de chose."
+  "a3": "Nairobi est près de l’équateur, la ligne qui fait le tour de la Terre en son milieu. L’inclinaison y change très peu de chose.",
+  "t2": "Lumière en juin",
+  "t3": "Lumière en décembre"
  },
  "pt": {
   "fig": "A Terra em junho, com o Sol à esquerda. O norte se inclina para o Sol. O caminho de um lugar do norte fica mais na luz do que no escuro, e o de um lugar do sul fica mais no escuro do que na luz",
@@ -164,11 +180,13 @@
   "myth": "“A Terra balança para lá e para cá durante o ano.”",
   "fact": "A Terra se inclina sempre para o mesmo lado. Mas ela dá voltas ao redor do Sol. Por isso, em junho, o norte fica virado para o Sol, e em dezembro, o sul.",
   "q1": "Olhe a tabela. Quanto tempo a mais há de luz em Délhi em junho do que em dezembro?",
-  "a1": "4 horas, porque 14 − 10 = 4.",
+  "a1": "Cerca de 4 horas, porque 14 − 10 = 4.",
   "q2": "Que lugar da tabela tem dias longos em dezembro?",
   "a2": "Sydney. Fica no sul, e nessa época o sul se inclina para o Sol.",
   "q3": "Por que os dias em Nairóbi são iguais o ano todo?",
-  "a3": "Nairóbi fica perto do equador, a linha que dá a volta no meio da Terra. Lá a inclinação muda muito pouco."
+  "a3": "Nairóbi fica perto do equador, a linha que dá a volta no meio da Terra. Lá a inclinação muda muito pouco.",
+  "t2": "Luz em junho",
+  "t3": "Luz em dezembro"
  },
  "sw": {
   "fig": "Dunia mwezi wa Juni, Jua likiwa kushoto. Kaskazini imeinama kuelekea Jua. Njia ya mahali pa kaskazini iko zaidi kwenye mwanga, na njia ya mahali pa kusini iko zaidi kwenye giza",
@@ -183,10 +201,12 @@
   "myth": "“Dunia huyumba huku na huku katika mwaka.”",
   "fact": "Dunia huinama upande uleule daima. Lakini huzunguka Jua. Kwa hiyo mwezi wa Juni kaskazini huelekea Jua, na mwezi wa Desemba kusini.",
   "q1": "Tazama jedwali. Mwezi wa Juni, mchana wa Delhi ni mrefu kwa saa ngapi kuliko mwezi wa Desemba?",
-  "a1": "Saa 4, kwa sababu 14 − 10 = 4.",
+  "a1": "Takriban saa 4, kwa sababu 14 − 10 = 4.",
   "q2": "Mahali gani kwenye jedwali pana mchana mrefu mwezi wa Desemba?",
   "a2": "Sydney. Iko kusini, na wakati huo kusini huinama kuelekea Jua.",
   "q3": "Kwa nini mchana wa Nairobi hubaki uleule mwaka mzima?",
-  "a3": "Nairobi iko karibu na ikweta, mstari unaozunguka katikati ya Dunia. Mwinamo hubadilisha kidogo sana huko."
+  "a3": "Nairobi iko karibu na ikweta, mstari unaozunguka katikati ya Dunia. Mwinamo hubadilisha kidogo sana huko.",
+  "t2": "Mwanga, Juni",
+  "t3": "Mwanga, Desemba"
  }
 }

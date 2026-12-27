@@ -10,14 +10,14 @@
   "k3t": "The stick keeps the sunlight away from here.",
   "p2": "A sundial shows the time with a shadow. Your own shadow can warn you, too. When it is shorter than you, the Sun is strong. Then go into the shade.",
   "myth": "“At noon you have no shadow.”",
-  "fact": "You nearly always have a short one. The Sun stands right above your head only in some hot places. Even there, it does so on just one or two days a year.",
+  "fact": "You nearly always have a short one. The Sun stands right above your head only in places not too far from the equator. Even there, it does so on just one or two days a year.",
   "q1": "Why does the stick have no clear shadow when it is cloudy?",
   "a1": "The clouds spread the light. It comes from all sides, so no place stays dark.",
   "q2": "Your shadow is just as long as you are tall. How high is the Sun?",
   "a2": "Halfway up, between the ground and the point right above you.",
-  "q3": "The table shows Delhi in March. In December the shadows there are longer. Why?",
-  "a3": "In December the Sun stays lower in Delhi, and a lower Sun makes longer shadows.",
-  "t2": "Shadow of a stick of 50 cm"
+  "q3": "In Delhi, the shadows are longer in December than in March. Why?",
+  "a3": "The Sun stays lower in December, and a lower Sun makes longer shadows.",
+  "t2": "Shadow of a 50 cm stick, Delhi, 21 March"
  },
  "hi": {
   "fig": "एक ही छड़ी दो बार। बाईं ओर सूरज नीचे है, और छाया लंबी है। दाईं ओर सूरज ऊँचा है, और छाया छोटी है",
@@ -30,14 +30,14 @@
   "k3t": "छड़ी यहाँ धूप नहीं आने देती।",
   "p2": "धूपघड़ी छाया से समय बताती है। तुम्हारी अपनी छाया भी तुम्हें चेताती है। जब वह तुमसे छोटी हो, तब धूप तेज़ होती है। तब छाँव में चले जाओ।",
   "myth": "“दोपहर में तुम्हारी छाया नहीं होती।”",
-  "fact": "लगभग हमेशा एक छोटी छाया होती है। सूरज सिर्फ़ कुछ गर्म जगहों में ठीक सिर के ऊपर आता है। वहाँ भी ऐसा साल में बस एक या दो दिन होता है।",
+  "fact": "लगभग हमेशा एक छोटी छाया होती है। सूरज ठीक सिर के ऊपर सिर्फ़ उन जगहों में आता है, जो भूमध्य रेखा से बहुत दूर नहीं हैं। वहाँ भी ऐसा साल में बस एक या दो दिन होता है।",
   "q1": "बादल हों, तो छड़ी की साफ़ छाया क्यों नहीं बनती?",
   "a1": "बादल रोशनी को फैला देते हैं। वह हर तरफ़ से आती है, इसलिए कोई जगह अँधेरी नहीं रहती।",
   "q2": "तुम्हारी छाया ठीक उतनी लंबी है, जितने लंबे तुम हो। सूरज कितना ऊँचा है?",
   "a2": "आधी ऊँचाई पर, ज़मीन और ठीक तुम्हारे सिर के ऊपर वाली जगह के बीच में।",
-  "q3": "तालिका मार्च में दिल्ली की है। दिसंबर में वहाँ छायाएँ ज़्यादा लंबी होती हैं। क्यों?",
-  "a3": "दिसंबर में दिल्ली में सूरज ज़्यादा नीचे रहता है, और नीचे का सूरज ज़्यादा लंबी छाया बनाता है।",
-  "t2": "50 cm की छड़ी की छाया"
+  "q3": "दिल्ली में दिसंबर की छायाएँ मार्च की छायाओं से लंबी होती हैं। क्यों?",
+  "a3": "दिसंबर में सूरज ज़्यादा नीचे रहता है, और नीचे का सूरज ज़्यादा लंबी छाया बनाता है।",
+  "t2": "50 cm की छड़ी की छाया, दिल्ली, 21 मार्च"
  },
  "te": {
   "fig": "ఒకే కర్ర రెండు సార్లు. ఎడమవైపు సూర్యుడు కింద ఉన్నాడు, నీడ పొడవుగా ఉంది. కుడివైపు సూర్యుడు ఎత్తులో ఉన్నాడు, నీడ పొట్టిగా ఉంది",
@@ -50,14 +50,14 @@
   "k3t": "కర్ర ఇక్కడికి ఎండ రానివ్వదు.",
   "p2": "నీడ గడియారం నీడతో సమయం చూపిస్తుంది. నీ నీడ కూడా నిన్ను హెచ్చరిస్తుంది. అది నీకంటే పొట్టిగా ఉంటే ఎండ తీవ్రంగా ఉంటుంది. అప్పుడు నీడలోకి వెళ్ళు.",
   "myth": "“మధ్యాహ్నం నీకు నీడ ఉండదు.”",
-  "fact": "దాదాపు ఎప్పుడూ ఒక పొట్టి నీడ ఉంటుంది. కొన్ని వేడి ప్రాంతాల్లోనే సూర్యుడు సరిగ్గా తల మీదికి వస్తాడు. అక్కడ కూడా ఏడాదిలో ఒకటి రెండు రోజులే అలా జరుగుతుంది.",
+  "fact": "దాదాపు ఎప్పుడూ ఒక పొట్టి నీడ ఉంటుంది. భూమధ్యరేఖకు మరీ దూరం కాని చోట్ల మాత్రమే సూర్యుడు సరిగ్గా తల మీదికి వస్తాడు. అక్కడ కూడా ఏడాదిలో ఒకటి రెండు రోజులే అలా జరుగుతుంది.",
   "q1": "మబ్బుగా ఉన్నప్పుడు కర్రకు స్పష్టమైన నీడ ఎందుకు ఉండదు?",
   "a1": "మబ్బులు వెలుగును చెదరగొడతాయి. అది అన్ని వైపుల నుండి వస్తుంది, అందుకే ఏ చోటూ చీకటిగా ఉండదు.",
   "q2": "నీ నీడ సరిగ్గా నీ ఎత్తు అంత పొడవు ఉంది. సూర్యుడు ఎంత ఎత్తులో ఉన్నాడు?",
   "a2": "సగం ఎత్తులో, నేలకూ సరిగ్గా నీ తల పైన ఉన్న చోటుకూ మధ్యలో.",
-  "q3": "ఈ పట్టిక మార్చిలో ఢిల్లీది. డిసెంబర్‌లో అక్కడ నీడలు ఇంకా పొడవుగా ఉంటాయి. ఎందుకు?",
-  "a3": "డిసెంబర్‌లో ఢిల్లీలో సూర్యుడు ఇంకా కింద ఉంటాడు, కింద ఉన్న సూర్యుడు ఇంకా పొడవైన నీడ ఇస్తాడు.",
-  "t2": "50 cm కర్ర నీడ"
+  "q3": "ఢిల్లీలో మార్చిలో కంటే డిసెంబర్‌లో నీడలు పొడవుగా ఉంటాయి. ఎందుకు?",
+  "a3": "డిసెంబర్‌లో సూర్యుడు ఇంకా కింద ఉంటాడు, కింద ఉన్న సూర్యుడు ఇంకా పొడవైన నీడ ఇస్తాడు.",
+  "t2": "50 cm కర్ర నీడ, ఢిల్లీ, మార్చి 21"
  },
  "ta": {
   "fig": "ஒரே குச்சி இரண்டு முறை. இடப்பக்கம் சூரியன் தாழ்வாக உள்ளது, நிழல் நீளமாக உள்ளது. வலப்பக்கம் சூரியன் உயரத்தில் உள்ளது, நிழல் குட்டையாக உள்ளது",
@@ -70,14 +70,14 @@
   "k3t": "குச்சி இங்கே வெயில் வராமல் தடுக்கிறது.",
   "p2": "சூரியக் கடிகாரம் நிழலால் நேரத்தைக் காட்டும். உன் நிழலும் உன்னை எச்சரிக்கும். அது உன்னைவிடக் குட்டையாக இருந்தால் வெயில் கடுமையாக உள்ளது. அப்போது நிழலுக்குப் போ.",
   "myth": "“நண்பகலில் உனக்கு நிழல் இருக்காது.”",
-  "fact": "கிட்டத்தட்ட எப்போதும் ஒரு குட்டை நிழல் இருக்கும். சில வெப்பமான இடங்களில் மட்டுமே சூரியன் சரியாக உன் தலைக்கு மேலே வரும். அங்கும் ஆண்டில் ஓரிரு நாட்களில் மட்டுமே அப்படி நடக்கும்.",
+  "fact": "கிட்டத்தட்ட எப்போதும் ஒரு குட்டை நிழல் இருக்கும். நிலநடுக்கோட்டிலிருந்து மிகத் தொலைவில் இல்லாத இடங்களில் மட்டுமே சூரியன் சரியாக உன் தலைக்கு மேலே வரும். அங்கும் ஆண்டில் ஓரிரு நாட்கள்தான்.",
   "q1": "மேகமாக இருக்கும்போது குச்சிக்கு ஏன் தெளிவான நிழல் இல்லை?",
   "a1": "மேகங்கள் ஒளியைப் பரப்புகின்றன. அது எல்லாப் பக்கமிருந்தும் வருகிறது, அதனால் எந்த இடமும் இருட்டாக இல்லை.",
   "q2": "உன் நிழல் சரியாக உன் உயரத்தின் நீளம் உள்ளது. சூரியன் எவ்வளவு உயரத்தில் உள்ளது?",
   "a2": "பாதி உயரத்தில், தரைக்கும் சரியாக உன் தலைக்கு மேலே உள்ள இடத்துக்கும் நடுவில்.",
-  "q3": "இந்த அட்டவணை மார்ச் மாத டெல்லிக்கானது. டிசம்பரில் அங்கே நிழல்கள் இன்னும் நீளம். ஏன்?",
-  "a3": "டிசம்பரில் டெல்லியில் சூரியன் இன்னும் தாழ்வாக இருக்கும், தாழ்ந்த சூரியன் இன்னும் நீளமான நிழலைத் தரும்.",
-  "t2": "50 cm குச்சியின் நிழல்"
+  "q3": "டெல்லியில் மார்ச்சைவிட டிசம்பரில் நிழல்கள் நீளம். ஏன்?",
+  "a3": "டிசம்பரில் சூரியன் இன்னும் தாழ்வாக இருக்கும், தாழ்ந்த சூரியன் இன்னும் நீளமான நிழலைத் தரும்.",
+  "t2": "50 cm குச்சியின் நிழல், டெல்லி, மார்ச் 21"
  },
  "bn": {
   "fig": "একই লাঠি দুবার। বাঁ দিকে সূর্য নিচুতে, আর ছায়া লম্বা। ডান দিকে সূর্য উঁচুতে, আর ছায়া ছোট",
@@ -90,14 +90,14 @@
   "k3t": "লাঠি এখানে রোদ আসতে দেয় না।",
   "p2": "সূর্যঘড়ি ছায়া দিয়ে সময় দেখায়। তোমার নিজের ছায়াও তোমাকে সাবধান করে। সেটা তোমার চেয়ে ছোট হলে রোদ খুব কড়া। তখন ছায়ায় চলে যাও।",
   "myth": "“দুপুরে তোমার ছায়া থাকে না।”",
-  "fact": "প্রায় সব সময়ই একটা ছোট ছায়া থাকে। শুধু কিছু গরম জায়গায় সূর্য ঠিক মাথার উপরে আসে। সেখানেও তা হয় বছরে মাত্র এক বা দুই দিন।",
+  "fact": "প্রায় সব সময়ই একটা ছোট ছায়া থাকে। যেসব জায়গা বিষুবরেখা থেকে খুব দূরে নয়, শুধু সেখানেই সূর্য ঠিক মাথার উপরে আসে। সেখানেও তা হয় বছরে মাত্র এক বা দুই দিন।",
   "q1": "মেঘ থাকলে লাঠির স্পষ্ট ছায়া হয় না কেন?",
   "a1": "মেঘ আলো ছড়িয়ে দেয়। আলো সব দিক থেকে আসে, তাই কোনো জায়গা অন্ধকার থাকে না।",
   "q2": "তোমার ছায়া ঠিক তোমার সমান লম্বা। সূর্য কত উঁচুতে?",
   "a2": "অর্ধেক উঁচুতে, মাটি আর ঠিক তোমার মাথার উপরের জায়গার মাঝখানে।",
-  "q3": "সারণিটা মার্চ মাসের দিল্লির। ডিসেম্বরে সেখানে ছায়া আরও লম্বা হয়। কেন?",
-  "a3": "ডিসেম্বরে দিল্লিতে সূর্য আরও নিচুতে থাকে, আর নিচু সূর্য আরও লম্বা ছায়া ফেলে।",
-  "t2": "50 cm লাঠির ছায়া"
+  "q3": "দিল্লিতে মার্চের চেয়ে ডিসেম্বরে ছায়া লম্বা হয়। কেন?",
+  "a3": "ডিসেম্বরে সূর্য আরও নিচুতে থাকে, আর নিচু সূর্য আরও লম্বা ছায়া ফেলে।",
+  "t2": "50 cm লাঠির ছায়া, দিল্লি, 21 মার্চ"
  },
  "ar": {
   "fig": "العصا نفسها مرتين. على اليسار الشمس منخفضة والظل طويل. وعلى اليمين الشمس عالية والظل قصير",
@@ -110,14 +110,14 @@
   "k3t": "العصا تمنع ضوء الشمس عن هذا المكان.",
   "p2": "المزولة ساعة تُظهر الوقت بالظل. وظلك أنت ينبهك أيضًا. فحين يكون أقصر منك تكون الشمس قوية. عندها اذهب إلى الظل.",
   "myth": "«عند الظهر ليس لك ظل.»",
-  "fact": "لك ظل قصير في كل الأوقات تقريبًا. لا تقف الشمس فوق رأسك تمامًا إلا في بعض الأماكن الحارة. وحتى هناك لا يحدث ذلك إلا في يوم أو يومين في السنة.",
+  "fact": "لك ظل قصير في كل الأوقات تقريبًا. لا تقف الشمس فوق رأسك تمامًا إلا في أماكن ليست بعيدة جدًا عن خط الاستواء. وحتى هناك لا يحدث ذلك إلا في يوم أو يومين في السنة.",
   "q1": "لماذا لا يكون للعصا ظل واضح حين تكون السماء غائمة؟",
   "a1": "الغيوم تنشر الضوء. فيأتي من كل الجهات ولا يبقى أي مكان مظلمًا.",
   "q2": "ظلك طويل بقدر طولك تمامًا. ما ارتفاع الشمس؟",
   "a2": "في منتصف الارتفاع، بين الأرض والنقطة التي فوق رأسك تمامًا.",
-  "q3": "الجدول لمدينة دلهي في مارس. في ديسمبر تكون الظلال هناك أطول. لماذا؟",
-  "a3": "في ديسمبر تبقى الشمس أخفض في دلهي، والشمس الأخفض تصنع ظلالًا أطول.",
-  "t2": "ظل عصا طولها 50 cm"
+  "q3": "في دلهي تكون الظلال في ديسمبر أطول منها في مارس. لماذا؟",
+  "a3": "في ديسمبر تبقى الشمس أخفض، والشمس الأخفض تصنع ظلالًا أطول.",
+  "t2": "ظل عصا طولها 50 cm، دلهي، 21 مارس"
  },
  "es": {
   "fig": "El mismo palo dos veces. A la izquierda el Sol está bajo y la sombra es larga. A la derecha el Sol está alto y la sombra es corta",
@@ -130,14 +130,14 @@
   "k3t": "El palo no deja llegar aquí la luz del Sol.",
   "p2": "Un reloj de sol muestra la hora con una sombra. Tu propia sombra también te avisa. Cuando es más corta que tú, el Sol es fuerte. Entonces ponte a la sombra.",
   "myth": "«Al mediodía no tienes sombra».",
-  "fact": "Casi siempre tienes una corta. El Sol está justo encima de tu cabeza solo en algunos lugares cálidos. Y allí eso pasa solo uno o dos días al año.",
+  "fact": "Casi siempre tienes una corta. El Sol está justo encima de tu cabeza solo en lugares no muy lejos del ecuador. Y allí eso pasa solo uno o dos días al año.",
   "q1": "¿Por qué el palo no tiene una sombra clara cuando está nublado?",
   "a1": "Las nubes reparten la luz. Viene de todos lados, así que ningún sitio queda oscuro.",
   "q2": "Tu sombra mide lo mismo que tú. ¿A qué altura está el Sol?",
   "a2": "A media altura, entre el suelo y el punto justo encima de ti.",
-  "q3": "La tabla es de Delhi en marzo. En diciembre las sombras son más largas allí. ¿Por qué?",
-  "a3": "En diciembre el Sol está más bajo en Delhi, y un Sol más bajo da sombras más largas.",
-  "t2": "Sombra de un palo de 50 cm"
+  "q3": "En Delhi, las sombras son más largas en diciembre que en marzo. ¿Por qué?",
+  "a3": "En diciembre el Sol está más bajo, y un Sol más bajo da sombras más largas.",
+  "t2": "Sombra de un palo de 50 cm, Delhi, 21 de marzo"
  },
  "fr": {
   "fig": "Le même bâton deux fois. À gauche, le Soleil est bas et l’ombre est longue. À droite, le Soleil est haut et l’ombre est courte",
@@ -150,14 +150,14 @@
   "k3t": "Le bâton empêche la lumière du Soleil d’arriver ici.",
   "p2": "Un cadran solaire montre l’heure avec une ombre. Ton ombre peut aussi t’avertir. Quand elle est plus courte que toi, le Soleil est fort. Mets-toi alors à l’ombre.",
   "myth": "« À midi, tu n’as pas d’ombre. »",
-  "fact": "Presque toujours, tu en as une courte. Le Soleil est juste au-dessus de ta tête seulement dans certains pays chauds. Et là-bas, cela n’arrive qu’un ou deux jours par an.",
+  "fact": "Presque toujours, tu en as une courte. Le Soleil n’est juste au-dessus de ta tête que dans des lieux pas trop loin de l’équateur. Et là-bas, cela n’arrive qu’un ou deux jours par an.",
   "q1": "Pourquoi le bâton n’a-t-il pas d’ombre nette quand il y a des nuages ?",
   "a1": "Les nuages étalent la lumière. Elle vient de tous les côtés, donc aucun endroit ne reste sombre.",
   "q2": "Ton ombre est aussi longue que tu es grand. À quelle hauteur est le Soleil ?",
   "a2": "À mi-hauteur, entre le sol et le point juste au-dessus de toi.",
-  "q3": "Le tableau montre Delhi en mars. En décembre, les ombres y sont plus longues. Pourquoi ?",
-  "a3": "En décembre, le Soleil reste plus bas à Delhi, et un Soleil plus bas fait des ombres plus longues.",
-  "t2": "Ombre d’un bâton de 50 cm"
+  "q3": "À Delhi, les ombres sont plus longues en décembre qu’en mars. Pourquoi ?",
+  "a3": "En décembre, le Soleil reste plus bas, et un Soleil plus bas fait des ombres plus longues.",
+  "t2": "Ombre d’un bâton de 50 cm, Delhi, 21 mars"
  },
  "pt": {
   "fig": "A mesma vara duas vezes. À esquerda o Sol está baixo, e a sombra é comprida. À direita o Sol está alto, e a sombra é curta",
@@ -170,14 +170,14 @@
   "k3t": "A vara não deixa a luz do Sol chegar aqui.",
   "p2": "Um relógio de sol mostra as horas com uma sombra. A sua própria sombra também avisa você. Quando ela é mais curta que você, o Sol está forte. Então vá para a sombra.",
   "myth": "“Ao meio-dia você não tem sombra.”",
-  "fact": "Quase sempre você tem uma sombra curta. O Sol só fica bem acima da sua cabeça em alguns lugares quentes. E mesmo lá isso só acontece em um ou dois dias por ano.",
+  "fact": "Quase sempre você tem uma sombra curta. O Sol só fica bem acima da sua cabeça em lugares não muito longe do equador. E mesmo lá isso só acontece em um ou dois dias por ano.",
   "q1": "Por que a vara não tem uma sombra nítida quando está nublado?",
   "a1": "As nuvens espalham a luz. Ela vem de todos os lados, então nenhum lugar fica escuro.",
   "q2": "A sua sombra é tão comprida quanto a sua altura. A que altura está o Sol?",
   "a2": "Na metade do caminho, entre o chão e o ponto bem acima de você.",
-  "q3": "A tabela é de Délhi em março. Em dezembro as sombras lá são mais compridas. Por quê?",
-  "a3": "Em dezembro o Sol fica mais baixo em Délhi, e um Sol mais baixo faz sombras mais compridas.",
-  "t2": "Sombra de uma vara de 50 cm"
+  "q3": "Em Délhi, as sombras são mais compridas em dezembro do que em março. Por quê?",
+  "a3": "Em dezembro o Sol fica mais baixo, e um Sol mais baixo faz sombras mais compridas.",
+  "t2": "Sombra de uma vara de 50 cm, Délhi, 21 de março"
  },
  "sw": {
   "fig": "Fimbo ileile mara mbili. Kushoto Jua liko chini, na kivuli ni kirefu. Kulia Jua liko juu, na kivuli ni kifupi",
@@ -190,13 +190,13 @@
   "k3t": "Fimbo huzuia mwanga wa Jua kufika hapa.",
   "p2": "Saa ya jua huonyesha wakati kwa kivuli. Kivuli chako mwenyewe hukuonya pia. Kikiwa kifupi kuliko wewe, Jua ni kali. Basi nenda kivulini.",
   "myth": "“Saa sita mchana huna kivuli.”",
-  "fact": "Karibu kila wakati una kivuli kifupi. Jua huwa juu ya kichwa chako kabisa katika baadhi tu ya sehemu za joto. Hata huko, hutokea siku moja au mbili tu kwa mwaka.",
+  "fact": "Karibu kila wakati una kivuli kifupi. Jua huwa juu kabisa ya kichwa chako katika sehemu zisizo mbali sana na ikweta tu, siku moja au mbili kwa mwaka.",
   "q1": "Kwa nini fimbo haina kivuli wazi kukiwa na mawingu?",
-  "a1": "Mawingu husambaza mwanga. Mwanga hutoka pande zote, kwa hiyo hakuna mahali panapobaki na giza.",
+  "a1": "Mawingu husambaza mwanga. Hutoka pande zote, kwa hiyo hakuna mahali penye giza.",
   "q2": "Kivuli chako kina urefu sawa na wako. Jua liko juu kiasi gani?",
   "a2": "Katikati, kati ya ardhi na sehemu iliyo juu ya kichwa chako kabisa.",
-  "q3": "Jedwali ni la Delhi mwezi wa Machi. Mwezi wa Desemba vivuli huko ni virefu zaidi. Kwa nini?",
-  "a3": "Mwezi wa Desemba Jua huwa chini zaidi Delhi, na Jua lililo chini zaidi hutoa vivuli virefu zaidi.",
-  "t2": "Kivuli cha fimbo ya 50 cm"
+  "q3": "Kule Delhi, vivuli vya Desemba ni virefu kuliko vya Machi. Kwa nini?",
+  "a3": "Mwezi wa Desemba Jua huwa chini zaidi, na Jua lililo chini zaidi hutoa vivuli virefu zaidi.",
+  "t2": "Kivuli cha fimbo ya 50 cm, Delhi, Machi 21"
  }
 }

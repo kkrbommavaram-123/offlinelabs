@@ -46,11 +46,11 @@
     "table": [["=t1", "=t2"], ["2 min", "0 °C"], ["6 min", "0 °C"], ["12 min", "49 °C"], ["20 min", "100 °C"], ["24 min", "100 °C"]] },
   { "id": "shadow", "lab": "sky", "at": "#try-shadow", "from": {"t1": "thing.name.hour", "safe": "footNote|0|-1"},
     "table": [["=t1", "=t2"], ["8:00", "101 cm"], ["10:00", "42 cm"], ["12:00", "27 cm"]] },
-  { "id": "season", "lab": "sky", "at": "#try-season", "from": {"t1": "thing.name.day", "p1": "why.*|0|-1", "safe": "footNote|0|-1"},
+  { "id": "season", "lab": "sky", "at": "#try-season", "from": {"t1": "thing.name.day", "p1": "why.*|0|-2", "safe": "footNote|0|-1"},
     "table": [["=t1", "=t2", "=t3"], ["=c1", "85°", "33°"], ["=c2", "38°", "80°"]] },
   { "id": "earthlean", "activity": "lean", "lab": "sky", "at": "#try-tilt", "from": {"t1": "thing.name.place", "c1": "place.tromso", "c2": "place.delhi", "c3": "place.nairobi", "c4": "place.sydney"},
     "table": [["=t1", "=t2", "=t3"], ["=c1", "24 h", "0 h"], ["=c2", "14 h", "10 h"], ["=c3", "12 h", "12 h"], ["=c4", "10 h", "14 h"]] },
   { "id": "moon", "lab": "sky", "at": "#try-moon", "from": {"k1": "moon.new", "k3": "moon.full", "p1": "why.*|0|-2"},
-    "table": [["=t1", "=t2"], ["0", "0"], ["4", "2"], ["7", "5"], ["15", "10"], ["22", "5"], ["26", "1"]] },
+    "table": [["=t1", "=t2"], ["0", "0"], ["4", "2"], ["7", "5"], ["15", "10"], ["22", "5"]] },
   { "id": "eclipse", "lab": "sky", "at": "#try-eclipse", "from": {"safe": "footNote|0|-1"} }
 ]

@@ -51,8 +51,8 @@ for (const p of pages) test(`the page "${p.id}" is complete in every language`, 
   for (const [, words] of svg.matchAll(/<text[^>]*>([^<]*)</g)) assert.ok(/^[\d\s×=°C]+$/.test(words), 'a word in the drawing cannot be translated: ' + words);
   assert.ok(!/<(script|image|foreignObject|use)|href|url\(|\sid=/.test(svg));
   // "footNote|1" leaves out the first sentence of a text. That works only when the text has as many sentences in every language
-  // (why.season has one more in some languages, but it ends in all ten with the sentence about wet and dry seasons, and only that one is left out)
-  for (const [key, from] of Object.entries(p.from)) if (from.includes('|') && !(p.id === 'season' && from === 'why.*|0|-1')) {
+  // (why.season has one more in some languages, but it ends in all ten with the two sentences about places near the equator, and only these are left out)
+  for (const [key, from] of Object.entries(p.from)) if (from.includes('|') && !(p.id === 'season' && from === 'why.*|0|-2')) {
     const file = read(`${p.lab === 'chance' ? 'measure' : p.lab}-lab/src/strings.json`), name = from.split('|')[0].replace('*', p.at.replace('#try-', '')), n = code => reading.sentences(file[code][name]).length;
     for (const code of codes) assert.strictEqual(n(code), n('en'), `${code} ${name} has another number of sentences, so "${key}" would lose or gain one`);
   }

@@ -30,6 +30,7 @@ An answer counts as proved only when the student's own right notes leave no othe
 - Order on silica (hydrocarbons, esters, ketones, amines, alcohols): University of Wisconsin, thin-layer chromatography handout.
 - Rf about 0.3 for a column, sand on top, no cracks, never let it run dry, the least solvent for the mixture, one spot from each fraction: University of Rochester, "Not Voodoo". Column volumes = 1 ÷ Rf: Biotage.
 - Benzyl acetate with ethanol and potassium hydroxide, a plate every 5 minutes, finished after 20 minutes, three lanes with both in the middle one: L. Nichols, Organic Chemistry Lab Techniques (LibreTexts), 2.3B.
+- Reading page "Following a reaction": the same chapter for the three lanes and for the end of a reaction (the spot of the starting material is gone). The Rf of 0.35 on the page is the lab's own value for benzyl alcohol in 31 % ethyl acetate, not a measured one.
 
 ## Simplifications and open guesses
 

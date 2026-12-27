@@ -10,7 +10,8 @@ const root = path.join(__dirname, '../..'), read = file => JSON.parse(fs.readFil
 const strings = read('offlinelabs-site/src/strings.json'), catalog = read('offlinelabs-site/src/catalog.json');
 const pages = reading.list.filter(reading.isKid), codes = LANGS.map(l => l.code);
 const own = id => read(`offlinelabs-site/src/read/young/${id}.json`), all = Object.fromEntries(pages.map(p => [p.id, reading.words(p, strings)]));
-const numbers = s => (s.replace(/:00(?!\d)/g, '').match(/\d+(?:\.\d+)?/g) || []).sort().join(' '), said = (id, key) => (all[id].en[key].match(/\d+(?:\.\d+)?/g) || []).map(Number);
+const numbers = s => (s.replace(/:00(?!\d)/g, '').replace('دقيقتين', '2').match(/\d+(?:\.\d+)?/g) || []).sort().join(' '), said = (id, key) => (all[id].en[key].match(/\d+(?:\.\d+)?/g) || []).map(Number);
+// Above: "12:00" counts as 12, and "two minutes" is one word in Arabic
 const wordless = s => s.replace(/[\s\d.,:;?!·…“”«»"'’()+−×÷=/%–-]/g, '');
 const lab = name => require(`../../${name}-lab/src/kernel.js`), near = (a, b, d) => assert.ok(Math.abs(a - b) <= d, `${a} is not ${b}`);
 const page = id => pages.find(p => p.id === id), table = id => page(id).table.slice(1).map(r => r.map(parseFloat));
@@ -22,12 +23,7 @@ test('every page belongs to an activity for young children and opens it', () => 
     assert.ok(catalog.labs[p.lab].ready && activity, p.id + ' is not in the catalog'); assert.strictEqual(activity[1], p.at, p.id);
     assert.ok(!topics.includes(p.id), p.id + ' is the name of a topic, too');   // both pages would have the same address
   }
-  // Three activities have no page of this kind. A page for older students is about the same thing and opens the same activity.
-  const OLDER = { ice: 'matter', season: 'seasons', moon: 'moonphases' };
-  for (const y of catalog.young.filter(y => pages.some(p => p.lab === y.lab))) for (const [id, at] of y.activities) {
-    if (!OLDER[id]) { assert.ok(reading.forActivity(y.lab, id), `${y.lab}: ${id} has no page, but its neighbours have one`); continue; }
-    const older = reading.list.find(p => p.id === OLDER[id]); assert.deepStrictEqual([older.lab, older.at], [y.lab, at], id); assert.ok(!reading.forActivity(y.lab, id), id + ' has a page now, so take it out of OLDER');
-  }
+  for (const y of catalog.young.filter(y => pages.some(p => p.lab === y.lab))) for (const [id] of y.activities) assert.ok(reading.forActivity(y.lab, id), `${y.lab}: ${id} has no page, but its neighbours have one`);
   assert.strictEqual(new Set(reading.list.map(p => p.id)).size, reading.list.length);
 });
 
@@ -55,7 +51,8 @@ for (const p of pages) test(`the page "${p.id}" is complete in every language`, 
   for (const [, words] of svg.matchAll(/<text[^>]*>([^<]*)</g)) assert.ok(/^[\d\s×=°C]+$/.test(words), 'a word in the drawing cannot be translated: ' + words);
   assert.ok(!/<(script|image|foreignObject|use)|href|url\(|\sid=/.test(svg));
   // "footNote|1" leaves out the first sentence of a text. That works only when the text has as many sentences in every language
-  for (const [key, from] of Object.entries(p.from)) if (from.includes('|')) {
+  // (why.season has one more in some languages, but it ends in all ten with the two sentences about places near the equator, and only these are left out)
+  for (const [key, from] of Object.entries(p.from)) if (from.includes('|') && !(p.id === 'season' && from === 'why.*|0|-2')) {
     const file = read(`${p.lab === 'chance' ? 'measure' : p.lab}-lab/src/strings.json`), name = from.split('|')[0].replace('*', p.at.replace('#try-', '')), n = code => reading.sentences(file[code][name]).length;
     for (const code of codes) assert.strictEqual(n(code), n('en'), `${code} ${name} has another number of sentences, so "${key}" would lose or gain one`);
   }
@@ -132,6 +129,15 @@ test('kitchen: the numbers and colours are those of the bench', () => {
   assert.strictEqual(wet.length, 6); assert.deepStrictEqual(wet.map((c, i) => (i % 2 ? c !== YELLOW : c !== BLUE)), ['lemon', 'sugar', 'soap'].flatMap(l => [turns('blue', l), turns('turmeric', l)]));
 });
 
+test('ice: the thermometer stands still at the same times as on the bench', () => {
+  const K = lab('kitchen'), rows = page('ice').table.slice(1).map(r => r.map(parseFloat)), [grams] = said('ice', 't2'), kinds = [];
+  let pot = K.pot(grams), at = 0;
+  for (const [minute, warm] of rows) { pot = K.warm(pot, K.FLAMES.medium, (minute - at) * 60, K.boilsAt(0)); at = minute; assert.strictEqual(Math.round(pot.T), warm, minute + ' min'); kinds.push(K.stage(pot, K.boilsAt(0))); }
+  assert.deepStrictEqual(kinds, ['melting', 'melting', 'water', 'boiling', 'boiling']);
+  assert.ok(all.ice.en.t2.includes('medium')); const [high, boils] = said('ice', 'q2'); near(K.boilsAt(high), boils, 0.5);
+  for (const flame of ['low', 'high']) assert.strictEqual(Math.round(K.warm(pot, K.FLAMES[flame], 120, K.boilsAt(0)).T), 100);   // a bigger flame does not make boiling water hotter
+});
+
 test('sky: the numbers and drawings are those of the bench', () => {
   const S = lab('sky'), DELHI = S.PLACES.delhi[0], at = (month, hour) => S.sun(DELHI, S.overhead(S.season(month)), hour).height, [stick] = said('shadow', 't2');
   for (const [hour, cm] of table('shadow')) assert.strictEqual(Math.round(S.shadow(stick, at('mar', hour))), cm);
@@ -142,6 +148,17 @@ test('sky: the numbers and drawings are those of the bench', () => {
   // In one line, the shadow covers the whole Moon, and the near Moon covers the whole Sun. Both look about equally big from here
   for (const far of ['near', 'far']) { assert.strictEqual(S.eclipse({ moon: 'full', high: 0, far }).hidden, 1); const { disc, cover } = S.eclipse({ moon: 'new', high: 0, far }); near(cover / disc, 1, 0.07); }
   assert.strictEqual(S.eclipse({ moon: 'new', high: 0, far: 'near' }).hidden, 1);
+  const noon = (place, month) => S.sun(S.PLACES[place][0], S.overhead(S.season(month)), 12).height, months = ['jun', 'dec'];
+  assert.deepStrictEqual(table('season').map(r => r.slice(1)), months.map(m => ['delhi', 'sydney'].map(p => Math.round(noon(p, m))))); assert.deepStrictEqual(['c1', 'c2'].map(k => all.season.en[k]), ['21 June', '21 December']);
+  assert.deepStrictEqual(said('season', 'a1'), [47, 85, 38, 47]); near(noon('delhi', 'jun') - noon('delhi', 'dec'), 47, 0.5); 
+  const chennai = m => S.sun(13.1, S.overhead(S.season(m)), 12).height; assert.ok(/April and in August/.test(all.season.en.a3)); for (const m of ['feb', 'mar', 'jun', 'sep', 'oct', 'dec']) assert.ok(chennai(m) < Math.min(chennai('apr'), chennai('aug')), m);   // between the tropics, June is not the month of the highest Sun
+  for (const [day, squares] of table('moon')) assert.strictEqual(Math.round(10 * S.lit(day)), squares); assert.strictEqual(S.phase(said('moon', 'a1')[0]), 'full');
+  // The two beams in the drawing are equally wide, and the lit ground is as long as it is on the bench at those heights
+  const drawn = [...fs.readFileSync(reading.picture('season'), 'utf8').matchAll(/<path d="M([\d.]+) 322H([\d.]+)" fill="none" stroke="#fff3a6"/g)].map(m => m[2] - m[1]);
+  assert.strictEqual(drawn.length, 2); const beam = ['jun', 'dec'].map((m, i) => drawn[i] * Math.sin(noon('delhi', m) * Math.PI / 180)); near(beam[0], beam[1], 0.3);
+  // The Moon on eight days: how much of the line across each one is lit
+  const moons = [...fs.readFileSync(reading.picture('moon'), 'utf8').matchAll(/A40 40 0 0 ([01]) [\d.]+ [\d.]+A([\d.]+) 40 0 0 ([01])/g)].map(m => [+m[1], (40 + (m[3] === m[1] ? 1 : -1) * m[2]) / 80]);
+  assert.strictEqual(moons.length, 7); [4, 7, 11, 15, 18, 22, 26].forEach((day, i) => { near(moons[i][1], S.lit(day), 0.01); assert.strictEqual(moons[i][0] === 1, S.grows(day), 'the right side is lit first in the north'); });
   // The shadows in the drawing are those of 8:00 and 12:00 in Delhi in March; the axis of the Earth leans to the Sun by 23.4 degrees
   const pole = [...fs.readFileSync(reading.picture('shadow'), 'utf8').matchAll(/<path d="M(\d+) 322H([\d.]+)"/g)].map(m => m[2] - m[1]);
   assert.strictEqual(pole.length, 2); [8, 12].forEach((hour, i) => near(pole[i] / 100, S.shadow(1, at('mar', hour)), 0.02));

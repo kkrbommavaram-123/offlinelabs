@@ -32,10 +32,12 @@ It follows the NCERT Curiosity books: Class 6 chapters 8 (states of water) and 9
 
 ## The reading pages
 
-Four of the five activities have a page on the site (`offlinelabs-site/src/read/young/`: `mud`, `mixture`, `bulb` and `colours`). Each takes "Why does it happen?", "At home" and "Now try it" from this bench, so a change here changes the page, too. For "Ice to steam" there is the page `matter` for older students.
+Each activity has a page on the site (`offlinelabs-site/src/read/young/`). It takes "Why does it happen?", "At home" and "Now try it" from this bench, so a change here changes the page, too.
 
 - Clear water can hold germs, and boiling or treating it comes first: CDC, "About Household Water Treatment". Filters of cloth or sand hold back a part of the germs, but not all: CDC, "Household Water Treatment: Slow Sand Filtration". So the page never calls filtered water safe.
 - The numbers in the table of the bulb are the needle of this bench with two cells and one bulb, to the nearest 10 mA.
+- The table of the ice is this bench at the height of the sea: 200 g of ice, medium flame. Water that boils at 90 °C on a mountain of 3000 m is `boilsAt(3000)`.
+- Sweat that dries takes heat from the skin, and boiling water does not get hotter over a bigger flame, so food in it cooks no faster. Both follow from the heat that it takes to make steam.
 - Sea salt from drying pools, winnowing, tea strainers, sand beds, copper in a cable, and a curry stain that turns red-brown with soap are everyday examples of the same rules.
 
 ## Left out

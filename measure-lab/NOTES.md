@@ -35,6 +35,13 @@ NCERT: Curiosity Class 6 chapters 5 (Measurement of Length and Motion) and 7 (Te
 - The gap is the highest share of hits minus the lowest, in per cent, among ten children. By luck, 50 throws can now and then give a larger gap than 10; the questions ask the child to look at their own table.
 - English sentences are at most 16 words and below Grade 4 by the Flesch-Kincaid formula. No child has tried the lab.
 
+## The reading pages
+
+Each activity has a page on the site (`offlinelabs-site/src/read/young/`). It takes "Why does it happen?", "At home" and "Now try it" from this bench, so a change here changes the page, too. Facts that only the pages have:
+
+- A coin that is tossed 100 times shows exactly 50 stars about 8 times in 100, and 40 to 60 stars about 96 times in 100 (worked out in `offlinelabs-site/test/reading-young.test.js`).
+- The lines in the drawing of the ten children come from a random generator, 10 and 1000 tosses for each child. One with a wide spread after 10 tosses was chosen.
+
 ## Not tested
 
 - A real low-cost phone, Safari, children, and the read-aloud button with real voices.

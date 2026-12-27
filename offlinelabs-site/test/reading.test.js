@@ -253,6 +253,7 @@ test('formulas and units stay on one line', () => {
   assert.strictEqual(line(tie('Here R² = r² + (R − h)². For')), 'Here R²_=_r²_+_(R_−_h)². For');
   assert.strictEqual(line(tie('where a × sin θ = λ. So sin C = 1 ÷ n, and sin r = n × sin i. At 30°, 10 × sin 30° = 5 N')), 'where a_×_sin_θ_=_λ. So sin_C_=_1_÷_n, and sin_r_=_n_×_sin_i. At 30°, 10_×_sin_30°_=_5_N');
   assert.strictEqual(line(tie('is at x = (m₁ × x₁ + m₂ × x₂) ÷ (m₁ + m₂). With')), 'is at x_=_(m₁_×_x₁_+_m₂_×_x₂) ÷_(m₁_+_m₂). With');
+  assert.strictEqual(line(tie('no gap, because 3 × 120° = 360°. And 2 × 4 = vigae 8')), 'no gap, because 3_×_120°_=_360°. And 2_×_4 =_vigae 8');
   assert.strictEqual(line(tie('Here R² = P² + Q² + 2 × P × Q × cos θ. For')), 'Here R²_=_P²_+_Q² +_2_×_P_×_Q_×_cos_θ. For');
   assert.strictEqual(line(tie('« Et la pression ? »')), '«_Et la pression_?_»');
   assert.strictEqual(line(tie('250 000 times, or 225 000 km/s, so n = 300 000 ÷ 225 000 = 1.33')), '250_000 times, or 225_000_km/s, so n_=_300_000_÷_225_000 =_1.33');

@@ -11,6 +11,10 @@ runs the same steps. See offlinelabs-site/SCHOOL-SERVERS.md.
 import json
 import os
 
+# One file at a time: with five, ricecooker 0.8.0 reports shared pictures as failed, and in 2 of 15 trial runs it stopped
+# with an error (pull request 193). It reads this when it is imported.
+os.environ["TASK_THREADS"] = "1"
+
 from le_utils.constants import licenses
 from le_utils.constants.labels import learning_activities, levels, resource_type, subjects
 from ricecooker.chefs import SushiChef

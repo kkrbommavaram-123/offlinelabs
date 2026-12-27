@@ -236,7 +236,7 @@
   "home.sheet": "At home: hold a leaf, a sock and a sheet of paper up to a window. Which one lets light through? Never look at the Sun.",
   "home.mirrors": "At home: stand two small mirrors in a corner, with a coin between them. Ask a grown-up first, for glass can cut.",
   "home.string": "At home: stretch a rubber band over an open box and pluck it. Then hold it down in the middle and pluck one half.",
-  "home.thunder": "At home: stay inside in a storm. Count the seconds from the flash to the thunder. Divide by 3, and you have the kilometres."
+  "home.thunder": "At home: stay inside in a storm, away from windows and doors. Count the seconds from the flash to the thunder. Divide by 3, and you have the kilometres."
  },
  "hi": {
   "modeExplore": "खेलो",
@@ -475,7 +475,7 @@
   "home.sheet": "घर पर: एक पत्ता, एक मोज़ा और एक काग़ज़ खिड़की के सामने पकड़ो। रोशनी किसके पार आती है? सूरज को कभी मत देखो।",
   "home.mirrors": "घर पर: दो छोटे दर्पण कोने में खड़े करो और उनके बीच सिक्का रखो। पहले किसी बड़े से पूछो, क्योंकि काँच से हाथ कट सकता है।",
   "home.string": "घर पर: एक रबर बैंड खुले डिब्बे पर चढ़ाओ और उसे छेड़ो। फिर उसे बीच में दबाकर आधे हिस्से को छेड़ो।",
-  "home.thunder": "घर पर: तूफ़ान में अंदर रहो। चमक से गरज तक के सेकंड गिनो। 3 से भाग दो, तो किलोमीटर मिल जाएँगे।"
+  "home.thunder": "घर पर: तूफ़ान में अंदर रहो, खिड़कियों और दरवाज़ों से दूर। चमक से गरज तक के सेकंड गिनो। 3 से भाग दो, तो किलोमीटर मिल जाएँगे।"
  },
  "te": {
   "modeExplore": "ఆడు",
@@ -714,7 +714,7 @@
   "home.sheet": "ఇంట్లో: ఒక ఆకు, ఒక సాక్సు, ఒక కాగితం కిటికీ ముందు పట్టుకో. దేని గుండా కాంతి వస్తుంది? సూర్యుడిని ఎప్పుడూ చూడకు.",
   "home.mirrors": "ఇంట్లో: రెండు చిన్న అద్దాలను మూలగా నిలబెట్టి, మధ్యలో ఒక నాణెం పెట్టు. ముందు పెద్దవారిని అడుగు, ఎందుకంటే గాజు కోసుకుంటుంది.",
   "home.string": "ఇంట్లో: తెరిచిన పెట్టె మీద రబ్బరు బ్యాండ్ సాగదీసి మీటు. తర్వాత దాన్ని మధ్యలో పట్టుకుని ఒక సగాన్ని మీటు.",
-  "home.thunder": "ఇంట్లో: తుఫాను సమయంలో లోపలే ఉండు. మెరుపు నుండి ఉరుము వరకు సెకన్లు లెక్కపెట్టు. 3 తో భాగిస్తే కిలోమీటర్లు వస్తాయి."
+  "home.thunder": "ఇంట్లో: తుఫాను సమయంలో లోపలే ఉండు, కిటికీలకు, తలుపులకు దూరంగా. మెరుపు నుండి ఉరుము వరకు సెకన్లు లెక్కపెట్టు. 3 తో భాగిస్తే కిలోమీటర్లు వస్తాయి."
  },
  "ta": {
   "modeExplore": "விளையாடு",
@@ -953,7 +953,7 @@
   "home.sheet": "வீட்டில்: ஓர் இலை, ஒரு காலுறை, ஒரு தாள் ஆகியவற்றைச் சன்னலின் முன் பிடி. எதன் வழியே ஒளி வருகிறது? சூரியனை ஒருபோதும் பார்க்காதே.",
   "home.mirrors": "வீட்டில்: இரண்டு சிறு கண்ணாடிகளை மூலையாக நிறுத்தி, நடுவில் ஒரு நாணயம் வை. முதலில் பெரியவர் ஒருவரிடம் கேள், ஏனெனில் கண்ணாடி வெட்டலாம்.",
   "home.string": "வீட்டில்: திறந்த பெட்டியின் மேல் ஒரு ரப்பர் பேண்டை இழுத்து மாட்டி மீட்டு. பிறகு அதை நடுவில் பிடித்து ஒரு பாதியை மீட்டு.",
-  "home.thunder": "வீட்டில்: புயலின்போது உள்ளேயே இரு. மின்னலிலிருந்து இடி வரை வினாடிகளை எண்ணு. 3-ஆல் வகுத்தால் கிலோமீட்டர் கிடைக்கும்."
+  "home.thunder": "வீட்டில்: புயலின்போது உள்ளேயே இரு, சன்னல்களிலிருந்தும் கதவுகளிலிருந்தும் தள்ளி இரு. மின்னலிலிருந்து இடி வரை வினாடிகளை எண்ணு. 3-ஆல் வகுத்தால் கிலோமீட்டர் கிடைக்கும்."
  },
  "bn": {
   "modeExplore": "খেলো",
@@ -1192,7 +1192,7 @@
   "home.sheet": "বাড়িতে: একটা পাতা, একটা মোজা আর একটা কাগজ জানালার সামনে ধরো। কোনটার ভেতর দিয়ে আলো আসে? সূর্যের দিকে কখনও তাকিয়ো না।",
   "home.mirrors": "বাড়িতে: দুটি ছোট আয়না কোণ করে দাঁড় করাও, মাঝে একটা মুদ্রা রাখো। আগে বড় কাউকে জিজ্ঞেস করো, কারণ কাচে হাত কাটতে পারে।",
   "home.string": "বাড়িতে: একটা রাবার ব্যান্ড খোলা বাক্সের উপর টেনে লাগাও আর টোকা দাও। তারপর মাঝখানে চেপে ধরে অর্ধেকটায় টোকা দাও।",
-  "home.thunder": "বাড়িতে: ঝড়ের সময় ভেতরে থাকো। ঝলক থেকে ডাক পর্যন্ত সেকেন্ড গোনো। 3 দিয়ে ভাগ করলে কিলোমিটার পাবে।"
+  "home.thunder": "বাড়িতে: ঝড়ের সময় ভেতরে থাকো, জানালা আর দরজা থেকে দূরে। ঝলক থেকে ডাক পর্যন্ত সেকেন্ড গোনো। 3 দিয়ে ভাগ করলে কিলোমিটার পাবে।"
  },
  "ar": {
   "modeExplore": "العب",
@@ -1431,7 +1431,7 @@
   "home.sheet": "في البيت: ضع ورقة شجر وجوربًا وورقة بيضاء أمام نافذة. أيها يمر الضوء خلاله؟ لا تنظر أبدًا إلى الشمس.",
   "home.mirrors": "في البيت: أوقف مرآتين صغيرتين في ركن وضع بينهما قطعة نقود. اسأل شخصًا كبيرًا أولًا، فالزجاج قد يجرح.",
   "home.string": "في البيت: شدّ رباطًا مطاطيًا فوق علبة مفتوحة وانقره. ثم أمسكه من الوسط وانقر نصفه.",
-  "home.thunder": "في البيت: ابقَ في الداخل أثناء العاصفة. عُدّ الثواني من البرق إلى الرعد. اقسم على 3 فتحصل على الكيلومترات."
+  "home.thunder": "في البيت: ابقَ في الداخل أثناء العاصفة، بعيدًا عن النوافذ والأبواب. عُدّ الثواني من البرق إلى الرعد. اقسم على 3 فتحصل على الكيلومترات."
  },
  "es": {
   "modeExplore": "Jugar",
@@ -1670,7 +1670,7 @@
   "home.sheet": "En casa: pon una hoja de árbol, un calcetín y una hoja de papel contra una ventana. ¿Cuál deja pasar la luz? Nunca mires al Sol.",
   "home.mirrors": "En casa: coloca dos espejos pequeños en esquina, con una moneda entre ellos. Pregunta antes a una persona mayor, porque el vidrio puede cortar.",
   "home.string": "En casa: estira una goma elástica sobre una caja abierta y púlsala. Luego sujétala en el medio y pulsa una mitad.",
-  "home.thunder": "En casa: quédate dentro durante una tormenta. Cuenta los segundos del relámpago al trueno. Divide entre 3 y tienes los kilómetros."
+  "home.thunder": "En casa: quédate dentro durante una tormenta, lejos de ventanas y puertas. Cuenta los segundos del relámpago al trueno. Divide entre 3 y tienes los kilómetros."
  },
  "fr": {
   "modeExplore": "Jouer",
@@ -1909,7 +1909,7 @@
   "home.sheet": "À la maison : tiens une feuille d'arbre, une chaussette et une feuille de papier contre une fenêtre. Laquelle laisse passer la lumière ? Ne regarde jamais le Soleil.",
   "home.mirrors": "À la maison : pose deux petits miroirs en coin, avec une pièce entre eux. Demande d'abord à un adulte, car le verre peut couper.",
   "home.string": "À la maison : tends un élastique sur une boîte ouverte et pince-le. Puis tiens-le au milieu et pince une moitié.",
-  "home.thunder": "À la maison : reste à l'intérieur pendant un orage. Compte les secondes de l'éclair au tonnerre. Divise par 3, et tu as les kilomètres."
+  "home.thunder": "À la maison : reste à l'intérieur pendant un orage, loin des fenêtres et des portes. Compte les secondes de l'éclair au tonnerre. Divise par 3, et tu as les kilomètres."
  },
  "pt": {
   "modeExplore": "Brincar",
@@ -2148,7 +2148,7 @@
   "home.sheet": "Em casa: segure uma folha de árvore, uma meia e uma folha de papel contra uma janela. Qual delas deixa a luz passar? Nunca olhe para o Sol.",
   "home.mirrors": "Em casa: ponha dois espelhos pequenos em canto, com uma moeda entre eles. Peça antes a um adulto, porque o vidro pode cortar.",
   "home.string": "Em casa: estique um elástico sobre uma caixa aberta e toque nele. Depois segure no meio e toque uma metade.",
-  "home.thunder": "Em casa: fique dentro durante uma tempestade. Conte os segundos do relâmpago ao trovão. Divida por 3 e você tem os quilômetros."
+  "home.thunder": "Em casa: fique dentro durante uma tempestade, longe de janelas e portas. Conte os segundos do relâmpago ao trovão. Divida por 3 e você tem os quilômetros."
  },
  "sw": {
   "modeExplore": "Cheza",
@@ -2387,6 +2387,6 @@
   "home.sheet": "Nyumbani: shika jani, soksi na karatasi kwenye dirisha. Kipi kinapitisha mwanga? Usitazame Jua kamwe.",
   "home.mirrors": "Nyumbani: simamisha vioo viwili vidogo kwenye kona, na sarafu kati yake. Muulize mtu mzima kwanza, kwa sababu kioo kinaweza kukata.",
   "home.string": "Nyumbani: nyoosha ukanda wa mpira juu ya kisanduku kilicho wazi na uupige. Kisha ushike katikati na upige nusu moja.",
-  "home.thunder": "Nyumbani: kaa ndani wakati wa dhoruba. Hesabu sekunde kutoka mwanga hadi radi. Gawanya kwa 3, na utapata kilomita."
+  "home.thunder": "Nyumbani: kaa ndani wakati wa dhoruba, mbali na madirisha na milango. Hesabu sekunde kutoka mwanga hadi radi. Gawanya kwa 3, na utapata kilomita."
  }
 }

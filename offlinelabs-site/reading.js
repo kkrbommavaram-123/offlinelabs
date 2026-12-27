@@ -84,7 +84,7 @@ function texts(strings) {
 function article(id, el, links) {
   const p = page(id), young = isKid(p), k = key => `r.${id}.${key}`;
   const svg = fs.readFileSync(file(p, '.svg'), 'utf8').trim();
-  const para = key => el('p', k(key));
+  const para = key => el('p', k(key)), head = key => (young ? 'read.young.' : 'read.') + key;   // some languages have another word for "you" when they speak to a child
   const cell = (tag, c) => (c[0] === '=' ? el(tag, k(c.slice(1))) : `<${tag}><bdi dir="ltr">${c}</bdi></${tag}>`);
   const blocks = {
     short: () => el('p', k('short'), 'class="short"'),
@@ -106,9 +106,9 @@ function article(id, el, links) {
   <div class="btns">${el('button', 'read.aloud', 'class="btn" type="button" data-aloud hidden')}${el('button', 'read.stop', 'class="btn" type="button" data-hush hidden')}</div></div></div>
 <article class="read${young ? ' kids' : ''}">
 ${body}
-<section class="check">${el('h2', 'read.check')}${el('p', 'read.tap', 'class="small"')}${[1, 2, 3].map(n => `<details>${el('summary', k('q' + n))}${para('a' + n)}</details>`).join('')}</section>
-${links.lab ? `<section class="try">${el('h2', 'read.try')}${para('try')}<div class="btns">${link(links.lab, 'btn.openLab', ' main')}${link(links.puzzle, 'read.puzzle')}</div></section>` : ''}
-${safe ? `<section class="warn">${el('h3', 'read.safe')}${para('safe')}</section>` : ''}
+<section class="check">${el('h2', head('check'))}${el('p', head('tap'), 'class="small"')}${[1, 2, 3].map(n => `<details>${el('summary', k('q' + n))}${para('a' + n)}</details>`).join('')}</section>
+${links.lab ? `<section class="try">${el('h2', head('try'))}${para('try')}<div class="btns">${link(links.lab, 'btn.openLab', ' main')}${link(links.puzzle, 'read.puzzle')}</div></section>` : ''}
+${safe ? `<section class="warn">${el('h3', head('safe'))}${para('safe')}</section>` : ''}
 ${links.next ? `<nav class="after">${el('a', 'read.all', `href="${links.all}"`)}<a class="next" href="${links.next}">${el('span', 'read.next')} ${el('b', name(follow(id)))}</a></nav>` : ''}
 <div class="btns keep">${el('button', 'read.print', 'class="btn" type="button" data-print')}${links.file ? el('a', 'btn.download', `class="btn" href="${links.file}" download`) : ''}</div>
 </article>`;

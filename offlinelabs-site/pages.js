@@ -165,7 +165,7 @@ ${board(planned, 'labs.planned', 'labs.plannedText')}
 <section class="band"><div class="wrap">${el('h2', 'paths.title')}
   <div class="paths">
     <a class="path" href="/topics/">${el('h3', 'paths.topics')}${el('p', 'paths.topics.text')}<span class="list">${nameList(subjects.map(s => 'subject.' + s.id))}</span></a>
-    <a class="path teak" href="/read/">${el('h3', 'read.title')}${el('p', 'paths.read.text')}<span class="list">${nameList(reading.list.slice(0, 4).map(r => 'topic.' + r.id))}</span></a>
+    <a class="path teak" href="/read/">${el('h3', 'read.title')}${el('p', 'paths.read.text')}<span class="list">${nameList(reading.list.slice(0, 4).map(r => reading.name(r.id)))}</span></a>
     <a class="path pink" href="/tracks/">${el('h3', 'paths.tracks')}${el('p', 'paths.tracks.text')}<span class="list">${nameList(tracks.map(t => 'track.' + t.id))}</span></a>
     <a class="path gold" href="/young/">${el('h3', 'young.title')}${el('p', 'paths.young.text')}<span class="list">${nameList(young.map(y => 'lab.' + y.lab))}</span></a>
   </div>${el('p', 'paths.more')}
@@ -201,7 +201,7 @@ ${bundle ? '' : `<section class="band offline"><div class="wrap">${el('h2', 'off
   const kids = page({
     title: 'title.young', path: '/young/', desc: 'young.lead',
     main: head('young.title', 'young.lead') + `<section class="band"><div class="wrap">
-${young.filter(y => labs[y.lab].ready).map(y => feature(y.lab) + group('young.activities', y.activities.map(([id, hash]) => row('young.' + id, y.lab, `young.${id}.text`, 'btn.openLab', hash)))).join('')}
+${young.filter(y => labs[y.lab].ready).map(y => feature(y.lab) + group('young.activities', y.activities.map(([id, hash]) => row('young.' + id, y.lab, `young.${id}.text`, 'btn.openLab', hash, reading.list.some(r => r.id === id && r.lab === y.lab) ? el('a', 'nav.read', `class="btn" href="${reading.url(id)}"`) : '')))).join('')}
 <section class="group" id="puzzles">${el('h2', 'young.puzzles')}${el('p', 'young.puzzles.text')}<ol class="rows">${puzzles.map(([id, first]) => row('lab.' + id, id, 'puzzle.' + id, 'btn.openLab', '#discover-' + first)).join('')}</ol></section>
 <div class="prose">${el('h2', 'young.how')}<ul>${['young.how1', 'young.how2', 'young.how3', 'young.how4'].map(k => el('li', k)).join('')}</ul>${el('p', 'young.source', 'class="small"')}${el('p', 'young.source2', 'class="small"')}${el('p', 'young.source3', 'class="small"')}${el('p', 'young.source4', 'class="small"')}${el('p', 'young.source5', 'class="small"')}${el('p', 'young.source6', 'class="small"')}</div>
 </div></section>` + board(young.map(y => y.lab).filter(id => !labs[id].ready), 'young.planned', 'labs.plannedText')
@@ -338,11 +338,14 @@ ${el('h2', 'about.privacy')}${el('p', 'about.privacy1')}${el('p', 'about.privacy
   };
 
   // The reading section: a list, and a page for each topic in src/read/pages.json.
-  const labAt = (r, urlOf) => ({ lab: urlOf(r.lab) + (r.at || ''), puzzle: `${urlOf(r.puzzle[0])}#discover-${r.puzzle[1]}` });
+  // The pages for young children stand at the end, under a heading of their own, and the links at the top lead to each heading.
+  const labAt = (r, urlOf) => ({ lab: urlOf(r.lab) + (r.at || ''), puzzle: r.puzzle && `${urlOf(r.puzzle[0])}#discover-${r.puzzle[1]}` });
+  const readGroups = [...subjects.map(s => [s.id, 'subject.' + s.id]), ['young', 'young.title']];
+  const readRow = (r, make, url) => `<li class="row on"><div>${make('h3', reading.name(r.id))}${make('p', reading.name(r.id) + '.text')}</div>${make('a', 'nav.read', `class="btn main" href="${url}"`)}</li>`;
   const readList = page({
     title: 'title.read', path: '/read/', desc: 'read.lead',
-    main: head('read.title', 'read.lead') + '<div class="band"><div class="wrap">' + subjects.map(s => group('subject.' + s.id, reading.list.filter(r => r.subject === s.id).map(r =>
-      `<li class="row on"><div>${el('h3', 'topic.' + r.id)}${el('p', `topic.${r.id}.text`)}</div>${el('a', 'nav.read', `class="btn main" href="${reading.url(r.id)}"`)}</li>`))).join('') + '</div></div>'
+    main: head('read.title', 'read.lead', `<nav class="btns" data-i18n-label="read.title" aria-label="${say('read.title')}">${readGroups.map(([id, key]) => el('a', key, `class="btn" href="#${id}"`)).join('')}</nav>`) + '<div class="band"><div class="wrap">' +
+      readGroups.map(([id, key]) => group(key, reading.list.filter(r => r.subject === id).map(r => readRow(r, el, reading.url(r.id))), id)).join('') + '</div></div>'
   });
   const readPage = r => {
     return page({
@@ -402,7 +405,7 @@ ${script}${read('page.js')}</script>
     const main = `<div class="head"><div class="wrap">${text('h1', 'start.title')}${text('p', 'start.lead')}</div></div>
 <div class="band"><div class="wrap">${teachCards(text, firstFile, '#lessons', teachersFile)}${subjects.map(s => section('subject.' + s.id, inSubject(s.id))).join('')}${section('young.title', kidsLabs)}
 <section class="group" id="lessons">${text('h2', 'plans.title')}<ol class="rows">${plans.list.map(p => planRow(text, `l.${p.id}.title`, `l.${p.id}.goal`, path.basename(plans.file(p.id)))).join('')}</ol></section>
-<section class="group">${text('h2', 'nav.read')}<ol class="rows">${reading.list.map(r => `<li class="row on"><div>${text('h3', 'topic.' + r.id)}${text('p', `topic.${r.id}.text`)}</div>${text('a', 'nav.read', `class="btn main" href="${path.basename(reading.file(r.id))}"`)}</li>`).join('')}</ol></section></div></div>`;
+<section class="group">${text('h2', 'nav.read')}<ol class="rows">${reading.list.map(r => readRow(r, text, path.basename(reading.file(r.id)))).join('')}</ol></section></div></div>`;
     return single('title.home', main, keys);
   };
   return { pages: out, start, lessonFile, readFile, planFile, notFound, notSaved: bundle || code !== DEFAULT ? '' : notSaved(), readyLabs: ready.map(id => labs[id].url) };

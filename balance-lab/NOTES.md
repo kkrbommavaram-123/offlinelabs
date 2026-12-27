@@ -34,6 +34,10 @@ The friction and force measuring go with NCERT Curiosity Class 8, chapter 5 (Exp
 - On the seesaw, results are compared with the bench as it was given, because some other parcels balance at too few marks.
 - English sentences are at most 16 words and below Grade 4 by the Flesch-Kincaid formula. No child has tried the lab.
 
+## The reading pages
+
+Each activity has a page on the site (`offlinelabs-site/src/read/young/`). It takes "Why does it happen?", "At home" and "Now try it" from this bench, so a change here changes the page, too. Doors, spanners, cranes, flagpoles, wheelchair ramps, screws, tyres and oil are everyday examples of the same rules.
+
 ## Not tested
 
 - A real low-cost phone, Safari, children, and the read-aloud button with real voices.

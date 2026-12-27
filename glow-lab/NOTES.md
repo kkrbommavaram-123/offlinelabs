@@ -42,6 +42,13 @@ NCERT Curiosity Class 7, chapter 11 (Light: Shadows and Reflections) and Class 8
 
 The note is made of five sine waves and the thunder of filtered noise, both in the browser (Web Audio). Nothing is loaded. Without sound every activity can still be done: the note is also shown as a wave, and the stopwatch stops by itself.
 
+## The reading pages
+
+Each activity has a page on the site (`offlinelabs-site/src/read/young/`). It takes "Why does it happen?", "At home" and "Now try it" from this bench, so a change here changes the page, too. Facts that only the pages have:
+
+- Many bats find their way with echoes, but most fruit bats do not: [UNSW](https://www.unsw.edu.au/news/2021/03/fruit-bats-are-the-only-bats-that-cant-use-echolocation--now-we-). Hence "many bats".
+- The toy in the drawing of the two mirrors is a spinning top, which looks the same from every side. A bird would have to look the other way in some of the mirrors.
+
 ## Not tested
 
 - A real low-cost phone, children, and the read-aloud button with real voices. It was played in Chrome 72, 79 and 92 and in the engines of Safari 14.2 and 15.4 on a computer.

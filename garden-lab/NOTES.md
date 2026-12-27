@@ -37,6 +37,13 @@ NCERT Curiosity Class 6, chapter 10 (Living Creatures: Exploring their Character
 - English sentences are at most 16 words and below Grade 4 by the Flesch-Kincaid formula. No child has tried the lab.
 - What 16 leaves drink: every way that uses whole lines of the child's own table is right (from the lowest to the highest answer that one line gives, 1 mL more or less).
 
+## The reading pages
+
+Each activity has a page on the site (`offlinelabs-site/src/read/young/`). It takes "Why does it happen?", "At home" and "Now try it" from this bench, so a change here changes the page, too. Facts that only the pages have:
+
+- Peas sprout in cooler soil than beans: 36 days at 41 °F and 13 days at 50 °F, where beans do not sprout (Harrington's table, see above).
+- About 90 percent of the water that a plant takes up leaves through its leaves: [Encyclopedia of Global Warming, "Evaporation and Transpiration"](https://sk.sagepub.com/ency/edvol/embed/globalwarming2ed/chpt/evaporation-transpiration). In a tropical forest this water helps to form clouds: [EBSCO, "Evapotranspiration"](https://www.ebsco.com/research-starters/environmental-sciences/evapotranspiration-et).
+
 ## Not tested
 
 - A real low-cost phone, children, and the read-aloud button with real voices.

@@ -39,6 +39,13 @@ NCERT Curiosity Class 6, chapter 4 (Exploring Magnets) and Class 8, chapter 5 (E
 - The car rolls 4 cm for each square centimetre of stretch (16, 64, 144 and 256 cm). A carpet or a load halves the way. This takes a rubber band as a perfect spring and the rubbing as steady; real bands and wheels are not that regular.
 - English sentences are at most 16 words and below Grade 4 by the Flesch-Kincaid formula. No child has tried the lab.
 
+## The reading pages
+
+Each activity has a page on the site (`offlinelabs-site/src/read/young/`). It takes "Why does it happen?", "At home" and "Now try it" from this bench, so a change here changes the page, too. Facts that only the pages have:
+
+- A hammer and a feather that fall equally fast on the Moon: Apollo 15, 2 August 1971, [NASA](https://nssdc.gsfc.nasa.gov/planetary/lunar/apollo_15_feather_drop.html).
+- "Never jump from a high place" with an umbrella or a bed sheet is our own warning.
+
 ## Not tested
 
 - A real low-cost phone, children, and the read-aloud button with real voices.

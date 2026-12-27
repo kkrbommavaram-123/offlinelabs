@@ -10,7 +10,7 @@ const { execFileSync } = require('child_process');
 const { pathToFileURL } = require('url');
 const { chromium } = require('playwright');
 const { LANGS, address } = require('../../shared/i18n.js');
-const pages = require('../src/read/pages.json');
+const pages = require('../reading.js').list;   // those for young children, too
 const site = path.join(__dirname, '../public'), out = process.argv[2];
 const TYPES = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.woff2': 'font/woff2', '.png': 'image/png', '.jpg': 'image/jpeg' };
 const sheets = pdf => (pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || []).length;
@@ -83,19 +83,29 @@ const sheets = pdf => (pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || [
   console.log('ok', places.length, 'pages in', LANGS.length, 'languages');
 
   // Each page opens the lab and the puzzle that it names
-  for (const { id } of pages) {
+  for (const { id, lab, puzzle } of pages) {
     await inEnglish(`${home}/read/${id}/`);
-    for (const button of ['.try .btn.main', '.try .btn:not(.main)']) {
+    for (const button of ['.try .btn.main', ...(puzzle ? ['.try .btn:not(.main)'] : [])]) {
       const href = await p.getAttribute(button, 'href');
       await p.goto(home + href);
       const place = href.split('#')[1] || '';
       if (place.startsWith('discover-')) assert.ok(await p.isVisible('#panelDiscover'), href + ': no puzzle');
       if (href.startsWith('/titration/#practical-')) assert.ok((await p.innerText('body')).includes({ oxalic: 'H₂C₂O₄ + NaOH', carbonate: 'Na₂CO₃ + HCl' }[place.slice(10)]), href);   // no menu there
       else if (place.startsWith('practical-')) assert.strictEqual(await p.inputValue('#selPractical'), place.slice(10), href);
+      if (!puzzle) assert.strictEqual(await p.evaluate(name => window[name].state.free, lab), place.replace('try-', ''), href);   // a bench for young children opens the activity of the page
       await p.goto(`${home}/read/${id}/`);
     }
   }
   console.log('ok links to labs and puzzles');
+
+  // From the list of activities for young children to the page of one, and on to the next page for children
+  await inEnglish(home + '/young/');
+  assert.deepStrictEqual((await p.$$eval('main a[href*="/read/"]', a => a.map(x => x.getAttribute('href')))).sort(), pages.filter(r => !r.puzzle).map(r => `/read/${r.id}/`).sort());
+  await p.click('main a[href="/read/luck/"]'); await p.waitForURL('**/read/luck/'); assert.strictEqual(await p.innerText('h1'), 'Throw and count');
+  await p.click('.after .next'); await p.waitForURL('**/read/seesaw/');   // the last one leads back to the first one for children
+  await p.click('.after a:not(.next)'); await p.waitForURL('**/read/'); await p.click('main .head a[href="#young"], .head a[href="#young"]');
+  assert.ok(await p.evaluate(() => document.getElementById('young').getBoundingClientRect().top < innerHeight));
+  console.log('ok from page to page for young children');
 
   // Read aloud: the closed answers stay secret, "Stop" stops, and a language without a voice has no button
   await p.goto(home + '/te/read/light/');

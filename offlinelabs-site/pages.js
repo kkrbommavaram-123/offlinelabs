@@ -201,7 +201,7 @@ ${bundle ? '' : `<section class="band offline"><div class="wrap">${el('h2', 'off
   const kids = page({
     title: 'title.young', path: '/young/', desc: 'young.lead',
     main: head('young.title', 'young.lead') + `<section class="band"><div class="wrap">
-${young.filter(y => labs[y.lab].ready).map(y => feature(y.lab) + group('young.activities', y.activities.map(([id, hash]) => row('young.' + id, y.lab, `young.${id}.text`, 'btn.openLab', hash, reading.list.some(r => r.id === id && r.lab === y.lab) ? el('a', 'nav.read', `class="btn" href="${reading.url(id)}"`) : '')))).join('')}
+${young.filter(y => labs[y.lab].ready).map(y => feature(y.lab) + group('young.activities', y.activities.map(([id, hash]) => { const page = reading.forActivity(y.lab, id); return row('young.' + id, y.lab, `young.${id}.text`, 'btn.openLab', hash, page ? el('a', 'nav.read', `class="btn" href="${reading.url(page.id)}"`) : ''); }))).join('')}
 <section class="group" id="puzzles">${el('h2', 'young.puzzles')}${el('p', 'young.puzzles.text')}<ol class="rows">${puzzles.map(([id, first]) => row('lab.' + id, id, 'puzzle.' + id, 'btn.openLab', '#discover-' + first)).join('')}</ol></section>
 <div class="prose">${el('h2', 'young.how')}<ul>${['young.how1', 'young.how2', 'young.how3', 'young.how4'].map(k => el('li', k)).join('')}</ul>${el('p', 'young.source', 'class="small"')}${el('p', 'young.source2', 'class="small"')}${el('p', 'young.source3', 'class="small"')}${el('p', 'young.source4', 'class="small"')}${el('p', 'young.source5', 'class="small"')}${el('p', 'young.source6', 'class="small"')}</div>
 </div></section>` + board(young.map(y => y.lab).filter(id => !labs[id].ready), 'young.planned', 'labs.plannedText')

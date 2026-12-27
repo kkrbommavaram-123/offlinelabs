@@ -30,6 +30,14 @@ It follows the NCERT Curiosity books: Class 6 chapters 8 (states of water) and 9
 - How children read: English sentences are at most 16 words and about a Grade 3 to 4 level by the Flesch-Kincaid formula. That formula is only a rough guide, and no child has tried the lab.
 - The jar that is poured is drawn from the side: its tilt follows from the water left in it, so the water always leaves over the lip (`spillAngle` and `lying` in the kernel). The flat side view is not the exact volume of a round jar.
 
+## The reading pages
+
+Four of the five activities have a page on the site (`offlinelabs-site/src/read/young/`: `mud`, `mixture`, `bulb` and `colours`). Each takes "Why does it happen?", "At home" and "Now try it" from this bench, so a change here changes the page, too. For "Ice to steam" there is the page `matter` for older students.
+
+- Clear water can hold germs, and boiling or treating it comes first: CDC, "About Household Water Treatment". Filters of cloth or sand hold back a part of the germs, but not all: CDC, "Household Water Treatment: Slow Sand Filtration". So the page never calls filtered water safe.
+- The numbers in the table of the bulb are the needle of this bench with two cells and one bulb, to the nearest 10 mA.
+- Sea salt from drying pools, winnowing, tea strainers, sand beds, copper in a cable, and a curry stain that turns red-brown with soap are everyday examples of the same rules.
+
 ## Left out
 
 - Decanting, sieving, winnowing and hand-picking, and litmus colours in between.

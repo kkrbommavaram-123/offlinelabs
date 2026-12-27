@@ -41,6 +41,16 @@ Noon height, height and direction at 8 o'clock, and day length were compared wit
 - The tape is 240 cm long. Longer shadows are not measured.
 - English sentences are at most 16 words and below Grade 4 by the Flesch-Kincaid formula. No child has tried the lab.
 
+## The reading pages
+
+Three of the five activities have a page on the site (`offlinelabs-site/src/read/young/`: `shadow`, `earthlean` for "Tilt the Earth", and `eclipse`). Each takes "Why does it happen?", "At home" and "Now try it" from this bench, so a change here changes the page, too. The topic of the growth lab already has the address `/read/lean/`. For "How high is the Sun?" and "The Moon's shapes" there are the pages `seasons` and `moonphases` for older students.
+
+- The tables are worked out from this kernel: a stick of 50 cm in Delhi in March, and the hours of light in four places, to the nearest hour. The drawing of the shadow has the angles of 8:00 and 12:00.
+- "Shorter shadow than you: go into the shade" is the advice of the American Academy of Dermatology ("Practice Safe Sun").
+- An eclipse of the Moon is safe to look at, and the Moon often looks red then, because the air of the Earth bends some sunlight onto it: NASA and ESA pages on lunar eclipses.
+- The Sun is about 400 times as wide as the Moon and about 400 times as far away; the whole Sun is covered for a few minutes and only in a narrow band: NASA, "Eclipses: Geometry" and Space Place.
+- The Sun stands straight overhead only between the tropics, on two days a year, and on one day at the edge.
+
 ## Not tested
 
 - A real low-cost phone, Safari, children, and the read-aloud button with real voices.

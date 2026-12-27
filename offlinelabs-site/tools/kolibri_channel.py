@@ -11,6 +11,10 @@ runs the same steps. See offlinelabs-site/SCHOOL-SERVERS.md.
 import json
 import os
 
+# One file at a time: a lab and its reading pages share a picture, and ricecooker drops a picture that two of its
+# threads write at the same moment. It reads this when it is imported.
+os.environ["TASK_THREADS"] = "1"
+
 from le_utils.constants import licenses
 from le_utils.constants.labels import learning_activities, levels, resource_type, subjects
 from ricecooker.chefs import SushiChef

@@ -80,10 +80,11 @@ function build({ here, strings, catalog, labs, teachers, site, siteFiles }) {
   const channel = {
     title: 'Offline Labs', description: ABOUT + '.', licence, icon: 'channel.png',
     folders: [...catalog.subjects.map(s => ({ id: s.id, title: EN['subject.' + s.id] })), { id: 'science', title: 'Science' }, { id: 'young', title: EN['young.title'] }],
-    labs: [...reading.list.map(({ id, subject, lab }) => ({ id: 'read-' + id, folder: subject, title: `${EN['nav.read']}: ${EN['topic.' + id]}`, file: `read-${id}.zip`, picture: lab + '.jpg',
-      description: `${EN[`topic.${id}.text`]} (${LANGS.map(l => l.name).join(', ')})` })),
-    ...ids.map(id => ({ id, folder: folder(id), title: EN['lab.' + id], file: id + '.zip', picture: id + '.jpg',
-      description: `${EN[`lab.${id}.text`]} (${LANGS.map(l => l.name).join(', ')})` }))]
+    // Kolibri keeps this order: in each subject the labs come before the many reading pages
+    labs: [...ids.map(id => ({ id, folder: folder(id), title: EN['lab.' + id], file: id + '.zip', picture: id + '.jpg',
+      description: `${EN[`lab.${id}.text`]} (${LANGS.map(l => l.name).join(', ')})` })),
+    ...reading.list.map(({ id, subject, lab }) => ({ id: 'read-' + id, folder: subject, title: `${EN['nav.read']}: ${EN['topic.' + id]}`, file: `read-${id}.zip`, picture: lab + '.jpg',
+      description: `${EN[`topic.${id}.text`]} (${LANGS.map(l => l.name).join(', ')})` }))]
   };
   for (const { id } of reading.list) fs.writeFileSync(path.join(kolibri, `read-${id}.zip`), zip({ 'index.html': site.readFile(id, 'kolibri') }));
   for (const id of ids) {

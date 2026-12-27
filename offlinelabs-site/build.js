@@ -325,7 +325,8 @@ const needs = Object.fromEntries([...urls, ...site.readyLabs, TEACHERS].map(u =>
 for (const u of [...Object.values(needs).flat(), ...urls.filter(u => !long(u)), ...site.readyLabs, TEACHERS, ...urls.filter(long), ...ready.map(id => `/img/${id}.jpg`), '/icons/icon-512.png', '/icons/maskable-512.png']) {
   if (!files[u]) files[u] = [finger(bytesOf(u)), /\.(jpg|png|woff2)$/.test(u) ? bytesOf(u).length : zlib.gzipSync(bytesOf(u)).length, setOf(needs[u] || [])];
 }
-fs.writeFileSync(path.join(out, 'files.json'), JSON.stringify({ size: Object.values(files).reduce((sum, f) => sum + f[1], 0), count: ready.length, sets, files }));
+const add = list => list.reduce((sum, n) => sum + n, 0);   // size: bytes to load. space: bytes on the phone, where the files stand unpacked
+fs.writeFileSync(path.join(out, 'files.json'), JSON.stringify({ size: add(Object.values(files).map(f => f[1])), space: add(Object.keys(files).map(u => bytesOf(u).length)), count: ready.length, sets, files }));
 
 // The script that saves, the page for what is not saved, and the service worker that shows both
 const keep = fs.readFileSync(path.join(src, 'keep.js'), 'utf8');

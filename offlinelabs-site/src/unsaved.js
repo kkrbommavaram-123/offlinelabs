@@ -20,6 +20,8 @@
     } catch (e) { /* then the list stays empty */ }
     const labs = Object.keys(LABS).filter(p => saved[p]), add = p => { const a = document.createElement('a'); a.className = 'btn'; a.href = window.OfflineI18n.address(code, p); a.textContent = name(p); at('labs').appendChild(a); };
     labs.forEach(add);
+    // The home button of a lab, and the installed app, lead to the home page: then the saved labs are what the reader wants to see
+    if (path === '/' && labs.length) { at('what').textContent = document.title = say('off.list'); document.querySelector('#list h2').hidden = true; }
     at(labs.length ? 'list' : 'none').hidden = false;
     at('home').hidden = !saved['/'];
   });

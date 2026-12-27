@@ -94,7 +94,8 @@ function serve() {
       assert.ok(!await p.evaluate(() => /[{}]|undefined/.test(document.body.innerText) || document.documentElement.scrollWidth > innerWidth), code); await picture(p, 'not-saved-' + code);
     }
     await p.click('#labs a'); await p.waitForSelector('.topbar');
-    for (const u of ['/', '/read/heart/', '/no-such-page']) { await go(u); assert.strictEqual((await isLab(p)).h1, S.ar['off.page'], u); }
+    await go('/'); await p.waitForFunction(() => !document.getElementById('list').hidden); assert.strictEqual((await isLab(p)).h1, S.ar['off.list'], 'the home button of a lab leads to the saved labs'); assert.strictEqual(await p.$$eval('#labs a', a => a.length), 1); await picture(p, 'home-without-internet');
+    for (const u of ['/read/heart/', '/no-such-page']) { await go(u); assert.strictEqual((await isLab(p)).h1, S.ar['off.page'], u); }
     await go('/titration/'); net.down = false; net.rate = 0; await p.click('#again'); await p.waitForSelector('.topbar'); await says(p, 'saved');   // "Try again"
     console.log(`ok one lab on a slow line: ${took.toFixed(0)} s, ${Math.round(net.sent / 1000)} kB with the second lab; what is not saved says so`);
   }
@@ -120,6 +121,7 @@ function serve() {
   {
     const { net, p, go } = await phone();
     for (const u of ['/pendulum/', '/optics/', '/kitchen/']) { await go(u); await says(p, 'saved'); }
+    await go('/pendulum/'); await says(p, 'saved'); await sleep(5000); assert.ok(!(await now(p)).seen, 'a lab that was saved before says so for a moment only');
     const first = await saved(p), newer = u => fs.readFileSync(path.join(site, u, 'index.html'), 'utf8').replace('</body>', '<!-- newer --></body>');
     for (const u of ['/pendulum/', '/optics/', '/sound/']) net.changed[u] = newer(u);
     await p.evaluate(async () => { await (await caches.open('offlinelabs-saved')).put('/-checked', new Response('0')); });   // a day later
@@ -138,7 +140,7 @@ function serve() {
   let whole = null;
   {
     const { net, p, go, context } = await phone(); await go('/'); await box(p, 'none');
-    const line = () => p.$eval('#saveAll', e => e.innerText.trim().replace(/\u00a0/g, ' ')); assert.ok((await line()).includes(`${Math.ceil(LIST.size / 1e6)} MB`) && !/[{}]/.test(await line()), await line());
+    const line = () => p.$eval('#saveAll', e => e.innerText.trim().replace(/\u00a0/g, ' ')); assert.ok((await line()).includes(`${Math.ceil(LIST.size / 1e6)} MB`) && (await line()).includes(`${Math.ceil(LIST.space / 1e6)} MB`) && !/[{}]/.test(await line()), await line());
     await p.$eval('#saveAll', e => e.scrollIntoView({ block: 'center' })); await picture(p, 'all-1');
     net.rate = 5e6; await p.click('#saveAll [data-start]:not([hidden])'); await box(p, 'going'); await p.waitForFunction(() => document.querySelector('#saveAll progress').value > 6e6); await picture(p, 'all-2');
     net.down = true; await box(p, 'lost'); await picture(p, 'all-3'); const part = Object.keys(await saved(p)).length; assert.ok(part > 20 && part < every.length, String(part));
@@ -151,7 +153,8 @@ function serve() {
     for (let i = 0; i < labs.length; i += 9) { await p.goto(net.home + labs[i], { waitUntil: 'domcontentloaded' }); assert.ok(!(await isLab(p)).not, labs[i]); }
     await go('/te/read/heart/'); assert.strictEqual((await isLab(p)).h1, S.te['topic.heart']); assert.deepStrictEqual(net.missed, []);
     assert.deepStrictEqual((await p.evaluate(async files => { const reg = await navigator.serviceWorker.ready; return new Promise(done => { const c = new MessageChannel(); c.port1.onmessage = e => done(e.data); reg.active.postMessage({ saved: files }, [c.port2]); }); }, every)), { ok: true });
-    // "Stop" keeps what is there
+    const held = await p.evaluate(async () => { let sum = 0; const c = await caches.open('offlinelabs-saved'); for (const r of await c.keys()) if (r.url.includes('?h=')) sum += (await (await c.match(r)).arrayBuffer()).byteLength; return sum; });
+    assert.strictEqual(held, LIST.space, 'the space that the box names');
     net.down = false; whole = Object.keys(await saved(p)).length;
     const q = await context.newPage(); await q.goto(net.home + '/'); await box(q, 'done'); await q.close();
     console.log(`ok all labs: ${whole} files, ${part} of them before the connection was lost`);

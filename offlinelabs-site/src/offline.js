@@ -53,7 +53,7 @@
     panel.hidden = false; panel.setAttribute('data-now', state);
     panel.querySelectorAll('[data-save]').forEach(e => {
       if (!e.hasAttribute('data-text')) e.setAttribute('data-text', e.textContent.replace(/[\u200E\u200F\u202A-\u202E\u2066-\u2069]/g, ''));   // the marks for Arabic come again below
-      e.textContent = ordered(e.getAttribute('data-text').replace(/ MB/g, '\u00a0MB').replace('{size}', size).replace('{done}', part).replace('{count}', list.count));
+      e.textContent = ordered(e.getAttribute('data-text').replace(/ MB/g, '\u00a0MB').replace('{size}', size).replace('{space}', Math.ceil(list.space / 1e6)).replace('{done}', part).replace('{count}', list.count));
       e.hidden = e.getAttribute('data-save').split(' ').indexOf(state) < 0;
     });
     const bar = panel.querySelector('progress'); bar.hidden = state === 'none' || state === 'done'; bar.max = list.size; bar.value = done;
@@ -86,7 +86,7 @@
     if (file.endsWith('/')) { const text = words(data); if (text.indexOf(` data-path="${file}"`) < 0 || !/<\/html>\s*$/.test(text)) throw trouble('lost'); }
     return K.keep(file, data, headers);
   }
-  // All files of the site: { size, count, sets, files: { '/pendulum/': [fingerprint, bytes to load, which of the sets it needs] } }
+  // All files of the site: { size, space, count, sets, files: { '/pendulum/': [fingerprint, bytes to load, which of the sets it needs] } }
   async function getList() {
     try { const text = words((await load('/files.json')).data), list = JSON.parse(text); await K.note('/-files', text).catch(() => {}); return { list, fresh: true }; } catch (e) {
       const text = await K.noted('/-files'); return { list: text && JSON.parse(text), fresh: false };
@@ -114,11 +114,12 @@
 
   // ---- The work ----
 
-  let safe = false;   // this page is saved
+  let safe = false, fresher = false;   // this page is saved; it was saved in this visit
   async function go() {
     const over = stop.signal;   // this round has ended: a download failed, the reader tapped "Stop", or the connection came back
     const have = await K.list().catch(() => { throw trouble('cannot'); });
-    if (path && names && !have[path]) { const slow = setTimeout(() => { if (!safe) tell('saving'); }, 700); over.addEventListener('abort', () => clearTimeout(slow)); }
+    if (path && !have[path]) fresher = true;
+    if (fresher && names) { const slow = setTimeout(() => { if (!safe) tell('saving'); }, 700); over.addEventListener('abort', () => clearTimeout(slow)); }
     const worker = await getWorker(), { list, fresh } = await getList(), files = list ? list.files : {};
     const needs = p => (files[p] ? list.sets[files[p][2]] : []), coming = {};
     const current = f => !files[f] || (have[f] || []).indexOf(files[f][0]) >= 0;
@@ -135,7 +136,8 @@
       let ok = await good();
       if (!ok && fresh && !bad) { mine.forEach(f => { delete have[f]; delete coming[f]; }); await renew(); ok = await good(); }   // a damaged copy: once more from the site
       if (!ok) throw bad || trouble('lost');
-      safe = true; if (fresh) tell('saved', 8); else if (box) box.hidden = true;
+      safe = true; if (fresh) tell('saved', fresher ? 8 : 4);   // shorter for a lab that was saved before
+      else if (box) box.hidden = true;
     }
 
     // 2. From the stores of the earlier service worker. Each held the whole site, so its reader keeps the whole site.

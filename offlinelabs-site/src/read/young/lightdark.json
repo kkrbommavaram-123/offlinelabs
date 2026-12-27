@@ -48,7 +48,7 @@
   "k3t": "వెలుగు లేకపోతే ఆకులు పచ్చగా మారవు.",
   "p2": "మొక్కను కిటికీ దగ్గర పెడితే అది వెలుగు వైపు వంగుతుంది. కొన్ని రోజులకొకసారి కుండీని తిప్పు. అప్పుడు మొక్క నిటారుగా పెరుగుతుంది.",
   "myth": "“అన్నిటికంటే పొడవైన మొక్కే ఆరోగ్యమైనది.”",
-  "fact": "ఎప్పుడూ కాదు. చీకటిలో మొక్క పొడవవుతుంది, కానీ ఆహారం తయారు చేసుకోలేదు. త్వరలోనే చనిపోతుంది.",
+  "fact": "అన్ని సార్లూ కాదు. చీకటిలో మొక్క పొడవవుతుంది, కానీ ఆహారం తయారు చేసుకోలేదు. త్వరలోనే చనిపోతుంది.",
   "q1": "చీకటిలో ఆకులు పసుపుగా ఎందుకు ఉంటాయి?",
   "a1": "పచ్చ రంగు తయారు కావడానికి ఆకులకు వెలుగు కావాలి.",
   "q2": "చీకటిలోని మొక్క దేనితో బతుకుతుంది?",
@@ -184,7 +184,7 @@
   "fact": "Si kila mara. Gizani mmea huwa mrefu, lakini hauwezi kutengeneza chakula. Baada ya muda mfupi hufa.",
   "q1": "Kwa nini majani ni ya njano gizani?",
   "a1": "Majani yanahitaji mwanga ili yatengeneze rangi yake ya kijani.",
-  "q2": "Mmea ulio gizani huishi kwa nini?",
+  "q2": "Mmea ulio gizani huishi kwa chakula gani?",
   "a2": "Kwa chakula cha mbegu yake. Kikiisha, mmea hufa.",
   "q3": "Mmea wako kwenye rafu unakuwa mrefu na mwembamba. Unaweza kufanya nini?",
   "a3": "Upe mwanga zaidi. Uweke karibu zaidi na dirisha."

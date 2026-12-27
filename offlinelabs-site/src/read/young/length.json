@@ -16,7 +16,7 @@
   "q2": "How many small steps are there in 1 cm?",
   "a2": "10 steps. Each one is 1 mm.",
   "q3": "Why must the pencil lie along the ruler?",
-  "a3": "At a slant, you read too little."
+  "a3": "At a slant, the number you read is too small."
  },
  "hi": {
   "fig": "एक पेंसिल पैमाने के साथ रखी है। वह 3 cm पर शुरू होती है और 10 cm पर ख़त्म होती है",
@@ -35,7 +35,7 @@
   "q2": "1 cm में कितने छोटे खाने होते हैं?",
   "a2": "10 खाने। हर एक 1 mm का है।",
   "q3": "पेंसिल को पैमाने के साथ सीधा क्यों रखना चाहिए?",
-  "a3": "तिरछी रखोगे, तो कम पढ़ोगे।"
+  "a3": "तिरछी रखोगे, तो नाप कम आएगी।"
  },
  "te": {
   "fig": "ఒక పెన్సిల్ స్కేలు వెంట ఉంది. అది 3 cm దగ్గర మొదలై 10 cm దగ్గర ముగుస్తుంది",
@@ -54,7 +54,7 @@
   "q2": "1 cmలో ఎన్ని చిన్న భాగాలు ఉంటాయి?",
   "a2": "10 భాగాలు. ఒక్కోటి 1 mm.",
   "q3": "పెన్సిల్ స్కేలు వెంటే ఎందుకు ఉండాలి?",
-  "a3": "వాలుగా పెడితే తక్కువ చదువుతావు."
+  "a3": "వాలుగా పెడితే, స్కేలు మీద తక్కువ సంఖ్య కనిపిస్తుంది."
  },
  "ta": {
   "fig": "ஒரு பென்சில் அளவுகோலோடு வைக்கப்பட்டுள்ளது. அது 3 cm-இல் தொடங்கி 10 cm-இல் முடிகிறது",
@@ -73,7 +73,7 @@
   "q2": "1 cm-இல் எத்தனை சிறு பகுதிகள் உள்ளன?",
   "a2": "10 பகுதிகள். ஒவ்வொன்றும் 1 mm.",
   "q3": "பென்சில் ஏன் அளவுகோலோடு இருக்க வேண்டும்?",
-  "a3": "சாய்வாக வைத்தால் குறைவாகப் படிப்பாய்."
+  "a3": "சாய்வாக வைத்தால், அளவுகோலில் குறைவான அளவே தெரியும்."
  },
  "bn": {
   "fig": "একটা পেনসিল স্কেল বরাবর রাখা। সেটা 3 cm-এ শুরু আর 10 cm-এ শেষ",
@@ -92,7 +92,7 @@
   "q2": "1 cm-এ কটা ছোট ঘর আছে?",
   "a2": "10টা ঘর। প্রতিটা 1 mm।",
   "q3": "পেনসিল স্কেল বরাবর রাখতে হবে কেন?",
-  "a3": "বাঁকা করে রাখলে কম পড়বে।"
+  "a3": "বাঁকা করে রাখলে মাপ কম আসবে।"
  },
  "ar": {
   "fig": "قلم رصاص موضوع بمحاذاة مسطرة. يبدأ عند 3 cm وينتهي عند 10 cm",
@@ -111,7 +111,7 @@
   "q2": "كم قسمًا صغيرًا في 1 cm؟",
   "a2": "10 أقسام. وكل واحد منها 1 mm.",
   "q3": "لماذا يجب أن يكون القلم بمحاذاة المسطرة؟",
-  "a3": "إذا كان مائلًا قرأت أقل من طوله."
+  "a3": "إذا كان مائلًا قرأت على المسطرة عددًا أصغر من طوله."
  },
  "es": {
   "fig": "Un lápiz está puesto a lo largo de una regla. Empieza en 3 cm y termina en 10 cm",
@@ -130,7 +130,7 @@
   "q2": "¿Cuántos pasitos hay en 1 cm?",
   "a2": "10 pasitos. Cada uno es 1 mm.",
   "q3": "¿Por qué tiene que estar el lápiz a lo largo de la regla?",
-  "a3": "Si está inclinado, lees de menos."
+  "a3": "Si está inclinado, lees una medida demasiado pequeña."
  },
  "fr": {
   "fig": "Un crayon est posé le long d’une règle. Il commence à 3 cm et finit à 10 cm",
@@ -149,7 +149,7 @@
   "q2": "Combien de petits pas y a-t-il dans 1 cm ?",
   "a2": "10 pas. Chacun fait 1 mm.",
   "q3": "Pourquoi le crayon doit-il être le long de la règle ?",
-  "a3": "S’il est de travers, tu lis trop peu."
+  "a3": "S’il est de travers, tu lis un nombre trop petit."
  },
  "pt": {
   "fig": "Um lápis está junto de uma régua. Ele começa em 3 cm e termina em 10 cm",
@@ -168,7 +168,7 @@
   "q2": "Quantos passinhos há em 1 cm?",
   "a2": "10 passinhos. Cada um tem 1 mm.",
   "q3": "Por que o lápis precisa ficar junto da régua?",
-  "a3": "Se ele estiver inclinado, você lê de menos."
+  "a3": "Se ele estiver inclinado, a medida sai pequena demais."
  },
  "sw": {
   "fig": "Penseli imelala sambamba na rula. Inaanzia 3 cm na kuishia 10 cm",
@@ -187,6 +187,6 @@
   "q2": "Kuna hatua ndogo ngapi katika 1 cm?",
   "a2": "Hatua 10. Kila moja ni 1 mm.",
   "q3": "Kwa nini penseli lazima ilale sambamba na rula?",
-  "a3": "Ikilala kimshazari, unasoma pungufu."
+  "a3": "Ikilala kimshazari, namba unayosoma ni ndogo mno."
  }
 }

@@ -36,7 +36,7 @@ const NB = '\u00a0', UNIT = '(?:°C|[kMGh]?Pa|[kmµ]?g(?:/(?:c?m³|mol))?|m?L|k?
 const UNITS = new RegExp(`([\\d⁰-⁹]) (?=${UNIT}(?![\\p{L}\\d]))`, 'gu'), SIGN = /^[÷×=+−→]$/, END = /[.,;:?،؟।]+$/;
 const GROUPS = /(?<![\d.])(\d{1,3}) (?=\d{3}(?!\d))/g, ANGLES = /(?<!\p{L})(sin|cos|tan) (?=[\d\u0370-\u03FF]|[A-Za-z](?!\p{L}))/gu;   // "250 000" is one number, and "sin θ" is one thing. In Spanish, "sin sal" means without salt
 const LETTER = '[A-Za-z\\u0370-\\u03FF][₀-₉]?[²³⁴]?';
-const PIECE = new RegExp(`^(?:\\d+/[a-z]|e\\^\\S+|pH|[(√]*(?:−?[\\d.]*\\d(?:${NB}\\d{3})*(?:%|[⁰¹²³⁴-⁹⁻]+)?|½|\\d*π|ΔH|1${NB}÷${NB}[A-Za-z\\d.]+[₀-₉]?|[\\d½π√(]*\\[?(?:${LETTER}){1,2}|(?:sin|cos|tan)${NB}[\\d\\p{L}]+°?|[A-Z][a-z]?\\(OH\\)[₀-₉]|\\d*(?:[A-Z][a-z]?[₀-₉²³⁺⁻]*)+|e⁻)[)\\]]*[²³]?)(?:${NB}${UNIT})?$`, 'u');
+const PIECE = new RegExp(`^(?:\\d+/[a-z]|e\\^\\S+|pH|[(√]*(?:−?[\\d.]*\\d(?:${NB}\\d{3})*(?:%|°|[⁰¹²³⁴-⁹⁻]+)?|½|\\d*π|ΔH|1${NB}÷${NB}[A-Za-z\\d.]+[₀-₉]?|[\\d½π√(]*\\[?(?:${LETTER}){1,2}|(?:sin|cos|tan)${NB}[\\d\\p{L}]+°?|[A-Z][a-z]?\\(OH\\)[₀-₉]|\\d*(?:[A-Z][a-z]?[₀-₉²³⁺⁻]*)+|e⁻)[)\\]]*[²³]?)(?:${NB}${UNIT})?$`, 'u');
 function lines(words) {   // a long formula, with a space where it may be broken
   const parts = [], length = q => q.join(NB).length, brackets = x => x.split('(').length - x.split(')').length;
   for (const x of words) if (parts.length && (!/^[=→]$/.test(x) || (parts.length === 1 && parts[0].length === 1))) parts[parts.length - 1].push(x); else parts.push([x]);   // "F =" stays together
@@ -54,7 +54,7 @@ function tie(text) {
     const all = w.slice(i, n + 1); i = n + 1;
     out.push(all.join(NB).length <= 24 ? all.join(NB) : lines(all));
   }
-  return out.join(' ');
+  return out.join(' ').replace(/(\d) = (?=\S)/g, '$1 =' + NB);   // a sum that ends in a word, as in Swahili "2 × 4 = vigae 8": no line ends in "="
 }
 
 // On a phone, browsers break a long word in a narrow table with a hyphen, but none of them can do it in Swahili. Nearly every

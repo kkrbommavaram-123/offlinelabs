@@ -47,6 +47,7 @@ The note is made of five sine waves and the thunder of filtered noise, both in t
 Each activity has a page on the site (`offlinelabs-site/src/read/young/`). It takes "Why does it happen?", "At home" and "Now try it" from this bench, so a change here changes the page, too. Facts that only the pages have:
 
 - Many bats find their way with echoes, but most fruit bats do not: [UNSW](https://www.unsw.edu.au/news/2021/03/fruit-bats-are-the-only-bats-that-cant-use-echolocation--now-we-). Hence "many bats".
+- "Stay inside, away from windows and doors" until 30 minutes after the last thunder: [US National Weather Service](https://www.weather.gov/safety/lightning-tips) and [CDC](https://www.cdc.gov/lightning/safety/index.html). So the child in the drawing sits far from the window.
 - The toy in the drawing of the two mirrors is a spinning top, which looks the same from every side. A bird would have to look the other way in some of the mirrors.
 
 ## Not tested

@@ -37,6 +37,7 @@ for (const p of pages) test(`the page "${p.id}" is complete in every language`, 
       assert.ok(here && here.trim(), what); assert.strictEqual(numbers(here), numbers(text.en[key]), what + ' | the numbers differ from the English text');
       assert.ok(!/[{}<>]|\s{2}|^\s|\s$|\p{L}'\p{L}/u.test(here), what); assert.ok(!/[\u0080-\u009f\ufffd]/.test(here), what + ' | a broken letter');   // left by a wrong conversion of the file
       if (code !== 'en' && wordless(here).length > 13) assert.notStrictEqual(here, text.en[key], what + ' | not translated');
+      assert.ok(!/[\d°)] [÷×+−→] | [÷×=+−→] [\d(]/.test(reading.tie(here)), what + ' | a line could end inside this sum');
     }
   }
   // Every text is used, and every one that the page asks for is there
@@ -90,7 +91,7 @@ test('garden: the numbers are those of the bench', () => {
   const [hot, cool] = said('comesup', 'q3'); assert.deepStrictEqual(said('comesup', 'a3'), [G.DAYS[cool], G.DAYS[hot], G.DAYS[cool] - G.DAYS[hot]]);
   assert.deepStrictEqual(table('lightdark').map(r => r[1]), ['dark', 'shade', 'window', 'sun'].map(light => G.height({ light, water: 'enough' })));
   const drinks = leaves => G.drunk({ leaves, wind: 'still', place: 'sunny' }); for (const [leaves, mL] of table('thirsty')) assert.strictEqual(drinks(leaves), mL);
-  const [few, mL, , many] = said('thirsty', 'q3'); assert.strictEqual(drinks(few), mL); assert.strictEqual(drinks(many || 16), said('thirsty', 'a3')[0]);
+  const [few, mL, many] = said('thirsty', 'q3'); assert.strictEqual(drinks(few), mL); assert.strictEqual(drinks(many), said('thirsty', 'a3')[0]); assert.notStrictEqual(many, 16);   // the bench asks for 16 leaves, so the page must not tell
   const [pour, through] = said('soilwater', 'q2'); assert.strictEqual(G.through({ soil: 'clay', deep: 10, pour }), through); assert.deepStrictEqual(said('soilwater', 'a2'), [pour, through, G.KEEPS.clay]);
   assert.ok(G.LEFT.peel < 15 && Math.abs(G.LEFT.leaf - 50) < 5 && G.LEFT.bag === 100);
 });

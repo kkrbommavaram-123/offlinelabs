@@ -28,7 +28,7 @@
     "table": [["=t1", "=t2"], ["120°", "3"], ["90°", "4"], ["60°", "6"], ["45°", "8"]] },
   { "id": "string", "lab": "glow", "at": "#try-string", "from": {"t1": "thing.name.long", "t2": "col.string"},
     "table": [["=t1", "=t2"], ["60 cm", "220"], ["40 cm", "330"], ["30 cm", "440"], ["20 cm", "660"]] },
-  { "id": "thunder", "lab": "glow", "at": "#try-thunder", "from": {"t1": "thing.name.far", "t2": "nWatch", "safe": "because.thunder.safe"},
+  { "id": "thunder", "lab": "glow", "at": "#try-thunder", "from": {"t1": "thing.name.far", "t2": "nWatch"},
     "table": [["=t1", "=t2"], ["1 km", "3 s"], ["2 km", "6 s"], ["3 km", "9 s"]] },
   { "id": "length", "lab": "chance", "at": "#try-ruler" },
   { "id": "corner", "lab": "chance", "at": "#try-angle", "from": {"t1": "thing.name.shape", "t2": "col.angle", "c1": "shape.three", "c2": "shape.four", "c3": "shape.five", "c4": "shape.six", "c5": "shape.eight"},

@@ -231,12 +231,12 @@
   "because.string.short": "It is half as long as the 20 cm string, so it shakes twice as often.",
   "because.thunder.each": "Sound goes about 340 metres in one second. So it needs about 3 seconds for one km.",
   "because.thunder.first": "Both start together, but the light gets to you at once.",
-  "because.thunder.safe": "If you can hear thunder, lightning can hit near you. Stay inside until 30 minutes after the last thunder.",
+  "because.thunder.safe": "If you can hear thunder, lightning can hit near you. Stay inside, away from windows and doors. Wait for 30 minutes after the last thunder.",
   "home.cast": "At home: hold your hand between a torch and a wall. Move it to the torch and back. How does the shadow change?",
   "home.sheet": "At home: hold a leaf, a sock and a sheet of paper up to a window. Which one lets light through? Never look at the Sun.",
   "home.mirrors": "At home: stand two small mirrors in a corner, with a coin between them. Ask a grown-up first, for glass can cut.",
   "home.string": "At home: stretch a rubber band over an open box and pluck it. Then hold it down in the middle and pluck one half.",
-  "home.thunder": "At home: stay inside in a storm. Count the seconds from the flash to the thunder. Divide by 3, and you have the kilometres."
+  "home.thunder": "At home: stay inside in a storm, away from windows and doors. Count the seconds from the flash to the thunder. Divide by 3, and you have the kilometres."
  },
  "hi": {
   "modeExplore": "खेलो",
@@ -470,12 +470,12 @@
   "because.string.short": "वह 20 cm वाले तार से आधा लंबा है, इसलिए दोगुनी बार काँपता है।",
   "because.thunder.each": "आवाज़ एक सेकंड में लगभग 340 मीटर चलती है। इसलिए एक km के लिए उसे लगभग 3 सेकंड चाहिए।",
   "because.thunder.first": "दोनों एक साथ शुरू होती हैं, पर रोशनी तुम तक तुरंत पहुँच जाती है।",
-  "because.thunder.safe": "गरज सुनाई दे तो बिजली तुम्हारे पास गिर सकती है। आख़िरी गरज के 30 मिनट बाद तक अंदर रहो।",
+  "because.thunder.safe": "गरज सुनाई दे तो बिजली तुम्हारे पास गिर सकती है। अंदर रहो, खिड़कियों और दरवाज़ों से दूर। आख़िरी गरज के बाद 30 मिनट रुको।",
   "home.cast": "घर पर: अपना हाथ टॉर्च और दीवार के बीच रखो। उसे टॉर्च के पास लाओ और वापस ले जाओ। छाया कैसे बदलती है?",
   "home.sheet": "घर पर: एक पत्ता, एक मोज़ा और एक काग़ज़ खिड़की के सामने पकड़ो। रोशनी किसके पार आती है? सूरज को कभी मत देखो।",
   "home.mirrors": "घर पर: दो छोटे दर्पण कोने में खड़े करो और उनके बीच सिक्का रखो। पहले किसी बड़े से पूछो, क्योंकि काँच से हाथ कट सकता है।",
   "home.string": "घर पर: एक रबर बैंड खुले डिब्बे पर चढ़ाओ और उसे छेड़ो। फिर उसे बीच में दबाकर आधे हिस्से को छेड़ो।",
-  "home.thunder": "घर पर: तूफ़ान में अंदर रहो। चमक से गरज तक के सेकंड गिनो। 3 से भाग दो, तो किलोमीटर मिल जाएँगे।"
+  "home.thunder": "घर पर: तूफ़ान में अंदर रहो, खिड़कियों और दरवाज़ों से दूर। चमक से गरज तक के सेकंड गिनो। 3 से भाग दो, तो किलोमीटर मिल जाएँगे।"
  },
  "te": {
   "modeExplore": "ఆడు",
@@ -709,12 +709,12 @@
   "because.string.short": "ఇది 20 cm తీగలో సగం పొడవు, అందుకే రెట్టింపు సార్లు కంపిస్తుంది.",
   "because.thunder.each": "శబ్దం ఒక సెకనులో దాదాపు 340 మీటర్లు వెళ్తుంది. కాబట్టి ఒక km కు దాదాపు 3 సెకన్లు కావాలి.",
   "because.thunder.first": "రెండూ ఒకేసారి మొదలవుతాయి, కానీ కాంతి నిన్ను వెంటనే చేరుతుంది.",
-  "because.thunder.safe": "ఉరుము వినిపిస్తే, పిడుగు నీ దగ్గర పడవచ్చు. చివరి ఉరుము తర్వాత 30 నిమిషాల వరకు లోపలే ఉండు.",
+  "because.thunder.safe": "ఉరుము వినిపిస్తే పిడుగు నీ దగ్గర పడవచ్చు. లోపలే ఉండు, కిటికీలకు, తలుపులకు దూరంగా. చివరి ఉరుము తర్వాత 30 నిమిషాలు ఆగు.",
   "home.cast": "ఇంట్లో: టార్చ్‌కు, గోడకు మధ్య నీ చెయ్యి పెట్టు. చేతిని టార్చ్ దగ్గరకు తెచ్చి మళ్ళీ వెనక్కి తీసుకో. నీడ ఎలా మారుతుంది?",
   "home.sheet": "ఇంట్లో: ఒక ఆకు, ఒక సాక్సు, ఒక కాగితం కిటికీ ముందు పట్టుకో. దేని గుండా కాంతి వస్తుంది? సూర్యుడిని ఎప్పుడూ చూడకు.",
   "home.mirrors": "ఇంట్లో: రెండు చిన్న అద్దాలను మూలగా నిలబెట్టి, మధ్యలో ఒక నాణెం పెట్టు. ముందు పెద్దవారిని అడుగు, ఎందుకంటే గాజు కోసుకుంటుంది.",
   "home.string": "ఇంట్లో: తెరిచిన పెట్టె మీద రబ్బరు బ్యాండ్ సాగదీసి మీటు. తర్వాత దాన్ని మధ్యలో పట్టుకుని ఒక సగాన్ని మీటు.",
-  "home.thunder": "ఇంట్లో: తుఫాను సమయంలో లోపలే ఉండు. మెరుపు నుండి ఉరుము వరకు సెకన్లు లెక్కపెట్టు. 3 తో భాగిస్తే కిలోమీటర్లు వస్తాయి."
+  "home.thunder": "ఇంట్లో: తుఫాను సమయంలో లోపలే ఉండు, కిటికీలకు, తలుపులకు దూరంగా. మెరుపు నుండి ఉరుము వరకు సెకన్లు లెక్కపెట్టు. 3 తో భాగిస్తే కిలోమీటర్లు వస్తాయి."
  },
  "ta": {
   "modeExplore": "விளையாடு",
@@ -948,12 +948,12 @@
   "because.string.short": "இது 20 cm கம்பியின் பாதி நீளம், அதனால் இரு மடங்கு முறை அதிர்கிறது.",
   "because.thunder.each": "ஒலி ஒரு வினாடியில் சுமார் 340 மீட்டர் செல்கிறது. எனவே ஒரு km-க்குச் சுமார் 3 வினாடிகள் தேவை.",
   "because.thunder.first": "இரண்டும் ஒன்றாகத் தொடங்குகின்றன, ஆனால் ஒளி உன்னை உடனே அடைகிறது.",
-  "because.thunder.safe": "இடி கேட்டால், மின்னல் உன் அருகில் தாக்கலாம். கடைசி இடிக்குப் பிறகு 30 நிமிடங்கள் வரை உள்ளேயே இரு.",
+  "because.thunder.safe": "இடி கேட்டால், மின்னல் உன் அருகில் தாக்கலாம். உள்ளேயே இரு, சன்னல்களிலிருந்தும் கதவுகளிலிருந்தும் தள்ளி இரு. கடைசி இடிக்குப் பிறகு 30 நிமிடங்கள் காத்திரு.",
   "home.cast": "வீட்டில்: டார்ச்சுக்கும் சுவருக்கும் நடுவில் உன் கையை வை. அதை டார்ச்சுக்கு அருகில் கொண்டு போய்த் திரும்பக் கொண்டு வா. நிழல் எப்படி மாறுகிறது?",
   "home.sheet": "வீட்டில்: ஓர் இலை, ஒரு காலுறை, ஒரு தாள் ஆகியவற்றைச் சன்னலின் முன் பிடி. எதன் வழியே ஒளி வருகிறது? சூரியனை ஒருபோதும் பார்க்காதே.",
   "home.mirrors": "வீட்டில்: இரண்டு சிறு கண்ணாடிகளை மூலையாக நிறுத்தி, நடுவில் ஒரு நாணயம் வை. முதலில் பெரியவர் ஒருவரிடம் கேள், ஏனெனில் கண்ணாடி வெட்டலாம்.",
   "home.string": "வீட்டில்: திறந்த பெட்டியின் மேல் ஒரு ரப்பர் பேண்டை இழுத்து மாட்டி மீட்டு. பிறகு அதை நடுவில் பிடித்து ஒரு பாதியை மீட்டு.",
-  "home.thunder": "வீட்டில்: புயலின்போது உள்ளேயே இரு. மின்னலிலிருந்து இடி வரை வினாடிகளை எண்ணு. 3-ஆல் வகுத்தால் கிலோமீட்டர் கிடைக்கும்."
+  "home.thunder": "வீட்டில்: புயலின்போது உள்ளேயே இரு, சன்னல்களிலிருந்தும் கதவுகளிலிருந்தும் தள்ளி இரு. மின்னலிலிருந்து இடி வரை வினாடிகளை எண்ணு. 3-ஆல் வகுத்தால் கிலோமீட்டர் கிடைக்கும்."
  },
  "bn": {
   "modeExplore": "খেলো",
@@ -1187,12 +1187,12 @@
   "because.string.short": "এটা 20 cm তারের অর্ধেক, তাই দ্বিগুণ বার কাঁপে।",
   "because.thunder.each": "শব্দ এক সেকেন্ডে প্রায় 340 মিটার যায়। তাই এক km যেতে প্রায় 3 সেকেন্ড লাগে।",
   "because.thunder.first": "দুটোই একসঙ্গে শুরু হয়, কিন্তু আলো সঙ্গে সঙ্গে তোমার কাছে পৌঁছায়।",
-  "because.thunder.safe": "মেঘের ডাক শুনতে পেলে তোমার কাছেও বাজ পড়তে পারে। শেষ ডাকের 30 মিনিট পর পর্যন্ত ভেতরে থাকো।",
+  "because.thunder.safe": "মেঘের ডাক শুনতে পেলে তোমার কাছেও বাজ পড়তে পারে। ভেতরে থাকো, জানালা আর দরজা থেকে দূরে। শেষ ডাকের পরে 30 মিনিট অপেক্ষা করো।",
   "home.cast": "বাড়িতে: টর্চ আর দেয়ালের মাঝে হাত রাখো। হাত টর্চের কাছে নাও, আবার ফেরাও। ছায়া কীভাবে বদলায়?",
   "home.sheet": "বাড়িতে: একটা পাতা, একটা মোজা আর একটা কাগজ জানালার সামনে ধরো। কোনটার ভেতর দিয়ে আলো আসে? সূর্যের দিকে কখনও তাকিয়ো না।",
   "home.mirrors": "বাড়িতে: দুটি ছোট আয়না কোণ করে দাঁড় করাও, মাঝে একটা মুদ্রা রাখো। আগে বড় কাউকে জিজ্ঞেস করো, কারণ কাচে হাত কাটতে পারে।",
   "home.string": "বাড়িতে: একটা রাবার ব্যান্ড খোলা বাক্সের উপর টেনে লাগাও আর টোকা দাও। তারপর মাঝখানে চেপে ধরে অর্ধেকটায় টোকা দাও।",
-  "home.thunder": "বাড়িতে: ঝড়ের সময় ভেতরে থাকো। ঝলক থেকে ডাক পর্যন্ত সেকেন্ড গোনো। 3 দিয়ে ভাগ করলে কিলোমিটার পাবে।"
+  "home.thunder": "বাড়িতে: ঝড়ের সময় ভেতরে থাকো, জানালা আর দরজা থেকে দূরে। ঝলক থেকে ডাক পর্যন্ত সেকেন্ড গোনো। 3 দিয়ে ভাগ করলে কিলোমিটার পাবে।"
  },
  "ar": {
   "modeExplore": "العب",
@@ -1426,12 +1426,12 @@
   "because.string.short": "طوله نصف طول وتر 20 cm، لذلك يهتز ضعف عدد المرات.",
   "because.thunder.each": "يقطع الصوت نحو 340 مترًا في ثانية واحدة. لذلك يحتاج إلى نحو 3 ثوانٍ لقطع km واحد.",
   "because.thunder.first": "يبدآن معًا، لكن الضوء يصل إليك في الحال.",
-  "because.thunder.safe": "إذا سمعت الرعد فقد تضرب الصاعقة قريبًا منك. ابقَ في الداخل حتى تمر 30 دقيقة بعد آخر رعد.",
+  "because.thunder.safe": "إذا سمعت الرعد فقد تضرب الصاعقة قريبًا منك. ابقَ في الداخل بعيدًا عن النوافذ والأبواب. انتظر 30 دقيقة بعد آخر رعد.",
   "home.cast": "في البيت: ضع يدك بين مصباح وجدار. قرّبها من المصباح ثم أعدها. كيف يتغير الظل؟",
   "home.sheet": "في البيت: ضع ورقة شجر وجوربًا وورقة بيضاء أمام نافذة. أيها يمر الضوء خلاله؟ لا تنظر أبدًا إلى الشمس.",
   "home.mirrors": "في البيت: أوقف مرآتين صغيرتين في ركن وضع بينهما قطعة نقود. اسأل شخصًا كبيرًا أولًا، فالزجاج قد يجرح.",
   "home.string": "في البيت: شدّ رباطًا مطاطيًا فوق علبة مفتوحة وانقره. ثم أمسكه من الوسط وانقر نصفه.",
-  "home.thunder": "في البيت: ابقَ في الداخل أثناء العاصفة. عُدّ الثواني من البرق إلى الرعد. اقسم على 3 فتحصل على الكيلومترات."
+  "home.thunder": "في البيت: ابقَ في الداخل أثناء العاصفة، بعيدًا عن النوافذ والأبواب. عُدّ الثواني من البرق إلى الرعد. اقسم على 3 فتحصل على الكيلومترات."
  },
  "es": {
   "modeExplore": "Jugar",
@@ -1665,12 +1665,12 @@
   "because.string.short": "Mide la mitad que la cuerda de 20 cm, así que vibra el doble de veces.",
   "because.thunder.each": "El sonido recorre unos 340 metros en un segundo. Así que necesita unos 3 segundos para un km.",
   "because.thunder.first": "Los dos empiezan juntos, pero la luz te llega al instante.",
-  "because.thunder.safe": "Si oyes un trueno, un rayo puede caer cerca de ti. Quédate dentro hasta 30 minutos después del último trueno.",
+  "because.thunder.safe": "Si oyes un trueno, un rayo puede caer cerca de ti. Quédate dentro, lejos de ventanas y puertas. Espera 30 minutos después del último trueno.",
   "home.cast": "En casa: pon la mano entre una linterna y una pared. Acércala a la linterna y aléjala. ¿Cómo cambia la sombra?",
   "home.sheet": "En casa: pon una hoja de árbol, un calcetín y una hoja de papel contra una ventana. ¿Cuál deja pasar la luz? Nunca mires al Sol.",
   "home.mirrors": "En casa: coloca dos espejos pequeños en esquina, con una moneda entre ellos. Pregunta antes a una persona mayor, porque el vidrio puede cortar.",
   "home.string": "En casa: estira una goma elástica sobre una caja abierta y púlsala. Luego sujétala en el medio y pulsa una mitad.",
-  "home.thunder": "En casa: quédate dentro durante una tormenta. Cuenta los segundos del relámpago al trueno. Divide entre 3 y tienes los kilómetros."
+  "home.thunder": "En casa: quédate dentro durante una tormenta, lejos de ventanas y puertas. Cuenta los segundos del relámpago al trueno. Divide entre 3 y tienes los kilómetros."
  },
  "fr": {
   "modeExplore": "Jouer",
@@ -1904,12 +1904,12 @@
   "because.string.short": "Elle est deux fois plus courte que la corde de 20 cm, donc elle vibre deux fois plus souvent.",
   "because.thunder.each": "Le son parcourt environ 340 mètres en une seconde. Il lui faut donc environ 3 secondes pour un km.",
   "because.thunder.first": "Les deux commencent ensemble, mais la lumière t'arrive tout de suite.",
-  "because.thunder.safe": "Si tu entends le tonnerre, la foudre peut tomber près de toi. Reste à l'intérieur jusqu'à 30 minutes après le dernier coup de tonnerre.",
+  "because.thunder.safe": "Si tu entends le tonnerre, la foudre peut tomber près de toi. Reste à l'intérieur, loin des fenêtres et des portes. Attends 30 minutes après le dernier coup de tonnerre.",
   "home.cast": "À la maison : tiens ta main entre une lampe et un mur. Rapproche-la de la lampe, puis éloigne-la. Comment change l'ombre ?",
   "home.sheet": "À la maison : tiens une feuille d'arbre, une chaussette et une feuille de papier contre une fenêtre. Laquelle laisse passer la lumière ? Ne regarde jamais le Soleil.",
   "home.mirrors": "À la maison : pose deux petits miroirs en coin, avec une pièce entre eux. Demande d'abord à un adulte, car le verre peut couper.",
   "home.string": "À la maison : tends un élastique sur une boîte ouverte et pince-le. Puis tiens-le au milieu et pince une moitié.",
-  "home.thunder": "À la maison : reste à l'intérieur pendant un orage. Compte les secondes de l'éclair au tonnerre. Divise par 3, et tu as les kilomètres."
+  "home.thunder": "À la maison : reste à l'intérieur pendant un orage, loin des fenêtres et des portes. Compte les secondes de l'éclair au tonnerre. Divise par 3, et tu as les kilomètres."
  },
  "pt": {
   "modeExplore": "Brincar",
@@ -2143,12 +2143,12 @@
   "because.string.short": "Ela tem metade do comprimento da corda de 20 cm, então vibra o dobro das vezes.",
   "because.thunder.each": "O som anda uns 340 metros em um segundo. Então precisa de uns 3 segundos para um km.",
   "because.thunder.first": "Os dois começam juntos, mas a luz chega a você na hora.",
-  "because.thunder.safe": "Se você ouve o trovão, um raio pode cair perto de você. Fique dentro até 30 minutos depois do último trovão.",
+  "because.thunder.safe": "Se você ouve o trovão, um raio pode cair perto de você. Fique dentro de casa, longe de janelas e portas. Espere 30 minutos depois do último trovão.",
   "home.cast": "Em casa: ponha a mão entre uma lanterna e uma parede. Leve a mão até a lanterna e de volta. Como a sombra muda?",
   "home.sheet": "Em casa: segure uma folha de árvore, uma meia e uma folha de papel contra uma janela. Qual delas deixa a luz passar? Nunca olhe para o Sol.",
   "home.mirrors": "Em casa: ponha dois espelhos pequenos em canto, com uma moeda entre eles. Peça antes a um adulto, porque o vidro pode cortar.",
   "home.string": "Em casa: estique um elástico sobre uma caixa aberta e toque nele. Depois segure no meio e toque uma metade.",
-  "home.thunder": "Em casa: fique dentro durante uma tempestade. Conte os segundos do relâmpago ao trovão. Divida por 3 e você tem os quilômetros."
+  "home.thunder": "Em casa: fique dentro durante uma tempestade, longe de janelas e portas. Conte os segundos do relâmpago ao trovão. Divida por 3 e você tem os quilômetros."
  },
  "sw": {
   "modeExplore": "Cheza",
@@ -2382,11 +2382,11 @@
   "because.string.short": "Ni nusu ya urefu wa uzi wa 20 cm, kwa hiyo hutikisika mara mbili zaidi.",
   "because.thunder.each": "Sauti husafiri karibu mita 340 kwa sekunde moja. Kwa hiyo inahitaji karibu sekunde 3 kwa km moja.",
   "because.thunder.first": "Vyote viwili huanza pamoja, lakini mwanga hukufikia papo hapo.",
-  "because.thunder.safe": "Ukisikia radi, inaweza kupiga karibu nawe. Kaa ndani hadi dakika 30 baada ya radi ya mwisho.",
+  "because.thunder.safe": "Ukisikia radi, inaweza kupiga karibu nawe. Kaa ndani, mbali na madirisha na milango. Subiri dakika 30 baada ya radi ya mwisho.",
   "home.cast": "Nyumbani: weka mkono wako kati ya tochi na ukuta. Usogeze karibu na tochi na urudishe. Kivuli kinabadilikaje?",
   "home.sheet": "Nyumbani: shika jani, soksi na karatasi kwenye dirisha. Kipi kinapitisha mwanga? Usitazame Jua kamwe.",
   "home.mirrors": "Nyumbani: simamisha vioo viwili vidogo kwenye kona, na sarafu kati yake. Muulize mtu mzima kwanza, kwa sababu kioo kinaweza kukata.",
   "home.string": "Nyumbani: nyoosha ukanda wa mpira juu ya kisanduku kilicho wazi na uupige. Kisha ushike katikati na upige nusu moja.",
-  "home.thunder": "Nyumbani: kaa ndani wakati wa dhoruba. Hesabu sekunde kutoka mwanga hadi radi. Gawanya kwa 3, na utapata kilomita."
+  "home.thunder": "Nyumbani: kaa ndani wakati wa dhoruba, mbali na madirisha na milango. Hesabu sekunde kutoka mwanga hadi radi. Gawanya kwa 3, na utapata kilomita."
  }
 }

@@ -192,8 +192,11 @@
     // cloud and lightning
     if (t != null && t < 1.2) { const q = size, bolt = [[0, 36], [-14, 78], [2, 82], [-12, 128], [6, 132], [0, 200]].map(p => [x + p[0] * q, top + p[1]]); line(c, bolt, 'rgba(255,250,200,.5)', 13 * q); line(c, bolt, '#fffbe0', 5.5 * q); }
     const tone = lit ? '#c9cfe0' : '#6d7894'; [[-34, 26, 22], [-12, 12, 28], [18, 16, 26], [40, 28, 20], [4, 32, 26]].forEach(([a, e, r]) => disc(c, x + a * size, top + e * size + 8, r * size, tone)); [[-20, 6, 18], [12, 6, 20]].forEach(([a, e, r]) => disc(c, x + a * size, top + e * size + 6, r * size, 'rgba(255,255,255,.16)'));
-    // the house with a child at the window
-    const X = L.x - 14; box(c, X - 32, G - 50, 62, 54, 3, lin(c, 0, G - 50, 0, G, ['#ffe2a4', '#e6b56a'])); poly(c, [[X - 40, G - 48], [X - 1, G - 82], [X + 38, G - 48]], PINK); box(c, X - 24, G - 40, 28, 26, 2, '#fff7d0'); disc(c, X - 10, G - 25, 7, '#b06f42'); c.fillStyle = INK; c.beginPath(); c.arc(X - 10, G - 27, 7.4, Math.PI, TAU); c.fill(); box(c, X - 19, G - 18, 18, 5, 2, TEAL); box(c, X + 10, G - 30, 13, 34, 2, '#7a411f');
+    // the house without its front wall: the child sits far from the window, as one should in a storm
+    const X = L.x - 14; box(c, X - 32, G - 50, 62, 54, 3, lin(c, 0, G - 50, 0, G, ['#fff0c4', '#f1cd84'])); box(c, X - 32, G - 1, 62, 5, 1, '#7a411f'); poly(c, [[X - 40, G - 48], [X - 1, G - 82], [X + 38, G - 48]], PINK);
+    box(c, X + 9, G - 41, 15, 17, 2, '#35596b'); line(c, [[X + 16.5, G - 41], [X + 16.5, G - 24]], '#7a411f', 1.6); line(c, [[X + 9, G - 32.5], [X + 24, G - 32.5]], '#7a411f', 1.6);
+    box(c, X - 26, G - 13, 17, 3, 1, '#7a411f'); line(c, [[X - 24, G - 11], [X - 24, G - 1]], '#7a411f', 2); box(c, X - 25, G - 25, 12, 13, 4, TEAL); line(c, [[X - 17, G - 12], [X - 10, G - 12], [X - 10, G - 2]], '#3a4b8c', 4.5);
+    disc(c, X - 18, G - 32, 7, '#b06f42'); c.fillStyle = INK; c.beginPath(); c.arc(X - 18, G - 34, 7.4, Math.PI, TAU); c.fill();
     // the way in kilometres
     line(c, [[L.x, G + 16], [L.x + 4 * L.km, G + 16]], INK, 2.4); for (let q = 0; q <= 4; q++) { const Q = L.x + q * L.km; line(c, [[Q, G + 10], [Q, G + 22]], INK, 2.4); text(c, String(q), Q, G + 36, 17, INK); } text(c, 'km', L.x + 4 * L.km, G + 57, 17, INK);
     if (b.air === 'cold') { const d = dice(5); for (let i = 0; i < 40; i++) disc(c, d() * w, d() * G, 1.6, 'rgba(255,255,255,.8)'); }

@@ -298,6 +298,12 @@
   { "id": "dyes", "subject": "chemistry", "lab": "organic", "at": "#practical-dye", "puzzle": ["organic", "bright"],
     "body": ["short", "fig 3", "h1", "table", "p1", "h2", "p2", "myth", "deep"],
     "table": [["=t1", "=t2"], ["3 °C", "100%"], ["15 °C", "50%"], ["30 °C", "12%"]] },
+  { "id": "condensation", "subject": "chemistry", "lab": "synthesis", "at": "#practical-dba", "puzzle": ["synthesis", "gold"],
+    "body": ["short", "fig 3", "h1", "p1", "h2", "p2", "table", "p3", "h3", "p4", "myth", "deep"],
+    "table": [["=t1", "=t2", "=t3"], ["1 mol", "2 mol", "=c1"], ["4 mol", "1 mol", "=c2"], ["1 mol", "4 mol", "=c3"]] },
+  { "id": "iodoform", "subject": "chemistry", "lab": "synthesis", "at": "#practical-iodoform", "puzzle": ["synthesis", "bottle"],
+    "body": ["short", "fig 3", "h1", "p1", "h2", "table", "p2", "p3", "myth", "deep"],
+    "table": [["=t1", "=t2", "=t3"], ["=c1", "CH₃CO", "=yes"], ["=c2", "=none", "=no"], ["=c3", "CH₃CH(OH)", "=yes"], ["=c4", "=none", "=no"], ["=c5", "CH₃CH(OH)", "=yes"]] },
   { "id": "masskept", "subject": "chemistry", "lab": "weigh", "puzzle": ["weigh", "lighter"],
     "body": ["short", "fig 3", "h1", "table", "p1", "h2", "p2", "myth", "deep"],
     "table": [["=t1", "=t2", "=t3"], ["0.25 g", "0 g", "0.10 g"], ["0.50 g", "0 g", "0.21 g"], ["1.00 g", "0 g", "0.42 g"]] },
@@ -660,5 +666,8 @@
     "body": ["short", "fig 3", "h1", "p1", "h2", "p2", "p3", "myth", "deep"] },
   { "id": "silica", "subject": "chemistry", "lab": "columns", "at": "#practical-order", "puzzle": ["columns", "squeeze"],
     "body": ["short", "fig 3", "h1", "p1", "h2", "p2", "rule", "table", "p3", "h3", "p4", "myth", "deep"],
-    "table": [["=t1", "=t2", "=t3"], ["=c1", "0.79", "1.27"], ["=c2", "0.31", "3.23"]] }
+    "table": [["=t1", "=t2", "=t3"], ["=c1", "0.79", "1.27"], ["=c2", "0.31", "3.23"]] },
+  { "id": "followreaction", "subject": "chemistry", "lab": "columns", "at": "#practical-watch", "puzzle": ["columns", "gone"],
+    "body": ["short", "fig 3", "h1", "p1", "p2", "h2", "table", "p3", "h3", "p4", "myth", "deep"],
+    "table": [["=t1", "=t2", "=t3"], ["0 min", "=c1", "=m1"], ["10 min", "=c2", "=m2"], ["20 min", "=c3", "=m3"]] }
 ]

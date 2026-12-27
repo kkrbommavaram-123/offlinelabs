@@ -33,6 +33,8 @@ An answer counts as proved only when the student's own right notes leave no othe
 - α-Hydrogen and the Cannizzaro reaction: NCERT Class 12 Chemistry, unit 12, exercise 12.7.
 - Acetanilide: 114 °C (Vedantu), 113 to 114 °C (Nicolaus Copernicus University, which also adds zinc dust). Zinc keeps aniline from being oxidised: Vedantu, BYJU'S. Solubility 0.53 g at 0 °C and 5.5 g at 100 °C in 100 g of water: University of California, Santa Cruz.
 - Iodoform, which compounds give it and how it is done: chemguide.co.uk. 393.73 g/mol, 119 °C: Wikipedia.
+- Reading page "Condensation reactions": what a condensation is, and water at every link of a protein: LibreTexts, Organic Chemistry, 5.3 Condensation Reactions. Nylon and polyesters are condensation polymers: Royal Society of Chemistry. How much forms and why the crystals stick: the sources for dibenzalacetone above.
+- Reading page "The iodoform test": CH₃CO and CH₃CH(OH), warming when no solid shows, three H atoms replaced and then a split by OH⁻: chemguide.co.uk. Ethanol gives the solid, methanol does not: Royal Society of Chemistry, "A test to distinguish between ethanol and methanol". Ethanoic acid gives none, because the alkali turns it into ethanoate: KCET question and solution at exambro.app; also BHU 1995 at SATHEE, IIT Kanpur. The page works out 3.9 g from 7.6 g of iodine with the molar masses of the lab.
 
 ## Simplifications and open guesses
 

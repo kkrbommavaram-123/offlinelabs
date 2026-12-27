@@ -279,7 +279,7 @@ footer a { color: #fff; display: inline-block; padding: 10px 8px; }
   .read.kids { font-size: calc(15px * var(--p)); line-height: 1.34; } .read.kids .short { font-size: calc(17px * var(--p)); padding: 6px 11px; } .kids h2 { font-size: calc(16.5px * var(--p)); margin-block: 7px 1px; } .kids figure { grid-template-columns: 77mm minmax(0, 1fr); margin-block: 7px 0; }
   .kids .keys { font-size: calc(15px * var(--p)); gap: 6px; } .kids .keys b { font-size: calc(15.5px * var(--p)); } .read.kids table { font-size: calc(14.5px * var(--p)); margin-block: 5px; } .read.kids th { font-size: calc(13.5px * var(--p)); } .kids .myth, .kids .warn { padding: 5px 11px; margin-top: 7px; } .kids .warn h3 { font-size: calc(15px * var(--p)); }
   .read .home { border: 1px dashed var(--ink); border-radius: 8px; padding: 5px 11px; margin-top: 7px; background: none; break-inside: avoid; }
-  /* Tamil: Android draws its letters about a tenth wider than most computers do. --p makes the print smaller, so that every page still fits on one sheet: a little for A4, more for US Letter, which is shorter */
+  /* Tamil: the letters of Android phones are wide, and with them many pages needed a second sheet. --p makes the print smaller, so that each page fits on one: a little for A4, more for US Letter, which is shorter */
   .read:lang(ta) { --p: .92; } .head h1:lang(ta) { max-width: none; }
   @media (min-aspect-ratio: 73/100) { .read:lang(ta) { --p: .88; } }
 }

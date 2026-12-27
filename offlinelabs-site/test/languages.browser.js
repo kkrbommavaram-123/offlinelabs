@@ -88,7 +88,7 @@ const codes = LANGS.map(l => l.code), others = codes.filter(c => c !== 'en');
   await p.goto(home + '/topics/'); assert.strictEqual(await p.locator('main nav a').count(), await p.locator('.group h2').count());
   for (const id of await p.$$eval('main nav a', all => all.map(a => a.getAttribute('href').slice(1)))) {
     await p.click(`main nav a[href="#${id}"]`);
-    assert.ok(await p.evaluate(i => { const top = document.querySelector(`#${i} h2`).getBoundingClientRect().top; return top >= 0 && top < 100; }, id), 'the link to ' + id);
+    assert.ok(await p.evaluate(i => { const top = document.querySelector(`#${i} h2`).getBoundingClientRect().top; return top >= 20 && top < 100; }, id), 'the link to ' + id);
     assert.strictEqual(await p.innerText(`main nav a[href="#${id}"]`), await p.innerText(`#${id} h2`));
   }
   // One link in another language does not undo a choice, and the menu tells the truth after "Back"

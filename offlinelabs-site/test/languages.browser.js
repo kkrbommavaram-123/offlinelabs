@@ -84,6 +84,13 @@ const codes = LANGS.map(l => l.code), others = codes.filter(c => c !== 'en');
   await p.selectOption('#langSelect', 'en'); await p.waitForURL(home + '/young/'); await p.reload();
   assert.deepStrictEqual([await where(p), await p.innerText('h1')], ['/young/', strings.en['young.title']], 'English again');
   await p.goto(home + '/sw/'); await p.click('.langs a[lang=en]'); await p.waitForURL(home + '/'); assert.strictEqual(await p.innerText('h1'), strings.en['hero.title']);
+  // The links at the top of the topics page lead to every heading
+  await p.goto(home + '/topics/'); assert.strictEqual(await p.locator('main nav a').count(), await p.locator('.group h2').count());
+  for (const id of await p.$$eval('main nav a', all => all.map(a => a.getAttribute('href').slice(1)))) {
+    await p.click(`main nav a[href="#${id}"]`);
+    assert.ok(await p.evaluate(i => { const top = document.querySelector(`#${i} h2`).getBoundingClientRect().top; return top >= 20 && top < 100; }, id), 'the link to ' + id);
+    assert.strictEqual(await p.innerText(`main nav a[href="#${id}"]`), await p.innerText(`#${id} h2`));
+  }
   // One link in another language does not undo a choice, and the menu tells the truth after "Back"
   await p.goto(home + '/fr/topics/'); assert.strictEqual(await p.innerText('h1'), strings.fr['topics.title']); await p.goto(home + '/topics/'); assert.strictEqual(await where(p), '/topics/', 'English was chosen');
   await p.goto(home + '/fr/topics/'); await p.selectOption('#langSelect', 'hi'); await p.waitForURL('**/hi/topics/'); await p.goBack(); await p.waitForURL('**/fr/topics/');

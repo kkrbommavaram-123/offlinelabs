@@ -82,7 +82,7 @@ ${main}
 `;
   }
 
-  const head = (title, lead) => `<div class="head"><div class="wrap">${el('h1', title)}${lead ? el('p', lead) : ''}</div></div>`;
+  const head = (title, lead, more = '') => `<div class="head"><div class="wrap">${el('h1', title)}${lead ? el('p', lead) : ''}${more}</div></div>`;
   const download = id => bundle ? '' : `<a class="btn" href="${lab(id).file}" download data-i18n="btn.download">${say('btn.download')}</a>`;
   // One topic or practical. Only a lab marked "ready" in catalog.json gets a link.
   // more: a second button
@@ -187,9 +187,12 @@ ${bundle ? '' : `<section class="band offline"><div class="wrap">${el('h2', 'off
       Object.keys(headings).map(h => group('subject.' + h, rows(headings[h].map(find)), h)).join('');
   }
 
+  // Links to the headings of the topics page: it is long, so a reader sees at the top what is on it
+  const jumps = `<nav class="btns" data-i18n-label="nav.topics" aria-label="${say('nav.topics')}">${[].concat(...subjects.map(s => [s.id, ...Object.keys(s.headings || {})]))
+    .map(id => el('a', 'subject.' + id, `class="btn" href="#${id}"`)).join('')}</nav>`;
   const topics = page({
     title: 'title.topics', path: '/topics/', desc: 'topics.lead',
-    main: head('topics.title', 'topics.lead') + '<div class="band"><div class="wrap">' +
+    main: head('topics.title', 'topics.lead', jumps) + '<div class="band"><div class="wrap">' +
       subjects.map(topicGroups).join('') +
       '</div></div>'
   });

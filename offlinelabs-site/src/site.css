@@ -128,7 +128,7 @@ img, svg { display: block; max-width: 100%; }
 @media screen and (max-width: 380px) { .head h1:lang(te), .head h1:lang(ta) { font-size: 9vw; } }   /* long words stay in one piece */
 .head p { max-width: 38em; margin-top: 18px; font-size: 19px; }
 .group { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 3fr); gap: 16px 48px; padding-block: 36px; border-top: 2px solid var(--ink); }
-.group:first-child { border-top: 0; padding-top: 0; }
+.group:first-child { border-top: 0; padding-top: 0; scroll-margin-top: 36px; }
 .group h2 { font-size: clamp(28px, 3vw, 38px); }
 .rows { display: flex; flex-direction: column; }
 .row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 24px; align-items: center; padding-block: 18px; border-top: 1px solid var(--line); }

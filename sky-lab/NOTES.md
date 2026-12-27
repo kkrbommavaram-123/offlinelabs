@@ -50,7 +50,8 @@ Each activity has a page on the site (`offlinelabs-site/src/read/young/`). It ta
 - An eclipse of the Moon is safe to look at, and the Moon often looks red then, because the air of the Earth bends some sunlight onto it: NASA and ESA pages on lunar eclipses.
 - The Sun is about 400 times as wide as the Moon and about 400 times as far away; the whole Sun is covered for a few minutes and only in a narrow band: NASA, "Eclipses: Geometry" and Space Place.
 - On sunny days it is mostly hottest 2 to 4 hours after the Sun is highest: Colorado Climate Center and University of Washington, both on the daily course of the temperature.
-- A roof over the window stops the high summer Sun and lets the low winter Sun in: US Department of Energy, Building America Solution Center.
+- Between the tropics the noon Sun is highest on two days that are not in June: in Chennai around 24 April and 18 August (Astronomical Society of India, "Zero Shadow Day").
+- A roof over a window that faces the noon Sun stops the high summer Sun and lets the low winter Sun in. It does not work well for windows to the east and west: US Department of Energy, Building America Solution Center.
 - The growing half Moon rises around noon, the same side of the Moon always faces the Earth, and spacecraft have photographed the back since 1959: NASA, "Moon Phases" and "Top Moon Questions".
 - Ramadan begins with the first crescent (National Geographic). Diwali is set by the new Moon, in some calendars on the day before, so the page says "around a new Moon" (timeanddate.com).
 - The Sun stands straight overhead only between the tropics, on two days a year, and on one day at the edge.

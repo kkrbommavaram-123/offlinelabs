@@ -134,7 +134,7 @@ test('ice: the thermometer stands still at the same times as on the bench', () =
   let pot = K.pot(grams), at = 0;
   for (const [minute, warm] of rows) { pot = K.warm(pot, K.FLAMES.medium, (minute - at) * 60, K.boilsAt(0)); at = minute; assert.strictEqual(Math.round(pot.T), warm, minute + ' min'); kinds.push(K.stage(pot, K.boilsAt(0))); }
   assert.deepStrictEqual(kinds, ['melting', 'melting', 'water', 'boiling', 'boiling']);
-  const [high, boils] = said('ice', 'q2'); near(K.boilsAt(high), boils, 0.5);
+  assert.ok(all.ice.en.t2.includes('medium')); const [high, boils] = said('ice', 'q2'); near(K.boilsAt(high), boils, 0.5);
   for (const flame of ['low', 'high']) assert.strictEqual(Math.round(K.warm(pot, K.FLAMES[flame], 120, K.boilsAt(0)).T), 100);   // a bigger flame does not make boiling water hotter
 });
 
@@ -150,7 +150,8 @@ test('sky: the numbers and drawings are those of the bench', () => {
   assert.strictEqual(S.eclipse({ moon: 'new', high: 0, far: 'near' }).hidden, 1);
   const noon = (place, month) => S.sun(S.PLACES[place][0], S.overhead(S.season(month)), 12).height, months = ['jun', 'dec'];
   assert.deepStrictEqual(table('season').map(r => r.slice(1)), months.map(m => ['delhi', 'sydney'].map(p => Math.round(noon(p, m))))); assert.deepStrictEqual(['c1', 'c2'].map(k => all.season.en[k]), ['21 June', '21 December']);
-  assert.deepStrictEqual(said('season', 'a1'), [47, 85, 38, 47]); near(noon('delhi', 'jun') - noon('delhi', 'dec'), 47, 0.5); for (const m of ['feb', 'apr', 'jun', 'aug', 'oct', 'dec']) assert.ok(noon('nairobi', m) < Math.min(noon('nairobi', 'mar'), noon('nairobi', 'sep')), m);
+  assert.deepStrictEqual(said('season', 'a1'), [47, 85, 38, 47]); near(noon('delhi', 'jun') - noon('delhi', 'dec'), 47, 0.5); 
+  const chennai = m => S.sun(13.1, S.overhead(S.season(m)), 12).height; assert.ok(/April and in August/.test(all.season.en.a3)); for (const m of ['feb', 'mar', 'jun', 'sep', 'oct', 'dec']) assert.ok(chennai(m) < Math.min(chennai('apr'), chennai('aug')), m);   // between the tropics, June is not the month of the highest Sun
   for (const [day, squares] of table('moon')) assert.strictEqual(Math.round(10 * S.lit(day)), squares); assert.strictEqual(S.phase(said('moon', 'a1')[0]), 'full');
   // The two beams in the drawing are equally wide, and the lit ground is as long as it is on the bench at those heights
   const drawn = [...fs.readFileSync(reading.picture('season'), 'utf8').matchAll(/<path d="M([\d.]+) 322H([\d.]+)" fill="none" stroke="#fff3a6"/g)].map(m => m[2] - m[1]);

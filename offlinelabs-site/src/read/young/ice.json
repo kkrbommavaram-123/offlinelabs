@@ -16,7 +16,7 @@
   "q3": "Water boils in a pot. Why is there less and less of it?",
   "a3": "The water turns into steam and goes into the air.",
   "t1": "Time",
-  "t2": "200 g of ice over a flame"
+  "t2": "200 g of ice, medium flame"
  },
  "hi": {
   "fig": "तीन गिलास, हर एक लौ के ऊपर है और उसमें एक थर्मामीटर है। पहले में बर्फ़ 0 °C पर पिघल रही है। दूसरे में पानी गर्म हो रहा है। तीसरे में पानी 100 °C पर उबल रहा है, और भाप उठ रही है",
@@ -35,7 +35,7 @@
   "q3": "बरतन में पानी उबल रहा है। वह कम क्यों होता जाता है?",
   "a3": "पानी भाप बनकर हवा में चला जाता है।",
   "t1": "समय",
-  "t2": "लौ के ऊपर 200 g बर्फ़"
+  "t2": "200 g बर्फ़, मध्यम लौ"
  },
  "te": {
   "fig": "మూడు గ్లాసులు, ఒక్కొక్కటి మంట పైన ఉంది, ఒక్కోదానిలో ఒక థర్మామీటర్ ఉంది. మొదటి దానిలో మంచు 0 °C వద్ద కరుగుతోంది. రెండో దానిలో నీరు వేడెక్కుతోంది. మూడో దానిలో నీరు 100 °C వద్ద మరుగుతోంది, ఆవిరి పైకి వస్తోంది",
@@ -54,7 +54,7 @@
   "q3": "గిన్నెలో నీరు మరుగుతోంది. అది ఎందుకు తగ్గుతూ పోతుంది?",
   "a3": "నీరు ఆవిరిగా మారి గాలిలోకి వెళ్ళిపోతుంది.",
   "t1": "సమయం",
-  "t2": "మంట మీద 200 g మంచు"
+  "t2": "200 g మంచు, మధ్యస్థ మంట"
  },
  "ta": {
   "fig": "மூன்று குவளைகள், ஒவ்வொன்றும் ஒரு சுடரின் மேல் உள்ளது, ஒவ்வொன்றிலும் ஒரு வெப்பமானி உள்ளது. முதலாவதில் பனி 0 °C-இல் உருகுகிறது. இரண்டாவதில் நீர் சூடாகிறது. மூன்றாவதில் நீர் 100 °C-இல் கொதிக்கிறது, நீராவி எழுகிறது",
@@ -73,7 +73,7 @@
   "q3": "பாத்திரத்தில் நீர் கொதிக்கிறது. அது ஏன் குறைந்துகொண்டே போகிறது?",
   "a3": "நீர் நீராவியாக மாறிக் காற்றில் கலக்கிறது.",
   "t1": "நேரம்",
-  "t2": "சுடரின் மேல் 200 g பனி"
+  "t2": "200 g பனி, நடுத்தரச் சுடர்"
  },
  "bn": {
   "fig": "তিনটে গ্লাস, প্রতিটা একটা শিখার উপরে, আর প্রতিটায় একটা থার্মোমিটার। প্রথমটায় বরফ 0 °C-তে গলছে। দ্বিতীয়টায় জল গরম হচ্ছে। তৃতীয়টায় জল 100 °C-তে ফুটছে, আর বাষ্প উঠছে",
@@ -92,7 +92,7 @@
   "q3": "হাঁড়িতে জল ফুটছে। তা কমতে থাকে কেন?",
   "a3": "জল বাষ্প হয়ে বাতাসে চলে যায়।",
   "t1": "সময়",
-  "t2": "শিখার উপরে 200 g বরফ"
+  "t2": "200 g বরফ, মাঝারি শিখা"
  },
  "ar": {
   "fig": "ثلاث كؤوس، كل منها فوق لهب وفيها مقياس حرارة. في الأولى يذوب الجليد عند 0 °C. وفي الثانية يسخن الماء. وفي الثالثة يغلي الماء عند 100 °C ويصعد البخار",
@@ -111,7 +111,7 @@
   "q3": "يغلي الماء في قدر. لماذا يقل شيئًا فشيئًا؟",
   "a3": "يتحول الماء إلى بخار ويذهب في الهواء.",
   "t1": "الوقت",
-  "t2": "200 g من الجليد فوق لهب"
+  "t2": "200 g من الجليد، لهب متوسط"
  },
  "es": {
   "fig": "Tres vasos, cada uno sobre una llama y con un termómetro dentro. En el primero, el hielo se derrite a 0 °C. En el segundo, el agua se calienta. En el tercero, el agua hierve a 100 °C y sube vapor",
@@ -130,7 +130,7 @@
   "q3": "El agua hierve en una olla. ¿Por qué hay cada vez menos?",
   "a3": "El agua se convierte en vapor y se va al aire.",
   "t1": "Tiempo",
-  "t2": "200 g de hielo sobre una llama"
+  "t2": "200 g de hielo, llama media"
  },
  "fr": {
   "fig": "Trois verres, chacun sur une flamme et avec un thermomètre. Dans le premier, la glace fond à 0 °C. Dans le deuxième, l’eau se réchauffe. Dans le troisième, l’eau bout à 100 °C et de la vapeur monte",
@@ -149,7 +149,7 @@
   "q3": "De l’eau bout dans une casserole. Pourquoi y en a-t-il de moins en moins ?",
   "a3": "L’eau se change en vapeur et part dans l’air.",
   "t1": "Temps",
-  "t2": "200 g de glace sur une flamme"
+  "t2": "200 g de glace, flamme moyenne"
  },
  "pt": {
   "fig": "Três copos, cada um sobre uma chama e com um termômetro dentro. No primeiro, o gelo derrete a 0 °C. No segundo, a água esquenta. No terceiro, a água ferve a 100 °C e sobe vapor",
@@ -168,7 +168,7 @@
   "q3": "A água ferve em uma panela. Por que há cada vez menos?",
   "a3": "A água vira vapor e vai para o ar.",
   "t1": "Tempo",
-  "t2": "200 g de gelo sobre uma chama"
+  "t2": "200 g de gelo, chama média"
  },
  "sw": {
   "fig": "Glasi tatu, kila moja iko juu ya moto na ina kipimajoto ndani. Kwenye ya kwanza, barafu inayeyuka kwa 0 °C. Kwenye ya pili, maji yanapata joto. Kwenye ya tatu, maji yanachemka kwa 100 °C, na mvuke unapanda",
@@ -187,6 +187,6 @@
   "q3": "Maji yanachemka kwenye sufuria. Kwa nini yanazidi kupungua?",
   "a3": "Maji hugeuka mvuke na kwenda hewani.",
   "t1": "Muda",
-  "t2": "200 g za barafu juu ya moto"
+  "t2": "200 g za barafu, moto wa kati"
  }
 }

@@ -94,7 +94,7 @@ ${main}
       : `<li class="row"><div>${el('h3', title)}${under}</div>${el('span', 'status.planned', 'class="state"')}</li>`;
   }
   const place = where => (where[0] === '#' ? where : '');   // "#slide-leaf" opens the lab at that place, "stomata" opens a practical
-  const group = (heading, rows) => `<section class="group">${el('h2', heading)}<ol class="rows">${rows.join('')}</ol></section>`;
+  const group = (heading, rows, id) => `<section class="group"${id ? ` id="${id}"` : ''}>${el('h2', heading)}<ol class="rows">${rows.join('')}</ol></section>`;
 
   function scene() {
     let ticks = '', grid = '';
@@ -178,10 +178,19 @@ ${bundle ? '' : `<section class="band offline"><div class="wrap">${el('h2', 'off
 </div></div></section>`}`
   });
 
+  // The topics of a subject. "headings" in catalog.json gives some of them a heading of their own below the others: /topics/#organic
+  function topicGroups({ id, topics, headings = {} }) {
+    const rows = list => list.map(([t, l, hash]) => row('topic.' + t, l, `topic.${t}.text`, 'btn.openLab', hash, reading.list.some(r => r.id === t) ? el('a', 'nav.read', `class="btn" href="${reading.url(t)}"`) : ''));
+    const find = t => topics.find(x => x[0] === t) || (() => { throw new Error('build: no topic called ' + t + ' in ' + id); })();
+    const moved = [].concat(...Object.values(headings));
+    return group('subject.' + id, rows(topics.filter(t => !moved.includes(t[0]))), id) +
+      Object.keys(headings).map(h => group('subject.' + h, rows(headings[h].map(find)), h)).join('');
+  }
+
   const topics = page({
     title: 'title.topics', path: '/topics/', desc: 'topics.lead',
     main: head('topics.title', 'topics.lead') + '<div class="band"><div class="wrap">' +
-      subjects.map(s => group('subject.' + s.id, s.topics.map(([id, l, hash]) => row('topic.' + id, l, `topic.${id}.text`, 'btn.openLab', hash, reading.list.some(r => r.id === id) ? el('a', 'nav.read', `class="btn" href="${reading.url(id)}"`) : '')))).join('') +
+      subjects.map(topicGroups).join('') +
       '</div></div>'
   });
 

@@ -1,4 +1,4 @@
-// Offline Labs site script: language switch, offline caching, install button.
+// Offline Labs site script: language switch, copying and printing, install button. Saving for offline use is in offline.js.
 (function () {
   // On the site a page comes in the language of its address, and choosing another language opens the page at its other address.
   // Then STR is missing, unless this is the English page that the service worker keeps for all languages (see lang.js).
@@ -7,6 +7,8 @@
   var select = document.getElementById('langSelect'), path = root.getAttribute('data-path');
 
   function show(code) {
+    // A page that was saved a while ago may have a text that the newer /words.js no longer has: it stays as it is
+    document.querySelectorAll('[data-i18n]').forEach(function (e) { if (STR.en[e.getAttribute('data-i18n')] == null) e.removeAttribute('data-i18n'); });
     I18N.apply(STR, code);
     document.title = I18N.plain(STR, code, root.getAttribute('data-title'));
   }
@@ -33,12 +35,6 @@
       if (a) I18N.keep(a.getAttribute('data-lang'));
     });
   });
-
-  // Cache the whole site for offline use (only works over https or localhost).
-  // The Kiwix copy has no manifest and no sw.js.
-  if (document.querySelector('link[rel="manifest"]') && 'serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
-    window.addEventListener('load', function () { navigator.serviceWorker.register('/sw.js').catch(function () {}); });
-  }
 
   // Printing, and messages to copy or send (the first lesson for teachers)
   function message(id) { return document.getElementById(id).textContent.replace(/[\u200E\u200F\u202A-\u202C\u2066\u2069]/g, ''); }

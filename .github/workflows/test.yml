@@ -29,6 +29,7 @@ jobs:
       matrix:
         include:
           - { name: languages, run: node offlinelabs-site/test/languages.browser.js }
+          - { name: saved on the phone, run: node offlinelabs-site/test/offline.browser.js }
           - { name: reload, run: node shared/test/reload.browser.js }
           - { name: sheets, run: node shared/test/sheet.browser.js }
           # If the puzzles or the practicals (finish) get slow again, cut them into more parts: 1/4, 2/4, 3/4, 4/4. Every part must be listed.

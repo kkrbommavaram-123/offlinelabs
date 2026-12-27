@@ -47,7 +47,7 @@ Cloudflare's newer dashboard creates a **Worker** (not a classic Pages project) 
 
 ## Updating the site later
 
-Change the files in the repository and push to `main`. Cloudflare rebuilds the site automatically. Phones that already saved the site pick up the new version the next time they are online.
+Change the files in the repository and push to `main`. Cloudflare rebuilds the site automatically. A phone keeps what it has saved and renews it, one file after another, when it is online: the lab that is open at once, the others within a day.
 
 ## If the site no longer updates
 
@@ -55,8 +55,8 @@ A commit on `main` that Cloudflare builds has the check "Workers Builds: offline
 
 ## Check after it is live
 
-1. Open https://offlinelabs.org on a phone and open each lab once.
-2. Turn on airplane mode, close the browser, and open offlinelabs.org again. The home page, the lab and the about page should all open.
+1. Open https://offlinelabs.org on a phone, then open one lab and wait until it says "Saved".
+2. Turn on airplane mode, close the browser, and open that lab again. It should open. A lab that you have not opened should say that it is not saved, and list the one that is.
 3. In Chrome on Android, the menu should offer **Install app** or **Add to Home screen**.
 4. Tap **Download offline file**, send the file to another phone by WhatsApp, and open it there with no signal.
 

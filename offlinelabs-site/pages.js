@@ -60,7 +60,7 @@ module.exports = function pages(strings, { labels, lessonWords, bundle, code = D
   <meta name="theme-color" content="#ffd772" />
 ${bundle ? '' : '  <link rel="manifest" href="/manifest.webmanifest" />\n'}  <link rel="icon" href="/icons/favicon-48.png" sizes="48x48" />
 ${bundle ? '' : '  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />\n'}  <link rel="stylesheet" href="/site.css" />
-  <script src="/lang.js"></script>${bundle ? '\n  <script src="/words.js"></script>' : ''}
+  <script src="/lang.js"></script>${bundle ? '\n  <script src="/words.js"></script>' : '\n  <script src="/offline.js" defer></script>'}
 </head>
 <body>
 ${inside(`  <header class="top"><div class="wrap">
@@ -142,6 +142,10 @@ ${main}
   <a class="path teach" href="${testUrl}">${say('h2', 'teach.title')}${say('p', 'teach.text')}</a></div>`;
 
   const allLabs = '<a class="btn" href="/download/offlinelabs-all-labs.zip" download data-i18n="btn.downloadAll">' + say('btn.downloadAll') + '</a>';
+  // src/offline.js shows this box, fills in the numbers and picks the line for the state: none, going, lost, full, done
+  const saveAll = `<div class="saveall" id="saveAll" hidden><div role="status">${[['none', 'all.text'], ['going', 'all.going'], ['lost', 'all.lost'], ['full', 'all.full'], ['done', 'all.done']].map(([state, key]) => el('p', key, `data-save="${state}" hidden`)).join('')}</div>
+    <progress value="0" max="1" data-i18n-label="all.start" aria-label="${say('all.start')}" hidden></progress>
+    <div class="btns">${el('button', 'all.start', 'class="btn" type="button" data-start data-save="none" hidden')}${el('button', 'all.again', 'class="btn" type="button" data-start data-save="full" hidden')}${el('button', 'all.stop', 'class="btn" type="button" data-save="going lost full" hidden')}</div></div>`;
   const home = page({
     title: 'title.home', path: '/', desc: 'hero.lead',
     scripts: '<script src="/hero.js"></script>',
@@ -154,7 +158,7 @@ ${main}
 </div></section>
 <section class="band"><div class="wrap">${teachCards(el, LESSON, LESSONS, '/teachers/')}
   ${el('h2', 'labs.title')}
-  ${bundle ? '' : `<p class="all">${el('span', 'offline.all1')} ${allLabs}</p>`}
+  ${bundle ? '' : `${saveAll}<p class="all">${el('span', 'offline.all1')} ${allLabs}</p>`}
   ${ready.map(feature).join('')}
 </div></section>
 ${board(planned, 'labs.planned', 'labs.plannedText')}
@@ -167,7 +171,7 @@ ${board(planned, 'labs.planned', 'labs.plannedText')}
   </div>${el('p', 'paths.more')}
 </div></section>
 ${bundle ? '' : `<section class="band offline"><div class="wrap">${el('h2', 'offline.title')}<div class="two">
-  <div>${el('h3', 'offline.phone')}${steps(['offline.phone1', 'offline.phone2', 'offline.phone3'])}</div>
+  <div>${el('h3', 'offline.phone')}${steps(['offline.phone1', 'offline.phone2', 'offline.phone3'])}<p>${el('a', 'offline.phone4', 'href="#saveAll"')}</p></div>
   <div>${el('h3', 'offline.class')}${steps(['offline.class1', 'offline.class2', 'offline.class3'])}${el('p', 'offline.whatsapp', 'class="tip"')}</div>
   <div>${el('h3', 'offline.all')}${steps(['offline.all1', 'offline.all2', 'offline.all3'])}<div class="btns">${allLabs}</div></div>
   <div>${el('h3', 'offline.kiwix')}${steps(['offline.kiwix1', 'offline.kiwix2', 'offline.kiwix3'])}<div class="btns"><a class="btn" href="/download/offlinelabs.zim" download data-i18n="btn.downloadKiwix">${say('btn.downloadKiwix')}</a></div></div>
@@ -281,6 +285,16 @@ ${el('h2', 'about.privacy')}${el('p', 'about.privacy1')}${el('p', 'about.privacy
     main: head('404.title', '404.text') + `<div class="band"><div class="wrap">${el('a', 'nav.home', 'class="btn main" href="/"')}</div></div>`
   });
 
+  // What the service worker shows without internet for an address that is not saved (src/unsaved.js). One file that needs no other.
+  const notSaved = () => {
+    const names = Object.fromEntries([...Object.keys(labs).filter(id => labs[id].ready).map(id => [labs[id].url, 'lab.' + id]), ['/teachers/', 'teach.title']]);
+    const main = `<div class="head"><div class="wrap">${el('h1', 'off.page', 'id="what"')}${el('p', 'off.how', 'id="how"')}
+  <div class="btns">${el('button', 'off.again', 'class="btn main" type="button" id="again"')}<a class="btn" href="/" id="home" hidden data-i18n="nav.home">${say('nav.home')}</a></div></div></div>
+<div class="band"><div class="wrap prose"><div id="list" hidden>${el('h2', 'off.list')}<div class="btns" id="labs"></div></div>${el('p', 'off.none', 'id="none" hidden')}</div></div>`;
+    return single('off.title', main, usedIn(main + ['off.lab', 'off.howLab', ...Object.values(names)].map(k => `data-i18n="${k}"`)), `const LABS = ${JSON.stringify(names)};\n${read('unsaved.js')}`)
+      .replace('<meta charset="UTF-8" />', '<meta charset="UTF-8" />\n  <meta name="robots" content="noindex" />');
+  };
+
   // Texts that stand in the page itself, not in /words.js, because no other page needs them. The English page holds them in all
   // languages, because the service worker shows this page in every language.
   const ownWords = (from, wanted) => {
@@ -379,7 +393,7 @@ ${script}${read('page.js')}</script>
 <section class="group">${text('h2', 'nav.read')}<ol class="rows">${reading.list.map(r => `<li class="row on"><div>${text('h3', 'topic.' + r.id)}${text('p', `topic.${r.id}.text`)}</div>${text('a', 'nav.read', `class="btn main" href="${path.basename(reading.file(r.id))}"`)}</li>`).join('')}</ol></section></div></div>`;
     return single('title.home', main, keys);
   };
-  return { pages: out, start, lessonFile, readFile, planFile, notFound, readyLabs: ready.map(id => labs[id].url) };
+  return { pages: out, start, lessonFile, readFile, planFile, notFound, notSaved: bundle || code !== DEFAULT ? '' : notSaved(), readyLabs: ready.map(id => labs[id].url) };
 };
 // For search engines: this address counts, and here is the same page in every language. "x-default" is for all other readers.
 module.exports.searchLinks = (code, url) => `<link rel="canonical" href="${WEB}${address(code, url)}" />\n` +

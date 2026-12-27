@@ -109,8 +109,8 @@ const codes = LANGS.map(l => l.code), others = codes.filter(c => c !== 'en');
   const r = await open(); await r.goto(pathToDownload('offlinelabs-pendulum.html')); await r.selectOption('#langSelect', 'fr'); assert.ok(r.url().endsWith('.html'), 'a file keeps its address');
   console.log('ok labs');
 
-  // 5. Without internet: one visit to one page in French, and everything is there, in every language
-  const s = await open({ serviceWorkers: 'allow' }); await s.goto(home + '/fr/'); await s.evaluate(() => navigator.serviceWorker.ready); await s.waitForFunction(() => navigator.serviceWorker.controller, null, { timeout: 90000 });
+  // 5. Without internet: "Save all labs" on the French home page, and everything is there, in every language (see also offline.browser.js)
+  const s = await open({ serviceWorkers: 'allow' }); await s.goto(home + '/fr/'); await s.click('#saveAll [data-start]:not([hidden])', { timeout: 30000 }); await s.waitForSelector('#saveAll[data-now="done"]', { timeout: 90000 });
   down = true;
   for (const [u, code] of [['/fr/', 'fr'], ['/fr/read/heart/', 'fr'], ['/ar/tracks/cbse/', 'ar'], ['/sw/young/', 'sw'], ['/topics/', 'fr'], ['/hi/pendulum/', 'hi'], ['/bn/teachers/', 'bn'], ['/fr/not-there/', 'fr']]) {
     await s.goto(home + u); await s.waitForTimeout(150);

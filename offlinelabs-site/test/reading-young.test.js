@@ -10,7 +10,7 @@ const root = path.join(__dirname, '../..'), read = file => JSON.parse(fs.readFil
 const strings = read('offlinelabs-site/src/strings.json'), catalog = read('offlinelabs-site/src/catalog.json');
 const pages = reading.list.filter(reading.isKid), codes = LANGS.map(l => l.code);
 const own = id => read(`offlinelabs-site/src/read/young/${id}.json`), all = Object.fromEntries(pages.map(p => [p.id, reading.words(p, strings)]));
-const numbers = s => (s.match(/\d+(?:\.\d+)?/g) || []).sort().join(' '), said = (id, key) => (all[id].en[key].match(/\d+(?:\.\d+)?/g) || []).map(Number);
+const numbers = s => (s.replace(/:00(?!\d)/g, '').match(/\d+(?:\.\d+)?/g) || []).sort().join(' '), said = (id, key) => (all[id].en[key].match(/\d+(?:\.\d+)?/g) || []).map(Number);
 const wordless = s => s.replace(/[\s\d.,:;?!·…“”«»"'’()+−×÷=/%–-]/g, '');
 const lab = name => require(`../../${name}-lab/src/kernel.js`), near = (a, b, d) => assert.ok(Math.abs(a - b) <= d, `${a} is not ${b}`);
 const page = id => pages.find(p => p.id === id), table = id => page(id).table.slice(1).map(r => r.map(parseFloat));
@@ -18,11 +18,16 @@ const page = id => pages.find(p => p.id === id), table = id => page(id).table.sl
 test('every page belongs to an activity for young children and opens it', () => {
   const topics = catalog.subjects.flatMap(s => s.topics.map(t => t[0]));
   for (const p of pages) {
-    const bench = catalog.young.find(y => y.lab === p.lab), activity = bench && bench.activities.find(a => a[0] === p.id);
+    const bench = catalog.young.find(y => y.lab === p.lab), activity = bench && bench.activities.find(a => a[0] === (p.activity || p.id));
     assert.ok(catalog.labs[p.lab].ready && activity, p.id + ' is not in the catalog'); assert.strictEqual(activity[1], p.at, p.id);
     assert.ok(!topics.includes(p.id), p.id + ' is the name of a topic, too');   // both pages would have the same address
   }
-  for (const y of catalog.young.filter(y => pages.some(p => p.lab === y.lab))) for (const [id] of y.activities) assert.ok(page(id), `${y.lab}: ${id} has no page, but its neighbours have one`);
+  // Three activities have no page of this kind. A page for older students is about the same thing and opens the same activity.
+  const OLDER = { ice: 'matter', season: 'seasons', moon: 'moonphases' };
+  for (const y of catalog.young.filter(y => pages.some(p => p.lab === y.lab))) for (const [id, at] of y.activities) {
+    if (!OLDER[id]) { assert.ok(reading.forActivity(y.lab, id), `${y.lab}: ${id} has no page, but its neighbours have one`); continue; }
+    const older = reading.list.find(p => p.id === OLDER[id]); assert.deepStrictEqual([older.lab, older.at], [y.lab, at], id); assert.ok(!reading.forActivity(y.lab, id), id + ' has a page now, so take it out of OLDER');
+  }
   assert.strictEqual(new Set(reading.list.map(p => p.id)).size, reading.list.length);
 });
 
@@ -31,7 +36,7 @@ for (const p of pages) test(`the page "${p.id}" is complete in every language`, 
   assert.deepStrictEqual(Object.keys(mine), codes);
   for (const code of codes) {
     assert.deepStrictEqual(Object.keys(mine[code]), Object.keys(mine.en), code + ': the same keys in the same order');
-    assert.ok(strings[code]['young.' + p.id] && strings[code][`young.${p.id}.text`], code + ': no name or question');
+    assert.ok(strings[code][reading.name(p.id)] && strings[code][reading.name(p.id) + '.text'], code + ': no name or question');
     for (const key in text.en) {
       const here = text[code][key], what = `${code} ${key}: ${here}`;
       assert.ok(here && here.trim(), what); assert.strictEqual(numbers(here), numbers(text.en[key]), what + ' | the numbers differ from the English text');
@@ -109,6 +114,39 @@ test('glow: the numbers are those of the bench', () => {
   // The drawing of the shadows: each one is as many times taller than the bird as the wall is further from the lamp
   const svg = fs.readFileSync(reading.picture('bigshadow'), 'utf8'), rays = [...svg.matchAll(/<path d="M([\d.]+) ([\d.]+)L622 ([\d.]+)V([\d.]+)H\1Z"/g)].map(m => m.slice(1).map(Number));
   assert.strictEqual(rays.length, 2); for (const [x, top, up, floor] of rays) near((floor - up) / (floor - top), (622 - 104) / (x - 104), 0.03);
+});
+
+test('kitchen: the numbers and colours are those of the bench', () => {
+  const K = lab('kitchen'), left = filter => K.cloudiness({ filter, mud: 2, cups: 2 });
+  assert.ok(left('none') > left('cloth') && left('cloth') > left('cotton') && left('cotton') > left('sand') && left('sand') > left('paper'));
+  assert.deepStrictEqual(['k1', 'k2', 'k3'].map(k => all.mud.en[k]), ['Cloth', 'Sand and stones', 'Filter paper']);
+  const parts = said('mixture', 'q3'); assert.deepStrictEqual(said('mixture', 'a3'), [100, ...parts, 100]); assert.strictEqual(parts.reduce((a, b) => a + b), 100);
+  const mA = thing => K.circuit({ thing, cells: 2, lamps: 1 }).mA, things = ['nail', 'foil', 'pencil', 'stick', 'ruler'];
+  assert.deepStrictEqual(table('bulb').map(r => r[1]), things.map(t => Math.round(mA(t) / 10) * 10)); assert.deepStrictEqual(['c1', 'c2', 'c3', 'c4', 'c5'].map(k => all.bulb.en[k]), ['Iron nail', 'Kitchen foil', 'Pencil lead', 'Dry stick', 'Plastic ruler']);
+  for (const t of ['ruler', 'stick', 'glass', 'rubber']) assert.ok(mA(t) < 0.001, t);
+  // What each paper does in each liquid that the page speaks of, and that the drawing shows
+  const turns = (paper, liquid) => K.paperNow(paper, K.pH(liquid), 3) > 0.5, kinds = { lemon: 'acid', curd: 'acid', tamarind: 'acid', sugar: 'neither', soap: 'base' };
+  for (const liquid in kinds) { assert.strictEqual(K.kind(liquid), kinds[liquid]); assert.deepStrictEqual(['blue', 'red', 'turmeric'].map(p => turns(p, liquid)), { acid: [true, false, false], neither: [false, false, false], base: [false, true, true] }[kinds[liquid]], liquid); }
+  assert.deepStrictEqual(['k1', 'k2', 'k3'].map(k => all.colours.en[k]), ['Lemon juice', 'Sugar water', 'Soap water']);
+  const wet = [...fs.readFileSync(reading.picture('colours'), 'utf8').matchAll(/y="176" width="30" height="84" rx="0" fill="(#\w+)"/g)].map(m => m[1]), BLUE = '#3b67c8', YELLOW = '#f4c91f';
+  assert.strictEqual(wet.length, 6); assert.deepStrictEqual(wet.map((c, i) => (i % 2 ? c !== YELLOW : c !== BLUE)), ['lemon', 'sugar', 'soap'].flatMap(l => [turns('blue', l), turns('turmeric', l)]));
+});
+
+test('sky: the numbers and drawings are those of the bench', () => {
+  const S = lab('sky'), DELHI = S.PLACES.delhi[0], at = (month, hour) => S.sun(DELHI, S.overhead(S.season(month)), hour).height, [stick] = said('shadow', 't2');
+  for (const [hour, cm] of table('shadow')) assert.strictEqual(Math.round(S.shadow(stick, at('mar', hour))), cm);
+  for (const [hour] of table('shadow')) assert.ok(S.shadow(stick, at('dec', hour)) > S.shadow(stick, at('mar', hour)), 'longer in December');
+  const light = (place, month) => S.daylight(S.PLACES[place][0], S.overhead(S.season(month))), places = ['tromso', 'delhi', 'nairobi', 'sydney'];
+  assert.deepStrictEqual(table('earthlean').map(r => r.slice(1)), places.map(p => ['jun', 'dec'].map(m => Math.round(light(p, m))))); assert.deepStrictEqual(['c1', 'c2', 'c3', 'c4'].map(k => all.earthlean.en[k]), ['Tromsø', 'Delhi', 'Nairobi', 'Sydney']);
+  const [, june, december] = table('earthlean')[1]; assert.deepStrictEqual(said('earthlean', 'a1'), [june - december, june, december, june - december]);
+  // In one line, the shadow covers the whole Moon, and the near Moon covers the whole Sun. Both look about equally big from here
+  for (const far of ['near', 'far']) { assert.strictEqual(S.eclipse({ moon: 'full', high: 0, far }).hidden, 1); const { disc, cover } = S.eclipse({ moon: 'new', high: 0, far }); near(cover / disc, 1, 0.07); }
+  assert.strictEqual(S.eclipse({ moon: 'new', high: 0, far: 'near' }).hidden, 1);
+  // The shadows in the drawing are those of 8:00 and 12:00 in Delhi in March; the axis of the Earth leans to the Sun by 23.4 degrees
+  const pole = [...fs.readFileSync(reading.picture('shadow'), 'utf8').matchAll(/<path d="M(\d+) 322H([\d.]+)"/g)].map(m => m[2] - m[1]);
+  assert.strictEqual(pole.length, 2); [8, 12].forEach((hour, i) => near(pole[i] / 100, S.shadow(1, at('mar', hour)), 0.02));
+  const [, x1, y1, x2, y2] = fs.readFileSync(reading.picture('earthlean'), 'utf8').match(/<path d="M([\d.]+) ([\d.]+)L([\d.]+) ([\d.]+)" fill="none" stroke="#f7e3b0" stroke-width="3.5"/).map(Number);
+  assert.ok(x1 < x2 && y1 < y2); near(Math.atan((x2 - x1) / (y2 - y1)) * 180 / Math.PI, S.LEAN, 0.1);
 });
 
 test('measuring, graphs and chance: the numbers are those of the bench', () => {

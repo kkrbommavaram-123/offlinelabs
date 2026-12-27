@@ -36,5 +36,15 @@
   { "id": "warm", "lab": "chance", "at": "#try-mix", "from": {"safe": "footNote|1"} },
   { "id": "tiles", "lab": "chance", "at": "#try-tile" },
   { "id": "line", "lab": "chance", "at": "#try-spring" },
-  { "id": "luck", "lab": "chance", "at": "#try-chance" }
+  { "id": "luck", "lab": "chance", "at": "#try-chance" },
+  { "id": "mud", "lab": "kitchen", "at": "#try-filter", "from": {"k1": "filter.cloth", "k2": "filter.sand", "k3": "filter.paper"} },
+  { "id": "mixture", "lab": "kitchen", "at": "#try-sort", "from": {"safe": "footNote|1"} },
+  { "id": "bulb", "lab": "kitchen", "at": "#try-wire", "from": {"k1": "thing.nail", "k2": "thing.ruler", "k3": "thing.name.cells", "a3": "because.wire.through", "safe": "because.wire.socket", "t1": "thing.name.thing", "t2": "col.wire", "c1": "thing.nail", "c2": "thing.foil", "c3": "thing.pencil", "c4": "thing.stick", "c5": "thing.ruler"},
+    "table": [["=t1", "=t2"], ["=c1", "250 mA"], ["=c2", "250 mA"], ["=c3", "140 mA"], ["=c4", "0"], ["=c5", "0"]] },
+  { "id": "colours", "lab": "kitchen", "at": "#try-colour", "from": {"k1": "liquid.lemon", "k2": "liquid.sugar", "k3": "liquid.soap"} },
+  { "id": "shadow", "lab": "sky", "at": "#try-shadow", "from": {"t1": "thing.name.hour", "safe": "footNote|0|-1"},
+    "table": [["=t1", "=t2"], ["8:00", "101 cm"], ["10:00", "42 cm"], ["12:00", "27 cm"]] },
+  { "id": "earthlean", "activity": "lean", "lab": "sky", "at": "#try-tilt", "from": {"t1": "thing.name.place", "c1": "place.tromso", "c2": "place.delhi", "c3": "place.nairobi", "c4": "place.sydney"},
+    "table": [["=t1", "=t2", "=t3"], ["=c1", "24 h", "0 h"], ["=c2", "14 h", "10 h"], ["=c3", "12 h", "12 h"], ["=c4", "10 h", "14 h"]] },
+  { "id": "eclipse", "lab": "sky", "at": "#try-eclipse", "from": {"safe": "footNote|0|-1"} }
 ]

@@ -101,8 +101,8 @@ const sheets = pdf => (pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || [
   // From the list of activities for young children to the page of one, and on to the next page for children
   await inEnglish(home + '/young/');
   assert.deepStrictEqual((await p.$$eval('main a[href*="/read/"]', a => a.map(x => x.getAttribute('href')))).sort(), pages.filter(r => !r.puzzle).map(r => `/read/${r.id}/`).sort());
-  await p.click('main a[href="/read/luck/"]'); await p.waitForURL('**/read/luck/'); assert.strictEqual(await p.innerText('h1'), 'Throw and count');
-  await p.click('.after .next'); await p.waitForURL('**/read/seesaw/');   // the last one leads back to the first one for children
+  await p.click('main a[href="/read/earthlean/"]'); await p.waitForURL('**/read/earthlean/'); assert.strictEqual(await p.innerText('h1'), 'Tilt the Earth');   // its address is not the name of the activity
+  await p.click('.after .next'); await p.waitForURL('**/read/eclipse/'); await p.click('.after .next'); await p.waitForURL('**/read/seesaw/');   // the last one leads back to the first one for children
   await p.click('.after a:not(.next)'); await p.waitForURL('**/read/'); await p.click('main .head a[href="#young"], .head a[href="#young"]');
   assert.ok(await p.evaluate(() => document.getElementById('young').getBoundingClientRect().top < innerHeight));
   console.log('ok from page to page for young children');

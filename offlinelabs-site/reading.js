@@ -2,7 +2,8 @@
 // every language (<id>.json). A page answers the question of its topic, which is topic.<id>.text in strings.json.
 // "body" is the order of the blocks. "=t1" in a table is a text key; anything else is shown as it is.
 // The pages for young children are in src/read/young.json, with their files in src/read/young/. Each belongs to one activity of a
-// bench on /young/, and its question is young.<id>.text. They all have the same blocks, see KIDS.
+// bench on /young/, and its question is young.<id>.text. They all have the same blocks, see KIDS. "activity" is needed only where the
+// activity has the name of a topic, because no two pages can have the same address: /read/earthlean/ belongs to the activity "lean".
 const fs = require('fs');
 const path = require('path');
 const dir = path.join(__dirname, 'src', 'read');
@@ -15,7 +16,7 @@ const KIDS = ['short', 'fig 3', 'h1', 'p1', 'table', 'h2', 'p2', 'myth', 'home']
 const kid = p => ({ ...p, subject: 'young', body: KIDS.filter(b => b !== 'table' || p.table), from: { ...FROM, ...p.from } });
 const list = [...json(path.join(dir, 'pages.json')), ...json(path.join(dir, 'young.json')).map(kid)];
 const isKid = p => p.subject === 'young', page = id => list.find(p => p.id === id), file = (p, ext) => path.join(dir, isKid(p) ? 'young' : '', p.id + ext);
-const name = id => (isKid(page(id)) ? 'young.' : 'topic.') + id;   // the text key of the title of a page. With .text it is the question
+const name = id => (isKid(page(id)) ? 'young.' + (page(id).activity || id) : 'topic.' + id);   // the text key of the title of a page. With .text it is the question
 const sentences = text => text.split(/(?<=[.!?।؟])\s+/);
 function words(p, strings) {   // the text of a page in every language
   const own = json(file(p, '.json'));
@@ -113,9 +114,10 @@ ${links.next ? `<nav class="after">${el('a', 'read.all', `href="${links.all}"`)}
 <div class="btns keep">${el('button', 'read.print', 'class="btn" type="button" data-print')}${links.file ? el('a', 'btn.download', `class="btn" href="${links.file}" download`) : ''}</div>
 </article>`;
 }
+const forActivity = (lab, id) => list.find(p => isKid(p) && p.lab === lab && (p.activity || p.id) === id);   // the page of an activity on /young/
 const follow = id => { const like = list.filter(p => isKid(p) === isKid(page(id))); return like[(like.findIndex(p => p.id === id) + 1) % like.length].id; };   // a child stays on the pages for children
 
 // Read aloud, block by block, with a voice that is on the device; and all answers open while the page is printed.
 const script = () => `${fs.readFileSync(path.join(__dirname, '..', 'shared', 'voice.js'), 'utf8')}${fs.readFileSync(path.join(__dirname, 'src', 'read', 'aloud.js'), 'utf8')}`;
 
-module.exports = { list, name, words, sentences, isKid, picture: id => file(page(id), '.svg'), texts, tie, soft, article, follow, script, url: id => `/read/${id}/`, file: id => `/download/offlinelabs-read-${id}.html` };
+module.exports = { list, name, words, sentences, isKid, picture: id => file(page(id), '.svg'), texts, tie, soft, article, follow, script, forActivity, url: id => `/read/${id}/`, file: id => `/download/offlinelabs-read-${id}.html` };

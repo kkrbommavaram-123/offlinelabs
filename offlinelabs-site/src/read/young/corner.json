@@ -134,7 +134,7 @@
  },
  "fr": {
   "fig": "Un triangle, un carré et une forme à six coins. Dans chaque forme, tous les côtés ont la même longueur. Un coin de chacune est marqué : 60°, 90° et 120°",
-  "short": "Chaque coin s’ouvre plus. Dans ces formes, tous les côtés sont aussi longs et tous les coins aussi ouverts.",
+  "short": "Chaque coin s’ouvre plus. Dans ces formes, tous les côtés ont la même longueur et tous les coins la même ouverture.",
   "k1": "Triangle",
   "k1t": "Il a trois coins pointus.",
   "k2": "Carré",
@@ -160,7 +160,7 @@
   "k2t": "Os cantos dele são ângulos retos.",
   "k3": "Seis cantos",
   "k3t": "Estes cantos são bem abertos.",
-  "p2": "As abelhas constroem favos com seis cantos. Três desses cantos se encaixam sem espaço, porque 3 × 120° = 360°. A maioria das portas, dos livros e das mesas tem cantos de 90°.",
+  "p2": "As abelhas constroem casinhas de cera com seis cantos. Três desses cantos se encaixam sem espaço, porque 3 × 120° = 360°. A maioria das portas, dos livros e das mesas tem cantos de 90°.",
   "myth": "“Um triângulo grande tem cantos mais abertos que um pequeno.”",
   "fact": "Os lados dele são mais compridos, mas giram no mesmo ângulo. Os cantos ficam iguais.",
   "q1": "Como se chama um canto de 90°?",

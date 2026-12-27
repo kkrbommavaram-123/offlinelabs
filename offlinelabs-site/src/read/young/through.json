@@ -19,7 +19,7 @@
   "a3": "A sheet that lets light through but blurs what is behind it."
  },
  "hi": {
-  "fig": "तीन टॉर्चों की रोशनी तीन चादरों पर पड़ रही है। साफ़ प्लास्टिक के पीछे उजाला है। सफ़ेद काग़ज़ के पीछे बस हल्की रोशनी है। गत्ते के पीछे अँधेरा है",
+  "fig": "तीन टॉर्चों की रोशनी तीन शीटों पर पड़ रही है। साफ़ प्लास्टिक के पीछे उजाला है। सफ़ेद काग़ज़ के पीछे बस हल्की रोशनी है। गत्ते के पीछे अँधेरा है",
   "short": "बस थोड़ी-सी। ज़्यादातर रोशनी पार नहीं जाती, और काग़ज़ के पार कुछ दिखता नहीं।",
   "k1": "साफ़ प्लास्टिक",
   "k1t": "लगभग पूरी रोशनी पार जाती है।",
@@ -76,7 +76,7 @@
   "a3": "ஒளியை விட்டு, பின்னால் உள்ளதை மங்கலாக்கும் ஒன்று."
  },
  "bn": {
-  "fig": "তিনটে টর্চের আলো তিনটে পাতলা জিনিসের উপর পড়ছে। স্বচ্ছ প্লাস্টিকের পেছনে উজ্জ্বল আলো। সাদা কাগজের পেছনে শুধু আবছা আলো। পিচবোর্ডের পেছনে অন্ধকার",
+  "fig": "তিনটে টর্চের আলো তিনটে পাতের উপর পড়ছে। স্বচ্ছ প্লাস্টিকের পেছনে উজ্জ্বল আলো। সাদা কাগজের পেছনে শুধু আবছা আলো। পিচবোর্ডের পেছনে অন্ধকার",
   "short": "শুধু একটুখানি। বেশির ভাগ আলো পার হয় না, আর কাগজের ভেতর দিয়ে কিছু দেখা যায় না।",
   "k1": "স্বচ্ছ প্লাস্টিক",
   "k1t": "প্রায় সব আলো পার হয়।",
@@ -95,7 +95,7 @@
   "a3": "এমন কিছু, যা আলো আসতে দেয় কিন্তু পেছনের সব ঝাপসা করে।"
  },
  "ar": {
-  "fig": "ضوء ثلاثة مصابيح يسقط على ثلاثة ألواح رقيقة. خلف البلاستيك الشفاف ضوء ساطع. وخلف الورق الأبيض ضوء خافت فقط. وخلف الكرتون ظلام",
+  "fig": "ضوء ثلاثة مصابيح يسقط على ثلاث قطع رقيقة. خلف البلاستيك الشفاف ضوء ساطع. وخلف الورق الأبيض ضوء خافت فقط. وخلف الكرتون ظلام",
   "short": "القليل فقط. معظم الضوء لا يمر، ولا تستطيع أن ترى شيئًا خلال الورق.",
   "k1": "بلاستيك شفاف",
   "k1t": "يمر الضوء كله تقريبًا.",
@@ -106,7 +106,7 @@
   "p2": "زجاج النافذة شفاف، لذلك تستطيع أن تنظر إلى الخارج. وغطاء المصباح يسمح بمرور الضوء، لكنه يخفي اللمبة الساطعة. والستارة السميكة تمنع الضوء من الدخول.",
   "myth": "«يمر الضوء خلال الأشياء البيضاء ولا يمر خلال الأشياء الداكنة.»",
   "fact": "اللون لا يخبرك بذلك. فلا يمر أي ضوء خلال جدار أبيض. ويمر بعض الضوء خلال نظارة شمسية داكنة.",
-  "q1": "خلف أي لوح يكون الظل أشد ظلمة؟",
+  "q1": "خلف أي قطعة يكون الظل أشد ظلمة؟",
   "a1": "خلف الكرتون. فهو يوقف الضوء كله.",
   "q2": "تأخذ ورقتين بدل ورقة واحدة. ما الذي يتغير؟",
   "a2": "يمر ضوء أقل أيضًا.",
@@ -114,7 +114,7 @@
   "a3": "شيء يسمح بمرور الضوء ويجعل ما خلفه ضبابيًا."
  },
  "es": {
-  "fig": "La luz de tres linternas cae sobre tres láminas. Detrás del plástico transparente hay mucha luz. Detrás del papel blanco solo hay una luz débil. Detrás del cartón está oscuro",
+  "fig": "La luz de tres linternas cae sobre tres hojas. Detrás del plástico transparente hay mucha luz. Detrás del papel blanco solo hay una luz débil. Detrás del cartón está oscuro",
   "short": "Solo un poco. La mayor parte de la luz no pasa, y no se puede ver a través del papel.",
   "k1": "Plástico transparente",
   "k1t": "Pasa casi toda la luz.",
@@ -125,12 +125,12 @@
   "p2": "Una ventana es transparente, así que puedes mirar afuera. Una pantalla de lámpara deja pasar la luz, pero esconde la bombilla brillante. Una cortina gruesa no deja entrar la luz.",
   "myth": "«La luz pasa por las cosas blancas y no por las oscuras».",
   "fact": "El color no te lo dice. Por una pared blanca no pasa nada de luz. Por unas gafas de sol oscuras pasa un poco.",
-  "q1": "¿Detrás de qué lámina está la sombra más oscura?",
+  "q1": "¿Detrás de qué hoja está la sombra más oscura?",
   "a1": "Detrás del cartón. Detiene toda la luz.",
   "q2": "Pones dos hojas de papel en lugar de una. ¿Qué cambia?",
   "a2": "Pasa todavía menos luz.",
   "q3": "La ventana del baño debe dejar entrar luz, pero nadie debe ver el interior. ¿Qué ayuda?",
-  "a3": "Una lámina que deja pasar la luz y hace borroso lo que hay detrás."
+  "a3": "Una hoja que deja pasar la luz y hace borroso lo que hay detrás."
  },
  "fr": {
   "fig": "La lumière de trois lampes tombe sur trois feuilles. Derrière le plastique transparent, il fait clair. Derrière le papier blanc, il n’y a qu’une faible lumière. Derrière le carton, il fait noir",
@@ -171,7 +171,7 @@
   "a3": "Uma folha que deixa a luz passar e borra o que está atrás."
  },
  "sw": {
-  "fig": "Mwanga wa tochi tatu unaangukia karatasi tatu za aina tofauti. Nyuma ya plastiki angavu kuna mwanga mwingi. Nyuma ya karatasi nyeupe kuna mwanga hafifu tu. Nyuma ya kadibodi ni giza",
+  "fig": "Mwanga wa tochi tatu unaangukia vitu vitatu tofauti. Nyuma ya plastiki angavu kuna mwanga mwingi. Nyuma ya karatasi nyeupe kuna mwanga hafifu tu. Nyuma ya kadibodi ni giza",
   "short": "Kidogo tu. Mwanga mwingi haupiti, na huwezi kuona kupitia karatasi.",
   "k1": "Plastiki angavu",
   "k1t": "Karibu mwanga wote hupita.",

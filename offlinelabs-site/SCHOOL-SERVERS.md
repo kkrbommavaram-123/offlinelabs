@@ -58,12 +58,12 @@ These steps were checked on 2026-12-22 against Kiwix's request form and the sour
 6. Press **Publish**. Schools can now import the channel with the channel token that Studio shows.
 7. To have it listed for everyone: **Share**, then **Submit to community library**. Learning Equality reviews it.
 
-When labs are added or changed, repeat steps 4 to 6, and step 7 to have the new version listed. In step 4, check that the run started after the last pull request was live.
+When labs are added or changed, repeat steps 4 to 6. If Studio offers step 7 again, submit the new version too. In step 4, check that the run started after the last pull request was live.
 
 ## What was checked
 
 - Kiwix: `zimcheck -A` passes, and in kiwix-serve every page and lab opens with no missing file, no broken link and no request to the internet. Not tried: the Kiwix apps for phones and Windows.
-- Kolibri: every lab was opened in Kolibri 0.19.5 as a guest (again on 2026-12-27, with 60 labs). A practical survives a reload: for a guest as long as the tab is open, for a signed-in student in the account. The upload works on one file at a time, because ricecooker 0.8.0 loses some pictures when labs and reading pages share one and it works on several at once. It takes some minutes.
+- Kolibri: every lab was opened in Kolibri 0.19.5 as a guest (again on 2026-12-27, with 60 labs). A practical survives a reload: for a guest as long as the tab is open, for a signed-in student in the account. The upload works on one file at a time, because with several at once ricecooker 0.8.0 reports shared pictures as failed, and sometimes stops with an error.
 - Kolibri does not let a lab open the print window, so the Print button of a lab sheet does nothing there. Print from the site or from a lab file instead.
 - The teacher's page for test mode is in the ZIP and the Kiwix file, but not in the Kolibri channel. Teachers who use Kolibri can open it on the site or from its own file.
 - Kiwix has no full-text search here, only search by title.

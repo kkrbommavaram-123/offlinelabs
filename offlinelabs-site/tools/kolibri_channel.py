@@ -11,8 +11,8 @@ runs the same steps. See offlinelabs-site/SCHOOL-SERVERS.md.
 import json
 import os
 
-# One file at a time: a lab and its reading pages share a picture, and ricecooker drops a picture that two of its
-# threads write at the same moment. It reads this when it is imported.
+# One file at a time: with five, ricecooker 0.8.0 reports shared pictures as failed, and in 2 of 15 trial runs it stopped
+# with an error (pull request 193). It reads this when it is imported.
 os.environ["TASK_THREADS"] = "1"
 
 from le_utils.constants import licenses

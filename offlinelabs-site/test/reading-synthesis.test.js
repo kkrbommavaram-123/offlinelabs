@@ -1,5 +1,5 @@
-// The numbers and statements on the reading pages about condensation, iodoform and following a reaction agree with the labs
-const test = require('node:test'), assert = require('node:assert'), fs = require('fs'), path = require('path'), { read, lab, en, nums, said, cells, near } = require('./pages.js');
+// The numbers and statements on the reading pages about making organic compounds and following a reaction agree with the labs
+const test = require('node:test'), assert = require('node:assert'), fs = require('fs'), path = require('path'), { read, lab, en, nums, said, cells, table, near } = require('./pages.js');
 const S = lab('synthesis'), C = lab('columns'), one = x => nums(x)[0], svg = id => fs.readFileSync(path.join(__dirname, '../src/read', id + '.svg'), 'utf8');
 const every = (id, key, part) => { for (const [code, t] of Object.entries(read(id + '.json'))) assert.ok(t[key].includes(part), `${id} ${code} ${key}: ${part}`); };
 
@@ -18,6 +18,42 @@ test('iodoform', () => {
   assert.ok(S.LIQUIDS.ethanal && en('iodoform', 'a1').startsWith('Yes')); assert.ok(!S.LIQUIDS.propan1 && en('iodoform', 'a3').startsWith('No')); assert.deepStrictEqual([...S.truths({ kind: 'iodoform', step: 'alkali', amount: 'few' })], ['brown.stays']);
   const [, m, most] = en('iodoform', 'd2').match(/So ([\d.]+) g .* ([\d.]+) g/).map(Number); near(S.fullIodoform({ m }), most, 0.05);
   const formula = svg('iodoform').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ''); for (const f of ['CH₃COCH₂CH₂CH₃', 'CH₃CH₂COCH₂CH₃']) assert.ok(formula.includes(f), f);
+});
+
+const words = lab => JSON.parse(fs.readFileSync(path.join(__dirname, `../../${lab}-lab/src/strings.json`), 'utf8')), bare = s => s.replace(/[\u2060\u2066\u2069]/g, '');
+const warns = (id, key) => { const L = words('synthesis'); for (const [code, t] of Object.entries(read(id + '.json'))) assert.strictEqual(bare(t.safe), L[code][key], `${id} ${code}: the lab warns in other words`); };
+
+test('acetanilide', () => {
+  every('acetanilide', 'd1', S.EQ.amide); warns('acetanilide', 'real.amide');
+  const [m, mol, needs, anhydride, mol2, molar, most] = said('acetanilide', 'd2'); assert.deepStrictEqual([needs, mol2], [mol, mol]);
+  near(m / S.M.aniline, mol, 0.0005); near(mol * S.M.anhydride, anhydride, 0.05); near(S.M.amide, molar, 0.5); near(mol * molar, most, 1e-9);
+  const [m3, mol3] = said('acetanilide', 'q3'), [g, a, b, c] = said('acetanilide', 'a3'); near(m3 / S.M.aniline, mol3, 0.0005); assert.deepStrictEqual([a, b, c], [mol3, molar, g]); near(a * b, g, 1e-9);
+  // What dissolves: about ten times as much in boiling water, as the lab says
+  const [[t0, cold], [t100, hot]] = table('acetanilide'); assert.deepStrictEqual([t0, t100], [said('acetanilide', 'q2')[0], 100]); near(hot / cold, 10, 0.5); assert.deepStrictEqual(said('acetanilide', 'a2'), [cold, said('acetanilide', 't2')[0]]);
+  assert.deepStrictEqual([...S.truths({ kind: 'amide', step: 'pour', agent: 'acid' })], ['little.solid']); assert.deepStrictEqual([...S.truths({ kind: 'amide', step: 'dry', zinc: 'without' })], ['brown.crystals']);
+  const more = second => S.value({ kind: 'amide', step: 'weigh', size: Object.keys(S.FIRSTS)[0], second, y: 70 }), all = S.SECONDS.map(more); assert.strictEqual(all[all.length - 1], all[all.length - 2], 'more anhydride does not always give more crystals');
+});
+
+test('p-nitroacetanilide', () => {
+  every('nitroacetanilide', 'd1', S.EQ.nitro); warns('nitroacetanilide', 'real.nitro');
+  assert.deepStrictEqual(table('nitroacetanilide').map(r => r[1]), [S.NITRO.para, S.NITRO.ortho]);
+  assert.deepStrictEqual(['c1', 'c2'].map(k => en('nitroacetanilide', k)), ['para', 'ortho']);
+  assert.strictEqual(said('nitroacetanilide', 'd1').reduce((x, y) => x + y), 100);
+  const [m, mol, mol2, molar, most, dry, dry2, most2, yields] = said('nitroacetanilide', 'd2'); assert.deepStrictEqual([mol2, dry2, most2], [mol, dry, most]);
+  near(m / S.M.amide, mol, 0.0005); near(S.M.nitro, molar, 0.5); near(mol * molar, most, 1e-9); near(S.FULL.nitro({ m }), most, 0.01); near(100 * dry / most, yields, 1e-9);
+  const [m3, mol3] = said('nitroacetanilide', 'q3'), [g, a, b, c] = said('nitroacetanilide', 'a3'); assert.deepStrictEqual([a, b, c], [mol3, molar, g]); near(S.FULL.nitro({ m: m3 }), g, 0.01); near(a * b, g, 1e-9);
+  assert.deepStrictEqual(['aniline', 'anilide'].map(start => [...S.truths({ kind: 'nitro', step: 'nitrate', start })][0]), ['tar', 'solid.nitro']);
+});
+
+test('aniline yellow', () => {
+  every('anilineyellow', 'd1', S.EQ.couple); every('anilineyellow', 'd1', S.EQ.turn); warns('anilineyellow', 'real.yellow');
+  const at = en('anilineyellow', 'p1'); assert.ok(at.includes('40 to 45 °C') && words('synthesis').en['cfg.yellow.1'].includes('40 to 45 °C'));
+  assert.deepStrictEqual(said('anilineyellow', 'fact'), [S.STAGES.first, S.STAGES.warmed]);
+  const [m, mol] = said('anilineyellow', 'q2'), [g, a, molar, b] = said('anilineyellow', 'a2'); assert.deepStrictEqual([a, b], [mol, g]); near(m / S.M.aniline, mol, 0.0005); near(S.M.dye, molar, 0.5); near(a * molar, g, 1e-9); near(S.FULL.yellow({ m }), g, 0.005);
+  // Both solids have the formula on the page: C₁₂H₁₁N₃
+  const small = s => +s.replace(/[₀-₉]/g, d => '₀₁₂₃₄₅₆₇₈₉'.indexOf(d)), count = f => { const n = {}; for (const [, el, k] of f.matchAll(/([CHN])([₀-₉]*)/g)) n[el] = (n[el] || 0) + (k ? small(k) : 1); return n; };
+  for (const solid of S.EQ.turn.split(' → ')) assert.deepStrictEqual(count(solid), count(en('anilineyellow', 'q1').match(/C₁₂\S+?(?=\.)/)[0]));
+  assert.deepStrictEqual(['ethanoate', 'hcl'].map(medium => [...S.truths({ kind: 'yellow', step: 'couple', medium })][0]), ['solid.first', 'clear']);
 });
 
 test('following a reaction', () => {

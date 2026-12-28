@@ -71,7 +71,7 @@ function texts(strings) {
     const { id, table = [] } = p, cells = table.flat().filter(c => c[0] === '=').map(c => c.slice(1)), own = words(p, strings);
     for (const code in out) {
       if (!own[code]) throw new Error(`build: read/${id}.json has no ${code}`);
-      out[code][`title.read.${id}`] = strings[code][name(id)] + ' · Offline Labs';
+      out[code][`title.read.${id}`] = strings[code][name(id)].replace(/\u00ad/g, '') + ' · Offline Labs';   // a long title may have a place where it can break on a phone
       for (const key in own.en) {
         if (!own[code][key]) throw new Error(`build: read/${id}.json has no ${key} in ${code}`);
         out[code][`r.${id}.${key}`] = key === 'rule' ? own[code][key] : code === 'sw' && cells.includes(key) ? soft(tie(own[code][key]), table[0].length) : tie(own[code][key]);

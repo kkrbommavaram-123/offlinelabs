@@ -1,5 +1,5 @@
-// The Tamil letters of Android phones are wide: with them a page can need a second sheet, and long words of a heading can break in the
-// middle. These letters (test/fonts/) are only for the browser tests: the website does not send them to anybody.
+// The Tamil letters of Android phones are wide: with them a page can need a second sheet or be wider than the screen, and long words of a
+// heading can break in the middle. These letters (test/fonts/) are only for the browser tests: the website does not send them to anybody.
 const assert = require('node:assert'), fs = require('fs'), path = require('path');
 const FACES = [400, 700].map(w => `@font-face { font-family: "Noto Sans Tamil"; font-weight: ${w}; src: url(data:font/woff2;base64,${fs.readFileSync(path.join(__dirname, `fonts/noto-sans-tamil-tamil-${w}-normal.woff2`), 'base64')}); }`).join('\n');
 
@@ -21,4 +21,10 @@ const brokenWords = p => p.evaluate(() => {
   }
   return broken;
 });
-module.exports = { android, brokenWords };
+// What is too wide for the screen: the page itself, or a table that sticks out of its section. The labs have tables in boxes that slide by themselves.
+const tooWide = p => p.evaluate(() => {
+  const out = [...document.querySelectorAll('main table')].filter(t => t.offsetWidth > t.parentElement.clientWidth + 1 && getComputedStyle(t.parentElement).overflowX === 'visible').map(t => `a table is ${t.offsetWidth} px wide, there are ${t.parentElement.clientWidth} px`);
+  if (document.documentElement.scrollWidth > innerWidth + 1) out.push(`the page is ${document.documentElement.scrollWidth} px wide`);
+  return out;
+});
+module.exports = { android, brokenWords, tooWide };

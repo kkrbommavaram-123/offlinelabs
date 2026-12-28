@@ -10,7 +10,7 @@ const { execFileSync } = require('child_process');
 const { pathToFileURL } = require('url');
 const { chromium } = require('playwright');
 const { LANGS, address } = require('../../shared/i18n.js');
-const { android, brokenWords } = require('./tamil.js');
+const { android, brokenWords, tooWide } = require('./tamil.js');
 const pages = require('../reading.js').list;   // those for young children, too
 const site = path.join(__dirname, '../public'), out = process.argv[2];
 const TYPES = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.woff2': 'font/woff2', '.png': 'image/png', '.jpg': 'image/jpeg' };
@@ -90,7 +90,7 @@ const sheets = pdf => (pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || [
   }
   console.log('ok', places.length, 'pages in', LANGS.length, 'languages');
 
-  // Tamil on Android phones: no word of a title or a heading is broken in the middle, on any page of the site
+  // Tamil on Android phones: no word of a title or a heading is broken in the middle, and nothing is wider than the screen, on any page of the site
   const under = dir => fs.readdirSync(dir, { withFileTypes: true }).flatMap(e => (e.isDirectory() ? under(path.join(dir, e.name)) : e.name === 'index.html' ? [dir.slice(site.length).split(path.sep).join('/') + '/'] : []));
   const tamil = under(path.join(site, 'ta')), broken = [];
   assert.ok(tamil.length > pages.length && tamil.includes('/ta/') && tamil.includes('/ta/lessons/strip/'));
@@ -98,12 +98,12 @@ const sheets = pdf => (pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || [
     await p.goto(home + page); await android(p, page);
     for (const width of [320, 360, 390, 412, 440, 480, 640, 740, 860, 915, 1024]) {   // the wider ones: a phone held sideways, a small tablet
       await p.setViewportSize({ width, height: 760 });
-      for (const word of await brokenWords(p)) broken.push(`${page} at ${width} px: ${word}`);
+      for (const word of [...await brokenWords(p), ...await tooWide(p)]) broken.push(`${page} at ${width} px: ${word}`);
     }
   }
   await p.setViewportSize({ width: 360, height: 760 });
   assert.deepStrictEqual(broken, []);
-  console.log('ok titles and headings in Tamil,', tamil.length, 'pages');
+  console.log('ok titles, headings and tables in Tamil,', tamil.length, 'pages');
 
   // Each page opens the lab and the puzzle that it names
   for (const { id, lab, puzzle } of pages) {

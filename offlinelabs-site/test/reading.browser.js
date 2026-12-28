@@ -96,7 +96,7 @@ const sheets = pdf => (pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || [
   assert.ok(tamil.length > pages.length && tamil.includes('/ta/') && tamil.includes('/ta/lessons/strip/'));
   for (const page of tamil) {
     await p.goto(home + page); await android(p, page);
-    for (const width of [320, 360, 390, 412, 440, 480]) {
+    for (const width of [320, 360, 390, 412, 440, 480, 640, 740, 860, 915, 1024]) {   // the wider ones: a phone held sideways, a small tablet
       await p.setViewportSize({ width, height: 760 });
       for (const word of await brokenWords(p)) broken.push(`${page} at ${width} px: ${word}`);
     }

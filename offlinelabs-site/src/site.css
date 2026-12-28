@@ -236,12 +236,18 @@ footer a { color: #fff; display: inline-block; padding: 10px 8px; }
 .read.kids { font-size: 20px; } .read.kids .short { font-size: 23px; } .kids .keys { font-size: 19px; } .kids .keys b { font-size: 21px; } .kids table { font-size: 19px; } .kids th { font-size: 17px; }
 .read .home { background: var(--cream); border-radius: 20px; padding: 14px 24px; margin-top: 20px; }
 @media (max-width: 480px) { .read.kids { font-size: 19px; } .read.kids .short { font-size: 21px; } .kids .keys { font-size: 18px; } .kids .keys b { font-size: 19px; } .read.kids table { font-size: 17.5px; } .read.kids th { font-size: 15px; } }
-/* Tamil on a phone: many words are long, and the letters of Android phones are wide. Titles and headings are smaller there, so that their words stay in one piece */
-@media screen and (max-width: 506px) { .head h1:lang(ta) { font-size: 7.1vw; } }
-@media screen and (max-width: 465px) { .read h2:lang(ta), .read .deep summary:lang(ta), .plan h2:lang(ta) { font-size: 5.75vw; } .path h3:lang(ta), .feature h3:lang(ta) { font-size: 6vw; } }
-@media screen and (max-width: 440px) { h3:lang(ta), .row h3:lang(ta) { font-size: 5.1vw; } }
-@media screen and (max-width: 390px) { h2:lang(ta) { font-size: 7.2vw; } }
-@media screen and (max-width: 340px) { h1:lang(ta) { font-size: 11vw; } }
+/* Tamil on a phone: many words are long, and the letters of Android phones are wide. Titles and headings get smaller on a narrow screen, never bigger, so that their words stay in one piece */
+@media screen and (max-width: 529px) {
+  h1:lang(ta) { font-size: min(38px, 10.6vw); } .head h1:lang(ta) { font-size: min(36px, 6.8vw); }
+  h2:lang(ta) { font-size: min(30px, 7.4vw); } .prose h2:lang(ta) { font-size: min(29px, 7.7vw); } .group h2:lang(ta) { font-size: min(28px, 7.3vw); } .path h2:lang(ta) { font-size: min(26px, 6.9vw); }
+  .lesson h2:lang(ta) { font-size: min(27px, 7.3vw); } .plan h2:lang(ta) { font-size: min(25px, 5.6vw); } .read h2:lang(ta) { font-size: min(27px, 5.5vw); } .read .deep summary:lang(ta) { font-size: min(24px, 5.5vw); }
+  .feature h3:lang(ta) { font-size: min(27px, 5.8vw); } .path h3:lang(ta) { font-size: min(28px, 5.8vw); } .row h3:lang(ta) { font-size: min(21px, 5.2vw); } .row.on h3:lang(ta) { font-size: min(23px, 5.2vw); }
+}
+/* A phone held sideways: the name of a subject stands above its list, and a button below its heading, not beside it */
+@media screen and (max-width: 1100px) { .group:lang(ta) { grid-template-columns: minmax(0, 1fr); } }
+@media screen and (min-width: 861px) and (max-width: 1100px) { .feature h3:lang(ta) { font-size: 2.85vw; } .teachers h2:lang(ta) { font-size: 2.25vw; } }
+@media screen and (max-width: 860px) { .row:lang(ta), .row.on:lang(ta) { grid-template-columns: minmax(0, 1fr); } .row .btns:lang(ta) { justify-content: flex-start; } }
+@media screen and (min-width: 561px) and (max-width: 860px) { .row > .btn:lang(ta) { justify-self: start; } }
 [hidden] { display: none !important; }
 @page { margin: 11mm; }
 @media print {

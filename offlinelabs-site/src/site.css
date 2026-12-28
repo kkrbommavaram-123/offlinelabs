@@ -125,7 +125,7 @@ img, svg { display: block; max-width: 100%; }
 /* Inner pages */
 .head { background: linear-gradient(100deg, var(--wall), var(--wall-light)); border-bottom: 18px solid var(--peacock); padding-block: 28px clamp(36px, 5vw, 64px); }
 .head h1 { max-width: 17em; font-size: clamp(36px, 4.6vw, 56px); }
-@media screen and (max-width: 380px) { .head h1:lang(te), .head h1:lang(ta) { font-size: 9vw; } }   /* long words stay in one piece */
+@media screen and (max-width: 380px) { .head h1:lang(te) { font-size: 9vw; } }   /* long words stay in one piece */
 .head p { max-width: 38em; margin-top: 18px; font-size: 19px; }
 .group { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 3fr); gap: 16px 48px; padding-block: 36px; border-top: 2px solid var(--ink); }
 .group:first-child { border-top: 0; padding-top: 0; scroll-margin-top: 36px; }
@@ -236,6 +236,12 @@ footer a { color: #fff; display: inline-block; padding: 10px 8px; }
 .read.kids { font-size: 20px; } .read.kids .short { font-size: 23px; } .kids .keys { font-size: 19px; } .kids .keys b { font-size: 21px; } .kids table { font-size: 19px; } .kids th { font-size: 17px; }
 .read .home { background: var(--cream); border-radius: 20px; padding: 14px 24px; margin-top: 20px; }
 @media (max-width: 480px) { .read.kids { font-size: 19px; } .read.kids .short { font-size: 21px; } .kids .keys { font-size: 18px; } .kids .keys b { font-size: 19px; } .read.kids table { font-size: 17.5px; } .read.kids th { font-size: 15px; } }
+/* Tamil on a phone: many words are long, and the letters of Android phones are wide. Titles and headings are smaller there, so that their words stay in one piece */
+@media screen and (max-width: 506px) { .head h1:lang(ta) { font-size: 7.1vw; } }
+@media screen and (max-width: 465px) { .read h2:lang(ta), .read .deep summary:lang(ta), .plan h2:lang(ta) { font-size: 5.75vw; } .path h3:lang(ta), .feature h3:lang(ta) { font-size: 6vw; } }
+@media screen and (max-width: 440px) { h3:lang(ta), .row h3:lang(ta) { font-size: 5.1vw; } }
+@media screen and (max-width: 390px) { h2:lang(ta) { font-size: 7.2vw; } }
+@media screen and (max-width: 340px) { h1:lang(ta) { font-size: 11vw; } }
 [hidden] { display: none !important; }
 @page { margin: 11mm; }
 @media print {
@@ -247,9 +253,9 @@ footer a { color: #fff; display: inline-block; padding: 10px 8px; }
   body { font-size: 13px; line-height: 1.38; }
   .head { padding-block: 0 6px; } .head h1 { font-size: 25px; } .head p { font-size: 13px; margin-top: 4px; max-width: none; }
   .band { padding-block: 0; }
-  .lesson { columns: 2; column-gap: 9mm; }
+  .lesson { --p: 1; columns: 2; column-gap: 9mm; font-size: calc(13px * var(--p)); }
   .lesson section + section { margin-top: 12px; }
-  .lesson h2 { font-size: 17px; break-after: avoid; }
+  .lesson h2 { font-size: calc(17px * var(--p)); break-inside: avoid; break-after: avoid; }
   .lesson ul, .lesson section > p { margin-top: 5px; } .lesson ul { padding-inline-start: 16px; }
   .lesson li { break-inside: avoid; } .lesson ul li { margin-block: 4px; }
   .steps { margin-top: 4px; }
@@ -258,12 +264,12 @@ footer a { color: #fff; display: inline-block; padding: 10px 8px; }
   .lesson .steps li span { padding-top: 0; }
   .tip { padding: 6px 9px; border: 1px solid var(--ink); border-radius: 6px; background: none; break-inside: avoid; }
   .head .age { margin-top: 0; } .plan p + p.small { margin-top: 0; }
-  .plan { columns: 2; column-gap: 7mm; font-size: 11.9px; line-height: 1.29; } .tight { font-size: 11.6px; } .plan:lang(ta), .plan:lang(te) { font-size: 11.3px; } .tight:lang(ta), .tight:lang(te) { font-size: 10.8px; }
-  .plan section { margin-bottom: 5px; } .plan section:not(:nth-child(2)):not(.tip):not(:nth-child(4)) { break-inside: auto; } .plan h2 { font-size: 15px; line-height: 1.25; margin-bottom: 1px; }
+  .plan { --p: 1; columns: 2; column-gap: 7mm; font-size: 11.9px; line-height: 1.29; } .tight { font-size: 11.6px; } .plan:lang(ta), .plan:lang(te) { font-size: calc(11.3px * var(--p)); } .tight:lang(ta), .tight:lang(te) { font-size: calc(10.8px * var(--p)); }
+  .plan section { margin-bottom: 5px; } .plan section:not(:nth-child(2)):not(.tip):not(:nth-child(4)) { break-inside: auto; } .plan h2 { font-size: calc(15px * var(--p)); line-height: 1.25; margin-bottom: 1px; }
   .plan p + p { margin-top: 1px; } .plan ul { padding-inline-start: 14px; } .plan li + li { margin-top: 1px; } .plan li, .plan h2, .plan table, .plan .tip { break-inside: avoid; } .plan dt { break-after: avoid; }
   .plan .mins li { grid-template-columns: 32px minmax(0, 1fr); gap: 6px; padding-block: 2px; } .min { font-size: 10.5px; } .min b { font-size: 17px; color: var(--ink); }
-  .mins h3 { font-size: 12.5px; line-height: 1.25; } .plan .tip { padding: 3px 8px; }
-  .plan dd { margin-bottom: 1px; } .plan table { font-size: 11.2px; margin-bottom: 1px; } .plan th, .plan td { padding-block: 0; } .plan .small { font-size: 11.2px; }
+  .mins h3 { font-size: calc(12.5px * var(--p)); line-height: 1.25; } .plan .tip { padding: 3px 8px; }
+  .plan dd { margin-bottom: 1px; } .plan table { font-size: calc(11.2px * var(--p)); margin-bottom: 1px; } .plan th, .plan td { padding-block: 0; } .plan .small { font-size: calc(11.2px * var(--p)); }
   .plan .last { column-span: all; margin: 0; }
   .read { --p: 1; max-width: none; padding: 5px 0 0; font-size: calc(13px * var(--p)); line-height: 1.3; }
   .read h2, .read .deep summary { font-size: calc(15px * var(--p)); line-height: 1.2; margin-block: 5px 1px; break-after: avoid; }
@@ -280,6 +286,6 @@ footer a { color: #fff; display: inline-block; padding: 10px 8px; }
   .kids .keys { font-size: calc(15px * var(--p)); gap: 6px; } .kids .keys b { font-size: calc(15.5px * var(--p)); } .read.kids table { font-size: calc(14.5px * var(--p)); margin-block: 5px; } .read.kids th { font-size: calc(13.5px * var(--p)); } .kids .myth, .kids .warn { padding: 5px 11px; margin-top: 7px; } .kids .warn h3 { font-size: calc(15px * var(--p)); }
   .read .home { border: 1px dashed var(--ink); border-radius: 8px; padding: 5px 11px; margin-top: 7px; background: none; break-inside: avoid; }
   /* Tamil: the letters of Android phones are wide, and with them many pages needed a second sheet. --p makes the print smaller, so that each page fits on one: a little for A4, more for US Letter, which is shorter */
-  .read:lang(ta) { --p: .92; } .head h1:lang(ta) { max-width: none; }
-  @media (min-aspect-ratio: 73/100) { .read:lang(ta) { --p: .88; } }
+  .read:lang(ta) { --p: .92; } .plan:lang(ta) { --p: .95; } .lesson:lang(ta) { --p: .9; } .head h1:lang(ta) { max-width: none; } .plan-head h1:lang(ta) { font-size: 22px; }
+  @media (min-aspect-ratio: 73/100) { .read:lang(ta) { --p: .88; } .plan:lang(ta) { --p: .92; } .lesson:lang(ta) { --p: .87; } }
 }

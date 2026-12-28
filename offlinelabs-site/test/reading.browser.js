@@ -10,12 +10,11 @@ const { execFileSync } = require('child_process');
 const { pathToFileURL } = require('url');
 const { chromium } = require('playwright');
 const { LANGS, address } = require('../../shared/i18n.js');
+const { android, brokenWords } = require('./tamil.js');
 const pages = require('../reading.js').list;   // those for young children, too
 const site = path.join(__dirname, '../public'), out = process.argv[2];
 const TYPES = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.woff2': 'font/woff2', '.png': 'image/png', '.jpg': 'image/jpeg' };
 const sheets = pdf => (pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || []).length;
-// The Tamil letters of Android phones are wide, and with them a page can need a second sheet. They are only for this test: the website does not send them to anybody.
-const ANDROID = [400, 700].map(w => `@font-face { font-family: "Noto Sans Tamil"; font-weight: ${w}; src: url(data:font/woff2;base64,${fs.readFileSync(path.join(__dirname, `fonts/noto-sans-tamil-tamil-${w}-normal.woff2`), 'base64')}); }`).join('\n');
 
 (async () => {
   const server = http.createServer((req, res) => {
@@ -79,8 +78,7 @@ const ANDROID = [400, 700].map(w => `@font-face { font-family: "Noto Sans Tamil"
       };
       await oneSheet('');
       if (code !== 'ta') continue;
-      const letters = await p.addStyleTag({ content: ANDROID });
-      assert.ok(await p.evaluate(() => Promise.all([400, 700].map(w => document.fonts.load(`${w} 16px "Noto Sans Tamil"`, '\u0b85'))).then(x => x.every(y => y.length))), what + ': no Tamil letters of Android');
+      const letters = await android(p, what);
       await oneSheet(' with the Tamil letters of Android');
       await letters.evaluate(e => e.remove());
     }
@@ -91,6 +89,21 @@ const ANDROID = [400, 700].map(w => `@font-face { font-family: "Noto Sans Tamil"
     }
   }
   console.log('ok', places.length, 'pages in', LANGS.length, 'languages');
+
+  // Tamil on Android phones: no word of a title or a heading is broken in the middle, on any page of the site
+  const under = dir => fs.readdirSync(dir, { withFileTypes: true }).flatMap(e => (e.isDirectory() ? under(path.join(dir, e.name)) : e.name === 'index.html' ? [dir.slice(site.length).split(path.sep).join('/') + '/'] : []));
+  const tamil = under(path.join(site, 'ta')), broken = [];
+  assert.ok(tamil.length > pages.length && tamil.includes('/ta/') && tamil.includes('/ta/lessons/strip/'));
+  for (const page of tamil) {
+    await p.goto(home + page); await android(p, page);
+    for (const width of [320, 360, 390, 412, 440, 480]) {
+      await p.setViewportSize({ width, height: 760 });
+      for (const word of await brokenWords(p)) broken.push(`${page} at ${width} px: ${word}`);
+    }
+  }
+  await p.setViewportSize({ width: 360, height: 760 });
+  assert.deepStrictEqual(broken, []);
+  console.log('ok titles and headings in Tamil,', tamil.length, 'pages');
 
   // Each page opens the lab and the puzzle that it names
   for (const { id, lab, puzzle } of pages) {

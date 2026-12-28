@@ -10,6 +10,7 @@ const { execFileSync } = require('child_process');
 const { pathToFileURL } = require('url');
 const { chromium } = require('playwright');
 const { LANGS, address } = require('../../shared/i18n.js');
+const { android } = require('./tamil.js');
 const plans = require('../src/plans/pages.json');
 const site = path.join(__dirname, '../public'), out = process.argv[2];
 const TYPES = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.woff2': 'font/woff2', '.png': 'image/png', '.jpg': 'image/jpeg' };
@@ -56,11 +57,15 @@ const sheets = pdf => (pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || [
         return wrong;
       }), [], what + ': shown from right to left');
       if (!id || where !== 'ZIP') continue;
-      for (const format of ['A4', 'Letter']) {
-        const pdf = await p.pdf({ format, preferCSSPageSize: false, printBackground: false });
-        if (sheets(pdf) !== 1) failed.push(`${what}: ${sheets(pdf)} sheets of ${format}`);
-        if (out) fs.writeFileSync(path.join(out, `${id}-${code}-${format}.pdf`), pdf);
-      }
+      const print = async letters => {
+        for (const format of ['A4', 'Letter']) {
+          const pdf = await p.pdf({ format, preferCSSPageSize: false, printBackground: false });
+          if (sheets(pdf) !== 1) failed.push(`${what}: ${sheets(pdf)} sheets of ${format}${letters && ' with the Tamil letters of Android'}`);
+          if (out) fs.writeFileSync(path.join(out, `${id}-${code}${letters}-${format}.pdf`), pdf);
+        }
+      };
+      await print('');
+      if (code === 'ta') { const letters = await android(p, what); await print('-android'); await letters.evaluate(e => e.remove()); }
     }
     for (const href of await p.$$eval('main a[href]', a => a.map(x => x.getAttribute('href')).filter(h => !h.startsWith('mailto:')))) {
       const to = href.replace('https://offlinelabs.org', '').split('#')[0];

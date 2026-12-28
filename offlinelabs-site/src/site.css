@@ -265,18 +265,21 @@ footer a { color: #fff; display: inline-block; padding: 10px 8px; }
   .mins h3 { font-size: 12.5px; line-height: 1.25; } .plan .tip { padding: 3px 8px; }
   .plan dd { margin-bottom: 1px; } .plan table { font-size: 11.2px; margin-bottom: 1px; } .plan th, .plan td { padding-block: 0; } .plan .small { font-size: 11.2px; }
   .plan .last { column-span: all; margin: 0; }
-  .read { max-width: none; padding: 5px 0 0; font-size: 13px; line-height: 1.3; }
-  .read h2, .read .deep summary { font-size: 15px; line-height: 1.2; margin-block: 5px 1px; break-after: avoid; }
-  .read p { margin-block: 2px; } .read .short { font-size: 13.3px; line-height: 1.3; padding: 4px 9px; border: 1px solid var(--ink); border-radius: 8px; }
-  .read .rule { font-size: 14.5px; line-height: 1.25; padding: 2px; margin-block: 3px; border: 1px solid var(--ink); border-radius: 8px; }
+  .read { --p: 1; max-width: none; padding: 5px 0 0; font-size: calc(13px * var(--p)); line-height: 1.3; }
+  .read h2, .read .deep summary { font-size: calc(15px * var(--p)); line-height: 1.2; margin-block: 5px 1px; break-after: avoid; }
+  .read p { margin-block: 2px; } .read .short { font-size: calc(13.3px * var(--p)); line-height: 1.3; padding: 4px 9px; border: 1px solid var(--ink); border-radius: 8px; }
+  .read .rule { font-size: calc(14.5px * var(--p)); line-height: 1.25; padding: 2px; margin-block: 3px; border: 1px solid var(--ink); border-radius: 8px; }
   .read figure { display: grid; grid-template-columns: 64mm minmax(0, 1fr); gap: 5mm; align-items: center; margin-block: 5px 0; break-inside: avoid; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
-  .keys { margin: 0; gap: 3px; font-size: 13px; } .keys li { grid-template-columns: 18px minmax(0, 1fr); gap: 7px; } .keys i { font-size: 12px; line-height: 18px; height: 18px; } .keys b { padding: 0; line-height: 1.3; } .read .keys p { margin: 0; }
-  .read table { margin-block: 2px; width: auto; min-width: 60%; } .read th { font-size: 12px; } .read th, .read td { padding-block: 1px; padding-inline-end: 24px; line-height: 1.25; }
+  .keys { margin: 0; gap: 3px; font-size: calc(13px * var(--p)); } .keys li { grid-template-columns: 18px minmax(0, 1fr); gap: 7px; } .keys i { font-size: 12px; line-height: 18px; height: 18px; } .keys b { padding: 0; line-height: 1.3; } .read .keys p { margin: 0; }
+  .read table { margin-block: 2px; width: auto; min-width: 60%; } .read th { font-size: calc(12px * var(--p)); } .read th, .read td { padding-block: 1px; padding-inline-end: 24px; line-height: 1.25; }
   .read .myth, .read .deep, .read .warn { border: 1px solid var(--ink); border-radius: 8px; padding: 3px 9px; margin-top: 5px; background: none; break-inside: avoid; }
   .read .myth h2, .read .deep summary { margin: 0; padding: 0; } .read .myth p { display: inline; } .read .myth p + p { margin-inline-start: 6px; }
-  .read details { break-inside: avoid; } .read .check h2 { margin-bottom: 2px; } .read summary { padding-block: 1px; list-style: none; } .read .check details p { margin-block: 0 2px; } .read .warn h3 { font-size: 13px; display: inline; } .read .warn p { display: inline; margin-inline-start: 6px; }
+  .read details { break-inside: avoid; } .read .check h2 { margin-bottom: 2px; } .read summary { padding-block: 1px; list-style: none; } .read .check details p { margin-block: 0 2px; } .read .warn h3 { font-size: calc(13px * var(--p)); display: inline; } .read .warn p { display: inline; margin-inline-start: 6px; }
   .read .try, .after, .keep, .check > .small { display: none; }
-  .read.kids { font-size: 15px; line-height: 1.34; } .read.kids .short { font-size: 17px; padding: 6px 11px; } .kids h2 { font-size: 16.5px; margin-block: 7px 1px; } .kids figure { grid-template-columns: 77mm minmax(0, 1fr); margin-block: 7px 0; }
-  .kids .keys { font-size: 15px; gap: 6px; } .kids .keys b { font-size: 15.5px; } .read.kids table { font-size: 14.5px; margin-block: 5px; } .read.kids th { font-size: 13.5px; } .kids .myth, .kids .warn { padding: 5px 11px; margin-top: 7px; } .kids .warn h3 { font-size: 15px; }
+  .read.kids { font-size: calc(15px * var(--p)); line-height: 1.34; } .read.kids .short { font-size: calc(17px * var(--p)); padding: 6px 11px; } .kids h2 { font-size: calc(16.5px * var(--p)); margin-block: 7px 1px; } .kids figure { grid-template-columns: 77mm minmax(0, 1fr); margin-block: 7px 0; }
+  .kids .keys { font-size: calc(15px * var(--p)); gap: 6px; } .kids .keys b { font-size: calc(15.5px * var(--p)); } .read.kids table { font-size: calc(14.5px * var(--p)); margin-block: 5px; } .read.kids th { font-size: calc(13.5px * var(--p)); } .kids .myth, .kids .warn { padding: 5px 11px; margin-top: 7px; } .kids .warn h3 { font-size: calc(15px * var(--p)); }
   .read .home { border: 1px dashed var(--ink); border-radius: 8px; padding: 5px 11px; margin-top: 7px; background: none; break-inside: avoid; }
+  /* Tamil: the letters of Android phones are wide, and with them many pages needed a second sheet. --p makes the print smaller, so that each page fits on one: a little for A4, more for US Letter, which is shorter */
+  .read:lang(ta) { --p: .92; } .head h1:lang(ta) { max-width: none; }
+  @media (min-aspect-ratio: 73/100) { .read:lang(ta) { --p: .88; } }
 }

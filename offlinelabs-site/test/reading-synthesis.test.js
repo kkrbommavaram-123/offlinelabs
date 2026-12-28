@@ -29,7 +29,7 @@ test('acetanilide', () => {
   near(m / S.M.aniline, mol, 0.0005); near(mol * S.M.anhydride, anhydride, 0.05); near(S.M.amide, molar, 0.5); near(mol * molar, most, 1e-9);
   const [m3, mol3] = said('acetanilide', 'q3'), [g, a, b, c] = said('acetanilide', 'a3'); near(m3 / S.M.aniline, mol3, 0.0005); assert.deepStrictEqual([a, b, c], [mol3, molar, g]); near(a * b, g, 1e-9);
   // What dissolves in 100 g of water: 1 g needs 185 mL of water, or 20 mL of boiling water (Merck Index)
-  const [[cool, some], [boil, much]] = table('acetanilide'); assert.deepStrictEqual([cool, boil], [said('acetanilide', 'q2')[0], 100]); near(some, 100 / 185, 0.05); near(much, 100 / 20, 1e-9); assert.deepStrictEqual(said('acetanilide', 'a2'), [some, said('acetanilide', 't2')[0]]);
+  const [[cool, some], [boil, much]] = table('acetanilide'); assert.deepStrictEqual([cool, boil], [said('acetanilide', 'q2')[0], 100]); near(some, 100 / 185, 0.05); near(much, 100 / 20, 1e-9); assert.ok(/about ten times better in boiling water than in water at room temperature/.test(words('synthesis').en['viva.amide.3.a'])); near(much / some, 10, 1e-9); assert.deepStrictEqual(said('acetanilide', 'a2'), [some, said('acetanilide', 't2')[0]]);
   assert.deepStrictEqual([...S.truths({ kind: 'amide', step: 'pour', agent: 'acid' })], ['little.solid']); assert.deepStrictEqual([...S.truths({ kind: 'amide', step: 'dry', zinc: 'without' })], ['brown.crystals']);
   const more = second => S.value({ kind: 'amide', step: 'weigh', size: Object.keys(S.FIRSTS)[0], second, y: 70 }), all = S.SECONDS.map(more); assert.strictEqual(all[all.length - 1], all[all.length - 2], 'more anhydride does not always give more crystals');
 });

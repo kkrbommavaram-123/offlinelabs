@@ -243,13 +243,14 @@ footer a { color: #fff; display: inline-block; padding: 10px 8px; }
   .lesson h2:lang(ta) { font-size: min(27px, 7.3vw); } .plan h2:lang(ta) { font-size: min(25px, 5.6vw); } .read h2:lang(ta) { font-size: min(27px, 5.5vw); } .read .deep summary:lang(ta) { font-size: min(24px, 5.5vw); }
   .feature h3:lang(ta) { font-size: min(27px, 5.8vw); } .path h3:lang(ta) { font-size: min(28px, 5.8vw); } .row h3:lang(ta) { font-size: min(21px, 5.2vw); } .row.on h3:lang(ta) { font-size: min(23px, 5.2vw); }
 }
-/* A phone held sideways: the name of a subject stands above its list, and a button below its heading, not beside it */
+/* The tables of the lesson plans get smaller letters on a phone, so that they are not wider than the screen */
 @media screen and (max-width: 480px) {
   .plan:lang(ta), .read:lang(ta), .lesson:lang(ta) { overflow-wrap: break-word; } .plan table:lang(ta) { font-size: 13.5px; font-size: min(13.5px, 3.5vw); }
   .plan th:lang(ta), .plan td:lang(ta) { padding-inline-end: 4px; } .tight table:not(.numbers) td:nth-child(2):lang(ta) { overflow-wrap: break-word; }
 }
 @media screen and (min-width: 861px) and (max-width: 1023px) { .plan table:lang(ta) { font-size: 15px; } }   /* two columns side by side */
 @media screen and (max-width: 340px) { .plan table:lang(te) { font-size: 13px; } }
+/* A phone held sideways: the name of a subject stands above its list, and a button below its heading, not beside it */
 @media screen and (max-width: 1100px) { .group:lang(ta) { grid-template-columns: minmax(0, 1fr); } }
 @media screen and (min-width: 861px) and (max-width: 1100px) { .feature h3:lang(ta) { font-size: 2.85vw; } .teachers h2:lang(ta) { font-size: 2.25vw; } }
 @media screen and (max-width: 860px) { .row:lang(ta), .row.on:lang(ta) { grid-template-columns: minmax(0, 1fr); } .row .btns:lang(ta) { justify-content: flex-start; } }

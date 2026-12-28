@@ -24,9 +24,10 @@ const nameOf = (lab, practical) => lab['p.' + practical] || lab['act.' + practic
 const fill = (text, lab) => text.replace(/\{([^{}]+)\}/g, (_, what) => wordOf(lab, what));
 
 // Tamil words are long, and the letters of Android phones are wide: some tables were wider than a phone. In these tables, these words
-// may break at the "|", with a hyphen. Only as many as it takes: offlinelabs-site/test/plans.browser.js looks for tables that are too wide.
-const BREAKS = { ta: { chlorine: ['நிறங்|காட்டித்', 'குளோ|ரைடு'], fuel: ['பியூட்|டேன்', 'புரப்|பேன்'], groups: ['டைநைட்ரோ|ஃபீனைல்|ஹைட்ரசீன்', 'ஹைட்ரஜன்|கார்பனேட்', 'வினைப்|பொருள்', 'அணுக்|களுக்கு', 'பனிக்|கட்டியில்', 'கார்பாக்|சிலிக்'],
-  light: ['நிமிடத்|துக்குப்'], mitosis: ['குரோமோ|சோம்கள்'], ph: ['ஹைட்ரோ|குளோரிக்', 'அமிலத்|தன்மை', 'காரத்|தன்மை', 'நீலப்|பச்சை'], reverse: ['மாற்றத்|துக்குப்', 'அம்மோ|னியம்', 'பொட்டா|சியம்'], spread: ['சுருண்டு|கொள்ளும்'] } };
+// may break at the "|", with a hyphen, so that on a screen of 320 px each table still has 2% of room or more: browsers do not all
+// measure letters in the same way. offlinelabs-site/test/reading.browser.js looks for tables that are too wide.
+const BREAKS = { ta: { chlorine: ['நிறங்|காட்டித்'], fuel: ['பியூட்|டேன்', 'புரப்|பேன்'], groups: ['டைநைட்ரோ|ஃபீனைல்|ஹைட்ரசீன்', 'ஹைட்ரஜன்|கார்பனேட்', 'வினைப்|பொருள்', 'அணுக்|களுக்கு', 'பனிக்|கட்டியில்', 'கார்பாக்|சிலிக்'],
+  light: ['நிமிடத்|துக்குப்'], ph: ['ஹைட்ரோ|குளோரிக்', 'அமிலத்|தன்மை', 'காரத்|தன்மை', 'நீலப்|பச்சை'], reverse: ['மாற்றத்|துக்குப்', 'அம்மோ|னியம்', 'பொட்டா|சியம்'] } };
 const soften = (text, words = []) => words.reduce((t, word) => t.split(word.replace(/\|/g, '')).join(word.replace(/\|/g, '\u00ad')), text);
 // The keys of the texts in the tables of a plan
 const cellsOf = plan => plan.tables.flatMap(([key, ...rows]) => rows.flatMap((row, r) => (row || []).map((cell, c) => (cell[0] === '=' ? cell.slice(1) : cell.includes('@') ? `${key}.${r}.${c}` : '')))).filter(Boolean);

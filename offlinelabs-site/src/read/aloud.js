@@ -15,7 +15,7 @@
       if (i === parts.length) { hush(); return; }
       mark(parts[i]); show();
       parts[i].scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-      Voice.say(parts[i].textContent, lang, () => next(i + 1));
+      Voice.say(parts[i].textContent.replace(/\u00ad/g, ''), lang, () => next(i + 1));
     })(0);
   }
   start.addEventListener('click', aloud); stop.addEventListener('click', hush);

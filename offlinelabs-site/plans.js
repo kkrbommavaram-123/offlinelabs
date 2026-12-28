@@ -65,7 +65,7 @@ function article(id, el, links, mail) {
   const table = ([key, head, ...rows]) => `<section>${el('h2', k(key))}<table${head ? ' class="numbers"' : ''}>${head ? `<thead><tr>${head.map((c, i) => (c ? cell('th', c, `${key}.0.${i}`, 'scope="col"') : '<td></td>')).join('')}</tr></thead>` : ''}<tbody>${
     rows.map((row, r) => `<tr>${row.map((c, i) => cell(i ? 'td' : 'th', c, `${key}.${r + 1}.${i}`, i ? '' : 'scope="row"')).join('')}</tr>`).join('')}</tbody></table>${key === 'see' && open(id).en.note ? el('p', k('note'), 'class="small"') : ''}</section>`;
   const stuck = Array.from({ length: plan.stuck }, (_, i) => el('dt', k('q' + (i + 1))) + el('dd', k('x' + (i + 1)))).join('');
-  return `<div class="head"><div class="wrap">${el('h1', k('title'))}${el('p', k('goal'))}${el('p', k('age'), 'class="age"')}
+  return `<div class="head plan-head"><div class="wrap">${el('h1', k('title'))}${el('p', k('goal'))}${el('p', k('age'), 'class="age"')}
   <div class="btns">${el('button', 'first.print', 'class="btn main" type="button" data-print')}${el('a', 'first.open', `class="btn" href="${links.lab}"`)}${links.file ? el('a', 'btn.download', `class="btn" href="${links.file}" download`) : ''}${el('a', 'plans.title', `class="btn" href="${links.all}"`)}</div></div></div>
 <div class="band"><article class="wrap plan${plan.tight ? ' tight' : ''}">
 <section>${el('h2', 'first.before')}<ul>${[k('b1'), 'first.b2', k('b')].map(item).join('')}</ul></section>

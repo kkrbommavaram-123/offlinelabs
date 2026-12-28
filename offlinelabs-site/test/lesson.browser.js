@@ -10,6 +10,7 @@ const { execFileSync } = require('child_process');
 const { pathToFileURL } = require('url');
 const { chromium } = require('playwright');
 const { LANGS, address } = require('../../shared/i18n.js');
+const { android } = require('./tamil.js');
 const site = path.join(__dirname, '../public'), out = process.argv[2];
 const TYPES = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.woff2': 'font/woff2', '.png': 'image/png', '.jpg': 'image/jpeg' };
 const sheets = pdf => (pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || []).length;
@@ -45,11 +46,15 @@ const sheets = pdf => (pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || [
         assert.ok(copied.split(/\s/).includes(link), `${what}: the link in ${id}: ${copied}`);
         assert.ok(!/[\u2066\u2069]/.test(copied), what + ': invisible marks in the message');
       }
-      for (const format of ['A4', 'Letter']) {
-        const pdf = await p.pdf({ format, preferCSSPageSize: false, printBackground: false });
-        assert.strictEqual(sheets(pdf), 1, `${what}: does not fit on one ${format} sheet`);
-        if (out && where === 'site') fs.writeFileSync(path.join(out, `lesson-${code}-${format}.pdf`), pdf);
-      }
+      const print = async letters => {
+        for (const format of ['A4', 'Letter']) {
+          const pdf = await p.pdf({ format, preferCSSPageSize: false, printBackground: false });
+          assert.strictEqual(sheets(pdf), 1, `${what}: does not fit on one ${format} sheet${letters && ' with the Tamil letters of Android'}`);
+          if (out && where === 'site') fs.writeFileSync(path.join(out, `lesson-${code}${letters}-${format}.pdf`), pdf);
+        }
+      };
+      await print('');
+      if (code === 'ta') { const letters = await android(p, what); await print('-android'); await letters.evaluate(e => e.remove()); }
     }
     for (const href of await p.$$eval('main a[href]', a => a.map(x => x.getAttribute('href')).filter(h => !h.startsWith('mailto:')))) {
       const file = where === 'ZIP' ? path.join(zip, href.split('#')[0]) : path.join(site, href.split('#')[0], href.split('#')[0].endsWith('/') ? 'index.html' : '');

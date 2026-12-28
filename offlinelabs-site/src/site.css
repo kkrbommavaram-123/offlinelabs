@@ -243,6 +243,13 @@ footer a { color: #fff; display: inline-block; padding: 10px 8px; }
   .lesson h2:lang(ta) { font-size: min(27px, 7.3vw); } .plan h2:lang(ta) { font-size: min(25px, 5.6vw); } .read h2:lang(ta) { font-size: min(27px, 5.5vw); } .read .deep summary:lang(ta) { font-size: min(24px, 5.5vw); }
   .feature h3:lang(ta) { font-size: min(27px, 5.8vw); } .path h3:lang(ta) { font-size: min(28px, 5.8vw); } .row h3:lang(ta) { font-size: min(21px, 5.2vw); } .row.on h3:lang(ta) { font-size: min(23px, 5.2vw); }
 }
+/* The tables of the lesson plans get smaller letters on a phone, so that they are not wider than the screen */
+@media screen and (max-width: 480px) {
+  .plan:lang(ta), .read:lang(ta), .lesson:lang(ta) { overflow-wrap: break-word; } .plan table:lang(ta) { font-size: 13.5px; font-size: min(13.5px, 3.5vw); }
+  .plan th:lang(ta), .plan td:lang(ta) { padding-inline-end: 4px; } .tight table:not(.numbers) td:nth-child(2):lang(ta) { overflow-wrap: break-word; }
+}
+@media screen and (min-width: 861px) and (max-width: 1023px) { .plan table:lang(ta) { font-size: 15px; } }   /* two columns side by side */
+@media screen and (max-width: 340px) { .plan table:lang(te) { font-size: 13px; } }
 /* A phone held sideways: the name of a subject stands above its list, and a button below its heading, not beside it */
 @media screen and (max-width: 1100px) { .group:lang(ta) { grid-template-columns: minmax(0, 1fr); } }
 @media screen and (min-width: 861px) and (max-width: 1100px) { .feature h3:lang(ta) { font-size: 2.85vw; } .teachers h2:lang(ta) { font-size: 2.25vw; } }
@@ -275,7 +282,7 @@ footer a { color: #fff; display: inline-block; padding: 10px 8px; }
   .plan p + p { margin-top: 1px; } .plan ul { padding-inline-start: 14px; } .plan li + li { margin-top: 1px; } .plan li, .plan h2, .plan table, .plan .tip { break-inside: avoid; } .plan dt { break-after: avoid; }
   .plan .mins li { grid-template-columns: 32px minmax(0, 1fr); gap: 6px; padding-block: 2px; } .min { font-size: 10.5px; } .min b { font-size: 17px; color: var(--ink); }
   .mins h3 { font-size: calc(12.5px * var(--p)); line-height: 1.25; } .plan .tip { padding: 3px 8px; }
-  .plan dd { margin-bottom: 1px; } .plan table { font-size: calc(11.2px * var(--p)); margin-bottom: 1px; } .plan th, .plan td { padding-block: 0; } .plan .small { font-size: calc(11.2px * var(--p)); }
+  .plan dd { margin-bottom: 1px; } .plan table { font-size: calc(11.2px * var(--p)); margin-bottom: 1px; -webkit-hyphens: none; hyphens: none; } .plan th, .plan td { padding-block: 0; } .plan .small { font-size: calc(11.2px * var(--p)); }
   .plan .last { column-span: all; margin: 0; }
   .read { --p: 1; max-width: none; padding: 5px 0 0; font-size: calc(13px * var(--p)); line-height: 1.3; }
   .read h2, .read .deep summary { font-size: calc(15px * var(--p)); line-height: 1.2; margin-block: 5px 1px; break-after: avoid; }

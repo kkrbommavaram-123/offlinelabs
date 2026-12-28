@@ -5,7 +5,7 @@ const assert = require('node:assert');
 const fs = require('fs');
 const path = require('path');
 const { LANGS, address } = require('../../shared/i18n.js');
-const { list, open, fill, wordOf, nameOf, boards, texts } = require('../plans.js');
+const { list, BREAKS, cellsOf, open, fill, wordOf, nameOf, boards, texts } = require('../plans.js');
 const json = f => JSON.parse(fs.readFileSync(path.join(__dirname, f), 'utf8'));
 const strings = json('../src/strings.json'), catalog = json('../src/catalog.json'), topics = json('../src/read/pages.json');
 const DIRS = { circuits: 'circuit-lab', chance: 'measure-lab' }, dirOf = lab => DIRS[lab] || lab + '-lab';
@@ -37,6 +37,21 @@ for (const plan of list) test(`the lesson plan "${plan.id}" is complete in every
   assert.deepStrictEqual([...new Set(asked)].sort(), Object.keys(text.en).sort(), 'a text without a place, or a place without a text');
   assert.ok(catalog.labs[plan.lab].ready && (plan.subject === 'young' ? catalog.young.some(y => y.lab === plan.lab) : catalog.subjects.some(s => s.id === plan.subject)) && (!plan.read || topics.some(t => t.id === plan.read)));
   assert.ok(text.en.b1 || nameOf(labs[plan.lab].en, plan.practical), 'no such practical');
+});
+
+test('long Tamil words break with a hyphen only in the tables that need it', () => {
+  const all = texts(strings, labs, catalog.labs), used = {};
+  for (const { code } of LANGS) for (const key in all[code]) if (all[code][key].includes('\u00ad')) {
+    const [, id, ...rest] = key.split('.'), words = (BREAKS[code] || {})[id] || [], plan = list.find(p => p.id === id);
+    assert.ok(plan && cellsOf(plan).includes(rest.join('.')), `${code} ${key}: a hidden hyphen outside a table`);
+    for (const word of words) if (all[code][key].includes(word.replace(/\|/g, '\u00ad'))) (used[id] = used[id] || new Set()).add(word);
+  }
+  // Each word of the list is in the table of its plan, and at least two letters stand on both sides of a hyphen
+  assert.deepStrictEqual(Object.keys(BREAKS), ['ta']);
+  for (const id in BREAKS.ta) for (const word of BREAKS.ta[id]) {
+    assert.ok(used[id] && used[id].has(word), `${id}: ${word} is not in the table`);
+    for (const part of word.split('|')) assert.ok((part.match(/\p{L}/gu) || []).length >= 2, word);
+  }
 });
 
 test('the texts that the plans take from the site and the labs', () => {

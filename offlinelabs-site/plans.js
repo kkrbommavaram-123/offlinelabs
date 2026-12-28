@@ -23,6 +23,15 @@ function wordOf(lab, what) {
 const nameOf = (lab, practical) => lab['p.' + practical] || lab['act.' + practical];
 const fill = (text, lab) => text.replace(/\{([^{}]+)\}/g, (_, what) => wordOf(lab, what));
 
+// Tamil words are long, and the letters of Android phones are wide: some tables were wider than a phone. In these tables, these words
+// may break at the "|", with a hyphen, so that on a screen of 320 px each table still has 2% of room or more: browsers do not all
+// measure letters in the same way. offlinelabs-site/test/reading.browser.js looks for tables that are too wide.
+const BREAKS = { ta: { chlorine: ['நிறங்|காட்டித்'], fuel: ['பியூட்|டேன்', 'புரப்|பேன்'], groups: ['டைநைட்ரோ|ஃபீனைல்|ஹைட்ரசீன்', 'ஹைட்ரஜன்|கார்பனேட்', 'வினைப்|பொருள்', 'அணுக்|களுக்கு', 'பனிக்|கட்டியில்', 'கார்பாக்|சிலிக்'],
+  light: ['நிமிடத்|துக்குப்'], ph: ['ஹைட்ரோ|குளோரிக்', 'அமிலத்|தன்மை', 'காரத்|தன்மை', 'நீலப்|பச்சை'], reverse: ['மாற்றத்|துக்குப்', 'அம்மோ|னியம்', 'பொட்டா|சியம்'] } };
+const soften = (text, words = []) => words.reduce((t, word) => t.split(word.replace(/\|/g, '')).join(word.replace(/\|/g, '\u00ad')), text);
+// The keys of the texts in the tables of a plan
+const cellsOf = plan => plan.tables.flatMap(([key, ...rows]) => rows.flatMap((row, r) => (row || []).map((cell, c) => (cell[0] === '=' ? cell.slice(1) : cell.includes('@') ? `${key}.${r}.${c}` : '')))).filter(Boolean);
+
 // Text of all plans, by language. "goal" of the plan "rate" gets the key l.rate.goal.
 // strings: the site's texts, with the names of the buttons not yet put into first.*. labs: { id: the lab's texts by language }. catalog: the labs of catalog.json.
 function texts(strings, labs, catalog) {
@@ -41,6 +50,7 @@ function texts(strings, labs, catalog) {
       if (!own.en.b1) put('b1', site['first.b1'].replace('/pendulum', catalog[plan.lab].url.replace(/\/$/, '')).replace('{exam}', lab.modeExam).replace('{practical}', nameOf(lab, plan.practical)));
       if (boards(plan).length) put('exams', site['plans.exams'] + ' ' + boards(plan).map(id => site['track.' + id]).join(' · '));
       for (const [key, text] of words(plan)) put(key, text.replace(/@([\w.]+)/g, (_, name) => wordOf(lab, name)));
+      if (BREAKS[code] && BREAKS[code][plan.id]) for (const key of cellsOf(plan)) out[code][`l.${plan.id}.${key}`] = soften(out[code][`l.${plan.id}.${key}`], BREAKS[code][plan.id]);
     }
   }
   return out;
@@ -61,7 +71,7 @@ function words(plan) {
 // The inside of one plan. el writes a tag with its text key. links: lab, read, all, first and file, each of them or nothing.
 function article(id, el, links, mail) {
   const plan = list.find(p => p.id === id), k = key => `l.${id}.${key}`, item = key => `<li>${el('span', key)}</li>`;
-  const cell = (tag, text, key, attrs = '') => (text[0] === '=' ? el(tag, k(text.slice(1)), attrs) : text.includes('@') ? el(tag, k(key), attrs) : `<${tag}${attrs && ' ' + attrs}>${text.includes(' / ') ? text : `<bdi dir="ltr">${text}</bdi>`}</${tag}>`);   // "9 / 2.00" follows its title "series / parallel", also from right to left
+  const cell = (tag, text, key, attrs = '') => (text[0] === '=' ? el(tag, k(text.slice(1)), attrs) : text.includes('@') ? el(tag, k(key), attrs) : `<${tag}${attrs && ' ' + attrs}>${text.includes(' / ') ? text : `<bdi dir="ltr">${text.replace(/^pH /, 'pH\u00a0')}</bdi>`}</${tag}>`);   // "9 / 2.00" follows its title "series / parallel", also from right to left
   const table = ([key, head, ...rows]) => `<section>${el('h2', k(key))}<table${head ? ' class="numbers"' : ''}>${head ? `<thead><tr>${head.map((c, i) => (c ? cell('th', c, `${key}.0.${i}`, 'scope="col"') : '<td></td>')).join('')}</tr></thead>` : ''}<tbody>${
     rows.map((row, r) => `<tr>${row.map((c, i) => cell(i ? 'td' : 'th', c, `${key}.${r + 1}.${i}`, i ? '' : 'scope="row"')).join('')}</tr>`).join('')}</tbody></table>${key === 'see' && open(id).en.note ? el('p', k('note'), 'class="small"') : ''}</section>`;
   const stuck = Array.from({ length: plan.stuck }, (_, i) => el('dt', k('q' + (i + 1))) + el('dd', k('x' + (i + 1)))).join('');
@@ -80,4 +90,4 @@ ${plan.tables.map(table).join('\n')}
 </article></div>`;
 }
 
-module.exports = { list, texts, boards, article, open, wordOf, nameOf, fill, url: id => `/lessons/${id}/`, file: id => `/download/offlinelabs-lesson-${id}.html` };
+module.exports = { list, BREAKS, cellsOf, texts, boards, article, open, wordOf, nameOf, fill, url: id => `/lessons/${id}/`, file: id => `/download/offlinelabs-lesson-${id}.html` };

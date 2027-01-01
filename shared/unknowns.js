@@ -243,6 +243,7 @@ const LABS = {
     acid: Object.assign({ n: 100 }, bottles('ABCD', 'ansSample', ['ethanoicAcid', 'hcl', 'ethanol', 'water', 'naoh', 'oil'], 'x.')),
     family: Object.assign({ n: 101 }, bottles('ABCD', 'ansSample', ['hexane', 'hexene', 'ethanol', 'ethanoicAcid'], 'x.')),
     groups: Object.assign({ n: 102 }, bottles('PQR', 'ansSample', ['cyclohexene', 'ethanol', 'phenol', 'ethanal', 'benzaldehyde', 'propanone', 'ethanoicAcid', 'benzoicAcid', 'aniline'], 'x.')),
+    nitro: Object.assign({ n: 367 }, bottles('PQR', 'ansSample', ['nitrobenzene', 'nitroester', 'aniline', 'toluidine', 'benzaldehyde', 'naphthalene'], 'x.')),
     elements: Object.assign({ n: 103 }, bottles('PQ', 'ansSample', ['acetanilide', 'thiourea', 'tosylic', 'chlorobenzoic', 'chloroacetanilide', 'bromoacetanilide', 'iodoform', 'naphthalene'], 'x.')),
     food: Object.assign({ n: 104 }, bottles('ABCD', 'ansSample', ['glucose', 'sucrose', 'starch', 'eggWhite', 'glycine'], 'x.')),
     soap: { n: 105, set: [{ at: 'need', label: 'f.min', unit: 'min', list: [10, 20, 30] }] },

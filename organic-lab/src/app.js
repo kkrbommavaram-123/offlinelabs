@@ -9,7 +9,7 @@
   /* What stands on a bench: kind; w: the choices, for each kind; q: how far the test has gone, 0 to 1; phase: ready, running or done.
      secret: in a puzzle, the letter of a sample that must not be named. In Practical Mode the exam holds w, q and phase itself. */
   const WS = {
-    acid: { sample: 'ethanoicAcid', test: 'bicarb' }, family: { sample: 'hexene', test: 'br' }, groups: { sample: 'ethanal', test: 'tollens' }, food: { sample: 'glucose', test: 'fehling' }, elements: { sample: 'acetanilide', test: 'iron' },
+    acid: { sample: 'ethanoicAcid', test: 'bicarb' }, family: { sample: 'hexene', test: 'br' }, groups: { sample: 'ethanal', test: 'tollens' }, nitro: { sample: 'nitrobenzene', test: 'ferrous' }, food: { sample: 'glucose', test: 'fehling' }, elements: { sample: 'acetanilide', test: 'iron' },
     soap: { with: 'naoh', min: 20, look: 'drop' }, dye: { temp: 3, naph: 'naoh', look: 'see' }
   };
   const FREE = { soap: { need: 20 }, dye: { m: 2, y: 80 } };   // Explore Mode: an oil that needs 20 minutes, and 2 g of aniline
@@ -19,8 +19,8 @@
   const open = () => !exam() || state.exam.step === 2;   // the bench can be used
 
   // ---------- text ----------
-  const PART = /–N=N–|C=[CO]|–(?:OH|COOH|CHO|NH₂)/g;   // a formula inside a sentence keeps its direction in Arabic
-  const t = (key, vars) => (rtl() ? I18N.text(STR, state.lang, key, vars).replace(PART, x => '\u2066' + x + '\u2069') : I18N.text(STR, state.lang, key, vars)).replace(/(\d) (?=(?:min|mL|°C|g|%)(?![A-Za-z]))/g, '$1\u00a0');
+  // In Arabic the bond in front of a group, as in –OH, goes inside the piece that keeps its direction
+  const t = (key, vars) => (rtl() ? I18N.text(STR, state.lang, key, vars).replace(/–\u2066([^\u2069]*)\u2069(–?)/g, '\u2066–$1$2\u2069') : I18N.text(STR, state.lang, key, vars)).replace(/(\d) (?=(?:min|mL|°C|g|%)(?![A-Za-z]))/g, '$1\u00a0');
   const showSheet = window.OfflineSheet.start({ t: (key, vars) => t(key, vars), data: () => sheetData() });
   const showTest = window.OfflineTest.start({   // a teacher's test (shared/testmode.js)
     name: 'organic', practicals: /*@UNKNOWNS@*/, t: (key, vars) => t(key, vars), exam: () => state.exam, data: () => sheetData(), notes: () => { const v = verdicts(); return v.lines.map(x => x.title + '. ' + x.out.join(' ')).concat(v.notes); },
@@ -48,7 +48,7 @@
   // Everything the picture and the chemistry need to know
   function bench() {
     const c = cur(), k = kind(), x = w(), s = exam() ? prac().bench(state.exam.h, x) : Object.assign({ kind: k }, x, FREE[k]);
-    Object.assign(s, { q: c.q, phase: c.phase }); s.tag = k === 'soap' ? { naoh: 'NaOH', water: 'H₂O' }[s.with] : k === 'dye' ? { naoh: 'C₁₀H₇O⁻', water: 'C₁₀H₇OH' }[s.naph] : exam() ? x.sample : state.free.secret || (K.ELEMENTS[s.sample] ? '' : K.FORMULA[s.sample]);
+    Object.assign(s, { q: c.q, phase: c.phase }); s.tag = k === 'soap' ? { naoh: 'NaOH', water: 'H₂O' }[s.with] : k === 'dye' ? { naoh: 'C₁₀H₇O⁻', water: 'C₁₀H₇OH' }[s.naph] : exam() ? x.sample : state.free.secret || (k === 'elements' ? '' : K.FORMULA[s.sample]);
     return s;
   }
   const calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -145,7 +145,7 @@
   }
 
   // The questions at the end, their answers, and what was hidden, in words
-  const OF = { acid: 'x.', food: 'x.', family: 'fam.', groups: 'g.' };
+  const OF = { acid: 'x.', food: 'x.', family: 'fam.', groups: 'g.', nitro: 'g.' };
   function askText(id, q, short) {
     if (OF[id]) return t('ansSample', { u: q }); if (id === 'elements') return t('ask.' + q[1], { u: q[0] });
     return q === 'yield' && short ? t('ans.yield') : q === 'yield' ? t('ask.yield', { g: ltr(state.exam.h.m.toFixed(1) + '\u00a0g'), a: K.ANILINE, b: K.DYE }) : t('ask.' + q);
@@ -154,7 +154,7 @@
     if (q === 'yield') return ltr((typeof v === 'number' ? v.toFixed(0) : String(v).trim().replace(/\s*[%٪]$/, '')) + '\u00a0%');
     if (OF[id]) return t(OF[id] + v); if (id === 'elements') return t(q[1] === 'x' ? 'hal.' + v : 'a.' + v); if (q === 'time') return ltr(v + '\u00a0min'); if (q === 'temp') return ltr(v + '\u00a0°C'); return t((q === 'naph' ? 'naph.' : q === 'salt' ? 'does.' : 'a.') + v);
   }
-  const hidden = (id, q) => { const s = state.exam.h[q[0]]; return id === 'family' || id === 'groups' || id === 'elements' ? t('x.' + s) : null; };
+  const hidden = (id, q) => { const s = state.exam.h[q[0]]; return id === 'family' || id === 'groups' || id === 'nitro' || id === 'elements' ? t('x.' + s) : null; };
   function renderExam() {
     const ex = exam(), e = state.exam; show(dom.panelExam, ex); if (!e) return;
     const p = prac(), step = e.step; document.body.dataset.step = step; dom.examTitle.textContent = t('p.' + e.id);
@@ -192,7 +192,7 @@
   function equationsOf(id, h, q) {   // the equations that belong to an answer
     if (id === 'soap') return q === 'alkali' ? [K.equation({ kind: 'soap', with: 'naoh', min: 30, need: 30 })] : [];
     if (id === 'dye') return q === 'temp' ? [K.equation({ kind: 'dye', naph: 'naoh', temp: 30 })] : q === 'naph' ? [K.DIAZO, K.COUPLE] : [`${h.m.toFixed(1)} g × ${K.DYE} ÷ ${K.ANILINE} = ${K.theory(h.m).toFixed(2)} g`, `${K.dry({ m: h.m, y: h.y, temp: 3, naph: 'naoh' }).toFixed(2)} g ÷ ${K.theory(h.m).toFixed(2)} g × 100 % = ${K.percent(h).toFixed(0)} %`];
-    const s = h[q[0]], best = id === 'elements' ? { n: 'iron', s: 'lead', x: 'silver' }[q[1]] : id === 'groups' ? { alkene: 'br', phenol: 'br', aldehyde: 'tollens', ketone: 'dnp', acid: 'bicarb', amine: 'azo' }[K.GROUP[s]] : { ethanoicAcid: 'bicarb', hcl: 'bicarb', hexane: 'burn', hexene: 'br', ethanol: id === 'family' ? 'mno4' : '', glucose: 'fehling', sucrose: 'hydro' }[s];
+    const s = h[q[0]], best = id === 'elements' ? { n: 'iron', s: 'lead', x: 'silver' }[q[1]] : id === 'nitro' ? { nitro: 'ferrous', amine: 'azo', aldehyde: 'tollens' }[K.GROUP[s]] : id === 'groups' ? { alkene: 'br', phenol: 'br', aldehyde: 'tollens', ketone: 'dnp', acid: 'bicarb', amine: 'azo' }[K.GROUP[s]] : { ethanoicAcid: 'bicarb', hcl: 'bicarb', hexane: 'burn', hexene: 'br', ethanol: id === 'family' ? 'mno4' : '', glucose: 'fehling', sucrose: 'hydro' }[s];
     return [K.equation({ kind: id, sample: s, test: best })].filter(Boolean);
   }
   function helpText(m) {

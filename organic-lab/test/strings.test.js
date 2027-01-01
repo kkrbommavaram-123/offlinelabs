@@ -15,7 +15,7 @@ for (const [, k] of app.matchAll(/'((?:toast|fb|btn|hint|need|chk|did|col|help|l
 for (const [, k] of rules.matchAll(/'((?:help|slip)\.\w+)'/g)) add(k);
 add('why.burn.alkane', 'why.burn.alkene', 'pick', 'noRows', 'appTitle', 'o.none', 'o.mass', 'noSmell', 'hint.tube', 'hint.soap', 'hint.dye'); list('go.', ['test', 'boil', 'dye']); list('f.', ['sample', 'test', 'with', 'min', 'look', 'temp', 'naph']);
 for (const kind in K.KINDS) { list('x.', K.KINDS[kind].samples); list('test.', K.KINDS[kind].tests); list('why.', K.KINDS[kind].tests); }
-list('with.', ['naoh', 'water']); list('naph.', ['naoh', 'water']); list('look.', [...K.LOOKS, 'see', 'damp', 'dry']); list('fam.', K.FAMILIES); list('g.', K.GROUPS); list('hal.', ['none', 'Cl', 'Br', 'I']); list('a.', ['yes', 'no']);
+list('with.', ['naoh', 'water']); list('naph.', ['naoh', 'water']); list('look.', [...K.LOOKS, 'see', 'damp', 'dry']); list('fam.', K.FAMILIES); list('g.', [...new Set([...K.GROUPS, ...K.NITRO])]); list('hal.', ['none', 'Cl', 'Br', 'I']); list('a.', ['yes', 'no']);
 list('ask.', ['n', 's', 'x', 'alkali', 'time', 'salt', 'temp', 'naph', 'yield']); list('does.', ['makes', 'apart', 'foam']);
 for (const id in P) { ['p.', 'aim.', 'q.', 'cfg.', 'fact.', 'real.'].forEach(x => add(x + id)); add('meas.' + (P[id].tube ? 'tube' : id)); [0, 1, 2].forEach(i => add(`q.${id}.${i}`, `cfg.${id}.${i}`)); add(`cfg.${id}.no`); P[id].says.forEach(k => add('o.' + k)); add(...require('../../shared/sheet.js').keys(id)); }
 // The puzzles (d.) are checked in shared/test/discover.test.js

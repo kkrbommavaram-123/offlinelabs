@@ -1,4 +1,4 @@
-/* Pictures of the seven benches. Knows nothing about controls or words: it is given what stands on the bench and how far the test has gone (s.q, 0 to 1).
+/* Pictures of the eight benches. Knows nothing about controls or words: it is given what stands on the bench and how far the test has gone (s.q, 0 to 1).
    Sizes are in scene units: 390 x 464 on a phone and 650 x 440 on a wide screen. Only formulas, letters and numbers are written on the canvas. */
 (function (root) {
   const K = root.OrganicKernel || require('./kernel.js');
@@ -10,7 +10,7 @@
   const START = {
     mix: { of: CLEAR, tag: 'H₂O' }, bicarb: { of: CLEAR, powder: '#f4f7f6', tag: 'NaHCO₃' }, mg: { of: null, ribbon: true, tag: 'Mg' }, cuo: { of: null, powder: '#241f1f', tag: 'CuO' }, br: { of: ['#ec8a1f', 0.82], tag: 'Br₂' },
     mno4: { of: ['#8a1d8f', 0.86], tag: 'MnO₄⁻' }, baeyer: { of: ['#8a1d8f', 0.86], tag: 'MnO₄⁻' }, ceric: { of: ['#f0a62a', 0.8], tag: 'Ce⁴⁺' }, ferric: { of: ['#e9c35c', 0.6], tag: 'Fe³⁺' }, dnp: { of: ['#f2bd4c', 0.66], tag: '2,4-DNP' },
-    tollens: { of: CLEAR, tag: 'Ag⁺ / NH₃' }, fehling: { of: ['#1f4fc4', 0.84], tag: 'Cu²⁺' }, hydro: { of: ['#1f4fc4', 0.84], tag: 'Cu²⁺' }, azo: { of: CLEAR, tag: 'C₁₀H₇O⁻' },
+    tollens: { of: CLEAR, tag: 'Ag⁺ / NH₃' }, fehling: { of: ['#1f4fc4', 0.84], tag: 'Cu²⁺' }, hydro: { of: ['#1f4fc4', 0.84], tag: 'Cu²⁺' }, azo: { of: CLEAR, tag: 'C₁₀H₇O⁻' }, ferrous: { of: ['#a9c79a', 0.6], powder: '#6f9a63', tag: 'Fe(OH)₂' }, tin: { of: CLEAR, tag: 'Sn / H⁺' }, zinc: { of: CLEAR, tag: 'Zn / Ag⁺' },
     iodine: { of: ['#b8651b', 0.72], tag: 'I₂' }, biuret: { of: ['#5fa9e0', 0.58], tag: 'Cu²⁺' }, ninhydrin: { of: CLEAR, tag: '' }, xantho: { of: CLEAR, tag: 'HNO₃' }, millon: { of: CLEAR, tag: 'Hg²⁺' },
     iron: { of: ['#b9d9a4', 0.6], tag: 'Fe²⁺' }, prusside: { of: ['#e0b08c', 0.42], tag: '[Fe(CN)₅NO]²⁻' }, lead: { of: CLEAR, tag: 'Pb²⁺' }, silver: { of: CLEAR, tag: 'Ag⁺' }, ammonia: { of: CLEAR, tag: 'NH₃' }
   };
@@ -18,7 +18,7 @@
   const END = {
     'fade.orange': { into: CLEAR }, 'fade.purple': { into: CLEAR }, 'solid.white': { into: CLEAR, solid: '#fafcfb', fill: 30, dust: 0.45 }, 'solid.brown': { into: ['#e6d5b4', 0.5], solid: '#6b3d1c', fill: 24, dust: 0.3 }, 'solid.orange': { into: ['#f2c661', 0.6], solid: '#f08a1c', fill: 44, dust: 0.5 },
     'solid.red': { into: ['#c9b1a0', 0.5], solid: '#b23a1c', fill: 34, dust: 0.45 }, 'solid.black': { into: ['#8d9698', 0.5], solid: '#17181a', fill: 28, dust: 0.45 }, 'solid.cream': { into: CLEAR, solid: '#f6ecc4', fill: 32, dust: 0.5 }, 'solid.yellow': { into: CLEAR, solid: '#f4d533', fill: 32, dust: 0.5 },
-    'turn.red': { into: ['#b3202a', 0.86] }, 'turn.violet': { into: ['#7430a8', 0.84] }, 'turn.blue': { into: ['#2467cf', 0.8] }, 'turn.black': { into: ['#141a3a', 0.95] }, 'turn.orange': { into: ['#ef8a1a', 0.84], by: ['#f6de4a', 0.8] }, dye: { into: ['#f0b08c', 0.6], solid: '#d9281c', fill: 50, dust: 0.6 }
+    'turn.red': { into: ['#b3202a', 0.86] }, 'turn.violet': { into: ['#7430a8', 0.84] }, 'turn.blue': { into: ['#2467cf', 0.8] }, 'turn.black': { into: ['#141a3a', 0.95] }, 'turn.orange': { into: ['#ef8a1a', 0.84], by: ['#f6de4a', 0.8] }, 'turn.brown': { into: ['#e6cfae', 0.55], solid: '#9a4420', fill: 26, dust: 0.3 }, 'solid.dark': { into: ['#a9b0b2', 0.5], solid: '#33383b', fill: 24, dust: 0.45 }, dye: { into: ['#f0b08c', 0.6], solid: '#d9281c', fill: 50, dust: 0.6 }
   };
   const FLOATS = ['oil', 'hexane', 'hexene', 'cyclohexene'];
 
@@ -134,7 +134,7 @@
       if (seen === 'mix.two') { pour(c, x, level, g.base, R, layer(s), from); if (q < 0.6) { c.save(); shape(c, x, level, g.base, R); c.closePath(); c.clip(); for (let i = 0; i < 60 * (1 - step(q, 0.2, 0.6)); i++) { const d = SPOT[i * 4 + 1], z = (time * 0.5 + d.v) % 1; disc(c, x + d.u * R * 0.9, g.base - 6 - z * (g.base - level - 8), 2 + d.r * 4, rgba(layer(s)[0], 0.8)); } c.restore(); } }
       if (E && E.solid) solidIn(c, x, g.base, from, E.solid, E.fill, E.dust, q);
       if (s.test === 'ammonia' && col) { const left = 1 - { Cl: 1, Br: 0.5, I: 0 }[X] * step(q, 0.55, 0.95); if (left > 0.03) solidIn(c, x, g.base, from, col, 32 * left, 0.5 * left, Math.min(1, q * 1.8), left); }
-      if (A.powder) powder(c, x, g.base, A.powder, s.test === 'cuo' ? (seen === 'none' ? 0.9 : 0.9 * (1 - 0.9 * p)) : seen === 'fizz' ? 0.8 * (1 - p) : 0.35);
+      if (A.powder) powder(c, x, g.base, A.powder, /cuo|ferrous/.test(s.test) ? (seen === 'none' ? 0.9 : 0.9 * (1 - (s.test === 'cuo' ? 0.9 : 1) * p)) : seen === 'fizz' ? 0.8 * (1 - p) : 0.35);
       if (A.ribbon) ribbon(c, x, g.rim + 150 + (seen === 'fizz' ? 60 * p * K.force(s.sample, s.test) : 0), g.base - 6);
       if (seen === 'fizz') bubbles(c, x, g.base, R, g.base - level, K.force(s.sample, s.test) * (q < 1 ? 1 : 0.35) + 0.08, time, A.ribbon ? 70 : null);
       if (seen === 'mirror') { c.save(); shape(c, x, level, g.base, R); c.closePath(); c.clip(); c.globalAlpha = p; c.fillStyle = lin(c, x - R, 0, x + R, 0, [[0, '#5d686d'], [0.16, '#f8fbfc'], [0.3, '#9aa6ab'], [0.48, '#e9eef0'], [0.62, '#ffffff'], [0.76, '#8b979d'], [0.9, '#dfe6e9'], [1, '#59646a']]); c.fillRect(x - R, level + 2, 2 * R, g.base - level); c.restore(); }

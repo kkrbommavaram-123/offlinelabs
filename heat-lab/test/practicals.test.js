@@ -51,6 +51,13 @@ test('the set-up checks accept a correct set-up only', () => {
   assert.deepStrictEqual(at('cool', { room: 21.5 }, [21.5, 21.7, 22, NaN]), [null, null, 'chkThermo', 'chkEmpty']);
   assert.deepStrictEqual(at('mix', { water: 101.4 }, [101.4, 101.5, 201.4]), [null, null, 'chkWeigh']); assert.deepStrictEqual(at('neut', { take: 1.4 }, [0.035, 35, 1.4]), [null, 'chkMoles', 'chkMoles']);
 });
+test('a negative number in the set-up is a wrong sum, and only an empty box is called empty', () => {
+  // 418 × rise ÷ fall − 418, the two temperature changes the wrong way round
+  const h = { room: 22, hot: 60, cup: 60 }, mixed = K.mixed(h), upside = 418 * (mixed - h.room) / (h.hot - mixed) - 418;
+  assert.ok(upside < 0); assert.strictEqual(E.check(P.dissolve, h, upside), 'chkBeaker');
+  for (const [id, one, key] of [['cool', { room: 21.5 }, 'chkThermo'], ['mix', { water: 101.4 }, 'chkWeigh'], ['neut', { take: 1.4 }, 'chkMoles']]) assert.strictEqual(E.check(P[id], one, -1), key);
+  for (const id of ['cool', 'dissolve']) assert.strictEqual(E.check(P[id], h, parseFloat('')), 'chkEmpty');
+});
 test('the heat of neutralisation may be typed as -57, as ΔH, or as 57', () => {
   const signed = Object.keys(E.PRACTICALS).flatMap(id => E.PRACTICALS[id].answers(E.PRACTICALS[id].make(() => 0.5)).filter(a => a.signed).map(a => id + ' ' + a.id));
   assert.deepStrictEqual(signed, ['neut dh']);

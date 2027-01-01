@@ -37,6 +37,16 @@ test('reactions: 25 mL of 2 mol/L acid warm 50 g by 13.6 °C, and potassium nitr
   const cold = { kind: 'react', change: 'nitrate', n: 0.05, room: 20 }; near(K.reactEnd(cold), 20 - 0.05 * 34900 / 209, 1e-9, 'nitrate'); assert.ok(K.extreme(cold) < 12.2 && K.extreme(cold) >= K.reactEnd(cold));
   near(K.fitZero([{ x: 1, y: 2 }, { x: 2, y: 4.1 }]).m, 2.04, 1e-9, 'line through zero');
 });
+test('copper sulphate: the blue crystals cool 100 g of water a little, the white powder warms it', () => {
+  // 25 g of CuSO₄·5H₂O is 0.1 mol and takes in 1.17 kJ; 16 g of CuSO₄ is 0.1 mol and gives out 6.67 kJ. 100 g of water and the beaker: 418 + 60 J/°C
+  const at = (change, g) => ({ kind: 'react', change, n: g / K.MOLAR[change], liquid: 100, cup: 60, room: 20 });
+  near(K.reactEnd(at('blue', 25)) - 20, -25 / 249.7 * 11700 / 478, 1e-9, 'blue'); near(K.reactEnd(at('white', 16)) - 20, 16 / 159.6 * 66500 / 478, 1e-9, 'white');
+  for (const m of [at('blue', 5), at('blue', 25), at('white', 4), at('white', 16)]) {
+    const end = K.reactEnd(m) - 20, top = K.extreme(m) - 20; assert.ok(top / end > 0.97 && top / end <= 1, 'leak: ' + top / end); near(K.foamGain(m, K.reactEnd(m)), K.CHANGES[m.change] * 1000 * m.n, 1e-9, 'heat');
+  }
+  near(K.MOLAR.blue - K.MOLAR.white, 5 * 18.015, 0.002, 'five molecules of water');
+  const t = K.mixed({ room: 20, hot: 60, cup: 60 }); near(418 * (60 - t), 478 * (t - 20), 1e-9, 'hot and cold water');
+});
 test('hot metal: it only ever cools, and ends as warm as the water', () => {
   for (const metal of Object.keys(K.METALS)) {
     const m = { kind: 'mix', metal, mass: 100, water: 100, hot: 100, room: 20 }; let before = K.metalTemp(m, 0); assert.strictEqual(before, 100);

@@ -1,4 +1,4 @@
-/* The four heat practicals: hidden values, set-ups, checks and answers.
+/* The five heat practicals: hidden values, set-ups, checks and answers.
    No page code and no text: messages are returned as keys of strings.json. */
 (function (root) {
   const K = root.HeatKernel || require('./kernel.js');
@@ -6,15 +6,18 @@
   const pick = (rnd, list) => list[Math.floor(rnd() * list.length)];
   const half = x => Math.round(x * 2) / 2;
   const WATERS = [100, 200, 300], PURE = ['lauric', 'myristic', 'palmitic', 'stearic'], METALS = ['aluminium', 'iron', 'copper', 'lead'], MASSES = [50, 100, 150, 200, 250], STRENGTHS = [0.4, 0.8, 1.2, 1.6, 2];
+  const GRAMS = { blue: [5, 10, 15, 20, 25], white: [4, 8, 12, 16] };   // copper sulphate in 100 mL of water: less than can dissolve
   // For each bench: the longest run in seconds, how many times faster than life the clock can run, and whether time is read in minutes
   const BENCH = { cup: { limit: 3600, speeds: [10, 30, 60], minutes: true }, tube: { limit: 3600, speeds: [10, 30, 60], minutes: true }, mix: { limit: 600, speeds: [1, 5, 20] }, react: { limit: 600, speeds: [1, 5, 20] } };
 
   /* What is on the bench. kind: cup, tube, mix or react. water: g. lid: on the cup. sample: in the tube. metal, mass, hot: the metal and its
-     temperature. change: acid, nitrate or chloride. c: strength of the acid, mol/L. n: mol of the salt. room: °C. phase: ready, running, stopped */
+     temperature. change: acid, nitrate, chloride, blue or white. c: strength of the acid, mol/L. n: mol of the salt, and g: its grams. liquid, cup: see the kernel. room: °C. phase: ready, running, stopped */
   const bench = over => Object.assign({ kind: 'cup', water: 200, lid: true, sample: 'stearic', metal: 'iron', mass: 100, hot: 100, change: 'acid', c: 1.2, n: 0.03, room: 20, time: 0, phase: 'ready', speed: 0 }, over);
 
   /* inputs: the values that the student reads and types. need: readings asked for. tol: percent errors for "good" and "fair".
      point(row, h): its place on the graph. line: 'free' (two rings), 'start' (through zero) or 'flat' (one level line).
+     on(row): is this row a point of the graph? Without it every row is one. fine: the thermometer shows tenths of a degree.
+     An answer with table comes from the table and not from the line; with sign it needs its plus or minus.
      from(line): the answer that the line gives. top: the highest reading counts, not the time */
   const PRACTICALS = {
     cool: {
@@ -48,8 +51,26 @@
       point: (o, h) => ({ x: o.m * 0.025, y: K.foamGain(h, o.r[0]) / 1000 }), range: () => ({ x0: 0, x: 0.06, y0: 0, y: 4, xl: 'n (mol)', yl: 'Q (kJ)' }),
       answers: () => [{ id: 'dh', signed: true, value: K.CHANGES.acid, unit: 'kJ/mol', digits: 0, from: L => L.m }],
       guess: () => 2.2, unit: 'kJ'
+    },
+    // The blue salt makes the graph. The white one warms the water far more, so one cup of it is enough, and Hess's law gives the rest.
+    dissolve: {
+      kind: 'react', inputs: ['temp'], need: 6, right: 0, cfg: 'beaker', tol: [8, 16], line: 'start', top: true, fine: true, on: o => o.salt === 'blue',
+      make: rnd => ({ room: between(rnd, 18, 27, 1), hot: between(rnd, 58, 62, 1), cup: between(rnd, 30, 90, 0) }),
+      setup: h => pour(bench({ kind: 'react', change: 'blue', liquid: 100, cup: h.cup, room: h.room }), 'blue', GRAMS.blue[0]),
+      point: (o, h) => ({ x: o.m / K.MOLAR[o.salt], y: taken(o, h) }), range: () => ({ x0: 0, x: 0.12, y0: 0, y: 1.5, xl: 'n (mol)', yl: 'Q (kJ)' }),
+      answers: () => [{ id: 'blue', sign: true, value: -K.CHANGES.blue, unit: 'kJ/mol', digits: 1, from: L => L.m },
+        { id: 'white', sign: true, table: true, value: -K.CHANGES.white, unit: 'kJ/mol', digits: 1, from: (L, e) => white(e) },
+        { id: 'water', sign: true, table: true, value: K.CHANGES.blue - K.CHANGES.white, unit: 'kJ/mol', digits: 1, from: (L, e) => white(e) - L.m }],
+      guess: () => 0.6, unit: 'kJ'
     }
   };
+  // Copper sulphate: g grams of one of the two go into the beaker
+  function pour(s, salt, g) { s.change = salt; s.g = g; s.n = g / K.MOLAR[salt]; return s; }
+  // kJ that the salt of a row took in. Below zero: it gave heat out
+  const taken = (o, h) => -K.foamGain({ liquid: 100, cup: h.cup, room: h.room }, o.r[0]) / 1000;
+  // kJ/mol of the white salt, as the mean of its rows
+  function white(e) { const list = e.rows.filter(o => o.salt === 'white').map(o => taken(o, e.h) / (o.m / K.MOLAR.white)); return list.reduce((a, v) => a + v, 0) / list.length; }
+  const points = (id, rows, h) => { const p = PRACTICALS[id]; return (p.on ? rows.filter(p.on) : rows).map(o => p.point(o, h)); };
   function wide(rows, least) { return Math.max(least, 10 * Math.ceil(Math.max(0, ...rows.map(o => o.r[0])) / 10)); }
   function tall(list) { const top = 1.15 * Math.max(0, ...list); return [2.5, 5, 10, 15].find(v => v >= top) || 20; }
 
@@ -79,11 +100,11 @@
      One reading may be a slip that the student rightly passed by, so a line close to the best one through the others is close enough. Its answer still counts beside the true one
      or the one through all the readings: no point is left out to make a wrong line right. */
   const FINE = 0.02, CLOSE = 0.08;
-  function away(id, rows, h, rings) {
-    const p = PRACTICALS[id], L = drawn(id, rings), a = p.range(rows, h), whole = bestLine(id, rows.map(o => p.point(o, h)));
+  function away(id, all, h, rings) {
+    const p = PRACTICALS[id], rows = p.on ? all.filter(p.on) : all, L = drawn(id, rings), a = p.range(rows, h), whole = bestLine(id, rows.map(o => p.point(o, h)));
     const off = list => {
       const pts = list.map(o => p.point(o, h)), b = bestLine(id, pts), xs = pts.map(q => q.x);
-      const far = p.answers(h).some(q => [q.value, q.from(whole, { h, rows })].every(v => !(Math.abs(q.from(L, { h, rows: list }) / v - 1) <= p.tol[1] / 100)));
+      const far = p.answers(h).filter(q => !q.table).some(q => [q.value, q.from(whole, { h, rows })].every(v => !(Math.abs(q.from(L, { h, rows: list }) / v - 1) <= p.tol[1] / 100)));
       if (p.line === 'flat') return far;
       const gaps = [Math.min(...xs), Math.max(...xs)].map(x => Math.abs(L.c + L.m * x - b.c - b.m * x));
       return !(Math.max(...gaps) <= (far ? FINE : CLOSE) * (a.y - a.y0));
@@ -94,23 +115,24 @@
   // Can the graph be drawn? Null when it can, otherwise the key of what is missing.
   const LEAST = 3;
   function missing(id, rows, h) {
-    if (rows.length < LEAST) return 'toastMore';
+    if (points(id, rows, h).length < LEAST) return 'toastMore';
+    if (id === 'dissolve' && !rows.some(o => o.salt === 'white')) return 'toastWhite';
     if (id === 'cool') { const over = rows.slice().sort((a, b) => a.r[0] - b.r[0]).map(o => o.r[1] - h.room); return over[over.length - 1] > 0.6 * over[0] ? 'toastLonger' : null; }
     if (id === 'melt') { const l = level(rows.map(PRACTICALS.melt.point)); return l.best.length < 3 ? 'toastFlat' : l.after.some(q => q.y < l.best[0].y - 2) ? null : 'toastSolid'; }
     return null;
   }
   // Is the set-up right? Null when it is, otherwise the key of what to fix. `read` is the value the student typed.
-  const setupValue = (p, h) => (p.cfg === 'thermo' ? h.room : p.cfg === 'weigh' ? h.water : h.take * 0.025);
+  const setupValue = (p, h) => (p.cfg === 'thermo' ? h.room : p.cfg === 'weigh' ? h.water : p.cfg === 'beaker' ? h.cup : h.take * 0.025);
   function check(p, h, read) {
-    if (!(read >= 0)) return 'chkEmpty';
+    if (typeof read !== 'number' || isNaN(read)) return 'chkEmpty';   // a negative number is a wrong sum, not an empty box
     const off = Math.abs(read - setupValue(p, h));
-    return off <= { thermo: 0.3, weigh: 0.15, moles: 0.0004 }[p.cfg] + 1e-9 ? null : { thermo: 'chkThermo', weigh: 'chkWeigh', moles: 'chkMoles' }[p.cfg];
+    return off <= { thermo: 0.3, weigh: 0.15, moles: 0.0004, beaker: 5 }[p.cfg] + 1e-9 ? null : { thermo: 'chkThermo', weigh: 'chkWeigh', moles: 'chkMoles', beaker: 'chkBeaker' }[p.cfg];
   }
 
   // The number a student typed. signed: books give this value with a minus sign, so −57 and 57 are the same answer.
   const number = (a, text) => (a.signed ? Math.abs(parseFloat(text)) : parseFloat(text));
 
-  const api = { PRACTICALS, WATERS, PURE, METALS, MASSES, STRENGTHS, BENCH, LEAST, bench, level, bestLine, drawn, start, away, missing, setupValue, check, number };
+  const api = { PRACTICALS, WATERS, PURE, METALS, MASSES, STRENGTHS, GRAMS, BENCH, LEAST, bench, pour, points, level, bestLine, drawn, start, away, missing, setupValue, check, number };
   root.HeatPracticals = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

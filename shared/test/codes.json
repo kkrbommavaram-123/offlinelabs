@@ -39,6 +39,7 @@
  "heat melt": { "code": "SNB9WJ9T", "values": 3817488722 },
  "heat mix": { "code": "HFJPJ4QJ", "values": 1561430283 },
  "heat neut": { "code": "3PTGQEME", "values": 3312464927 },
+ "heat dissolve": { "code": "K6QG8EKU", "values": 2299049906 },
  "fluids spring": { "code": "VWQ2C9SZ", "values": 1784260040 },
  "fluids float": { "code": "KRDH56FW", "values": 984373107 },
  "fluids ball": { "code": "V6BUH6AD", "values": 1788528314 },

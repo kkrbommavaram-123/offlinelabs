@@ -19,8 +19,8 @@
   const open = () => !exam() || state.exam.step === 2;   // the bench can be used
 
   // ---------- text ----------
-  const PART = /–N=N–|C=[CO]|–(?:OH|COOH|CHO|NH₂|NO₂|NHOH)/g;   // a formula inside a sentence keeps its direction in Arabic
-  const t = (key, vars) => (rtl() ? I18N.text(STR, state.lang, key, vars).replace(PART, x => '\u2066' + x + '\u2069') : I18N.text(STR, state.lang, key, vars)).replace(/(\d) (?=(?:min|mL|°C|g|%)(?![A-Za-z]))/g, '$1\u00a0');
+  // In Arabic the bond in front of a group, as in –OH, goes inside the piece that keeps its direction
+  const t = (key, vars) => (rtl() ? I18N.text(STR, state.lang, key, vars).replace(/–\u2066([^\u2069]*)\u2069(–?)/g, '\u2066–$1$2\u2069') : I18N.text(STR, state.lang, key, vars)).replace(/(\d) (?=(?:min|mL|°C|g|%)(?![A-Za-z]))/g, '$1\u00a0');
   const showSheet = window.OfflineSheet.start({ t: (key, vars) => t(key, vars), data: () => sheetData() });
   const showTest = window.OfflineTest.start({   // a teacher's test (shared/testmode.js)
     name: 'organic', practicals: /*@UNKNOWNS@*/, t: (key, vars) => t(key, vars), exam: () => state.exam, data: () => sheetData(), notes: () => { const v = verdicts(); return v.lines.map(x => x.title + '. ' + x.out.join(' ')).concat(v.notes); },

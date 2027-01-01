@@ -124,7 +124,7 @@
   // Is the set-up right? Null when it is, otherwise the key of what to fix. `read` is the value the student typed.
   const setupValue = (p, h) => (p.cfg === 'thermo' ? h.room : p.cfg === 'weigh' ? h.water : p.cfg === 'beaker' ? h.cup : h.take * 0.025);
   function check(p, h, read) {
-    if (!(read >= 0)) return 'chkEmpty';
+    if (typeof read !== 'number' || isNaN(read)) return 'chkEmpty';   // a negative number is a wrong sum, not an empty box
     const off = Math.abs(read - setupValue(p, h));
     return off <= { thermo: 0.3, weigh: 0.15, moles: 0.0004, beaker: 5 }[p.cfg] + 1e-9 ? null : { thermo: 'chkThermo', weigh: 'chkWeigh', moles: 'chkMoles', beaker: 'chkBeaker' }[p.cfg];
   }

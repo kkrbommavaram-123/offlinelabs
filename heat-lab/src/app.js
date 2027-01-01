@@ -360,8 +360,10 @@
     const rows = p.answers(e.h).map(a => ({ a, got: e.result[a.id], err: (e.result[a.id] / a.value - 1) * 100, far: Math.abs((a.sign ? Math.abs(e.result[a.id] / a.value) : e.result[a.id] / a.value) - 1) * 100 }));   // err is shown. far decides the mark: a wrong sign is told apart
     // Was the reading taken at the top? And was it written down as the lab showed it?
     rowsOf(o => o.best != null && Math.abs(o.best - o.truth[0]) > late).forEach(([i, o]) => N.push(t('fbTop', { r: i, a: deg(o.truth[0]), b: deg(o.best) })));
-    p.inputs.forEach((q, n) => rowsOf(o => Math.abs(o.r[n] - o.truth[n]) > (q === 'time' ? 0.25 : blind)).forEach(([i, o]) => N.push(t('fbWrote', { r: i, a: q === 'time' ? ltr(o.truth[n].toFixed(1) + ' min') : deg(o.truth[n]), b: String(o.r[n]) }))));
-    let slip = false;   // an answer that follows neither from the student's own line nor from the best one is never good work
+    let wrong = 0;   // readings written down wrongly
+    p.inputs.forEach((q, n) => rowsOf(o => Math.abs(o.r[n] - o.truth[n]) > (q === 'time' ? 0.25 : blind)).forEach(([i, o]) => { wrong++; N.push(t('fbWrote', { r: i, a: q === 'time' ? ltr(o.truth[n].toFixed(1) + ' min') : deg(o.truth[n]), b: String(o.r[n]) })); }));
+    // Never good work: an answer that follows neither from the student's own line nor from the best one and, on the fine scale, two readings that are written down wrongly
+    let slip = !!p.fine && wrong > 1;
     rows.forEach(({ a, got }) => {
       const size = a.sign ? Math.abs : x => x, own = size(a.from(line, e)), top = size(a.from(best, e)), said = size(got), q = t('ans.' + a.id, vars()), limit = Math.min(0.03, p.tol[0] / 100), fits = (v, part) => Math.abs(said - v) <= part * v + 0.5 * 10 ** -a.digits || [v, Number(v.toFixed(a.digits))].some(x => said === Number(x.toPrecision(2)));   // rounded, perhaps to two figures, and perhaps in two steps
       if (a.table) N.push(t('fbTable', { q, a: ltr(withUnit(a.from(best, e), a)) })); else if (own > 0 && top > 0) N.push(t('fbLine', { q, a: ltr(withUnit(own, a)), b: ltr(withUnit(top, a)) }));

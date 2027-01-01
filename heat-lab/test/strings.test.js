@@ -23,7 +23,7 @@ test('every language is complete and matches English', () => {
 
 const app = src('app.js'), rules = src('practicals.js');
 const used = [...src('shell.html').matchAll(/data-i18n(?:-label)?="([^"]+)"/g)].map(m => m[1])
-  .concat([...app.matchAll(/'((?:hint|toast|fb|btn|out|col|prop|chk|tab|line|need|no)[A-Z]\w*)'/g)].map(m => m[1]), rules.match(/\b(?:chk|toast)[A-Z]\w+/g), ['speed', 'needMore', 'needDone', 'plot.free', 's.wax', 'lid.on', 'lid.off', 'r.acid', 'r.nitrate', 'r.chloride']);
+  .concat([...app.matchAll(/'((?:hint|toast|fb|btn|out|col|prop|chk|tab|line|need|no)[A-Z]\w*)'/g)].map(m => m[1]), rules.match(/\b(?:chk|toast)[A-Z]\w+/g), ['speed', 'needMore', 'needDone', 'plot.free', 's.wax', 'lid.on', 'lid.off', 'r.acid', 'r.nitrate', 'r.chloride', 'r.blue', 'r.white', 'c.blue', 'c.white', 'hint.fine', 'real.copper', 'go.copper']);
 for (const id in PRACTICALS) {
   const p = PRACTICALS[id];
   ['p.', 'aim.', 'q.', 'g.', 'calc.', 'meas.', 'plot.', 'fact.'].forEach(k => used.push(k + id));
@@ -37,3 +37,8 @@ PURE.forEach(v => used.push('s.' + v)); METALS.forEach(v => used.push('m.' + v))
 test('every key used by the page and the marking exists', () => used.forEach(k => assert.ok(k in S.en, k + ' has no text')));
 // The puzzles (d.) are checked in shared/test/discover.test.js.
 test('no text is left over', () => assert.deepStrictEqual(Object.keys(S.en).filter(k => !k.startsWith('d.') && !used.includes(k)), []));
+test('the feedback fills every blank of its texts', () => {
+  let n = 0;
+  for (const [, key, vars = ''] of app.matchAll(/t\('(fb\w+)'(?:, \{([^}]*)\})?/g)) for (const [, hole] of S.en[key].matchAll(/\{(\w+)\}/g)) { n++; assert.match(' ' + vars + ' ', new RegExp('[ ,]' + hole + '[ ,:]'), key + ' needs {' + hole + '}'); }
+  assert.ok(n > 10, String(n));
+});

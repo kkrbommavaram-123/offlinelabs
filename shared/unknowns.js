@@ -81,7 +81,8 @@ const LABS = {
     cool: { n: 38, set: [{ at: 'water', label: 'propWater', unit: 'mL', list: [200, 220, 240, 260, 280, 300] }] },
     melt: { n: 39, set: [{ at: 'sample', label: 'propSample', list: ['lauric', 'myristic', 'palmitic', 'stearic'], text: 's.' }] },
     mix: { n: 40, set: [{ at: 'metal', label: 'propMetal', list: ['aluminium', 'iron', 'copper', 'lead'], text: 'm.' }] },
-    neut: { n: 41, set: [] }
+    neut: { n: 41, set: [] },
+    dissolve: { n: 366, set: [range('cup', 'lbl.beaker', 'J/°C', 30, 90, 1)] }
   } },
   fluids: { dir: 'fluids-lab', practicals: {
     spring: { n: 42, set: [range('k', 'ans.k', 'N/m', 20, 45, 0.1)] },

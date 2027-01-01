@@ -30,6 +30,21 @@ test('mix: five masses give the specific heat', () => each('mix', h => {
 test('neut: five strengths give the heat for one mole', () => each('neut', h => {
   marked('neut', h, E.STRENGTHS.map(c => ({ m: c, r: [to(K.extreme(Object.assign(P.neut.setup(h), { c })), 0.2)] })));
 }));
+test('dissolve: five masses of the blue salt and one of the white give all three heats, for any hidden beaker', () => each('dissolve', h => {
+  const row = (salt, m) => ({ m, salt, r: [to(K.extreme(E.pour(P.dissolve.setup(h), salt, m)), 0.05)] }), blue = E.GRAMS.blue.map(m => row('blue', m)), a = P.dissolve.range();
+  assert.strictEqual(E.missing('dissolve', blue, h), 'toastWhite'); assert.strictEqual(E.missing('dissolve', E.GRAMS.white.map(m => row('white', m)), h), 'toastMore');
+  for (const m of E.GRAMS.white) {
+    const rows = blue.concat(row('white', m)), pts = E.points('dissolve', rows, h), L = E.bestLine('dissolve', pts);
+    assert.strictEqual(pts.length, 5); assert.strictEqual(E.missing('dissolve', rows, h), null); pts.forEach(q => assert.ok(q.x > 0 && q.x < a.x && q.y > 0 && q.y < a.y));
+    P.dissolve.answers(h).forEach(w => { const got = w.from(L, { h, rows }); assert.ok(Math.abs(got / w.value - 1) <= 0.05, w.id + ' ' + JSON.stringify(h) + ': ' + got); });
+  }
+  // The set-up: the beaker follows from the three temperatures as the picture shows them
+  const mixed = Number(K.mixed(h).toFixed(1)), cup = 418 * (h.hot - mixed) / (mixed - h.room) - 418; assert.strictEqual(E.check(P.dissolve, h, Math.round(cup)), null, 'the beaker: ' + cup);
+}));
+test('dissolve: the three heats fit together, and have the signs of the books', () => {
+  const v = Object.fromEntries(P.dissolve.answers({}).map(a => [a.id, a.value]));
+  assert.deepStrictEqual([v.blue, v.white, Number(v.water.toFixed(1))], [11.7, -66.5, -78.2]); assert.ok(P.dissolve.answers({}).every(a => a.sign && !a.signed));
+});
 test('cool: stopping too soon is noticed', () => { const h = { room: 20, water: 300 }, s = P.cool.setup(h); assert.strictEqual(E.missing('cool', [0, 2, 4, 6].map(t => ({ r: [t, K.temp(s, t * 60)] })), h), 'toastLonger'); });
 test('the set-up checks accept a correct set-up only', () => {
   const at = (id, h, list) => list.map(x => E.check(P[id], h, x));

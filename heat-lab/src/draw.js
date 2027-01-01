@@ -85,20 +85,38 @@
     oval(c, x + 3, y + 3, 48, 8, 'rgba(40,15,0,.35)'); poly(c, [[x - 52, y - 112], [x + 52, y - 112], [x + 38, y], [x - 38, y]], lin(c, x - 52, 0, x + 52, 0, ['#dfe5e3', '#ffffff', '#e8edeb', '#c5cecb'])); for (let i = 0; i < 40; i++) { const q = SPOT[i]; disc(c, x + q.u * 38, y - 8 - q.v * 98, 1.6 + q.r * 1.6, 'rgba(150,170,166,.16)'); } const L = before && acid ? 34 : 58; line(c, [[x - 38 - L * 0.12, y - L], [x + 38 + L * 0.12, y - L]], 'rgba(90,150,166,.55)', 1.6);
     thermo(c, x + 14, y - 14, 156, t); poly(c, [[x - 41, y - 40], [x + 41, y - 40], [x + 38, y - 4], [x - 38, y - 4]], 'rgba(250,252,251,.72)'); box(c, x - 58, y - 121, 116, 10, 4, '#f4f7f6'); box(c, x - 58, y - 113, 116, 3, 1, '#c5cecb'); line(c, [[x + 14, y - 170], [x + 14, y - 121]], '#ffffff', 7); const h = y - 18 - 142 * Math.max(0, Math.min(1, (t + 5) / 110)); if (h < y - 121) line(c, [[x + 14, h], [x + 14, y - 121]], PINK, 2.6);
     if (acid) [[-1, 'HCl', '#f6d9e4'], [1, 'NaOH', '#d6e6f6']].forEach(([q, name, col], i) => { const a = g === TALL ? x - 122 + i * 42 : x - 150 + i * 52, full = before; box(c, a - 17, y - 2, 34, 6, 3, '#b9d3da'); c.fillStyle = 'rgba(255,255,255,.4)'; c.fillRect(a - 10, y - 84, 20, 84); if (full) { c.fillStyle = col; c.fillRect(a - 10, y - 48, 20, 48); } c.strokeStyle = GLASS[2]; c.lineWidth = 1.8; c.strokeRect(a - 10, y - 86, 20, 86); for (let j = 1; j < 9; j++) line(c, [[a - 10, y - j * 9], [a - (j % 5 ? 5 : 1), y - j * 9]], GLASS[2], 0.9); text(c, name, a, y - 97, 13, INK); });
-    else { const a = x - (g === TALL ? 98 : 124); oval(c, a, y + 2, 34, 8, 'rgba(40,15,0,.3)'); oval(c, a, y - 2, 34, 9, '#e8eef0'); if (before) for (let i = 0; i < 34; i++) { const q = SPOT[i]; box(c, a + q.u * 20 - 3, y - 6 - q.v * 13 * (1 - Math.abs(q.u)), 5, 4, 1, i % 3 ? '#ffffff' : '#cfdde0'); } text(c, s.change === 'nitrate' ? 'KNO₃' : 'CaCl₂', a, y - 34, 14, INK); }
+    else { const a = x - (g === TALL ? 98 : 124), cu = COPPER[s.change]; oval(c, a, y + 2, 34, 8, 'rgba(40,15,0,.3)'); oval(c, a, y - 2, 34, 9, '#e8eef0'); if (before) for (let i = 0; i < 34; i++) { const q = SPOT[i]; box(c, a + q.u * 20 - 3, y - 6 - q.v * 13 * (1 - Math.abs(q.u)), 5, 4, 1, i % 3 ? (cu ? cu[0] : '#ffffff') : cu ? cu[1] : '#cfdde0'); } text(c, cu ? cu[2] : s.change === 'nitrate' ? 'KNO₃' : 'CaCl₂', a, y - 34, 14, INK); }
     return [x + 14, y - 160];
   }
+
+  // Copper sulphate. The blue crystals hold water, the white powder does not. In water both turn blue.
+  const COPPER = { blue: ['#2f7fd6', '#8cc2f5', 'CuSO₄·5H₂O'], white: ['#ffffff', '#d3dbdd', 'CuSO₄'] };
+  // A beaker in a larger one, with cotton wool between them and a cardboard lid
+  function beakerBench(c, g, s, time) {
+    const x = g.x + (g === TALL ? 46 : 30), y = g.desk + 40, t = K.temp(s, s.time), before = s.phase === 'ready', part = before ? 0 : 1 - Math.exp(-s.time / K.SALT.warm), deep = Math.min(0.85, 0.3 + s.n * 7);
+    oval(c, x + 4, y + 3, 82, 10, 'rgba(40,15,0,.35)'); c.fillStyle = 'rgba(255,255,255,.3)'; c.fillRect(x - 78, y - 142, 156, 142); box(c, x - 74, y - 128, 148, 126, 8, '#f6f4ee');
+    for (let i = 0; i < 90; i++) { const q = SPOT[i], side = i % 3; disc(c, side ? x + (side === 1 ? -1 : 1) * (60 + q.r * 9) : x + q.u * 66, side ? y - 12 - q.v * 108 : y - 8 - q.r * 6, 5 + q.r * 4, i % 2 ? '#ffffff' : '#e6e3da'); }
+    c.fillStyle = '#eaf4f6'; c.fillRect(x - 48, y - 126, 96, 110); c.fillStyle = 'rgba(120,186,204,.5)'; c.fillRect(x - 47, y - 92, 94, 75); c.fillStyle = `rgba(38,120,214,${(deep * part).toFixed(3)})`; c.fillRect(x - 47, y - 92, 94, 75); c.fillStyle = 'rgba(255,255,255,.8)'; c.fillRect(x - 47, y - 92, 94, 1.6);
+    if (!before && part < 0.97) for (let i = 0; i < 46 * (1 - part); i++) { const q = SPOT[i + 12], [a, b] = COPPER[s.change]; box(c, x + q.u * 40 - 2, y - 20 - q.v * 12 - 46 * q.r * (1 + Math.sin(time * 3 + q.p)) * 0.5, 4, 4, 1, i % 2 ? a : b); }   // what has not dissolved yet
+    c.strokeStyle = GLASS[2]; c.lineWidth = 2.2; c.strokeRect(x - 48, y - 126, 96, 110); c.lineWidth = 2.8; c.strokeRect(x - 79, y - 142, 158, 142);
+    const stir = running(s) ? Math.sin(time * 5) * 9 : 0; line(c, [[x - 20 + stir, y - 26], [x - 24, y - 190]], '#9fc0ca', 6); line(c, [[x - 20 + stir, y - 26], [x - 24, y - 190]], '#eef9fb', 3.4);
+    thermo(c, x + 20, y - 34, 150, t); box(c, x - 88, y - 153, 176, 11, 3, lin(c, 0, y - 153, 0, y - 142, ['#d9b382', '#b98a50', '#8f6433'])); line(c, [[x + 20, y - 184], [x + 20, y - 153]], '#ffffff', 7); line(c, [[x - 24, y - 190], [x - 23, y - 153]], '#9fc0ca', 6);
+    const a = x - (g === TALL ? 126 : 150), [dark, light, name] = COPPER[s.change]; oval(c, a, y + 2, 36, 8, 'rgba(40,15,0,.3)'); oval(c, a, y - 2, 36, 9, '#e8eef0'); if (before) for (let i = 0; i < 16 + s.g * 2; i++) { const q = SPOT[i]; box(c, a + q.u * 22 - 3, y - 6 - q.v * (6 + s.g * 0.6) * (1 - Math.abs(q.u)), 5, 4, 1, i % 3 ? dark : light); }
+    text(c, name, a, y - 60, 14, INK); text(c, s.g + ' g', a, y - 44, 14, INK); return [x + 20, y - 176];
+  }
+  const running = s => s.phase === 'running';
 
   // ---------- the round views ----------
   function lens(c, x, y, r, to, inside) {
     if (to) { c.setLineDash([5, 5]); line(c, [[x, y], to], PINK, 1.6); c.setLineDash([]); }
     disc(c, x + 3, y + 5, r + 7, 'rgba(8,63,75,.25)'); disc(c, x, y, r + 7, lin(c, 0, y - r, 0, y + r, ['#d9a02c', '#8a5a14'])); c.save(); c.beginPath(); c.arc(x, y, r, 0, TAU); c.clip(); inside(); c.restore(); c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = 1.6; c.beginPath(); c.arc(x, y, r - 1, Math.PI * 1.05, Math.PI * 1.55); c.stroke();
   }
-  // The thermometer close to the end of its red column: a small line is half a degree
-  function view(c, g, t, to) {
+  // The thermometer close to the end of its red column: a small line is half a degree. fine: a tenth of a degree
+  function view(c, g, t, to, fine) {
     const [x, y, r] = g.view; lens(c, x, y, r, to, () => {
-      const px = r / 4.4, at = v => y - (v - t) * px; c.fillStyle = '#fbfaf3'; c.fillRect(x - r, y - r, 2 * r, 2 * r); box(c, x - 22, y - r, 28, 2 * r, 0, '#e2ebec'); box(c, x - 19, y - r, 5, 2 * r, 0, 'rgba(255,255,255,.8)'); c.fillStyle = PINK; c.fillRect(x - 12, y, 8, r); oval(c, x - 8, y, 4, 2, '#e2578f');
-      for (let q = Math.ceil((t - 5) * 2); q <= (t + 5) * 2; q++) { const v = q / 2, big = q % 2 === 0; line(c, [[x + 8, at(v)], [x + (big ? 30 : 20), at(v)]], INK, big ? 2 : 1.2); if (big) text(c, String(v), x + 50, at(v), 17, INK); } text(c, '°C', x - 46, y + r * 0.02, 16, '#46606a');
+      const px = r / (fine ? 0.88 : 4.4), at = v => y - (v - t) * px; c.fillStyle = '#fbfaf3'; c.fillRect(x - r, y - r, 2 * r, 2 * r); box(c, x - 22, y - r, 28, 2 * r, 0, '#e2ebec'); box(c, x - 19, y - r, 5, 2 * r, 0, 'rgba(255,255,255,.8)'); c.fillStyle = PINK; c.fillRect(x - 12, y, 8, r); oval(c, x - 8, y, 4, 2, '#e2578f');
+      const cut = fine ? 10 : 2, half = fine ? 5 : 2;
+      for (let q = Math.ceil((t - 5) * cut); q <= (t + 5) * cut; q++) { const v = q / cut, big = q % half === 0; line(c, [[x + 8, at(v)], [x + (big ? 30 : 20), at(v)]], INK, big ? 2 : 1.2); if (big) text(c, String(v), x + 50, at(v), 17, INK); } text(c, '°C', x - 46, y + r * 0.02, 16, '#46606a');
     });
   }
   // What the particles do in the tube: in rows in the solid, free in the liquid
@@ -116,11 +134,15 @@
   function balances(empty, full) {   // the cup alone, and the cup with water, each on a balance
     const one = (x, v, water) => `<path d="M${x - 34} 34v58q0 8 8 8h52q8 0 8-8V34" style="fill:#f0a878" class="bold"/>` + (water ? `<rect x="${x - 29}" y="56" width="58" height="39" rx="4" fill="#bfe0ea"/>` : `<rect x="${x - 29}" y="36" width="58" height="59" rx="4" fill="#fdf6ec"/>`) + `<rect x="${x - 58}" y="102" width="116" height="8" rx="3" fill="#8fa6ad"/><rect x="${x - 66}" y="112" width="132" height="44" rx="8" fill="#083f4b"/><rect x="${x - 54}" y="120" width="108" height="28" rx="5" fill="#d9f2c4"/><text x="${x}" y="141" style="font-size:20px">${v.toFixed(1)} g</text>`; return svg(360, 166, one(94, empty) + one(266, full, true));
   }
+  function mixing(cold, hot, mixed) {   // cold water in the beaker, hot water, and the two together
+    const one = (x, v, fill, g) => `<rect x="${x - 34}" y="${94 - fill}" width="68" height="${fill}" fill="${v > 50 ? '#f6c9b5' : v > 30 ? '#dcdbe4' : '#bfe0ea'}"/><path class="bold" d="M${x - 35} 22v72h70V22"/><text x="${x}" y="116">${g} g</text><text x="${x}" y="138" style="font-size:20px">${v.toFixed(1)} °C</text>`;
+    return svg(360, 146, one(58, cold, 30, 100) + '<text x="118" y="66" style="font-size:24px">+</text>' + one(178, hot, 30, 100) + '<path class="bold" d="M224 60h28m-8-7 8 7-8 7"/>' + one(302, mixed, 60, 200));
+  }
   function measured(c) {   // 25 mL of acid in a measuring cylinder
     let s = '<rect x="98" y="75" width="60" height="125" fill="#f6d9e4"/><path class="bold" d="M97 20v180h62V20M82 206h92"/>'; for (let i = 0; i <= 35; i += 1) s += `<path d="M97 ${200 - i * 5}h${i % 5 ? 10 : 20}"/>` + (i % 10 ? '' : `<text x="78" y="${206 - i * 5}">${i}</text>`); return svg(330, 216, s + `<text class="unit" x="60" y="20">mL</text><rect x="190" y="84" width="124" height="54" rx="8" style="fill:#fff" class="bold"/><path d="M190 84h124v54h-124z"/><text x="252" y="106">HCl</text><text x="252" y="128">${c} mol/L</text>`);
   }
 
-  const api = { TALL, WIDE, PINK, INK, room, clock, clockText, cupBench, tubeBench, mixBench, reactBench, view, particles, thermometer, balances, measured, line, disc, text };
+  const api = { TALL, WIDE, PINK, INK, room, clock, clockText, cupBench, tubeBench, mixBench, reactBench, beakerBench, view, particles, thermometer, balances, measured, mixing, line, disc, text };
   root.HeatDraw = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

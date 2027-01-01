@@ -40,8 +40,12 @@ const heat = async s => {
     await go(s);
     for (const t of id === 'cool' ? [3, 6, 10, 15, 20, 25, 30, 35] : range(16, i => 3 * i + 2)) { await untilTime(s, t * 60 + 1); await go(s); const r = [await see(() => Math.floor(L.state.set.time / 6 + 1e-6) / 10), await temp()]; await s.row(bad => s.type([r[0], (r[1] + (bad ? 9 : 0)).toFixed(1)])); await go(s); }
     await go(s);
-  } else for (const i of range(5, i => i)) await s.row(async bad => { await choose(s, i); await go(s); await untilTime(s, K.topTime(id === 'mix' ? K.POT : K.FOAM)); await go(s); await s.type([(await see(() => L.K.extreme(L.state.set)) + (bad ? 3 : 0)).toFixed(1)]); });
-  await finish(s, E, e => rings(E, e), fixed((a, L) => a.from(L)));
+  } else if (id === 'dissolve') for (const i of range(6, i => i)) await s.row(async bad => {   // five masses of the blue salt, and then 12 g of the white one
+    if (i === 5) await choose(s, 1); await s.p.locator('#live .bobs').nth(1).locator('.bob-btn').nth(i === 5 ? 2 : i).click(); await go(s); await untilTime(s, K.topTime(K.SALT)); await go(s);
+    await s.type([(await see(() => L.K.extreme(L.state.set)) + (bad ? 3 : 0)).toFixed(2)]);
+  });
+  else for (const i of range(5, i => i)) await s.row(async bad => { await choose(s, i); await go(s); await untilTime(s, K.topTime(id === 'mix' ? K.POT : K.FOAM)); await go(s); await s.type([(await see(() => L.K.extreme(L.state.set)) + (bad ? 3 : 0)).toFixed(1)]); });
+  await finish(s, E, e => rings(E, e), fixed((a, L, e) => a.from(L, e)));
 };
 
 const fluids = async s => {

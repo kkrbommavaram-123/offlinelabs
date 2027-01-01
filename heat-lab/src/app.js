@@ -1,4 +1,4 @@
-/* Heat lab: the clock, the four benches, the graph and Practical Mode.
+/* Heat lab: the clock, the benches, the graph and Practical Mode.
    Physics comes from HeatKernel, set-ups and marking from HeatPracticals, pictures from HeatDraw.
    All text comes from the JSON block with id "i18n". */
 (function () {
@@ -33,7 +33,7 @@
   const exam = () => state.mode === 'exam';
   const prac = () => P[state.exam.id];
   const open = () => !exam() || state.exam.step === 2;                             // the bench can be used
-  const kind = () => state.set.kind;
+  const kind = () => state.set.kind, fine = () => exam() && !!prac().fine;         // fine: a thermometer with tenths of a degree
 
   // ---------- time ----------
   // The clock runs only while the page is looked at. Pausing it stops the heat too, which no real clock can do.
@@ -72,9 +72,9 @@
     const s = state.set, g = scene, c = ctx, time = calm ? 0 : clock;
     if (roomFor !== g) { roomFor = g; D.room(bgCtx, g); }
     c.clearRect(0, 0, g.w, g.h);
-    const to = D[s.kind + 'Bench'](c, g, s, time), q = s.kind === 'tube' && K.tube(s, s.time);
+    const to = D[(s.cup ? 'beaker' : s.kind) + 'Bench'](c, g, s, time), q = s.kind === 'tube' && K.tube(s, s.time);
     if (q) D.particles(c, g, q, time, [to[0] + 14, to[1]]);
-    D.view(c, g, tempNow(s), q ? [to[0], to[1] - 100] : to); D.clock(c, g, s.time, running(), B().minutes);
+    D.view(c, g, tempNow(s), q ? [to[0], to[1] - 100] : to, fine()); D.clock(c, g, s.time, running(), B().minutes);
     if (!exam()) { updateReadouts(); const v = state.curves[state.curves.length - 1]; if (v && s.phase !== 'ready') v.to = s.time; drawPlot(); }
   }
   const READ = { cup: ['outTemp', 'outOver', 'outFall'], tube: ['outTemp', 'outLiquid', 'outFall'], mix: ['outTemp', 'outMetal', 'outTaken'], react: ['outTemp', 'outMol', 'outGiven'] };
@@ -87,22 +87,27 @@
 
   // ---------- controls under the bench ----------
   const seg = (list, now, f, cls = '') => el('div', { className: 'segmented ' + cls }, ...list.map(([v, name]) => { const b = el('button', { className: 'seg-btn' + (v === now ? ' active' : ''), textContent: name, onclick: () => f(v) }); b.setAttribute('aria-pressed', v === now); return b; }));
+  const FORMULA = { blue: 'CuSO₄·5H₂O', white: 'CuSO₄' }, copper = s => !!K.MOLAR[s.change] && s.kind === 'react';
   const choice = (big, small, on, f) => { const x = el('button', { className: 'bob-btn' + (on ? ' active' : ''), onclick: f }, el('b', { className: 'num', textContent: big }), small); x.setAttribute('aria-pressed', on); return x; };
   function renderControls() {
     const s = state.set, live = dom.live, id = exam() && state.exam.id; live.textContent = '';
     const row = (key, list) => live.append(el('div', {}, el('span', { className: 'flow-label', textContent: t(key) }), el('div', { className: 'bobs' }, ...list)));
     if (open()) {
       if (id === 'mix') row('propMass', E.MASSES.map(v => choice(v, 'g', s.mass === v, () => change(q => { q.mass = v; }))));
+      if (id === 'dissolve') {
+        row('propSalt', ['blue', 'white'].map(v => choice(FORMULA[v], t('c.' + v), s.change === v, () => change(q => E.pour(q, v, E.GRAMS[v][0])))));
+        row('propGrams', E.GRAMS[s.change].map(v => choice(v, 'g', s.g === v, () => change(q => E.pour(q, s.change, v)))));
+      }
       if (id === 'neut') row('propStrength', E.STRENGTHS.map(v => choice(v, 'mol/L', s.c === v, () => change(q => { q.c = v; }))));
       live.append(el('div', { className: 'live-row' }, el('span', { className: 'flow-label', textContent: t('speed') }), seg(B().speeds.map(v => [v, ltr('×' + v)]), s.speed || B().speeds[0], v => { s.speed = v; renderControls(); }, 'three')));
     }
-    show(dom.hint, open()); dom.hint.textContent = t('hint.' + s.kind); show(dom.real, open()); dom.real.textContent = t('real.' + s.kind);
+    show(dom.hint, open()); dom.hint.textContent = t('hint.' + (fine() ? 'fine' : s.kind)); show(dom.real, open()); dom.real.textContent = t('real.' + (copper(s) ? 'copper' : s.kind));
     const inputs = exam() ? prac().inputs : []; show(dom.entry, exam() && state.exam.step === 2); show(dom.field1, inputs.length > 1); dom.entry.classList.toggle('one', inputs.length < 2); show(dom.readouts, !exam());
     renderMotion();
   }
   function renderMotion() {
     const s = state.set, on = open(); show(dom.motion, on); if (!on) return;
-    dom.btnGo.textContent = t(s.phase === 'ready' ? 'go.' + s.kind : s.phase === 'running' ? 'btnPause' : 'btnGoOn');
+    dom.btnGo.textContent = t(s.phase === 'ready' ? 'go.' + (copper(s) ? 'copper' : s.kind) : s.phase === 'running' ? 'btnPause' : 'btnGoOn');
     dom.btnGo.classList.toggle('stop', s.phase === 'running'); show(dom.btnAgain, s.phase === 'stopped');
   }
 
@@ -111,13 +116,14 @@
     cool: { read: () => [t('colTime'), t('colTemp')], more: ['ln(T − T₀)'], work: o => [P.cool.point(o, state.exam.h).y.toFixed(2)] },
     melt: { read: () => [t('colTime'), t('colTemp')], more: [], work: () => [] },
     mix: { about: 'm (g)', read: () => [t('colTop')], short: ['T (°C)'], more: ['m × (T₁ − T)', 'Q (kJ)'], work: o => { const q = P.mix.point(o, state.exam.h); return [q.x.toFixed(2), q.y.toFixed(2)]; } },
+    dissolve: { about: 'm (g)', name: o => o.m + (state.lang === 'ar' ? '، ' : ', ') + t('c.' + o.salt), read: () => [t('colFar')], short: ['T (°C)'], more: ['n (mol)', 'Q (kJ)'], work: o => { const q = P.dissolve.point(o, state.exam.h); return [q.x.toFixed(4), q.y.toFixed(3).replace('-', '−')]; } },
     neut: { about: 'n (mol)', name: o => (o.m * 0.025).toFixed(3), read: () => [t('colTop')], short: ['T (°C)'], more: ['Q (kJ)'], work: o => [P.neut.point(o, state.exam.h).y.toFixed(2)] }
   };
   function table(id) {
     const T = TABLE[id], read = T.read(), more = T.more.map(ltr);
     return { read, heads: [...(T.about ? [ltr(T.about)] : []), ...(T.short ? T.short.map(ltr) : read), ...more], row: o => [...(T.about ? [T.name ? T.name(o) : String(o.m)] : []), ...o.r.map(String), ...T.work(o)] };
   }
-  const cells = list => { const tr = el('tr'); list.forEach(c => tr.append(el('td', { className: /^[\d.–]/.test(c) ? 'num' : '', textContent: c }))); return tr; };
+  const cells = list => { const tr = el('tr'); list.forEach(c => tr.append(el('td', { className: /^[−\d.–][^,،]*$/.test(c) ? 'num' : '', textContent: c }))); return tr; };
   function message(text, span) { const td = el('td', { colSpan: span, textContent: text }); td.style.textAlign = 'center'; td.style.color = 'var(--muted)'; return el('tr', {}, td); }
   function fillTable(head, body, heads, rows, newestFirst) {
     head.textContent = ''; body.textContent = '';
@@ -142,7 +148,7 @@
     if (s.kind === 'cup') { choose('selWater', 'propWater', E.WATERS.map(v => [v, v + ' mL']), s.water, v => change(q => { q.water = Number(v); })); choose('selLid', 'propLid', [['on', t('lid.on')], ['off', t('lid.off')]], s.lid ? 'on' : 'off', v => change(q => { q.lid = v === 'on'; })); }
     if (s.kind === 'tube') choose('selSample', 'propSample', [...E.PURE, 'wax'].map(v => [v, t('s.' + v)]), s.sample, v => change(q => { q.sample = v; }));
     if (s.kind === 'mix') { choose('selMetal', 'propMetal', E.METALS.map(v => [v, t('m.' + v)]), s.metal, v => change(q => { q.metal = v; })); choose('selMass', 'propMass', E.MASSES.map(v => [v, v + ' g']), s.mass, v => change(q => { q.mass = Number(v); })); }
-    if (s.kind === 'react') { choose('selChange', 'propChange', ['acid', 'nitrate', 'chloride'].map(v => [v, t('r.' + v)]), s.change, v => change(q => { q.change = v; })); if (s.change === 'acid') choose('selStrength', 'propStrength', E.STRENGTHS.map(v => [v, v + ' mol/L']), s.c, v => change(q => { q.c = Number(v); })); else choose('selMol', 'propMol', [0.01, 0.02, 0.03, 0.04, 0.05].map(v => [v, v + ' mol']), s.n, v => change(q => { q.n = Number(v); })); }
+    if (s.kind === 'react') { choose('selChange', 'propChange', ['acid', 'nitrate', 'chloride', 'blue', 'white'].map(v => [v, t('r.' + v)]), s.change, v => change(q => { q.change = v; })); if (s.change === 'acid') choose('selStrength', 'propStrength', E.STRENGTHS.map(v => [v, v + ' mol/L']), s.c, v => change(q => { q.c = Number(v); })); else choose('selMol', 'propMol', [0.01, 0.02, 0.03, 0.04, 0.05].map(v => [v, v + ' mol']), s.n, v => change(q => { q.n = Number(v); })); }
     dom.readouts.replaceChildren(...READ[s.kind].map(q => el('div', {}, el('span', { textContent: t(q) }), el('output', {}))));
     show(dom.btnClearCurves, !exam());
   }
@@ -189,9 +195,9 @@
     if (s.phase === 'running') { toast(t('toastPause')); return; }
     if (p.top && s.phase === 'ready') { toast(t('toastStart')); return; }
     if (!r.every((x, n) => x > 0 || (p.inputs[n] === 'time' && x === 0))) { toast(t('toastNeed')); return; }
-    const m = s.kind === 'mix' ? s.mass : s.c, now = Math.floor(s.time / 6 + 1e-6) / 10;
+    const salt = e.id === 'dissolve' ? s.change : undefined, m = s.kind === 'mix' ? s.mass : salt ? s.g : s.c, now = Math.floor(s.time / 6 + 1e-6) / 10;
     if (e.rows.some(o => (p.top ? o.m === m : Math.abs(o.truth[0] - now) < 0.1))) { toast(t(p.top ? 'toastSame' : 'toastSameTime')); return; }
-    e.rows.push({ r, m, truth: p.top ? [tempNow(s)] : [now, tempNow(s)], best: p.top ? K.extreme(s) : null });
+    e.rows.push({ r, m, salt, truth: p.top ? [tempNow(s)] : [now, tempNow(s)], best: p.top ? K.extreme(s) : null });
     e.line = null; e.result = null; setLimit(); dom.in0.value = dom.in1.value = ''; if (p.top) again();
     everything(); toast(t('toastRow', { n: e.rows.length }));
   }
@@ -203,7 +209,7 @@
   }
 
   // ---------- graph ----------
-  const points = () => state.exam.rows.map(o => prac().point(o, state.exam.h));
+  const points = () => E.points(state.exam.id, state.exam.rows, state.exam.h);
   function graph() {
     if (exam()) return { pts: points(), a: prac().range(state.exam.rows, state.exam.h) };
     const slow = B().minutes, unit = slow ? 60 : 1, most = Math.max(0, ...state.curves.map(v => v.to)) / unit, x = slow ? Math.max(20, 10 * Math.ceil(most / 10)) : Math.max(60, 60 * Math.ceil(most / 60));
@@ -281,7 +287,8 @@
   }
   const lineOf = L => E.drawn(state.exam.id, L);
   function renderLineInfo() {
-    const L = state.exam.line, [p, q] = { cool: [1, 2], melt: [1, 1], mix: [1, 2], neut: [3, 2] }[state.exam.id], pair = w => ltr('(' + w.x.toFixed(p) + ',\u00a0' + w.y.toFixed(q) + ')');
+    const L = state.exam.line, [p, q] = { cool: [1, 2], melt: [1, 1], mix: [1, 2], neut: [3, 2], dissolve: [4, 3] }[state.exam.id], pair = w => ltr('(' + w.x.toFixed(p) + ',\u00a0' + w.y.toFixed(q) + ')');
+    dom.lineInfo.style.setProperty('--more', state.exam.id === 'dissolve' ? 1 : 0);   // room for the longest text (shared/lab.css)
     dom.lineInfo.textContent = !L ? '' : L.length > 1 ? t('linePoints', { a: pair(L[0]), b: pair(L[1]) }) : t('lineTop', { a: ltr(L[0].y.toFixed(1) + ' °C') });
   }
 
@@ -309,7 +316,7 @@
     document.querySelectorAll('#predQ input, #inGuess, #btnLock').forEach(x => { x.disabled = !!e.pred; });
 
     // 2 Configure
-    dom.schematic.innerHTML = p.cfg === 'weigh' ? D.balances(e.h.empty, e.h.empty + e.h.water) : p.cfg === 'moles' ? D.measured(e.h.take) : D.thermometer(e.h.room);
+    dom.schematic.innerHTML = p.cfg === 'weigh' ? D.balances(e.h.empty, e.h.empty + e.h.water) : p.cfg === 'moles' ? D.measured(e.h.take) : p.cfg === 'beaker' ? D.mixing(e.h.room, e.h.hot, K.mixed(e.h)) : D.thermometer(e.h.room);
     dom.cfgText.textContent = t('cfg.' + p.cfg, vars()); dom.btnAuto.textContent = t(p.cfg === 'thermo' ? 'btnReadIt' : 'btnFill');
     dom.labCheck.textContent = t('lbl.' + p.cfg); dom.inCheck.disabled = e.passed;
     renderCheck();
@@ -329,7 +336,7 @@
     dom.calcText.textContent = t('calc.' + e.id, vars());
     dom.answers.textContent = '';
     p.answers(e.h).forEach(a => {
-      const id = 'ans-' + a.id, inp = el('input', { type: 'number', id, className: 'input-ctrl', step: 'any', min: a.signed ? '' : 0, inputMode: 'decimal', value: e.answers[a.id] == null ? '' : e.answers[a.id] });
+      const id = 'ans-' + a.id, inp = el('input', { type: 'number', id, className: 'input-ctrl', step: 'any', min: a.signed || a.sign ? '' : 0, inputMode: a.sign ? '' : 'decimal', value: e.answers[a.id] == null ? '' : e.answers[a.id] });
       inp.oninput = () => { e.answers[a.id] = inp.value; };
       dom.answers.append(el('div', { className: 'field' }, el('label', { className: 'field-label', htmlFor: id, textContent: t('ans.' + a.id, vars()) }), inp));
     });
@@ -339,26 +346,29 @@
   }
 
   // ---------- marking ----------
-  const vars = () => { const h = state.exam.h; return { t: ltr(h.room + ' °C'), hot: ltr((h.hot || 0) + ' °C'), c: ltr((h.take || 0) + ' mol/L'), s: h.sample ? t('s.' + h.sample) : h.metal ? t('m.' + h.metal) : '' }; };
+  const vars = () => { const h = state.exam.h; return { w: ltr(h.cup + ' J'), t: ltr(h.room + ' °C'), hot: ltr((h.hot || 0) + ' °C'), c: ltr((h.take || 0) + ' mol/L'), s: h.sample ? t('s.' + h.sample) : h.metal ? t('m.' + h.metal) : '' }; };
   function submit() {
     const e = state.exam, list = prac().answers(e.h);
-    if (list.some(a => !(E.number(a, e.answers[a.id]) > 0))) { toast(t('toastAnswers')); return; }
+    if (list.some(a => !(a.sign ? Math.abs(parseFloat(e.answers[a.id])) : E.number(a, e.answers[a.id])) > 0)) { toast(t('toastAnswers')); return; }
     e.result = {}; list.forEach(a => { e.result[a.id] = E.number(a, e.answers[a.id]); });
     renderExam();
   }
-  const withUnit = (x, a) => tie(x.toFixed(a.digits) + (a.unit ? ' ' + a.unit : ''));
+  const withUnit = (x, a) => tie(x.toFixed(a.digits).replace('-', '−') + (a.unit ? ' ' + a.unit : ''));
   function analyse() {
-    const e = state.exam, p = prac(), N = [], off = E.away(e.id, e.rows, e.h, e.line), line = lineOf(e.line), best = E.bestLine(e.id, points()), deg = x => ltr(x.toFixed(1) + ' °C');
+    const e = state.exam, p = prac(), N = [], off = E.away(e.id, e.rows, e.h, e.line), line = lineOf(e.line), best = E.bestLine(e.id, points()), deg = x => ltr(x.toFixed(p.fine ? 2 : 1) + ' °C'), [late, blind] = p.fine ? [0.06, 0.11] : [0.4, 0.4];   // °C that a reading may miss the top by, and the scale
     const rowsOf = f => e.rows.map((o, i) => [i + 1, o]).filter(([, o]) => f(o));
-    const rows = p.answers(e.h).map(a => ({ a, got: e.result[a.id], err: (e.result[a.id] / a.value - 1) * 100 }));
+    const rows = p.answers(e.h).map(a => ({ a, got: e.result[a.id], err: (e.result[a.id] / a.value - 1) * 100, far: Math.abs((a.sign ? Math.abs(e.result[a.id] / a.value) : e.result[a.id] / a.value) - 1) * 100 }));   // err is shown. far decides the mark: a wrong sign is told apart
     // Was the reading taken at the top? And was it written down as the lab showed it?
-    rowsOf(o => o.best != null && o.best - o.truth[0] > 0.4).forEach(([i, o]) => N.push(t('fbTop', { r: i, a: deg(o.truth[0]), b: deg(o.best) })));
-    p.inputs.forEach((q, n) => rowsOf(o => Math.abs(o.r[n] - o.truth[n]) > (q === 'time' ? 0.25 : 0.4)).forEach(([i, o]) => N.push(t('fbWrote', { r: i, a: q === 'time' ? ltr(o.truth[n].toFixed(1) + ' min') : deg(o.truth[n]), b: String(o.r[n]) }))));
+    rowsOf(o => o.best != null && Math.abs(o.best - o.truth[0]) > late).forEach(([i, o]) => N.push(t('fbTop', { r: i, a: deg(o.truth[0]), b: deg(o.best) })));
+    p.inputs.forEach((q, n) => rowsOf(o => Math.abs(o.r[n] - o.truth[n]) > (q === 'time' ? 0.25 : blind)).forEach(([i, o]) => N.push(t('fbWrote', { r: i, a: q === 'time' ? ltr(o.truth[n].toFixed(1) + ' min') : deg(o.truth[n]), b: String(o.r[n]) }))));
     let slip = false;   // an answer that follows neither from the student's own line nor from the best one is never good work
     rows.forEach(({ a, got }) => {
-      const own = a.from(line, e), top = a.from(best, e), q = t('ans.' + a.id, vars()), limit = Math.min(0.03, p.tol[0] / 100), fits = (v, part) => Math.abs(got - v) <= part * v + 0.5 * 10 ** -a.digits || got === Number(v.toPrecision(2));   // rounded, perhaps to two figures
-      if (own > 0 && top > 0) N.push(t('fbLine', { q, a: ltr(withUnit(own, a)), b: ltr(withUnit(top, a)) }));
-      if (own > 0 && !fits(own, 0.03) && !fits(top, off ? 0.05 : limit)) { slip = true; N.push(t('fbMath', { q, m: ltr(withUnit(own, a)) })); }
+      const size = a.sign ? Math.abs : x => x, own = size(a.from(line, e)), top = size(a.from(best, e)), said = size(got), q = t('ans.' + a.id, vars()), limit = Math.min(0.03, p.tol[0] / 100), fits = (v, part) => Math.abs(said - v) <= part * v + 0.5 * 10 ** -a.digits || [v, Number(v.toFixed(a.digits))].some(x => said === Number(x.toPrecision(2)));   // rounded, perhaps to two figures, and perhaps in two steps
+      if (a.table) N.push(t('fbTable', { q, a: ltr(withUnit(a.from(best, e), a)) })); else if (own > 0 && top > 0) N.push(t('fbLine', { q, a: ltr(withUnit(own, a)), b: ltr(withUnit(top, a)) }));
+      // The water follows from the two other answers as the student gave them, too
+      const sum = a.id === 'water' && fits(size(e.result.white - e.result.blue), 0);
+      if (own > 0 && !fits(own, 0.03) && !fits(top, off ? 0.05 : limit) && !sum) { slip = true; N.push(a.id === 'water' ? t('fbHess', { q }) : t(a.table ? 'fbSum' : 'fbMath', { q, m: ltr(withUnit(a.table ? a.from(line, e) : own, a)) })); }
+      else if (a.sign && got * a.value < 0) { slip = true; N.push(t(a.value > 0 ? 'fbSignIn' : 'fbSignOut', { q })); }
     });
     if (off) N.push(t(p.line === 'flat' ? 'fbPlaceOff' : 'fbLineOff'));
     N.push(t('fact.' + e.id, vars())); N.push(t(e.pred.pick === p.right ? 'fbPredYes' : 'fbPredNo', { a: '“' + t('q.' + e.id + '.' + p.right) + '”' }));
@@ -368,7 +378,7 @@
     return { rows, notes: N, off, slip };
   }
   function renderFeedback() {
-    const r = analyse(), box = dom.examFeedback, worst = Math.max(...r.rows.map(x => Math.abs(x.err))), [good, fair] = prac().tol, ok = worst <= good && !r.off && !r.slip;
+    const r = analyse(), box = dom.examFeedback, worst = Math.max(...r.rows.map(x => x.far)), [good, fair] = prac().tol, ok = worst <= good && !r.off && !r.slip;
     box.className = 'feedback-box ' + (ok ? 'pass' : worst <= fair ? 'warn' : 'fail');
     box.textContent = '';
     r.rows.forEach(({ a, got, err }) => {
@@ -458,7 +468,7 @@
   const PUZZLES = [
     { id: 'warm', set: () => put({ kind: 'cup', water: 100, lid: false, speed: 60 }), check: () => (passed() < 1200 ? 'd.warm.wait' : K.cup(state.set, 1200) > 50 ? null : 'd.warm.cold') },
     { id: 'metal', mix: ['aluminium', 'copper', 'lead'], hide: '#panelParts', set: metal => put({ kind: 'mix', metal, water: 100, mass: 200, speed: 5 }), tested: () => passed() > 40 },
-    { id: 'cold', set: () => put({ kind: 'react', change: 'acid', n: 0.02 }), check: () => { const s = state.set, coldest = passed() > 60 ? K.extreme(s) : tempNow(s); return !passed() ? 'd.cold.wait' : s.change !== 'nitrate' ? 'd.cold.hot' : coldest < 13 ? null : s.n < 0.05 ? 'd.cold.more' : 'd.cold.wait'; } },
+    { id: 'cold', set: () => put({ kind: 'react', change: 'acid', n: 0.02 }), check: () => { const s = state.set, coldest = passed() > 60 ? K.extreme(s) : tempNow(s); return !passed() ? 'd.cold.wait' : s.change === 'blue' ? 'd.cold.weak' : s.change !== 'nitrate' ? 'd.cold.hot' : coldest < 13 ? null : s.n < 0.05 ? 'd.cold.more' : 'd.cold.wait'; } },
     { id: 'candle', mix: ['stearic', 'myristic', 'lauric'], hide: '#panelParts', set: sample => put({ kind: 'tube', sample, speed: 30 }), tested: () => K.tube(state.set, passed()).liquid < 0.8 }
   ];
   window.OfflineDiscover.start({

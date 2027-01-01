@@ -1,4 +1,4 @@
-/* The seven practicals: what is hidden, what a student can write down, and the marking.
+/* The eight practicals: what is hidden, what a student can write down, and the marking.
    No page code and no text: messages are returned as keys of strings.json.
    A row of the notebook is { w, say, ok, truth }: w names what was put together, say is the key of what the student saw.
    When the student weighs, say is "mass", v is the reading and truth the mass on the balance.
@@ -31,6 +31,11 @@
     groups: unknown('groups', {
       right: 1, cfg: 0, need: 3, of: s => K.GROUP[s],
       make(rnd) { for (;;) { const s = shuffle(rnd, K.KINDS.groups.samples).slice(0, 3); if (new Set(s.map(x => K.GROUP[x])).size === 3) return under('PQR', s); } }, ask: each(K.GROUPS, s => K.GROUP[s])
+    }),
+    // At least one nitro compound, and at least one that looks like one after tin or after zinc
+    nitro: unknown('nitro', {
+      right: 2, cfg: 1, need: 4, of: s => K.GROUP[s],
+      make(rnd) { for (;;) { const s = shuffle(rnd, K.KINDS.nitro.samples).slice(0, 3), g = s.map(x => K.GROUP[x]); if (g.includes('nitro') && (g.includes('amine') || g.includes('aldehyde'))) return under('PQR', s); } }, ask: each(K.NITRO, s => K.GROUP[s])
     }),
     elements: unknown('elements', {
       right: 0, cfg: 1, need: 6,
@@ -131,6 +136,7 @@
       if (swapped('aldehyde', 'ketone')) out.add('slip.carbonyl'); if (wrong.some(m => m.got === 'alkene' && ['phenol', 'amine', 'aldehyde', 'alcohol'].includes(m.truth))) out.add('slip.decolour');
       if (swapped('phenol', 'acid')) out.add('slip.phenol'); if (swapped('phenol', 'alcohol')) out.add('slip.oh'); if (rows.some(r => of(r) === 'benzaldehyde' && r.w.test === 'fehling' && r.ok) && wrong.some(m => h[m.id] === 'benzaldehyde')) out.add('slip.ring');
     }
+    if (id === 'nitro') { if (swapped('nitro', 'amine')) out.add('slip.tin'); if (swapped('nitro', 'aldehyde')) out.add('slip.zinc'); }
     if (id === 'elements') { if (['Cl', 'Br', 'I'].some(a => ['Cl', 'Br', 'I'].some(b => a !== b && took(a, b)))) out.add('slip.silver'); if (letters(h).some(u => wrong.some(m => m.id === u + 'n') && wrong.some(m => m.id === u + 's'))) out.add('slip.blue'); }
     if (id === 'food') { if (wrong.some(m => m.truth === 'sucrose')) out.add('slip.sucrose'); if (swapped('eggWhite', 'glycine')) out.add('slip.protein'); }
     if (id === 'soap') wrong.forEach(m => { if (m.id === 'time') out.add(Number(m.got) < Number(m.truth) ? 'slip.early' : 'slip.late'); if (m.id === 'salt') out.add('slip.salt'); if (m.id === 'alkali') out.add('why.oil'); });

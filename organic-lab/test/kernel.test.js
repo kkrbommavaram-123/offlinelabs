@@ -1,4 +1,4 @@
-// The chemistry of the seven benches. Run: node --test organic-lab/test/*.test.js
+// The chemistry of the eight benches. Run: node --test organic-lab/test/*.test.js
 const test = require('node:test');
 const assert = require('node:assert');
 const K = require('../src/kernel.js');
@@ -56,6 +56,17 @@ test('functional groups: each test finds the right compounds', () => {
   assert.deepStrictEqual(sure('ceric', 'turn.red'), ['ethanol']); assert.deepStrictEqual(sure('ferric', 'turn.violet'), ['phenol']); assert.deepStrictEqual(sure('dnp', 'solid.orange'), ['ethanal', 'benzaldehyde', 'propanone']);
   assert.deepStrictEqual(sure('tollens', 'mirror'), ['ethanal', 'benzaldehyde']); assert.deepStrictEqual(sure('fehling', 'solid.red'), ['ethanal']);   // not benzaldehyde
   assert.deepStrictEqual(sure('bicarb', 'fizz'), ['ethanoicAcid', 'benzoicAcid']); assert.deepStrictEqual(sure('azo', 'dye'), ['aniline']); assert.deepStrictEqual(sure('br', 'solid.white'), ['phenol', 'aniline']);
+});
+
+test('the nitro group: iron(II) hydroxide finds it alone, tin and zinc find the traps as well', () => {
+  const s = K.KINDS.nitro.samples, found = t => s.filter(x => see(x, t)[0] !== 'none'), group = g => s.filter(x => K.GROUP[x] === g);
+  assert.deepStrictEqual([...new Set(s.map(x => K.GROUP[x]))].sort(), [...K.NITRO].sort());
+  assert.deepStrictEqual(found('ferrous'), group('nitro')); assert.deepStrictEqual(found('azo'), group('amine')); assert.deepStrictEqual(found('tollens'), group('aldehyde'));
+  assert.deepStrictEqual(found('tin'), [...group('nitro'), ...group('amine')]); assert.deepStrictEqual(found('zinc'), [...group('nitro'), ...group('aldehyde')]);
+  // The silver is a grey or black solid or a mirror, and both notes count
+  for (const x of found('zinc')) assert.deepStrictEqual([...see(x, 'zinc')].sort(), ['mirror', 'solid.dark']);
+  // A compound shows the same on each of the benches that has it
+  for (const x of ['aniline', 'benzaldehyde']) for (const t of ['azo', 'tollens']) assert.deepStrictEqual(K.truths({ kind: 'nitro', sample: x, test: t }), K.truths({ kind: 'groups', sample: x, test: t }));
 });
 
 test('food: sucrose is found only after acid, and the biuret test only finds the protein', () => {

@@ -1,4 +1,4 @@
-// The seven practicals and their marking. Run: node --test organic-lab/test/*.test.js
+// The eight practicals and their marking. Run: node --test organic-lab/test/*.test.js
 const test = require('node:test');
 const assert = require('node:assert');
 const K = require('../src/kernel.js');
@@ -16,6 +16,7 @@ test('hidden values are fair, and every right answer can be chosen', () => {
     const h = P[id].make(seeded(i * 7919)), v = E.letters(h).map(u => h[u]);
     assert.strictEqual(new Set(v).size, v.length, id);
     if (id === 'acid') assert.ok(v.includes('ethanoicAcid')); if (id === 'groups') assert.strictEqual(new Set(v.map(s => K.GROUP[s])).size, 3);
+    if (id === 'nitro') { const g = v.map(s => K.GROUP[s]); assert.ok(g.includes('nitro') && (g.includes('amine') || g.includes('aldehyde'))); }
     if (id === 'dye') assert.ok(h.m >= 1.6 && h.m <= 2.4 && h.y >= 70 && h.y <= 88 && Math.abs(h.m * 10 - Math.round(h.m * 10)) < 1e-9);
     for (const [q, list, truth] of P[id].ask(h)) assert.ok(list ? list.includes(truth) : truth > 0, id + ' ' + q);
   }
@@ -72,6 +73,19 @@ test('different ways to the same answer all count', () => {
   // An aldehyde by its mirror alone; a ketone needs the orange solid and no mirror
   const g = begin('groups', { P: 'benzaldehyde', Q: 'propanone', R: 'phenol' }); note(g, { sample: 'P', test: 'tollens' }); note(g, { sample: 'Q', test: 'dnp' }); assert.deepStrictEqual(proved(g), { P: true, Q: false, R: false });
   note(g, { sample: 'Q', test: 'tollens' }); note(g, { sample: 'R', test: 'ferric' }); assert.deepStrictEqual(proved(g), { P: true, Q: true, R: true });
+});
+
+test('the nitro group: after tin or zinc the same test without the metal is needed too', () => {
+  const x = begin('nitro', { P: 'nitrobenzene', Q: 'toluidine', R: 'benzaldehyde' }), at = (sample, t, say) => note(x, { sample, test: t }, say);
+  at('P', 'tin'); at('Q', 'tin'); at('R', 'zinc'); assert.deepStrictEqual(proved(x), { P: false, Q: false, R: false });
+  at('P', 'azo'); at('Q', 'azo'); at('R', 'tollens'); assert.deepStrictEqual(proved(x), { P: true, Q: true, R: true });
+  // Iron(II) hydroxide needs no second test, and zinc with Tollens' reagent alone works like tin with the dye
+  const y = begin('nitro', { P: 'nitroester', Q: 'nitrobenzene', R: 'aniline' }); note(y, { sample: 'P', test: 'ferrous' }); assert.ok(proved(y).P);
+  for (const say of ['mirror', 'solid.dark']) { const z = begin('nitro', y.h); note(z, { sample: 'Q', test: 'zinc' }, say); assert.ok(z.rows[0].ok && !proved(z).Q); note(z, { sample: 'Q', test: 'tollens' }); assert.ok(proved(z).Q); }
+  // None of the groups: no dye after tin and no silver after zinc
+  const n = begin('nitro', { P: 'naphthalene', Q: 'nitrobenzene', R: 'aniline' }); note(n, { sample: 'P', test: 'tin' }); assert.ok(!proved(n).P); note(n, { sample: 'P', test: 'zinc' }); assert.ok(proved(n).P);
+  // Each mix-up gets its own advice
+  x.answers = { P: 'amine', Q: 'nitro', R: 'aldehyde' }; assert.deepStrictEqual(E.slips(x), ['slip.tin']); x.answers = { P: 'aldehyde', Q: 'amine', R: 'nitro' }; assert.deepStrictEqual(E.slips(x), ['slip.zinc']);
 });
 
 test('the elements are proved one by one, not by knowing the list of compounds', () => {

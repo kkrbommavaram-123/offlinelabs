@@ -1,23 +1,24 @@
-/* Organic tests: what happens on one of the seven benches.
+/* Organic tests: what happens on one of the eight benches.
    No page code and no text: it returns keys such as "solid.red", and equations, which are the same in every language.
-   kind   acid, family, groups, food, elements: a sample and one test;  soap: oil boiled with an alkali;  dye: an azo dye from aniline */
+   kind   acid, family, groups, nitro, food, elements: a sample and one test;  soap: oil boiled with an alkali;  dye: an azo dye from aniline */
 (function (root) {
-  // ---------- samples and tests of the five test-tube benches ----------
+  // ---------- samples and tests of the six test-tube benches ----------
   const KINDS = {
     acid: { samples: ['ethanoicAcid', 'hcl', 'ethanol', 'water', 'naoh', 'oil'], tests: ['smell', 'litmusBlue', 'litmusRed', 'mix', 'bicarb', 'mg', 'cuo'] },
     family: { samples: ['hexane', 'hexene', 'ethanol', 'ethanoicAcid'], tests: ['br', 'mno4', 'bicarb', 'mix', 'burn'] },
     groups: { samples: ['cyclohexene', 'ethanol', 'phenol', 'ethanal', 'benzaldehyde', 'propanone', 'ethanoicAcid', 'benzoicAcid', 'aniline'], tests: ['br', 'baeyer', 'ceric', 'ferric', 'dnp', 'tollens', 'fehling', 'bicarb', 'azo'] },
+    nitro: { samples: ['nitrobenzene', 'nitroester', 'aniline', 'toluidine', 'benzaldehyde', 'naphthalene'], tests: ['ferrous', 'azo', 'tin', 'tollens', 'zinc'] },
     food: { samples: ['glucose', 'sucrose', 'starch', 'eggWhite', 'glycine'], tests: ['fehling', 'hydro', 'iodine', 'biuret', 'ninhydrin', 'xantho', 'millon'] },
     elements: { samples: ['acetanilide', 'thiourea', 'tosylic', 'chlorobenzoic', 'chloroacetanilide', 'bromoacetanilide', 'iodoform', 'naphthalene'], tests: ['iron', 'prusside', 'lead', 'silver', 'ammonia'] }
   };
   const FORMULA = {
     ethanoicAcid: 'CH₃COOH', hcl: 'HCl', ethanol: 'C₂H₅OH', water: 'H₂O', naoh: 'NaOH', oil: '', hexane: 'C₆H₁₄', hexene: 'C₆H₁₂', cyclohexene: 'C₆H₁₀', phenol: 'C₆H₅OH', ethanal: 'CH₃CHO', benzaldehyde: 'C₆H₅CHO',
-    propanone: '(CH₃)₂CO', benzoicAcid: 'C₆H₅COOH', aniline: 'C₆H₅NH₂', glucose: 'C₆H₁₂O₆', sucrose: 'C₁₂H₂₂O₁₁', starch: '', eggWhite: '', glycine: 'H₂NCH₂COOH',
+    propanone: '(CH₃)₂CO', benzoicAcid: 'C₆H₅COOH', aniline: 'C₆H₅NH₂', nitrobenzene: 'C₆H₅NO₂', nitroester: 'NO₂C₆H₄COOCH₃', toluidine: 'CH₃C₆H₄NH₂', glucose: 'C₆H₁₂O₆', sucrose: 'C₁₂H₂₂O₁₁', starch: '', eggWhite: '', glycine: 'H₂NCH₂COOH',
     acetanilide: 'C₈H₉NO', thiourea: 'CS(NH₂)₂', tosylic: 'C₇H₈SO₃', chlorobenzoic: 'C₇H₅ClO₂', chloroacetanilide: 'C₈H₈ClNO', bromoacetanilide: 'C₈H₈BrNO', iodoform: 'CHI₃', naphthalene: 'C₁₀H₈'
   };
   const FAMILY = { hexane: 'alkane', hexene: 'alkene', ethanol: 'alkanol', ethanoicAcid: 'alkanoic' }, FAMILIES = ['alkane', 'alkene', 'alkanol', 'alkanoic'];
-  const GROUP = { cyclohexene: 'alkene', ethanol: 'alcohol', phenol: 'phenol', ethanal: 'aldehyde', benzaldehyde: 'aldehyde', propanone: 'ketone', ethanoicAcid: 'acid', benzoicAcid: 'acid', aniline: 'amine' };
-  const GROUPS = ['alkene', 'alcohol', 'phenol', 'aldehyde', 'ketone', 'acid', 'amine'];
+  const GROUP = { cyclohexene: 'alkene', ethanol: 'alcohol', phenol: 'phenol', ethanal: 'aldehyde', benzaldehyde: 'aldehyde', propanone: 'ketone', ethanoicAcid: 'acid', benzoicAcid: 'acid', aniline: 'amine', nitrobenzene: 'nitro', nitroester: 'nitro', toluidine: 'amine', naphthalene: 'plain' };
+  const GROUPS = ['alkene', 'alcohol', 'phenol', 'aldehyde', 'ketone', 'acid', 'amine'], NITRO = ['nitro', 'amine', 'aldehyde', 'plain'];   // plain: a compound with none of the groups that are asked for
   // What the sodium extract of a compound can hold. x: the halogen
   const ELEMENTS = {
     acetanilide: { n: true, s: false, x: 'none' }, thiourea: { n: true, s: true, x: 'none' }, tosylic: { n: false, s: true, x: 'none' }, chlorobenzoic: { n: false, s: false, x: 'Cl' },
@@ -37,7 +38,10 @@
     baeyer: { cyclohexene: ['solid.brown', 'fade.purple'], phenol: ['solid.brown', 'fade.purple'], ethanal: ['solid.brown', 'fade.purple'], benzaldehyde: ['solid.brown', 'fade.purple'], aniline: ['solid.brown', 'fade.purple'], ethanol: ['none', 'solid.brown', 'fade.purple'] },
     ceric: { ethanol: ['turn.red'], phenol: ['solid.brown'], aniline: ['solid.brown'] }, ferric: { phenol: ['turn.violet'], aniline: ['none', 'solid.brown'] },
     dnp: { ethanal: ['solid.orange'], benzaldehyde: ['solid.orange'], propanone: ['solid.orange'] }, tollens: { ethanal: ['mirror'], benzaldehyde: ['mirror'] },
-    fehling: { ethanal: ['solid.red'], glucose: ['solid.red'], eggWhite: ['none', 'turn.violet'] }, azo: { aniline: ['dye'] },
+    fehling: { ethanal: ['solid.red'], glucose: ['solid.red'], eggWhite: ['none', 'turn.violet'] }, azo: { aniline: ['dye'], toluidine: ['dye'] },
+    // Tin and zinc turn the nitro group into something else first. An amine gives the dye without tin, and an aldehyde the silver without zinc
+    ferrous: { nitrobenzene: ['turn.brown'], nitroester: ['turn.brown'] }, tin: { nitrobenzene: ['dye'], nitroester: ['dye'], aniline: ['dye'], toluidine: ['dye'] },
+    zinc: { nitrobenzene: ['solid.dark', 'mirror'], nitroester: ['solid.dark', 'mirror'], benzaldehyde: ['mirror', 'solid.dark'] },
     hydro: { glucose: ['solid.red'], sucrose: ['solid.red'], starch: ['solid.red'], eggWhite: ['none', 'turn.violet'] }, iodine: { starch: ['turn.black'] }, biuret: { eggWhite: ['turn.violet'] },
     ninhydrin: { eggWhite: ['turn.violet'], glycine: ['turn.violet'] }, xantho: { eggWhite: ['turn.orange'] }, millon: { eggWhite: ['solid.red'] }
   };
@@ -48,7 +52,7 @@
   // How a test is done. min: minutes on the clock;  hot: in a beaker of hot water;  force: how strongly it fizzes
   const TESTS = {
     smell: { min: 0 }, litmusBlue: { min: 0 }, litmusRed: { min: 0 }, mix: { min: 1 }, bicarb: { min: 1 }, mg: { min: 2 }, cuo: { min: 5, hot: true }, br: { min: 1 }, mno4: { min: 5, hot: true }, burn: { min: 0 },
-    baeyer: { min: 1 }, ceric: { min: 1 }, ferric: { min: 1 }, dnp: { min: 5 }, tollens: { min: 5, hot: true }, fehling: { min: 5, hot: true }, azo: { min: 2 },
+    baeyer: { min: 1 }, ceric: { min: 1 }, ferric: { min: 1 }, dnp: { min: 5 }, tollens: { min: 5, hot: true }, fehling: { min: 5, hot: true }, azo: { min: 2 }, ferrous: { min: 1 }, tin: { min: 15 }, zinc: { min: 10 },
     hydro: { min: 15, hot: true }, iodine: { min: 1 }, biuret: { min: 2 }, ninhydrin: { min: 4, hot: true }, xantho: { min: 4, hot: true }, millon: { min: 3, hot: true },
     iron: { min: 5 }, prusside: { min: 1 }, lead: { min: 1 }, silver: { min: 2 }, ammonia: { min: 3 }
   };
@@ -79,7 +83,11 @@
   const BICARB = (a, salt) => `${a} + NaHCO₃ → ${salt} + H₂O + CO₂`, ALDEHYDE = (a, b) => ({ tollens: `${a} + 2[Ag(NH₃)₂]⁺ + 3OH⁻ → ${b}⁻ + 2Ag + 4NH₃ + 2H₂O`, fehling: `${a} + 2Cu²⁺ + 5OH⁻ → ${b}⁻ + Cu₂O + 3H₂O` });
   const HYDRAZINE = 'C₆H₃(NO₂)₂NHNH₂', ZONE = 'NNHC₆H₃(NO₂)₂ + H₂O', SPLIT = 'C₁₂H₂₂O₁₁ + H₂O → 2C₆H₁₂O₆';
   const DIAZO = 'C₆H₅NH₂ + HNO₂ + H⁺ → C₆H₅N₂⁺ + 2H₂O', COUPLE = 'C₆H₅N₂⁺ + C₁₀H₇O⁻ → C₆H₅N=NC₁₀H₆OH';
+  // The nitro group with iron(II) hydroxide, with tin and acid, and with zinc and ammonium chloride. a: the compound, b: the amine, d: its ion, c: the hydroxylamine
+  const NITRO_EQ = (a, b, d, c) => ({ ferrous: `${a} + 6Fe(OH)₂ + 4H₂O → ${b} + 6Fe(OH)₃`, tin: `2${a} + 3Sn + 14H⁺ → 2${d} + 3Sn⁴⁺ + 4H₂O`, zinc: `${a} + 2Zn + 4NH₄⁺ → ${c} + 2Zn²⁺ + 4NH₃ + H₂O` });
   const EQ = {
+    nitrobenzene: NITRO_EQ('C₆H₅NO₂', 'C₆H₅NH₂', 'C₆H₅NH₃⁺', 'C₆H₅NHOH'), nitroester: NITRO_EQ('NO₂C₆H₄COOCH₃', 'NH₂C₆H₄COOCH₃', 'NH₃C₆H₄COOCH₃⁺', 'NHOHC₆H₄COOCH₃'),
+    toluidine: { azo: 'CH₃C₆H₄N₂⁺ + C₁₀H₇O⁻ → CH₃C₆H₄N=NC₁₀H₆OH' },
     ethanoicAcid: { bicarb: BICARB('CH₃COOH', 'CH₃COONa'), mg: '2CH₃COOH + Mg → (CH₃COO)₂Mg + H₂', cuo: '2CH₃COOH + CuO → (CH₃COO)₂Cu + H₂O' }, hcl: { bicarb: BICARB('HCl', 'NaCl'), mg: '2HCl + Mg → MgCl₂ + H₂', cuo: '2HCl + CuO → CuCl₂ + H₂O' },
     benzoicAcid: { bicarb: BICARB('C₆H₅COOH', 'C₆H₅COONa') }, hexane: { burn: '2C₆H₁₄ + 19O₂ → 12CO₂ + 14H₂O' }, hexene: { br: 'C₆H₁₂ + Br₂ → C₆H₁₂Br₂', burn: 'C₆H₁₂ + 9O₂ → 6CO₂ + 6H₂O' },
     ethanol: { burn: 'C₂H₅OH + 3O₂ → 2CO₂ + 3H₂O', mno4: '5C₂H₅OH + 4MnO₄⁻ + 12H⁺ → 5CH₃COOH + 4Mn²⁺ + 11H₂O' },
@@ -96,7 +104,7 @@
     const x = SILVER[e.x]; return !x ? null : s.test === 'ammonia' && x === 'Cl' ? 'AgCl + 2NH₃ → [Ag(NH₃)₂]⁺ + Cl⁻' : `Ag⁺ + ${x}⁻ → Ag${x}`;
   }
 
-  const api = { KINDS, FORMULA, FAMILY, FAMILIES, GROUP, GROUPS, ELEMENTS, SEEN, TESTS, TIMES, LOOKS, TEMPS, ANILINE, DYE, DIAZO, COUPLE, extract, see, force, turned, soap, dye, theory, dry, weigh, percent, truths, equation };
+  const api = { KINDS, FORMULA, FAMILY, FAMILIES, GROUP, GROUPS, NITRO, ELEMENTS, SEEN, TESTS, TIMES, LOOKS, TEMPS, ANILINE, DYE, DIAZO, COUPLE, extract, see, force, turned, soap, dye, theory, dry, weigh, percent, truths, equation };
   root.OrganicKernel = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
